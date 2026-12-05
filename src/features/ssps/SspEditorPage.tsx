@@ -27,7 +27,8 @@ import { ensureArtifactResource } from '@/models/backMatter';
 import { resolveProfileControlIds } from '@/data/profileImportResolution';
 import { resolveSspImportProfile } from '@/data/talosRules';
 import { useSeedDefaultCreator } from '@/features/shared/useSeedDefaultCreator';
-import { loadUserSettings } from '@/data/userSettingsStore';
+import { getUserSettingsSnapshot, loadUserSettings } from '@/data/userSettingsStore';
+import { applyDefaultCreator } from '@/data/defaultCreator';
 import { withThisSystemComponent } from './thisSystem';
 import { SystemCharacteristicsEditor } from './SystemCharacteristicsEditor';
 import { SystemImplementationEditor } from './SystemImplementationEditor';
@@ -42,6 +43,14 @@ const repo = () => ArtifactRepository.forType<SystemSecurityPlan>('systemSecurit
 
 const SECTION_IDS = ['characteristics', 'implementation', 'control-impl'] as const;
 
+function seededBlankSsp(): SystemSecurityPlan {
+  const blank = createBlankSsp();
+  const { settings, loaded } = getUserSettingsSnapshot();
+  if (!loaded) return blank;
+  const withCreator = applyDefaultCreator(blank, settings.creator);
+  return settings.ssp.seedThisSystemComponent ? withThisSystemComponent(withCreator) : withCreator;
+}
+
 export function SspEditorPage() {
   const { uuid } = useParams();
   const navigate = useNavigate();
@@ -54,7 +63,10 @@ export function SspEditorPage() {
   const workspaceGroups = useWorkspaceSspGroups();
   const workspaceSsps = useWorkspaceSsps();
   const isNew = !uuid;
-  const [draft, setDraft] = useState<SystemSecurityPlan | null>(isNew ? createBlankSsp() : null);
+  // A new SSP is seeded synchronously when the user settings are already loaded (normal case: boot
+  // loads them), so there is no window in which it could be saved without its defaults; the
+  // effects below are the (idempotent) fallback while they are still loading.
+  const [draft, setDraft] = useState<SystemSecurityPlan | null>(() => (isNew ? seededBlankSsp() : null));
   const [notFound, setNotFound] = useState(false);
   const [saving, setSaving] = useState(false);
   // SSPs can be large (supervisor note): sections default-collapsed for an existing/loaded SSP,

@@ -13,7 +13,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { IDBFactory } from 'fake-indexeddb';
 import { _resetDbForTests } from '@/data/db';
 import { ArtifactRepository } from '@/data/artifactRepository';
-import { updateUserSettings } from '@/data/userSettingsStore';
+import { loadUserSettings, updateUserSettings } from '@/data/userSettingsStore';
 import { parseOscalUpload } from '@/data/fileIo';
 import { buildExportDocument } from '@/models/exportDocument';
 import { loadSchemaValidator } from '@/models/schemaValidator';
@@ -49,9 +49,13 @@ function renderAt(path: string) {
   );
 }
 
-async function createInEditor(title: string): Promise<SystemSecurityPlan> {
+async function createInEditor(title: string, expectThisSystem: boolean): Promise<SystemSecurityPlan> {
   const user = userEvent.setup();
   renderAt('/ssps/new');
+  await screen.findByTestId('ssp-editor');
+  // The defaults are applied once the settings are read (at once when already loaded).
+  if (expectThisSystem) await screen.findByTestId('si-component-this-system');
+  else await new Promise((r) => setTimeout(r, 50));
   await user.type(screen.getByTestId('md-title'), title);
   await user.click(screen.getByTestId('save-ssp'));
   await waitFor(() => expect(screen.getByTestId('detail-landed')).toBeInTheDocument());
@@ -90,15 +94,21 @@ describe('SSP editor', () => {
   });
 
   it('setting on: the saved SSP contains exactly one this-system component', async () => {
-    const ssp = await createInEditor('With this-system');
+    const ssp = await createInEditor('With this-system', true);
     expect(ssp.systemImplementation.components.filter((c) => c.type === 'this-system')).toHaveLength(1);
   });
 
   it('setting off: a new SSP has no this-system component', async () => {
     await updateUserSettings((s) => ({ ...s, ssp: { seedThisSystemComponent: false } }));
-    const ssp = await createInEditor('Without this-system');
+    const ssp = await createInEditor('Without this-system', false);
     expect(ssp.systemImplementation.components).toEqual([]);
     expect(screen.queryByTestId('si-component-this-system')).not.toBeInTheDocument();
+  });
+
+  it('with the settings already loaded, a new SSP is seeded synchronously (no unseeded first render)', async () => {
+    await loadUserSettings();
+    renderAt('/ssps/new');
+    expect(screen.getByTestId('si-component-this-system')).toBeInTheDocument();
   });
 
   it('editing an existing SSP never adds one', async () => {
