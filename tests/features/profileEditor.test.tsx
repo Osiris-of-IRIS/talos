@@ -13,6 +13,7 @@ import { updateUserSettings } from '@/data/userSettingsStore';
 import { ProfileEditorPage } from '@/features/profiles/ProfileEditorPage';
 import type { Profile } from '@/models/profile';
 import type { Catalog } from '@/models/catalog';
+import { withTestCreatorMetadata } from '../helpers/testCreator';
 
 const repo = () => ArtifactRepository.forType<Profile>('profile');
 const catalogRepo = () => ArtifactRepository.forType<Catalog>('catalog');
@@ -38,7 +39,7 @@ async function seedCatalog() {
     origin: 'user',
     artifact: {
       uuid: catalogUuid,
-      metadata: { title: 'Grundschutz Test', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+      metadata: withTestCreatorMetadata({ title: 'Grundschutz Test', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
       controls: [
         { id: 'APP.1.1.1', title: 'Secure web apps' },
         { id: 'APP.1.1.2', title: 'Inventory apps' },
@@ -178,7 +179,7 @@ describe('imports', () => {
       origin: 'user',
       artifact: {
         uuid: baselineUuid,
-        metadata: { title: 'Baseline Profile', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+        metadata: withTestCreatorMetadata({ title: 'Baseline Profile', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
         imports: [{ href: `#${catalogUuid}`, includeAll: {} }],
       },
     });
@@ -210,7 +211,7 @@ describe('imports', () => {
       origin: 'user',
       artifact: {
         uuid: brokenUuid,
-        metadata: { title: 'Broken Profile', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+        metadata: withTestCreatorMetadata({ title: 'Broken Profile', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
         imports: [{ href: '#does-not-exist', includeAll: {} }],
       },
     });
@@ -232,7 +233,7 @@ describe('imports', () => {
       uuid: editorUuid,
       type: 'profile',
       origin: 'user',
-      artifact: { uuid: editorUuid, metadata: { title: 'Editor Profile', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }, imports: [] },
+      artifact: { uuid: editorUuid, metadata: withTestCreatorMetadata({ title: 'Editor Profile', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }), imports: [] },
     });
     await repo().create({
       uuid: otherUuid,
@@ -240,7 +241,7 @@ describe('imports', () => {
       origin: 'user',
       artifact: {
         uuid: otherUuid,
-        metadata: { title: 'Other Profile', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+        metadata: withTestCreatorMetadata({ title: 'Other Profile', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
         imports: [{ href: `#${editorUuid}`, includeAll: {} }],
       },
     });

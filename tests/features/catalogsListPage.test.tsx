@@ -54,7 +54,7 @@ describe('bulk selection (ADR-0027)', () => {
     expect(screen.getByTestId('catalog-selected-count')).toHaveTextContent('1');
   });
 
-  it('download-selected surfaces a skip warning toast for a catalog with no valid creator (ADR-0019)', async () => {
+  it('download-selected: a catalog without a creator is not skipped — the draft dialog lists the creator issue (PO 2026-12-05)', async () => {
     const user = userEvent.setup();
     await act(async () => {
       await useCatalogsStore.getState().importFromText(goldenText);
@@ -62,10 +62,10 @@ describe('bulk selection (ADR-0027)', () => {
     renderPage();
     await user.click(screen.getByTestId('catalog-select-item'));
     await user.click(screen.getByTestId('catalog-download-selected'));
-    const toast = await screen.findByTestId('toast');
-    expect(toast).toHaveAttribute('data-level', 'warning');
-    expect(toast).toHaveTextContent('1');
-    expect(toast).toHaveTextContent('BSI Kernel (excerpt)');
+    const dialog = await screen.findByTestId('export-dialog');
+    expect(dialog).toHaveTextContent('BSI Kernel (excerpt)');
+    expect(dialog).toHaveTextContent('No creator assigned (TALOS rule, ADR-0019)');
+    expect(screen.queryByTestId('toast')).not.toBeInTheDocument();
   });
 
   it('delete-selected removes the selected items only after confirmation', async () => {

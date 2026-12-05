@@ -16,6 +16,7 @@ import { getUnresolvedReferencesFor } from '@/data/unresolvedReferences';
 import type { ComponentDefinition } from '@/models/componentDefinition';
 import type { Catalog } from '@/models/catalog';
 import catalogJson from '../data/catalog-minimal.json';
+import { withTestCreatorMetadata, wireWithTestCreator } from '../helpers/testCreator';
 
 const repo = () => ArtifactRepository.forType<ComponentDefinition>('componentDefinition');
 
@@ -126,7 +127,7 @@ describe('source→catalog + param pickers (T-142)', () => {
   it('offers workspace catalogs, control-ids and params as search results', async () => {
     const user = userEvent.setup();
     // Seed a workspace catalog so the pickers have something to resolve.
-    const { record } = parseOscalUpload<Catalog>(JSON.stringify(catalogJson));
+    const { record } = parseOscalUpload<Catalog>(JSON.stringify(wireWithTestCreator(catalogJson)));
     await ArtifactRepository.forType<Catalog>('catalog').create({
       uuid: record.uuid,
       type: 'catalog',
@@ -163,7 +164,7 @@ describe('source→catalog + param pickers (T-142)', () => {
 
   it('picking a catalog creates a back-matter resource and stores a resource-mediated source, not the raw catalog uuid (item 5)', async () => {
     const user = userEvent.setup();
-    const { record } = parseOscalUpload<Catalog>(JSON.stringify(catalogJson));
+    const { record } = parseOscalUpload<Catalog>(JSON.stringify(wireWithTestCreator(catalogJson)));
     await ArtifactRepository.forType<Catalog>('catalog').create({
       uuid: record.uuid,
       type: 'catalog',
@@ -192,7 +193,7 @@ describe('source→catalog + param pickers (T-142)', () => {
 
   it('also accepts a workspace profile as source, resolved to its own effective control set (T-205, ADR-0032)', async () => {
     const user = userEvent.setup();
-    const { record: catalogRecord } = parseOscalUpload<Catalog>(JSON.stringify(catalogJson));
+    const { record: catalogRecord } = parseOscalUpload<Catalog>(JSON.stringify(wireWithTestCreator(catalogJson)));
     await ArtifactRepository.forType<Catalog>('catalog').create({
       uuid: catalogRecord.uuid,
       type: 'catalog',
@@ -206,7 +207,7 @@ describe('source→catalog + param pickers (T-142)', () => {
       origin: 'user',
       artifact: {
         uuid: profileUuid,
-        metadata: { title: 'BSI Baseline Profile', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+        metadata: withTestCreatorMetadata({ title: 'BSI Baseline Profile', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
         imports: [{ href: `#${catalogRecord.uuid}`, includeAll: {} }],
       },
     });
@@ -261,7 +262,7 @@ describe('no workspace catalogs — guidance message (T-161)', () => {
   });
 
   it('does not show the message once a workspace catalog exists', async () => {
-    const { record } = parseOscalUpload<Catalog>(JSON.stringify(catalogJson));
+    const { record } = parseOscalUpload<Catalog>(JSON.stringify(wireWithTestCreator(catalogJson)));
     await ArtifactRepository.forType<Catalog>('catalog').create({
       uuid: record.uuid,
       type: 'catalog',
@@ -289,7 +290,7 @@ describe('edit', () => {
       uuid,
       type: 'componentDefinition',
       origin: 'user',
-      artifact: { uuid, metadata: { title: 'Old', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }, components: [] },
+      artifact: { uuid, metadata: withTestCreatorMetadata({ title: 'Old', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }), components: [] },
     });
 
     const user = userEvent.setup();
@@ -315,13 +316,13 @@ describe('imports (ADR-0014)', () => {
       uuid: editorUuid,
       type: 'componentDefinition',
       origin: 'user',
-      artifact: { uuid: editorUuid, metadata: { title: 'Editor Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' } },
+      artifact: { uuid: editorUuid, metadata: withTestCreatorMetadata({ title: 'Editor Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }) },
     });
     await repo().create({
       uuid: otherUuid,
       type: 'componentDefinition',
       origin: 'user',
-      artifact: { uuid: otherUuid, metadata: { title: 'Other Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' } },
+      artifact: { uuid: otherUuid, metadata: withTestCreatorMetadata({ title: 'Other Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }) },
     });
   }
 
@@ -365,7 +366,7 @@ describe('imports (ADR-0014)', () => {
       origin: 'user',
       artifact: {
         uuid: editorUuid,
-        metadata: { title: 'Editor Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+        metadata: withTestCreatorMetadata({ title: 'Editor Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
         importComponentDefinitions: [{ href: `#${otherUuid}` }],
       },
     });
@@ -373,7 +374,7 @@ describe('imports (ADR-0014)', () => {
       uuid: otherUuid,
       type: 'componentDefinition',
       origin: 'user',
-      artifact: { uuid: otherUuid, metadata: { title: 'Other Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' } },
+      artifact: { uuid: otherUuid, metadata: withTestCreatorMetadata({ title: 'Other Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }) },
     });
 
     const user = userEvent.setup();
@@ -391,7 +392,7 @@ describe('imports (ADR-0014)', () => {
       origin: 'user',
       artifact: {
         uuid: editorUuid,
-        metadata: { title: 'Editor Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+        metadata: withTestCreatorMetadata({ title: 'Editor Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
         importComponentDefinitions: [{ href: '#nonexistent' }],
       },
     });
@@ -415,7 +416,7 @@ describe('imports (ADR-0014)', () => {
       origin: 'user',
       artifact: {
         uuid: editorUuid,
-        metadata: { title: 'Editor Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+        metadata: withTestCreatorMetadata({ title: 'Editor Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
         importComponentDefinitions: [{ href: '#nonexistent' }],
       },
     });
@@ -430,7 +431,7 @@ describe('imports (ADR-0014)', () => {
       origin: 'user',
       artifact: {
         uuid: editorUuid,
-        metadata: { title: 'Editor Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+        metadata: withTestCreatorMetadata({ title: 'Editor Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
         importComponentDefinitions: [{ href: '#nonexistent-1' }, { href: '#nonexistent-2' }],
       },
     });
@@ -445,7 +446,7 @@ describe('imports (ADR-0014)', () => {
       origin: 'user',
       artifact: {
         uuid: editorUuid,
-        metadata: { title: 'Editor Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+        metadata: withTestCreatorMetadata({ title: 'Editor Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
         importComponentDefinitions: [{ href: '#nonexistent', remarks: 'keep me' }],
       },
     });
@@ -453,7 +454,7 @@ describe('imports (ADR-0014)', () => {
       uuid: otherUuid,
       type: 'componentDefinition',
       origin: 'user',
-      artifact: { uuid: otherUuid, metadata: { title: 'Other Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' } },
+      artifact: { uuid: otherUuid, metadata: withTestCreatorMetadata({ title: 'Other Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }) },
     });
 
     const user = userEvent.setup();
@@ -480,7 +481,7 @@ describe('imports (ADR-0014)', () => {
       origin: 'user',
       artifact: {
         uuid: editorUuid,
-        metadata: { title: 'Editor Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+        metadata: withTestCreatorMetadata({ title: 'Editor Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
         importComponentDefinitions: [{ href: '#nonexistent' }],
       },
     });
@@ -492,7 +493,7 @@ describe('imports (ADR-0014)', () => {
       origin: 'user',
       artifact: {
         uuid: otherUuid,
-        metadata: { title: 'Other Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+        metadata: withTestCreatorMetadata({ title: 'Other Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
         importComponentDefinitions: [{ href: `#${editorUuid}` }],
       },
     });
@@ -514,7 +515,7 @@ describe('imports (ADR-0014)', () => {
       origin: 'user',
       artifact: {
         uuid: editorUuid,
-        metadata: { title: 'Editor Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+        metadata: withTestCreatorMetadata({ title: 'Editor Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
       },
     });
     // otherDef already imports editorDef — editorDef importing otherDef would close the loop.
@@ -524,7 +525,7 @@ describe('imports (ADR-0014)', () => {
       origin: 'user',
       artifact: {
         uuid: otherUuid,
-        metadata: { title: 'Other Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+        metadata: withTestCreatorMetadata({ title: 'Other Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
         importComponentDefinitions: [{ href: `#${editorUuid}` }],
       },
     });
@@ -549,7 +550,7 @@ describe('component list — collapse/expand (item 2)', () => {
       origin: 'user',
       artifact: {
         uuid,
-        metadata: { title: 'Multi', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+        metadata: withTestCreatorMetadata({ title: 'Multi', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
         components: [
           {
             uuid: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',

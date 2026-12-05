@@ -1,4 +1,5 @@
-// Draft-export dialog (ADR-0040): names every non-compliant field before a draft download.
+// Draft-export dialog (ADR-0040): names every non-compliant field — schema issues and TALOS-rule
+// issues such as a missing creator (PO 2026-12-05) — before a draft download (`…-draft.json`).
 import { useI18n } from '@/shared/i18n';
 import { Modal } from '@/shared/Modal';
 import { OSCAL_AUTHORING_VERSION } from '@/models/oscalBase';
@@ -46,6 +47,9 @@ export function ExportDraftDialog({
             <ComplianceIssueList issues={report.issues} />
           </div>
         ))}
+        <p>
+          <small data-testid="export-dialog-draft-filename">{t('export_dialog_draft_filename')}</small>
+        </p>
         <p>
           <button type="button" data-testid="export-draft-download" onClick={onConfirm}>
             ⭳ {t(bulk ? 'export_dialog_download_bulk' : 'export_dialog_download_draft')}

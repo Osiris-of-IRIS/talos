@@ -24,7 +24,8 @@ import type { PropagationScope } from './propagateChange';
 import { EntitySearchField } from '@/shared/EntitySearchField';
 import type { SearchItem } from '@/shared/useEntitySearch';
 import { ensureArtifactResource } from '@/models/backMatter';
-import { resolveProfileImportSource, resolveProfileControlIds } from '@/data/profileImportResolution';
+import { resolveProfileControlIds } from '@/data/profileImportResolution';
+import { resolveSspImportProfile } from '@/data/talosRules';
 import { useSeedDefaultCreator } from '@/features/shared/useSeedDefaultCreator';
 import { loadUserSettings } from '@/data/userSettingsStore';
 import { withThisSystemComponent } from './thisSystem';
@@ -230,8 +231,9 @@ export function SspEditorPage() {
     title: p.artifact.metadata.title,
     badge: [p.origin, profileGate.markerFor(p.uuid)].filter(Boolean).join(' · '),
   }));
-  const resolvedImportSource = resolveProfileImportSource(draft.importProfile, draft.backMatter, workspaceCatalogs, workspaceProfiles);
-  const resolvedImportProfile = resolvedImportSource?.type === 'profile' ? resolvedImportSource.item : undefined;
+  // Same resolution the import-profile compliance rule uses (ADR-0040 §1a), so the hint and the
+  // compliance badge always agree.
+  const importProfileResolution = resolveSspImportProfile(draft.importProfile, draft.backMatter, workspaceProfiles);
   const sspAssetType = getSspAssetType(draft);
   const memberGroupIds = new Set(getSspGroupIds(draft));
   const groupByUuid = new Map(workspaceGroups.map((g) => [g.uuid, g]));
@@ -258,10 +260,14 @@ export function SspEditorPage() {
           />
         </label>
         {profileGate.notice}
-        {resolvedImportProfile ? (
-          <small data-testid="ssp-import-profile-resolved"> ✓ {resolvedImportProfile.artifact.metadata.title}</small>
-        ) : (
-          draft.importProfile.href && <small data-testid="ssp-import-profile-unresolved"> {t('ssp_import_profile_unresolved')}</small>
+        {importProfileResolution.status === 'workspace' && (
+          <small data-testid="ssp-import-profile-resolved"> ✓ {importProfileResolution.profile.artifact.metadata.title}</small>
+        )}
+        {importProfileResolution.status === 'external' && (
+          <small data-testid="ssp-import-profile-external"> {t('ssp_import_profile_external')}</small>
+        )}
+        {importProfileResolution.status === 'unresolved' && (
+          <small data-testid="ssp-import-profile-unresolved"> {t('ssp_import_profile_unresolved')}</small>
         )}
       </fieldset>
 

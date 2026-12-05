@@ -582,13 +582,13 @@ suites:
     adr_refs: [ADR-0001, ADR-0004]
 
   - id: TEST-FILE-01
-    title: File I/O upload parse/validate/store + serialize round-trip + filename + export-validity gate (title/version, T-151)
+    title: "File I/O upload parse/validate/store + serialize round-trip + filename (draft: -draft suffix, PO 2026-12-05) + export never blocked (a missing creator, empty title/version are compliance issues, ADR-0040)"
     file: tests/data/fileIo.test.ts
     type: integration
     runner: vitest
     status: implemented
     feature: PLAT-003
-    adr_refs: [ADR-0001, ADR-0003, ADR-0004, ADR-0007, ADR-0019]
+    adr_refs: [ADR-0001, ADR-0003, ADR-0004, ADR-0007, ADR-0019, ADR-0040]
     golden: [tests/data/component-definition-minimal.json]
 
   - id: TEST-BULK-01
@@ -601,13 +601,13 @@ suites:
     adr_refs: [ADR-0001, ADR-0027]
 
   - id: TEST-BULK-02
-    title: Bulk zip-bundle export — zips exportable records, skips invalid ones with a warning, null zip when nothing exportable
+    title: "Bulk zip-bundle export — zips every record (no creator-based skipping since PO 2026-12-05), draft entries get the -draft suffix with unchanged content, null zip for an empty batch"
     file: tests/data/bulkExport.test.ts
     type: unit
     runner: vitest
     status: implemented
     feature: PLAT-003
-    adr_refs: [ADR-0001, ADR-0004, ADR-0019, ADR-0027]
+    adr_refs: [ADR-0001, ADR-0004, ADR-0019, ADR-0027, ADR-0040]
     golden: [tests/data/component-definition-minimal.json, tests/data/component-definition-referencing.json]
 
   # ---- BSI library (PLAT-002) -----------------------------------------------------
@@ -750,13 +750,13 @@ suites:
     adr_refs: [ADR-0001, ADR-0004]
 
   - id: TEST-CDEF-03
-    title: "E2E bulk selection: select-all, download as zip (one skipped for no creator, with warning), delete-with-confirm, cancel leaves selection untouched"
+    title: "E2E bulk selection: select-all, download as zip (the item without a creator as a draft after the dialog, zipped as -draft.json), delete-with-confirm, cancel leaves selection untouched"
     file: tests/e2e/bulkSelection.spec.ts
     type: e2e
     runner: playwright
     status: implemented
     feature: IMPL-001
-    adr_refs: [ADR-0001, ADR-0019, ADR-0027]
+    adr_refs: [ADR-0001, ADR-0019, ADR-0027, ADR-0040]
     golden: [tests/data/component-definition-minimal.json, tests/data/component-definition-with-creator.json]
 
   - id: TEST-CDEF-EDIT-01
@@ -1186,7 +1186,7 @@ suites:
     golden: [tests/data/ssp-minimal.json]
 
   - id: TEST-SCHEMA-05
-    title: "Localized compliance wording (de/en): field paths, reasons per datatype/format, creator blockers"
+    title: "Localized compliance wording (de/en): field paths, reasons per datatype/format, creator problems, TALOS-rule reasons (creator, import-profile)"
     file: tests/shared/complianceMessages.test.ts
     type: unit
     runner: vitest
@@ -1195,7 +1195,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0040, ADR-0012, ADR-0019]
 
   - id: TEST-SCHEMA-06
-    title: "Valid by construction: blank factories report only human-supplied fields; SSP editor, component-definition assistant + editor, profile assistant + editor produce compliant artifacts; bootstrap SSPs are flagged drafts with stable system-ids"
+    title: "Valid by construction: blank factories report only human-supplied fields (incl. TALOS rules: creator, import-profile); SSP editor, component-definition assistant + editor, profile assistant + editor produce compliant artifacts with the default creator; bootstrap SSPs are flagged drafts (import-profile) with stable system-ids and the this-system component"
     file: tests/features/validByConstruction.test.tsx
     type: contract
     runner: vitest
@@ -1205,7 +1205,7 @@ suites:
     golden: [tests/data/catalog-minimal.json, tests/data/component-definition-minimal.json]
 
   - id: TEST-SCHEMA-07
-    title: "Validate on export: compliant downloads directly; non-compliant opens the draft dialog naming every field (de/en); creator still blocks; bulk zip asks once; files carry $schema"
+    title: "Validate on export: compliant downloads directly; non-compliant opens the draft dialog naming every field (de/en) incl. TALOS-rule issues; a missing creator no longer blocks (PO 2026-12-05); draft files named -draft.json with unchanged content; bulk zip asks once; files carry $schema"
     file: tests/features/exportCompliance.test.tsx
     type: component
     runner: vitest
@@ -1215,7 +1215,7 @@ suites:
     golden: [tests/data/ssp-minimal.json]
 
   - id: TEST-SCHEMA-08
-    title: "Compliance gate at every workflow-input consumption point (G1–G8): non-compliant inputs marked, refused, explained with the fields to fix; compliant inputs accepted"
+    title: "Compliance gate at every workflow-input consumption point (G1–G8): non-compliant inputs (schema or TALOS rule, e.g. no creator) marked, refused, explained with the fields to fix; compliant inputs accepted"
     file: tests/features/complianceGate.test.tsx
     type: component
     runner: vitest
@@ -1224,7 +1224,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0040, ADR-0032, ADR-0036, ADR-0026, ADR-0014, ADR-0023]
 
   - id: TEST-SCHEMA-09
-    title: "E2E under the real CSP: draft download dialog + $schema in the file; non-compliant profile refused as SSP baseline with explanation"
+    title: "E2E under the real CSP: draft download dialog (incl. the TALOS import-profile issue) + $schema and -draft filename; non-compliant profile refused as SSP baseline with explanation"
     file: tests/e2e/compliance.spec.ts
     type: e2e
     runner: playwright
@@ -1232,3 +1232,32 @@ suites:
     feature: PLAT-007
     adr_refs: [ADR-0001, ADR-0040, ADR-0019]
     golden: [tests/data/schema/invalid/ssp-talos-draft.json, tests/data/schema/invalid/profile-no-imports.json]
+
+
+  # ---- TALOS rules on top of the schema (PLAT-007, ADR-0040 §1a, PO 2026-12-05) -------
+  - id: TEST-TALOSRULE-01
+    title: "TALOS rules (pure): creator rule as a finding for every model with pointers to the failing field; SSP import-profile empty / resolved via workspace profile (uuid, document-id, title) / external absolute URI / unresolved (deleted profile, unknown fragment, resource without absolute rlink, relative path)"
+    file: tests/data/talosRules.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-007
+    adr_refs: [ADR-0001, ADR-0040, ADR-0019]
+
+  - id: TEST-TALOSRULE-02
+    title: "TALOS rules in the compliance service: source schema/talos, schema issues first, rule findings make the artifact non-compliant and blocked by the gate (catalog without creator), workspace changes (deleted profile) noticed without a new revision; counted and logged"
+    file: tests/data/talosRuleCompliance.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-007
+    adr_refs: [ADR-0001, ADR-0040, ADR-0019]
+
+  - id: TEST-USET-04
+    title: "E2E settings: language/theme/this-system/creator change live; download → clear site data → upload restores everything and survives reload; malformed file refused with a localized error; new SSPs get this-system only while the setting is on"
+    file: tests/e2e/settings.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-006
+    adr_refs: [ADR-0001, ADR-0041, ADR-0033, ADR-0023]

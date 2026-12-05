@@ -5,6 +5,8 @@
  *  - every deliberately invalid fixture (tests/data/schema/invalid/*.json) yields exactly the
  *    compliance issues in its `.expected.json` golden report;
  *  - a large catalog (GS++ order of magnitude) validates within budget.
+ * This is the *schema* contract: it asserts the issues with `source: 'schema'`. The TALOS rules on
+ * top (creator, SSP import-profile — most fixtures have no creator) are TEST-TALOSRULE-01/02.
  * Decision IDs: ADR-0001, ADR-0040, ADR-0007, ADR-0018.
  * Covers TEST-SCHEMA-02.
  */
@@ -16,6 +18,7 @@ import { parseOscalDocument } from '@/models/envelope';
 import { loadSchemaValidator } from '@/models/schemaValidator';
 import { checkRecordCompliance, _resetComplianceForTests } from '@/data/complianceCheck';
 import { OSCAL_AUTHORING_VERSION } from '@/models/oscalBase';
+import type { ComplianceReport } from '@/models/compliance';
 
 const DATA = resolve(__dirname);
 const INVALID_DIR = join(DATA, 'schema', 'invalid');
@@ -32,6 +35,10 @@ const VALID_FIXTURES = [
   'profile-minimal.json',
   'ssp-minimal.json',
 ];
+
+function schemaIssues(report: ComplianceReport) {
+  return report.issues.filter((i) => i.source === 'schema');
+}
 
 function read(path: string): string {
   return readFileSync(path, 'utf-8');
@@ -53,12 +60,13 @@ describe('valid golden fixtures', () => {
     expect(ok).toBe(true);
   });
 
-  it.each(VALID_FIXTURES)('%s is compliant after TALOS import (export pipeline)', async (name) => {
+  it.each(VALID_FIXTURES)('%s is schema-valid after TALOS import (export pipeline)', async (name) => {
     const { record } = parseOscalUpload(read(join(DATA, name)));
     const report = await checkRecordCompliance(record);
-    expect(report.issues).toEqual([]);
-    expect(report.status).toBe('compliant');
+    expect(schemaIssues(report)).toEqual([]);
     expect(report.oscalVersion).toBe(OSCAL_AUTHORING_VERSION);
+    // whatever else is reported comes from the TALOS rules, never from the schema
+    expect(report.issues.every((i) => i.source === 'talos')).toBe(true);
   });
 });
 
@@ -87,7 +95,7 @@ describe('deliberately invalid golden fixtures (tests/data/schema/invalid)', () 
     const report = await checkRecordCompliance(record);
     expect(report.status).toBe(expected.status);
     const key = (i: { pointer: string; code: string }) => `${i.pointer} ${i.code}`;
-    expect(report.issues.map(key).sort()).toEqual(expected.issues.map(key).sort());
+    expect(schemaIssues(report).map(key).sort()).toEqual(expected.issues.map(key).sort());
   });
 });
 
@@ -118,7 +126,7 @@ describe('performance (docs/performance.md)', () => {
     const t0 = performance.now();
     const report = await checkRecordCompliance(record);
     const ms = performance.now() - t0;
-    expect(report.status).toBe('compliant');
+    expect(schemaIssues(report)).toEqual([]);
     expect(ms).toBeLessThan(1500);
   });
 });

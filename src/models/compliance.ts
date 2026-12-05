@@ -24,7 +24,15 @@ export type ComplianceIssueCode =
   | 'invalid-value'
   | 'unknown-field'
   | 'no-matching-alternative'
-  | 'other';
+  | 'other'
+  // TALOS rules on top of the schema (src/data/talosRules.ts, PO 2026-12-05):
+  | 'creator-missing'
+  | 'creator-no-party'
+  | 'creator-party-undefined'
+  | 'creator-party-no-name'
+  | 'creator-party-no-email'
+  | 'import-profile-empty'
+  | 'import-profile-unresolved';
 
 /** One path step below the document's wrapper key: an OSCAL JSON key or an array position. */
 export type IssuePathSegment = { key: string } | { index: number; hint?: string };
@@ -37,9 +45,13 @@ export interface ComplianceIssue {
   code: ComplianceIssueCode;
   /** Reason parameters, all strings (interpolated into the localized reason). */
   params: Record<string, string>;
+  /** `schema`: the NIST OSCAL JSON schema; `talos`: a TALOS rule (creator, import-profile). Set by
+   * the compliance service (src/data/complianceCheck.ts); absent on raw schema-error conversions. */
+  source?: 'schema' | 'talos';
 }
 
 export type ComplianceStatus = 'compliant' | 'non-compliant' | 'unchecked';
+// 'compliant' = valid against the vendored NIST schema of the model AND no TALOS-rule finding.
 
 export interface ComplianceReport {
   /** `unchecked`: no schema is bundled for this model (e.g. assessment layer, later tickets). */
@@ -102,7 +114,7 @@ function hintFor(item: unknown): string | undefined {
 }
 
 /** Segments below the wrapper key, array items numbered with a hint read from the document. */
-function pathFor(doc: unknown, pointer: string): IssuePathSegment[] {
+export function pathFor(doc: unknown, pointer: string): IssuePathSegment[] {
   const segs = splitPointer(pointer);
   const out: IssuePathSegment[] = [];
   for (let i = 1; i < segs.length; i++) {

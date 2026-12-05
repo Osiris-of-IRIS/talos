@@ -5,8 +5,6 @@
 import { parseOscalDocument } from '@/models/envelope';
 import { type ImportWarning, type OscalArtifactType } from '@/models/oscalBase';
 import { buildExportDocument } from '@/models/exportDocument';
-import { creatorProblemMessage } from '@/models/creator';
-import { exportBlockers } from './complianceCheck';
 import { applyImportVersionPolicy } from './importVersionPolicy';
 import type { Origin, StoredArtifact } from './db';
 
@@ -63,34 +61,20 @@ function slugify(title: string): string {
   );
 }
 
-/** Default download filename: <type>-<title-slug>-<uuid8>.json */
-export function defaultFilename(record: StoredArtifact): string {
-  const title = (record.artifact as { metadata?: { title?: string } })?.metadata?.title ?? 'artifact';
-  return `${record.type}-${slugify(title)}-${record.uuid.slice(0, 8)}.json`;
-}
-
 /**
- * Problems that *block* any export, even as a draft (ADR-0019: mandatory creator with name +
- * email), as English text for logs and the bulk-zip skip list. Draft-friendly: this gates export,
- * never editing. OSCAL schema compliance is *not* checked here: a non-compliant artifact may still
- * be downloaded as a draft after the user saw every non-compliant field (ADR-0040; the async check
- * and the draft dialog live in src/data/complianceCheck.ts and src/features/shared/useExportDownload).
- * Title, version and the other required OSCAL fields are therefore schema issues, not blockers.
+ * Default download filename: `<type>-<title-slug>-<uuid8>.json`; a draft (not compliant, ADR-0040)
+ * gets a `-draft` suffix — only the name changes, never the content (PO decision 2026-12-05).
  */
-export function validateForExport(record: StoredArtifact): string[] {
-  return exportBlockers(record).map(creatorProblemMessage);
+export function defaultFilename(record: StoredArtifact, options: { draft?: boolean } = {}): string {
+  const title = (record.artifact as { metadata?: { title?: string } })?.metadata?.title ?? 'artifact';
+  return `${record.type}-${slugify(title)}-${record.uuid.slice(0, 8)}${options.draft ? '-draft' : ''}.json`;
 }
 
 /**
- * Trigger a browser download of the artifact as OSCAL JSON (thin DOM wrapper). Throws when an
- * export blocker applies (missing a valid creator, ADR-0019) so the caller can surface it. Callers
- * decide about drafts first (ADR-0040, `useExportDownload`).
+ * Trigger a browser download of the artifact as OSCAL JSON (thin DOM wrapper). Never blocked:
+ * callers decide about drafts first (ADR-0040, `useExportDownload`) and pass the draft filename.
  */
 export function downloadArtifact(record: StoredArtifact, filename?: string): void {
-  const problems = validateForExport(record);
-  if (problems.length > 0) {
-    throw new Error(`Cannot export: ${problems.join(' ')}`);
-  }
   downloadTextFile(serializeArtifact(record), filename ?? defaultFilename(record));
 }
 

@@ -656,6 +656,7 @@
   "export_dialog_intro": "\"{title}\" is not OSCAL {version} compliant. You can download it as a draft, but other OSCAL tools may reject the file. Fix these fields to get a compliant file:",
   "export_dialog_bulk_intro": "{count} of the selected artifacts are not OSCAL {version} compliant. They can be included as drafts, but other OSCAL tools may reject them:",
   "export_dialog_download_draft": "Download as draft",
+  "export_dialog_draft_filename": "The file name gets the suffix \"-draft\"; the content is the same as a regular export.",
   "export_dialog_download_bulk": "Download, including drafts",
   "export_blocked": "Cannot export: {problems}",
   "gate_blocked_title": "\"{title}\" cannot be used here: it is not OSCAL {version} compliant.",

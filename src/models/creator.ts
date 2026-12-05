@@ -4,7 +4,10 @@
  * defined in `metadata/parties`) has both a name and at least one email address.
  *
  * In OSCAL, `creator` is a reserved role id. This module is the single source of truth for the
- * rule; it is surfaced non-blocking in the editor and enforced at export (ADR-0007/T-151 path).
+ * rule; it is surfaced non-blocking in the editor and, since the PO decision of 2026-12-05
+ * (ADR-0019/ADR-0040 amendments), reported as a TALOS-rule compliance issue
+ * (src/data/talosRules.ts): it makes the artifact non-compliant — listed with the other issues,
+ * blocked as a workflow input — but never blocks a (draft) download.
  */
 import type { Metadata, Party } from './oscalBase';
 
@@ -37,6 +40,8 @@ export interface CreatorProblem {
   code: CreatorProblemCode;
   /** `label`: the party's name or `party <uuid8>`, for the per-party codes. */
   params: Record<string, string>;
+  /** The party concerned (per-party codes), so the problem can be located in the document. */
+  partyUuid?: string;
 }
 
 /** The creator rule as structured problems (empty ⇒ valid). Single source for `validateCreator`. */
@@ -49,12 +54,14 @@ export function creatorProblems(metadata: Metadata): CreatorProblem[] {
   for (const uuid of rp.partyUuids) {
     const party = parties.find((p) => p.uuid === uuid);
     if (!party) {
-      problems.push({ code: 'creator-party-undefined', params: {} });
+      problems.push({ code: 'creator-party-undefined', params: {}, partyUuid: uuid });
       continue;
     }
     const label = party.name?.trim() || `party ${party.uuid.slice(0, 8)}`;
-    if (!party.name || party.name.trim().length === 0) problems.push({ code: 'creator-party-no-name', params: { label } });
-    if (!hasEmail(party)) problems.push({ code: 'creator-party-no-email', params: { label } });
+    if (!party.name || party.name.trim().length === 0) {
+      problems.push({ code: 'creator-party-no-name', params: { label }, partyUuid: uuid });
+    }
+    if (!hasEmail(party)) problems.push({ code: 'creator-party-no-email', params: { label }, partyUuid: uuid });
   }
   return problems;
 }

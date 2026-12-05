@@ -1,9 +1,10 @@
 /**
  * Validate on export (ADR-0040, PO decision backlog #3): a compliant artifact downloads at once; a
  * non-compliant one opens the draft dialog naming every non-compliant field (localized path +
- * reason) and downloads only after "Download as draft"; the ADR-0019 creator rule still blocks.
- * Bulk zip download includes drafts after the same confirmation. Detail and list pages show the
- * compliance status. Every downloaded file carries "$schema".
+ * reason) and downloads only after "Download as draft". A missing creator (ADR-0019) no longer
+ * blocks: it is a TALOS-rule issue listed like any other (PO 2026-12-05). Draft files get a
+ * `-draft` filename suffix, content unchanged. Bulk zip download includes drafts after the same
+ * confirmation. Detail and list pages show the compliance status. Every file carries "$schema".
  * Decision IDs: ADR-0001, ADR-0040, ADR-0019, ADR-0027, ADR-0012.
  * Covers TEST-SCHEMA-07.
  */
@@ -15,7 +16,7 @@ import { IDBFactory } from 'fake-indexeddb';
 import { unzipSync, strFromU8 } from 'fflate';
 import { _resetDbForTests } from '@/data/db';
 import { ArtifactRepository } from '@/data/artifactRepository';
-import { parseOscalUpload } from '@/data/fileIo';
+import { parseOscalUpload, serializeArtifact } from '@/data/fileIo';
 import { _resetComplianceForTests, getComplianceStats } from '@/data/complianceCheck';
 import { ToastProvider } from '@/shared/toast';
 import { I18nProvider } from '@/shared/i18n';
@@ -27,6 +28,8 @@ import { OSCAL_SCHEMA_IDS } from '@/models/schemaValidator';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import type { Metadata } from '@/models/oscalBase';
 import sspJson from '../data/ssp-minimal.json';
+import profileJson from '../data/profile-minimal.json';
+import type { Profile } from '@/models/profile';
 
 const repo = () => ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan');
 
@@ -48,7 +51,15 @@ function withCreator(md: Metadata): Metadata {
   };
 }
 
+/** The profile ssp-minimal.json imports (`#bbbbbbbb-…`), so its import-profile resolves (TALOS rule). */
+async function seedImportedProfile(): Promise<void> {
+  const { record } = parseOscalUpload<Profile>(JSON.stringify(profileJson));
+  const uuid = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  await ArtifactRepository.forType<Profile>('profile').create({ ...record, uuid, artifact: { ...record.artifact, uuid } });
+}
+
 async function seedCompliantSsp(): Promise<string> {
+  await seedImportedProfile();
   const { record } = parseOscalUpload<SystemSecurityPlan>(JSON.stringify(sspJson));
   record.artifact.metadata = withCreator(record.artifact.metadata);
   await repo().create(record);
@@ -81,20 +92,24 @@ function readBlob(blob: Blob, as: 'text' | 'buffer'): Promise<string | ArrayBuff
   });
 }
 
-/** Capture every Blob handed to a download link. */
+/** Capture every Blob handed to a download link, and the link's filename. */
 let blobs: Blob[] = [];
+let filenames: string[] = [];
 beforeEach(() => {
   globalThis.indexedDB = new IDBFactory();
   _resetDbForTests();
   _resetComplianceForTests();
   useSspsStore.setState({ items: [], loading: false, error: null, selected: new Set() });
   blobs = [];
+  filenames = [];
   globalThis.URL.createObjectURL = vi.fn((b: Blob) => {
     blobs.push(b);
     return 'blob:x';
   });
   globalThis.URL.revokeObjectURL = vi.fn();
-  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    filenames.push(this.download);
+  });
 });
 
 afterEach(() => {
@@ -127,6 +142,8 @@ describe('single-artifact export', () => {
     expect(screen.queryByTestId('export-dialog')).not.toBeInTheDocument();
     const json = JSON.parse(await readBlob(blobs[0]!, 'text')) as Record<string, unknown>;
     expect(json.$schema).toBe(OSCAL_SCHEMA_IDS.systemSecurityPlan);
+    expect(filenames[0]).toMatch(/^systemSecurityPlan-.*-aaaaaaaa\.json$/);
+    expect(filenames[0]).not.toMatch(/-draft/);
   });
 
   it('a non-compliant SSP opens the draft dialog naming every non-compliant field; download only on confirm', async () => {
@@ -148,15 +165,21 @@ describe('single-artifact export', () => {
       'System characteristics › System information › Information types: Required field is missing.',
       'System implementation › Components: Required field is missing.',
       'Control implementation › Implemented requirements: Required field is missing.',
+      "Imported profile › Reference (href): No profile imported (TALOS rule). Pick a profile as the SSP's baseline.",
     ]);
     expect(blobs).toHaveLength(0);
 
     await user.click(within(dialog).getByTestId('export-draft-download'));
     await waitFor(() => expect(blobs).toHaveLength(1));
     expect(screen.queryByTestId('export-dialog')).not.toBeInTheDocument();
-    const json = JSON.parse(await readBlob(blobs[0]!, 'text')) as Record<string, unknown>;
+    const text = await readBlob(blobs[0]!, 'text');
+    const json = JSON.parse(text) as Record<string, unknown>;
     expect(json.$schema).toBe(OSCAL_SCHEMA_IDS.systemSecurityPlan);
     expect(getComplianceStats().draftExports).toBe(1);
+    // PO 2026-12-05: a draft only gets a `-draft` filename suffix; the content is unchanged.
+    expect(filenames[0]).toMatch(/^systemSecurityPlan-draft-ssp-[0-9a-f]{8}-draft\.json$/);
+    const record = (await repo().getAll())[0]!;
+    expect(text).toBe(serializeArtifact(record));
   });
 
   it('cancel closes the draft dialog without downloading', async () => {
@@ -183,16 +206,33 @@ describe('single-artifact export', () => {
     );
   });
 
-  it('the creator rule (ADR-0019) still blocks: error toast, no dialog, no download', async () => {
+  it('a missing creator no longer blocks (PO 2026-12-05): it is listed in the draft dialog and the draft downloads', async () => {
     const user = userEvent.setup();
     renderDetail(await seedDraftSsp(false));
     await screen.findByTestId('ssp-detail');
     await user.click(screen.getByTestId('download-artifact'));
-    const toast = await screen.findByTestId('toast');
-    expect(toast).toHaveAttribute('data-level', 'error');
-    expect(toast).toHaveTextContent(/Cannot export.*creator/i);
-    expect(screen.queryByTestId('export-dialog')).not.toBeInTheDocument();
-    expect(blobs).toHaveLength(0);
+    const dialog = await screen.findByTestId('export-dialog');
+    expect(screen.queryByTestId('toast')).not.toBeInTheDocument();
+    const lines = within(dialog).getAllByTestId('compliance-issue').map((li) => li.textContent);
+    expect(lines).toContain(
+      "Metadata › Responsible parties: No creator assigned (TALOS rule, ADR-0019). Assign a responsible party to the 'creator' role.",
+    );
+    await user.click(within(dialog).getByTestId('export-draft-download'));
+    await waitFor(() => expect(blobs).toHaveLength(1));
+    expect(filenames[0]).toMatch(/-draft\.json$/);
+  });
+
+  it('an artifact whose only problem is the missing creator is still a draft (non-compliant), not compliant', async () => {
+    await seedImportedProfile();
+    const { record } = parseOscalUpload<SystemSecurityPlan>(JSON.stringify(sspJson));
+    await repo().create(record);
+    const user = userEvent.setup();
+    renderDetail(record.uuid);
+    const badge = await screen.findByTestId('compliance-badge');
+    await waitFor(() => expect(badge).toHaveAttribute('data-status', 'non-compliant'));
+    expect(badge).toHaveTextContent('1');
+    await user.click(screen.getByTestId('download-artifact'));
+    expect(within(await screen.findByTestId('export-dialog')).getAllByTestId('compliance-issue')).toHaveLength(1);
   });
 
   it('the detail page lists the issues behind the compliance badge', async () => {
@@ -200,9 +240,9 @@ describe('single-artifact export', () => {
     renderDetail(await seedDraftSsp());
     const badge = await screen.findByTestId('compliance-badge');
     await waitFor(() => expect(badge).toHaveAttribute('data-status', 'non-compliant'));
-    expect(badge).toHaveTextContent('4');
+    expect(badge).toHaveTextContent('5');
     await user.click(badge);
-    expect(await screen.findAllByTestId('compliance-issue')).toHaveLength(4);
+    expect(await screen.findAllByTestId('compliance-issue')).toHaveLength(5);
   });
 });
 
@@ -236,12 +276,15 @@ describe('bulk zip export (ADR-0027)', () => {
 
     const dialog = await screen.findByTestId('export-dialog');
     expect(dialog).toHaveTextContent('Draft SSP');
-    expect(within(dialog).getAllByTestId('compliance-issue')).toHaveLength(4);
+    expect(within(dialog).getAllByTestId('compliance-issue')).toHaveLength(5);
     expect(blobs).toHaveLength(0);
     await user.click(within(dialog).getByTestId('export-draft-download'));
     await waitFor(() => expect(blobs).toHaveLength(1));
     const files = unzipSync(new Uint8Array(await readBlob(blobs[0]!, 'buffer')));
     expect(Object.keys(files)).toHaveLength(2);
+    // the draft's entry carries the -draft suffix, the compliant one does not
+    expect(Object.keys(files).filter((n) => n.endsWith('-draft.json'))).toHaveLength(1);
+    expect(Object.keys(files).filter((n) => n.includes('beispiel-ssp'))[0]).not.toMatch(/-draft/);
     for (const bytes of Object.values(files)) {
       expect((JSON.parse(strFromU8(bytes)) as Record<string, unknown>).$schema).toBe(
         OSCAL_SCHEMA_IDS.systemSecurityPlan,

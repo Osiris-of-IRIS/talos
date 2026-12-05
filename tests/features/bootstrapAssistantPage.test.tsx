@@ -16,6 +16,7 @@ import type { SystemSecurityPlan } from '@/models/ssp';
 import type { Profile } from '@/models/profile';
 import { BootstrapAssistantPage } from '@/features/bootstrap/BootstrapAssistantPage';
 import catalogDoc from '../data/catalog-target-object-categories.json';
+import { wireWithTestCreator, withTestCreatorMetadata } from '../helpers/testCreator';
 
 vi.mock('@/data/targetObjectCategoryLoader', () => ({
   loadTargetObjectCategories: vi.fn(async () => ({
@@ -34,11 +35,12 @@ beforeEach(() => {
 });
 
 async function seedCatalog() {
+  // A creator makes the baseline compliant (TALOS rule, PO 2026-12-05) — bootstrap gates it (G8).
   await ArtifactRepository.forType('catalog').create({
     uuid: catalogDoc.catalog.uuid,
     type: 'catalog',
     origin: 'user',
-    artifact: catalogDoc.catalog,
+    artifact: wireWithTestCreator(catalogDoc).catalog,
   });
 }
 
@@ -121,6 +123,7 @@ describe('BootstrapAssistantPage', () => {
     await waitFor(() => expect(screen.getByTestId('bootstrap-catalog-select')).toBeInTheDocument());
     await user.selectOptions(screen.getByTestId('bootstrap-catalog-select'), catalogDoc.catalog.uuid);
     await user.click(screen.getByTestId('bootstrap-methodology-bsi'));
+    await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
     await user.click(screen.getByTestId('bootstrap-generate'));
 
     await waitFor(() => expect(screen.getByTestId('bootstrap-result')).toBeInTheDocument());
@@ -144,9 +147,11 @@ describe('BootstrapAssistantPage', () => {
     );
     await waitFor(() => expect(screen.getByTestId('bootstrap-catalog-select')).toBeInTheDocument());
     await user.selectOptions(screen.getByTestId('bootstrap-catalog-select'), catalogDoc.catalog.uuid);
+    await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
     await user.click(screen.getByTestId('bootstrap-generate'));
     await waitFor(() => expect(screen.getByTestId('bootstrap-result')).toBeInTheDocument());
 
+    await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
     await user.click(screen.getByTestId('bootstrap-generate'));
     await waitFor(() => expect(screen.getByTestId('bootstrap-result')).toHaveTextContent('0 SSP(s) created'));
 
@@ -170,6 +175,7 @@ describe('BootstrapAssistantPage', () => {
     await user.click(screen.getByTestId('bootstrap-methodology-single-system'));
     await user.selectOptions(screen.getByTestId('bootstrap-single-asset-select'), 'C001');
     await user.selectOptions(screen.getByTestId('bootstrap-single-source-select'), catalogDoc.catalog.uuid);
+    await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
     await user.click(screen.getByTestId('bootstrap-generate'));
 
     await waitFor(() => expect(screen.getByTestId('bootstrap-result')).toBeInTheDocument());
@@ -189,7 +195,7 @@ describe('BootstrapAssistantPage', () => {
         origin: 'user',
         artifact: {
           uuid: '9f9f9f9f-0000-4000-8000-000000000001',
-          metadata: { title: 'Baseline Profile', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+          metadata: withTestCreatorMetadata({ title: 'Baseline Profile', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
           imports: [{ href: `#${catalogDoc.catalog.uuid}`, includeAll: {} }],
         } as Profile,
       });
@@ -208,6 +214,7 @@ describe('BootstrapAssistantPage', () => {
       expect(screen.getByTestId('bootstrap-single-source-select')).toHaveTextContent('Baseline Profile'),
     );
     await user.selectOptions(screen.getByTestId('bootstrap-single-source-select'), '9f9f9f9f-0000-4000-8000-000000000001');
+    await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
     await user.click(screen.getByTestId('bootstrap-generate'));
 
     await waitFor(() => expect(screen.getByTestId('bootstrap-result')).toBeInTheDocument());

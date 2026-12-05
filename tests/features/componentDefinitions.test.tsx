@@ -181,7 +181,7 @@ describe('bulk selection (ADR-0027)', () => {
     expect(screen.queryByTestId('compdef-bulk-actions')).not.toBeInTheDocument();
   });
 
-  it('download-selected surfaces a skip warning for an item with no valid creator (ADR-0019), without downloading', async () => {
+  it('download-selected: an item without a creator is a draft, not skipped (PO 2026-12-05)', async () => {
     const user = userEvent.setup();
     await act(async () => {
       await useComponentDefinitionsStore.getState().importFromText(goldenText); // no creator by default
@@ -190,10 +190,9 @@ describe('bulk selection (ADR-0027)', () => {
     await user.click(screen.getByTestId('compdef-select-item'));
     await user.click(screen.getByTestId('compdef-download-selected'));
 
-    const toast = await screen.findByTestId('toast');
-    expect(toast).toHaveAttribute('data-level', 'warning');
-    expect(toast).toHaveTextContent('1');
-    expect(toast).toHaveTextContent('Passwortrichtlinie');
+    const dialog = await screen.findByTestId('export-dialog');
+    expect(dialog).toHaveTextContent('Passwortrichtlinie');
+    expect(dialog).toHaveTextContent('No creator assigned (TALOS rule, ADR-0019)');
   });
 
   it('delete-selected asks for confirmation and removes the selected items on confirm', async () => {
@@ -244,15 +243,15 @@ describe('detail page', () => {
     expect(await screen.findByTestId('compdef-not-found')).toBeInTheDocument();
   });
 
-  it('blocks download and shows an error when the artifact has no valid creator (ADR-0019)', async () => {
+  it('no longer blocks download without a creator: the draft dialog lists it (PO 2026-12-05, ADR-0019 amendment)', async () => {
     const user = userEvent.setup();
-    // minimal fixture: role "provider", no creator -> not exportable
+    // minimal fixture: role "provider", no creator -> a draft, not blocked
     const uuid = await useComponentDefinitionsStore.getState().importFromText(goldenText);
     renderDetailAt(uuid);
     await screen.findByTestId('compdef-detail');
     await user.click(screen.getByRole('button', { name: /Download OSCAL/ }));
-    const toast = await screen.findByTestId('toast');
-    expect(toast).toHaveAttribute('data-level', 'error');
-    expect(toast).toHaveTextContent(/Cannot export.*creator/i);
+    const dialog = await screen.findByTestId('export-dialog');
+    expect(dialog).toHaveTextContent('No creator assigned (TALOS rule, ADR-0019)');
+    expect(screen.queryByTestId('toast')).not.toBeInTheDocument();
   });
 });

@@ -8,6 +8,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { useEnglishUi } from './i18nHelpers';
 import { TARGET_OBJECT_CATEGORIES_URL } from '../../src/config';
+import { withCreatorUpload } from './fixtureHelpers';
 
 const assetTypesCsv = fileURLToPath(new URL('../data/golden/recplast/asset_types.csv', import.meta.url));
 const assetsCsv = fileURLToPath(new URL('../data/golden/recplast/assets.csv', import.meta.url));
@@ -72,7 +73,7 @@ test('generates SSPs (NIST-style) from the uploaded asset list, then updates in 
   await expect(page.getByTestId('assets-count')).toBeVisible();
 
   await page.goto('/#/catalogs');
-  await page.getByTestId('catalog-upload-input').setInputFiles(catalogFixture);
+  await page.getByTestId('catalog-upload-input').setInputFiles(withCreatorUpload(catalogFixture));
   await expect(page.getByTestId('catalog-item')).toHaveCount(1);
 
   await page.goto('/#/bootstrap');
@@ -89,8 +90,9 @@ test('generates SSPs (NIST-style) from the uploaded asset list, then updates in 
 
   await page.getByRole('link', { name: 'View SSPs' }).click();
   await expect(page).toHaveURL(/#\/ssps/);
-  const sspCountAfterFirstRun = await page.getByTestId('ssp-item').count();
-  expect(sspCountAfterFirstRun).toBe(firstCreatedCount);
+  // Auto-waiting count (a bare .count() raced the list's IndexedDB load).
+  await expect(page.getByTestId('ssp-item')).toHaveCount(firstCreatedCount);
+  const sspCountAfterFirstRun = firstCreatedCount;
 
   // Regression: every generated SSP must have a non-empty, clickable title (metadata.title was
   // once left blank by the generator, making the list-page link invisible/unclickable).

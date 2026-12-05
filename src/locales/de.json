@@ -656,6 +656,7 @@
   "export_dialog_intro": "„{title}“ ist nicht OSCAL-{version}-konform. Sie können die Datei als Entwurf herunterladen, andere OSCAL-Werkzeuge lehnen sie aber möglicherweise ab. Korrigieren Sie diese Felder für eine konforme Datei:",
   "export_dialog_bulk_intro": "{count} der ausgewählten Artefakte sind nicht OSCAL-{version}-konform. Sie können als Entwürfe mitgeladen werden, andere OSCAL-Werkzeuge lehnen sie aber möglicherweise ab:",
   "export_dialog_download_draft": "Als Entwurf herunterladen",
+  "export_dialog_draft_filename": "Der Dateiname erhält die Endung „-draft“; der Inhalt entspricht einem regulären Export.",
   "export_dialog_download_bulk": "Mit Entwürfen herunterladen",
   "export_blocked": "Export nicht möglich: {problems}",
   "gate_blocked_title": "„{title}“ kann hier nicht verwendet werden: Es ist nicht OSCAL-{version}-konform.",

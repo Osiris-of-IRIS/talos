@@ -23,6 +23,7 @@ import catalogJson from '../data/catalog-minimal.json';
 import { createSspGroup } from '@/data/sspGroupRepository';
 import { ToastProvider } from '@/shared/toast';
 import { importComponentFromDefinition } from '@/features/ssps/componentImport';
+import { withTestCreatorMetadata, wireWithTestCreator } from '../helpers/testCreator';
 
 const sspRepo = () => ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan');
 const cdRepo = () => ArtifactRepository.forType<ComponentDefinition>('componentDefinition');
@@ -49,7 +50,7 @@ async function seedComponentDefinition() {
     origin: 'user',
     artifact: {
       uuid: cdUuid,
-      metadata: { title: 'nginx CD', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+      metadata: withTestCreatorMetadata({ title: 'nginx CD', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
       components: [
         {
           uuid: 'c0c0c0c0-0000-4000-8000-00000000c0c0',
@@ -71,7 +72,7 @@ async function seedComponentDefinitionWithRequirement() {
     origin: 'user',
     artifact: {
       uuid: cdUuid,
-      metadata: { title: 'nginx CD', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+      metadata: withTestCreatorMetadata({ title: 'nginx CD', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
       components: [
         {
           uuid: 'c0c0c0c0-0000-4000-8000-00000000c0c0',
@@ -278,7 +279,7 @@ describe('control implementation — requirements, by-components, status', () =>
   });
 
   it('control-id search shows "{label|id} {title}" display text, unscoped across all workspace catalogs (item 7)', async () => {
-    const { record } = parseOscalUpload<Catalog>(JSON.stringify(catalogJson));
+    const { record } = parseOscalUpload<Catalog>(JSON.stringify(wireWithTestCreator(catalogJson)));
     await catalogRepo().create({ uuid: record.uuid, type: 'catalog', origin: 'imported', artifact: record.artifact });
 
     const user = userEvent.setup();
@@ -320,7 +321,7 @@ describe('import-profile picker — resolution + apply-time "add all controls" o
       origin: 'user',
       artifact: {
         uuid: catalogUuid,
-        metadata: { title: 'Source Catalog', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+        metadata: withTestCreatorMetadata({ title: 'Source Catalog', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
         controls: [
           { id: 'CTRL-1', title: 'Control One' },
           { id: 'CTRL-2', title: 'Control Two' },
@@ -337,7 +338,7 @@ describe('import-profile picker — resolution + apply-time "add all controls" o
       origin: 'user',
       artifact: {
         uuid: profileUuid,
-        metadata: { title, version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+        metadata: withTestCreatorMetadata({ title, version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
         imports,
       },
     });
@@ -439,7 +440,7 @@ describe('loaded (existing) SSP — sections and rows collapsed by default', () 
       origin: 'user',
       artifact: {
         uuid,
-        metadata: { title: 'Loaded SSP', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+        metadata: withTestCreatorMetadata({ title: 'Loaded SSP', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
         importProfile: { href: '' },
         systemCharacteristics: {
           systemIds: [],
@@ -527,7 +528,7 @@ describe('group membership (T-512, ADR-0037)', () => {
       origin: 'user',
       artifact: {
         uuid,
-        metadata: { title: 'Bootstrapped SSP', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+        metadata: withTestCreatorMetadata({ title: 'Bootstrapped SSP', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
         importProfile: { href: '' },
         systemCharacteristics: {
           systemIds: [{ id: 'sys-1' }],
@@ -585,7 +586,7 @@ describe('apply to... propagation (T-512, ADR-0037)', () => {
       origin: 'user',
       artifact: {
         uuid: 'cdcdcdcd-0000-4000-8000-00000000cd01',
-        metadata: { title: 'Shared CD', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+        metadata: withTestCreatorMetadata({ title: 'Shared CD', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
         components: [definedComponent],
       },
     });

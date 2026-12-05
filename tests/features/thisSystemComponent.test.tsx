@@ -19,7 +19,8 @@ import { buildExportDocument } from '@/models/exportDocument';
 import { loadSchemaValidator } from '@/models/schemaValidator';
 import { SspEditorPage } from '@/features/ssps/SspEditorPage';
 import { applyBootstrapPlans } from '@/features/bootstrap/applyPlans';
-import { ISMS_CORRELATION_KEY, buildIsmsSystemCharacteristics, buildControlImplementation } from '@/features/bootstrap/planBuilders';
+import { buildIsmsSystemCharacteristics, buildControlImplementation } from '@/features/bootstrap/planBuilders';
+import { ISMS_CORRELATION_KEY } from '@/features/bootstrap/bootstrapProvenance';
 import {
   THIS_SYSTEM_COMPONENT_TYPE,
   createThisSystemComponent,
