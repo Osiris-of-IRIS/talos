@@ -48,6 +48,7 @@ adr_coverage_required:
   - ADR-0035 # risk coverage: threat catalog loader, per-SSP bucket reduction, workspace averages
   - ADR-0039 # BSI upstream: follow live main, layout-aware index, non-silent upstream errors
   - ADR-0040 # OSCAL schema validation (build-time validators), draft export, compliance gate
+  - ADR-0041 # user settings module: typed schema, versioned + migrated, validated upload/download, live
 
 # Golden OSCAL fixtures under tests/data/ (ADR-0001 golden-data rule).
 #   kind: oscal-document -> full document with a single wrapper key == artifact_type;
@@ -78,6 +79,23 @@ golden_data:
   - path: tests/data/component-definition-with-creator.json
     kind: oscal-document
     artifact_type: component-definition
+  # User-settings files (ADR-0041): kind talos-settings -> format marker + version checked against
+  # USER_SETTINGS_VERSION (src/models/userSettings.ts); verdict valid | older | invalid (+ .expected.json).
+  - path: tests/data/settings/user-settings-v1-valid.json
+    kind: talos-settings
+    verdict: valid
+  - path: tests/data/settings/user-settings-v1-unknown-keys.json
+    kind: talos-settings
+    verdict: valid
+  - path: tests/data/settings/user-settings-v0-legacy.json
+    kind: talos-settings
+    verdict: older
+  - path: tests/data/settings/user-settings-invalid.json
+    kind: talos-settings
+    verdict: invalid
+  - path: tests/data/settings/user-settings-newer-version.json
+    kind: talos-settings
+    verdict: invalid
   - path: tests/data/component-definition-with-import.json
     kind: oscal-document
     artifact_type: component-definition
@@ -391,13 +409,13 @@ suites:
     adr_refs: [ADR-0001, ADR-0002, ADR-0010, ADR-0012]
 
   - id: TEST-I18N-01
-    title: "i18n: de/en key parity, interpolation, fallback chain, provider default + persistence"
+    title: "i18n: de/en key parity, interpolation, fallback chain, provider default + persistence (language from the user settings, ADR-0041)"
     file: tests/shared/i18n.test.tsx
     type: unit
     runner: vitest
     status: implemented
     feature: PLAT-004
-    adr_refs: [ADR-0001, ADR-0012]
+    adr_refs: [ADR-0001, ADR-0012, ADR-0041]
 
   - id: TEST-CTRLID-01
     title: "Control-id resolution: literal id vs. \"_{uuid}\" alt-identifier reference"
@@ -490,16 +508,59 @@ suites:
     runner: vitest
     status: implemented
     feature: PLAT-006
-    adr_refs: [ADR-0001, ADR-0019, ADR-0033]
+    adr_refs: [ADR-0001, ADR-0019, ADR-0033, ADR-0041]
 
   - id: TEST-SETTINGS-02
-    title: "Settings page: loads/saves the default creator identity, auto-generates + persists a stable uuid on first save (reused, not re-minted, on later saves), respects a user-supplied uuid, clear button"
+    title: "Settings page: loads/saves the default creator identity, auto-generates + persists a stable uuid on first save (reused, not re-minted, on later saves), respects a valid user-supplied uuid, refuses a malformed one with a localized error, clear button"
     file: tests/features/settingsPage.test.tsx
     type: component
     runner: vitest
     status: implemented
     feature: PLAT-006
-    adr_refs: [ADR-0001, ADR-0004, ADR-0033]
+    adr_refs: [ADR-0001, ADR-0004, ADR-0033, ADR-0041]
+
+  # ---- User settings module (PLAT-006, ADR-0041) -------------------------------------
+  - id: TEST-USET-01
+    title: "User-settings schema: defaults, validation with structured problems (type/enum/uuid/too-long/format/version), unknown keys ignored with warnings, v0 → v1 migration, newer version refused, malformed JSON, file round-trip — golden files"
+    file: tests/models/userSettings.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-006
+    adr_refs: [ADR-0001, ADR-0041, ADR-0033, ADR-0012, ADR-0020]
+    golden:
+      - tests/data/settings/user-settings-v1-valid.json
+      - tests/data/settings/user-settings-v1-unknown-keys.json
+      - tests/data/settings/user-settings-v0-legacy.json
+      - tests/data/settings/user-settings-invalid.json
+      - tests/data/settings/user-settings-newer-version.json
+
+  - id: TEST-USET-02
+    title: "User-settings store: load defaults / stored / legacy v0 row + localStorage theme migration / invalid stored record / unreadable IndexedDB (never throws), live subscriber updates, refused invalid change, all-or-nothing file import, export; structured logs with decision_ids + metrics"
+    file: tests/data/userSettingsStore.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-006
+    adr_refs: [ADR-0001, ADR-0041, ADR-0004, ADR-0020, ADR-0033]
+
+  - id: TEST-USET-03
+    title: "Settings in the app: language/theme/this-system apply without reload and stay in sync with the topbar; download → clear site data → upload restores every setting; invalid, malformed, newer-version and non-settings files refused with localized errors (de/en); unknown keys warned"
+    file: tests/features/userSettingsPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-006
+    adr_refs: [ADR-0001, ADR-0041, ADR-0012, ADR-0020, ADR-0033]
+
+  - id: TEST-THISSYS-01
+    title: "this-system default component: seeded by the SSP editor and bootstrap when the setting is on, absent when off, never added to existing SSPs or twice, marked in the editor; seeded component + by-component reference are schema-valid"
+    file: tests/features/thisSystemComponent.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0023, ADR-0040, ADR-0041]
 
   # ---- Persistence & file I/O (PLAT-003) ------------------------------------------
   - id: TEST-PERS-01

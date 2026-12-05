@@ -4,12 +4,13 @@
  * Missing key -> English -> raw key, so a missing translation never breaks the UI. The context's
  * *default* value (used when no <I18nProvider> is mounted, e.g. isolated component tests)
  * resolves against the English catalog too — the same fallback tier, one level up. The real app
- * always mounts exactly one <I18nProvider> at the root (src/app/App.tsx), which loads the
- * persisted preference from the settings store (ADR-0004) and defaults to DEFAULT_LANGUAGE.
+ * always mounts exactly one <I18nProvider> at the root (src/app/App.tsx), which reads the language
+ * from the user settings (ADR-0041; default DEFAULT_LANGUAGE) and follows every change live.
+ * Decision IDs: ADR-0012, ADR-0041.
  */
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { DEFAULT_LANGUAGE } from '@/config';
-import { getSettings, saveSettings } from '@/data/settingsRepository';
+import { createContext, useContext, useEffect, type ReactNode } from 'react';
+import { updateUserSettings } from '@/data/userSettingsStore';
+import { useUserSettingsState } from './useUserSettings';
 import en from '@/locales/en.json';
 import de from '@/locales/de.json';
 
@@ -56,31 +57,18 @@ interface I18nProviderProps {
 }
 
 export function I18nProvider({ children, language: fixedLanguage }: I18nProviderProps) {
-  const [language, setLanguageState] = useState<Language>(fixedLanguage ?? DEFAULT_LANGUAGE);
-  // Guards against the async settings read resolving *after* a manual setLanguage() call (e.g. a
-  // user switches language before IndexedDB's first-open/upgrade transaction finishes) and
-  // silently reverting it back to the persisted/default value.
-  const manuallySetRef = useRef(false);
-
-  useEffect(() => {
-    if (fixedLanguage) return;
-    let active = true;
-    void getSettings().then((s) => {
-      if (active && !manuallySetRef.current) setLanguageState(s.language);
-    });
-    return () => {
-      active = false;
-    };
-  }, [fixedLanguage]);
+  // The settings store owns the preference; a change from anywhere (topbar, settings page, a
+  // settings-file upload) re-renders here. A change made before the stored settings finished
+  // loading is applied on top of them (updateUserSettings awaits the load), so it is never reverted.
+  const { settings } = useUserSettingsState({ load: !fixedLanguage });
+  const language: Language = fixedLanguage ?? settings.language;
 
   useEffect(() => {
     document.documentElement.setAttribute('lang', language);
   }, [language]);
 
   function setLanguage(lang: Language) {
-    manuallySetRef.current = true;
-    setLanguageState(lang);
-    if (!fixedLanguage) void saveSettings({ language: lang });
+    if (!fixedLanguage) void updateUserSettings({ language: lang });
   }
 
   const value: I18nContextValue = {

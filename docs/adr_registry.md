@@ -45,6 +45,7 @@ the order decisions were made.
 | [ADR-0038](adr/ADR-0038-profile-detail-control-filter.md) | Profile Detail Page Control Text Filter | Approved | ADR-0038 |
 | [ADR-0039](adr/ADR-0039-bsi-upstream-live-main-resilience.md) | BSI Upstream — Follow Live `main`, Layout-Aware Index, Non-Silent Failures (PO Q1) | Approved | ADR-0039 |
 | [ADR-0040](adr/ADR-0040-oscal-schema-validation-compliance-gate.md) | OSCAL Schema Validation, Draft Export and the Compliance Gate for Workflow Inputs (PO Q4, `$schema`) | Approved — amends ADR-0003, ADR-0007, ADR-0018, ADR-0019 | ADR-0040 |
+| [ADR-0041](adr/ADR-0041-user-settings-module.md) | User Settings Module — Typed, Versioned, Validated, Downloadable (PO backlog #3b) | Approved — amends ADR-0012, ADR-0020, ADR-0033 | ADR-0041 |
 
 ## Notes
 

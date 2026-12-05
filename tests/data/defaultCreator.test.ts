@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { applyDefaultCreator } from '@/data/defaultCreator';
 import { CREATOR_ROLE_ID } from '@/models/creator';
 import type { OscalArtifact } from '@/models/oscalBase';
-import type { TalosSettings } from '@/data/db';
+import type { CreatorSettings } from '@/models/userSettings';
 
 function blankArtifact(): OscalArtifact {
   return {
@@ -22,7 +22,7 @@ function blankArtifact(): OscalArtifact {
   };
 }
 
-const baseSettings: TalosSettings = { key: 'app', language: 'en', theme: 'light' };
+const baseSettings: CreatorSettings = { name: '', email: '', uuid: '' };
 
 describe('applyDefaultCreator', () => {
   it('is a no-op when neither name nor email is configured', () => {
@@ -34,13 +34,13 @@ describe('applyDefaultCreator', () => {
 
   it('is a no-op when only a name is configured (no email)', () => {
     const artifact = blankArtifact();
-    const result = applyDefaultCreator(artifact, { ...baseSettings, creatorName: 'Jane Doe' });
+    const result = applyDefaultCreator(artifact, { ...baseSettings, name: 'Jane Doe' });
     expect(result.metadata.parties).toBeUndefined();
   });
 
   it('is a no-op when only an email is configured (no name)', () => {
     const artifact = blankArtifact();
-    const result = applyDefaultCreator(artifact, { ...baseSettings, creatorEmail: 'jane@example.com' });
+    const result = applyDefaultCreator(artifact, { ...baseSettings, email: 'jane@example.com' });
     expect(result.metadata.parties).toBeUndefined();
   });
 
@@ -48,8 +48,8 @@ describe('applyDefaultCreator', () => {
     const artifact = blankArtifact();
     const result = applyDefaultCreator(artifact, {
       ...baseSettings,
-      creatorName: 'Jane Doe',
-      creatorEmail: 'jane@example.com',
+      name: 'Jane Doe',
+      email: 'jane@example.com',
     });
     expect(result.metadata.parties).toHaveLength(1);
     const party = result.metadata.parties![0]!;
@@ -65,9 +65,9 @@ describe('applyDefaultCreator', () => {
     const artifact = blankArtifact();
     const result = applyDefaultCreator(artifact, {
       ...baseSettings,
-      creatorName: 'Jane Doe',
-      creatorEmail: 'jane@example.com',
-      creatorUuid: 'cccccccc-1111-4111-8111-111111111111',
+      name: 'Jane Doe',
+      email: 'jane@example.com',
+      uuid: 'cccccccc-1111-4111-8111-111111111111',
     });
     expect(result.metadata.parties![0]!.uuid).toBe('cccccccc-1111-4111-8111-111111111111');
   });
@@ -76,8 +76,8 @@ describe('applyDefaultCreator', () => {
     const artifact = blankArtifact();
     const result = applyDefaultCreator(artifact, {
       ...baseSettings,
-      creatorName: 'Jane Doe',
-      creatorEmail: 'jane@example.com',
+      name: 'Jane Doe',
+      email: 'jane@example.com',
     });
     expect(result.metadata.parties![0]!.uuid).toMatch(/^[0-9a-f-]{36}$/i);
   });
@@ -88,8 +88,8 @@ describe('applyDefaultCreator', () => {
     artifact.metadata.responsibleParties = [{ roleId: CREATOR_ROLE_ID, partyUuids: ['existing-party'] }];
     const result = applyDefaultCreator(artifact, {
       ...baseSettings,
-      creatorName: 'Jane Doe',
-      creatorEmail: 'jane@example.com',
+      name: 'Jane Doe',
+      email: 'jane@example.com',
     });
     expect(result).toBe(artifact);
     expect(result.metadata.parties).toHaveLength(1);
@@ -98,7 +98,7 @@ describe('applyDefaultCreator', () => {
 
   it('trims whitespace-only name/email as unconfigured', () => {
     const artifact = blankArtifact();
-    const result = applyDefaultCreator(artifact, { ...baseSettings, creatorName: '   ', creatorEmail: '  ' });
+    const result = applyDefaultCreator(artifact, { ...baseSettings, name: '   ', email: '  ' });
     expect(result.metadata.parties).toBeUndefined();
   });
 });

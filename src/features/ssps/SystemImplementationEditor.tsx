@@ -1,10 +1,12 @@
 /**
- * System-implementation editor: components are only ever imported (copied) from workspace
+ * System-implementation editor: components are imported (copied) from workspace
  * component-definitions, never authored from scratch (supervisor decision) — this keeps
- * by-components referencing real, catalogued components. Each import is tracked (provenance +
+ * by-components referencing real, catalogued components. The one exception is the `this-system`
+ * component TALOS seeds into new SSPs when the user setting is on (ADR-0023 amendment, ADR-0041);
+ * it is marked as such here and can be edited or removed like any other component. Each import is tracked (provenance +
  * content-hash snapshot props, ADR-0023) so drift from the source is surfaced as a Δ staleness
  * badge (ADR-0011), with a one-click refresh. Deferred: users, inventory-items.
- * Decision IDs: ADR-0003, ADR-0017, ADR-0023.
+ * Decision IDs: ADR-0003, ADR-0017, ADR-0023, ADR-0041.
  */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -21,6 +23,7 @@ import {
 import { ApplyToControl } from './ApplyToControl';
 import { useGatedSelection } from '@/features/shared/compliance/useInputGate';
 import { SYSTEM_STATUS_STATES } from '@/models/systemStatus';
+import { isThisSystemComponent } from './thisSystem';
 import type { PropagationScope, PropagationResult } from './propagateChange';
 import type { StoredArtifact } from '@/data/db';
 import type { ComponentDefinition, DefinedComponent } from '@/models/componentDefinition';
@@ -184,6 +187,12 @@ export function SystemImplementationEditor({
                 onClick={() => expanded.toggle(c.uuid)}
               >
                 {isOpen ? '▾' : '▸'} {c.title} <small>[{c.type}]</small>
+                {isThisSystemComponent(c) && (
+                  <small data-testid="si-component-this-system" title={t('si_this_system_title')}>
+                    {' '}
+                    {t('si_this_system_badge')}
+                  </small>
+                )}
                 {staleness === 'stale' && (
                   <span data-testid="si-component-stale-badge" title={t('si_stale_title')}>
                     Δ {t('si_stale_label')}

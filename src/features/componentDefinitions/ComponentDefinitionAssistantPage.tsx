@@ -24,7 +24,7 @@ import {
   findSourceEntryByUuid,
   uniqueCatalogControlEntries,
 } from '@/data/catalogResolution';
-import { getSettings } from '@/data/settingsRepository';
+import { loadUserSettings } from '@/data/userSettingsStore';
 import { applyDefaultCreator } from '@/data/defaultCreator';
 import { ensureArtifactResource } from '@/models/backMatter';
 import { componentTypeOptions } from '@/models/componentTypes';
@@ -115,8 +115,8 @@ export function ComponentDefinitionAssistantPage() {
     try {
       let cd = createBlankComponentDefinition();
       cd.metadata.title = t('cdefa_generated_title', { title: componentTitle });
-      const settings = await getSettings();
-      cd = applyDefaultCreator(cd, settings);
+      const settings = await loadUserSettings();
+      cd = applyDefaultCreator(cd, settings.creator);
 
       const resourceUuid = ensureArtifactResource(cd, sourceEntry.uuid, sourceEntry.title);
       const component: DefinedComponent = {

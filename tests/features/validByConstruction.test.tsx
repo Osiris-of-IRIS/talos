@@ -188,7 +188,8 @@ describe('editors and assistants produce compliant artifacts once required field
     await user.selectOptions(screen.getByTestId('si-component-select'), 'Password Policy');
     await waitFor(() => expect(screen.getByTestId('si-import')).toBeEnabled());
     await user.click(screen.getByTestId('si-import'));
-    await waitFor(() => expect(screen.getAllByTestId('si-component')).toHaveLength(1));
+    // + the seeded this-system component (ADR-0041 setting, default on)
+    await waitFor(() => expect(screen.getAllByTestId('si-component')).toHaveLength(2));
 
     await user.click(screen.getByTestId('save-ssp'));
     await waitFor(() => expect(screen.getByTestId('landed')).toBeInTheDocument());
@@ -280,7 +281,7 @@ describe('bootstrap-generated SSPs are validated like any draft (no crash)', () 
     informationTypes: 'Kundendaten',
   };
 
-  it('single-system SSP: system-ids seeded; only components are missing', async () => {
+  it('single-system SSP: system-ids and the this-system component seeded — nothing missing', async () => {
     const { record } = parseOscalUpload<Catalog>(JSON.stringify(catalogJson));
     const { plans } = generateSingleSystem({
       asset: ASSET,
@@ -293,9 +294,7 @@ describe('bootstrap-generated SSPs are validated like any draft (no crash)', () 
     const ssp = await onlyRecord<SystemSecurityPlan>('systemSecurityPlan');
     expect(ssp.artifact.systemCharacteristics.systemIds.length).toBeGreaterThan(0);
     const report = await checkRecordCompliance(ssp);
-    expect(pointers(report)).toEqual([
-      '/system-security-plan/system-implementation/components required',
-    ]);
+    expect(pointers(report)).toEqual([]);
   });
 
   it('system-ids stay stable across a bootstrap re-run', async () => {
@@ -318,7 +317,6 @@ describe('bootstrap-generated SSPs are validated like any draft (no crash)', () 
     const report = await checkRecordCompliance(ssp);
     expect(pointers(report)).toEqual([
       '/system-security-plan/system-characteristics/system-information/information-types required',
-      '/system-security-plan/system-implementation/components required',
     ]);
   });
 });

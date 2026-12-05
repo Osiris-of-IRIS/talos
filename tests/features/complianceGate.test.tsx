@@ -223,7 +223,8 @@ describe('G2 SSP editor › component import from a component-definition', () =>
     await user.selectOptions(screen.getByTestId('si-component-select'), 'Good CD component');
     await waitFor(() => expect(screen.getByTestId('si-import')).toBeEnabled());
     await user.click(screen.getByTestId('si-import'));
-    expect(screen.getAllByTestId('si-component')).toHaveLength(1);
+    // + the seeded this-system component (ADR-0041 setting, default on)
+    expect(screen.getAllByTestId('si-component')).toHaveLength(2);
   });
 });
 

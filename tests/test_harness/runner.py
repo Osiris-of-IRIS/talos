@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TALOS test harness (T-022). Decision IDs: ADR-0001, ADR-0018.
+r"""TALOS test harness (T-022). Decision IDs: ADR-0001, ADR-0018.
 
 An *independent* contract & traceability gate. It does NOT run the JS tests -- Vitest
 (`npm test`) and Playwright (`npm run test:e2e`) do that. Instead it reads the
@@ -67,6 +67,9 @@ _VALID_STATUS = {"implemented", "planned"}
 _AUTHORING_VERSION_RE = re.compile(r"""export const OSCAL_AUTHORING_VERSION\s*=\s*['"]([^'"]+)['"]""")
 _REQUIRED_METADATA_FIELDS = ("title", "last-modified", "version", "oscal-version")
 _VALID_SCHEMA_VERDICTS = {"valid", "invalid"}
+_SETTINGS_VERSION_RE = re.compile(r"export const USER_SETTINGS_VERSION\s*=\s*(\d+)")
+_SETTINGS_FORMAT = "talos-user-settings"
+_VALID_SETTINGS_VERDICTS = {"valid", "older", "invalid"}
 
 
 @dataclass
@@ -95,6 +98,15 @@ def read_authoring_version(repo_root: Path) -> str:
     if not match:
         raise RuntimeError(f"could not read OSCAL_AUTHORING_VERSION from {src}")
     return match.group(1)
+
+
+def read_settings_version(repo_root: Path) -> int:
+    """Current user-settings schema version -- single source: src/models/userSettings.ts (ADR-0041)."""
+    src = repo_root / "src" / "models" / "userSettings.ts"
+    match = _SETTINGS_VERSION_RE.search(src.read_text(encoding="utf-8")) if src.is_file() else None
+    if not match:
+        raise RuntimeError(f"could not read USER_SETTINGS_VERSION from {src}")
+    return int(match.group(1))
 
 
 def load_catalog(path) -> dict:
@@ -277,6 +289,9 @@ def _check_golden(catalog: dict, repo_root: Path) -> list[CheckResult]:
             continue
 
         kind = gd.get("kind", "oscal-document")
+        if kind == "talos-settings":
+            out.append(_check_settings_fixture(rel, path, doc, gd.get("verdict", "valid"), repo_root))
+            continue
         if kind == "fragment":
             key = gd.get("id_field", "id")
             if isinstance(doc, dict) and doc.get(key):
@@ -319,6 +334,46 @@ def _check_golden(catalog: dict, repo_root: Path) -> list[CheckResult]:
             out.append(CheckResult("golden-data", True, f"{rel}: {wrapper} conformant",
                                    decision_ids=did))
     return out
+
+
+def _check_settings_fixture(rel: str, path: Path, doc, verdict: str, repo_root: Path) -> CheckResult:
+    """A user-settings golden file (ADR-0041): carries the format marker; `valid` = current version,
+    `older` = an earlier version (exercises migration), `invalid` = ships `<name>.expected.json`
+    with `ok: false` and >=1 {code, path} error."""
+    did = ["ADR-0001", "ADR-0041"]
+    if verdict not in _VALID_SETTINGS_VERDICTS:
+        return CheckResult("golden-data", False,
+                           f"{rel}: verdict must be one of {sorted(_VALID_SETTINGS_VERDICTS)}, got {verdict!r}",
+                           decision_ids=did)
+    if not isinstance(doc, dict) or doc.get("format") != _SETTINGS_FORMAT:
+        return CheckResult("golden-data", False, f"{rel}: settings file needs \"format\": \"{_SETTINGS_FORMAT}\"",
+                           decision_ids=did)
+    version = doc.get("version")
+    current = read_settings_version(repo_root)
+    if verdict == "invalid":
+        expected = path.with_name(path.stem + ".expected.json")
+        try:
+            report = json.loads(expected.read_text(encoding="utf-8")) if expected.is_file() else None
+        except json.JSONDecodeError:
+            report = None
+        errors = report.get("errors") if isinstance(report, dict) else None
+        if report is None or report.get("ok") is not False or not isinstance(errors, list) or not errors or not all(
+            isinstance(e, dict) and e.get("code") and "path" in e for e in errors
+        ):
+            return CheckResult("golden-data", False,
+                               f"{rel}: invalid settings fixture needs {expected.name} (expected.json) with ok=false and >=1 {{code, path}} error",
+                               decision_ids=did)
+        return CheckResult("golden-data", True, f"{rel}: invalid by design, {len(errors)} expected error(s)",
+                           decision_ids=did)
+    if not isinstance(version, int):
+        return CheckResult("golden-data", False, f"{rel}: settings version must be an integer", decision_ids=did)
+    if verdict == "valid" and version != current:
+        return CheckResult("golden-data", False, f"{rel}: valid settings fixture has version {version}, current is {current}",
+                           decision_ids=did)
+    if verdict == "older" and version >= current:
+        return CheckResult("golden-data", False, f"{rel}: 'older' settings fixture must be older than version {current}",
+                           decision_ids=did)
+    return CheckResult("golden-data", True, f"{rel}: talos-settings v{version} ({verdict})", decision_ids=did)
 
 
 def _check_expected_report(rel: str, path: Path, did: list) -> CheckResult:

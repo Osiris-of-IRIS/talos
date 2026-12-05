@@ -1,4 +1,4 @@
-// SSP editor (create + edit). Decision IDs: ADR-0003, ADR-0017, ADR-0019, ADR-0023, ADR-0032 (feature IMPL-002, T-111, T-204).
+// SSP editor (create + edit). Decision IDs: ADR-0003, ADR-0017, ADR-0019, ADR-0023, ADR-0032, ADR-0040, ADR-0041 (feature IMPL-002, T-111, T-204).
 import { useDraftCompliance, useRecordsCompliance } from '@/features/shared/compliance/useCompliance';
 import { useInputGate } from '@/features/shared/compliance/useInputGate';
 import { gateDecision } from '@/models/compliance';
@@ -26,6 +26,8 @@ import type { SearchItem } from '@/shared/useEntitySearch';
 import { ensureArtifactResource } from '@/models/backMatter';
 import { resolveProfileImportSource, resolveProfileControlIds } from '@/data/profileImportResolution';
 import { useSeedDefaultCreator } from '@/features/shared/useSeedDefaultCreator';
+import { loadUserSettings } from '@/data/userSettingsStore';
+import { withThisSystemComponent } from './thisSystem';
 import { SystemCharacteristicsEditor } from './SystemCharacteristicsEditor';
 import { SystemImplementationEditor } from './SystemImplementationEditor';
 import { SspControlImplementationEditor } from './SspControlImplementationEditor';
@@ -58,6 +60,20 @@ export function SspEditorPage() {
   // but auto-expanded for a brand-new one so authoring can start immediately.
   const sections = useExpandedSet(isNew ? SECTION_IDS : []);
   useSeedDefaultCreator(isNew, setDraft);
+  // A new SSP gets the `this-system` component when the user setting is on (default; ADR-0041,
+  // ADR-0023 amendment). Idempotent, so StrictMode's double effect cannot add two.
+  useEffect(() => {
+    if (!isNew) return;
+    let active = true;
+    void loadUserSettings().then((settings) => {
+      if (active && settings.ssp.seedThisSystemComponent) {
+        setDraft((prev) => (prev ? withThisSystemComponent(prev) : prev));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [isNew]);
   // Live OSCAL compliance of the unsaved draft, debounced (ADR-0040) — never blocks editing or saving.
   const draftCompliance = useDraftCompliance('systemSecurityPlan', draft);
   // Compliance gate (ADR-0040): only an OSCAL-compliant profile can become the SSP's baseline (G1);

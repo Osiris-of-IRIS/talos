@@ -1,7 +1,8 @@
-// App shell: HashRouter + sidebar + routes. Decision IDs: ADR-0002, ADR-0006, ADR-0020, ADR-0012, ADR-0029, ADR-0033.
+// App shell: HashRouter + sidebar + routes. Decision IDs: ADR-0002, ADR-0006, ADR-0020, ADR-0012, ADR-0029, ADR-0033, ADR-0041.
 import { lazy, Suspense } from 'react';
 import { HashRouter, Routes, Route } from 'react-router-dom';
 import { ThemeToggle } from '@/shared/ThemeToggle';
+import { useApplyTheme } from '@/shared/theme';
 import { LanguageSwitcher } from '@/shared/LanguageSwitcher';
 import { I18nProvider } from '@/shared/i18n';
 import { ToastProvider } from '@/shared/toast';
@@ -33,6 +34,8 @@ import './app.css';
 const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })));
 
 export function App() {
+  // Theme is a user setting (ADR-0041): follow it live, wherever it is changed.
+  useApplyTheme();
   return (
     <I18nProvider>
       <ToastProvider>

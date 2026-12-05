@@ -1,0 +1,10 @@
+{
+  "ok": false,
+  "errors": [
+    { "code": "enum", "path": "language" },
+    { "code": "enum", "path": "theme" },
+    { "code": "type", "path": "creator.email" },
+    { "code": "uuid", "path": "creator.uuid" },
+    { "code": "type", "path": "ssp.seedThisSystemComponent" }
+  ]
+}

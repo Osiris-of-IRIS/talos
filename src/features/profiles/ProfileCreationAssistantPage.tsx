@@ -18,7 +18,7 @@ import { useCatalogControlsByUuid } from '@/features/shared/useCatalogControlsBy
 import { useWorkspaceCatalogs } from '@/features/shared/useWorkspaceCatalogs';
 import { useWorkspaceProfiles } from '@/features/shared/useWorkspaceProfiles';
 import { resolveProfileEffectiveControls } from '@/data/profileImportResolution';
-import { getSettings } from '@/data/settingsRepository';
+import { loadUserSettings } from '@/data/userSettingsStore';
 import { applyDefaultCreator } from '@/data/defaultCreator';
 import { loadTargetObjectCategories } from '@/data/targetObjectCategoryLoader';
 import { upstreamErrorMessage, upstreamWarningMessage } from '@/shared/upstreamMessages';
@@ -70,9 +70,9 @@ export function ProfileCreationAssistantPage() {
   }, [showToast]);
 
   // The assistant's draft is always a brand-new document (no edit mode) — seed the global
-  // default creator (Settings page, ADR-0033) once on mount, same as the plain editor.
+  // default creator (user settings, ADR-0033, ADR-0041) once on mount, same as the plain editor.
   useEffect(() => {
-    void getSettings().then((settings) => setDraft((prev) => applyDefaultCreator(prev, settings)));
+    void loadUserSettings().then((settings) => setDraft((prev) => applyDefaultCreator(prev, settings.creator)));
   }, []);
 
   const sourceCatalog = workspaceCatalogs.find((c) => c.uuid === sourcePick);

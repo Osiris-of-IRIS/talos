@@ -1,0 +1,17 @@
+{
+  "format": "talos-user-settings",
+  "version": 1,
+  "language": "de",
+  "theme": "light",
+  "fontSize": 14,
+  "creator": {
+    "name": "Max Mustermann",
+    "email": "max@example.org",
+    "uuid": "",
+    "phone": "+49 30 000000"
+  },
+  "ssp": {
+    "seedThisSystemComponent": true,
+    "autoSave": true
+  }
+}

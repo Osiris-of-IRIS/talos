@@ -91,13 +91,29 @@ export function downloadArtifact(record: StoredArtifact, filename?: string): voi
   if (problems.length > 0) {
     throw new Error(`Cannot export: ${problems.join(' ')}`);
   }
-  const blob = new Blob([serializeArtifact(record)], { type: 'application/json' });
+  downloadTextFile(serializeArtifact(record), filename ?? defaultFilename(record));
+}
+
+/** Trigger a browser download of `text` as a file (thin DOM wrapper, shared by every JSON download). */
+export function downloadTextFile(text: string, filename: string, type = 'application/json'): void {
+  const blob = new Blob([text], { type });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = filename ?? defaultFilename(record);
+  a.download = filename;
   document.body.appendChild(a);
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
+}
+
+/** Read an uploaded file as text (`Blob.text()` where available, FileReader otherwise). */
+export function readFileAsText(file: Blob): Promise<string> {
+  if (typeof file.text === 'function') return file.text();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ''));
+    reader.onerror = () => reject(reader.error ?? new Error('read failed'));
+    reader.readAsText(file);
+  });
 }
