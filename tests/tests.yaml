@@ -48,6 +48,7 @@ adr_coverage_required:
   - ADR-0035 # risk coverage: threat catalog loader, per-SSP bucket reduction, workspace averages
   - ADR-0039 # BSI upstream: follow live main, layout-aware index, non-silent upstream errors
   - ADR-0040 # OSCAL schema validation (build-time validators), draft export, compliance gate
+  - ADR-0042 # shipped example asset workspace: lazy-loaded RecPlast data, replace/merge semantics
 
 # Golden OSCAL fixtures under tests/data/ (ADR-0001 golden-data rule).
 #   kind: oscal-document -> full document with a single wrapper key == artifact_type;
@@ -924,6 +925,25 @@ suites:
     status: implemented
     feature: ASST-002
     adr_refs: [ADR-0001, ADR-0012, ADR-0026, ADR-0027, ADR-0031]
+
+  - id: TEST-ASSET-05
+    title: "Shipped example asset workspace (RecPlast, 23 types / 94 assets) agrees with the golden mappings and data, references only upstream target-object categories (snapshot @ c3f3785); desktop PCs -> IT-Systeme"
+    file: tests/data/exampleAssetWorkspace.test.ts
+    type: contract
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0026, ADR-0031, ADR-0039, ADR-0042]
+    golden: [tests/data/bsi/target_object_categories.csv, tests/data/golden/recplast/mappings.csv, tests/data/golden/recplast/asset_types.csv, tests/data/golden/recplast/assets.csv]
+
+  - id: TEST-ASSET-06
+    title: "Asset-workspace replace/merge semantics (pure): merge adds missing ids and keeps the user's entries (incl. edited ones), replace = exactly the incoming workspace; idempotent, never duplicates; added/updated/skipped/removed/keptUserEdits counts"
+    file: tests/models/assetWorkspaceMerge.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0026, ADR-0031, ADR-0042]
 
   - id: TEST-TOC-01
     title: BSI target-object-category namespace CSV model (Zielobjekt/ChildOfUUID parsing)
