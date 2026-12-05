@@ -18,13 +18,15 @@ Effort: S / M / L
 
 ## Next, in priority order
 
-### [ ] #4 Example environment button on the assets page (S)
+### [x] #4 Example environment button on the assets page (S)
 - **Value:** try TALOS in one click, without preparing your own asset list.
 - **Scope:**
   - A button on `#/assets` ("Beispielumgebung laden" / "Load example environment") loads the RecPlast example asset workspace. The JSON was provided by the PO on 2026-11-18 and has 23 asset types and 97 assets in the existing asset-workspace JSON format.
   - Ship the file with the app; no network needed. Labels come from `de.json`/`en.json`.
   - If the workspace already has assets, ask whether to replace or merge them. Loading twice must not duplicate anything.
 - **Note:** in the provided file, `client-pc` still maps to `837781a4` ("Mobile Endgeräte"). The approved golden data maps desktop PCs to "IT-Systeme" (`427da6dd`, ADR-0039). Align the shipped example with the golden data.
+- **Done** (branch `feat/example-environment`, ADR-0042): the PO file ships as a lazy chunk (`src/data/examples/recplast-asset-workspace.json`, 4.8 KB gzip) with `client-pc` → IT-Systeme. Empty workspace: loads directly. Otherwise a localized dialog offers Merge (adds missing asset-ids / asset-type uuids, keeps every existing entry, edited ones included), Replace (exactly the example) or Cancel. Loading twice never duplicates. Structured log with decision_ids and counts, plus `getExampleLoadStats()`. TEST-ASSET-05…08; TEST-ASSET-05 pins the example to the golden mappings/data and the BSI snapshot (all 18 category uuids exist upstream). Manual run: BSI-style bootstrap on the example with live BSI Grundschutz++ gives 95 SSPs (ISMS + 94 assets); desktop-PC SSPs carry 95 controls and none of the 15 "Mobile Endgeräte" controls; laptops carry 110.
+- **Open PO question:** the ticket says 97 assets, the provided file has **94** (23 types). The golden data has three more test entries (`N901` Internes Netz, `N902` Internetanschluss, `U001` Mitarbeitende, with types `network-internal`, `network-external`, `users`). Shipped as provided (94). Recommendation: keep 94; add the three only if the PO wants them in the demo (they have empty descriptions/sensitivity today).
 
 ### [ ] #5 One catalog per identity: idempotent import and adopt (M)
 - **Value:** loading the same catalog again, from the BSI library or by upload, leaves exactly one catalog in the working tree instead of duplicates.
@@ -99,6 +101,8 @@ Each ticket generates from SSP + catalog and adds a table editor (PO Q10). Each 
 - [ ] **Index generator API mode (S).** Run `tools/gen-library-index.mjs` in its GitHub Trees API mode once with a token; only `--clone` mode is verified.
 - [ ] **`tests/tests.yaml` cleanup (S).** TEST-MODEL-01 has duplicate `type`/`runner` keys.
 - [ ] **Low priority (S).** Detail pages show "exports as 1.2.3" next to an older stored `oscal-version`.
+- [ ] **Bootstrap: generate before the category hierarchy has loaded (S).** Found in #4's manual run: the bootstrap page fetches the BSI target-object categories on mount, but "Generate" is enabled before they arrive. Clicking early creates only the ISMS SSP, skips every asset and warns that *all* catalog categories are "not in the current BSI hierarchy". Disable Generate (or show a loading state) until the hierarchy is loaded.
+- [ ] **Asset editing (S–M), from #4.** There is no in-app editor for single assets; edits need a JSON/CSV round-trip. If added, ADR-0042's merge rule (keep the user's entry) applies unchanged.
 - [ ] **Follow-ups from #3 (ADR-0040):**
   - [ ] **OSCAL metaschema constraints (M–L).** The compliance check is JSON-schema only. Allowed values with `allow-other="no"` (e.g. TALOS props without `ns`, fixed by #6), cardinality rules (`by-component` for a `this-system` component) and cross-reference checks are not validated.
   - [ ] **Transitive compliance gate (S).** A compliant profile is accepted as an SSP baseline even when a catalog it resolves through is not compliant; gate the resolved chain, not only the picked artifact.
