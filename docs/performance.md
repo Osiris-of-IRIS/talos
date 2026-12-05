@@ -41,10 +41,11 @@ Decision IDs: ADR-0002. Verification: todo T-503.
 
 ## Example asset workspace (ADR-0042)
 - Production build 2026-12-05 (gzip): the RecPlast example is its own lazy chunk
-  `recplast-asset-workspace-*.js`, **4.8 KB** (29 KB minified), fetched from the app's origin only
+  `recplast-asset-workspace-*.js`, **5.2 KB** (31 KB minified; 97 assets since the PO answer of
+  2026-12-05), fetched from the app's origin only
   when "Load example environment" is clicked. App shell `index-*.js` 143.7 → **145.6 KB** (+1.8 KB:
   button, dialog, merge logic, 12 locale keys per language).
-- Merge is O(n + m) with id maps (94 assets: a few ms incl. IndexedDB in the test runner;
+- Merge is O(n + m) with id maps (97 assets: a few ms incl. IndexedDB in the test runner;
   `durationMs` in the load log record shows the real cost).
 
 ## Measurement

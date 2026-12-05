@@ -22,7 +22,7 @@ npm run dev        # start the dev server (http://localhost:5173)
 ### Try it
 
 Open **Assets** (`#/assets`) and click **Load example environment** ("Beispielumgebung laden"):
-it loads the RecPlast example organization (94 assets, 23 asset types) shipped with the app — no
+it loads the RecPlast example organization (97 assets, 26 asset types) shipped with the app — no
 upload, no network. Then adopt *Grundschutz++* in the **BSI Library** and run the **SSP Bootstrap
 Assistant** (BSI-style) to generate one SSP per asset plus an ISMS-wide SSP. Loading the example
 into a non-empty workspace asks whether to replace or merge (ADR-0042).
