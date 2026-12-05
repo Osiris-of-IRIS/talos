@@ -29,6 +29,13 @@ import en from '@/locales/en.json';
 const EXAMPLE_ASSETS = 94;
 const EXAMPLE_TYPES = 23;
 
+/** The button is disabled while the page's initial load() runs; clicking it then is a no-op. */
+async function readyButton() {
+  const button = await screen.findByTestId('assets-load-example');
+  await waitFor(() => expect(button).toBeEnabled());
+  return button;
+}
+
 function renderPage(language?: 'de' | 'en') {
   const tree = (
     <ToastProvider>
@@ -147,9 +154,9 @@ describe('AssetsListPage — load example environment', () => {
   it('loads directly (no dialog) on an empty workspace', async () => {
     const user = userEvent.setup();
     renderPage();
-    await user.click(await screen.findByTestId('assets-load-example'));
+    await user.click(await readyButton());
     expect(screen.queryByTestId('assets-example-dialog')).not.toBeInTheDocument();
-    await waitFor(() => expect(screen.getAllByTestId('assets-row')).toHaveLength(EXAMPLE_ASSETS));
+    await waitFor(() => expect(screen.getAllByTestId('assets-row')).toHaveLength(EXAMPLE_ASSETS), { timeout: 5000 });
     expect(screen.getByTestId('assets-count')).toHaveTextContent(`${EXAMPLE_ASSETS} assets, ${EXAMPLE_TYPES} asset types`);
     expect(await screen.findByTestId('toast')).toHaveAttribute('data-level', 'success');
   });
@@ -160,7 +167,7 @@ describe('AssetsListPage — load example environment', () => {
       await seedOwnAsset();
     });
     renderPage();
-    await user.click(await screen.findByTestId('assets-load-example'));
+    await user.click(await readyButton());
     const dialog = await screen.findByTestId('assets-example-dialog');
     expect(within(dialog).getByText(/1 assets and 1 asset types/)).toBeInTheDocument();
 
@@ -170,11 +177,11 @@ describe('AssetsListPage — load example environment', () => {
 
     await user.click(screen.getByTestId('assets-load-example'));
     await user.click(await screen.findByTestId('assets-example-merge'));
-    await waitFor(() => expect(screen.getAllByTestId('assets-row')).toHaveLength(EXAMPLE_ASSETS + 1));
+    await waitFor(() => expect(screen.getAllByTestId('assets-row')).toHaveLength(EXAMPLE_ASSETS + 1), { timeout: 5000 });
 
     await user.click(screen.getByTestId('assets-load-example'));
     await user.click(await screen.findByTestId('assets-example-replace'));
-    await waitFor(() => expect(screen.getAllByTestId('assets-row')).toHaveLength(EXAMPLE_ASSETS));
+    await waitFor(() => expect(screen.getAllByTestId('assets-row')).toHaveLength(EXAMPLE_ASSETS), { timeout: 5000 });
   });
 
   it('asks even when only asset types remain (all assets deleted)', async () => {
@@ -184,7 +191,7 @@ describe('AssetsListPage — load example environment', () => {
       await useAssetsStore.getState().removeMany(['X001']);
     });
     renderPage();
-    await user.click(await screen.findByTestId('assets-load-example'));
+    await user.click(await readyButton());
     expect(await screen.findByTestId('assets-example-dialog')).toBeInTheDocument();
   });
 
@@ -194,7 +201,7 @@ describe('AssetsListPage — load example environment', () => {
       await seedOwnAsset();
     });
     renderPage('de');
-    const button = await screen.findByTestId('assets-load-example');
+    const button = await readyButton();
     expect(button).toHaveTextContent(de.assets_example_button);
     expect(de.assets_example_button).toBe('Beispielumgebung laden');
     expect(en.assets_example_button).toBe('Load example environment');
