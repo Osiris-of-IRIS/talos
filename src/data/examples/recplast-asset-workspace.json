@@ -119,6 +119,21 @@
       "uuid": "network-wlan-ap",
       "title": "WLAN Access Point",
       "targetObjectCategoryUuid": "82a399a2-2fa7-4dd2-9850-89a7ee0505ea"
+    },
+    {
+      "uuid": "network-internal",
+      "title": "Internes Netz",
+      "targetObjectCategoryUuid": "8ef347e7-ea3f-4624-b0f3-2af728443301"
+    },
+    {
+      "uuid": "network-external",
+      "title": "Internet",
+      "targetObjectCategoryUuid": "a9521914-ccf9-4c20-8eef-2dd912fb815d"
+    },
+    {
+      "uuid": "users",
+      "title": "Mitarbeitende",
+      "targetObjectCategoryUuid": "9d0465aa-a31f-465f-99c8-7a383322b2a4"
     }
   ],
   "assets": [
@@ -1234,6 +1249,37 @@
       "physicalLocation": "Technikraum Bad Godesberg",
       "vendorName": "Juniper",
       "isScanned": "yes"
+    },
+    {
+      "assetId": "N901",
+      "name": "Internes Netz",
+      "assetType": "network-internal",
+      "description": "Internes Unternehmensnetz (LAN) der Standorte Bad Godesberg und Beuel, über eine angemietete Standleitung gekoppelt; zentral administriertes Windows-Netz, Adressbereich 10.10.0.0/16",
+      "securitySensitivityLevel": "hoch",
+      "informationTypes": "Netzwerk-Verkehr",
+      "physicalLocation": "Bad Godesberg und Beuel",
+      "isScanned": "yes"
+    },
+    {
+      "assetId": "N902",
+      "name": "Internetanschluss",
+      "assetType": "network-external",
+      "description": "DSL-Internetanschluss des Unternehmensnetzes in Bad Godesberg, abgesichert durch Router (N001) und Firewall (N002); VPN-Zugang für Vertriebsbüros und mobile Mitarbeitende",
+      "securitySensitivityLevel": "erhöht",
+      "informationTypes": "Netzwerk-Verkehr",
+      "ipv4Address": "203.0.113.10",
+      "physicalLocation": "Technikraum Bad Godesberg",
+      "vendorName": "Telfcom",
+      "isScanned": "no"
+    },
+    {
+      "assetId": "U001",
+      "name": "Mitarbeitende (alle Standorte)",
+      "assetType": "users",
+      "description": "Rund 500 Mitarbeitende der RECPLAST GmbH: 175 in der Verwaltung Bad Godesberg, 310 in Produktion und Lager Beuel, je drei in den Vertriebsbüros Berlin, München und Paderborn",
+      "securitySensitivityLevel": "normal",
+      "informationTypes": "Personaldaten",
+      "physicalLocation": "Bad Godesberg, Beuel, Vertriebsbüros Berlin/München/Paderborn"
     }
   ]
 }

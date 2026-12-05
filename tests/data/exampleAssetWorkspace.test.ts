@@ -34,13 +34,16 @@ const categories = buildCategoryIndex(parseTargetObjectCategoriesCsv(read('bsi/t
 
 const MOBILE_ENDGERAETE = '837781a4-7b47-4695-9545-a3310eac7a66';
 const IT_SYSTEME = '427da6dd-d744-4b2b-88b7-f0a695f21e14';
+const INTERNE_NETZSEGMENTE = '8ef347e7-ea3f-4624-b0f3-2af728443301';
+const EXTERNE_NETZANSCHLUESSE = 'a9521914-ccf9-4c20-8eef-2dd912fb815d';
+const MITARBEITENDE = '9d0465aa-a31f-465f-99c8-7a383322b2a4';
 
 describe('shipped example asset workspace (TEST-ASSET-05)', () => {
-  it('is the PO-provided RecPlast workspace: 23 asset types, 94 assets, unique ids, no dangling types', () => {
-    expect(example.assetTypes).toHaveLength(23);
-    expect(example.assets).toHaveLength(94);
-    expect(new Set(example.assetTypes.map((t) => t.uuid)).size).toBe(23);
-    expect(new Set(example.assets.map((a) => a.assetId)).size).toBe(94);
+  it('is the RecPlast workspace: 26 asset types, 97 assets, unique ids, no dangling types', () => {
+    expect(example.assetTypes).toHaveLength(26);
+    expect(example.assets).toHaveLength(97);
+    expect(new Set(example.assetTypes.map((t) => t.uuid)).size).toBe(26);
+    expect(new Set(example.assets.map((a) => a.assetId)).size).toBe(97);
     expect(crossCheckAssets(example.assets, example.assetTypes)).toEqual([]);
     for (const a of example.assets) {
       expect(a.assetId && a.name && a.assetType, `asset ${a.assetId}`).toBeTruthy();
@@ -71,7 +74,9 @@ describe('shipped example asset workspace (TEST-ASSET-05)', () => {
     expect(categories.get(IT_SYSTEME)?.title).toBe('IT-Systeme');
   });
 
-  it('is a field-for-field subset of the golden data (types and assets)', () => {
+  it('is field-for-field identical to the golden data (same ids, same values)', () => {
+    expect(example.assetTypes.map((t) => t.uuid).sort()).toEqual(goldenTypes.map((t) => t.uuid).sort());
+    expect(example.assets.map((a) => a.assetId).sort()).toEqual(goldenAssets.map((a) => a.assetId).sort());
     const goldenTypeByUuid = new Map(goldenTypes.map((t) => [t.uuid, t]));
     for (const t of example.assetTypes) {
       expect(normalizeAssetRecord(t), `type ${t.uuid}`).toEqual(normalizeAssetRecord(goldenTypeByUuid.get(t.uuid) ?? {}));
@@ -84,20 +89,20 @@ describe('shipped example asset workspace (TEST-ASSET-05)', () => {
     }
   });
 
-  it('documents exactly which golden entries the example does not contain', () => {
-    // The golden set carries three extra test entries (internal network, internet uplink, staff)
-    // that are not part of the PO-provided example file. If either side changes, revisit ADR-0042.
-    const exampleTypes = new Set(example.assetTypes.map((t) => t.uuid));
-    const exampleAssets = new Set(example.assets.map((a) => a.assetId));
-    expect(goldenTypes.map((t) => t.uuid).filter((u) => !exampleTypes.has(u)).sort()).toEqual([
-      'network-external',
-      'network-internal',
-      'users',
-    ]);
-    expect(goldenAssets.map((a) => a.assetId).filter((id) => !exampleAssets.has(id)).sort()).toEqual([
-      'N901',
-      'N902',
-      'U001',
-    ]);
+  it('models the internal network, the internet connection and the staff as full assets (PO 2026-12-05)', () => {
+    const byId = new Map(example.assets.map((a) => [a.assetId, a]));
+    for (const id of ['N901', 'N902', 'U001']) {
+      const a = byId.get(id)!;
+      expect(a.description, `${id} description`).not.toBe('');
+      expect(['normal', 'erhöht', 'hoch'], `${id} sensitivity`).toContain(a.securitySensitivityLevel);
+      expect(a.informationTypes, `${id} information types`).not.toBe('');
+      expect(a.physicalLocation, `${id} location`).toBeTruthy();
+    }
+    expect(byId.get('N902')?.vendorName).toBe('Telfcom'); // the RecPlast telecom provider (D004)
+    const typeByUuid = new Map(example.assetTypes.map((t) => [t.uuid, t]));
+    expect(typeByUuid.get('network-internal')?.targetObjectCategoryUuid).toBe(INTERNE_NETZSEGMENTE);
+    expect(typeByUuid.get('network-external')?.targetObjectCategoryUuid).toBe(EXTERNE_NETZANSCHLUESSE);
+    expect(typeByUuid.get('users')?.targetObjectCategoryUuid).toBe(MITARBEITENDE);
+    expect(categories.get(MITARBEITENDE)?.title).toBe('Mitarbeitende');
   });
 });

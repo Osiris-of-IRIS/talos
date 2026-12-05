@@ -5,7 +5,7 @@
  * to "Mobile Endgeräte" (ADR-0039). Asset matching is uuid-based end to end up to the hierarchy;
  * only the final hop to catalog controls is by title, because BSI catalogs tag controls by title.
  * Decision IDs: ADR-0001, ADR-0026, ADR-0039.
- * Covers TEST-TOC-05.
+ * Covers TEST-TOC-05. Decision IDs also: ADR-0042 (networks, staff).
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -37,5 +37,14 @@ describe('golden recplast mappings vs. BSI upstream hierarchy (TEST-TOC-05)', ()
     expect(mappings.get('laptop')).toBe(MOBILE_ENDGERAETE);
     expect(mappings.get('client-pc')).toBe(IT_SYSTEME);
     expect(categoryTitlesInChain(mappings.get('client-pc')!, byUuid)).toEqual(['IT-Systeme']);
+  });
+
+  it('maps the internal network, the internet connection and the staff to their own categories (ADR-0042)', () => {
+    const titleOf = (type: string) => byUuid.get(mappings.get(type)!)?.title;
+    expect(titleOf('network-internal')).toBe('Interne Netzsegmente');
+    expect(titleOf('network-external')).toBe('Externe Netzanschlüsse');
+    // Staff are employees: "Mitarbeitende" (child of "Nutzende"), so they get both levels' controls.
+    expect(titleOf('users')).toBe('Mitarbeitende');
+    expect(categoryTitlesInChain(mappings.get('users')!, byUuid)).toEqual(['Mitarbeitende', 'Nutzende']);
   });
 });

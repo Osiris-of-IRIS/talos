@@ -26,8 +26,8 @@ import { logger } from '@/shared/logger';
 import de from '@/locales/de.json';
 import en from '@/locales/en.json';
 
-const EXAMPLE_ASSETS = 94;
-const EXAMPLE_TYPES = 23;
+const EXAMPLE_ASSETS = 97;
+const EXAMPLE_TYPES = 26;
 
 /** The button is disabled while the page's initial load() runs; clicking it then is a no-op. */
 async function readyButton() {

@@ -8,8 +8,8 @@
 import { test, expect } from '@playwright/test';
 import { useEnglishUi } from './i18nHelpers';
 
-const EXAMPLE_ASSETS = 94;
-const EXAMPLE_TYPES = 23;
+const EXAMPLE_ASSETS = 97;
+const EXAMPLE_TYPES = 26;
 
 test('loads the example environment on an empty workspace, then merging again adds no duplicates', async ({
   page,
