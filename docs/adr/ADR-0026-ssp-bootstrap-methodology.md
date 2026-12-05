@@ -171,6 +171,12 @@ separation this ADR established for the asset list itself (never imported/export
 document) still holds — only the generated *projection* of an asset into an SSP's inventory
 changed.
 
+## Amendment (ADR-0042)
+Uploads (CSV trio, workspace JSON) still **replace** the whole asset list (§2). The example
+workspace shipped with the app ("Load example environment" on `#/assets`) is the one source that
+can also be **merged** into a non-empty workspace: missing asset-ids / asset-type uuids are added,
+existing entries are kept as they are. See ADR-0042.
+
 ## References
 - ADR-0003 (OSCAL model), ADR-0004 (IndexedDB stores), ADR-0005 (live-fetch + offline-fallback
   pattern reused here), ADR-0006 (landing page / assistants), ADR-0012 (i18n — UI copy vs.
