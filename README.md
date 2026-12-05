@@ -51,8 +51,21 @@ Mapping collections are listed but not supported yet.
 Files TALOS writes carry `"$schema"` and are validated against the official NIST OSCAL 1.2.3 JSON
 schemas, vendored in [`schemas/oscal/1.2.3/`](schemas/oscal/1.2.3/MANIFEST.json) (sha256-pinned) and
 compiled into validators at build time, so the page's Content-Security-Policy stays strict. A
-non-compliant artifact can still be downloaded as a draft after a warning that names every
-non-compliant field, but only compliant artifacts can be used as input to later steps (ADR-0040).
+non-compliant artifact can still be downloaded as a draft (`…-draft.json`, same content) after a
+warning that names every non-compliant field, but only compliant artifacts can be used as input to
+later steps (ADR-0040). On top of the schema, TALOS requires a creator with name and email on every
+artifact (ADR-0019) and a resolvable import-profile on every SSP; both are listed like schema
+issues and never block a draft download.
+
+## Settings
+
+The ⚙️ page (`#/settings`) holds every per-user preference: language, theme, your default creator
+identity (name, email, party UUID — added to every new artifact you create) and whether new SSPs
+get a `this-system` component (default on). Changes apply immediately. **Download settings** saves
+them as `talos-settings-<date>.json`; **Upload settings** restores such a file (all settings are
+replaced; invalid files are refused with an explanation and change nothing). Settings live in your
+browser only — download them before clearing site data. Details: ADR-0041,
+[`docs/technical_design.md`](docs/technical_design.md) §11a.
 
 ## Project status
 

@@ -53,7 +53,8 @@ flowchart TB
 | Layer | Modules | Responsibility |
 |---|---|---|
 | **UI** | `src/features/*`, `src/app/` (shell, router, landing) | Views, editors, navigation `[ADR-0002,0006]` |
-| **Shared** | `src/shared/*` | markup render `[ADR-0009]`, entity-search `[ADR-0013]`, i18n `[ADR-0012]`, theme/tokens `[ADR-0010]`, symbols `[ADR-0011]`, logging |
+| **Shared** | `src/shared/*` | markup render `[ADR-0009]`, entity-search `[ADR-0013]`, i18n `[ADR-0012]`, theme/tokens `[ADR-0010]`, symbols `[ADR-0011]`, logging, `useUserSettings` `[ADR-0041]` |
+| **User settings** | `src/models/userSettings.ts` (schema, defaults, validation, migration, file format), `src/data/userSettingsStore.ts` (load/persist/live updates, import/export, logs, metrics), `src/shared/useUserSettings.ts` | every per-user preference: language, theme, default creator, SSP `this-system` default `[ADR-0041]` (§11a) |
 | **Domain** | `src/models/*` | OSCAL base + per-type models, codecs, export document, compliance model + lazily loaded schema validators `[ADR-0003,0007,0040]` |
 | **Data** | `src/data/*` | IndexedDB repositories, file I/O, library loader `[ADR-0004,0005]` |
 | **State** | `src/stores/*` (Zustand) | UI/workspace state synced to repositories |
@@ -96,7 +97,9 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   first) validates against the vendored NIST 1.2.3 JSON schema of its model (catalog, profile,
   component-definition, SSP; other models are `unchecked`). `src/models/compliance.ts` turns Ajv
   errors into issues (JSON pointer, OSCAL path with numbered items + hints, reason code + params),
-  `src/data/complianceCheck.ts` runs and memoizes checks, logs and counts them; the UI
+  `src/data/complianceCheck.ts` runs and memoizes checks, adds the **TALOS rules** on top of the
+  schema (`src/data/talosRules.ts`: creator for every model, SSP import-profile must resolve —
+  ADR-0040 §1a, PO 2026-12-05; issues tagged `source: schema|talos`), logs and counts them; the UI
   (`src/features/shared/compliance/`) renders badges, issue lists, the draft-export dialog and the
   blocked-input notice, all localized (`src/shared/complianceMessages.ts`). Uploads/adoptions are
   validated but never rejected for schema reasons (flagged instead).
@@ -129,14 +132,18 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   non-blocking, run on demand + before export, Q6).
 - *Upload* → envelope codec → store as `origin: imported` (uuid collision → import-as-copy) →
   schema check; non-compliant → warning toast, badge, blocked as workflow input `[ADR-0040]`.
-- *Download* → export document (`$schema`, normalized version, no empty arrays) → creator rule
-  (blocks, ADR-0019) → schema check: compliant downloads at once, non-compliant only as a draft
-  after a dialog naming every non-compliant field; filename `<type>-<title-slug>-<uuid8>.json`.
+- *Download* → export document (`$schema`, normalized version, no empty arrays) → compliance check
+  (schema + TALOS rules incl. the ADR-0019 creator): compliant downloads at once, anything else
+  only as a draft after a dialog naming every non-compliant field — **nothing blocks a download**
+  (PO 2026-12-05); filename `<type>-<title-slug>-<uuid8>.json`, drafts `…-draft.json` (same content).
 - *Use as input* (profile → SSP, catalog/profile → profile/assistants/bootstrap/component-definition
   source, component-definition → SSP/component-definition) → **compliance gate**: only compliant
   artifacts; consumption points G1–G8 in ADR-0040 §6.
 - *Export/Import all* → **zip + `manifest.json`**, each entry standalone OSCAL (Q8).
 - *Library* → loader fetches BSI content, caches in `libraryCache` (read-only) `[ADR-0005]`.
+- *User settings* → one row (`settings`/`app`) holding the versioned `UserSettings`; validated and
+  migrated on load, changed through `updateUserSettings`, downloadable/uploadable as
+  `talos-settings-<date>.json` `[ADR-0041]` (§11a).
 
 **Durability:** request `navigator.storage.persist()`; surface quota via `storage.estimate()`;
 on quota error, warn + guide to export, never drop data.
@@ -233,8 +240,8 @@ flowchart LR
   errors red** in console + toasts.
 - **Validation errors (ADR-0040):** non-blocking compliance badge + issue list per artifact (list
   rows, detail pages, editors — drafts debounced); at export the draft dialog is the explicit
-  override path; the ADR-0019 creator rule is the only hard export blocker; workflow inputs are
-  gated (fail closed). Logged with `decision_ids: ["ADR-0040"]`, counted by `getComplianceStats()`.
+  override path; nothing blocks a download (the ADR-0019 creator rule and the SSP import-profile
+  rule are TALOS-rule issues, ADR-0040 §1a); workflow inputs are gated (fail closed). Logged with `decision_ids: ["ADR-0040"]`, counted by `getComplianceStats()`.
 
 ---
 
@@ -313,6 +320,39 @@ client-side app) and is available for a future in-app diagnostics view. The app-
 `src/shared/logger.ts`'s exported `logger`. BSI upstream failures (library + namespaces) log through it since ADR-0039; other pre-existing
 warn/error paths (e.g. `fileIo`'s import warnings) are not yet retrofitted — follow-up work.
 
+### 11a. User settings schema `[ADR-0041]`
+
+Per-user preferences are **not** part of `TalosConfig` (build-time deployment config); they are
+the versioned `UserSettings` record of the user-settings module:
+
+```ts
+interface UserSettings {            // src/models/userSettings.ts, USER_SETTINGS_VERSION = 1
+  version: 1;
+  language: 'de' | 'en';            // default DEFAULT_LANGUAGE ('de')                 (ADR-0012)
+  theme: 'light' | 'dark';          // default: prefers-color-scheme, read once in JS  (ADR-0020)
+  creator: {                        // default creator, '' = unset                      (ADR-0033)
+    name: string;                   //   ≤ 500 chars, trimmed
+    email: string;                  //   ≤ 500 chars, trimmed, no format check (ADR-0033 §5)
+    uuid: string;                   //   '' or an OSCAL uuid (RFC 4122 v4/v5)
+  };
+  ssp: { seedThisSystemComponent: boolean }; // default true (PO 2026-12-05, ADR-0023 amendment)
+}
+```
+
+- **Storage:** IndexedDB `settings` store, row `app` (`{ key: 'app', ...UserSettings }`); no
+  `DB_VERSION` bump. Legacy: v0 = the flat pre-ADR-0041 row (`creatorName`…) plus
+  `localStorage['talos.theme']` — migrated on load, persisted once, legacy key removed.
+- **Validation on boot:** `main.tsx` waits ≤ 1.5 s for `loadUserSettings()`; an invalid or
+  unreadable record never halts boot — defaults are used, a `warn`/`error` with
+  `decision_ids: ["ADR-0041"]` is logged and counted. (Contrast: an invalid *build* config halts
+  boot, §11.)
+- **File format** (download/upload): `{ "format": "talos-user-settings", "version": 1,
+  "exportedAt", …UserSettings fields }`, ≤ 64 KiB; upload is all-or-nothing; unknown keys ignored
+  with a warning; missing keys → defaults; newer version → refused. Problems are structured
+  (`code`, dotted `path`, `params`) and localized (`settings_problem_*`, `settings_field_*`).
+- **Live:** consumers use `useUserSettings()` (`useSyncExternalStore`); creation paths call
+  `loadUserSettings()` at creation time. Metrics: `getUserSettingsStats()`.
+
 ---
 
 ## 12. Testing strategy `[ADR-0001]`
@@ -320,6 +360,10 @@ warn/error paths (e.g. `fileIo`'s import warnings) are not yet retrofitted — f
 - **Unit/component** (Vitest + RTL): codecs, validators, renderer, search, editors.
 - **Golden round-trip:** `import(json) → model → export(json)` deep-equals, per artifact type,
   fixtures in `tests/data/` (incl. sanitized BSI samples with attribution).
+- **User settings (ADR-0041):** golden settings files in `tests/data/settings/` (valid, unknown
+  keys, older version, invalid + `.expected.json`, newer version, malformed) — Vitest
+  (TEST-USET-01) and the harness golden kind `talos-settings` (format marker, version vs.
+  `USER_SETTINGS_VERSION`).
 - **Contract/schema (ADR-0040):** golden fixtures validated with the production validators
   (TEST-SCHEMA-02: valid fixtures + deliberately invalid ones with golden `.expected.json`
   compliance reports); valid-by-construction contract for every factory/assistant/editor path

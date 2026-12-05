@@ -26,6 +26,12 @@ hand-offs** (library fetch, external viewer).
   `'unsafe-eval'` is kept deliberately: OSCAL schema validators are generated at **build time**
   (Ajv standalone code from the vendored NIST schemas, ADR-0040) because Ajv's runtime compiler
   needs `new Function`. Never add `'unsafe-eval'` to make a validator work.
+- **Settings files (ADR-0041):** uploaded settings JSON is size-limited (64 KiB) before parsing,
+  validated field by field (types, enums, OSCAL uuid, length ≤ 500) and applied all-or-nothing;
+  unknown keys are dropped, never stored. The downloaded file contains the user's creator name,
+  email and party uuid (personal data the user chose to export; the settings page says so);
+  nothing leaves the device otherwise. Logs and metrics record problem codes and paths, never
+  setting values.
 - **Untrusted OSCAL input:** uploads and BSI library files are parsed defensively and validated
   against the vendored 1.2.3 schemas; non-compliant content stays editable but cannot feed later
   workflow steps (compliance gate, ADR-0040).

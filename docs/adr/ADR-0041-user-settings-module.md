@@ -142,6 +142,7 @@ for migration and then removed.
 
 ## Tests
 TEST-USET-01 (schema, golden files), TEST-USET-02 (store: load/migrate/persist/import/export,
-logs, metrics), TEST-USET-03 (app: live changes, download → clear → upload, localized errors),
+logs, metrics), TEST-USET-03 (app: live changes, download → clear → upload, localized errors), TEST-USET-04 (E2E
+in a real browser),
 TEST-SETTINGS-01/02 (creator seeding, settings page), TEST-I18N-01, TEST-THISSYS-01; harness
 golden kind `talos-settings` (`tests/data/settings/`).

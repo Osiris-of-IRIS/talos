@@ -56,7 +56,11 @@ wrapper/base-fields/`oscal-version` == `OSCAL_AUTHORING_VERSION`, read from
 `component-definition-v1_1.json`, are deliberately not registered as golden documents), plus
 `schema-snapshot` (vendored NIST schemas match their recorded sha256/`$id`, ADR-0040). A golden
 fixture with `schema_verdict: invalid` (under `tests/data/schema/invalid/`) skips the base-field
-assertions but must ship its `<name>.expected.json` compliance report. Full NIST JSON-Schema
+assertions but must ship its `<name>.expected.json` compliance report. Golden **user-settings**
+files (`kind: talos-settings`, `tests/data/settings/`, ADR-0041) must carry
+`"format": "talos-user-settings"`; `verdict: valid` requires the current `USER_SETTINGS_VERSION`
+(read from `src/models/userSettings.ts`), `older` an earlier one (migration), `invalid` a
+`<name>.expected.json` with `ok: false` and ≥1 `{code, path}` error. Full NIST JSON-Schema
 validation of the fixtures runs in Vitest with the production validators (TEST-SCHEMA-02). It emits `test-results/harness-log.jsonl` + `test-results/harness-junit.xml`, exits
 non-zero on failure, and gates CI ahead of the JS suite.
 

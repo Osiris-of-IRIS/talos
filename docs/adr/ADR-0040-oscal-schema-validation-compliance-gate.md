@@ -1,6 +1,7 @@
 # ADR-0040: OSCAL Schema Validation, Draft Export and the Compliance Gate for Workflow Inputs
 
-- **Status:** Approved
+- **Status:** Approved — amended 2026-12-05 by the product owner (backlog #3b: §1a TALOS rules —
+  creator and SSP import-profile; §5 drafts never blocked, `-draft` filename suffix; §8 `this-system`)
 - **Date:** 2026-11-19
 - **Deciders:** Product owner (Q4 "schema errors at export", 2026-11-16; "`$schema` in exports",
   2026-11-18 — backlog #3), engineering (validation mechanics, error model, UI)
@@ -148,6 +149,72 @@ and editors debounce 600 ms; the validator chunk loads on first use.
 first pointer, duration), refused gate inputs (consumer, type, reason) and draft exports.
 `getComplianceStats()`: checks, compliant/non-compliant/unchecked, cumulative ms, gate
 allowed/blocked, compliant/draft exports (low-cardinality counters, no uuids).
+
+## Amendment 2026-12-05 (backlog #3b) — Decided by: product owner
+
+Product-owner decisions of 2026-12-05, binding; engineering chose the mechanics below.
+
+### §1a. TALOS rules on top of the schema (amends §1)
+"Compliant" now means: the export document validates against the vendored NIST schema **and** the
+TALOS rules hold. A rule finding is a compliance issue like a schema issue — listed in every issue
+list (badge, detail, editor, draft dialog, blocked-input notice), it makes the artifact
+non-compliant and therefore **blocks it as a workflow input** (§6) — but it **never blocks a
+download** (§5). Rules live in `src/data/talosRules.ts`, run on the export document (in model
+form, so they see exactly what is validated and downloaded) and produce issues with
+`source: 'talos'` (schema issues: `source: 'schema'`, listed first) and localized reasons
+(`compliance_reason_*`, each saying "TALOS rule"):
+
+1. **Creator (ADR-0019), every model** — codes `creator-missing`, `creator-no-party`,
+   `creator-party-undefined`, `creator-party-no-name`, `creator-party-no-email`; the pointer names
+   the responsible-parties entry or the party field. This includes catalogs: a catalog without a
+   creator is blocked as an input (TALOS cannot edit catalogs — fix the source and re-upload; see
+   the open question in the #3b report).
+2. **SSP import-profile, SSPs only** — `import-profile-empty` (empty/blank href) or
+   `import-profile-unresolved` (`{href}`) at `/system-security-plan/import-profile/href`.
+   What "resolves" means **today** (`resolveSspImportProfile`, also used for the SSP editor's hint):
+
+   | href | Result |
+   |---|---|
+   | empty / whitespace | **empty** → non-compliant |
+   | `#<ref>` naming a back-matter resource that identifies a profile **stored in the workspace** (document-id, resource uuid, resource title — the ADR-0032 tiers), or, without such a resource, the uuid of a stored profile (legacy direct reference) | resolved (workspace) |
+   | `#<ref>` naming a back-matter resource with an **rlink whose href is an absolute URI** (`https://…`, `urn:…`) | resolved (external, recorded, **not fetched or verified**) |
+   | an absolute URI itself | resolved (external, not fetched) |
+   | `#<ref>` naming neither a resource nor a stored profile; a resource that identifies no stored profile and has no absolute rlink (none, or only relative ones); a reference that only matches a catalog; a relative path (`profile.json` — a TALOS document has no base location) | **unresolved** → non-compliant |
+
+   This deliberately does not pre-empt backlog #8 (portable references): #8 defines how rlinks and
+   document-ids resolve outside TALOS and may tighten "external". Deleting the referenced profile
+   makes the SSP non-compliant at its next check (the check reads the workspace profiles).
+
+### §5 (amended). Validate on export
+- **Nothing blocks a download any more.** The ADR-0019 creator rule is a §1a issue; an artifact
+  without a creator opens the draft dialog, which lists the missing creator with the other issues.
+  `validateForExport`, the "Cannot export" error toast and the bulk-zip skip list are removed.
+- **Draft filename:** a draft (anything not compliant) is downloaded as
+  `<type>-<title-slug>-<uuid8>-draft.json`; zip entries of drafts get the same suffix. The file
+  **content is unchanged** — byte-identical to a regular export (still nothing inside marks it).
+
+### §8 (amended). `this-system` component
+New SSPs get a schema-valid `this-system` component when the user setting
+`ssp.seedThisSystemComponent` is on (default; ADR-0041), in the SSP editor and in bootstrap —
+reconciled with ADR-0023 in its amendment. This fills `system-implementation/components` for
+blank and bootstrapped SSPs; by-components may reference it.
+
+### §10 (amended). Observability
+`getComplianceStats().talosRuleViolations` counts checks with at least one TALOS-rule finding; the
+"OSCAL compliance check: not compliant" record carries `schemaIssues` and `talosIssues`.
+
+### Tests of the amendment
+TEST-TALOSRULE-01 (rules, resolution table), TEST-TALOSRULE-02 (service, gate, workspace changes),
+TEST-SCHEMA-05/06/07/08/09 and TEST-BULK-02/TEST-CDEF-03/TEST-FILE-01 updated, TEST-THISSYS-01.
+
+### Consequences of the amendment
+**Positive:** drafts are always downloadable (PO Q4 holds without exception); provenance and the
+SSP baseline are enforced where it matters — at the workflow gate.
+**Negative:** third-party artifacts without a creator (all six BSI component-definitions at
+upstream commit `c3f3785`, BSI's Kernel and Methodik source catalogs) are now blocked as inputs
+until a creator is added — component-definitions and profiles can be fixed in TALOS, catalogs
+cannot (open PO question). SSPs created before this change without an import-profile become
+non-compliant. An SSP check reads the workspace profiles (one IndexedDB `getAll` per check).
 
 ## Alternatives considered
 - **Runtime Ajv `compile()`** — needs `'unsafe-eval'` in the CSP. Rejected.
