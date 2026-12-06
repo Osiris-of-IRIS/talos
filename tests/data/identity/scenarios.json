@@ -1,0 +1,76 @@
+{
+  "description": "Identity decisions (ADR-0043): each scenario loads `stored` (in order, each as new) then decides `incoming`. decision: new | same-version | other-version | conflict; tier: document-id | uuid | library-path | null.",
+  "scenarios": [
+    {
+      "name": "same document, same version (identical file)",
+      "stored": [
+        "alpha-v1.json"
+      ],
+      "incoming": "alpha-v1.json",
+      "decision": "same-version",
+      "tier": "document-id"
+    },
+    {
+      "name": "same document, same version (re-export with a new uuid, equal instant)",
+      "stored": [
+        "alpha-v1.json"
+      ],
+      "incoming": "alpha-v1-reexport.json",
+      "decision": "same-version",
+      "tier": "document-id"
+    },
+    {
+      "name": "same document, new version",
+      "stored": [
+        "alpha-v1.json"
+      ],
+      "incoming": "alpha-v2.json",
+      "decision": "other-version",
+      "tier": "document-id"
+    },
+    {
+      "name": "different documents, same title",
+      "stored": [
+        "alpha-v1.json"
+      ],
+      "incoming": "alpha-lookalike.json",
+      "decision": "new",
+      "tier": null
+    },
+    {
+      "name": "no document-id, first load",
+      "stored": [],
+      "incoming": "no-document-id.json",
+      "decision": "new",
+      "tier": null
+    },
+    {
+      "name": "no document-id, same file again (uuid fallback)",
+      "stored": [
+        "no-document-id.json"
+      ],
+      "incoming": "no-document-id.json",
+      "decision": "same-version",
+      "tier": "uuid"
+    },
+    {
+      "name": "no document-id, new version with the same uuid",
+      "stored": [
+        "no-document-id.json"
+      ],
+      "incoming": "no-document-id-v2.json",
+      "decision": "other-version",
+      "tier": "uuid"
+    },
+    {
+      "name": "conflicting matches (two stored documents)",
+      "stored": [
+        "alpha-v1.json",
+        "beta-v1.json"
+      ],
+      "incoming": "conflicting.json",
+      "decision": "conflict",
+      "tier": "document-id"
+    }
+  ]
+}

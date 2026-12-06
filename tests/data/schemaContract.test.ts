@@ -34,6 +34,18 @@ const VALID_FIXTURES = [
   'component-definition-v1_1.json',
   'profile-minimal.json',
   'ssp-minimal.json',
+  // Artifact identity cases (ADR-0043)
+  ...[
+    'alpha-v1',
+    'alpha-v1-reexport',
+    'alpha-v2',
+    'alpha-lookalike',
+    'beta-v1',
+    'conflicting',
+    'no-document-id',
+    'no-document-id-v2',
+    'profile-referencing-alpha',
+  ].map((n) => `identity/${n}.json`),
 ];
 
 function schemaIssues(report: ComplianceReport) {

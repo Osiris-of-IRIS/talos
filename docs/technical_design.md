@@ -115,6 +115,14 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
 - **Composition:** component-definitions compose others via `import-component-definition` —
   resolved/unresolved refs, cycle protection, read-only transitive view, back-matter reference
   export `[ADR-0014]`; a core part of the priority component-definition feature (IMPL-001).
+- **Identity & versioning (ADR-0043):** a document is identified per artifact type by
+  `metadata.document-ids` (any shared scheme+identifier), else its uuid (incl. the uuids a record was
+  loaded from, `StoredArtifact.identity.sourceUuids`), else its BSI library path; publisher
+  document-ids are authoritative. A version = `metadata.version` + the `last-modified` instant.
+  `src/models/artifactIdentity.ts` (pure, reused by #8), `src/data/identityImport.ts` (the one
+  import path for upload and adopt). TALOS writes a document-id (scheme
+  `https://osiris-of-iris.github.io/talos/ns/document-id`, identifier = a uuid) on everything it
+  creates and on every upload/adopt without one.
 - **Fidelity:** unknown-but-spec-allowed fields (props/links/remarks) preserved on round-trip;
   unresolved cross-artifact refs kept verbatim, never dropped `[ADR-0014]`.
 
@@ -131,8 +139,10 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
 **Flows**
 - *Create/edit* → Zustand store → repository `put` → IndexedDB (draft-friendly; validation is
   non-blocking, run on demand + before export, Q6).
-- *Upload* → envelope codec → store as `origin: imported` (uuid collision → import-as-copy) →
-  schema check; non-compliant → warning toast, badge, blocked as workflow input `[ADR-0040]`.
+- *Upload* → envelope codec → identity decision (ADR-0043): new → store as `origin: imported`
+  (uuid held by another document → new uuid); same document + version → nothing stored, "already
+  loaded"; another version → dialog: update in place (record uuid kept) / keep both / cancel;
+  several matches → keep both / cancel only → schema check; non-compliant → warning toast, badge, blocked as workflow input `[ADR-0040]`.
 - *Download* → export document (`$schema`, normalized version, no empty arrays) → compliance check
   (schema + TALOS rules; the ADR-0019 creator is a warning): compliant downloads at once (with a
   warning toast if it has warnings), anything else
@@ -142,7 +152,9 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   source, component-definition → SSP/component-definition) → **compliance gate**: only compliant
   artifacts; consumption points G1–G8 in ADR-0040 §6.
 - *Export/Import all* → **zip + `manifest.json`**, each entry standalone OSCAL (Q8).
-- *Library* → loader fetches BSI content, caches in `libraryCache` (read-only) `[ADR-0005]`.
+- *Library* → loader fetches BSI content, caches in `libraryCache` (read-only) `[ADR-0005]`; adopt
+  goes through the same identity decision as an upload (fresh record uuid, library path recorded)
+  `[ADR-0043]`.
 - *User settings* → one row (`settings`/`app`) holding the versioned `UserSettings`; validated and
   migrated on load, changed through `updateUserSettings`, downloadable/uploadable as
   `talos-settings-<date>.json` `[ADR-0041]` (§11a).
@@ -184,7 +196,8 @@ on quota error, warn + guide to export, never drop data.
 - **Drift check:** `npm run check:library` (network, opt-in, not CI) verifies every indexed path
   and namespace URL still returns 200 on `main`; on failure regenerate the index and redeploy.
 - **Provenance:** `origin: library`, read-only, muted-green dashed badge `[ADR-0010]`; **adopt**
-  copies into the workspace as `origin: user` with a new `uuid` for tailoring. A root `"$schema"`
+  copies into the workspace as `origin: user` with a new `uuid` for tailoring — once per document
+  (ADR-0043: same version → "already loaded", other version → update in place / keep both). A root `"$schema"`
   key in a BSI file is ignored on parse.
 - **Catalog viewing:** offloaded to the external Stand-der-Technik-Viewer `[ADR-0008]`.
 - **Attribution:** CC-BY-SA-4.0 surfaced in the library browser + README.
@@ -250,6 +263,9 @@ flowchart LR
   override path; nothing blocks a download (the SSP import-profile rule is a TALOS-rule error, the
   ADR-0019 creator a warning, ADR-0040 §1a); workflow inputs are gated (fail closed; warnings never
   block). Logged with `decision_ids: ["ADR-0040"]`, counted by `getComplianceStats()`.
+- **Artifact identity (ADR-0043):** one `info` record `Artifact identity decision` per upload/adopt
+  (`warn` for a conflict) with `source`, `type`, `decision`, `tier`, `outcome`, `matches`, `uuid`,
+  `libraryPath`; counted by `getIdentityImportStats()` (by outcome and source).
 - **Example asset workspace (ADR-0042):** one `info` record per load (`mode`, added/updated/
   skipped/removed/keptUserEdits per entity, totals, `durationMs`), `error` on failure; counted by
   `getExampleLoadStats()` (by mode only).

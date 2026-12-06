@@ -1,10 +1,16 @@
 /**
  * Generic workspace-store factory shared by every artifact feature (component-definitions,
- * SSPs, …). Wraps the artifact repository so views stay declarative. Decision IDs: ADR-0002, ADR-0004.
+ * SSPs, …). Wraps the artifact repository so views stay declarative. Decision IDs: ADR-0002, ADR-0004, ADR-0043.
  */
 import { create, type StoreApi, type UseBoundStore } from 'zustand';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { parseOscalUpload } from '@/data/fileIo';
+import {
+  identityWroteRecord,
+  importWithIdentity,
+  type IdentityImportResult,
+  type IdentityResolver,
+} from '@/data/identityImport';
 import type { StoredArtifact } from '@/data/db';
 import type { ImportWarning, OscalArtifactType } from '@/models/oscalBase';
 import { createSelectionSlice, type SelectionSlice } from './selectionSlice';
@@ -23,15 +29,15 @@ export interface ArtifactStoreState<T extends ArtifactLike> extends SelectionSli
    *  structured so the list page can localize them (ADR-0012, src/shared/importMessages.ts). */
   warnings: ImportWarning[];
   load: () => Promise<void>;
-  /** Import from OSCAL JSON text; returns the stored uuid (import-as-copy on collision, Q7). */
-  importFromText: (text: string) => Promise<string>;
+  /**
+   * Import from OSCAL JSON text, once per document (ADR-0043): same document + same version →
+   * `already-loaded`; another version → `resolve` decides (default: cancel, never overwrite unasked).
+   * A uuid held by a different document still imports as a copy with a new uuid (Q7).
+   */
+  importFromText: (text: string, resolve?: IdentityResolver) => Promise<IdentityImportResult>;
   remove: (uuid: string) => Promise<void>;
   /** Bulk delete (ADR-0027): one reload afterward, not one per item; clears the selection. */
   removeMany: (uuids: string[]) => Promise<void>;
-}
-
-function newUuid(): string {
-  return globalThis.crypto.randomUUID();
 }
 
 /**
@@ -63,22 +69,20 @@ export function createArtifactStore<T extends ArtifactLike>(
       }
     },
 
-    importFromText: async (text: string) => {
+    importFromText: async (text: string, resolve?: IdentityResolver) => {
       set({ warnings: [] });
       const parsed = parseOscalUpload<T>(text);
       if (parsed.type !== type) {
         throw new Error(`Expected a ${typeLabel}, got ${parsed.type}.`);
       }
-      const r = repo();
-      let uuid = parsed.record.uuid;
-      if (await r.get(uuid)) {
-        uuid = newUuid();
-        parsed.record.artifact.uuid = uuid;
-      }
-      await r.create({ uuid, type, origin: parsed.record.origin, artifact: parsed.record.artifact });
+      const result = await importWithIdentity(
+        { type, artifact: parsed.record.artifact, origin: parsed.record.origin, source: 'upload' },
+        resolve,
+      );
       await get().load();
-      set({ warnings: parsed.warnings });
-      return uuid;
+      // ADR-0007 version warnings concern what was imported: none when nothing was written (ADR-0043).
+      set({ warnings: identityWroteRecord(result) ? parsed.warnings : [] });
+      return result;
     },
 
     remove: async (uuid: string) => {

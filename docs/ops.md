@@ -51,6 +51,11 @@ Decision IDs: ADR-0002 (deploy), ADR-0005 (library), ADR-0001 (CI). TALOS is a s
   unavailable (private mode, quota) — settings then live for the session only and the user is told
   so; `storedInvalid` > 0 after a release means a migration gap (bump the version + add a step);
   `uploadRejected` with `version-newer` means users move files between TALOS versions.
+- **Artifact identity (ADR-0043):** `getIdentityImportStats()` (`byOutcome`: `new`,
+  `already-loaded`, `updated`, `kept-both`, `conflict`, `cancelled`; `bySource`: `upload`,
+  `library`) and `Artifact identity decision` log records (`warn` for conflicts). A high `conflict`
+  share means users carry duplicates from before ADR-0043 (they must delete extras); a high
+  `cancelled` share suggests the dialog wording is unclear.
 - **Runbook — "new OSCAL release":** download the release's `oscal_{catalog,profile,component,ssp}_schema.json`
   into `schemas/oscal/<version>/`, write its `MANIFEST.json` (url, sha256, `$id`), bump
   `OSCAL_AUTHORING_VERSION` (ADR-0007), `npm run check` + harness (`schema-snapshot`).

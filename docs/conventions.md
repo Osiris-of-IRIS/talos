@@ -50,6 +50,13 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
   name what only a human can supply). Model types mark OSCAL-required fields as required.
 - Never relax the CSP for validation: validators are generated at build time (`tools/oscalValidators.mjs`).
 - All entity pickers use the shared entity-search `[ADR-0013]`.
+- **One entry per document** `[ADR-0043]`: every path that stores an *incoming* OSCAL document
+  (upload, library adopt, a future zip/bulk upload) goes through `importWithIdentity`
+  (`src/data/identityImport.ts`) with a resolver from `useIdentityResolver` (list pages: use
+  `useArtifactUpload`); never `ArtifactRepository.create` directly. Every path that *creates* an
+  artifact starts from a blank factory (`src/features/*/blank.ts`), which writes the TALOS
+  document-id. Never compare documents by title; use `sameDocument` / `matchIdentity`
+  (`src/models/artifactIdentity.ts`), always within one artifact type.
 
 ## UI
 - Colors/tokens per `[ADR-0010]`; symbols per `[ADR-0011]` (interactive symbols need

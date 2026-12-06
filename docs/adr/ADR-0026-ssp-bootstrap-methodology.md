@@ -177,6 +177,15 @@ workspace shipped with the app ("Load example environment" on `#/assets`) is the
 can also be **merged** into a non-empty workspace: missing asset-ids / asset-type uuids are added,
 existing entries are kept as they are. See ADR-0042.
 
+## Amendment (2026-12-06): Generate waits for the hierarchy
+NIST- and BSI-style generation consume the target-object-category hierarchy, which the page
+live-fetches on mount. Generate stays **disabled until it has loaded** (localized loading note
+`bootstrap_categories_loading`); if loading fails (nothing cached), the localized upstream error of
+ADR-0039 is shown inline next to a retry and Generate stays disabled. Generating against an empty
+hierarchy is never possible (it used to create only the ISMS SSP, skip every asset and report every
+catalog category as unknown — found in #4's manual run). Single System uses no categories and does
+not wait. Test: TEST-BOOTSTRAP-05 (`tests/features/bootstrapCategoryLoading.test.tsx`).
+
 ## References
 - ADR-0003 (OSCAL model), ADR-0004 (IndexedDB stores), ADR-0005 (live-fetch + offline-fallback
   pattern reused here), ADR-0006 (landing page / assistants), ADR-0012 (i18n — UI copy vs.
