@@ -121,6 +121,7 @@ describe('BootstrapAssistantPage', () => {
     await waitFor(() => expect(screen.getByTestId('bootstrap-catalog-select')).toBeInTheDocument());
     await user.selectOptions(screen.getByTestId('bootstrap-catalog-select'), catalogDoc.catalog.uuid);
     await user.click(screen.getByTestId('bootstrap-methodology-bsi'));
+    await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
     await user.click(screen.getByTestId('bootstrap-generate'));
 
     await waitFor(() => expect(screen.getByTestId('bootstrap-result')).toBeInTheDocument());
@@ -144,9 +145,11 @@ describe('BootstrapAssistantPage', () => {
     );
     await waitFor(() => expect(screen.getByTestId('bootstrap-catalog-select')).toBeInTheDocument());
     await user.selectOptions(screen.getByTestId('bootstrap-catalog-select'), catalogDoc.catalog.uuid);
+    await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
     await user.click(screen.getByTestId('bootstrap-generate'));
     await waitFor(() => expect(screen.getByTestId('bootstrap-result')).toBeInTheDocument());
 
+    await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
     await user.click(screen.getByTestId('bootstrap-generate'));
     await waitFor(() => expect(screen.getByTestId('bootstrap-result')).toHaveTextContent('0 SSP(s) created'));
 
@@ -170,6 +173,7 @@ describe('BootstrapAssistantPage', () => {
     await user.click(screen.getByTestId('bootstrap-methodology-single-system'));
     await user.selectOptions(screen.getByTestId('bootstrap-single-asset-select'), 'C001');
     await user.selectOptions(screen.getByTestId('bootstrap-single-source-select'), catalogDoc.catalog.uuid);
+    await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
     await user.click(screen.getByTestId('bootstrap-generate'));
 
     await waitFor(() => expect(screen.getByTestId('bootstrap-result')).toBeInTheDocument());
@@ -208,6 +212,7 @@ describe('BootstrapAssistantPage', () => {
       expect(screen.getByTestId('bootstrap-single-source-select')).toHaveTextContent('Baseline Profile'),
     );
     await user.selectOptions(screen.getByTestId('bootstrap-single-source-select'), '9f9f9f9f-0000-4000-8000-000000000001');
+    await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
     await user.click(screen.getByTestId('bootstrap-generate'));
 
     await waitFor(() => expect(screen.getByTestId('bootstrap-result')).toBeInTheDocument());

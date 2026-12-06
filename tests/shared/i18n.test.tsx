@@ -1,12 +1,11 @@
 /**
  * i18n: key parity, interpolation, fallback chain, provider default + persistence.
- * Decision IDs: ADR-0001, ADR-0012. Covers TEST-I18N-01.
+ * Decision IDs: ADR-0001, ADR-0012, ADR-0041. Covers TEST-I18N-01.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { IDBFactory } from 'fake-indexeddb';
-import { _resetDbForTests } from '@/data/db';
-import { getSettings } from '@/data/settingsRepository';
+import { _resetDbForTests, getDb } from '@/data/db';
 import { useI18n, I18nProvider, SUPPORTED_LANGUAGES } from '@/shared/i18n';
 import en from '@/locales/en.json';
 import de from '@/locales/de.json';
@@ -37,7 +36,7 @@ describe('useI18n() with no <I18nProvider> mounted (isolated component tests)', 
   });
 });
 
-describe('useI18n() within a mounted <I18nProvider>', () => {
+describe('useI18n() within a mounted <I18nProvider> (language from the user settings, ADR-0041)', () => {
   it('defaults to DEFAULT_LANGUAGE (de) when no settings are stored yet', async () => {
     const { result } = renderHook(() => useI18n(), { wrapper: I18nProvider });
     await waitFor(() => expect(result.current.language).toBe('de'));
@@ -56,7 +55,7 @@ describe('useI18n() within a mounted <I18nProvider>', () => {
 
     act(() => result.current.setLanguage('en'));
     await waitFor(() => expect(result.current.language).toBe('en'));
-    await waitFor(async () => expect((await getSettings()).language).toBe('en'));
+    await waitFor(async () => expect((await (await getDb()).get('settings', 'app'))?.language).toBe('en'));
   });
 
   it('falls back to a missing key in the active language via English, then the raw key', () => {

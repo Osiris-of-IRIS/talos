@@ -1,6 +1,7 @@
 # ADR-0019: Mandatory Creator Identity (name + email)
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0040 (2026-11-19) and by the product owner on 2026-12-05
+  (a missing creator no longer blocks a download) and 2026-12-06 (it is a warning only)
 - **Date:** 2026-07-03
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0019
@@ -56,6 +57,27 @@ compliance check, so an artifact missing them downloads as a draft after a warni
 (PO Q4) instead of being blocked. The creator rule is not part of OSCAL compliance and does not
 affect the compliance gate for workflow inputs (BSI catalogs carry no creator).
 
+### Amendment 2026-12-05 (backlog #3b) — Decided by: product owner
+**Draft download is no longer blocked by a missing creator.** The creator rule (§1, unchanged:
+`creator` responsible-party, party with name + at least one email) is enforced as a **TALOS-rule
+compliance issue** (ADR-0040 §1a), which supersedes §3 "Export (blocking)" and the 2026-11-19
+amendment's "only hard export blocker":
+- A missing or incomplete creator makes the artifact **non-compliant**: it is **shown in the issue
+  list** (badge, detail page, editor, blocked-input notice) and in the **draft warning** like any
+  other non-compliance, and it **blocks the artifact as a workflow input** (compliance gate,
+  ADR-0040 §6) — this now also applies to catalogs and third-party content without a creator.
+- It **does not block a draft download**: the user is warned in the draft dialog and can download
+  the file (named `…-draft.json`, content unchanged).
+- **Superseded in part on 2026-12-06 (Decided by: product owner):** a missing creator is a
+  **warning only**. It is shown in the issue list and in the download warning (draft dialog, or a
+  warning toast for an otherwise compliant artifact, which downloads normally without `-draft`),
+  but it is **not a compliance failure** and **never blocks an artifact as a workflow input** — of
+  any type, including catalogs and BSI component-definitions (ADR-0040 amendment 2026-12-06).
+  The two bullets above ("non-compliant", "blocks it as a workflow input") no longer apply.
+- The editor's live creator status (§3) and the authoring seed / default creator (ADR-0033,
+  ADR-0041) are unchanged. `validateForExport` is removed; `creatorProblems` stays the single
+  source of the rule (`src/models/creator.ts`), consumed by `src/data/talosRules.ts`.
+
 ## Alternatives considered
 
 - **Block editing/saving without a creator:** violates the draft-friendly principle; rejected in
@@ -74,5 +96,5 @@ lacking a creator cannot be re-exported until one is added (surfaced clearly, no
 
 ## References
 - OSCAL metadata: role / party / responsible-party; reserved role id `creator`.
-- `src/models/creator.ts`, `src/data/fileIo.ts` (`validateForExport`), `MetadataEditor`.
-- Tests: TEST-CREATOR-01, TEST-META-01, TEST-FILE-01, TEST-CDEF-01.
+- `src/models/creator.ts`, `src/data/talosRules.ts` (since 2026-12-05; `validateForExport` removed), `MetadataEditor`.
+- Tests: TEST-CREATOR-01, TEST-META-01, TEST-FILE-01, TEST-CDEF-01, TEST-TALOSRULE-01/02, TEST-SCHEMA-07/08.

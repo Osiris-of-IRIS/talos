@@ -13,6 +13,7 @@ Effort: S / M / L
 - [x] **#1 Repair BSI library integration after the upstream layout change.** PR #1, ADR-0039.
 - [x] **#2 OSCAL 1.2.3: authoring/export bump, 1.2.x import policy, new component types.** PR #2, ADR-0007 amended.
 - [x] **#3 Schema-valid export and schema check.** Branch `feat/schema-valid-export`, ADR-0040 (amends ADR-0003/0007/0018/0019). NIST 1.2.3 schemas vendored and compiled at build time; validate on export with draft download naming every non-compliant field; compliance gate at every workflow-input consumption point (G1–G8); valid by construction; `$schema` in exports.
+- [x] **#3b User settings module + PO adjustments to ADR-0040 (2026-12-05).** Branch `feat/user-settings`, ADR-0041 (new), ADR-0040/0019/0023 amended (ADR-0012/0020/0033 notes). Settings are their own module (typed, versioned v1 with v0 migration, validated, live, downloadable/uploadable JSON incl. the creator); language, theme (was localStorage) and the default creator consolidated. A missing creator no longer blocks downloads — since the PO decision of 2026-12-06 it is a warning only (listed everywhere, never non-compliant, never a gate block); drafts are named `-draft.json`; SSPs with an empty or unresolved import-profile are non-compliant; new SSPs get a `this-system` component (setting, default on).
 
 ---
 
@@ -106,11 +107,16 @@ Each ticket generates from SSP + catalog and adds a table editor (PO Q10). Each 
 - [ ] **Follow-ups from #3 (ADR-0040):**
   - [ ] **OSCAL metaschema constraints (M–L).** The compliance check is JSON-schema only. Allowed values with `allow-other="no"` (e.g. TALOS props without `ns`, fixed by #6), cardinality rules (`by-component` for a `this-system` component) and cross-reference checks are not validated.
   - [ ] **Transitive compliance gate (S).** A compliant profile is accepted as an SSP baseline even when a catalog it resolves through is not compliant; gate the resolved chain, not only the picked artifact.
-  - [ ] **`this-system` component default (S).** Needs a decision: seed a `this-system` component in new SSPs (metaschema cardinality) or keep "components only by import" (ADR-0023).
+  - [x] **`this-system` component default (S).** Decided by the PO on 2026-12-05 and done in #3b (setting, default on; ADR-0023 amendment).
   - [ ] **Assessment-layer schemas (#11).** Bundle the AP/AR/POA&M schemas with #11a–c; SSP → AP is a new consumption point (`useGatedSelection`).
   - [ ] **Entity-search re-open (S).** After picking a result, typing into the still-focused `<EntitySearchField>` does not reopen the result list until it is blurred and focused again (found while testing the gate).
   - [ ] **Validation in a Web Worker (S), only if needed.** Large catalogs build their export document on the main thread (see docs/performance.md).
   - [ ] **Catalog fix path (S).** Non-compliant catalogs cannot be edited in TALOS; consider a minimal metadata editor (e.g. `last-modified`, `version`) so imported catalogs can be made compliant without leaving TALOS.
+- [ ] **Follow-ups from #3b (ADR-0041, ADR-0040 §1a):**
+  - [x] **Creator for third-party content.** Decided by the PO on 2026-12-06: a missing creator is a warning only (listed, never non-compliant, never a gate block, any type); done on `feat/user-settings` (ADR-0040/0019 amendments).
+  - [ ] **Wording "OSCAL-compliant" (S).** Since the creator became a warning, only an SSP whose sole problem is its import-profile is labelled "not OSCAL-compliant" while being schema-valid; consider "not compliant" / "not TALOS-compliant" in the badge, gate marker and upload toast.
+  - [ ] **Settings persistence race (S).** A setting changed and the tab closed within a few milliseconds may not reach IndexedDB (the change applies in memory first); acceptable today, revisit if settings grow.
+  - [ ] **Import-profile resolution after #8 (S).** #8 may tighten what counts as a resolved external import-profile (ADR-0040 §1a table).
 
 ---
 

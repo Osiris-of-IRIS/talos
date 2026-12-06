@@ -1,4 +1,4 @@
-// SSP editor (create + edit). Decision IDs: ADR-0003, ADR-0017, ADR-0019, ADR-0023, ADR-0032 (feature IMPL-002, T-111, T-204).
+// SSP editor (create + edit). Decision IDs: ADR-0003, ADR-0017, ADR-0019, ADR-0023, ADR-0032, ADR-0040, ADR-0041 (feature IMPL-002, T-111, T-204).
 import { useDraftCompliance, useRecordsCompliance } from '@/features/shared/compliance/useCompliance';
 import { useInputGate } from '@/features/shared/compliance/useInputGate';
 import { gateDecision } from '@/models/compliance';
@@ -24,8 +24,12 @@ import type { PropagationScope } from './propagateChange';
 import { EntitySearchField } from '@/shared/EntitySearchField';
 import type { SearchItem } from '@/shared/useEntitySearch';
 import { ensureArtifactResource } from '@/models/backMatter';
-import { resolveProfileImportSource, resolveProfileControlIds } from '@/data/profileImportResolution';
+import { resolveProfileControlIds } from '@/data/profileImportResolution';
+import { resolveSspImportProfile } from '@/data/talosRules';
 import { useSeedDefaultCreator } from '@/features/shared/useSeedDefaultCreator';
+import { getUserSettingsSnapshot, loadUserSettings } from '@/data/userSettingsStore';
+import { applyDefaultCreator } from '@/data/defaultCreator';
+import { withThisSystemComponent } from './thisSystem';
 import { SystemCharacteristicsEditor } from './SystemCharacteristicsEditor';
 import { SystemImplementationEditor } from './SystemImplementationEditor';
 import { SspControlImplementationEditor } from './SspControlImplementationEditor';
@@ -39,6 +43,14 @@ const repo = () => ArtifactRepository.forType<SystemSecurityPlan>('systemSecurit
 
 const SECTION_IDS = ['characteristics', 'implementation', 'control-impl'] as const;
 
+function seededBlankSsp(): SystemSecurityPlan {
+  const blank = createBlankSsp();
+  const { settings, loaded } = getUserSettingsSnapshot();
+  if (!loaded) return blank;
+  const withCreator = applyDefaultCreator(blank, settings.creator);
+  return settings.ssp.seedThisSystemComponent ? withThisSystemComponent(withCreator) : withCreator;
+}
+
 export function SspEditorPage() {
   const { uuid } = useParams();
   const navigate = useNavigate();
@@ -51,13 +63,30 @@ export function SspEditorPage() {
   const workspaceGroups = useWorkspaceSspGroups();
   const workspaceSsps = useWorkspaceSsps();
   const isNew = !uuid;
-  const [draft, setDraft] = useState<SystemSecurityPlan | null>(isNew ? createBlankSsp() : null);
+  // A new SSP is seeded synchronously when the user settings are already loaded (normal case: boot
+  // loads them), so there is no window in which it could be saved without its defaults; the
+  // effects below are the (idempotent) fallback while they are still loading.
+  const [draft, setDraft] = useState<SystemSecurityPlan | null>(() => (isNew ? seededBlankSsp() : null));
   const [notFound, setNotFound] = useState(false);
   const [saving, setSaving] = useState(false);
   // SSPs can be large (supervisor note): sections default-collapsed for an existing/loaded SSP,
   // but auto-expanded for a brand-new one so authoring can start immediately.
   const sections = useExpandedSet(isNew ? SECTION_IDS : []);
   useSeedDefaultCreator(isNew, setDraft);
+  // A new SSP gets the `this-system` component when the user setting is on (default; ADR-0041,
+  // ADR-0023 amendment). Idempotent, so StrictMode's double effect cannot add two.
+  useEffect(() => {
+    if (!isNew) return;
+    let active = true;
+    void loadUserSettings().then((settings) => {
+      if (active && settings.ssp.seedThisSystemComponent) {
+        setDraft((prev) => (prev ? withThisSystemComponent(prev) : prev));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [isNew]);
   // Live OSCAL compliance of the unsaved draft, debounced (ADR-0040) — never blocks editing or saving.
   const draftCompliance = useDraftCompliance('systemSecurityPlan', draft);
   // Compliance gate (ADR-0040): only an OSCAL-compliant profile can become the SSP's baseline (G1);
@@ -214,8 +243,9 @@ export function SspEditorPage() {
     title: p.artifact.metadata.title,
     badge: [p.origin, profileGate.markerFor(p.uuid)].filter(Boolean).join(' · '),
   }));
-  const resolvedImportSource = resolveProfileImportSource(draft.importProfile, draft.backMatter, workspaceCatalogs, workspaceProfiles);
-  const resolvedImportProfile = resolvedImportSource?.type === 'profile' ? resolvedImportSource.item : undefined;
+  // Same resolution the import-profile compliance rule uses (ADR-0040 §1a), so the hint and the
+  // compliance badge always agree.
+  const importProfileResolution = resolveSspImportProfile(draft.importProfile, draft.backMatter, workspaceProfiles);
   const sspAssetType = getSspAssetType(draft);
   const memberGroupIds = new Set(getSspGroupIds(draft));
   const groupByUuid = new Map(workspaceGroups.map((g) => [g.uuid, g]));
@@ -242,10 +272,14 @@ export function SspEditorPage() {
           />
         </label>
         {profileGate.notice}
-        {resolvedImportProfile ? (
-          <small data-testid="ssp-import-profile-resolved"> ✓ {resolvedImportProfile.artifact.metadata.title}</small>
-        ) : (
-          draft.importProfile.href && <small data-testid="ssp-import-profile-unresolved"> {t('ssp_import_profile_unresolved')}</small>
+        {importProfileResolution.status === 'workspace' && (
+          <small data-testid="ssp-import-profile-resolved"> ✓ {importProfileResolution.profile.artifact.metadata.title}</small>
+        )}
+        {importProfileResolution.status === 'external' && (
+          <small data-testid="ssp-import-profile-external"> {t('ssp_import_profile_external')}</small>
+        )}
+        {importProfileResolution.status === 'unresolved' && (
+          <small data-testid="ssp-import-profile-unresolved"> {t('ssp_import_profile_unresolved')}</small>
         )}
       </fieldset>
 

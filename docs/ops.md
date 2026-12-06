@@ -41,6 +41,16 @@ Decision IDs: ADR-0002 (deploy), ADR-0005 (library), ADR-0001 (CI). TALOS is a s
   *library-adopted* artifacts means BSI published schema-invalid content; a rise in `draftExports`
   means TALOS-authored output is not compliant often enough (an editor gap). A failed validator
   chunk load (offline right after a deploy) is retried on the next check.
+- **TALOS rules (ADR-0040 §1a):** `getComplianceStats().talosRuleViolations` /
+  `withWarnings` and the `talosIssues` / `warnings` fields of the "not compliant" records.
+  `withWarnings` rises with adopted content without a creator (BSI component-definitions carry
+  none at upstream `c3f3785`) — informational, it never blocks anything.
+- **User settings (ADR-0041):** `getUserSettingsStats()` (`loads`, `loadFailures`,
+  `storedInvalid`, `migrations`, `saves`, `saveFailures`, `uploads`, `uploadRejected`,
+  `downloads`) and `ADR-0041` log records. `loadFailures`/`saveFailures` > 0 mean IndexedDB is
+  unavailable (private mode, quota) — settings then live for the session only and the user is told
+  so; `storedInvalid` > 0 after a release means a migration gap (bump the version + add a step);
+  `uploadRejected` with `version-newer` means users move files between TALOS versions.
 - **Runbook — "new OSCAL release":** download the release's `oscal_{catalog,profile,component,ssp}_schema.json`
   into `schemas/oscal/<version>/`, write its `MANIFEST.json` (url, sha256, `$id`), bump
   `OSCAL_AUTHORING_VERSION` (ADR-0007), `npm run check` + harness (`schema-snapshot`).
@@ -55,6 +65,8 @@ Decision IDs: ADR-0002 (deploy), ADR-0005 (library), ADR-0001 (CI). TALOS is a s
 | "Load example environment" fails (e.g. stale chunk after a deploy) | Red toast + `error` log `Example asset workspace could not be loaded`; nothing written; `getExampleLoadStats().failures` counts it; a reload fetches the new chunk `[ADR-0042]` |
 | External viewer unavailable | Show catalog data inline (minimal) + notice `[ADR-0008]` |
 | Corrupt/incompatible stored record | Isolate record, surface error, allow export of the rest |
+| Invalid / unreadable stored user settings | Defaults are used, boot continues; `warn`/`error` log with `ADR-0041`; the stored row is kept until the next save `[ADR-0041]` |
+| Invalid settings file uploaded | Refused as a whole with localized `<field>: <reason>` lines; current settings unchanged `[ADR-0041]` |
 
 ## Health metrics (final report, T-506)
 Change-failure rate and MTTR tracked from CI + release history.

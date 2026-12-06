@@ -223,7 +223,8 @@ describe('G2 SSP editor › component import from a component-definition', () =>
     await user.selectOptions(screen.getByTestId('si-component-select'), 'Good CD component');
     await waitFor(() => expect(screen.getByTestId('si-import')).toBeEnabled());
     await user.click(screen.getByTestId('si-import'));
-    expect(screen.getAllByTestId('si-component')).toHaveLength(1);
+    // + the seeded this-system component (ADR-0041 setting, default on)
+    expect(screen.getAllByTestId('si-component')).toHaveLength(2);
   });
 });
 
@@ -265,6 +266,22 @@ describe('G3 profile editor › add import', () => {
     await user.click(screen.getByTestId('profile-import-add'));
     await expectBlocked('Broken Catalog');
     expect(screen.queryAllByTestId('profile-import-item')).toHaveLength(0);
+  });
+
+  it('accepts a schema-valid catalog without a creator — a warning, never a gate block (PO 2026-12-06)', async () => {
+    const uuid = '1a1a1a1a-0000-4000-8000-000000000003';
+    const noCreator = catalog(uuid, 'Creatorless Catalog', LM);
+    noCreator.metadata = { ...noCreator.metadata, roles: [], parties: [], responsibleParties: [] };
+    await ArtifactRepository.forType<Catalog>('catalog').create({ uuid, type: 'catalog', origin: 'imported', artifact: noCreator });
+    const user = userEvent.setup();
+    renderAt('/profiles/new', '/profiles/new', <ProfileEditorPage />);
+    await user.type(screen.getByTestId('profile-import-picker-input'), 'Creatorless');
+    const option = await screen.findByText('Creatorless Catalog');
+    expect(option.closest('[data-testid="es-result"]')).not.toHaveTextContent('not OSCAL-compliant');
+    await user.click(option);
+    await user.click(screen.getByTestId('profile-import-add'));
+    await waitFor(() => expect(screen.getAllByTestId('profile-import-item')).toHaveLength(1));
+    expect(screen.queryByTestId('input-blocked-notice')).not.toBeInTheDocument();
   });
 });
 

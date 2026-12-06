@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
 import { _resetDbForTests } from '@/data/db';
 import { ArtifactRepository } from '@/data/artifactRepository';
-import { saveSettings } from '@/data/settingsRepository';
+import { updateUserSettings } from '@/data/userSettingsStore';
 import { CREATOR_ROLE_ID } from '@/models/creator';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import { applyBootstrapPlans } from '@/features/bootstrap/applyPlans';
@@ -65,7 +65,7 @@ describe('applyBootstrapPlans', () => {
   });
 
   it('seeds the global default creator (ADR-0033) on create, but never re-applies it on a later update', async () => {
-    await saveSettings({ creatorName: 'Jane Doe', creatorEmail: 'jane@example.com', creatorUuid: 'fixed-uuid-1' });
+    await updateUserSettings({ creator: { name: 'Jane Doe', email: 'jane@example.com', uuid: '0f8fad5b-d9cb-469f-a165-70867728950e' } });
     const key = assetCorrelationKey(ASSET.assetId);
     const plan = {
       correlationKey: key,
@@ -77,7 +77,7 @@ describe('applyBootstrapPlans', () => {
     const repo = ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan');
     const [created] = await repo.getAll();
     const rp = created!.artifact.metadata.responsibleParties?.find((r) => r.roleId === CREATOR_ROLE_ID);
-    expect(rp?.partyUuids).toEqual(['fixed-uuid-1']);
+    expect(rp?.partyUuids).toEqual(['0f8fad5b-d9cb-469f-a165-70867728950e']);
     expect(created!.artifact.metadata.parties?.[0]?.name).toBe('Jane Doe');
 
     // Simulate the analyst removing/changing the creator by hand after creation.

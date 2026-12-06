@@ -211,6 +211,17 @@ describe('issuesFromSchemaErrors', () => {
   });
 });
 
+describe('warnings do not affect the gate (PO 2026-12-06)', () => {
+  it('a compliant report with only warning issues is usable', () => {
+    const report: ComplianceReport = {
+      status: 'compliant',
+      oscalVersion: '1.2.3',
+      issues: [{ pointer: '/catalog/metadata/responsible-parties', path: [], code: 'creator-missing', params: {}, source: 'talos', severity: 'warning' }],
+    };
+    expect(gateDecision(report)).toEqual({ usable: true });
+  });
+});
+
 describe('gateDecision (compliance gate for workflow inputs)', () => {
   const compliant: ComplianceReport = { status: 'compliant', issues: [], oscalVersion: '1.2.3' };
   const nonCompliant: ComplianceReport = {

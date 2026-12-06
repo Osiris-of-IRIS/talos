@@ -194,6 +194,39 @@ class SchemaSnapshotTest(unittest.TestCase):
         self.assertTrue(any("schema_verdict" in r.message for r in failed), msg=[str(r) for r in failed])
 
 
+class SettingsGoldenTest(unittest.TestCase):
+    """`kind: talos-settings` golden fixtures (ADR-0041): format marker, version vs. the single
+    source in src/models/userSettings.ts, and an expected report for invalid ones."""
+
+    def _with(self, entry: dict) -> list[runner.CheckResult]:
+        cat = copy.deepcopy(runner.load_catalog(CATALOG_PATH))
+        cat["golden_data"].append(entry)
+        return [r for r in runner.run_checks(cat, REPO_ROOT) if not r.passed and r.check == "golden-data"]
+
+    def test_reads_current_settings_version_from_source(self) -> None:
+        self.assertEqual(runner.read_settings_version(REPO_ROOT), 1)
+
+    def test_valid_settings_fixture_must_be_current_version(self) -> None:
+        failed = self._with({"path": "tests/data/settings/user-settings-v0-legacy.json",
+                             "kind": "talos-settings", "verdict": "valid"})
+        self.assertTrue(any("version" in r.message for r in failed), msg=[str(r) for r in failed])
+
+    def test_older_settings_fixture_must_be_older(self) -> None:
+        failed = self._with({"path": "tests/data/settings/user-settings-v1-valid.json",
+                             "kind": "talos-settings", "verdict": "older"})
+        self.assertTrue(any("older" in r.message for r in failed), msg=[str(r) for r in failed])
+
+    def test_invalid_settings_fixture_needs_expected_report(self) -> None:
+        failed = self._with({"path": "tests/data/settings/user-settings-v1-valid.json",
+                             "kind": "talos-settings", "verdict": "invalid"})
+        self.assertTrue(any("expected.json" in r.message for r in failed), msg=[str(r) for r in failed])
+
+    def test_settings_fixture_needs_format_marker(self) -> None:
+        failed = self._with({"path": "tests/data/catalog-minimal.json",
+                             "kind": "talos-settings", "verdict": "valid"})
+        self.assertTrue(any("format" in r.message for r in failed), msg=[str(r) for r in failed])
+
+
 class JUnitOutputTest(unittest.TestCase):
     def test_writes_junit_and_jsonl(self) -> None:
         import tempfile

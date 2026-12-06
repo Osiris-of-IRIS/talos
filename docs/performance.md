@@ -36,6 +36,14 @@ Decision IDs: ADR-0002. Verification: todo T-503.
   revision; editor drafts are memoized per object identity and debounced 600 ms
   (`DRAFT_COMPLIANCE_DEBOUNCE_MS`); pickers validate their candidates once on mount, sequentially.
   `getComplianceStats().totalMs` and the per-check `durationMs` log field show the real cost.
+- **TALOS rules (ADR-0040 §1a, 2026-12-05):** creator + SSP import-profile run on the export
+  document in model form (one extra key conversion per *composed* check, memoized like the schema
+  result). An SSP check reads the workspace profiles once (`getAll('profiles')`) to resolve its
+  import-profile; the profiles' `uuid@updatedAt` list is part of the cache key, so the schema
+  validation itself is still done once per saved SSP revision. A list of N SSPs costs N profile
+  reads (each O(#profiles), typically a few) — negligible next to schema validation.
+- **Bundle after backlog #3b (2026-12-05, gzip):** app shell `index-*.js` **150.9 KB** (+7.2 KB:
+  user-settings module, TALOS rules, ~100 new locale keys per language); validator chunks unchanged.
 - **If it becomes a problem:** move the check to a Web Worker (CSP `default-src 'self'` allows
   same-origin workers) — a follow-up, not needed at today's sizes.
 

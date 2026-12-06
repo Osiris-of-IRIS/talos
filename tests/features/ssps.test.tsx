@@ -84,7 +84,7 @@ describe('bulk selection (ADR-0027)', () => {
     expect(screen.getByTestId('ssp-selected-count')).toHaveTextContent('1');
   });
 
-  it('download-selected surfaces a skip warning for an item with no valid creator (ADR-0019)', async () => {
+  it('download-selected: an SSP with an unresolved import-profile is a draft; its missing creator is listed as a warning', async () => {
     const user = userEvent.setup();
     await act(async () => {
       await useSspsStore.getState().importFromText(goldenText);
@@ -92,10 +92,10 @@ describe('bulk selection (ADR-0027)', () => {
     renderListPage();
     await user.click(screen.getByTestId('ssp-select-item'));
     await user.click(screen.getByTestId('ssp-download-selected'));
-    const toast = await screen.findByTestId('toast');
-    expect(toast).toHaveAttribute('data-level', 'warning');
-    expect(toast).toHaveTextContent('1');
-    expect(toast).toHaveTextContent('Beispiel-SSP Webserver');
+    const dialog = await screen.findByTestId('export-dialog');
+    expect(dialog).toHaveTextContent('Beispiel-SSP Webserver');
+    expect(dialog).toHaveTextContent('does not resolve to a profile (TALOS rule)');
+    expect(dialog).toHaveTextContent('No creator assigned (warning, ADR-0019)');
   });
 
   it('delete-selected removes the selected items only after confirmation', async () => {

@@ -48,6 +48,7 @@ adr_coverage_required:
   - ADR-0035 # risk coverage: threat catalog loader, per-SSP bucket reduction, workspace averages
   - ADR-0039 # BSI upstream: follow live main, layout-aware index, non-silent upstream errors
   - ADR-0040 # OSCAL schema validation (build-time validators), draft export, compliance gate
+  - ADR-0041 # user settings module: typed schema, versioned + migrated, validated upload/download, live
   - ADR-0042 # shipped example asset workspace: lazy-loaded RecPlast data, replace/merge semantics
 
 # Golden OSCAL fixtures under tests/data/ (ADR-0001 golden-data rule).
@@ -79,6 +80,23 @@ golden_data:
   - path: tests/data/component-definition-with-creator.json
     kind: oscal-document
     artifact_type: component-definition
+  # User-settings files (ADR-0041): kind talos-settings -> format marker + version checked against
+  # USER_SETTINGS_VERSION (src/models/userSettings.ts); verdict valid | older | invalid (+ .expected.json).
+  - path: tests/data/settings/user-settings-v1-valid.json
+    kind: talos-settings
+    verdict: valid
+  - path: tests/data/settings/user-settings-v1-unknown-keys.json
+    kind: talos-settings
+    verdict: valid
+  - path: tests/data/settings/user-settings-v0-legacy.json
+    kind: talos-settings
+    verdict: older
+  - path: tests/data/settings/user-settings-invalid.json
+    kind: talos-settings
+    verdict: invalid
+  - path: tests/data/settings/user-settings-newer-version.json
+    kind: talos-settings
+    verdict: invalid
   - path: tests/data/component-definition-with-import.json
     kind: oscal-document
     artifact_type: component-definition
@@ -237,7 +255,7 @@ suites:
     golden: [tests/data/catalog-minimal.json]
 
   - id: TEST-CAT-01
-    title: "Catalogs list page: upload/list; bulk selection (checkboxes, download-zip skip-warning, delete-with-confirm)"
+    title: "Catalogs list page: upload/list; bulk selection (checkboxes, download-zip with creator warning toast, delete-with-confirm)"
     file: tests/features/catalogsListPage.test.tsx
     type: component
     runner: vitest
@@ -392,13 +410,13 @@ suites:
     adr_refs: [ADR-0001, ADR-0002, ADR-0010, ADR-0012]
 
   - id: TEST-I18N-01
-    title: "i18n: de/en key parity, interpolation, fallback chain, provider default + persistence"
+    title: "i18n: de/en key parity, interpolation, fallback chain, provider default + persistence (language from the user settings, ADR-0041)"
     file: tests/shared/i18n.test.tsx
     type: unit
     runner: vitest
     status: implemented
     feature: PLAT-004
-    adr_refs: [ADR-0001, ADR-0012]
+    adr_refs: [ADR-0001, ADR-0012, ADR-0041]
 
   - id: TEST-CTRLID-01
     title: "Control-id resolution: literal id vs. \"_{uuid}\" alt-identifier reference"
@@ -491,16 +509,59 @@ suites:
     runner: vitest
     status: implemented
     feature: PLAT-006
-    adr_refs: [ADR-0001, ADR-0019, ADR-0033]
+    adr_refs: [ADR-0001, ADR-0019, ADR-0033, ADR-0041]
 
   - id: TEST-SETTINGS-02
-    title: "Settings page: loads/saves the default creator identity, auto-generates + persists a stable uuid on first save (reused, not re-minted, on later saves), respects a user-supplied uuid, clear button"
+    title: "Settings page: loads/saves the default creator identity, auto-generates + persists a stable uuid on first save (reused, not re-minted, on later saves), respects a valid user-supplied uuid, refuses a malformed one with a localized error, clear button"
     file: tests/features/settingsPage.test.tsx
     type: component
     runner: vitest
     status: implemented
     feature: PLAT-006
-    adr_refs: [ADR-0001, ADR-0004, ADR-0033]
+    adr_refs: [ADR-0001, ADR-0004, ADR-0033, ADR-0041]
+
+  # ---- User settings module (PLAT-006, ADR-0041) -------------------------------------
+  - id: TEST-USET-01
+    title: "User-settings schema: defaults, validation with structured problems (type/enum/uuid/too-long/format/version), unknown keys ignored with warnings, v0 → v1 migration, newer version refused, malformed JSON, file round-trip — golden files"
+    file: tests/models/userSettings.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-006
+    adr_refs: [ADR-0001, ADR-0041, ADR-0033, ADR-0012, ADR-0020]
+    golden:
+      - tests/data/settings/user-settings-v1-valid.json
+      - tests/data/settings/user-settings-v1-unknown-keys.json
+      - tests/data/settings/user-settings-v0-legacy.json
+      - tests/data/settings/user-settings-invalid.json
+      - tests/data/settings/user-settings-newer-version.json
+
+  - id: TEST-USET-02
+    title: "User-settings store: load defaults / stored / legacy v0 row + localStorage theme migration / invalid stored record / unreadable IndexedDB (never throws), live subscriber updates, refused invalid change, all-or-nothing file import, export; structured logs with decision_ids + metrics"
+    file: tests/data/userSettingsStore.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-006
+    adr_refs: [ADR-0001, ADR-0041, ADR-0004, ADR-0020, ADR-0033]
+
+  - id: TEST-USET-03
+    title: "Settings in the app: language/theme/this-system apply without reload and stay in sync with the topbar; download → clear site data → upload restores every setting; invalid, malformed, newer-version and non-settings files refused with localized errors (de/en); unknown keys warned"
+    file: tests/features/userSettingsPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-006
+    adr_refs: [ADR-0001, ADR-0041, ADR-0012, ADR-0020, ADR-0033]
+
+  - id: TEST-THISSYS-01
+    title: "this-system default component: seeded by the SSP editor and bootstrap when the setting is on, absent when off, never added to existing SSPs or twice, marked in the editor; seeded component + by-component reference are schema-valid"
+    file: tests/features/thisSystemComponent.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0023, ADR-0040, ADR-0041]
 
   # ---- Persistence & file I/O (PLAT-003) ------------------------------------------
   - id: TEST-PERS-01
@@ -522,13 +583,13 @@ suites:
     adr_refs: [ADR-0001, ADR-0004]
 
   - id: TEST-FILE-01
-    title: File I/O upload parse/validate/store + serialize round-trip + filename + export-validity gate (title/version, T-151)
+    title: "File I/O upload parse/validate/store + serialize round-trip + filename (draft: -draft suffix, PO 2026-12-05) + export never blocked (empty title/version are compliance issues, a missing creator a warning, ADR-0040)"
     file: tests/data/fileIo.test.ts
     type: integration
     runner: vitest
     status: implemented
     feature: PLAT-003
-    adr_refs: [ADR-0001, ADR-0003, ADR-0004, ADR-0007, ADR-0019]
+    adr_refs: [ADR-0001, ADR-0003, ADR-0004, ADR-0007, ADR-0019, ADR-0040]
     golden: [tests/data/component-definition-minimal.json]
 
   - id: TEST-BULK-01
@@ -541,13 +602,13 @@ suites:
     adr_refs: [ADR-0001, ADR-0027]
 
   - id: TEST-BULK-02
-    title: Bulk zip-bundle export — zips exportable records, skips invalid ones with a warning, null zip when nothing exportable
+    title: "Bulk zip-bundle export — zips every record (no creator-based skipping since PO 2026-12-05), draft entries get the -draft suffix with unchanged content, null zip for an empty batch"
     file: tests/data/bulkExport.test.ts
     type: unit
     runner: vitest
     status: implemented
     feature: PLAT-003
-    adr_refs: [ADR-0001, ADR-0004, ADR-0019, ADR-0027]
+    adr_refs: [ADR-0001, ADR-0004, ADR-0019, ADR-0027, ADR-0040]
     golden: [tests/data/component-definition-minimal.json, tests/data/component-definition-referencing.json]
 
   # ---- BSI library (PLAT-002) -----------------------------------------------------
@@ -662,7 +723,7 @@ suites:
 
   # ---- Component-definitions (IMPL-001) -------------------------------------------
   - id: TEST-CDEF-01
-    title: "Component-definition store + list/detail pages (localized off-version warning, no warning for 1.2.x + creator export gate); bulk selection (checkboxes, select-all, download-zip skip-warning, delete-with-confirm)"
+    title: "Component-definition store + list/detail pages (localized off-version warning, no warning for 1.2.x; a missing creator is a download warning, not a gate); bulk selection (checkboxes, select-all, download-zip with creator warning toast, delete-with-confirm)"
     file: tests/features/componentDefinitions.test.tsx
     type: component
     runner: vitest
@@ -690,13 +751,13 @@ suites:
     adr_refs: [ADR-0001, ADR-0004]
 
   - id: TEST-CDEF-03
-    title: "E2E bulk selection: select-all, download as zip (one skipped for no creator, with warning), delete-with-confirm, cancel leaves selection untouched"
+    title: "E2E bulk selection: select-all, download as zip (the item without a creator is compliant: no dialog, no -draft, one warning toast), delete-with-confirm, cancel leaves selection untouched"
     file: tests/e2e/bulkSelection.spec.ts
     type: e2e
     runner: playwright
     status: implemented
     feature: IMPL-001
-    adr_refs: [ADR-0001, ADR-0019, ADR-0027]
+    adr_refs: [ADR-0001, ADR-0019, ADR-0027, ADR-0040]
     golden: [tests/data/component-definition-minimal.json, tests/data/component-definition-with-creator.json]
 
   - id: TEST-CDEF-EDIT-01
@@ -764,7 +825,7 @@ suites:
 
   # ---- SSPs (IMPL-002) ------------------------------------------------------------
   - id: TEST-SSP-01
-    title: "SSP store + list/detail pages: default-collapsed sections/rows, staleness badge, edit link, by-component status; bulk selection (checkboxes, download-zip skip-warning, delete-with-confirm)"
+    title: "SSP store + list/detail pages: default-collapsed sections/rows, staleness badge, edit link, by-component status; bulk selection (checkboxes, download-zip: draft dialog incl. the creator warning, delete-with-confirm)"
     file: tests/features/ssps.test.tsx
     type: component
     runner: vitest
@@ -1173,7 +1234,7 @@ suites:
     golden: [tests/data/ssp-minimal.json]
 
   - id: TEST-SCHEMA-05
-    title: "Localized compliance wording (de/en): field paths, reasons per datatype/format, creator blockers"
+    title: "Localized compliance wording (de/en): field paths, reasons per datatype/format, creator problems, TALOS-rule reasons (creator, import-profile)"
     file: tests/shared/complianceMessages.test.ts
     type: unit
     runner: vitest
@@ -1182,7 +1243,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0040, ADR-0012, ADR-0019]
 
   - id: TEST-SCHEMA-06
-    title: "Valid by construction: blank factories report only human-supplied fields; SSP editor, component-definition assistant + editor, profile assistant + editor produce compliant artifacts; bootstrap SSPs are flagged drafts with stable system-ids"
+    title: "Valid by construction: blank factories report only human-supplied fields (incl. TALOS rules: creator, import-profile); SSP editor, component-definition assistant + editor, profile assistant + editor produce compliant artifacts with the default creator; bootstrap SSPs are flagged drafts (import-profile) with stable system-ids and the this-system component"
     file: tests/features/validByConstruction.test.tsx
     type: contract
     runner: vitest
@@ -1192,7 +1253,7 @@ suites:
     golden: [tests/data/catalog-minimal.json, tests/data/component-definition-minimal.json]
 
   - id: TEST-SCHEMA-07
-    title: "Validate on export: compliant downloads directly; non-compliant opens the draft dialog naming every field (de/en); creator still blocks; bulk zip asks once; files carry $schema"
+    title: "Validate on export: compliant downloads directly; non-compliant opens the draft dialog naming every field (de/en) incl. TALOS-rule issues; a missing creator never blocks and is a warning (PO 2026-12-05/06): creator-only artifacts download normally with a warning toast; draft files named -draft.json with unchanged content; bulk zip asks once; files carry $schema"
     file: tests/features/exportCompliance.test.tsx
     type: component
     runner: vitest
@@ -1202,7 +1263,7 @@ suites:
     golden: [tests/data/ssp-minimal.json]
 
   - id: TEST-SCHEMA-08
-    title: "Compliance gate at every workflow-input consumption point (G1–G8): non-compliant inputs marked, refused, explained with the fields to fix; compliant inputs accepted"
+    title: "Compliance gate at every workflow-input consumption point (G1–G8): non-compliant inputs (schema or TALOS error rule) marked, refused, explained with the fields to fix; compliant inputs accepted, including a catalog without a creator (warning only, PO 2026-12-06)"
     file: tests/features/complianceGate.test.tsx
     type: component
     runner: vitest
@@ -1211,7 +1272,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0040, ADR-0032, ADR-0036, ADR-0026, ADR-0014, ADR-0023]
 
   - id: TEST-SCHEMA-09
-    title: "E2E under the real CSP: draft download dialog + $schema in the file; non-compliant profile refused as SSP baseline with explanation"
+    title: "E2E under the real CSP: draft download dialog (incl. the TALOS import-profile issue) + $schema and -draft filename; non-compliant profile refused as SSP baseline with explanation"
     file: tests/e2e/compliance.spec.ts
     type: e2e
     runner: playwright
@@ -1219,3 +1280,32 @@ suites:
     feature: PLAT-007
     adr_refs: [ADR-0001, ADR-0040, ADR-0019]
     golden: [tests/data/schema/invalid/ssp-talos-draft.json, tests/data/schema/invalid/profile-no-imports.json]
+
+
+  # ---- TALOS rules on top of the schema (PLAT-007, ADR-0040 §1a, PO 2026-12-05) -------
+  - id: TEST-TALOSRULE-01
+    title: "TALOS rules (pure): creator rule as a warning finding for every model with pointers to the failing field; SSP import-profile empty / resolved via workspace profile (uuid, document-id, title) / external absolute URI / unresolved (deleted profile, unknown fragment, resource without absolute rlink, relative path)"
+    file: tests/data/talosRules.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-007
+    adr_refs: [ADR-0001, ADR-0040, ADR-0019]
+
+  - id: TEST-TALOSRULE-02
+    title: "TALOS rules in the compliance service: source schema/talos, schema issues first, error findings make the artifact non-compliant and blocked by the gate, creator findings are warnings (catalog/SSP without creator compliant and usable), workspace changes (deleted profile) noticed without a new revision; counted and logged"
+    file: tests/data/talosRuleCompliance.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-007
+    adr_refs: [ADR-0001, ADR-0040, ADR-0019]
+
+  - id: TEST-USET-04
+    title: "E2E settings: language/theme/this-system/creator change live; download → clear site data → upload restores everything and survives reload; malformed file refused with a localized error; new SSPs get this-system only while the setting is on"
+    file: tests/e2e/settings.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-006
+    adr_refs: [ADR-0001, ADR-0041, ADR-0033, ADR-0023]

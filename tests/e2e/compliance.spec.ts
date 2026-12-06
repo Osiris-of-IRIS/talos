@@ -1,7 +1,9 @@
 /**
  * E2E: OSCAL schema compliance (ADR-0040) in a real browser under the page's CSP — the build-time
  * validators run without eval. Validate on export (draft dialog naming every non-compliant field,
- * draft file carries "$schema") and the compliance gate at the SSP import-profile picker.
+ * draft file carries "$schema" and the -draft filename suffix, content unchanged — PO 2026-12-05),
+ * TALOS-rule issues (empty import-profile) listed like schema issues, and the compliance gate at
+ * the SSP import-profile picker.
  * Decision IDs: ADR-0001, ADR-0040, ADR-0019.
  * Covers TEST-SCHEMA-09.
  */
@@ -49,11 +51,14 @@ test('a non-compliant SSP downloads only as a draft, after a dialog naming every
     'System characteristics › System name: Must not be empty.',
     'System characteristics › System information › Information types: Required field is missing.',
     'System implementation › Components: Required field is missing.',
+    "Imported profile › Reference (href): No profile imported (TALOS rule). Pick a profile as the SSP's baseline.",
   ]);
+  await expect(dialog.getByTestId('export-dialog-draft-filename')).toContainText('-draft');
 
   const downloadPromise = page.waitForEvent('download');
   await dialog.getByTestId('export-draft-download').click();
   const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/-draft\.json$/);
   const json = JSON.parse(readFileSync((await download.path())!, 'utf-8')) as Record<
     string,
     unknown

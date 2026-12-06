@@ -6,38 +6,31 @@
  * `fileIo.ts`'s `serializeArtifact`/`downloadArtifact` split.
  */
 import { zipSync, strToU8 } from 'fflate';
-import { serializeArtifact, defaultFilename, validateForExport } from './fileIo';
+import { serializeArtifact, defaultFilename } from './fileIo';
 import { serializeAssetsCsv, serializeAssetWorkspaceJson, type Asset, type AssetType } from '@/models/asset';
 import type { StoredArtifact } from './db';
 
 export interface BuildZipResult {
-  /** `null` when nothing in the batch was exportable — caller should not trigger a download. */
+  /** `null` for an empty batch — caller should not trigger a download. */
   zipBytes: Uint8Array<ArrayBuffer> | null;
-  /** One human-readable entry per skipped record: "<title>: <problems>". */
-  skipped: string[];
 }
 
-function titleOf(record: StoredArtifact): string {
-  return (record.artifact as { metadata?: { title?: string } })?.metadata?.title || record.uuid;
+export interface BuildZipOptions {
+  /** Records exported as drafts (not compliant, ADR-0040): their entry gets the `-draft` suffix. */
+  draftUuids?: ReadonlySet<string>;
 }
 
 /**
- * Build a zip of every exportable record in the batch. A record that fails export validation
- * (e.g. no valid creator, ADR-0019) is skipped with a warning rather than blocking the rest —
- * matches the app's draft-friendly, non-blocking validation philosophy.
+ * Build a zip of every record in the batch. Nothing is skipped any more: a record without a valid
+ * creator is a draft like any other non-compliant one (PO decision 2026-12-05, ADR-0019/0040
+ * amendments); the caller asked the user about drafts first (`useBulkExportDownload`).
  */
-export function buildArtifactsZip(records: StoredArtifact[]): BuildZipResult {
+export function buildArtifactsZip(records: StoredArtifact[], options: BuildZipOptions = {}): BuildZipResult {
   const files: Record<string, Uint8Array> = {};
-  const skipped: string[] = [];
   const usedNames = new Set<string>();
 
   for (const record of records) {
-    const problems = validateForExport(record);
-    if (problems.length > 0) {
-      skipped.push(`${titleOf(record)}: ${problems.join(' ')}`);
-      continue;
-    }
-    let filename = defaultFilename(record);
+    let filename = defaultFilename(record, { draft: options.draftUuids?.has(record.uuid) ?? false });
     // defaultFilename already includes a uuid8 suffix, making collisions effectively impossible —
     // guard anyway rather than silently letting one entry clobber another in the rare case it happens.
     if (usedNames.has(filename)) {
@@ -48,19 +41,19 @@ export function buildArtifactsZip(records: StoredArtifact[]): BuildZipResult {
   }
 
   if (Object.keys(files).length === 0) {
-    return { zipBytes: null, skipped };
+    return { zipBytes: null };
   }
-  return { zipBytes: zipSync(files, { level: 6 }), skipped };
+  return { zipBytes: zipSync(files, { level: 6 }) };
 }
 
-/**
- * Trigger a browser download of the zip bundle (thin DOM wrapper). A no-op when nothing in the
- * batch was exportable. Returns the skipped-record warnings either way, so the caller can surface
- * them regardless of whether a download happened.
- */
-export function downloadArtifactsAsZip(records: StoredArtifact[], zipFilename: string): string[] {
-  const { zipBytes, skipped } = buildArtifactsZip(records);
-  if (!zipBytes) return skipped;
+/** Trigger a browser download of the zip bundle (thin DOM wrapper). A no-op for an empty batch. */
+export function downloadArtifactsAsZip(
+  records: StoredArtifact[],
+  zipFilename: string,
+  options: BuildZipOptions = {},
+): void {
+  const { zipBytes } = buildArtifactsZip(records, options);
+  if (!zipBytes) return;
 
   const blob = new Blob([zipBytes], { type: 'application/zip' });
   const url = URL.createObjectURL(blob);
@@ -71,7 +64,6 @@ export function downloadArtifactsAsZip(records: StoredArtifact[], zipFilename: s
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
-  return skipped;
 }
 
 /**

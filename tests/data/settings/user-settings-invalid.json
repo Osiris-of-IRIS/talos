@@ -1,0 +1,14 @@
+{
+  "format": "talos-user-settings",
+  "version": 1,
+  "language": "fr",
+  "theme": 1,
+  "creator": {
+    "name": "Jane Doe",
+    "email": ["jane@example.org"],
+    "uuid": "not-a-uuid"
+  },
+  "ssp": {
+    "seedThisSystemComponent": "yes"
+  }
+}

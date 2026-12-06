@@ -1,6 +1,6 @@
 # ADR-0023: SSP Component Import, Staleness Tracking & Implementation-Status Convention
 
-- **Status:** Approved
+- **Status:** Approved — §1 amended 2026-12-05 by the product owner (seeded `this-system` component)
 - **Date:** 2026-07-07
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0023 (references ADR-0003, ADR-0011, ADR-0016, ADR-0017)
@@ -24,6 +24,25 @@ implementation-status tracking (T-113) to land in the same pass.
 an "Import" action; there is no "create a blank system-component" path in this pass. This
 guarantees every SSP-local component traces back to a real, catalogued component-definition
 component, keeping by-components meaningful rather than free-standing SSP-only inventions.
+
+#### Amendment to §1, 2026-12-05 (backlog #3b) — Decided by: product owner
+**New SSPs get a default `this-system` component**, controlled by the user setting
+`ssp.seedThisSystemComponent` (ADR-0041), **default on**. §1 is amended, not superseded: every
+other component is still only ever imported from a component-definition (no "create a blank
+component" action); the single exception is OSCAL's reserved `this-system` component — "the system
+as a whole" — which has no component-definition to come from.
+- Seeded by the SSP editor (new SSPs only) and by bootstrap (created SSPs only, never on re-run),
+  first in `system-implementation.components`, at most one (`withThisSystemComponent` is idempotent;
+  `src/features/ssps/thisSystem.ts`). Existing SSPs are never changed; turning the setting off
+  only affects SSPs created afterwards.
+- Schema-valid by construction (uuid, `type: this-system`, title "This System", a description,
+  `status.state: operational` — document content, not translated). By-components may reference it
+  exactly like an imported component; such a by-component is schema-valid (TEST-THISSYS-01).
+- No provenance props → staleness `not-imported`, no Δ badge; the editor marks it
+  "(this system — seeded by TALOS)"; it can be edited or removed like any component (removal
+  cascades to its by-components, §3).
+- OSCAL metaschema cardinality constraints around `this-system` are still not validated (ADR-0040
+  follow-up).
 
 ### 2. Provenance & staleness via `props[]`, not a model-shape change
 Import stamps three OSCAL `props` on the new `system-component` (`src/features/ssps/componentImport.ts`):

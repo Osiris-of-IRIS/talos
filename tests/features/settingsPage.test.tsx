@@ -1,15 +1,20 @@
 /**
- * Settings page (ADR-0033): loads/saves the default creator identity, auto-generates + persists
- * a stable uuid on first save, clear button. Covers TEST-SETTINGS-02.
+ * Settings page (ADR-0033 creator identity, ADR-0041 user settings module): loads/saves the
+ * default creator identity, auto-generates + persists a stable uuid on first save, refuses a
+ * malformed uuid with a localized error, clear button.
+ * Covers TEST-SETTINGS-02.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { IDBFactory } from 'fake-indexeddb';
-import { _resetDbForTests } from '@/data/db';
-import { getSettings, saveSettings } from '@/data/settingsRepository';
+import { _resetDbForTests, getDb } from '@/data/db';
+import { getUserSettings, updateUserSettings } from '@/data/userSettingsStore';
 import { SettingsPage } from '@/features/settings/SettingsPage';
+import { ToastProvider } from '@/shared/toast';
+
+const FIXED_UUID = '0f8fad5b-d9cb-469f-a165-70867728950e';
 
 beforeEach(() => {
   globalThis.indexedDB = new IDBFactory();
@@ -18,13 +23,19 @@ beforeEach(() => {
 
 function renderPage() {
   return render(
-    <MemoryRouter>
-      <SettingsPage />
-    </MemoryRouter>,
+    <ToastProvider>
+      <MemoryRouter>
+        <SettingsPage />
+      </MemoryRouter>
+    </ToastProvider>,
   );
 }
 
-describe('SettingsPage', () => {
+async function storedCreator() {
+  return (await (await getDb()).get('settings', 'app'))?.creator as { name: string; email: string; uuid: string } | undefined;
+}
+
+describe('SettingsPage — default creator', () => {
   it('starts with empty fields and the unconfigured status when nothing is saved yet', async () => {
     renderPage();
     await waitFor(() => expect(screen.getByTestId('settings-creator-name')).toHaveValue(''));
@@ -47,28 +58,37 @@ describe('SettingsPage', () => {
     expect(uuidShown).toMatch(/^[0-9a-f-]{36}$/i);
     expect(screen.getByTestId('settings-creator-status')).toHaveTextContent('will have it applied automatically');
 
-    const saved = await getSettings();
-    expect(saved.creatorName).toBe('Jane Doe');
-    expect(saved.creatorEmail).toBe('jane@example.com');
-    expect(saved.creatorUuid).toBe(uuidShown);
+    await waitFor(async () => expect(await storedCreator()).toEqual({ name: 'Jane Doe', email: 'jane@example.com', uuid: uuidShown }));
   });
 
   it('reuses (does not re-mint) an already-configured uuid on a subsequent save', async () => {
-    await saveSettings({ creatorName: 'Jane Doe', creatorEmail: 'jane@example.com', creatorUuid: 'fixed-uuid-1' });
+    await updateUserSettings({ creator: { name: 'Jane Doe', email: 'jane@example.com', uuid: FIXED_UUID } });
     const user = userEvent.setup();
     renderPage();
-    await waitFor(() => expect(screen.getByTestId('settings-creator-uuid')).toHaveValue('fixed-uuid-1'));
+    await waitFor(() => expect(screen.getByTestId('settings-creator-uuid')).toHaveValue(FIXED_UUID));
 
     await user.clear(screen.getByTestId('settings-creator-email'));
     await user.type(screen.getByTestId('settings-creator-email'), 'jane2@example.com');
     await user.click(screen.getByTestId('settings-save'));
 
-    await waitFor(async () => expect((await getSettings()).creatorEmail).toBe('jane2@example.com'));
-    const saved = await getSettings();
-    expect(saved.creatorUuid).toBe('fixed-uuid-1');
+    await waitFor(async () => expect((await storedCreator())?.email).toBe('jane2@example.com'));
+    expect((await storedCreator())?.uuid).toBe(FIXED_UUID);
   });
 
-  it('respects a user-supplied uuid instead of generating one', async () => {
+  it('respects a user-supplied (valid) uuid instead of generating one', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await waitFor(() => expect(screen.getByTestId('settings-creator-name')).toBeInTheDocument());
+
+    await user.type(screen.getByTestId('settings-creator-name'), 'Jane Doe');
+    await user.type(screen.getByTestId('settings-creator-email'), 'jane@example.com');
+    await user.type(screen.getByTestId('settings-creator-uuid'), FIXED_UUID);
+    await user.click(screen.getByTestId('settings-save'));
+
+    await waitFor(async () => expect((await storedCreator())?.uuid).toBe(FIXED_UUID));
+  });
+
+  it('refuses a malformed uuid with a localized error and keeps the stored creator (ADR-0041)', async () => {
     const user = userEvent.setup();
     renderPage();
     await waitFor(() => expect(screen.getByTestId('settings-creator-name')).toBeInTheDocument());
@@ -78,11 +98,14 @@ describe('SettingsPage', () => {
     await user.type(screen.getByTestId('settings-creator-uuid'), 'my-own-uuid');
     await user.click(screen.getByTestId('settings-save'));
 
-    await waitFor(async () => expect((await getSettings()).creatorUuid).toBe('my-own-uuid'));
+    const errors = await screen.findByTestId('settings-creator-errors');
+    expect(errors).toHaveTextContent('Default creator › Party UUID: "my-own-uuid" is not a valid UUID');
+    expect(await storedCreator()).toBeUndefined();
+    expect(getUserSettings().creator.name).toBe('');
   });
 
   it('clears the configured creator identity', async () => {
-    await saveSettings({ creatorName: 'Jane Doe', creatorEmail: 'jane@example.com', creatorUuid: 'fixed-uuid-1' });
+    await updateUserSettings({ creator: { name: 'Jane Doe', email: 'jane@example.com', uuid: FIXED_UUID } });
     const user = userEvent.setup();
     renderPage();
     await waitFor(() => expect(screen.getByTestId('settings-creator-name')).toHaveValue('Jane Doe'));
@@ -90,9 +113,6 @@ describe('SettingsPage', () => {
     await user.click(screen.getByTestId('settings-clear'));
     await waitFor(() => expect(screen.getByTestId('settings-creator-name')).toHaveValue(''));
 
-    const saved = await getSettings();
-    expect(saved.creatorName).toBeUndefined();
-    expect(saved.creatorEmail).toBeUndefined();
-    expect(saved.creatorUuid).toBeUndefined();
+    expect(await storedCreator()).toEqual({ name: '', email: '', uuid: '' });
   });
 });

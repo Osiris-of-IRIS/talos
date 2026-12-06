@@ -24,7 +24,15 @@ export type ComplianceIssueCode =
   | 'invalid-value'
   | 'unknown-field'
   | 'no-matching-alternative'
-  | 'other';
+  | 'other'
+  // TALOS rules on top of the schema (src/data/talosRules.ts, PO 2026-12-05):
+  | 'creator-missing'
+  | 'creator-no-party'
+  | 'creator-party-undefined'
+  | 'creator-party-no-name'
+  | 'creator-party-no-email'
+  | 'import-profile-empty'
+  | 'import-profile-unresolved';
 
 /** One path step below the document's wrapper key: an OSCAL JSON key or an array position. */
 export type IssuePathSegment = { key: string } | { index: number; hint?: string };
@@ -37,9 +45,21 @@ export interface ComplianceIssue {
   code: ComplianceIssueCode;
   /** Reason parameters, all strings (interpolated into the localized reason). */
   params: Record<string, string>;
+  /** `schema`: the NIST OSCAL JSON schema; `talos`: a TALOS rule (creator, import-profile). Set by
+   * the compliance service (src/data/complianceCheck.ts); absent on raw schema-error conversions. */
+  source?: 'schema' | 'talos';
+  /** `warning`: shown in every issue list but not a compliance failure and never a gate block
+   * (today only the ADR-0019 creator, PO decision 2026-12-06). Absent = `error`. */
+  severity?: 'error' | 'warning';
+}
+
+/** An issue that makes the artifact non-compliant (everything except warnings). */
+export function isBlockingIssue(issue: ComplianceIssue): boolean {
+  return issue.severity !== 'warning';
 }
 
 export type ComplianceStatus = 'compliant' | 'non-compliant' | 'unchecked';
+// 'compliant' = valid against the vendored NIST schema of the model AND no TALOS-rule finding.
 
 export interface ComplianceReport {
   /** `unchecked`: no schema is bundled for this model (e.g. assessment layer, later tickets). */
@@ -102,7 +122,7 @@ function hintFor(item: unknown): string | undefined {
 }
 
 /** Segments below the wrapper key, array items numbered with a hint read from the document. */
-function pathFor(doc: unknown, pointer: string): IssuePathSegment[] {
+export function pathFor(doc: unknown, pointer: string): IssuePathSegment[] {
   const segs = splitPointer(pointer);
   const out: IssuePathSegment[] = [];
   for (let i = 1; i < segs.length; i++) {
@@ -276,7 +296,8 @@ export type GateDecision =
  */
 export function gateDecision(report: ComplianceReport | undefined): GateDecision {
   if (!report) return { usable: false, reason: 'pending' };
-  if (report.status === 'compliant' && report.issues.length === 0) return { usable: true };
+  // Warnings (e.g. a missing creator, PO 2026-12-06) never block an input.
+  if (report.status === 'compliant' && !report.issues.some(isBlockingIssue)) return { usable: true };
   return {
     usable: false,
     reason: report.status === 'unchecked' ? 'unchecked' : 'non-compliant',

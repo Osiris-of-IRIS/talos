@@ -1,19 +1,22 @@
 /**
- * Validate on export (ADR-0040, PO decision backlog #3), shared by every download button:
- *  - an ADR-0019 export blocker (no valid creator) → localized error toast, no download;
- *  - OSCAL-compliant → download at once;
- *  - non-compliant → the draft dialog names every non-compliant field (localized path + reason);
- *    the file is downloaded only after "Download as draft".
- * The bulk variant (ADR-0027 zip) skips blocked records as before and asks once for all drafts.
+ * Validate on export (ADR-0040, PO decisions backlog #3 and 2026-12-05), shared by every download
+ * button:
+ *  - compliant (schema + TALOS error rules) → download at once (normal filename); warnings such as
+ *    a missing creator (PO 2026-12-06) are named once in a warning toast;
+ *  - anything else → the draft dialog names every non-compliant field (localized path + reason),
+ *    including a missing creator (ADR-0019, a TALOS-rule issue — no longer a blocker); the file is
+ *    downloaded only after "Download as draft", named `…-draft.json`, content unchanged.
+ * The bulk variant (ADR-0027 zip) asks once for all drafts; draft entries get the same suffix.
  * Decision IDs: ADR-0040, ADR-0019, ADR-0027, ADR-0012.
  */
 import { useState, type ReactNode } from 'react';
-import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
-import { formatCreatorProblem } from '@/shared/complianceMessages';
-import { downloadArtifact } from '@/data/fileIo';
+import { useI18n } from '@/shared/i18n';
+import { formatIssue } from '@/shared/complianceMessages';
+import { defaultFilename, downloadArtifact } from '@/data/fileIo';
 import { downloadArtifactsAsZip } from '@/data/bulkExport';
 import {
+  isDraftExport,
   planBulkExport,
   prepareExport,
   recordExport,
@@ -31,32 +34,34 @@ export function useExportDownload(): {
   requestDownload: (record: StoredArtifact) => Promise<void>;
   dialog: ReactNode;
 } {
-  const { t } = useI18n();
   const { showToast } = useToast();
+  const { t } = useI18n();
   const [draft, setDraft] = useState<DraftEntry | null>(null);
 
   function download(record: StoredArtifact, report: ComplianceReport) {
     try {
-      downloadArtifact(record);
+      const draft = isDraftExport(report);
+      downloadArtifact(record, defaultFilename(record, { draft }));
       recordExport(record, report);
+      // A compliant download with warnings: warn once (drafts showed them in the dialog already).
+      if (!draft && report.issues.length > 0) {
+        showToast(
+          t('export_warnings_toast', {
+            title: titleOf(record),
+            warnings: report.issues.map((i) => formatIssue(t, i)).join(' '),
+          }),
+          'warning',
+        );
+      }
     } catch (e) {
       showToast(e instanceof Error ? e.message : String(e), 'error');
     }
   }
 
   async function requestDownload(record: StoredArtifact) {
-    const plan = await prepareExport(record);
-    if (plan.blockers.length > 0) {
-      showToast(
-        t('export_blocked', {
-          problems: plan.blockers.map((p) => formatCreatorProblem(t, p)).join(' '),
-        }),
-        'error',
-      );
-      return;
-    }
-    if (plan.report.status === 'compliant') download(record, plan.report);
-    else setDraft({ record, report: plan.report });
+    const report = await prepareExport(record);
+    if (isDraftExport(report)) setDraft({ record, report });
+    else download(record, report);
   }
 
   const dialog = draft ? (
@@ -78,8 +83,8 @@ export function useBulkExportDownload(): {
   requestBulkDownload: (records: StoredArtifact[], zipFilename: string) => Promise<void>;
   dialog: ReactNode;
 } {
-  const { t } = useI18n();
   const { showToast } = useToast();
+  const { t } = useI18n();
   const [pending, setPending] = useState<{ plan: BulkExportPlan; zipFilename: string } | null>(
     null,
   );
@@ -89,17 +94,18 @@ export function useBulkExportDownload(): {
     downloadArtifactsAsZip(
       exportable.map((e) => e.record),
       zipFilename,
+      { draftUuids: new Set(plan.drafts.map((d) => d.record.uuid)) },
     );
     for (const e of exportable) recordExport(e.record, e.report);
-    if (plan.blocked.length > 0) {
-      const details = plan.blocked
-        .map(
-          ({ record, blockers }) =>
-            `${titleOf(record)}: ${blockers.map((b) => formatCreatorProblem(t, b)).join(' ')}`,
-        )
-        .join('; ');
+    const withWarnings = plan.compliant.filter((e) => e.report.issues.length > 0);
+    if (withWarnings.length > 0) {
       showToast(
-        t('bulk_download_warning', { count: String(plan.blocked.length), details }),
+        t('export_bulk_warnings_toast', {
+          count: withWarnings.length,
+          details: withWarnings
+            .map((e) => `${titleOf(e.record)}: ${e.report.issues.map((i) => formatIssue(t, i)).join(' ')}`)
+            .join('; '),
+        }),
         'warning',
       );
     }

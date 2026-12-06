@@ -6,8 +6,12 @@
  *  - SSP editor, component-definition assistant + editor, profile assistant + editor: the artifact
  *    saved after filling every required field validates against the vendored 1.2.3 schema.
  *  - Bootstrap: generated SSPs never crash validation; they are drafts flagged with exactly the
- *    fields bootstrap cannot know (components; information-types for the ISMS SSP).
- * Decision IDs: ADR-0001, ADR-0040, ADR-0026, ADR-0036, ADR-0032, ADR-0017.
+ *    fields bootstrap cannot know (the import-profile — backlog #7; information-types for the ISMS
+ *    SSP). The this-system component (ADR-0041 setting) fills system-implementation/components.
+ * Since PO 2026-12-05/06 blanks also report the TALOS rules: a resolving SSP import-profile (error)
+ * and the creator (ADR-0019, a warning only); the UI paths fill the creator from the user's default
+ * creator (ADR-0033/0041, configured here as a user would) and the import-profile via the picker.
+ * Decision IDs: ADR-0001, ADR-0040, ADR-0026, ADR-0036, ADR-0032, ADR-0017, ADR-0041.
  * Covers TEST-SCHEMA-06.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -48,6 +52,7 @@ import type { Catalog } from '@/models/catalog';
 import type { Asset } from '@/models/asset';
 import catalogJson from '../data/catalog-minimal.json';
 import cdefJson from '../data/component-definition-minimal.json';
+import { updateUserSettings } from '@/data/userSettingsStore';
 
 const CATALOG_UUID = 'cccccccc-0000-4000-8000-000000000001';
 const PROFILE_UUID = '9a9a9a9a-0000-4000-8000-000000000001';
@@ -137,6 +142,9 @@ describe('blank factories report only what a human must supply', () => {
         `${root}/system-characteristics/system-information/information-types required`,
         `${root}/system-implementation/components required`,
         `${root}/control-implementation/implemented-requirements required`,
+        // TALOS rules (PO 2026-12-05)
+        `${root}/metadata/responsible-parties creator-missing`,
+        `${root}/import-profile/href import-profile-empty`,
       ].sort(),
     );
   });
@@ -145,6 +153,7 @@ describe('blank factories report only what a human must supply', () => {
     const report = await checkArtifactCompliance('profile', createBlankProfile());
     expect(pointers(report)).toEqual([
       '/profile/imports required',
+      '/profile/metadata/responsible-parties creator-missing',
       '/profile/metadata/title empty',
     ]);
   });
@@ -154,11 +163,19 @@ describe('blank factories report only what a human must supply', () => {
       'componentDefinition',
       createBlankComponentDefinition(),
     );
-    expect(pointers(report)).toEqual(['/component-definition/metadata/title empty']);
+    expect(pointers(report)).toEqual([
+      '/component-definition/metadata/responsible-parties creator-missing',
+      '/component-definition/metadata/title empty',
+    ]);
   });
 });
 
 describe('editors and assistants produce compliant artifacts once required fields are filled', () => {
+  // The creator comes from the user's default creator (settings), as in normal use.
+  beforeEach(async () => {
+    await updateUserSettings({ creator: { name: 'Erika Musterfrau', email: 'erika@example.org', uuid: '' } });
+  });
+
   it('SSP editor: title, system name, system id (seeded), information type, profile, component', async () => {
     await seedValidCatalog();
     await seedValidProfile();
@@ -188,7 +205,8 @@ describe('editors and assistants produce compliant artifacts once required field
     await user.selectOptions(screen.getByTestId('si-component-select'), 'Password Policy');
     await waitFor(() => expect(screen.getByTestId('si-import')).toBeEnabled());
     await user.click(screen.getByTestId('si-import'));
-    await waitFor(() => expect(screen.getAllByTestId('si-component')).toHaveLength(1));
+    // + the seeded this-system component (ADR-0041 setting, default on)
+    await waitFor(() => expect(screen.getAllByTestId('si-component')).toHaveLength(2));
 
     await user.click(screen.getByTestId('save-ssp'));
     await waitFor(() => expect(screen.getByTestId('landed')).toBeInTheDocument());
@@ -271,6 +289,9 @@ describe('editors and assistants produce compliant artifacts once required field
 });
 
 describe('bootstrap-generated SSPs are validated like any draft (no crash)', () => {
+  beforeEach(async () => {
+    await updateUserSettings({ creator: { name: 'Erika Musterfrau', email: 'erika@example.org', uuid: '' } });
+  });
   const ASSET: Asset = {
     assetId: 'S001',
     name: 'Webserver',
@@ -280,7 +301,7 @@ describe('bootstrap-generated SSPs are validated like any draft (no crash)', () 
     informationTypes: 'Kundendaten',
   };
 
-  it('single-system SSP: system-ids seeded; only components are missing', async () => {
+  it('single-system SSP: system-ids and the this-system component seeded — nothing missing', async () => {
     const { record } = parseOscalUpload<Catalog>(JSON.stringify(catalogJson));
     const { plans } = generateSingleSystem({
       asset: ASSET,
@@ -293,9 +314,8 @@ describe('bootstrap-generated SSPs are validated like any draft (no crash)', () 
     const ssp = await onlyRecord<SystemSecurityPlan>('systemSecurityPlan');
     expect(ssp.artifact.systemCharacteristics.systemIds.length).toBeGreaterThan(0);
     const report = await checkRecordCompliance(ssp);
-    expect(pointers(report)).toEqual([
-      '/system-security-plan/system-implementation/components required',
-    ]);
+    // only what bootstrap cannot know yet: the import-profile (backlog #7)
+    expect(pointers(report)).toEqual(['/system-security-plan/import-profile/href import-profile-empty']);
   });
 
   it('system-ids stay stable across a bootstrap re-run', async () => {
@@ -317,8 +337,8 @@ describe('bootstrap-generated SSPs are validated like any draft (no crash)', () 
     expect(ssp.artifact.systemCharacteristics.systemIds).toEqual(first);
     const report = await checkRecordCompliance(ssp);
     expect(pointers(report)).toEqual([
+      '/system-security-plan/import-profile/href import-profile-empty',
       '/system-security-plan/system-characteristics/system-information/information-types required',
-      '/system-security-plan/system-implementation/components required',
     ]);
   });
 });

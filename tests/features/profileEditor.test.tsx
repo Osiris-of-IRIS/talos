@@ -9,7 +9,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { IDBFactory } from 'fake-indexeddb';
 import { _resetDbForTests } from '@/data/db';
 import { ArtifactRepository } from '@/data/artifactRepository';
-import { saveSettings } from '@/data/settingsRepository';
+import { updateUserSettings } from '@/data/userSettingsStore';
 import { ProfileEditorPage } from '@/features/profiles/ProfileEditorPage';
 import type { Profile } from '@/models/profile';
 import type { Catalog } from '@/models/catalog';
@@ -61,7 +61,7 @@ describe('create', () => {
   });
 
   it('seeds the default creator from global settings when configured, with no manual entry needed (ADR-0033)', async () => {
-    await saveSettings({ creatorName: 'Jane Doe', creatorEmail: 'jane@example.com' });
+    await updateUserSettings({ creator: { name: 'Jane Doe', email: 'jane@example.com', uuid: '' } });
     renderAt('/profiles/new');
     await waitFor(() => expect(screen.getByTestId('md-creator-status')).toHaveTextContent('✓'));
     expect(screen.getByTestId('md-party')).toHaveTextContent('Jane Doe');

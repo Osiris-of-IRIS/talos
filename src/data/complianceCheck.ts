@@ -1,29 +1,43 @@
 /**
  * OSCAL compliance checking service (ADR-0040) — the single module behind every place TALOS asks
- * "is this artifact valid OSCAL?": export (draft warning), the compliance gate for workflow inputs,
+ * "is this artifact compliant?": export (draft warning), the compliance gate for workflow inputs,
  * and the compliance badge/issue list in editors, detail and list pages.
  *
+ * Compliant = the export document validates against the vendored NIST schema of its model AND no
+ * TALOS rule of severity `error` fails (src/data/talosRules.ts: SSP import-profile — ADR-0040 §1a).
+ * The ADR-0019 creator is a `warning` (PO 2026-12-06): listed, never non-compliant, never a gate
+ * block. Issues carry `source: 'schema' | 'talos'`; schema issues come first.
+ *
  * Strategy (docs/performance.md): validation runs on demand, never per keystroke —
- *  - stored records are memoized by `type|uuid|updatedAt` (bounded), so a list page, a picker and a
- *    detail page share one check per saved revision;
+ *  - schema results of stored records are memoized by `type|uuid|updatedAt` (bounded), so a list
+ *    page, a picker and a detail page share one schema validation per saved revision;
  *  - editor drafts are memoized by object identity (a WeakMap), and editors debounce (see
  *    `useArtifactCompliance`), so typing re-validates at most once per pause;
+ *  - the TALOS rules are cheap and re-evaluated against the current workspace: for SSPs the stored
+ *    profiles are read (one IndexedDB `getAll`) and their revisions are part of the cache key, so a
+ *    deleted or added profile is noticed without a new SSP revision;
  *  - the validator chunk of a model is loaded on first use (src/models/schemaValidator.ts).
- * Every check and gate decision is logged with decision_ids and counted (`getComplianceStats`).
+ * Every composed check and gate decision is logged with decision_ids and counted (`getComplianceStats`).
  *
  * Decision IDs: ADR-0040, ADR-0019, ADR-0002.
  */
 import { buildExportDocument } from '@/models/exportDocument';
+import { parseOscalDocument } from '@/models/envelope';
 import { loadSchemaValidator } from '@/models/schemaValidator';
 import {
   gateDecision,
   issuesFromSchemaErrors,
+  pathFor,
+  isBlockingIssue,
+  type ComplianceIssue,
   type ComplianceReport,
   type GateDecision,
 } from '@/models/compliance';
-import { creatorProblems, type CreatorProblem } from '@/models/creator';
-import { OSCAL_AUTHORING_VERSION, type Metadata, type OscalArtifactType } from '@/models/oscalBase';
+import { OSCAL_AUTHORING_VERSION, type OscalArtifactType } from '@/models/oscalBase';
+import type { Profile } from '@/models/profile';
 import { logger } from '@/shared/logger';
+import { ArtifactRepository } from './artifactRepository';
+import { needsProfiles, talosRuleFindings, type TalosRuleContext } from './talosRules';
 import type { StoredArtifact } from './db';
 
 export const COMPLIANCE_DECISION_IDS = ['ADR-0040'];
@@ -33,7 +47,11 @@ export interface ComplianceStats {
   compliant: number;
   nonCompliant: number;
   unchecked: number;
-  /** cumulative validation wall time (ms), incl. building the export document */
+  /** checks with at least one TALOS-rule finding (creator warning or import-profile error) */
+  talosRuleViolations: number;
+  /** checks with at least one warning (missing creator, PO 2026-12-06) */
+  withWarnings: number;
+  /** cumulative schema validation wall time (ms), incl. building the export document */
   totalMs: number;
   gateAllowed: number;
   gateBlocked: number;
@@ -46,6 +64,8 @@ const ZERO: ComplianceStats = {
   compliant: 0,
   nonCompliant: 0,
   unchecked: 0,
+  talosRuleViolations: 0,
+  withWarnings: 0,
   totalMs: 0,
   gateAllowed: 0,
   gateBlocked: 0,
@@ -58,12 +78,22 @@ export function getComplianceStats(): ComplianceStats {
   return { ...stats };
 }
 
+/** Schema-only result of one validation, kept with its export document (issue paths). */
+interface SchemaResult {
+  report: ComplianceReport;
+  doc: unknown;
+}
+
 const RECORD_CACHE_LIMIT = 500;
+let schemaRecordCache = new Map<string, Promise<SchemaResult>>();
+let schemaArtifactCache = new WeakMap<object, Map<OscalArtifactType, Promise<SchemaResult>>>();
 let recordCache = new Map<string, Promise<ComplianceReport>>();
-let artifactCache = new WeakMap<object, Map<OscalArtifactType, Promise<ComplianceReport>>>();
+let artifactCache = new WeakMap<object, Map<string, Promise<ComplianceReport>>>();
 
 export function _resetComplianceForTests(): void {
   stats = { ...ZERO };
+  schemaRecordCache = new Map();
+  schemaArtifactCache = new WeakMap();
   recordCache = new Map();
   artifactCache = new WeakMap();
 }
@@ -72,24 +102,26 @@ function now(): number {
   return globalThis.performance?.now() ?? Date.now();
 }
 
-/** Validate an already-built export (wire) document of `type`. */
+function remember<K, V>(cache: Map<K, V>, key: K, value: V): V {
+  cache.set(key, value);
+  if (cache.size > RECORD_CACHE_LIMIT) cache.delete(cache.keys().next().value!);
+  return value;
+}
+
+/** Validate an already-built export (wire) document of `type` against its schema only. */
 export async function checkDocumentCompliance(
   type: OscalArtifactType,
   doc: unknown,
 ): Promise<ComplianceReport> {
   const loaded = await loadSchemaValidator(type);
-  if (!loaded) {
-    stats.checks++;
-    stats.unchecked++;
-    return { status: 'unchecked', oscalVersion: OSCAL_AUTHORING_VERSION, issues: [] };
-  }
+  if (!loaded) return { status: 'unchecked', oscalVersion: OSCAL_AUTHORING_VERSION, issues: [] };
   const ok = loaded.validate(doc);
-  const issues = ok
+  const issues: ComplianceIssue[] = ok
     ? []
-    : issuesFromSchemaErrors(loaded.validate.errors ?? [], doc, loaded.patternDatatypes);
-  stats.checks++;
-  if (issues.length === 0) stats.compliant++;
-  else stats.nonCompliant++;
+    : issuesFromSchemaErrors(loaded.validate.errors ?? [], doc, loaded.patternDatatypes).map((i) => ({
+        ...i,
+        source: 'schema' as const,
+      }));
   return {
     status: issues.length === 0 ? 'compliant' : 'non-compliant',
     oscalVersion: OSCAL_AUTHORING_VERSION,
@@ -98,56 +130,133 @@ export async function checkDocumentCompliance(
   };
 }
 
-async function runCheck(
-  type: OscalArtifactType,
-  artifact: unknown,
-  context: Record<string, unknown>,
-): Promise<ComplianceReport> {
+async function runSchemaCheck(type: OscalArtifactType, artifact: unknown): Promise<SchemaResult> {
   const t0 = now();
-  const report = await checkDocumentCompliance(type, buildExportDocument(type, artifact));
-  const ms = Math.round(now() - t0);
-  stats.totalMs += ms;
-  if (report.status === 'non-compliant') {
-    logger.info('OSCAL schema check: not compliant', COMPLIANCE_DECISION_IDS, {
-      type,
-      ...context,
-      issues: report.issues.length,
-      firstIssue: report.issues[0]?.pointer,
-      durationMs: ms,
+  const doc = buildExportDocument(type, artifact);
+  const report = await checkDocumentCompliance(type, doc);
+  stats.totalMs += Math.round(now() - t0);
+  return { report, doc };
+}
+
+/** Workspace context the TALOS rules need for `type`, and a signature of it for the cache key. */
+async function ruleContext(type: OscalArtifactType): Promise<{ context: TalosRuleContext; signature: string }> {
+  if (!needsProfiles(type)) return { context: {}, signature: '' };
+  let profiles: StoredArtifact<Profile>[] = [];
+  try {
+    profiles = await ArtifactRepository.forType<Profile>('profile').getAll();
+  } catch (e) {
+    // Fail closed: without the workspace profiles a workspace reference counts as unresolved.
+    logger.warn('Compliance check: workspace profiles unavailable', COMPLIANCE_DECISION_IDS, {
+      error: e instanceof Error ? e.message : String(e),
     });
   }
-  return report;
+  const signature = profiles
+    .map((p) => `${p.uuid}@${p.updatedAt}`)
+    .sort()
+    .join(',');
+  return { context: { profiles }, signature };
+}
+
+function exportedModel(doc: unknown, fallback: unknown): unknown {
+  try {
+    return parseOscalDocument(doc).artifact;
+  } catch {
+    return fallback;
+  }
+}
+
+/** Schema result + TALOS-rule findings → the report every consumer sees; counted and logged once. */
+function compose(
+  type: OscalArtifactType,
+  artifact: unknown,
+  schema: SchemaResult,
+  context: TalosRuleContext,
+  logContext: Record<string, unknown>,
+): ComplianceReport {
+  // The rules read the document TALOS would export (same as the schema), back in model form — so
+  // they see exactly what is validated and downloaded, whatever shape the stored record has.
+  const talos: ComplianceIssue[] = talosRuleFindings(type, exportedModel(schema.doc, artifact), context).map((f) => ({
+    pointer: f.pointer,
+    path: pathFor(schema.doc, f.pointer),
+    code: f.code,
+    params: f.params,
+    source: 'talos' as const,
+    severity: f.severity,
+  }));
+  const issues = [...schema.report.issues, ...talos];
+  const blocking = issues.filter(isBlockingIssue).length;
+  const warnings = issues.length - blocking;
+  const status =
+    schema.report.status === 'unchecked' ? 'unchecked' : blocking === 0 ? 'compliant' : 'non-compliant';
+  stats.checks++;
+  if (status === 'compliant') stats.compliant++;
+  else if (status === 'unchecked') stats.unchecked++;
+  else stats.nonCompliant++;
+  if (talos.length > 0) stats.talosRuleViolations++;
+  if (warnings > 0) stats.withWarnings++;
+  if (status === 'non-compliant') {
+    logger.info('OSCAL compliance check: not compliant', COMPLIANCE_DECISION_IDS, {
+      type,
+      ...logContext,
+      issues: issues.length,
+      schemaIssues: schema.report.issues.length,
+      talosIssues: talos.length,
+      warnings,
+      firstIssue: issues[0]?.pointer,
+    });
+  }
+  return { ...schema.report, status, issues };
 }
 
 /** Check an artifact (e.g. an editor draft). Memoized by object identity — pass a new object per edit. */
-export function checkArtifactCompliance(
+export async function checkArtifactCompliance(
   type: OscalArtifactType,
   artifact: object,
 ): Promise<ComplianceReport> {
-  let perType = artifactCache.get(artifact);
-  if (!perType) {
-    perType = new Map();
-    artifactCache.set(artifact, perType);
+  let schemaPerType = schemaArtifactCache.get(artifact);
+  if (!schemaPerType) {
+    schemaPerType = new Map();
+    schemaArtifactCache.set(artifact, schemaPerType);
   }
-  let p = perType.get(type);
+  let schema = schemaPerType.get(type);
+  if (!schema) {
+    schema = runSchemaCheck(type, artifact);
+    schemaPerType.set(type, schema);
+  }
+  const { context, signature } = await ruleContext(type);
+  let perKey = artifactCache.get(artifact);
+  if (!perKey) {
+    perKey = new Map();
+    artifactCache.set(artifact, perKey);
+  }
+  const key = `${type}|${signature}`;
+  let p = perKey.get(key);
   if (!p) {
-    p = runCheck(type, artifact, { source: 'draft' });
-    perType.set(type, p);
+    p = schema.then((r) => compose(type, artifact, r, context, { source: 'draft' }));
+    perKey.set(key, p);
   }
   return p;
 }
 
-/** Check a stored record. Memoized per saved revision (`type|uuid|updatedAt`). */
-export function checkRecordCompliance(record: StoredArtifact): Promise<ComplianceReport> {
+/** Check a stored record. Schema memoized per saved revision; rules per revision + workspace context. */
+export async function checkRecordCompliance(record: StoredArtifact): Promise<ComplianceReport> {
   if (!record.updatedAt) return checkArtifactCompliance(record.type, record.artifact as object);
-  const key = `${record.type}|${record.uuid}|${record.updatedAt}`;
-  let p = recordCache.get(key);
-  if (!p) {
-    p = runCheck(record.type, record.artifact, { uuid: record.uuid, origin: record.origin });
-    recordCache.set(key, p);
-    if (recordCache.size > RECORD_CACHE_LIMIT) recordCache.delete(recordCache.keys().next().value!);
-  }
-  return p;
+  const revision = `${record.type}|${record.uuid}|${record.updatedAt}`;
+  const schema =
+    schemaRecordCache.get(revision) ??
+    remember(schemaRecordCache, revision, runSchemaCheck(record.type, record.artifact));
+  const { context, signature } = await ruleContext(record.type);
+  const key = `${revision}|${signature}`;
+  return (
+    recordCache.get(key) ??
+    remember(
+      recordCache,
+      key,
+      schema.then((r) =>
+        compose(record.type, record.artifact, r, context, { uuid: record.uuid, origin: record.origin }),
+      ),
+    )
+  );
 }
 
 /** Where a workflow input is consumed (log context + low-cardinality metric label). */
@@ -196,19 +305,18 @@ export async function gateRecord(
   return decision;
 }
 
-/** What blocks a download outright (ADR-0019 creator rule) vs. what only makes it a draft. */
-export interface ExportPlan {
-  blockers: CreatorProblem[];
-  report: ComplianceReport;
+/**
+ * Validate on export (ADR-0040 §5): a compliant artifact downloads at once, anything else only as a
+ * draft after the dialog. Nothing blocks a download any more — a missing creator (ADR-0019) is a
+ * TALOS-rule issue in the report (PO decision 2026-12-05).
+ */
+export async function prepareExport(record: StoredArtifact): Promise<ComplianceReport> {
+  return checkRecordCompliance(record);
 }
 
-export function exportBlockers(record: StoredArtifact): CreatorProblem[] {
-  const metadata = (record.artifact as { metadata?: Metadata }).metadata;
-  return metadata ? creatorProblems(metadata) : [{ code: 'creator-missing', params: {} }];
-}
-
-export async function prepareExport(record: StoredArtifact): Promise<ExportPlan> {
-  return { blockers: exportBlockers(record), report: await checkRecordCompliance(record) };
+/** A draft is anything not known to be compliant (non-compliant or unchecked). */
+export function isDraftExport(report: ComplianceReport): boolean {
+  return report.status !== 'compliant';
 }
 
 /** Count (and log, for drafts) a completed download. */
@@ -226,23 +334,16 @@ export function recordExport(record: StoredArtifact, report: ComplianceReport): 
 }
 
 export interface BulkExportPlan {
-  /** skipped from the zip (ADR-0019 creator rule) */
-  blocked: { record: StoredArtifact; blockers: CreatorProblem[] }[];
-  /** included only after the user confirms the draft dialog */
+  /** included only after the user confirms the draft dialog (`-draft` filename suffix) */
   drafts: { record: StoredArtifact; report: ComplianceReport }[];
   compliant: { record: StoredArtifact; report: ComplianceReport }[];
 }
 
 export async function planBulkExport(records: StoredArtifact[]): Promise<BulkExportPlan> {
-  const plan: BulkExportPlan = { blocked: [], drafts: [], compliant: [] };
+  const plan: BulkExportPlan = { drafts: [], compliant: [] };
   for (const record of records) {
-    const blockers = exportBlockers(record);
-    if (blockers.length > 0) {
-      plan.blocked.push({ record, blockers });
-      continue;
-    }
     const report = await checkRecordCompliance(record);
-    (report.status === 'compliant' ? plan.compliant : plan.drafts).push({ record, report });
+    (isDraftExport(report) ? plan.drafts : plan.compliant).push({ record, report });
   }
   return plan;
 }

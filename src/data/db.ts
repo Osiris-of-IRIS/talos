@@ -62,20 +62,14 @@ export interface UnresolvedReference {
   createdAt: string;
 }
 
-export interface TalosSettings {
-  key: 'app';
-  language: 'de' | 'en';
-  theme: 'light' | 'dark';
-  lastLibrarySync?: string;
-  /** Global default creator identity (ADR-0033): applied to every newly-created artifact's
-   * `metadata.parties`/`responsibleParties` (the `creator` role, ADR-0019) so the user doesn't
-   * have to re-enter it per document. `creatorUuid`, once picked (user-supplied or
-   * auto-generated on first save), is persisted and reused for every subsequent document — the
-   * same real-world person keeps the same OSCAL party uuid everywhere TALOS generates it. */
-  creatorName?: string;
-  creatorEmail?: string;
-  creatorUuid?: string;
-}
+/**
+ * The single row of the `settings` store: the user settings record (ADR-0041), stored as the
+ * versioned `UserSettings` object (src/models/userSettings.ts) plus the fixed key. Typed loosely on
+ * purpose — a stored row may be an older version (v0 = the pre-ADR-0041 flat record with
+ * `creatorName`/`creatorEmail`/`creatorUuid`) and is always validated + migrated on load by
+ * src/data/userSettingsStore.ts; nothing else reads this store.
+ */
+export type StoredSettingsRecord = { key: 'app' } & Record<string, unknown>;
 
 /** Cached copy of the BSI target-object-category namespace CSV (ADR-0026). Not sha-pinned like
  * the library (no manifest for it) — refreshed on every successful fetch, served stale on failure. */
@@ -108,7 +102,7 @@ interface TalosDB extends DBSchema {
     value: UnresolvedReference;
     indexes: { bySource: string };
   };
-  settings: { key: string; value: TalosSettings };
+  settings: { key: string; value: StoredSettingsRecord };
   /** SSP-bootstrap input data (ADR-0026) — not an OSCAL artifact type. */
   assets: { key: string; value: Asset };
   assetTypes: { key: string; value: AssetType };
@@ -119,6 +113,13 @@ interface TalosDB extends DBSchema {
 }
 
 let dbPromise: Promise<IDBPDatabase<TalosDB>> | null = null;
+/** Bumped whenever the cached connection is dropped, so caches over IndexedDB content (e.g. the
+ * user-settings store) can tell that they belong to an earlier database. */
+let dbGeneration = 0;
+
+export function getDbGeneration(): number {
+  return dbGeneration;
+}
 
 export function getDb(): Promise<IDBPDatabase<TalosDB>> {
   if (!dbPromise) {
@@ -173,4 +174,5 @@ export function getDb(): Promise<IDBPDatabase<TalosDB>> {
 /** Test/reset hook: drop the cached connection so a fresh open runs the upgrade. */
 export function _resetDbForTests(): void {
   dbPromise = null;
+  dbGeneration++;
 }

@@ -3,15 +3,21 @@
  * Covers TEST-LIB-01 (listing/badge/attribution), TEST-LIB-02 (adopt) and TEST-LIB-06 (new upstream
  * layout: profiles/mapping collections behind the advanced toggle, unsupported kinds never crash,
  * a 404 on adopt shows a localized, actionable error — ADR-0039) and TEST-LIB-07 (ADR-0007 version
- * policy on adopt: localized warning for 1.0/1.1 library files, silent for 1.2.x).
+ * policy on adopt: localized warning for 1.0/1.1 library files, silent for 1.2.x). Toasts are
+ * identified by their message (locale key), never by count or order, and the post-adopt compliance
+ * check is awaited explicitly (ADR-0040 adds an asynchronous "not compliant" toast).
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { IDBFactory } from 'fake-indexeddb';
 import { _resetDbForTests } from '@/data/db';
 import { ArtifactRepository } from '@/data/artifactRepository';
+import { checkRecordCompliance } from '@/data/complianceCheck';
+import type { StoredArtifact } from '@/data/db';
+import en from '@/locales/en.json';
+import de from '@/locales/de.json';
 import { LibraryPage } from '@/features/library/LibraryPage';
 import { useLibraryStore } from '@/features/library/store';
 import { ToastProvider } from '@/shared/toast';
@@ -34,6 +40,38 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
 });
+
+/** A matcher for a toast rendered from locale `key` (params become wildcards) — identifies a toast
+ * by what it says, not by how many toasts there are or in which order they arrive. */
+function toastMatcher(catalog: Record<string, string>, key: string): RegExp {
+  const template = catalog[key];
+  if (!template) throw new Error(`missing locale key ${key}`);
+  const parts = template.split(/\{\w+\}/).map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return new RegExp(parts.join('.+?'));
+}
+
+/** Every ADR-0007 import *version* warning (src/shared/importMessages.ts WARNING_KEYS). */
+const VERSION_WARNING_KEYS = ['import_warning_oscal_version_missing', 'import_warning_oscal_version_other'];
+
+function toastTexts(): string[] {
+  return screen.queryAllByTestId('toast').map((t) => t.textContent ?? '');
+}
+
+/**
+ * Wait until the adopt flow is complete: the record is stored and its post-adopt compliance check
+ * (which may add a "not compliant" toast, ADR-0040) has settled. The check is memoized per stored
+ * revision, so this awaits the very promise the page awaits; then React flushes its toast.
+ */
+async function adoptSettled(type: 'componentDefinition' | 'catalog'): Promise<void> {
+  let record: StoredArtifact | undefined;
+  await waitFor(async () => {
+    record = (await ArtifactRepository.forType(type).getAll())[0];
+    expect(record).toBeDefined();
+  });
+  await act(async () => {
+    await checkRecordCompliance(record!);
+  });
+}
 
 describe('listing + attribution (TEST-LIB-01)', () => {
   it('shows Anwenderkataloge + Komponenten by default and hides Quellkataloge', () => {
@@ -88,7 +126,9 @@ describe('adopt (TEST-LIB-02)', () => {
     const item = screen.getByText('Passwortrichtlinie').closest('li')!;
     await user.click(within(item).getByRole('button', { name: /Adopt Passwortrichtlinie/ }));
 
-    const toast = await screen.findByTestId('toast');
+    await adoptSettled('componentDefinition');
+    const adoptedMsg = toastMatcher(en, 'library_adopted_status');
+    const toast = screen.getAllByTestId('toast').find((t) => adoptedMsg.test(t.textContent ?? ''));
     expect(toast).toHaveAttribute('data-level', 'success');
     expect(toast).toHaveTextContent('Passwortrichtlinie');
     const adopted = await ArtifactRepository.forType('componentDefinition').getAll();
@@ -182,11 +222,13 @@ describe('ADR-0007 version policy on adopt (TEST-LIB-07)', () => {
     renderLibraryDe();
     const item = screen.getByText('Passwortrichtlinie').closest('li')!;
     await user.click(within(item).getByRole('button', { name: /Passwortrichtlinie/ }));
-    const toasts = await screen.findAllByTestId('toast');
-    const warning = toasts.find((t) => t.getAttribute('data-level') === 'warning');
+    await adoptSettled('componentDefinition');
+    const version = toastMatcher(de, 'import_warning_oscal_version_other');
+    const warning = screen.getAllByTestId('toast').find((t) => version.test(t.textContent ?? ''));
     expect(warning).toBeDefined();
+    expect(warning).toHaveAttribute('data-level', 'warning');
     expect(warning).toHaveTextContent('Als OSCAL 1.1.2 importiert; beim Export wird auf 1.2.3 normalisiert.');
-    expect(toasts.some((t) => t.getAttribute('data-level') === 'success')).toBe(true);
+    expect(toastTexts().some((x) => toastMatcher(de, 'library_adopted_status').test(x))).toBe(true);
     expect(await ArtifactRepository.forType('componentDefinition').getAll()).toHaveLength(1);
   });
 
@@ -197,7 +239,13 @@ describe('ADR-0007 version policy on adopt (TEST-LIB-07)', () => {
     renderLibraryDe();
     const item = screen.getByText('Passwortrichtlinie').closest('li')!;
     await user.click(within(item).getByRole('button', { name: /Passwortrichtlinie/ }));
-    const toasts = await screen.findAllByTestId('toast');
-    expect(toasts.map((t) => t.getAttribute('data-level'))).toEqual(['success']);
+    await adoptSettled('componentDefinition');
+    const texts = toastTexts();
+    expect(texts.some((x) => toastMatcher(de, 'library_adopted_status').test(x))).toBe(true);
+    // What this test is about: no ADR-0007 version warning. Other toasts (e.g. the ADR-0040
+    // compliance warning for a fixture without a creator) are not its concern.
+    for (const key of VERSION_WARNING_KEYS) {
+      expect(texts.filter((x) => toastMatcher(de, key).test(x))).toEqual([]);
+    }
   });
 });

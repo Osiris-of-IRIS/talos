@@ -34,6 +34,13 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
   use `checkRecordCompliance` / `checkArtifactCompliance` (src/data/complianceCheck.ts) and render
   issues with `src/shared/complianceMessages.ts`. Serialize for download only via
   `serializeArtifact` (it writes `"$schema"` and drops empty arrays).
+- **TALOS rules are compliance issues** `[ADR-0040 §1a]`: a TALOS-specific requirement on top of
+  the schema (today: SSP import-profile resolves — `error`; creator for every model — `warning`)
+  goes into `src/data/talosRules.ts` as a finding (pointer into the export document + code +
+  severity + `compliance_reason_<code>` in both locales, saying "TALOS rule" or "warning"). A
+  `warning` is listed everywhere but never makes an artifact non-compliant or blocks an input
+  (filter with `isBlockingIssue`). Never add a download blocker:
+  drafts are always downloadable (`…-draft.json`, content unchanged); the gate blocks the input.
 - **Every new workflow input goes through the compliance gate** `[ADR-0040]`: a picker that feeds an
   artifact into a later step uses `useInputGate` (commit-on-pick → `await admit(record)`) or
   `useGatedSelection` (held selection → `usable` gates the action), shows `markerFor(uuid)` on the
@@ -55,6 +62,21 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
   Default seed values written into new artifacts (e.g. a blank component's title, the seeded
   `Creator` role title) are **not** translated — they're user-editable document content, not UI
   chrome.
+
+## User settings `[ADR-0041]`
+- Every per-user preference is a field of `UserSettings` (`src/models/userSettings.ts`) — never a
+  new `localStorage` key, IndexedDB field or component-local persisted state. Build-time deployment
+  values stay in `src/config.ts`.
+- Read in React with `useUserSettings()` / `useUserSettingsState()`; read at creation time with
+  `await loadUserSettings()`; change with `updateUserSettings(patch | fn)` (validated; returns
+  problems). Never write the `settings` store directly.
+- Adding a setting: extend the type, `defaultUserSettings`, `validateUserSettings` (problems with a
+  dotted path), `settings_field_<path>` labels in both locales, the settings page, the ADR-0041
+  schema table and `docs/technical_design.md` §11a; bump `USER_SETTINGS_VERSION` only when an
+  existing key changes meaning/shape — then add a `migrateVn` step and an `older` golden file in
+  `tests/data/settings/`.
+- Settings problems are structured (`code`, `path`, `params`) and rendered with
+  `src/shared/settingsMessages.ts`; logs carry codes/paths, never values.
 
 ## State & data
 - Views read/write via Zustand stores; stores persist through repositories; **never** touch

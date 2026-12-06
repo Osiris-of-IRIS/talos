@@ -3,6 +3,7 @@
  * human-readable path (OSCAL field labels from the locale catalogs, array items numbered from 1
  * with an identifying hint) and a localized reason — never Ajv's English message.
  * Decision IDs: ADR-0001, ADR-0040, ADR-0012, ADR-0019.
+ * TALOS-rule reasons (creator, import-profile; PO 2026-12-05) are rendered the same way.
  * Covers TEST-SCHEMA-05.
  */
 import { describe, it, expect } from 'vitest';
@@ -129,5 +130,41 @@ describe('formatCreatorProblem (ADR-0019 export blocker, localized)', () => {
       "No creator assigned. Assign a responsible party to the 'creator' role.",
     );
     expect(formatCreatorProblem(tDe, missing!)).toMatch(/Ersteller/);
+  });
+});
+
+describe('TALOS-rule reasons (import-profile: compliance issue, PO 2026-12-05; creator: warning, PO 2026-12-06)', () => {
+  it.each([
+    [
+      { code: 'creator-missing', params: {} },
+      "No creator assigned (warning, ADR-0019). Assign a responsible party to the 'creator' role.",
+      'Kein Ersteller zugewiesen (Warnung, ADR-0019). Weisen Sie der Rolle „creator“ eine verantwortliche Partei zu.',
+    ],
+    [
+      { code: 'creator-party-no-email', params: { label: 'Jane' } },
+      'The creator party (Jane) is missing an email address (warning, ADR-0019).',
+      'Der Ersteller-Partei (Jane) fehlt eine E-Mail-Adresse (Warnung, ADR-0019).',
+    ],
+    [
+      { code: 'import-profile-empty', params: {} },
+      "No profile imported (TALOS rule). Pick a profile as the SSP's baseline.",
+      'Kein Profil importiert (TALOS-Regel). Wählen Sie ein Profil als Grundlage des SSP.',
+    ],
+    [
+      { code: 'import-profile-unresolved', params: { href: '#gone' } },
+      '"#gone" does not resolve to a profile (TALOS rule). Pick a profile from your workspace, or reference the profile by an absolute URL.',
+      '„#gone“ verweist auf kein Profil (TALOS-Regel). Wählen Sie ein Profil aus Ihrem Workspace oder verweisen Sie mit einer absoluten URL auf das Profil.',
+    ],
+  ] as const)('%o', (partial, english, german) => {
+    const issue = { ...systemIds, ...partial, source: 'talos' } as ComplianceIssue;
+    expect(formatIssueReason(tEn, issue)).toBe(english);
+    expect(formatIssueReason(tDe, issue)).toBe(german);
+  });
+});
+
+describe('severity label (PO 2026-12-06)', () => {
+  it('compliant-with-warnings badge label in both languages', () => {
+    expect(tEn('compliance_badge_compliant_warnings', { version: '1.2.3', count: 1 })).toBe('✓ OSCAL 1.2.3 compliant · 1 warning(s)');
+    expect(tDe('compliance_badge_compliant_warnings', { version: '1.2.3', count: 1 })).toBe('✓ OSCAL-1.2.3-konform · 1 Warnung(en)');
   });
 });

@@ -1,6 +1,6 @@
 # ADR-0033: Global Default Creator Identity & Settings Page
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0041 (2026-12-05)
 - **Date:** 2026-07-11
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0033 (references ADR-0004, ADR-0012, ADR-0019, ADR-0026)
@@ -125,3 +125,11 @@ placement) — discoverable from every page, but not listed on the landing page'
   cases added to `tests/features/{profileEditor,sspEditor,componentDefinitionEditor,
   profileCreationAssistant,bootstrapApplyPlans}.test.ts(x)` (TEST-SETTINGS-01, TEST-SETTINGS-02,
   `feature_registry.yaml` `PLAT-006`).
+
+## Amendment 2026-12-05 (ADR-0041)
+The default creator is stored as `UserSettings.creator` (`{ name, email, uuid }`, '' = unset) in the
+versioned user settings; the flat `creatorName`/`creatorEmail`/`creatorUuid` row is migrated once
+(v0 → v1). A non-empty creator uuid must now be a valid OSCAL uuid (the settings page shows a
+localized error instead of storing it). The creator is included in the downloadable settings file.
+`applyDefaultCreator(artifact, creator)` takes the creator settings; every creation path reads
+them via `loadUserSettings()`. §2–§5 are unchanged.

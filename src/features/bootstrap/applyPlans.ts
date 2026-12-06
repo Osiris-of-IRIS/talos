@@ -4,11 +4,15 @@
  * correlation-key prop) in place, rather than creating a duplicate. Only
  * `system-characteristics`/`control-implementation` are overwritten; everything else an editor
  * added by hand (system-implementation components, back-matter, metadata) is preserved.
+ * A created SSP gets the user's default creator (ADR-0033) and — when the user setting is on — the
+ * `this-system` component (ADR-0041, ADR-0023 amendment), exactly like one created in the editor.
  */
 import { ArtifactRepository } from '@/data/artifactRepository';
-import type { StoredArtifact, TalosSettings } from '@/data/db';
-import { getSettings } from '@/data/settingsRepository';
+import type { StoredArtifact } from '@/data/db';
+import { loadUserSettings } from '@/data/userSettingsStore';
 import { applyDefaultCreator } from '@/data/defaultCreator';
+import type { UserSettings } from '@/models/userSettings';
+import { withThisSystemComponent } from '@/features/ssps/thisSystem';
 import { uuidSystemId, type SystemCharacteristics, type SystemId, type SystemSecurityPlan } from '@/models/ssp';
 import { createBlankSsp } from '@/features/ssps/blank';
 import { findSspByCorrelationKey } from './bootstrapProvenance';
@@ -34,7 +38,7 @@ async function applyOnePlan(
   repo: ArtifactRepository<SystemSecurityPlan>,
   existing: StoredArtifact<SystemSecurityPlan>[],
   plan: BootstrapSspPlan,
-  settings: TalosSettings,
+  settings: UserSettings,
 ): Promise<'created' | 'updated'> {
   // metadata.title is the document title shown everywhere (list pages, filenames) — distinct
   // from system-characteristics.system-name, but there's no user typing a separate one in for a
@@ -63,7 +67,8 @@ async function applyOnePlan(
   // bootstrap-generated SSP (all three methodology variants) is actually constructed from a
   // blank artifact; re-running only ever hits the `update` branch above, which preserves
   // whatever creator a prior run (or a manual edit) already set.
-  const blank = applyDefaultCreator(createBlankSsp(), settings);
+  let blank = applyDefaultCreator(createBlankSsp(), settings.creator);
+  if (settings.ssp.seedThisSystemComponent) blank = withThisSystemComponent(blank);
   const artifact: SystemSecurityPlan = {
     ...blank,
     metadata: { ...blank.metadata, title },
@@ -77,7 +82,7 @@ async function applyOnePlan(
 
 export async function applyBootstrapPlans(plans: BootstrapSspPlan[]): Promise<ApplyResult> {
   const repo = ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan');
-  const [existing, settings] = await Promise.all([repo.getAll(), getSettings()]);
+  const [existing, settings] = await Promise.all([repo.getAll(), loadUserSettings()]);
 
   const outcomes = await Promise.all(plans.map((plan) => applyOnePlan(repo, existing, plan, settings)));
 

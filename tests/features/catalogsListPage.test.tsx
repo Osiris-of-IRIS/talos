@@ -2,7 +2,7 @@
  * Catalogs list page: upload/list/delete + bulk selection (ADR-0027).
  * Covers TEST-CAT-01.
  */
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { render, screen, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -12,6 +12,18 @@ import { useCatalogsStore } from '@/features/catalogs/store';
 import { CatalogsListPage } from '@/features/catalogs/CatalogsListPage';
 import { ToastProvider } from '@/shared/toast';
 import golden from '../data/catalog-minimal.json';
+
+/** jsdom has no object URLs; capture downloads instead of navigating. */
+function stubDownloads() {
+  globalThis.URL.createObjectURL = vi.fn(() => 'blob:x');
+  globalThis.URL.revokeObjectURL = vi.fn();
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 
 const goldenText = JSON.stringify(golden);
 
@@ -54,7 +66,8 @@ describe('bulk selection (ADR-0027)', () => {
     expect(screen.getByTestId('catalog-selected-count')).toHaveTextContent('1');
   });
 
-  it('download-selected surfaces a skip warning toast for a catalog with no valid creator (ADR-0019)', async () => {
+  it('download-selected: a catalog without a creator downloads normally, with a creator warning (PO 2026-12-06)', async () => {
+    stubDownloads();
     const user = userEvent.setup();
     await act(async () => {
       await useCatalogsStore.getState().importFromText(goldenText);
@@ -64,8 +77,9 @@ describe('bulk selection (ADR-0027)', () => {
     await user.click(screen.getByTestId('catalog-download-selected'));
     const toast = await screen.findByTestId('toast');
     expect(toast).toHaveAttribute('data-level', 'warning');
-    expect(toast).toHaveTextContent('1');
     expect(toast).toHaveTextContent('BSI Kernel (excerpt)');
+    expect(toast).toHaveTextContent('No creator assigned');
+    expect(screen.queryByTestId('export-dialog')).not.toBeInTheDocument();
   });
 
   it('delete-selected removes the selected items only after confirmation', async () => {

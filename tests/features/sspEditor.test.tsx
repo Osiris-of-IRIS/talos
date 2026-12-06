@@ -12,7 +12,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { IDBFactory } from 'fake-indexeddb';
 import { _resetDbForTests } from '@/data/db';
 import { ArtifactRepository } from '@/data/artifactRepository';
-import { saveSettings } from '@/data/settingsRepository';
+import { updateUserSettings } from '@/data/userSettingsStore';
 import { SspEditorPage } from '@/features/ssps/SspEditorPage';
 import { parseOscalUpload } from '@/data/fileIo';
 import type { SystemSecurityPlan } from '@/models/ssp';
@@ -130,7 +130,7 @@ describe('create', () => {
   });
 
   it('seeds the default creator from global settings when configured (ADR-0033)', async () => {
-    await saveSettings({ creatorName: 'Jane Doe', creatorEmail: 'jane@example.com' });
+    await updateUserSettings({ creator: { name: 'Jane Doe', email: 'jane@example.com', uuid: '' } });
     renderAt('/ssps/new');
     await waitFor(() => expect(screen.getByTestId('md-creator-status')).toHaveTextContent('✓'));
     expect(screen.getByTestId('md-party')).toHaveTextContent('Jane Doe');
@@ -172,18 +172,20 @@ describe('system implementation — import components from component-definitions
     await user.selectOptions(screen.getByTestId('si-component-select'), 'c0c0c0c0-0000-4000-8000-00000000c0c0');
     await user.click(screen.getByTestId('si-import'));
 
+    // [0] is the seeded this-system component (user setting, default on — ADR-0041).
     const summaries = screen.getAllByTestId('si-component-summary');
-    expect(summaries).toHaveLength(1);
-    expect(summaries[0]).toHaveClass('collapsible-toggle'); // UI feedback items 1+4
-    expect(summaries[0]).toHaveTextContent('nginx');
-    expect(summaries[0]).toHaveTextContent('software');
+    expect(summaries).toHaveLength(2);
+    expect(summaries[0]).toHaveTextContent('This System');
+    expect(summaries[1]).toHaveClass('collapsible-toggle'); // UI feedback items 1+4
+    expect(summaries[1]).toHaveTextContent('nginx');
+    expect(summaries[1]).toHaveTextContent('software');
 
     await user.click(screen.getByTestId('save-ssp'));
     await waitFor(() => expect(screen.getByTestId('detail-landed')).toBeInTheDocument());
     const ssp = (await sspRepo().getAll())[0]!.artifact;
-    expect(ssp.systemImplementation.components).toHaveLength(1);
-    expect(ssp.systemImplementation.components[0]!.title).toBe('nginx');
-    expect(ssp.systemImplementation.components[0]!.props?.some((p) => p.name === 'source-component-uuid')).toBe(true);
+    expect(ssp.systemImplementation.components.map((c) => c.type)).toEqual(['this-system', 'software']);
+    expect(ssp.systemImplementation.components[1]!.title).toBe('nginx');
+    expect(ssp.systemImplementation.components[1]!.props?.some((p) => p.name === 'source-component-uuid')).toBe(true);
   });
 
   it('shows no staleness badge immediately after import (source unchanged)', async () => {
@@ -229,7 +231,7 @@ describe('control implementation — requirements, by-components, status', () =>
     expect(ir.controlId).toBe('IA-5');
     const bc = ir.byComponents![0]!;
     expect(bc.description).toBe('nginx enforces password policy.');
-    expect(bc.componentUuid).toBe(ssp.systemImplementation.components[0]!.uuid);
+    expect(bc.componentUuid).toBe(ssp.systemImplementation.components.find((c) => c.title === 'nginx')!.uuid);
     expect(bc.props?.find((p) => p.name === 'implementation-status')?.value).toBe('implemented');
   });
 

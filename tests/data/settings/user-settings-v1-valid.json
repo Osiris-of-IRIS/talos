@@ -1,0 +1,15 @@
+{
+  "format": "talos-user-settings",
+  "version": 1,
+  "exportedAt": "2026-12-05T10:00:00.000Z",
+  "language": "en",
+  "theme": "dark",
+  "creator": {
+    "name": "Jane Doe",
+    "email": "jane.doe@example.org",
+    "uuid": "6b1c5a0e-2f3d-4c8a-9e7b-1a2b3c4d5e6f"
+  },
+  "ssp": {
+    "seedThisSystemComponent": false
+  }
+}

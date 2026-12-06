@@ -3,7 +3,7 @@
  * Covers TEST-FILE-01 (feature_registry PLAT-003).
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { parseOscalUpload, serializeArtifact, defaultFilename, validateForExport, downloadArtifact } from '@/data/fileIo';
+import { parseOscalUpload, serializeArtifact, defaultFilename, downloadArtifact } from '@/data/fileIo';
 import { parseOscalDocument } from '@/models/envelope';
 import { getImportVersionStats } from '@/data/importVersionPolicy';
 import { logger } from '@/shared/logger';
@@ -120,49 +120,30 @@ describe('serializeArtifact', () => {
   });
 });
 
-describe('validateForExport / export gate (ADR-0019)', () => {
-  it('blocks export when the artifact has no valid creator', () => {
+describe('export is never blocked by a missing creator (PO 2026-12-05, ADR-0019/0040 amendments)', () => {
+  it('downloadArtifact writes a file for an artifact without a creator', () => {
     const { record } = parseOscalUpload(goldenText); // minimal fixture: role "provider", no creator
-    const problems = validateForExport(record);
-    expect(problems.length).toBeGreaterThan(0);
-    expect(() => downloadArtifact(record)).toThrow(/Cannot export/i);
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    globalThis.URL.createObjectURL = vi.fn(() => 'blob:x');
+    globalThis.URL.revokeObjectURL = vi.fn();
+    expect(() => downloadArtifact(record)).not.toThrow();
+    expect(click).toHaveBeenCalledTimes(1);
+    click.mockRestore();
   });
 
-  it('allows export when a creator with name + email is present', () => {
+  it('a missing creator, an empty title or version make the artifact non-compliant instead', async () => {
     const { record } = parseOscalUpload(goldenText);
-    expect(validateForExport(withCreator(record))).toEqual([]);
-  });
-});
-
-describe('validateForExport / required base fields (T-151, superseded by ADR-0040)', () => {
-  // Title and version are required OSCAL fields: since ADR-0040 they are reported by the schema
-  // compliance check (draft download with a warning naming them), no longer export *blockers*.
-  // Only the ADR-0019 creator rule blocks any download.
-  it('an empty title or version does not block export, but makes the artifact non-compliant', async () => {
-    const { record } = parseOscalUpload(goldenText);
-    const withCreatorRecord = withCreator(record);
-    const artifact = structuredClone(withCreatorRecord.artifact) as { metadata: { title: string; version: string } };
+    const artifact = structuredClone(record.artifact) as { metadata: { title: string; version: string } };
     artifact.metadata.title = '';
     artifact.metadata.version = '';
-    const draft = { ...withCreatorRecord, artifact };
-    expect(validateForExport(draft)).toEqual([]);
-    const report = await checkRecordCompliance(draft);
+    const report = await checkRecordCompliance({ ...record, artifact });
     expect(report.status).toBe('non-compliant');
-    expect(report.issues.map((i) => [i.pointer, i.code])).toEqual([
-      ['/component-definition/metadata/title', 'empty'],
-      ['/component-definition/metadata/version', 'empty'],
+    expect(report.issues.map((i) => [i.pointer, i.code, i.source])).toEqual([
+      ['/component-definition/metadata/title', 'empty', 'schema'],
+      ['/component-definition/metadata/version', 'empty', 'schema'],
+      ['/component-definition/metadata/responsible-parties', 'creator-missing', 'talos'],
     ]);
-  });
-
-  it('reports every creator problem at once, in English for logs', () => {
-    const { record } = parseOscalUpload(goldenText); // no creator
-    const problems = validateForExport(record);
-    expect(problems).toEqual(["No creator assigned. Assign a responsible party to the 'creator' role."]);
-  });
-
-  it('still allows export when title/version/creator are all present (unchanged happy path)', () => {
-    const { record } = parseOscalUpload(goldenText);
-    expect(validateForExport(withCreator(record))).toEqual([]);
+    expect((await checkRecordCompliance({ ...withCreator(record), updatedAt: 'another revision' })).status).toBe('compliant');
   });
 });
 
@@ -170,5 +151,10 @@ describe('defaultFilename', () => {
   it('builds <type>-<slug>-<uuid8>.json', () => {
     const { record } = parseOscalUpload(goldenText);
     expect(defaultFilename(record)).toBe('componentDefinition-passwortrichtlinie-11111111.json');
+  });
+
+  it('a draft only gets the -draft suffix (PO 2026-12-05)', () => {
+    const { record } = parseOscalUpload(goldenText);
+    expect(defaultFilename(record, { draft: true })).toBe('componentDefinition-passwortrichtlinie-11111111-draft.json');
   });
 });

@@ -1,6 +1,6 @@
 # ADR-0020: Visual Theme — "Ancient Guardian" (Cretan Bronze Motif)
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0041 (2026-12-05)
 - **Date:** 2026-07-07
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0020 (references ADR-0002, ADR-0006, ADR-0010, ADR-0011)
@@ -99,3 +99,9 @@ rather than hard-coding colors, or the motif will drift.
 - ADR-0002 (static app shell), ADR-0006 (landing hub), ADR-0010 (color/token architecture —
   domain colors unchanged), ADR-0011 (symbols — 🌙/☀️ toggle). Implementation:
   `src/styles/tokens.css`, `src/app/app.css`, `src/shared/theme.ts`, `src/shared/ThemeToggle.tsx`.
+
+## Amendment 2026-12-05 (ADR-0041)
+The theme choice moved from `localStorage['talos.theme']` into the user settings
+(`UserSettings.theme`). The legacy key is read once to migrate an existing choice and then removed.
+`useApplyTheme` (app shell) sets `data-theme`; `main.tsx` applies the stored theme before the first
+render. The first-visit default still comes from `prefers-color-scheme`, read once in JS.
