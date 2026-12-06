@@ -30,7 +30,7 @@ the order decisions were made.
 | [ADR-0023](adr/ADR-0023-ssp-component-import-staleness.md) | SSP Component Import, Staleness Tracking & Implementation-Status Convention | Approved — §1 amended 2026-12-05 by the PO (seeded `this-system` component, setting from ADR-0041) | ADR-0023 |
 | [ADR-0024](adr/ADR-0024-editor-ux-polish.md) | Editor UX Polish — Markup Editor, Datalist Focus Fix, Back-Matter Source Resolution, Control-ID Typeahead | Approved | ADR-0024 |
 | [ADR-0025](adr/ADR-0025-universal-markup-editor-adoption.md) | Universal `<MarkupEditor>` Adoption for OSCAL `markup-multiline` Fields | Approved | ADR-0025 |
-| [ADR-0026](adr/ADR-0026-ssp-bootstrap-methodology.md) | SSP Bootstrap Assistant — Asset Model, Target-Object-Category Hierarchy & Generation Methodology | Approved | ADR-0026 |
+| [ADR-0026](adr/ADR-0026-ssp-bootstrap-methodology.md) | SSP Bootstrap Assistant — Asset Model, Target-Object-Category Hierarchy & Generation Methodology | Approved — amended by ADR-0042 (shipped example can be merged; uploads still replace) | ADR-0026 |
 | [ADR-0027](adr/ADR-0027-bulk-artifact-selection.md) | Bulk Artifact Selection — Multi-Delete & Zip/CSV Bundle Download | Approved | ADR-0027 |
 | [ADR-0028](adr/ADR-0028-detail-editor-visual-unification.md) | Detail/Editor Visual Unification — Full-Width Nested Boxes, SSP Control\|Implementation Table, By-Component Description Prefill | Approved | ADR-0028 |
 | [ADR-0029](adr/ADR-0029-sidebar-navigation-branding.md) | Sidebar Navigation, Logo Branding, Configurable Hero Background | Approved | ADR-0029 |
@@ -46,6 +46,7 @@ the order decisions were made.
 | [ADR-0039](adr/ADR-0039-bsi-upstream-live-main-resilience.md) | BSI Upstream — Follow Live `main`, Layout-Aware Index, Non-Silent Failures (PO Q1) | Approved | ADR-0039 |
 | [ADR-0040](adr/ADR-0040-oscal-schema-validation-compliance-gate.md) | OSCAL Schema Validation, Draft Export and the Compliance Gate for Workflow Inputs (PO Q4, `$schema`) | Approved — amends ADR-0003, ADR-0007, ADR-0018, ADR-0019; amended 2026-12-05/06 by the PO (§1a TALOS rules: SSP import-profile = error, creator = warning; drafts never blocked, `-draft` suffix; `this-system`) | ADR-0040 |
 | [ADR-0041](adr/ADR-0041-user-settings-module.md) | User Settings Module — Typed, Versioned, Validated, Downloadable (PO backlog #3b) | Approved — amends ADR-0012, ADR-0020, ADR-0033 | ADR-0041 |
+| [ADR-0042](adr/ADR-0042-shipped-example-asset-workspace.md) | Shipped Example Asset Workspace — Bundled RecPlast Data, Replace/Merge Semantics (ticket #4) | Approved — amends ADR-0026 §2 (example can be merged, uploads still replace) | ADR-0042 |
 
 ## Notes
 

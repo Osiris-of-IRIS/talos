@@ -62,6 +62,7 @@ Decision IDs: ADR-0002 (deploy), ADR-0005 (library), ADR-0001 (CI). TALOS is a s
 | BSI moved a file upstream (HTTP 404) | No retry; toast names resource + URL and says the index needs an update; follow the runbook above `[ADR-0039]` |
 | IndexedDB quota exceeded | Warn + guide to export; never drop data `[ADR-0004]` |
 | Invalid uploaded OSCAL | Unparseable / wrong type / non-1.x: reject with clear error, nothing stored `[ADR-0003, ADR-0007]`. Schema-invalid but parseable: stored, warning toast + badge, blocked as workflow input until fixed `[ADR-0040]` |
+| "Load example environment" fails (e.g. stale chunk after a deploy) | Red toast + `error` log `Example asset workspace could not be loaded`; nothing written; `getExampleLoadStats().failures` counts it; a reload fetches the new chunk `[ADR-0042]` |
 | External viewer unavailable | Show catalog data inline (minimal) + notice `[ADR-0008]` |
 | Corrupt/incompatible stored record | Isolate record, surface error, allow export of the rest |
 | Invalid / unreadable stored user settings | Defaults are used, boot continues; `warn`/`error` log with `ADR-0041`; the stored row is kept until the next save `[ADR-0041]` |

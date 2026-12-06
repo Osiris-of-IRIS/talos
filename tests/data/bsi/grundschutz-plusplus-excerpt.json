@@ -1,0 +1,1495 @@
+{
+  "catalog": {
+    "uuid": "d3fb98e5-14c6-4522-975c-a9a605e46a37",
+    "metadata": {
+      "title": "Anwenderkatalog Grundschutz++ (excerpt for TEST-BOOTSTRAP-04)",
+      "last-modified": "2026-10-29T08:03:17.266980922Z",
+      "version": "2026-10-29T08:03:12.736989+00:00",
+      "oscal-version": "1.1.3"
+    },
+    "groups": [
+      {
+        "id": "GC.1",
+        "title": "Grundlagen",
+        "controls": [
+          {
+            "id": "GC.1.1",
+            "class": "BSI-Methodik-Grundschutz-plus-plus",
+            "title": "Errichtung und Aufrechterhaltung eines ISMS",
+            "params": [
+              {
+                "id": "gc.1.1-prm1",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "1334b334-6fad-4595-97eb-3bb27c13e64b"
+                  }
+                ],
+                "label": "BSI Grundschutz++",
+                "values": [
+                  "BSI Grundschutz++"
+                ]
+              }
+            ],
+            "props": [
+              {
+                "name": "alt-identifier",
+                "value": "80351189-6ffc-495e-a995-6219b9704724"
+              },
+              {
+                "name": "sec_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                "value": "normal-SdT"
+              },
+              {
+                "name": "effort_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                "value": "0"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GC.1.1_stm",
+                "name": "statement",
+                "props": [
+                  {
+                    "name": "documentation",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                    "value": "ISMS-Regelwerk"
+                  },
+                  {
+                    "name": "result",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "Verfahren und Regelungen zur Errichtung und Aufrechterhaltung eines ISMS"
+                  },
+                  {
+                    "name": "result_specification",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "nach {{einem anerkannten Standard}}"
+                  },
+                  {
+                    "name": "action_word",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                    "value": "verankern"
+                  },
+                  {
+                    "name": "modal_verb",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                    "value": "MUSS"
+                  }
+                ],
+                "prose": "Governance und Compliance MUSS Verfahren und Regelungen zur Errichtung und Aufrechterhaltung eines ISMS nach {{ insert: param, gc.1.1-prm1 }} verankern."
+              },
+              {
+                "id": "GC.1.1_gdn",
+                "name": "guidance",
+                "prose": "Diese Anforderung ist der Ausgangs- und Endpunkt für ein Informationssicherheitsmanagementsystem (ISMS). Ein ISMS besteht aus Verfahren (d.h. bestimmten Abläufen, die mit Zuständigkeiten und Ressourcen versehen sind) und Regelungen (also festgelegten Regeln, die von allen Mitarbeitenden und sonstigen Verpflichteten einzuhalten oder technisch umgesetzt sind). Die Anforderung ist erst dann als erfüllt anzusehen, wenn die komplette Vorgehensweise mindestens einmal vollständig durchlaufen wurde. Unter „etabliert“ bzw. „errichtet“ ist hier zu verstehen, dass die Anforderungen an das ISMS standardkonform umgesetzt wurden. Unter \"aufrechterhalten\" ist hier zu verstehen, dass die Einhaltung der Anforderungen kontinuierlich überprüft wird und bei Bedarf Gegenmaßnahmen eingeleitet werden. Die bei der Festlegung der Verfahren und Regelungen im Einzelnen zu berücksichtigenden Inhalte ergeben sich aus den weiteren Anforderungen dieses Anwenderkataloges."
+              }
+            ]
+          },
+          {
+            "id": "GC.1.2",
+            "class": "BSI-Methodik-Grundschutz-plus-plus",
+            "title": "Freigabe des ISMS",
+            "props": [
+              {
+                "name": "alt-identifier",
+                "value": "d6d44aa6-9010-40f0-9c3b-cc568b951410"
+              },
+              {
+                "name": "sec_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                "value": "normal-SdT"
+              },
+              {
+                "name": "effort_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                "value": "0"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GC.1.2_stm",
+                "name": "statement",
+                "props": [
+                  {
+                    "name": "documentation",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                    "value": "Managementbericht"
+                  },
+                  {
+                    "name": "result",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "alle festgelegten Verfahren für das ISMS"
+                  },
+                  {
+                    "name": "result_specification",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "durch die Institutionsleitung"
+                  },
+                  {
+                    "name": "action_word",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                    "value": "autorisieren"
+                  },
+                  {
+                    "name": "modal_verb",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                    "value": "MUSS"
+                  }
+                ],
+                "prose": "Governance und Compliance MUSS alle festgelegten Verfahren für das ISMS durch die Institutionsleitung autorisieren."
+              },
+              {
+                "id": "GC.1.2_gdn",
+                "name": "guidance",
+                "prose": "Die Freigabe des Prozesses der ISMS-Verfahren erfolgt durch die Institutionsleitung. Diese Freigabe sollte dokumentiert werden, um Verbindlichkeit und Nachvollziehbarkeit sicherzustellen. Beispielsweise kann diese Freigabe durch die Vorlage eines Managementberichts eingeholt werden."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ASST.2",
+        "title": "Inventarisierung",
+        "controls": [
+          {
+            "id": "ASST.2.2.1",
+            "class": "BSI-Stand-der-Technik-Kernel",
+            "title": "Aufdecken unautorisierter IT-Systeme",
+            "props": [
+              {
+                "name": "alt-identifier",
+                "value": "02a49908-868b-45de-9ce5-56cb230ab8ee"
+              },
+              {
+                "name": "sec_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                "value": "normal-SdT"
+              },
+              {
+                "name": "effort_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                "value": "4"
+              },
+              {
+                "name": "confidentiality",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "integrity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "availability",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "2"
+              },
+              {
+                "name": "authenticity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "0"
+              },
+              {
+                "name": "threats",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+                "value": "G 0.16, G 0.18, G 0.17, G 0.45"
+              },
+              {
+                "name": "tags",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv",
+                "value": "Rogue Access Point"
+              }
+            ],
+            "links": [
+              {
+                "href": "#DET.4.19",
+                "rel": "related"
+              }
+            ],
+            "parts": [
+              {
+                "id": "ASST.2.2.1_stm",
+                "name": "statement",
+                "props": [
+                  {
+                    "name": "target_object_categories",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+                    "value": "Netze"
+                  },
+                  {
+                    "name": "documentation",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                    "value": "Konfigurationshistorie"
+                  },
+                  {
+                    "name": "result",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "das Aufdecken unautorisierter IT-Systeme"
+                  },
+                  {
+                    "name": "action_word",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                    "value": "verankern"
+                  },
+                  {
+                    "name": "modal_verb",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                    "value": "SOLLTE"
+                  }
+                ],
+                "prose": "Informationen und Assets für Netze SOLLTE das Aufdecken unautorisierter IT-Systeme verankern."
+              },
+              {
+                "id": "ASST.2.2.1_gdn",
+                "name": "guidance",
+                "prose": "Ziel ist sicherzustellen, dass keine unautorisierten Assets im Informationsverbund betrieben werden. Hierzu können z.B. aktive Netzscans (z.B. mit Nmap), passive Analysen des Netzwerkverkehrs oder spezielle Werkzeuge zur Erkennung von unbekannten WLAN-Access-Points (z.B. Kismet) genutzt werden. Zur Behandlung können die gefundenen IT-Systeme beispielsweise aus dem Netz entfernt, in eine Quarantäne verschoben oder nach Überprüfung autorisiert werden."
+              }
+            ]
+          },
+          {
+            "id": "ASST.2.3.1",
+            "class": "BSI-Stand-der-Technik-Kernel",
+            "title": "Autorisierung von Anwendungen",
+            "params": [
+              {
+                "id": "asst.2.3.1-prm1",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "6bb52d8b-3e2d-4bdc-a917-d47db6bbfaab"
+                  }
+                ],
+                "label": "eine zuständige Person oder Rolle"
+              }
+            ],
+            "props": [
+              {
+                "name": "alt-identifier",
+                "value": "3d12c2e5-94bd-48d2-bf9c-a5797e4f0378"
+              },
+              {
+                "name": "sec_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                "value": "normal-SdT"
+              },
+              {
+                "name": "effort_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                "value": "3"
+              },
+              {
+                "name": "confidentiality",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "integrity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "availability",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "2"
+              },
+              {
+                "name": "authenticity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "0"
+              },
+              {
+                "name": "threats",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+                "value": "G 0.18, G 0.16, G 0.17, G 0.45"
+              }
+            ],
+            "parts": [
+              {
+                "id": "ASST.2.3.1_stm",
+                "name": "statement",
+                "props": [
+                  {
+                    "name": "target_object_categories",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+                    "value": "IT-Systeme"
+                  },
+                  {
+                    "name": "documentation",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                    "value": "Inventar Anwendungen"
+                  },
+                  {
+                    "name": "result",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "die Nutzung von Anwendungen auf diesen"
+                  },
+                  {
+                    "name": "result_specification",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "durch {{eine zuständige Person oder Rolle}}"
+                  },
+                  {
+                    "name": "action_word",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                    "value": "autorisieren"
+                  },
+                  {
+                    "name": "modal_verb",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                    "value": "SOLLTE"
+                  }
+                ],
+                "prose": "Informationen und Assets für IT-Systeme SOLLTE die Nutzung von Anwendungen auf diesen durch {{ insert: param, asst.2.3.1-prm1 }} autorisieren."
+              },
+              {
+                "id": "ASST.2.3.1_gdn",
+                "name": "guidance",
+                "prose": "Der Sinn dieser Regelung liegt in der Minimierung von Risiken, die durch unkontrollierte Nutzung entstehen. Durch nicht autorisierte Anwendungen könnte beispielsweise Schadsoftware in die Systeme der Institution eingeschleust, könnten durch Sicherheitslücken in veralteter Software Angriffsvektoren geöffnet oder könnten durch den Einsatz nicht konformer Tools sensible Informationen unkontrolliert abfließen. Ein strukturierter Autorisierungsprozess kann somit die Integrität der IT-Systeme wahren und sicherstellen, dass nur geprüfte, für den Geschäftszweck erforderliche und aus rechtlicher Sicht unbedenkliche Anwendungen zum Einsatz kommen, was die gesamte Angriffsfläche der Institution signifikant reduziert. Relevant sind dabei sowohl lokal installierte Anwendungen, als auch solche, die auf Cloud-Servern oder in verteilten Diensten betrieben werden. Je nach Geschäftsprozessen oder Risikoprofil kann die Autorisierung einzeln für jedes System und jede Anwendung, oder für bestimmte Kategorien von Systemen oder Anwendungen vorgenommen werden (z.B. \"Alle Office-Produkte eines bestimmten Herstellers auf Notebooks mit einem bestimmten Betriebssystem). Hierbei ist es sinnvoll, Standard-Anwendungen zu bestimmen, die für alle Nutzenden freigegeben sind und die Verwendung darüber hinausgehender Anwendungen pro Nutzer oder Organisationseinheit zu autorisieren."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ASST.3",
+        "title": "Regelungen zum Gebrauch",
+        "controls": [
+          {
+            "id": "ASST.3.1",
+            "class": "BSI-Stand-der-Technik-Kernel",
+            "title": "Nutzungsvereinbarungen",
+            "props": [
+              {
+                "name": "alt-identifier",
+                "value": "ec6bc7aa-7f8c-4cb1-a564-73e39401051f"
+              },
+              {
+                "name": "sec_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                "value": "normal-SdT"
+              },
+              {
+                "name": "effort_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                "value": "2"
+              },
+              {
+                "name": "confidentiality",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "integrity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "availability",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "authenticity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "0"
+              },
+              {
+                "name": "threats",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+                "value": "G 0.18"
+              }
+            ],
+            "links": [
+              {
+                "href": "#SENS.1.1",
+                "rel": "related"
+              }
+            ],
+            "parts": [
+              {
+                "id": "ASST.3.1_stm",
+                "name": "statement",
+                "props": [
+                  {
+                    "name": "target_object_categories",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+                    "value": "Nutzende"
+                  },
+                  {
+                    "name": "documentation",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                    "value": "Arbeitsanweisung"
+                  },
+                  {
+                    "name": "result",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "diese zu den Regelungen der Nutzung von Informationen und anderen Assets"
+                  },
+                  {
+                    "name": "action_word",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                    "value": "anweisen"
+                  },
+                  {
+                    "name": "modal_verb",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                    "value": "SOLLTE"
+                  }
+                ],
+                "prose": "Informationen und Assets für Nutzende SOLLTE diese zu den Regelungen der Nutzung von Informationen und anderen Assets anweisen."
+              },
+              {
+                "id": "ASST.3.1_gdn",
+                "name": "guidance",
+                "prose": "Wenn Nutzende nicht angewiesen werden bestimmte Nutzungsregelungen einzuhalten, dann könnte es zu ungewollten Verstößen gegen die Sicherheitsverfahren kommen. Auch Maßregelungen bei Verstößen werden erschwert, wenn unklar ist, ob Verstöße für die Nutzenden vorher als solche erkennbar waren. Dies gilt insbesondere für externe Personen, die nur durch die Nutzung von Assets mit den Regelungen in Berührung kommen könnten, z.B. Kunden oder Drittunternehmen. Die konkreten Regelungen ergeben sich aus den Maßnahmen zur Umsetzung der anderen Anforderungen dieser Praktik und den Anforderungen zur Sensibilisierung."
+              }
+            ]
+          },
+          {
+            "id": "ASST.3.1.1",
+            "class": "BSI-Stand-der-Technik-Kernel",
+            "title": "Weitergabe nur bei Erforderlichkeit",
+            "props": [
+              {
+                "name": "alt-identifier",
+                "value": "32afe7a4-d3d4-43d2-a37b-8ecd45ea69f5"
+              },
+              {
+                "name": "sec_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                "value": "normal-SdT"
+              },
+              {
+                "name": "effort_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                "value": "2"
+              },
+              {
+                "name": "confidentiality",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "integrity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "availability",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "authenticity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "0"
+              },
+              {
+                "name": "threats",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+                "value": "G 0.18, G 0.29"
+              }
+            ],
+            "links": [
+              {
+                "href": "#SENS.5.2",
+                "rel": "related"
+              }
+            ],
+            "parts": [
+              {
+                "id": "ASST.3.1.1_stm",
+                "name": "statement",
+                "props": [
+                  {
+                    "name": "target_object_categories",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+                    "value": "Nutzende"
+                  },
+                  {
+                    "name": "documentation",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                    "value": "Arbeitsanweisung"
+                  },
+                  {
+                    "name": "result",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "zur Weitergabe von Informationen nur bei Erforderlichkeit"
+                  },
+                  {
+                    "name": "action_word",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                    "value": "anweisen"
+                  },
+                  {
+                    "name": "modal_verb",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                    "value": "SOLLTE"
+                  }
+                ],
+                "prose": "Informationen und Assets für Nutzende SOLLTE zur Weitergabe von Informationen nur bei Erforderlichkeit anweisen."
+              },
+              {
+                "id": "ASST.3.1.1_gdn",
+                "name": "guidance",
+                "prose": "Das Need-to-Know-Prinzip ist ein Sicherheitskonzept, das den Zugriff auf Informationen auf das absolut notwendige Maß beschränkt. Es besagt, dass Personen nur dann Zugang zu bestimmten Daten enthalten, wenn diese Informationen für die Erfüllung ihrer konkreten Aufgaben erforderlich sind. Ziel ist es, das Risiko von Datenmissbrauch, -verlust oder unbefugtem Zugriff zu minimieren."
+              }
+            ]
+          },
+          {
+            "id": "ASST.3.4",
+            "class": "BSI-Stand-der-Technik-Kernel",
+            "title": "Kennzeichnung ohne vertrauliche Daten",
+            "props": [
+              {
+                "name": "alt-identifier",
+                "value": "e6bdfec9-97ef-405a-a90f-e5b63f900e21"
+              },
+              {
+                "name": "sec_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                "value": "normal-SdT"
+              },
+              {
+                "name": "effort_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                "value": "3"
+              },
+              {
+                "name": "confidentiality",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "2"
+              },
+              {
+                "name": "integrity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "availability",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "authenticity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "0"
+              },
+              {
+                "name": "threats",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+                "value": "G 0.18, G 0.19"
+              }
+            ],
+            "parts": [
+              {
+                "id": "ASST.3.4_stm",
+                "name": "statement",
+                "props": [
+                  {
+                    "name": "target_object_categories",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+                    "value": "IT-Systeme"
+                  },
+                  {
+                    "name": "documentation",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                    "value": "Arbeitsanweisung"
+                  },
+                  {
+                    "name": "result",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "Kennzeichnung ohne vertrauliche Daten"
+                  },
+                  {
+                    "name": "action_word",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                    "value": "verankern"
+                  },
+                  {
+                    "name": "modal_verb",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                    "value": "SOLLTE"
+                  }
+                ],
+                "prose": "Informationen und Assets für IT-Systeme SOLLTE Kennzeichnung ohne vertrauliche Daten verankern."
+              },
+              {
+                "id": "ASST.3.4_gdn",
+                "name": "guidance",
+                "prose": "Enthalten Kennzeichnungen vertrauliche Daten wie den Namen des zugeordneten Mitarbeiters, des Standortes, der Netzstruktur oder der Abteilung, so könnten diese Angaben von Angreifern ausgelesen werden, z.B. über das Netz, per Bluetooth oder durch physisches Ablesen. Die so abgeflossenen Daten könnten Angreifer zur weiteren Ausforschung der Institution oder des Zugangs zu Daten missbrauchen."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ASST.5",
+        "title": "Wartung",
+        "controls": [
+          {
+            "id": "ASST.5.6",
+            "class": "BSI-Stand-der-Technik-Kernel",
+            "title": "Wartung durch Externe",
+            "props": [
+              {
+                "name": "alt-identifier",
+                "value": "bcf1c916-4509-4461-b9a7-08803a4e96b1"
+              },
+              {
+                "name": "sec_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                "value": "erhöht"
+              },
+              {
+                "name": "effort_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                "value": "4"
+              },
+              {
+                "name": "confidentiality",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "integrity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "availability",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "2"
+              },
+              {
+                "name": "authenticity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "0"
+              },
+              {
+                "name": "threats",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+                "value": "G 0.31, G 0.25, G 0.28, G 0.21"
+              }
+            ],
+            "links": [
+              {
+                "href": "#SENS.8.6",
+                "rel": "related"
+              }
+            ],
+            "parts": [
+              {
+                "id": "ASST.5.6_stm",
+                "name": "statement",
+                "props": [
+                  {
+                    "name": "target_object_categories",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+                    "value": "Mitarbeitende"
+                  },
+                  {
+                    "name": "documentation",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                    "value": "IT-Betriebskonzept"
+                  },
+                  {
+                    "name": "result",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "bei Wartungen, die von Externen ohne Sicherheitsüberprüfung vorgenommen werden,"
+                  },
+                  {
+                    "name": "result_specification",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "zur Beaufsichtigung durch internes Personal"
+                  },
+                  {
+                    "name": "action_word",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                    "value": "anweisen"
+                  },
+                  {
+                    "name": "modal_verb",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                    "value": "KANN"
+                  }
+                ],
+                "prose": "Informationen und Assets für Mitarbeitende KANN bei Wartungen, die von Externen ohne Sicherheitsüberprüfung vorgenommen werden, zur Beaufsichtigung durch internes Personal anweisen."
+              },
+              {
+                "id": "ASST.5.6_gdn",
+                "name": "guidance",
+                "prose": "Eine Sicherheitsüberprüfung bezeichnet hier die systematische Bewertung der Vertrauenswürdigkeit und Zuverlässigkeit von externen Dienstleistern oder deren Personal durch background checks, Referenzprüfungen oder formelle Sicherheitsclearance-Verfahren. Externe ohne Sicherheitsüberprüfung umfasst alle Dienstleister, Wartungstechniker oder Support-Personal von Drittanbietern, die nicht durch entsprechende Verfahren zur Vertrauenswürdigkeit validiert wurden. Beaufsichtigung durch internes Personal ist die kontinuierliche Anwesenheit und Überwachung von qualifizierten eigenen Mitarbeitenden während der gesamten Dauer der Wartungsarbeiten, um sowohl fachliche Aufsicht als auch Sicherheitskontrolle zu gewährleisten. Dazu gehört, dass die begleitenden Mitarbeitenden sicherstellen, dass Externe ausschließlich auf die für ihre Wartungsaufgabe notwendigen Systembereiche zugreifen und keine unauthorisierten Aktionen wie das Kopieren von Dateien oder die Installation nicht genehmigter Software durchführen. Externe Wartungskräfte ohne Sicherheitsüberprüfung könnten sonst vertrauliche Informationen einsehen, kopieren oder manipulieren, Malware einschleusen oder unbeabsichtigt Systemkonfigurationen beschädigen. Durch begleitendes internes Personal kann eine Institution kontinuierliche Aufsicht über alle durchgeführten Aktivitäten sicherstellen und gleichzeitig den Wissenstransfer für zukünftige Wartungsarbeiten fördern. Bei einer Fernwartung kann dies z.B. durch das Logging von Diagnose- und Wartungsaktivitäten, sowie die anschließende Überprüfung, dass alle Wartungsverbindungen getrennt sind, geschehen."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "PERS.3",
+        "title": "Personalzugang",
+        "controls": [
+          {
+            "id": "PERS.3.1",
+            "class": "BSI-Stand-der-Technik-Kernel",
+            "title": "Dienst- oder Arbeitsvertrag",
+            "props": [
+              {
+                "name": "alt-identifier",
+                "value": "6d824928-418e-4e14-bbfc-e2f60d14d816"
+              },
+              {
+                "name": "sec_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                "value": "normal-SdT"
+              },
+              {
+                "name": "effort_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                "value": "2"
+              },
+              {
+                "name": "confidentiality",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "2"
+              },
+              {
+                "name": "integrity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "availability",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "authenticity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "0"
+              },
+              {
+                "name": "threats",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+                "value": "G 0.31, G 0.33, G 0.32, G 0.35"
+              }
+            ],
+            "parts": [
+              {
+                "id": "PERS.3.1_stm",
+                "name": "statement",
+                "props": [
+                  {
+                    "name": "target_object_categories",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+                    "value": "Mitarbeitende"
+                  },
+                  {
+                    "name": "documentation",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                    "value": "Arbeitsvertrag"
+                  },
+                  {
+                    "name": "result",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "die vertrauliche Behandlung von Betriebs- und Geschäftsgeheimnissen"
+                  },
+                  {
+                    "name": "action_word",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                    "value": "vereinbaren"
+                  },
+                  {
+                    "name": "modal_verb",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                    "value": "SOLLTE"
+                  }
+                ],
+                "prose": "Personal für Mitarbeitende SOLLTE die vertrauliche Behandlung von Betriebs- und Geschäftsgeheimnissen vereinbaren."
+              },
+              {
+                "id": "PERS.3.1_gdn",
+                "name": "guidance",
+                "prose": "Die vertrauliche Behandlung meint hierbei die arbeits-, dienst- oder statusbezogene Festlegung, dass solche Informationen nur für berechtigte Zwecke, nur gegenüber befugten Personen und nicht privat, öffentlich oder gegenüber Dritten verwendet werden dürfen; bei Beamtinnen und Beamten ist dies nicht primär als privatrechtliche Nebenabrede zu verstehen, sondern regelmäßig als Konkretisierung bestehender beamtenrechtlicher Verschwiegenheits-, Treue- und Wohlverhaltenspflichten, die etwa durch Belehrung, Verpflichtungserklärung, Empfangsbestätigung oder dokumentierte Unterweisung nachvollziehbar gemacht werden kann. Sinn und Zweck der Anforderung ist, Vertraulichkeitserwartungen bereits im Personalverhältnis eindeutig zu machen und spätere Unklarheiten darüber zu verringern, welche internen Informationen geschützt zu behandeln sind. Ohne eine solche Klarstellung könnte eine Person vertrauliche Angebotsdaten an einen Wettbewerber weitergeben, Projektdetails in sozialen Medien veröffentlichen, interne Sicherheitsinformationen im privaten Umfeld besprechen oder Unterlagen nach einem Rollenwechsel unzulässig weiterverwenden; eine nachvollziehbare Vereinbarung oder Belehrung kann demgegenüber die persönliche Verantwortlichkeit stärken, Abschreckungswirkung entfalten und die Durchsetzung von Schutz- und Reaktionsmaßnahmen erleichtern. Genuzt werden können etwa eine Vertraulichkeitsklausel im Arbeitsvertrag, eine gesonderte Geheimhaltungsvereinbarung (Non-Disclosure Agreement, NDA), eine dienstrechtliche Verschwiegenheitsbelehrung für Beamte, oder eine Verpflichtungserklärung bei Tätigkeitsbegin. Zu beachten ist hierbei auch, dass eine erneute Bestätigung bei Rollen mit besonderem Geheimniszugang oder eine dokumentierte Belehrung beim Wechsel in vertraulichkeitskritische Aufgaben erforderlich sein kann."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "GEB.6",
+        "title": "Platzierung von Assets",
+        "controls": [
+          {
+            "id": "GEB.6.3",
+            "class": "BSI-Stand-der-Technik-Kernel",
+            "title": "Netzkomponenten",
+            "props": [
+              {
+                "name": "alt-identifier",
+                "value": "525d2727-f932-4f27-bffc-7a8104194bc8"
+              },
+              {
+                "name": "sec_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                "value": "normal-SdT"
+              },
+              {
+                "name": "effort_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                "value": "3"
+              },
+              {
+                "name": "confidentiality",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "integrity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "availability",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "authenticity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "0"
+              },
+              {
+                "name": "threats",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+                "value": "G 0.18"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GEB.6.3_stm",
+                "name": "statement",
+                "props": [
+                  {
+                    "name": "target_object_categories",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+                    "value": "Netze"
+                  },
+                  {
+                    "name": "documentation",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                    "value": "Gebäudedokumentation"
+                  },
+                  {
+                    "name": "result",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "für die Funktionsfähigkeit des Netzes erforderliche Systeme ausschließlich in Räumen für technische Infrastruktur"
+                  },
+                  {
+                    "name": "action_word",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                    "value": "platzieren"
+                  },
+                  {
+                    "name": "modal_verb",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                    "value": "SOLLTE"
+                  }
+                ],
+                "prose": "Gebäudemanagement für Netze SOLLTE für die Funktionsfähigkeit des Netzes erforderliche Systeme ausschließlich in Räumen für technische Infrastruktur platzieren."
+              },
+              {
+                "id": "GEB.6.3_gdn",
+                "name": "guidance",
+                "prose": "„Für die Funktionsfähigkeit des Netzes erforderliche Systeme“ sind in diesem Kontext alle physischen und logischen Komponenten, deren Betrieb direkt die Verfügbarkeit, Integrität oder Steuerbarkeit von Netzwerken beeinflusst — etwa aktive Netzwerkkomponenten (engl. network devices) wie Router, Switches, Firewalls oder Netzwerkmanagementsysteme (engl. Network Management Systems, NMS). Die Definition von „Räumen für technische Infrastruktur“ ist in den Definitionen für Zielobjekte zu finden. Diese Räume sind typischerweise mit einer kontrollierten physischen Zugangsbeschränkung, Klimatisierung, Brandfrüherkennung und einer stabilen Stromversorgung (z. B. über USV-Anlagen) ausgestattet. Die Anforderung gewährleistet somit, dass netzkritische Systeme räumlich von allgemeinen Arbeits- oder Aufenthaltsbereichen getrennt sind, um deren Sicherheit und Stabilität zu gewährleisten."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "SENS.7",
+        "title": "Umgang mit spezifischen Zielobjekten",
+        "controls": [
+          {
+            "id": "SENS.7.12",
+            "class": "BSI-Stand-der-Technik-Kernel",
+            "title": "Öffentliche WLANs",
+            "props": [
+              {
+                "name": "alt-identifier",
+                "value": "172adca9-01ae-4e68-815d-eff8157dab27"
+              },
+              {
+                "name": "sec_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                "value": "normal-SdT"
+              },
+              {
+                "name": "effort_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                "value": "3"
+              },
+              {
+                "name": "confidentiality",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "2"
+              },
+              {
+                "name": "integrity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "availability",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "authenticity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "0"
+              },
+              {
+                "name": "threats",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+                "value": "G 0.18"
+              }
+            ],
+            "parts": [
+              {
+                "id": "SENS.7.12_stm",
+                "name": "statement",
+                "props": [
+                  {
+                    "name": "target_object_categories",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+                    "value": "Nutzende, Mobile Endgeräte"
+                  },
+                  {
+                    "name": "documentation",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                    "value": "Schulungsplan"
+                  },
+                  {
+                    "name": "result",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "gegen die Risiken der Nutzung öffentlicher WLANs"
+                  },
+                  {
+                    "name": "action_word",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                    "value": "sensibilisieren"
+                  },
+                  {
+                    "name": "modal_verb",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                    "value": "SOLLTE"
+                  }
+                ],
+                "prose": "Sensibilisierung für Nutzende von Mobilen Endgeräten SOLLTE gegen die Risiken der Nutzung öffentlicher WLANs sensibilisieren."
+              },
+              {
+                "id": "SENS.7.12_gdn",
+                "name": "guidance",
+                "prose": "„Öffentliches WLAN“ meint frei zugängliche oder nur schwach kontrollierte Funknetze, deren Betreiber, Konfiguration und Schutzmechanismen unbekannt sind. In öffentlichen WLANs übertragenen Datenverkehr könnte von Dritten abgefangen werden. Angriffe wie Man-in-the-Middle, gefälschte Hotspots (Evil Twins), Session-Hijacking oder Phishing über Captive Portals könnten zu Kontoübernahmen, Datenabfluss oder Schadsoftware führen. Dies gilt auch dann, wenn das WLAN verschlüsselt ist."
+              }
+            ]
+          },
+          {
+            "id": "SENS.7.13",
+            "class": "BSI-Stand-der-Technik-Kernel",
+            "title": "Unverschlüsselte WLANs",
+            "props": [
+              {
+                "name": "alt-identifier",
+                "value": "b0c8ba84-b24f-4209-a739-ea13c2aea349"
+              },
+              {
+                "name": "sec_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                "value": "normal-SdT"
+              },
+              {
+                "name": "effort_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                "value": "2"
+              },
+              {
+                "name": "confidentiality",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "2"
+              },
+              {
+                "name": "integrity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "availability",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "authenticity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "0"
+              },
+              {
+                "name": "threats",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+                "value": "G 0.18"
+              }
+            ],
+            "parts": [
+              {
+                "id": "SENS.7.13_stm",
+                "name": "statement",
+                "props": [
+                  {
+                    "name": "target_object_categories",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+                    "value": "Nutzende, Mobile Endgeräte"
+                  },
+                  {
+                    "name": "documentation",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                    "value": "Schulungsplan"
+                  },
+                  {
+                    "name": "result",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "gegen die Risiken der Nutzung unverschlüsselter WLANs"
+                  },
+                  {
+                    "name": "action_word",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                    "value": "sensibilisieren"
+                  },
+                  {
+                    "name": "modal_verb",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                    "value": "SOLLTE"
+                  }
+                ],
+                "prose": "Sensibilisierung für Nutzende von Mobilen Endgeräten SOLLTE gegen die Risiken der Nutzung unverschlüsselter WLANs sensibilisieren."
+              },
+              {
+                "id": "SENS.7.13_gdn",
+                "name": "guidance",
+                "prose": "Ohne Verschlüsselung könnten die über WLAN übertragenen Daten abgehört werden, z.B. Zugangsdaten, Session-Hijacking, Umleitungen durch DNS-Spoofing oder „Evil-Twins“. Ebenso könnte Schadcode über manipulierte Update-Kanäle oder Portalseiten eingeschleust werden. Im Kontext dieser Anforderung bedeutet „unverschlüsseltes WLAN“ offene Wi-Fi-Netze ohne WPA2/WPA3-Schutz, bei denen ein Captive Portal allein keine Funkstreckenverschlüsselung bereitstellt."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ARCH.4",
+        "title": "Zugangsbeschränkungen",
+        "controls": [
+          {
+            "id": "ARCH.4.1",
+            "class": "BSI-Stand-der-Technik-Kernel",
+            "title": "Netzzugangskontrolle",
+            "props": [
+              {
+                "name": "alt-identifier",
+                "value": "9ec9762e-c115-4e56-8b45-b88a872f47ce"
+              },
+              {
+                "name": "sec_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                "value": "normal-SdT"
+              },
+              {
+                "name": "effort_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                "value": "3"
+              },
+              {
+                "name": "confidentiality",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "2"
+              },
+              {
+                "name": "integrity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "2"
+              },
+              {
+                "name": "availability",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "authenticity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "0"
+              },
+              {
+                "name": "threats",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+                "value": "G 0.18, G 0.23"
+              },
+              {
+                "name": "tags",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv",
+                "value": "Network Access Control, Rogue Access Point"
+              }
+            ],
+            "links": [
+              {
+                "href": "#DET.4.4",
+                "rel": "related"
+              },
+              {
+                "href": "#DET.3.1.8",
+                "rel": "related"
+              }
+            ],
+            "parts": [
+              {
+                "id": "ARCH.4.1_stm",
+                "name": "statement",
+                "props": [
+                  {
+                    "name": "target_object_categories",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+                    "value": "Interne Netzsegmente"
+                  },
+                  {
+                    "name": "documentation",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                    "value": "Konfigurationshistorie"
+                  },
+                  {
+                    "name": "result",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "den Zugriff von IT-Systemen auf das Netzsegment"
+                  },
+                  {
+                    "name": "result_specification",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "im Einklang mit den zugehörigen Anforderungen des Identitäts- und Berechtigungsmanagements"
+                  },
+                  {
+                    "name": "action_word",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                    "value": "authentifizieren"
+                  },
+                  {
+                    "name": "modal_verb",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                    "value": "SOLLTE"
+                  }
+                ],
+                "prose": "Architektur für Interne Netzsegmente SOLLTE den Zugriff von IT-Systemen auf das Netzsegment im Einklang mit den zugehörigen Anforderungen des Identitäts- und Berechtigungsmanagements authentifizieren."
+              },
+              {
+                "id": "ARCH.4.1_gdn",
+                "name": "guidance",
+                "prose": "Unautorisierte Systeme könnten Ausgangspunkt von Angriffen sein oder zu unbeabsichtigten Störungen im Netz führen. Netzwerkzugangskontrolle (Network Access Control, NAC) bietet eine wirksame Möglichkeit, den Zugriff auf Netzwerke kontrolliert zu steuern, insbesondere in schützenswerten Bereichen wie Management-Netzen, Produktionssystemen oder Forschungsumgebungen. Die Auswahl der Netzbereiche für die Netzzugangskontrolle richtet sich nach dem Schutzbedarf oder Risikoprofil. Dabei empfiehlt sich zu dokumentieren, welche Zonen mit NAC abgesichert werden und warum andere bewusst nicht berücksichtigt werden (z.B. aufgrund technischer Einschränkungen oder fehlender Relevanz). Die Umsetzung kann (1) auf Zertifikaten basieren (X.509, EAP‑TLS or mTLS), (2) auf Zugangskonten basieren (IEEE 802.1X, RADIUS), (3) auf dynamischen Prüfungen basieren (z.B. Sicherheitspatches). Eine Authentifizierung, die nur auf MAC-Adressen basiert, gilt dagegen nicht mehr als zeitgemäß, da MAC-Adressen sehr leicht ausgelesen und auf Systemen eingestellt werden könnten und so unberechtigte IT-Systeme zu leicht auch Zugang erhalten. Wenn Systeme die Netzzugangskontrolle nicht oder nur unzureichend unterstützen, ist für solche Systeme anstelle einer Netzzugangskontrolle die Nutzung eines eigenen Netzsegmentes empfehlenswert. Für die Verbindung zwischen RADIUS-Servern, Switches und Verzeichnisdiensten kommen Protokolle wie RadSec, IPsec oder LDAPS in Betracht. Die Verwendung nur einer einzigen Serverkonfigurationen (z.B. ein gemeinsamer RADIUS-Server für NAC und VPN) führt zu Komplexität und Angriffspunkten. Daher werden getrennte Systeme empfohlen. Dies gilt insbesondere bei unterschiedlichen Schutzklassen im LAN/WLAN oder Büro-/Produktionsnetz. Bei WLANs kann die Umsetzung in größeren Umgebungen mittels 802.1X (WPA3-Enterprise) und an kleineren Zugangspunkten oder Gastnetzen durch SAE (WPA3-Personal) erfolgen. Da es sich um eine automatisierte Sicherheitsrichtlinie handelt, ist hier auch die Anforderung zur Überwachung solcher Richtlinien anwendbar. Überwachungskriterien sind hier z.B. die Erreichbarkeit des RADIUS-Servers, die Antwortzeiten, die Last auf Access-Switches und andere Metriken. Für die Überwachung der Integrität ist insbesondere die Authentifizierung oder deren Fehlschlag relevant, z.B. viele abgelehnte Authentisierungen, plötzliche Deaktivierung eines Supplicants. Durch synthetische Anfragen an Testkonten kann die gesamte Authentisierungskette regelmäßig geprüft werden. Die Formulierung \"im Einklang mit den Festlegungen des Identitäts- und Berechtigungsmanagements\" bedeutet, dass die Authentifizierung so erfolgt, wie in der Praktik IDM festgelegt. Hierzu gehört insbesondere die Verwendung aktueller kryptographischer Verfahren, wie sie im Thema Kryptographie zu finden ist."
+              }
+            ]
+          },
+          {
+            "id": "ARCH.4.1.1",
+            "class": "BSI-Stand-der-Technik-Kernel",
+            "title": "Dynamische Netzzugangskontrolle",
+            "params": [
+              {
+                "id": "arch.4.1.1-prm1",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "a5f2c7c8-b2f5-49da-bcee-96ce8ab14ce3"
+                  }
+                ],
+                "label": "dynamischer Kriterien"
+              }
+            ],
+            "props": [
+              {
+                "name": "alt-identifier",
+                "value": "fec4fcdf-13e7-4a32-a3e1-52dce90ea1d7"
+              },
+              {
+                "name": "sec_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                "value": "normal-SdT"
+              },
+              {
+                "name": "effort_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                "value": "4"
+              },
+              {
+                "name": "confidentiality",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "integrity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "availability",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "authenticity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "0"
+              },
+              {
+                "name": "threats",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+                "value": "G 0.18, G 0.36"
+              },
+              {
+                "name": "tags",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv",
+                "value": "Network Access Control, Rogue Access Point"
+              }
+            ],
+            "parts": [
+              {
+                "id": "ARCH.4.1.1_stm",
+                "name": "statement",
+                "props": [
+                  {
+                    "name": "target_object_categories",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+                    "value": "Interne Netzsegmente"
+                  },
+                  {
+                    "name": "documentation",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                    "value": "Konfigurationshistorie"
+                  },
+                  {
+                    "name": "result",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "den Zugriff von IT-Systemen auf das Netzsegment"
+                  },
+                  {
+                    "name": "result_specification",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "anhand {{dynamischer Kriterien}} im Einklang mit den zugehörigen Anforderungen des Identitäts- und Berechtigungsmanagements"
+                  },
+                  {
+                    "name": "action_word",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                    "value": "authentifizieren"
+                  },
+                  {
+                    "name": "modal_verb",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                    "value": "SOLLTE"
+                  }
+                ],
+                "prose": "Architektur für Interne Netzsegmente SOLLTE den Zugriff von IT-Systemen auf das Netzsegment anhand {{ insert: param, arch.4.1.1-prm1 }} im Einklang mit den zugehörigen Anforderungen des Identitäts- und Berechtigungsmanagements authentifizieren."
+              },
+              {
+                "id": "ARCH.4.1.1_gdn",
+                "name": "guidance",
+                "prose": "Bei der dynamischen Netzzugangskontrolle (Posturing oder Dynamic NAC) wird vor dem Netzzugang auch der Zustand des IT-Systems geprüft, z.B. der aktuelle Patchlevel des Systems oder von Erkennungssignaturen. Hierzu gehört auch die softwaredefinierte Netzzugangskontrolle, die dynamisch auf Aktivitäten des Systems oder aktuelle Threat Intelligence reagieren kann. Empfehlenswert ist es hierbei, die Konfiguration der Systeme automatisiert vorzunehmen, z.B. über eine automatische Supplicant-Konfiguration beim Rollout und die Zuweisung von Zertifikaten über Enrollment-Dienste. Die Formulierung \"im Einklang mit den Festlegungen des Identitäts- und Berechtigungsmanagements\" bedeutet, dass die Authentifizierung so erfolgt, wie in der Praktik IDM festgelegt. Hierzu gehört insbesondere die Verwendung aktueller kryptographischer Verfahren, wie sie im Thema Kryptographie zu finden ist."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ARCH.5",
+        "title": "Perimeterschutz",
+        "controls": [
+          {
+            "id": "ARCH.5.1.5",
+            "class": "BSI-Stand-der-Technik-Kernel",
+            "title": "Deaktivierung von Split Tunneling",
+            "props": [
+              {
+                "name": "alt-identifier",
+                "value": "7ff5e3bc-64e8-4487-a77a-c4897f97431d"
+              },
+              {
+                "name": "sec_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                "value": "normal-SdT"
+              },
+              {
+                "name": "effort_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                "value": "3"
+              },
+              {
+                "name": "confidentiality",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "2"
+              },
+              {
+                "name": "integrity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "availability",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "authenticity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "0"
+              },
+              {
+                "name": "threats",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+                "value": "G 0.23, G 0.14"
+              },
+              {
+                "name": "tags",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv",
+                "value": "Internet Exposure"
+              }
+            ],
+            "parts": [
+              {
+                "id": "ARCH.5.1.5_stm",
+                "name": "statement",
+                "props": [
+                  {
+                    "name": "target_object_categories",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+                    "value": "Externe Netzanschlüsse"
+                  },
+                  {
+                    "name": "documentation",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                    "value": "Firewallregeln"
+                  },
+                  {
+                    "name": "result",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "Split Tunneling"
+                  },
+                  {
+                    "name": "action_word",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                    "value": "blockieren"
+                  },
+                  {
+                    "name": "modal_verb",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                    "value": "SOLLTE"
+                  }
+                ],
+                "prose": "Architektur für Externe Netzanschlüsse SOLLTE Split Tunneling blockieren."
+              },
+              {
+                "id": "ARCH.5.1.5_gdn",
+                "name": "guidance",
+                "prose": "Um eine durchgehende Kontrolle und Absicherung des Netzverkehrs zu gewährleisten, muss verhindert werden, dass IT-Clients während einer aktiven Verbindung zum internen Netz gleichzeitig ungeschützten Zugriff auf das öffentliche Internet oder andere Netzwerke haben. Dies schließt sogenannte „Split Tunneling“-Konfigurationen aus, bei denen nur ausgewählter Datenverkehr über das VPN geleitet wird, während anderer Datenverkehr (z. B. Webzugriffe) über das lokale Netzwerk oder die Internetverbindung des Clients erfolgt."
+              }
+            ]
+          },
+          {
+            "id": "ARCH.5.1.6",
+            "class": "BSI-Stand-der-Technik-Kernel",
+            "title": "Blockieren direkter Management-Verbindungen",
+            "props": [
+              {
+                "name": "alt-identifier",
+                "value": "9e1420ba-9cc0-4d0d-a127-36881c1b90e5"
+              },
+              {
+                "name": "sec_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                "value": "normal-SdT"
+              },
+              {
+                "name": "effort_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                "value": "3"
+              },
+              {
+                "name": "confidentiality",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "integrity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "availability",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "authenticity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "0"
+              },
+              {
+                "name": "threats",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+                "value": "G 0.23, G 0.40"
+              },
+              {
+                "name": "tags",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv",
+                "value": "Internet Exposure"
+              }
+            ],
+            "parts": [
+              {
+                "id": "ARCH.5.1.6_stm",
+                "name": "statement",
+                "props": [
+                  {
+                    "name": "target_object_categories",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+                    "value": "Externe Netzanschlüsse"
+                  },
+                  {
+                    "name": "documentation",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                    "value": "Firewallregeln"
+                  },
+                  {
+                    "name": "result",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "Verbindungen zu Management-Schnittstellen"
+                  },
+                  {
+                    "name": "action_word",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                    "value": "blockieren"
+                  },
+                  {
+                    "name": "modal_verb",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                    "value": "SOLLTE"
+                  }
+                ],
+                "prose": "Architektur für Externe Netzanschlüsse SOLLTE Verbindungen zu Management-Schnittstellen blockieren."
+              },
+              {
+                "id": "ARCH.5.1.6_gdn",
+                "name": "guidance",
+                "prose": "Zum Internet offene Management-Schnittstellen werden von Angreifern durch Scans leicht gefunden und sind häufig Ziel von Angriffen. Deshalb ist es sinnvoll, alle eingehenden Verbindungen zu Management-Schnittstellen aus externen Netzen zu blockieren, einschließlich der Verwaltung von VPN- und Firewallsystemen selbst. Wenn eine Administration dieser Systeme aus der Ferne erforderlich ist, so kann dieser Zugriff stattdessen über ein VPN in das interne Netz hergestellt werden, wobei auch hiermit ein erhöhten Risiko für Angriffe einhergeht."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,11 +1,13 @@
-// Asset-list upload + overview — the SSP-bootstrap assistant's input data. Decision IDs: ADR-0026, ADR-0027, ADR-0031.
-import { useEffect, useRef } from 'react';
+// Asset-list upload + overview — the SSP-bootstrap assistant's input data. Decision IDs: ADR-0026, ADR-0027, ADR-0031, ADR-0042.
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAssetsStore } from './store';
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
 import { downloadAssetsAsCsv, downloadAssetWorkspaceJson } from '@/data/bulkExport';
 import { BulkActionsBar } from '@/features/shared/BulkActionsBar';
+import { Modal } from '@/shared/Modal';
+import type { WorkspaceLoadMode, WorkspaceMergeResult } from '@/models/assetWorkspaceMerge';
 
 export function AssetsListPage() {
   const { t } = useI18n();
@@ -20,6 +22,7 @@ export function AssetsListPage() {
     load,
     importCsvTrio,
     importJson,
+    loadExample,
     clear,
     toggleSelected,
     selectAll,
@@ -30,6 +33,10 @@ export function AssetsListPage() {
   const mappingsInput = useRef<HTMLInputElement>(null);
   const jsonInput = useRef<HTMLInputElement>(null);
   const [searchParams, setSearchParams] = useSearchParams();
+  // Replace/merge choice for the example environment (ADR-0042); only asked when there is
+  // something to replace or merge with.
+  const [exampleDialogOpen, setExampleDialogOpen] = useState(false);
+  const [exampleBusy, setExampleBusy] = useState(false);
   // Cross-page deep link (ADR-0031): an SSP detail page's inventory-item links here with
   // ?asset=<id> to jump straight to that one asset instead of re-searching the whole list.
   const assetFilter = searchParams.get('asset');
@@ -89,6 +96,40 @@ export function AssetsListPage() {
     }
   }
 
+  function exampleLoadedMessage(mode: WorkspaceLoadMode | 'fresh', r: WorkspaceMergeResult): string {
+    const count = String(r.workspace.assets.length);
+    const typeCount = String(r.workspace.assetTypes.length);
+    if (mode === 'fresh') return t('assets_example_loaded_fresh', { count, typeCount });
+    if (mode === 'replace') return t('assets_example_loaded_replace', { count, typeCount });
+    return t('assets_example_loaded_merge', {
+      added: String(r.assets.added),
+      typesAdded: String(r.assetTypes.added),
+      skipped: String(r.assets.skipped),
+      kept: String(r.assets.keptUserEdits),
+    });
+  }
+
+  async function runLoadExample(mode: WorkspaceLoadMode, fresh: boolean) {
+    setExampleDialogOpen(false);
+    setExampleBusy(true);
+    try {
+      const result = await loadExample(mode);
+      showToast(exampleLoadedMessage(fresh ? 'fresh' : mode, result), 'success');
+    } catch (err) {
+      showToast(t('assets_example_load_failed', { detail: err instanceof Error ? err.message : String(err) }), 'error');
+    } finally {
+      setExampleBusy(false);
+    }
+  }
+
+  function onLoadExample() {
+    if (assets.length > 0 || assetTypes.length > 0) {
+      setExampleDialogOpen(true);
+    } else {
+      void runLoadExample('merge', true);
+    }
+  }
+
   function onClear() {
     if (globalThis.confirm(t('assets_clear_confirm'))) {
       void clear();
@@ -132,6 +173,46 @@ export function AssetsListPage() {
       <p>
         <small>{t('assets_upload_hint')}</small>
       </p>
+
+      <p>
+        <button
+          type="button"
+          onClick={onLoadExample}
+          disabled={exampleBusy || loading}
+          data-testid="assets-load-example"
+        >
+          ⭱ {t('assets_example_button')}
+        </button>{' '}
+        <small>{t('assets_example_hint')}</small>
+      </p>
+
+      <Modal open={exampleDialogOpen} onClose={() => setExampleDialogOpen(false)} title={t('assets_example_dialog_title')}>
+        <div data-testid="assets-example-dialog">
+          <p>
+            {t('assets_example_dialog_intro', {
+              count: String(assets.length),
+              typeCount: String(assetTypes.length),
+            })}
+          </p>
+          <p>
+            <button type="button" onClick={() => void runLoadExample('merge', false)} data-testid="assets-example-merge">
+              {t('assets_example_merge')}
+            </button>{' '}
+            <small>{t('assets_example_merge_hint')}</small>
+          </p>
+          <p>
+            <button type="button" onClick={() => void runLoadExample('replace', false)} data-testid="assets-example-replace">
+              {t('assets_example_replace')}
+            </button>{' '}
+            <small>{t('assets_example_replace_hint')}</small>
+          </p>
+          <p>
+            <button type="button" onClick={() => setExampleDialogOpen(false)} data-testid="assets-example-cancel">
+              {t('common_cancel')}
+            </button>
+          </p>
+        </div>
+      </Modal>
 
       <fieldset>
         <legend>{t('assets_upload_button')}</legend>

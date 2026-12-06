@@ -19,13 +19,15 @@ Effort: S / M / L
 
 ## Next, in priority order
 
-### [ ] #4 Example environment button on the assets page (S)
+### [x] #4 Example environment button on the assets page (S)
 - **Value:** try TALOS in one click, without preparing your own asset list.
 - **Scope:**
-  - A button on `#/assets` ("Beispielumgebung laden" / "Load example environment") loads the RecPlast example asset workspace. The JSON was provided by the PO on 2026-11-18 and has 23 asset types and 97 assets in the existing asset-workspace JSON format.
+  - A button on `#/assets` ("Beispielumgebung laden" / "Load example environment") loads the RecPlast example asset workspace. The JSON was provided by the PO on 2026-11-18 (23 asset types, 94 assets) in the existing asset-workspace JSON format; after the PO answer of 2026-12-05 it ships with 26 types and 97 assets.
   - Ship the file with the app; no network needed. Labels come from `de.json`/`en.json`.
   - If the workspace already has assets, ask whether to replace or merge them. Loading twice must not duplicate anything.
 - **Note:** in the provided file, `client-pc` still maps to `837781a4` ("Mobile Endgeräte"). The approved golden data maps desktop PCs to "IT-Systeme" (`427da6dd`, ADR-0039). Align the shipped example with the golden data.
+- **Done** (branch `feat/example-environment`, ADR-0042): the PO file ships as a lazy chunk (`src/data/examples/recplast-asset-workspace.json`, 5.2 KB gzip) with `client-pc` → IT-Systeme. Empty workspace: loads directly. Otherwise a localized dialog offers Merge (adds missing asset-ids / asset-type uuids, keeps every existing entry, edited ones included), Replace (exactly the example) or Cancel. Loading twice never duplicates. Structured log with decision_ids and counts, plus `getExampleLoadStats()`. TEST-ASSET-05…08, TEST-BOOTSTRAP-04; TEST-ASSET-05 keeps the example field-for-field identical to the golden data and checks every category uuid against the BSI snapshot. Manual run (live BSI `main`, 2026-12-05): BSI-style bootstrap on the example gives 98 SSPs (ISMS + 97 assets); N901 gets 37 controls, N902 50, U001 92; desktop-PC SSPs carry 95 controls and none of the 15 "Mobile Endgeräte" controls; laptops carry 110.
+- **PO answer (2026-12-05):** "Let's make these three placeholder entries into fully working ones with required example data so they are used on Grundschutz modeling. So 97." Done: `N901` Internes Netz (→ Interne Netzsegmente), `N902` Internetanschluss (→ Externe Netzanschlüsse) and `U001` Mitarbeitende (→ **Mitarbeitende** `9d0465aa`, was Nutzende `38125c38`; employees are Mitarbeitende, and the chain still includes Nutzende) now carry description, protection need, information types, location (and provider/WAN address for the internet connection), in the shipped example and the golden data alike (ADR-0042 §1a).
 
 ### [ ] #5 One catalog per identity: idempotent import and adopt (M)
 - **Value:** loading the same catalog again, from the BSI library or by upload, leaves exactly one catalog in the working tree instead of duplicates.
@@ -100,6 +102,8 @@ Each ticket generates from SSP + catalog and adds a table editor (PO Q10). Each 
 - [ ] **Index generator API mode (S).** Run `tools/gen-library-index.mjs` in its GitHub Trees API mode once with a token; only `--clone` mode is verified.
 - [ ] **`tests/tests.yaml` cleanup (S).** TEST-MODEL-01 has duplicate `type`/`runner` keys.
 - [ ] **Low priority (S).** Detail pages show "exports as 1.2.3" next to an older stored `oscal-version`.
+- [ ] **Bootstrap: generate before the category hierarchy has loaded (S).** Found in #4's manual run: the bootstrap page fetches the BSI target-object categories on mount, but "Generate" is enabled before they arrive. Clicking early creates only the ISMS SSP, skips every asset and warns that *all* catalog categories are "not in the current BSI hierarchy". Disable Generate (or show a loading state) until the hierarchy is loaded.
+- [ ] **Asset editing (S–M), from #4.** There is no in-app editor for single assets; edits need a JSON/CSV round-trip. If added, ADR-0042's merge rule (keep the user's entry) applies unchanged.
 - [ ] **Follow-ups from #3 (ADR-0040):**
   - [ ] **OSCAL metaschema constraints (M–L).** The compliance check is JSON-schema only. Allowed values with `allow-other="no"` (e.g. TALOS props without `ns`, fixed by #6), cardinality rules (`by-component` for a `this-system` component) and cross-reference checks are not validated.
   - [ ] **Transitive compliance gate (S).** A compliant profile is accepted as an SSP baseline even when a catalog it resolves through is not compliant; gate the resolved chain, not only the picked artifact.
