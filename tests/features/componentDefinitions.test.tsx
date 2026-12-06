@@ -58,13 +58,25 @@ beforeEach(() => {
   useComponentDefinitionsStore.setState({ items: [], loading: false, error: null, warnings: [], selected: new Set() });
 });
 
+/** The golden document as another document (own uuid, no shared identity, ADR-0043). */
+function goldenVariant(n: number): string {
+  const doc = JSON.parse(goldenText) as {
+    'component-definition': { uuid: string; metadata: { 'document-ids'?: { identifier: string }[] } };
+  };
+  doc['component-definition'].uuid = `0000000${n}-0000-4000-8000-00000000cd0${n}`;
+  doc['component-definition'].metadata['document-ids'] = [{ identifier: `0000000${n}-0000-4000-8000-0000000d0c0${n}` }];
+  return JSON.stringify(doc);
+}
+
 describe('store', () => {
-  it('imports, lists, and removes', async () => {
+  it('imports, lists, and removes; the same document twice stays one entry (ADR-0043)', async () => {
     const store = useComponentDefinitionsStore.getState();
-    const uuid = await store.importFromText(goldenText);
+    const uuid = (await store.importFromText(goldenText)).uuid!;
     expect(useComponentDefinitionsStore.getState().items).toHaveLength(1);
 
-    await store.importFromText(goldenText); // collision -> import-as-copy
+    expect((await store.importFromText(goldenText)).outcome).toBe('already-loaded');
+    expect(useComponentDefinitionsStore.getState().items).toHaveLength(1);
+    await store.importFromText(goldenVariant(1));
     expect(useComponentDefinitionsStore.getState().items).toHaveLength(2);
     const uuids = useComponentDefinitionsStore.getState().items.map((r) => r.uuid);
     expect(new Set(uuids).size).toBe(2);
@@ -82,7 +94,7 @@ describe('store', () => {
 
   it('removing a single item also drops it from the selection, if selected', async () => {
     const store = useComponentDefinitionsStore.getState();
-    const uuid = await store.importFromText(goldenText);
+    const uuid = (await store.importFromText(goldenText)).uuid!;
     store.toggleSelected(uuid);
     expect(useComponentDefinitionsStore.getState().selected.has(uuid)).toBe(true);
 
@@ -92,9 +104,9 @@ describe('store', () => {
 
   it('removeMany deletes every given uuid in one reload and clears the selection (ADR-0027)', async () => {
     const store = useComponentDefinitionsStore.getState();
-    const uuidA = await store.importFromText(goldenText);
-    const uuidB = await store.importFromText(goldenText); // import-as-copy
-    const uuidC = await store.importFromText(goldenText); // import-as-copy
+    const uuidA = (await store.importFromText(goldenVariant(1))).uuid!;
+    const uuidB = (await store.importFromText(goldenVariant(2))).uuid!;
+    const uuidC = (await store.importFromText(goldenVariant(3))).uuid!;
     expect(useComponentDefinitionsStore.getState().items).toHaveLength(3);
 
     store.toggleSelected(uuidA);
@@ -182,8 +194,8 @@ describe('bulk selection (ADR-0027)', () => {
   it('select-all selects every item, then toggling it again clears the selection', async () => {
     const user = userEvent.setup();
     await act(async () => {
-      await useComponentDefinitionsStore.getState().importFromText(goldenText);
-      await useComponentDefinitionsStore.getState().importFromText(goldenText); // import-as-copy
+      await useComponentDefinitionsStore.getState().importFromText(goldenVariant(1));
+      await useComponentDefinitionsStore.getState().importFromText(goldenVariant(2));
     });
     renderListPage();
     await user.click(screen.getByTestId('compdef-select-all'));
@@ -232,7 +244,7 @@ describe('bulk selection (ADR-0027)', () => {
 describe('detail page', () => {
   it('renders metadata, components (collapsed by default), and control requirements once expanded', async () => {
     const user = userEvent.setup();
-    const uuid = await useComponentDefinitionsStore.getState().importFromText(goldenText);
+    const uuid = (await useComponentDefinitionsStore.getState().importFromText(goldenText)).uuid!;
     renderDetailAt(uuid);
     expect(await screen.findByTestId('compdef-detail')).toBeInTheDocument();
     const summary = screen.getByTestId('compdef-component-summary');
@@ -262,7 +274,7 @@ describe('detail page', () => {
     stubDownloads();
     const user = userEvent.setup();
     // minimal fixture: role "provider", no creator -> compliant with a warning
-    const uuid = await useComponentDefinitionsStore.getState().importFromText(goldenText);
+    const uuid = (await useComponentDefinitionsStore.getState().importFromText(goldenText)).uuid!;
     renderDetailAt(uuid);
     await screen.findByTestId('compdef-detail');
     await user.click(screen.getByRole('button', { name: /Download OSCAL/ }));

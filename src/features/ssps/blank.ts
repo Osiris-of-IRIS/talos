@@ -1,7 +1,8 @@
-// Blank-artifact factory for SSPs. Decision IDs: ADR-0003, ADR-0007, ADR-0017, ADR-0019, ADR-0040.
+// Blank-artifact factory for SSPs. Decision IDs: ADR-0003, ADR-0007, ADR-0017, ADR-0019, ADR-0040, ADR-0043.
 import { OSCAL_AUTHORING_VERSION } from '@/models/oscalBase';
 import { uuidSystemId, type SystemSecurityPlan } from '@/models/ssp';
 import { CREATOR_ROLE_ID } from '@/models/creator';
+import { TALOS_DOCUMENT_ID_SCHEME } from '@/models/artifactIdentity';
 
 // Valid by construction (ADR-0040): no empty required arrays — a UUID system id is seeded (the SSP's
 // own uuid), `users` (optional since OSCAL 1.2.0) is not emitted. What only a human can supply
@@ -15,6 +16,8 @@ export function createBlankSsp(): SystemSecurityPlan {
       version: '1.0.0',
       oscalVersion: OSCAL_AUTHORING_VERSION,
       lastModified: new Date().toISOString(),
+      // Stable identity across versions and export/re-import (ADR-0043): a TALOS document-id.
+      documentIds: [{ scheme: TALOS_DOCUMENT_ID_SCHEME, identifier: uuid }],
       // Seed the mandatory creator role (ADR-0019), same convention as componentDefinitions/blank.ts.
       roles: [{ id: CREATOR_ROLE_ID, title: 'Creator' }],
     },

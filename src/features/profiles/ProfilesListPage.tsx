@@ -4,9 +4,12 @@ import { Link } from 'react-router-dom';
 import { useProfilesStore } from './store';
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
-import { formatImportWarnings, importErrorMessage } from '@/shared/importMessages';
+import { formatImportWarnings } from '@/shared/importMessages';
 import { useBulkExportDownload } from '@/features/shared/compliance/useExportDownload';
-import { useImportComplianceWarning, useRecordsCompliance } from '@/features/shared/compliance/useCompliance';
+import { useRecordsCompliance } from '@/features/shared/compliance/useCompliance';
+import { useArtifactUpload } from '@/features/shared/identity/useArtifactUpload';
+import { IdentityBadge } from '@/features/shared/identity/IdentityBadge';
+import { useIdentityGroups } from '@/features/shared/identity/useIdentityGroups';
 import { ComplianceBadge } from '@/features/shared/compliance/ComplianceBadge';
 import { BulkActionsBar } from '@/features/shared/BulkActionsBar';
 
@@ -22,7 +25,9 @@ export function ProfilesListPage() {
   // Per-row OSCAL compliance, validate-on-export, and the post-import compliance warning (ADR-0040).
   const complianceByUuid = useRecordsCompliance(items);
   const { requestBulkDownload, dialog: bulkExportDialog } = useBulkExportDownload();
-  const warnImportCompliance = useImportComplianceWarning();
+  // Identity-aware upload (ADR-0043): dialog, outcome toast, post-import compliance warning (ADR-0040).
+  const { onFileChange, dialog: identityDialog } = useArtifactUpload('profile', importFromText);
+  const identityGroups = useIdentityGroups(items);
 
   useEffect(() => {
     void load();
@@ -35,19 +40,6 @@ export function ProfilesListPage() {
   useEffect(() => {
     if (warnings.length > 0) showToast(formatImportWarnings(tRef.current, warnings), 'warning');
   }, [warnings, showToast]);
-
-  async function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const uuid = await importFromText(await file.text());
-      await warnImportCompliance('profile', uuid);
-    } catch (err) {
-      showToast(importErrorMessage(t, err), 'error');
-    } finally {
-      e.target.value = '';
-    }
-  }
 
   function onDownloadSelected() {
     const records = items.filter((r) => selected.has(r.uuid));
@@ -128,6 +120,7 @@ export function ProfilesListPage() {
             />{' '}
             <Link to={`/profiles/${r.uuid}`}>{r.artifact.metadata.title}</Link> <small>({r.origin})</small>{' '}
             <ComplianceBadge report={complianceByUuid.get(r.uuid)} title={r.artifact.metadata.title} />{' '}
+            <IdentityBadge record={r} others={identityGroups.get(r.uuid)} />{' '}
             <button
               type="button"
               onClick={() => void remove(r.uuid)}
@@ -139,6 +132,7 @@ export function ProfilesListPage() {
         ))}
       </ul>
       {bulkExportDialog}
+      {identityDialog}
     </main>
   );
 }

@@ -1369,3 +1369,21 @@ suites:
     feature: PLAT-008
     adr_refs: [ADR-0001, ADR-0043, ADR-0004, ADR-0005, ADR-0040]
     golden: [tests/data/identity/alpha-v1.json, tests/data/identity/alpha-v2.json, tests/data/identity/profile-referencing-alpha.json]
+
+  - id: TEST-IDENT-03
+    title: "Identity UI: list-page upload toasts (already loaded / updated / kept both / cancelled / conflict, by message), the localized dialog (update focused and recommended, older warning, keep both, close = cancel, conflict without update), version badges for kept versions and pre-existing duplicates, library adopt twice, blank factories write a TALOS document-id, exported TALOS profile re-imports as the same document"
+    file: tests/features/artifactIdentityUi.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-008
+    adr_refs: [ADR-0001, ADR-0043, ADR-0012, ADR-0040]
+
+  - id: TEST-IDENT-04
+    title: "E2E: adopt Grundschutz++ twice → one catalog; upload the same file twice → one; upload a new version → dialog → update in place keeps the id and a referencing profile still resolves (to the new controls)"
+    file: tests/e2e/artifactIdentity.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-008
+    adr_refs: [ADR-0001, ADR-0043, ADR-0005]
