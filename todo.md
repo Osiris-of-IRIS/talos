@@ -8,39 +8,9 @@ Effort: S / M / L
 
 ---
 
-## Done
+## High Priority
 
-- [x] **#1 Repair BSI library integration after the upstream layout change.** PR #1, ADR-0039.
-- [x] **#2 OSCAL 1.2.3: authoring/export bump, 1.2.x import policy, new component types.** PR #2, ADR-0007 amended.
-- [x] **#3 Schema-valid export and schema check.** Branch `feat/schema-valid-export`, ADR-0040 (amends ADR-0003/0007/0018/0019). NIST 1.2.3 schemas vendored and compiled at build time; validate on export with draft download naming every non-compliant field; compliance gate at every workflow-input consumption point (G1–G8); valid by construction; `$schema` in exports.
-- [x] **#3b User settings module + PO adjustments to ADR-0040 (2026-12-05).** Branch `feat/user-settings`, ADR-0041 (new), ADR-0040/0019/0023 amended (ADR-0012/0020/0033 notes). Settings are their own module (typed, versioned v1 with v0 migration, validated, live, downloadable/uploadable JSON incl. the creator); language, theme (was localStorage) and the default creator consolidated. A missing creator no longer blocks downloads — since the PO decision of 2026-12-06 it is a warning only (listed everywhere, never non-compliant, never a gate block); drafts are named `-draft.json`; SSPs with an empty or unresolved import-profile are non-compliant; new SSPs get a `this-system` component (setting, default on).
-
----
-
-## Next, in priority order
-
-### [x] #4 Example environment button on the assets page (S)
-- **Value:** try TALOS in one click, without preparing your own asset list.
-- **Scope:**
-  - A button on `#/assets` ("Beispielumgebung laden" / "Load example environment") loads the RecPlast example asset workspace. The JSON was provided by the PO on 2026-11-18 (23 asset types, 94 assets) in the existing asset-workspace JSON format; after the PO answer of 2026-12-05 it ships with 26 types and 97 assets.
-  - Ship the file with the app; no network needed. Labels come from `de.json`/`en.json`.
-  - If the workspace already has assets, ask whether to replace or merge them. Loading twice must not duplicate anything.
-- **Note:** in the provided file, `client-pc` still maps to `837781a4` ("Mobile Endgeräte"). The approved golden data maps desktop PCs to "IT-Systeme" (`427da6dd`, ADR-0039). Align the shipped example with the golden data.
-- **Done** (branch `feat/example-environment`, ADR-0042): the PO file ships as a lazy chunk (`src/data/examples/recplast-asset-workspace.json`, 5.2 KB gzip) with `client-pc` → IT-Systeme. Empty workspace: loads directly. Otherwise a localized dialog offers Merge (adds missing asset-ids / asset-type uuids, keeps every existing entry, edited ones included), Replace (exactly the example) or Cancel. Loading twice never duplicates. Structured log with decision_ids and counts, plus `getExampleLoadStats()`. TEST-ASSET-05…08, TEST-BOOTSTRAP-04; TEST-ASSET-05 keeps the example field-for-field identical to the golden data and checks every category uuid against the BSI snapshot. Manual run (live BSI `main`, 2026-12-05): BSI-style bootstrap on the example gives 98 SSPs (ISMS + 97 assets); N901 gets 37 controls, N902 50, U001 92; desktop-PC SSPs carry 95 controls and none of the 15 "Mobile Endgeräte" controls; laptops carry 110.
-- **PO answer (2026-12-05):** "Let's make these three placeholder entries into fully working ones with required example data so they are used on Grundschutz modeling. So 97." Done: `N901` Internes Netz (→ Interne Netzsegmente), `N902` Internetanschluss (→ Externe Netzanschlüsse) and `U001` Mitarbeitende (→ **Mitarbeitende** `9d0465aa`, was Nutzende `38125c38`; employees are Mitarbeitende, and the chain still includes Nutzende) now carry description, protection need, information types, location (and provider/WAN address for the internet connection), in the shipped example and the golden data alike (ADR-0042 §1a).
-
-### [x] #5 One catalog per identity: idempotent import and adopt (M)
-- **Value:** loading the same catalog again, from the BSI library or by upload, leaves exactly one catalog in the working tree instead of duplicates.
-- **Today:** library adopt (`adoptLibraryArtifact`) and upload (`createArtifactStore`) both assign a fresh uuid every time, so each load adds a copy.
-- **Scope:**
-  - Identify a catalog by a stable identifier. Use `metadata.document-ids`, which OSCAL keeps the same across versions of one document. Fall back to the document uuid, then to the library path, when no document-id exists.
-  - Same document and same version: keep the existing catalog and tell the user it is already loaded.
-  - Same document, different version: offer to update the existing catalog in place, keeping its TALOS id so profiles and SSPs that reference it stay intact. Keep the previous version only if the user asks for it.
-  - When TALOS creates or adopts a catalog without a document-id, it adds a stable one.
-  - Apply the same rule to profiles and component-definitions where it fits.
-- **Depends on / relates to:** #8 portable references (the resolver should use the same document-id).
-- **ADRs:** new ADR (artifact identity and versioning).
-- **Done** (branch `feat/artifact-identity`, ADR-0043, amends ADR-0005 and the upload uuid-collision rule): one import path for upload and library adopt (`importWithIdentity`), per artifact type, for catalogs, profiles, component-definitions **and SSPs**. Identity = any shared `metadata.document-ids` entry (scheme + identifier), else the document uuid (incl. the uuids a record was loaded from), else the BSI library path; publisher document-ids are authoritative. Same version = `version` + exact `last-modified` instant. Same document + version → nothing written, localized "already loaded"; another version → localized dialog: update in place (recommended, focused; keeps the TALOS id, references stay intact) / keep both / cancel (older file flagged); several matches → never updated, only "add as separate entry" or cancel. TALOS writes a document-id (`https://osiris-of-iris.github.io/talos/ns/document-id`, identifier = a uuid) on everything it creates and on uploads/adopts without one; schema-valid, survives export/re-import. Pre-existing duplicates are not migrated: list badge "version X — same document as …". Structured log `Artifact identity decision` (decision_ids ADR-0043) + `getIdentityImportStats()`. Identity helpers exported for #8. Found on live BSI: the GS++ catalog and GS++ profile share one document-id (hence per-type identity). TEST-IDENT-01…04; mutation check 11/11 killed.
+## Medium Priority
 
 ### [ ] #6 Native OSCAL implementation-status and namespaced TALOS props (M)
 - **Scope:**
@@ -64,6 +34,8 @@ Effort: S / M / L
   - The resolver uses rlinks and document-ids, so BSI's own profiles resolve too.
 - **PO decisions:** Q8.
 
+## Backlog / Tech Debt
+
 ### [ ] #9 Tailoring by BSI attributes (M)
 - **Scope:** filter profile tailoring by Grundschutz++ `sec_level` and the CIA protection levels, with modal verb (MUSS/SOLLTE/KANN) and effort as secondary filters.
 - **PO decisions:** Q9.
@@ -85,9 +57,7 @@ Each ticket generates from SSP + catalog and adds a table editor (PO Q10). Each 
 - **Until then:** a clear, localized "not supported" message on upload.
 - **PO decisions:** Q11.
 
----
-
-## Follow-ups and smaller items
+### Smaller items
 
 - [ ] **Gate tests G2c/G2d (S).** "Apply to…" propagation and by-component prefill are gated (ADR-0040 §6) but only code-reviewed; add dedicated tests.
 - [ ] **Localization sweep (S–M).** Move every remaining hard-coded user-facing string into `src/locales/de.json` / `en.json`, and add a harness check that fails on new ones. Known strings:
