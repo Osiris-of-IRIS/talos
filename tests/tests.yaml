@@ -1109,6 +1109,15 @@ suites:
     adr_refs: [ADR-0001, ADR-0026, ADR-0039, ADR-0042]
     golden: [tests/data/bsi/target_object_categories.csv, tests/data/bsi/grundschutz-plusplus-excerpt.json]
 
+  - id: TEST-BOOTSTRAP-05
+    title: "Generate waits for the BSI target-object-category hierarchy: NIST/BSI-style Generate disabled with a localized loading note until it loads (an early click creates nothing), localized upstream error + retry on failure, Single System never waits"
+    file: tests/features/bootstrapCategoryLoading.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0026, ADR-0039]
+
   - id: TEST-ASST-03
     title: "E2E: landing gating, asset+catalog upload, generate SSPs, idempotent re-run"
     file: tests/e2e/bootstrap.spec.ts

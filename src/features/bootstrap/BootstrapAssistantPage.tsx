@@ -1,5 +1,5 @@
 // SSP Bootstrap Assistant: generate/update SSPs from an uploaded asset list. Decision IDs: ADR-0026, ADR-0006.
-import { useEffect, useState, useRef } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
@@ -19,6 +19,9 @@ const ISMS_SYSTEM_NAME = 'ISMS';
 
 type Methodology = 'nist' | 'bsi' | 'single-system';
 
+/** State of the BSI target-object-category hierarchy NIST/BSI-style generation needs (ADR-0026). */
+type CategoryState = { status: 'loading' } | { status: 'ready' } | { status: 'error'; error: unknown };
+
 export function BootstrapAssistantPage() {
   const { t } = useI18n();
   // `t` is not memoized (I18nProvider): read it via a ref so the one-shot namespace load
@@ -30,6 +33,9 @@ export function BootstrapAssistantPage() {
   const { items: catalogs, loading: catalogsLoading, load: loadCatalogs } = useCatalogsStore();
   const profiles = useWorkspaceProfiles();
   const [categoryRows, setCategoryRows] = useState<TargetObjectCategory[]>([]);
+  // Generate (NIST/BSI-style) waits for the hierarchy: generating without it skipped every asset
+  // and reported every catalog category as unknown (todo.md follow-up of #4).
+  const [categoryState, setCategoryState] = useState<CategoryState>({ status: 'loading' });
   const [catalogUuid, setCatalogUuid] = useState('');
   const [methodology, setMethodology] = useState<Methodology>('nist');
   const [singleAssetId, setSingleAssetId] = useState('');
@@ -43,17 +49,36 @@ export function BootstrapAssistantPage() {
   const singleSourceGate = useGatedSelection([...catalogs, ...profiles], singleSourceUuid, 'bootstrap-baseline');
   const baselineGate = methodology === 'single-system' ? singleSourceGate : catalogGate;
 
+  const mounted = useRef(true);
   useEffect(() => {
-    void loadAssets();
-    void loadCatalogs();
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  const loadCategories = useCallback(() => {
+    setCategoryState({ status: 'loading' });
     void loadTargetObjectCategories()
       .then((loaded) => {
+        if (!mounted.current) return;
         setCategoryRows(loaded.rows);
+        setCategoryState({ status: 'ready' });
         const warning = upstreamWarningMessage(tRef.current, loaded);
         if (warning) showToast(warning, 'warning');
       })
-      .catch((e: unknown) => showToast(upstreamErrorMessage(tRef.current, e), 'error'));
-  }, [loadAssets, loadCatalogs, showToast]);
+      .catch((e: unknown) => {
+        if (!mounted.current) return;
+        setCategoryState({ status: 'error', error: e });
+        showToast(upstreamErrorMessage(tRef.current, e), 'error');
+      });
+  }, [showToast]);
+
+  useEffect(() => {
+    void loadAssets();
+    void loadCatalogs();
+    loadCategories();
+  }, [loadAssets, loadCatalogs, loadCategories]);
 
   function resolveSingleSystemSource(): SingleSystemSource | undefined {
     const catalogRecord = catalogs.find((c) => c.uuid === singleSourceUuid);
@@ -92,7 +117,7 @@ export function BootstrapAssistantPage() {
     }
 
     const catalogRecord = catalogs.find((c) => c.uuid === catalogUuid);
-    if (!catalogRecord) return;
+    if (!catalogRecord || categoryState.status !== 'ready') return;
 
     setGenerating(true);
     try {
@@ -119,9 +144,13 @@ export function BootstrapAssistantPage() {
   const loading = assetsLoading || catalogsLoading;
   const hasAssets = assets.length > 0;
   const hasCatalogs = catalogs.length > 0;
+  // Single System uses no target-object categories, so only NIST/BSI-style wait for them.
+  const needsCategories = methodology !== 'single-system';
+  const categoriesReady = !needsCategories || categoryState.status === 'ready';
   const canGenerate =
     (methodology === 'single-system' ? Boolean(singleAssetId && singleSourceUuid) : Boolean(catalogUuid)) &&
-    baselineGate.usable;
+    baselineGate.usable &&
+    categoriesReady;
 
   return (
     <main data-testid="bootstrap-page">
@@ -273,6 +302,20 @@ export function BootstrapAssistantPage() {
             </p>
           )}
           {baselineGate.notice}
+
+          {needsCategories && categoryState.status === 'loading' && (
+            <p data-testid="bootstrap-categories-loading" role="status">
+              <small>{t('bootstrap_categories_loading')}</small>
+            </p>
+          )}
+          {needsCategories && categoryState.status === 'error' && (
+            <p data-testid="bootstrap-categories-error" role="alert">
+              ⚠️ {upstreamErrorMessage(t, categoryState.error)}{' '}
+              <button type="button" onClick={loadCategories} data-testid="bootstrap-categories-retry">
+                {t('bootstrap_categories_retry')}
+              </button>
+            </p>
+          )}
 
           <button
             type="button"

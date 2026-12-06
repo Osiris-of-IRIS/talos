@@ -426,6 +426,8 @@
   "bootstrap_single_source_group_profiles": "Profile",
   "bootstrap_generate_button": "SSPs generieren / aktualisieren",
   "bootstrap_generating": "Wird generiert…",
+  "bootstrap_categories_loading": "BSI-Zielobjektkategorien werden geladen … Generieren ist möglich, sobald sie verfügbar sind.",
+  "bootstrap_categories_retry": "Erneut versuchen",
   "bootstrap_warnings_heading": "Warnungen",
   "bootstrap_result_summary": "{created} SSP(s) erstellt, {updated} SSP(s) aktualisiert.",
   "bootstrap_result_view_link": "SSPs ansehen",
