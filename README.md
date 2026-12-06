@@ -54,6 +54,16 @@ shows an error naming the file and URL instead of failing silently; maintainers 
 `npm run check:library` and regenerate the index (see [`docs/ops.md`](docs/ops.md) and ADR-0039).
 Mapping collections are listed but not supported yet.
 
+## Loading the same document again
+
+TALOS keeps **one entry per OSCAL document** (ADR-0043). Adopting a library file or uploading a
+file that is already in your workspace — recognized by its `document-ids`, otherwise its uuid or
+library path — adds nothing if it is the same version and tells you so. If it is another version,
+TALOS asks: **update the loaded one** (recommended — profiles, SSPs and component-definitions that
+use it stay connected), **keep both**, or cancel. Entries that are the same document (kept versions,
+or copies loaded before this rule) are marked in the lists with their versions. Artifacts created
+in TALOS carry a TALOS document-id, so an exported file re-imports as the same document.
+
 ## OSCAL compliance
 
 Files TALOS writes carry `"$schema"` and are validated against the official NIST OSCAL 1.2.3 JSON

@@ -64,3 +64,14 @@ Decision IDs: ADR-0002. Verification: todo T-503.
 ## Observability
 Structured logs include timing for library fetch, validation, and export; slow operations warn
 (yellow) `[ADR-0002]`.
+
+## Artifact identity (ADR-0043, 2026-12-06)
+- **Bundle (production build, gzip):** app shell `index-*.js` 153.2 KB (`main` @ f342d40) →
+  **158.0 KB** (+4.8 KB: identity rules, import path, dialog, badge, 23 locale keys per language and
+  the bootstrap loading state); minified it now crosses Vite's 500 kB advisory (514 kB) — the gzip
+  budget (250 KB) is what counts.
+- **Import/adopt:** one `getAll()` of the incoming type's store (already done by every list load)
+  plus O(n · k) identity comparisons (n records of that type, k document-ids each); no hashing of
+  document content (version = metadata, ADR-0043 §2), so a 5 MB catalog costs no extra pass.
+- **List badge:** `groupByIdentity` is O(n²) pairwise per items change, memoized per list; workspaces
+  hold tens of artifacts per type (100 records ≈ 5 000 cheap comparisons).
