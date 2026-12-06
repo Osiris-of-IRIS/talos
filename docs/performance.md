@@ -39,6 +39,15 @@ Decision IDs: ADR-0002. Verification: todo T-503.
 - **If it becomes a problem:** move the check to a Web Worker (CSP `default-src 'self'` allows
   same-origin workers) — a follow-up, not needed at today's sizes.
 
+## Example asset workspace (ADR-0042)
+- Production build 2026-12-05 (gzip): the RecPlast example is its own lazy chunk
+  `recplast-asset-workspace-*.js`, **5.2 KB** (31 KB minified; 97 assets since the PO answer of
+  2026-12-05), fetched from the app's origin only
+  when "Load example environment" is clicked. App shell `index-*.js` 143.7 → **145.6 KB** (+1.8 KB:
+  button, dialog, merge logic, 12 locale keys per language).
+- Merge is O(n + m) with id maps (97 assets: a few ms incl. IndexedDB in the test runner;
+  `durationMs` in the load log record shows the real cost).
+
 ## Measurement
 - Vite bundle-size report in CI; fail the build if the shell budget regresses.
 - Lighthouse (Playwright) run for TTI on the landing route.

@@ -6,7 +6,7 @@ This directory contains asset data for the example organization "Recplast" migra
 
 ### New Format Files (for import into OSCAL tool)
 
-1. **asset_types.csv** - Defines 23 asset type categories
+1. **asset_types.csv** - Defines 26 asset type categories
    - Columns: `uuid`, `title`, `oscal-asset-type` (optional — ADR-0031)
    - Examples: `client-pc`, `laptop`, `server`, `application-office`, etc.
    - `oscal-asset-type` aligns to the NIST OSCAL `asset-type` prop enum only where a clean match
@@ -14,7 +14,7 @@ This directory contains asset data for the example organization "Recplast" migra
      `application-database`→`database`, `application-web`→`web-server`); blank for the rest, which
      fall back to their own `title` at generation time (the enum allows arbitrary other values).
 
-2. **assets.csv** - Contains 94 individual assets from Recplast organization
+2. **assets.csv** - Contains 97 individual assets from Recplast organization
    - Columns (ADR-0031): `asset-id` (renamed from `uuid` — it was always a human tracking code
      like `C001`, never a real UUID), `name`, `asset-type` (renamed from `asset_type`),
      `description`, `security-sensitivity-level`, `information-types`, plus these optional columns
@@ -33,10 +33,12 @@ This directory contains asset data for the example organization "Recplast" migra
      - 2 Buildings (GB001-GB002)
      - 11 Rooms (R001-R019)
      - 6 Service providers (D001-D006)
+     - 2 Networks (N901 internal network, N902 internet connection) and 1 user group (U001 staff),
+       added as full assets on 2026-12-05 (PO, ADR-0042) so they take part in Grundschutz modeling
 
 3. **mappings.csv** - Maps asset types to Zielobjekt classes from zielobjekte.csv
    - Columns: `asset_type_uuid`, `targetobj_class_uuid`
-   - 23 mappings connecting asset types to target object hierarchy
+   - 26 mappings connecting asset types to target object hierarchy
 
 4. **zielobjektkategorien.csv** - Grundschutz++ target object hierarchy (44 entries)
    - This is the authoritative source for target object classifications
@@ -76,6 +78,9 @@ This directory contains asset data for the example organization "Recplast" migra
 | room-technical | Räume für technische Infrastruktur | 564530dd-29ce-4988-9192-3b4dbfef061c |
 | room-archive | Archiv (Archive) | dfd8e05b-a028-4403-9776-255b968cc4a6 |
 | service-provider | Dienstleistungen (Services) | 04d5e0fa-7b1a-48d5-b87c-1ee0060a4c2d |
+| network-internal | Interne Netzsegmente (Internal Network Segments) | 8ef347e7-ea3f-4624-b0f3-2af728443301 |
+| network-external | Externe Netzanschlüsse (External Network Connections) | a9521914-ccf9-4c20-8eef-2dd912fb815d |
+| users | Mitarbeitende (Employees; child of Nutzende) — see ADR-0042 §1a | 9d0465aa-a31f-465f-99c8-7a383322b2a4 |
 
 ### Upstream rename of 837781a4 (2026-11, ADR-0039)
 
@@ -150,12 +155,12 @@ python3 iris.py serve
 
 **Key Changes:**
 1. Consolidated all asset categories into single `assets.csv`
-2. Created explicit asset type taxonomy (23 types)
+2. Created explicit asset type taxonomy (23 types; 26 since ADR-0042)
 3. Mapped asset types to new Grundschutz++ Zielobjekt hierarchy
 4. Added security sensitivity levels and information type classifications
 5. Enhanced descriptions for better context
 
-**Total Assets Migrated:** 94
+**Total Assets Migrated:** 94 (97 in `assets.csv` since ADR-0042: plus N901, N902, U001)
 - IT Systems: 51 (Desktop PCs, Laptops, Servers)
 - Applications: 32
 - Network/Telecom: 10

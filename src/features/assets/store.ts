@@ -2,7 +2,8 @@
  * Assets workspace store (ADR-0026) — the SSP-bootstrap input data. Not an OSCAL artifact type,
  * so this is a bespoke store rather than `createArtifactStore`; a CSV-trio upload **replaces**
  * the whole asset list (re-upload = re-sync, not merge), matching "the asset list" as a single
- * unit of data rather than individually-authored records.
+ * unit of data rather than individually-authored records. The shipped example workspace is the
+ * one source that can also be *merged* in (ADR-0042, `loadExample`).
  */
 import { create } from 'zustand';
 import { getDb } from '@/data/db';
@@ -17,6 +18,12 @@ import {
   type AssetType,
 } from '@/models/asset';
 import { createSelectionSlice, type SelectionSlice } from '@/features/shared/selectionSlice';
+import {
+  mergeAssetWorkspace,
+  type WorkspaceLoadMode,
+  type WorkspaceMergeResult,
+} from '@/models/assetWorkspaceMerge';
+import { loadExampleWorkspace, reportExampleLoaded, reportExampleLoadFailed } from './exampleWorkspace';
 
 /**
  * Replace both the assets and asset-types stores in a single IndexedDB transaction, so a failure
@@ -69,6 +76,13 @@ export interface AssetsState extends SelectionSlice {
   importCsvTrio: (assetTypesText: string, assetsText: string, mappingsText: string) => Promise<void>;
   /** Replace the whole asset list from a single combined workspace JSON file (ADR-0031). */
   importJson: (text: string) => Promise<void>;
+  /**
+   * Load the shipped example workspace (ADR-0042): `merge` adds missing entries and keeps the
+   * user's own (by asset-id / asset-type uuid), `replace` makes the workspace exactly the example.
+   * Reads the current lists from IndexedDB, not from in-memory state, so it is correct even
+   * before the first `load()`. Returns the counts for the caller's feedback.
+   */
+  loadExample: (mode: WorkspaceLoadMode) => Promise<WorkspaceMergeResult>;
   clear: () => Promise<void>;
   /** Bulk delete (ADR-0027): removes only the given assets (never asset-types, which would orphan
    * other assets); one reload afterward, not one per item; clears the selection. */
@@ -126,6 +140,27 @@ export const useAssetsStore = create<AssetsState>((set, get) => ({
 
     await get().load();
     set({ warnings });
+  },
+
+  loadExample: async (mode) => {
+    // Replaces or extends the list, so any selection from the previous list is now stale.
+    set({ error: null, warnings: [], selected: new Set() });
+    const started = performance.now();
+    try {
+      const example = await loadExampleWorkspace();
+      const db = await getDb();
+      const [assets, assetTypes] = await Promise.all([db.getAll('assets'), db.getAll('assetTypes')]);
+      const wasEmpty = assets.length === 0 && assetTypes.length === 0;
+      const result = mergeAssetWorkspace({ assets, assetTypes }, example, mode);
+      await replaceAssetLists(db, result.workspace.assetTypes, result.workspace.assets);
+      reportExampleLoaded(wasEmpty ? 'fresh' : mode, result, Math.round(performance.now() - started));
+      await get().load();
+      set({ warnings: crossCheckAssets(result.workspace.assets, result.workspace.assetTypes) });
+      return result;
+    } catch (err) {
+      reportExampleLoadFailed(mode, err);
+      throw err;
+    }
   },
 
   clear: async () => {

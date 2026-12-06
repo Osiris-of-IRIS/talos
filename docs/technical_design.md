@@ -137,6 +137,11 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   artifacts; consumption points G1–G8 in ADR-0040 §6.
 - *Export/Import all* → **zip + `manifest.json`**, each entry standalone OSCAL (Q8).
 - *Library* → loader fetches BSI content, caches in `libraryCache` (read-only) `[ADR-0005]`.
+- *Asset list* → CSV-trio or workspace-JSON upload **replaces** `assets` + `assetTypes` in one
+  transaction `[ADR-0026, ADR-0031]`. *Load example environment* (`#/assets`) lazy-loads the
+  shipped RecPlast workspace (`src/data/examples/`, own chunk, no network) and, on a non-empty
+  workspace, asks: **merge** (add missing `assetId` / asset-type `uuid`, keep every existing
+  entry incl. edits) or **replace** (exactly the example); never duplicates `[ADR-0042]`.
 
 **Durability:** request `navigator.storage.persist()`; surface quota via `storage.estimate()`;
 on quota error, warn + guide to export, never drop data.
@@ -235,6 +240,9 @@ flowchart LR
   rows, detail pages, editors — drafts debounced); at export the draft dialog is the explicit
   override path; the ADR-0019 creator rule is the only hard export blocker; workflow inputs are
   gated (fail closed). Logged with `decision_ids: ["ADR-0040"]`, counted by `getComplianceStats()`.
+- **Example asset workspace (ADR-0042):** one `info` record per load (`mode`, added/updated/
+  skipped/removed/keptUserEdits per entity, totals, `durationMs`), `error` on failure; counted by
+  `getExampleLoadStats()` (by mode only).
 
 ---
 
@@ -263,7 +271,7 @@ flowchart LR
 | IndexedDB list query (typical workspace) | ≤ 50 ms |
 
 Techniques: route-level code splitting (the dashboard route and the per-model schema validators
-are lazy chunks, ADR-0040), virtualized long lists, memoized markup rendering, incremental search
+are lazy chunks, ADR-0040; so is the shipped example asset workspace, ADR-0042), virtualized long lists, memoized markup rendering, incremental search
 index. Tracked in `docs/performance.md` (T-016; ADR-0040 bundle/validation figures), verified T-503.
 
 ---
