@@ -425,7 +425,6 @@
   "bulk_download_selected_csv": "Auswahl herunterladen (CSV)",
   "bulk_delete_selected": "Auswahl löschen",
   "bulk_delete_confirm": "{count} ausgewählte(s) Element(e) löschen? Dies kann nicht rückgängig gemacht werden.",
-  "bulk_download_warning": "{count} Element(e) übersprungen (nicht exportierbar): {details}",
 
   "ssp_requirements_col_implementation": "Umsetzung",
 
@@ -662,7 +661,6 @@
   "export_warnings_toast": "„{title}“ wurde heruntergeladen. Warnung: {warnings}",
   "export_bulk_warnings_toast": "{count} heruntergeladene(s) Element(e) mit Warnungen: {details}",
   "export_dialog_download_bulk": "Mit Entwürfen herunterladen",
-  "export_blocked": "Export nicht möglich: {problems}",
   "gate_blocked_title": "„{title}“ kann hier nicht verwendet werden: Es ist nicht OSCAL-{version}-konform.",
   "gate_blocked_fix_editable": "Nur konforme Artefakte können als Eingabe für weitere Schritte dienen. Korrigieren Sie diese Felder, speichern Sie und wählen Sie es erneut:",
   "gate_blocked_fix_readonly": "Nur konforme Artefakte können als Eingabe für weitere Schritte dienen. Kataloge lassen sich in TALOS nicht bearbeiten: Korrigieren Sie die Quelldatei und laden Sie sie erneut hoch. Nicht konforme Felder:",

@@ -425,7 +425,6 @@
   "bulk_download_selected_csv": "Download selected (CSV)",
   "bulk_delete_selected": "Delete selected",
   "bulk_delete_confirm": "Delete {count} selected item(s)? This cannot be undone.",
-  "bulk_download_warning": "{count} item(s) skipped (not exportable): {details}",
 
   "ssp_requirements_col_implementation": "Implementation",
 
@@ -662,7 +661,6 @@
   "export_warnings_toast": "\"{title}\" was downloaded. Warning: {warnings}",
   "export_bulk_warnings_toast": "{count} downloaded item(s) have warnings: {details}",
   "export_dialog_download_bulk": "Download, including drafts",
-  "export_blocked": "Cannot export: {problems}",
   "gate_blocked_title": "\"{title}\" cannot be used here: it is not OSCAL {version} compliant.",
   "gate_blocked_fix_editable": "Only compliant artifacts can be used as input for other steps. Fix these fields, save, and pick it again:",
   "gate_blocked_fix_readonly": "Only compliant artifacts can be used as input for other steps. TALOS cannot edit catalogs: correct the source file and upload it again. Non-compliant fields:",

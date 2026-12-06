@@ -111,7 +111,6 @@ Each ticket generates from SSP + catalog and adds a table editor (PO Q10). Each 
 - [ ] **Follow-ups from #3b (ADR-0041, ADR-0040 §1a):**
   - [x] **Creator for third-party content.** Decided by the PO on 2026-12-06: a missing creator is a warning only (listed, never non-compliant, never a gate block, any type); done on `feat/user-settings` (ADR-0040/0019 amendments).
   - [ ] **Wording "OSCAL-compliant" (S).** Since the creator became a warning, only an SSP whose sole problem is its import-profile is labelled "not OSCAL-compliant" while being schema-valid; consider "not compliant" / "not TALOS-compliant" in the badge, gate marker and upload toast.
-  - [ ] **Unused locale keys (S).** `export_blocked` and `bulk_download_warning` are no longer used (kept to keep #3b's locale changes additive); remove in the localization sweep.
   - [ ] **Settings persistence race (S).** A setting changed and the tab closed within a few milliseconds may not reach IndexedDB (the change applies in memory first); acceptable today, revisit if settings grow.
   - [ ] **Import-profile resolution after #8 (S).** #8 may tighten what counts as a resolved external import-profile (ADR-0040 §1a table).
 
