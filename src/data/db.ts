@@ -9,6 +9,9 @@ import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { OscalArtifactType } from '@/models/oscalBase';
 import type { Asset, AssetType } from '@/models/asset';
 import type { SspGroup } from '@/models/sspGroup';
+import type { StoredIdentity } from '@/models/artifactIdentity';
+
+export type { StoredIdentity };
 
 export const DB_NAME = 'talos';
 export const DB_VERSION = 6;
@@ -42,6 +45,9 @@ export interface StoredArtifact<T = unknown> {
   createdAt: string;
   updatedAt: string;
   artifact: T;
+  /** Identity facts beyond the OSCAL content (source uuids, BSI library path) — ADR-0043. Absent on
+   * records stored before ADR-0043 and on artifacts created in TALOS. No DB_VERSION bump: optional. */
+  identity?: StoredIdentity;
 }
 
 export interface LibraryCacheEntry {

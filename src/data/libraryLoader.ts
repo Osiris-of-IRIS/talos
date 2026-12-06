@@ -6,13 +6,13 @@
  * cached content with a warning, never a hard crash (ADR-0002); every failure is logged with
  * decision_ids and surfaced as a structured `UpstreamProblem` (ADR-0039). Library artifacts are
  * read-only (origin `library`); `adopt` copies one into the workspace as an editable `user`
- * artifact with a new uuid. Entry kinds TALOS cannot open yet (mapping collections, PO Q11) are
+ * artifact with a new uuid — once per document (ADR-0043). Entry kinds TALOS cannot open yet (mapping collections, PO Q11) are
  * listed but not adoptable.
  *
- * Decision IDs: ADR-0005, ADR-0039, ADR-0002, ADR-0003, ADR-0004.
+ * Decision IDs: ADR-0005, ADR-0039, ADR-0002, ADR-0003, ADR-0004, ADR-0043.
  */
 import { getDb, type LibraryCacheEntry } from './db';
-import { ArtifactRepository } from './artifactRepository';
+import { importWithIdentity, type IdentityImportResult, type IdentityResolver } from './identityImport';
 import {
   fetchUpstream,
   reportUpstreamFailure,
@@ -193,19 +193,17 @@ async function loadLibraryArtifactBody(
 }
 
 /**
- * Adopt a loaded library artifact into the workspace: a fresh copy with a new uuid and
- * `origin: user` so it is editable (ADR-0005). Returns the new uuid.
+ * Adopt a loaded library artifact into the workspace (ADR-0005, ADR-0043): a new record gets a
+ * fresh uuid and `origin: user` so it is editable; the same document is never added twice — same
+ * version → "already loaded", another version → `resolve` decides (update in place / keep both /
+ * cancel; default cancel). The library path is recorded as an identity fallback.
  */
-export async function adoptLibraryArtifact(loaded: LoadedLibraryArtifact): Promise<string> {
+export async function adoptLibraryArtifact(
+  loaded: LoadedLibraryArtifact,
+  resolve?: IdentityResolver,
+): Promise<IdentityImportResult> {
   const { type, document } = loaded;
-  const { artifact } = parseOscalDocument<{ uuid: string }>(document);
-  const uuid = globalThis.crypto.randomUUID();
-  artifact.uuid = uuid;
-  await ArtifactRepository.forType<{ uuid: string }>(type).create({
-    uuid,
-    type,
-    origin: 'user',
-    artifact,
-  });
-  return uuid;
+  // Re-parse: the import owns (and may change) its copy; `loaded.artifact` stays as fetched.
+  const { artifact } = parseOscalDocument(document);
+  return importWithIdentity({ type, artifact, origin: 'user', source: 'library', libraryPath: loaded.entry.path }, resolve);
 }

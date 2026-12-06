@@ -1,0 +1,39 @@
+{
+  "profile": {
+    "uuid": "e1000000-0000-4000-8000-000000000001",
+    "metadata": {
+      "title": "Profile On Identity Alpha",
+      "last-modified": "2026-11-02T10:00:00Z",
+      "version": "1.0.0",
+      "oscal-version": "1.2.3",
+      "document-ids": [
+        {
+          "scheme": "https://example.org/oscal/document-ids",
+          "identifier": "profile-on-alpha"
+        }
+      ]
+    },
+    "imports": [
+      {
+        "href": "#e1000000-0000-4000-8000-0000000000aa",
+        "include-all": {}
+      }
+    ],
+    "merge": {
+      "as-is": true
+    },
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "e1000000-0000-4000-8000-0000000000aa",
+          "title": "Identity Alpha",
+          "document-ids": [
+            {
+              "identifier": "a1000000-0000-4000-8000-000000000001"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -131,7 +131,7 @@ describe('offline fallback (TEST-LIB-03)', () => {
 describe('adopt (TEST-LIB-02)', () => {
   it('copies a library artifact into the workspace with a new uuid and origin user', async () => {
     const loaded = await loadLibraryArtifact(compDefEntry(), { fetch: mockFetch(compDefDoc), backoffMs: 0 });
-    const newUuid = await adoptLibraryArtifact(loaded);
+    const newUuid = (await adoptLibraryArtifact(loaded)).uuid!;
 
     const originalUuid = (compDefDoc as { 'component-definition': { uuid: string } })['component-definition'].uuid;
     expect(newUuid).not.toBe(originalUuid);
@@ -147,7 +147,7 @@ describe('root "$schema" key (TEST-LIB-01, ADR-0039)', () => {
     const withSchema = { $schema: 'https://example.org/oscal_complete_schema.json', ...compDefDoc };
     const loaded = await loadLibraryArtifact(compDefEntry(), { fetch: mockFetch(withSchema), backoffMs: 0 });
     expect(loaded.type).toBe('componentDefinition');
-    const newUuid = await adoptLibraryArtifact(loaded);
+    const newUuid = (await adoptLibraryArtifact(loaded)).uuid!;
     expect(await ArtifactRepository.forType('componentDefinition').get(newUuid)).toBeTruthy();
   });
 });

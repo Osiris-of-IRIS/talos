@@ -85,6 +85,13 @@ artifacts are user-created. As a static app, TALOS can only fetch this content c
   ADR-0039 replaces the CI job with the opt-in `npm run check:library` drift check).
 - Dependent on `raw.githubusercontent.com` CORS/availability (mitigated by cache).
 
+## Amendment (ADR-0043, 2026-12-06)
+Adopt still creates an editable copy with a fresh uuid and `origin: user`, but **once per
+document**: adopting a document that is already in the workspace (same document-id, or same uuid /
+library path as fallback) with the same version adds nothing and says so; another version asks
+whether to update the existing copy in place (keeping its uuid), keep both, or cancel. The library
+path is recorded with the copy as an identity fallback. See ADR-0043.
+
 ## References
 - BSI Stand-der-Technik-Bibliothek (CC-BY-SA-4.0).
 - ADR-0002 (fetch/error handling), ADR-0003 (validation on load), ADR-0004 (cache store),

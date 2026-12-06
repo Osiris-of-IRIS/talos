@@ -1,6 +1,7 @@
 // BSI library browser: list read-only library artifacts, adopt into the workspace. Kinds TALOS
 // cannot open yet (mapping collections, PO Q11) are listed as "not supported yet", never adopted.
-// Decision IDs: ADR-0005, ADR-0006, ADR-0010, ADR-0012, ADR-0039.
+// Adopting the same document again never adds a copy (ADR-0043).
+// Decision IDs: ADR-0005, ADR-0006, ADR-0010, ADR-0012, ADR-0039, ADR-0043.
 import { useImportComplianceWarning } from '@/features/shared/compliance/useCompliance';
 import { Link } from 'react-router-dom';
 import { LIBRARY_LICENSE } from '@/config';
@@ -15,18 +16,22 @@ import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
 import { formatUpstreamProblem } from '@/shared/upstreamMessages';
 import { formatImportWarnings, importErrorMessage } from '@/shared/importMessages';
+import { identityOutcomeToast } from '@/shared/identityMessages';
+import { useIdentityResolver } from '@/features/shared/identity/useIdentityResolver';
 
 export function LibraryPage() {
   const { t } = useI18n();
   const { showToast } = useToast();
   const warnImportCompliance = useImportComplianceWarning();
+  // ADR-0043: adopting a document that is already loaded asks (other version) or just says so.
+  const { resolve: resolveIdentity, dialog: identityDialog } = useIdentityResolver();
   const { items, showAdvanced, busyPath, toggleAdvanced, adopt } = useLibraryStore();
   const manifest = getLibraryManifest();
   const visible = items.filter((e) => showAdvanced || DEFAULT_LIBRARY_CATEGORIES.has(e.category));
 
   async function onAdopt(entry: LibraryManifestEntry) {
-    await adopt(entry);
-    const { error, errorCause, warning, warningProblem, versionWarnings, adoptedTitle, adoptedRef } =
+    await adopt(entry, resolveIdentity);
+    const { error, errorCause, warning, warningProblem, versionWarnings, adoptedTitle, adoptedRef, identityResult } =
       useLibraryStore.getState();
     if (error) {
       showToast(importErrorMessage(t, errorCause ?? new Error(error)), 'error');
@@ -37,6 +42,8 @@ export function LibraryPage() {
     // ADR-0007: same version policy and wording as a file upload.
     if (versionWarnings.length > 0) showToast(formatImportWarnings(t, versionWarnings), 'warning');
     if (adoptedTitle) showToast(t('library_adopted_status', { title: adoptedTitle }), 'success');
+    const identityToast = identityResult && identityOutcomeToast(t, identityResult);
+    if (identityToast) showToast(identityToast.text, identityToast.level);
     // Upstream content that fails the OSCAL schema (e.g. BSI Lieferkettensicherheit) is adopted and
     // flagged, never rejected (ADR-0040).
     if (adoptedRef) await warnImportCompliance(adoptedRef.type, adoptedRef.uuid);
@@ -109,6 +116,7 @@ export function LibraryPage() {
         })}
       </ul>
       {visible.length === 0 && <p data-testid="library-empty">{t('library_empty')}</p>}
+      {identityDialog}
     </main>
   );
 }

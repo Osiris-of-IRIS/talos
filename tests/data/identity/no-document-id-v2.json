@@ -1,0 +1,21 @@
+{
+  "catalog": {
+    "uuid": "d1000000-0000-4000-8000-000000000001",
+    "metadata": {
+      "title": "Identity Without Document-ID",
+      "last-modified": "2026-11-15T10:00:00Z",
+      "version": "1.1.0",
+      "oscal-version": "1.2.3"
+    },
+    "controls": [
+      {
+        "id": "nd-1",
+        "title": "Control nd-1"
+      },
+      {
+        "id": "nd-2",
+        "title": "Control nd-2"
+      }
+    ]
+  }
+}

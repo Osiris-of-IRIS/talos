@@ -48,7 +48,7 @@ beforeEach(() => {
 
 describe('store', () => {
   it('imports and lists an SSP', async () => {
-    const uuid = await useSspsStore.getState().importFromText(goldenText);
+    const uuid = (await useSspsStore.getState().importFromText(goldenText)).uuid!;
     expect(uuid).toBe('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
     expect(useSspsStore.getState().items).toHaveLength(1);
   });
@@ -118,7 +118,7 @@ describe('bulk selection (ADR-0027)', () => {
 
 describe('detail page', () => {
   it('renders system characteristics and implemented requirements once sections are expanded', async () => {
-    const uuid = await useSspsStore.getState().importFromText(goldenText);
+    const uuid = (await useSspsStore.getState().importFromText(goldenText)).uuid!;
     renderDetailAt(uuid);
     expect(await screen.findByTestId('ssp-detail')).toBeInTheDocument();
 
@@ -150,13 +150,13 @@ describe('detail page', () => {
   });
 
   it('links to the editor', async () => {
-    const uuid = await useSspsStore.getState().importFromText(goldenText);
+    const uuid = (await useSspsStore.getState().importFromText(goldenText)).uuid!;
     renderDetailAt(uuid);
     expect(await screen.findByTestId('ssp-edit')).toHaveAttribute('href', `/ssps/${uuid}/edit`);
   });
 
   it('shows the by-component title, description, and implementation-status once expanded', async () => {
-    const uuid = await useSspsStore.getState().importFromText(goldenText);
+    const uuid = (await useSspsStore.getState().importFromText(goldenText)).uuid!;
     renderDetailAt(uuid);
     const user = userEvent.setup();
     await user.click(await screen.findByTestId('ssp-section-control-impl-toggle'));
@@ -178,7 +178,8 @@ describe('detail page', () => {
         components: [{ uuid: 'comp-nginx', type: 'software', title: 'nginx', description: 'CHANGED description' }],
       },
     });
-    const uuid = await useSspsStore.getState().importFromText(
+    const uuid = (
+    await useSspsStore.getState().importFromText(
       JSON.stringify({
         'system-security-plan': {
           ...(golden as { 'system-security-plan': Record<string, unknown> })['system-security-plan'],
@@ -202,7 +203,8 @@ describe('detail page', () => {
           },
         },
       }),
-    );
+    )
+  ).uuid!;
 
     renderDetailAt(uuid);
     await userEvent.setup().click(await screen.findByTestId('ssp-section-implementation-toggle'));
