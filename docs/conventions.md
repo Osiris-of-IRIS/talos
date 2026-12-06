@@ -35,9 +35,11 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
   issues with `src/shared/complianceMessages.ts`. Serialize for download only via
   `serializeArtifact` (it writes `"$schema"` and drops empty arrays).
 - **TALOS rules are compliance issues** `[ADR-0040 §1a]`: a TALOS-specific requirement on top of
-  the schema (today: creator for every model, SSP import-profile resolves) goes into
-  `src/data/talosRules.ts` as a finding (pointer into the export document + code +
-  `compliance_reason_<code>` in both locales, worded "TALOS rule"). Never add a download blocker:
+  the schema (today: SSP import-profile resolves — `error`; creator for every model — `warning`)
+  goes into `src/data/talosRules.ts` as a finding (pointer into the export document + code +
+  severity + `compliance_reason_<code>` in both locales, saying "TALOS rule" or "warning"). A
+  `warning` is listed everywhere but never makes an artifact non-compliant or blocks an input
+  (filter with `isBlockingIssue`). Never add a download blocker:
   drafts are always downloadable (`…-draft.json`, content unchanged); the gate blocks the input.
 - **Every new workflow input goes through the compliance gate** `[ADR-0040]`: a picker that feeds an
   artifact into a later step uses `useInputGate` (commit-on-pick → `await admit(record)`) or

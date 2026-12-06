@@ -41,9 +41,10 @@ Decision IDs: ADR-0002 (deploy), ADR-0005 (library), ADR-0001 (CI). TALOS is a s
   *library-adopted* artifacts means BSI published schema-invalid content; a rise in `draftExports`
   means TALOS-authored output is not compliant often enough (an editor gap). A failed validator
   chunk load (offline right after a deploy) is retried on the next check.
-- **TALOS rules (ADR-0040 §1a):** `getComplianceStats().talosRuleViolations` and the
-  `talosIssues` field of the "not compliant" records. A rise after adopting library content usually
-  means artifacts without a creator (BSI component-definitions carry none at upstream `c3f3785`).
+- **TALOS rules (ADR-0040 §1a):** `getComplianceStats().talosRuleViolations` /
+  `withWarnings` and the `talosIssues` / `warnings` fields of the "not compliant" records.
+  `withWarnings` rises with adopted content without a creator (BSI component-definitions carry
+  none at upstream `c3f3785`) — informational, it never blocks anything.
 - **User settings (ADR-0041):** `getUserSettingsStats()` (`loads`, `loadFailures`,
   `storedInvalid`, `migrations`, `saves`, `saveFailures`, `uploads`, `uploadRejected`,
   `downloads`) and `ADR-0041` log records. `loadFailures`/`saveFailures` > 0 mean IndexedDB is

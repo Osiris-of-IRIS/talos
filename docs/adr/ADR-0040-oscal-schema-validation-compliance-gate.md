@@ -2,6 +2,7 @@
 
 - **Status:** Approved — amended 2026-12-05 by the product owner (backlog #3b: §1a TALOS rules —
   creator and SSP import-profile; §5 drafts never blocked, `-draft` filename suffix; §8 `this-system`)
+  and 2026-12-06 (the missing creator is a warning only — never non-compliant, never a gate block)
 - **Date:** 2026-11-19
 - **Deciders:** Product owner (Q4 "schema errors at export", 2026-11-16; "`$schema` in exports",
   2026-11-18 — backlog #3), engineering (validation mechanics, error model, UI)
@@ -164,11 +165,10 @@ form, so they see exactly what is validated and downloaded) and produce issues w
 `source: 'talos'` (schema issues: `source: 'schema'`, listed first) and localized reasons
 (`compliance_reason_*`, each saying "TALOS rule"):
 
-1. **Creator (ADR-0019), every model** — codes `creator-missing`, `creator-no-party`,
-   `creator-party-undefined`, `creator-party-no-name`, `creator-party-no-email`; the pointer names
-   the responsible-parties entry or the party field. This includes catalogs: a catalog without a
-   creator is blocked as an input (TALOS cannot edit catalogs — fix the source and re-upload; see
-   the open question in the #3b report).
+1. **Creator (ADR-0019), every model — WARNING ONLY** (superseded on 2026-12-06, see below) —
+   codes `creator-missing`, `creator-no-party`, `creator-party-undefined`,
+   `creator-party-no-name`, `creator-party-no-email`; the pointer names the responsible-parties
+   entry or the party field.
 2. **SSP import-profile, SSPs only** — `import-profile-empty` (empty/blank href) or
    `import-profile-unresolved` (`{href}`) at `/system-security-plan/import-profile/href`.
    What "resolves" means **today** (`resolveSspImportProfile`, also used for the SSP editor's hint):
@@ -203,18 +203,36 @@ blank and bootstrapped SSPs; by-components may reference it.
 `getComplianceStats().talosRuleViolations` counts checks with at least one TALOS-rule finding; the
 "OSCAL compliance check: not compliant" record carries `schemaIssues` and `talosIssues`.
 
+### Amendment 2026-12-06 — missing creator is a warning only — Decided by: product owner
+Answer to the open question of the #3b report. Issues get a **severity** (`ComplianceIssue.severity`:
+`error` | `warning`, absent = `error`; `isBlockingIssue` in `src/models/compliance.ts`):
+- The creator findings (item 1 above) have severity **`warning`**. They are shown in every issue
+  list (badge modal, detail page, editor badge, the draft dialog — marked `data-severity="warning"`,
+  reasons worded "(warning, ADR-0019)") but they are **not a compliance failure**: an artifact whose
+  only issues are warnings has status `compliant`, and `gateDecision` never refuses it — for **any
+  model, including catalogs and BSI component-definitions** without a creator.
+- **Download of a compliant artifact with warnings** (engineering choice, the lead's recommendation):
+  it downloads **normally, without `-draft`**, and one warning toast names the missing creator
+  (`export_warnings_toast`; bulk: `export_bulk_warnings_toast` listing each item). In a draft (other,
+  blocking issues) the creator warning is listed in the draft dialog with the rest.
+- The badge reads "✓ OSCAL 1.2.3 compliant · N warning(s)" and opens the list; the blocked-input
+  notice and the import toast count only blocking issues.
+- TALOS-authored artifacts still get the creator from the user settings automatically (ADR-0033,
+  ADR-0041) — unchanged. Only the SSP import-profile rule (item 2) remains a TALOS **error**.
+- Metrics: `getComplianceStats().withWarnings`; the "not compliant" log record carries `warnings`.
+
 ### Tests of the amendment
 TEST-TALOSRULE-01 (rules, resolution table), TEST-TALOSRULE-02 (service, gate, workspace changes),
 TEST-SCHEMA-05/06/07/08/09 and TEST-BULK-02/TEST-CDEF-03/TEST-FILE-01 updated, TEST-THISSYS-01.
 
 ### Consequences of the amendment
-**Positive:** drafts are always downloadable (PO Q4 holds without exception); provenance and the
-SSP baseline are enforced where it matters — at the workflow gate.
-**Negative:** third-party artifacts without a creator (all six BSI component-definitions at
-upstream commit `c3f3785`, BSI's Kernel and Methodik source catalogs) are now blocked as inputs
-until a creator is added — component-definitions and profiles can be fixed in TALOS, catalogs
-cannot (open PO question). SSPs created before this change without an import-profile become
-non-compliant. An SSP check reads the workspace profiles (one IndexedDB `getAll` per check).
+**Positive:** drafts are always downloadable (PO Q4 holds without exception); the SSP baseline is
+enforced where it matters — at the workflow gate; a missing creator is visible everywhere without
+blocking third-party content (BSI component-definitions and source catalogs carry none at upstream
+`c3f3785`).
+**Negative:** SSPs created before this change without an import-profile become non-compliant. An
+SSP check reads the workspace profiles (one IndexedDB `getAll` per check). "Compliant" no longer
+implies "has a creator" — consumers that need provenance must look at the warnings.
 
 ## Alternatives considered
 - **Runtime Ajv `compile()`** — needs `'unsafe-eval'` in the CSP. Rejected.

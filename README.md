@@ -53,9 +53,9 @@ schemas, vendored in [`schemas/oscal/1.2.3/`](schemas/oscal/1.2.3/MANIFEST.json)
 compiled into validators at build time, so the page's Content-Security-Policy stays strict. A
 non-compliant artifact can still be downloaded as a draft (`…-draft.json`, same content) after a
 warning that names every non-compliant field, but only compliant artifacts can be used as input to
-later steps (ADR-0040). On top of the schema, TALOS requires a creator with name and email on every
-artifact (ADR-0019) and a resolvable import-profile on every SSP; both are listed like schema
-issues and never block a draft download.
+later steps (ADR-0040). On top of the schema, TALOS requires a resolvable import-profile on every
+SSP (listed like a schema issue). A missing creator with name and email (ADR-0019) is shown as a
+warning only: it never blocks a download or the use of an artifact as an input.
 
 ## Settings
 

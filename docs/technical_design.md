@@ -98,8 +98,9 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   component-definition, SSP; other models are `unchecked`). `src/models/compliance.ts` turns Ajv
   errors into issues (JSON pointer, OSCAL path with numbered items + hints, reason code + params),
   `src/data/complianceCheck.ts` runs and memoizes checks, adds the **TALOS rules** on top of the
-  schema (`src/data/talosRules.ts`: creator for every model, SSP import-profile must resolve —
-  ADR-0040 §1a, PO 2026-12-05; issues tagged `source: schema|talos`), logs and counts them; the UI
+  schema (`src/data/talosRules.ts`: SSP import-profile must resolve — an error; creator for every
+  model — a *warning* that never affects compliance or the gate; ADR-0040 §1a, PO 2026-12-05/06;
+  issues tagged `source: schema|talos` and `severity`), logs and counts them; the UI
   (`src/features/shared/compliance/`) renders badges, issue lists, the draft-export dialog and the
   blocked-input notice, all localized (`src/shared/complianceMessages.ts`). Uploads/adoptions are
   validated but never rejected for schema reasons (flagged instead).
@@ -133,7 +134,8 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
 - *Upload* → envelope codec → store as `origin: imported` (uuid collision → import-as-copy) →
   schema check; non-compliant → warning toast, badge, blocked as workflow input `[ADR-0040]`.
 - *Download* → export document (`$schema`, normalized version, no empty arrays) → compliance check
-  (schema + TALOS rules incl. the ADR-0019 creator): compliant downloads at once, anything else
+  (schema + TALOS rules; the ADR-0019 creator is a warning): compliant downloads at once (with a
+  warning toast if it has warnings), anything else
   only as a draft after a dialog naming every non-compliant field — **nothing blocks a download**
   (PO 2026-12-05); filename `<type>-<title-slug>-<uuid8>.json`, drafts `…-draft.json` (same content).
 - *Use as input* (profile → SSP, catalog/profile → profile/assistants/bootstrap/component-definition
@@ -240,8 +242,9 @@ flowchart LR
   errors red** in console + toasts.
 - **Validation errors (ADR-0040):** non-blocking compliance badge + issue list per artifact (list
   rows, detail pages, editors — drafts debounced); at export the draft dialog is the explicit
-  override path; nothing blocks a download (the ADR-0019 creator rule and the SSP import-profile
-  rule are TALOS-rule issues, ADR-0040 §1a); workflow inputs are gated (fail closed). Logged with `decision_ids: ["ADR-0040"]`, counted by `getComplianceStats()`.
+  override path; nothing blocks a download (the SSP import-profile rule is a TALOS-rule error, the
+  ADR-0019 creator a warning, ADR-0040 §1a); workflow inputs are gated (fail closed; warnings never
+  block). Logged with `decision_ids: ["ADR-0040"]`, counted by `getComplianceStats()`.
 
 ---
 

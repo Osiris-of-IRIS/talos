@@ -1,7 +1,7 @@
 # ADR-0019: Mandatory Creator Identity (name + email)
 
 - **Status:** Approved — amended by ADR-0040 (2026-11-19) and by the product owner on 2026-12-05
-  (a missing creator no longer blocks a download; it is a compliance issue)
+  (a missing creator no longer blocks a download) and 2026-12-06 (it is a warning only)
 - **Date:** 2026-07-03
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0019
@@ -68,6 +68,12 @@ amendment's "only hard export blocker":
   ADR-0040 §6) — this now also applies to catalogs and third-party content without a creator.
 - It **does not block a draft download**: the user is warned in the draft dialog and can download
   the file (named `…-draft.json`, content unchanged).
+- **Superseded in part on 2026-12-06 (Decided by: product owner):** a missing creator is a
+  **warning only**. It is shown in the issue list and in the download warning (draft dialog, or a
+  warning toast for an otherwise compliant artifact, which downloads normally without `-draft`),
+  but it is **not a compliance failure** and **never blocks an artifact as a workflow input** — of
+  any type, including catalogs and BSI component-definitions (ADR-0040 amendment 2026-12-06).
+  The two bullets above ("non-compliant", "blocks it as a workflow input") no longer apply.
 - The editor's live creator status (§3) and the authoring seed / default creator (ADR-0033,
   ADR-0041) are unchanged. `validateForExport` is removed; `creatorProblems` stays the single
   source of the rule (`src/models/creator.ts`), consumed by `src/data/talosRules.ts`.
