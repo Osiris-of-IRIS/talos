@@ -2,7 +2,13 @@
  * Generic CRUD repository over the per-type artifact object stores. Views never touch
  * IndexedDB directly — they go through a repository. Decision IDs: ADR-0004.
  */
-import { getDb, type ArtifactStore, type Origin, type StoredArtifact } from './db';
+import {
+  getDb,
+  type ArtifactStore,
+  type Origin,
+  type StoredArtifact,
+  type StoredIdentity,
+} from './db';
 import type { OscalArtifactType } from '@/models/oscalBase';
 
 /** Maps an OSCAL artifact type to its object store. */
@@ -21,6 +27,8 @@ export interface CreateArtifactInput<T> {
   type: OscalArtifactType;
   origin: Origin;
   artifact: T;
+  /** Identity facts beyond the OSCAL content (ADR-0043); omitted when there are none. */
+  identity?: StoredIdentity;
 }
 
 function nowIso(): string {
@@ -64,7 +72,27 @@ export class ArtifactRepository<T = unknown> {
       createdAt: ts,
       updatedAt: ts,
       artifact: input.artifact,
+      ...(input.identity ? { identity: input.identity } : {}),
     };
+    await db.put(this.store, record as StoredArtifact);
+    return record;
+  }
+
+  /**
+   * Replace a record's content and identity facts in place (ADR-0043 "update in place"): uuid,
+   * origin and createdAt stay, so every reference to the record keeps resolving.
+   */
+  async replaceContent(
+    uuid: string,
+    artifact: T,
+    identity: StoredIdentity,
+  ): Promise<StoredArtifact<T>> {
+    const db = await getDb();
+    const existing = (await db.get(this.store, uuid)) as StoredArtifact<T> | undefined;
+    if (!existing) {
+      throw new Error(`Artifact ${uuid} not found in ${this.store}.`);
+    }
+    const record: StoredArtifact<T> = { ...existing, artifact, identity, updatedAt: nowIso() };
     await db.put(this.store, record as StoredArtifact);
     return record;
   }

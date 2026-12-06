@@ -50,6 +50,7 @@ adr_coverage_required:
   - ADR-0040 # OSCAL schema validation (build-time validators), draft export, compliance gate
   - ADR-0041 # user settings module: typed schema, versioned + migrated, validated upload/download, live
   - ADR-0042 # shipped example asset workspace: lazy-loaded RecPlast data, replace/merge semantics
+  - ADR-0043 # artifact identity + versioning: one entry per document on upload/adopt, update in place
 
 # Golden OSCAL fixtures under tests/data/ (ADR-0001 golden-data rule).
 #   kind: oscal-document -> full document with a single wrapper key == artifact_type;
@@ -106,6 +107,35 @@ golden_data:
   - path: tests/data/oscal-1.2.3-component-types.json
     kind: fragment
     id_field: values
+  # Artifact identity cases (ADR-0043): same document same/new version, look-alike title, no
+  # document-id, conflicting matches; expected decisions in tests/data/identity/scenarios.json.
+  - path: tests/data/identity/alpha-v1.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/identity/alpha-v1-reexport.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/identity/alpha-v2.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/identity/alpha-lookalike.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/identity/beta-v1.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/identity/conflicting.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/identity/no-document-id.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/identity/no-document-id-v2.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/identity/profile-referencing-alpha.json
+    kind: oscal-document
+    artifact_type: profile
   # Deliberately schema-invalid fixtures (ADR-0040): base fields are not asserted; each ships the
   # golden compliance report TALOS must produce for it (<name>.expected.json, TEST-SCHEMA-02).
   - path: tests/data/schema/invalid/ssp-talos-draft.json
@@ -1318,3 +1348,24 @@ suites:
     status: implemented
     feature: PLAT-006
     adr_refs: [ADR-0001, ADR-0041, ADR-0033, ADR-0023]
+
+  # ---- Artifact identity and versioning (PLAT-008, ADR-0043) -------------------------
+  - id: TEST-IDENT-01
+    title: "Identity decisions (pure) over the golden scenarios: document-id (scheme+identifier, any shared one) → document uuid (+ source uuids) → library path; publisher document-ids authoritative; same version = version + last-modified instant (BSI nanoseconds); older flag; conflict; TALOS document-id scheme; duplicate groups"
+    file: tests/models/artifactIdentity.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-008
+    adr_refs: [ADR-0001, ADR-0043, ADR-0003]
+    golden: [tests/data/identity/scenarios.json, tests/data/identity/alpha-v1.json, tests/data/identity/alpha-v2.json, tests/data/identity/conflicting.json, tests/data/identity/no-document-id.json]
+
+  - id: TEST-IDENT-02
+    title: "Identity-aware upload and adopt against IndexedDB: same file twice / adopt twice / upload after adopt → one record; update in place keeps the record uuid and a referencing profile resolves; keep both; cancel and no resolver write nothing; conflicts never update; TALOS document-id added, schema-valid, survives export/re-import; identity per type (GS++ catalog + profile share a document-id); library-path fallback; logs with decision_ids + per-outcome counters"
+    file: tests/data/identityImport.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-008
+    adr_refs: [ADR-0001, ADR-0043, ADR-0004, ADR-0005, ADR-0040]
+    golden: [tests/data/identity/alpha-v1.json, tests/data/identity/alpha-v2.json, tests/data/identity/profile-referencing-alpha.json]
