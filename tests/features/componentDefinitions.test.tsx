@@ -2,7 +2,7 @@
  * Component-definition feature: store + list + detail. Decision IDs: ADR-0001, ADR-0004.
  * Covers TEST-CDEF-01 (feature_registry IMPL-001).
  */
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { render, screen, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
@@ -15,6 +15,18 @@ import { ToastProvider } from '@/shared/toast';
 import { I18nProvider } from '@/shared/i18n';
 import golden from '../data/component-definition-minimal.json';
 import offVersion from '../data/component-definition-v1_1.json';
+
+/** jsdom has no object URLs; capture downloads instead of navigating. */
+function stubDownloads() {
+  globalThis.URL.createObjectURL = vi.fn(() => 'blob:x');
+  globalThis.URL.revokeObjectURL = vi.fn();
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 
 const goldenText = JSON.stringify(golden);
 
@@ -181,7 +193,8 @@ describe('bulk selection (ADR-0027)', () => {
     expect(screen.queryByTestId('compdef-bulk-actions')).not.toBeInTheDocument();
   });
 
-  it('download-selected: an item without a creator is a draft, not skipped (PO 2026-12-05)', async () => {
+  it('download-selected: an item without a creator downloads normally, with a creator warning (PO 2026-12-06)', async () => {
+    stubDownloads();
     const user = userEvent.setup();
     await act(async () => {
       await useComponentDefinitionsStore.getState().importFromText(goldenText); // no creator by default
@@ -190,9 +203,11 @@ describe('bulk selection (ADR-0027)', () => {
     await user.click(screen.getByTestId('compdef-select-item'));
     await user.click(screen.getByTestId('compdef-download-selected'));
 
-    const dialog = await screen.findByTestId('export-dialog');
-    expect(dialog).toHaveTextContent('Passwortrichtlinie');
-    expect(dialog).toHaveTextContent('No creator assigned (TALOS rule, ADR-0019)');
+    const toast = await screen.findByTestId('toast');
+    expect(toast).toHaveAttribute('data-level', 'warning');
+    expect(toast).toHaveTextContent('Passwortrichtlinie');
+    expect(toast).toHaveTextContent('No creator assigned');
+    expect(screen.queryByTestId('export-dialog')).not.toBeInTheDocument();
   });
 
   it('delete-selected asks for confirmation and removes the selected items on confirm', async () => {
@@ -243,15 +258,17 @@ describe('detail page', () => {
     expect(await screen.findByTestId('compdef-not-found')).toBeInTheDocument();
   });
 
-  it('no longer blocks download without a creator: the draft dialog lists it (PO 2026-12-05, ADR-0019 amendment)', async () => {
+  it('downloads without a creator: compliant, no draft dialog, one warning toast (PO 2026-12-06, ADR-0019 amendment)', async () => {
+    stubDownloads();
     const user = userEvent.setup();
-    // minimal fixture: role "provider", no creator -> a draft, not blocked
+    // minimal fixture: role "provider", no creator -> compliant with a warning
     const uuid = await useComponentDefinitionsStore.getState().importFromText(goldenText);
     renderDetailAt(uuid);
     await screen.findByTestId('compdef-detail');
     await user.click(screen.getByRole('button', { name: /Download OSCAL/ }));
-    const dialog = await screen.findByTestId('export-dialog');
-    expect(dialog).toHaveTextContent('No creator assigned (TALOS rule, ADR-0019)');
-    expect(screen.queryByTestId('toast')).not.toBeInTheDocument();
+    const toast = await screen.findByTestId('toast');
+    expect(toast).toHaveAttribute('data-level', 'warning');
+    expect(toast).toHaveTextContent('No creator assigned (warning, ADR-0019)');
+    expect(screen.queryByTestId('export-dialog')).not.toBeInTheDocument();
   });
 });

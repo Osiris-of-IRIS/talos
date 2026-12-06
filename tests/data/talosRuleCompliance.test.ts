@@ -1,8 +1,9 @@
 /**
- * TALOS rules in the compliance service (PO decisions 2026-12-05, ADR-0040 §1a, ADR-0019
- * amendment): checkRecordCompliance / checkArtifactCompliance add the creator and SSP
- * import-profile findings to the schema issues (`source: 'talos'` vs `'schema'`); a TALOS issue
- * makes the artifact non-compliant and therefore blocks it as a workflow input (gate), while the
+ * TALOS rules in the compliance service (PO decisions 2026-12-05/06, ADR-0040 §1a, ADR-0019
+ * amendments): checkRecordCompliance / checkArtifactCompliance add the creator and SSP
+ * import-profile findings to the schema issues (`source: 'talos'` vs `'schema'`). An unresolved
+ * import-profile (severity error) makes the SSP non-compliant and blocks it as a workflow input; a
+ * missing creator is a warning only — listed, never non-compliant, never blocked; the
  * import-profile resolution follows the workspace (a deleted profile is noticed without a new SSP
  * revision). Logged and counted.
  * Decision IDs: ADR-0001, ADR-0040, ADR-0019.
@@ -81,6 +82,7 @@ describe('SSP import-profile in the compliance report', () => {
         code: 'import-profile-unresolved',
         params: { href: `#${PROFILE_UUID}` },
         source: 'talos',
+        severity: 'error',
       },
     ]);
   });
@@ -92,31 +94,43 @@ describe('SSP import-profile in the compliance report', () => {
 });
 
 describe('creator rule in the compliance report', () => {
-  it('a schema-valid catalog without a creator is non-compliant and refused by the gate', async () => {
+  it('a schema-valid catalog without a creator is compliant with a warning and accepted by the gate (PO 2026-12-06)', async () => {
     const { record } = parseOscalUpload<Catalog>(JSON.stringify(catalogJson));
     const report = await checkRecordCompliance(record);
-    expect(report.status).toBe('non-compliant');
-    expect(report.issues.map((i) => [i.code, i.source])).toEqual([['creator-missing', 'talos']]);
-    expect((await gateRecord(record, 'profile-import')).usable).toBe(false);
-    expect(getComplianceStats().gateBlocked).toBe(1);
+    expect(report.status).toBe('compliant');
+    expect(report.issues.map((i) => [i.code, i.source, i.severity])).toEqual([['creator-missing', 'talos', 'warning']]);
+    expect((await gateRecord(record, 'profile-import')).usable).toBe(true);
+    expect(getComplianceStats().gateBlocked).toBe(0);
+    expect(getComplianceStats().gateAllowed).toBe(1);
+  });
+
+  it('an SSP without a creator but with a resolving import-profile is compliant and usable', async () => {
+    await seedProfile();
+    const { record } = parseOscalUpload<SystemSecurityPlan>(JSON.stringify(sspJson));
+    const report = await checkRecordCompliance(record);
+    expect(report.status).toBe('compliant');
+    expect(report.issues.map((i) => i.code)).toEqual(['creator-missing']);
+    expect((await gateRecord(record, 'ssp-import-profile')).usable).toBe(true);
   });
 
   it('schema issues are tagged `schema`, rule issues `talos`, schema issues first', async () => {
     const record = sspRecord();
     record.artifact.metadata = { ...record.artifact.metadata, responsibleParties: [], version: '' };
     const report = await checkRecordCompliance(record);
-    expect(report.issues.map((i) => `${i.source}:${i.code}`)).toEqual([
-      'schema:empty',
-      'talos:creator-missing',
-      'talos:import-profile-unresolved',
+    expect(report.issues.map((i) => `${i.source}:${i.code}:${i.severity ?? 'error'}`)).toEqual([
+      'schema:empty:error',
+      'talos:creator-missing:warning',
+      'talos:import-profile-unresolved:error',
     ]);
   });
 
-  it('counts checks with TALOS-rule findings and logs their number', async () => {
+  it('counts checks with TALOS-rule findings and warnings and logs their numbers', async () => {
     const { record } = parseOscalUpload<Catalog>(JSON.stringify(catalogJson));
+    record.artifact.metadata = { ...record.artifact.metadata, version: '' };
     await checkRecordCompliance(record);
     expect(getComplianceStats().talosRuleViolations).toBe(1);
+    expect(getComplianceStats().withWarnings).toBe(1);
     const log = logger.getBuffer().filter((r) => r.message === 'OSCAL compliance check: not compliant').at(-1);
-    expect(log).toMatchObject({ decisionIds: ['ADR-0040'], context: { talosIssues: 1, schemaIssues: 0 } });
+    expect(log).toMatchObject({ decisionIds: ['ADR-0040'], context: { talosIssues: 1, schemaIssues: 1, warnings: 1 } });
   });
 });

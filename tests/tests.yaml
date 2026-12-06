@@ -254,7 +254,7 @@ suites:
     golden: [tests/data/catalog-minimal.json]
 
   - id: TEST-CAT-01
-    title: "Catalogs list page: upload/list; bulk selection (checkboxes, download-zip skip-warning, delete-with-confirm)"
+    title: "Catalogs list page: upload/list; bulk selection (checkboxes, download-zip with creator warning toast, delete-with-confirm)"
     file: tests/features/catalogsListPage.test.tsx
     type: component
     runner: vitest
@@ -582,7 +582,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0004]
 
   - id: TEST-FILE-01
-    title: "File I/O upload parse/validate/store + serialize round-trip + filename (draft: -draft suffix, PO 2026-12-05) + export never blocked (a missing creator, empty title/version are compliance issues, ADR-0040)"
+    title: "File I/O upload parse/validate/store + serialize round-trip + filename (draft: -draft suffix, PO 2026-12-05) + export never blocked (empty title/version are compliance issues, a missing creator a warning, ADR-0040)"
     file: tests/data/fileIo.test.ts
     type: integration
     runner: vitest
@@ -722,7 +722,7 @@ suites:
 
   # ---- Component-definitions (IMPL-001) -------------------------------------------
   - id: TEST-CDEF-01
-    title: "Component-definition store + list/detail pages (localized off-version warning, no warning for 1.2.x + creator export gate); bulk selection (checkboxes, select-all, download-zip skip-warning, delete-with-confirm)"
+    title: "Component-definition store + list/detail pages (localized off-version warning, no warning for 1.2.x; a missing creator is a download warning, not a gate); bulk selection (checkboxes, select-all, download-zip with creator warning toast, delete-with-confirm)"
     file: tests/features/componentDefinitions.test.tsx
     type: component
     runner: vitest
@@ -750,7 +750,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0004]
 
   - id: TEST-CDEF-03
-    title: "E2E bulk selection: select-all, download as zip (the item without a creator as a draft after the dialog, zipped as -draft.json), delete-with-confirm, cancel leaves selection untouched"
+    title: "E2E bulk selection: select-all, download as zip (the item without a creator is compliant: no dialog, no -draft, one warning toast), delete-with-confirm, cancel leaves selection untouched"
     file: tests/e2e/bulkSelection.spec.ts
     type: e2e
     runner: playwright
@@ -824,7 +824,7 @@ suites:
 
   # ---- SSPs (IMPL-002) ------------------------------------------------------------
   - id: TEST-SSP-01
-    title: "SSP store + list/detail pages: default-collapsed sections/rows, staleness badge, edit link, by-component status; bulk selection (checkboxes, download-zip skip-warning, delete-with-confirm)"
+    title: "SSP store + list/detail pages: default-collapsed sections/rows, staleness badge, edit link, by-component status; bulk selection (checkboxes, download-zip: draft dialog incl. the creator warning, delete-with-confirm)"
     file: tests/features/ssps.test.tsx
     type: component
     runner: vitest
@@ -1205,7 +1205,7 @@ suites:
     golden: [tests/data/catalog-minimal.json, tests/data/component-definition-minimal.json]
 
   - id: TEST-SCHEMA-07
-    title: "Validate on export: compliant downloads directly; non-compliant opens the draft dialog naming every field (de/en) incl. TALOS-rule issues; a missing creator no longer blocks (PO 2026-12-05); draft files named -draft.json with unchanged content; bulk zip asks once; files carry $schema"
+    title: "Validate on export: compliant downloads directly; non-compliant opens the draft dialog naming every field (de/en) incl. TALOS-rule issues; a missing creator never blocks and is a warning (PO 2026-12-05/06): creator-only artifacts download normally with a warning toast; draft files named -draft.json with unchanged content; bulk zip asks once; files carry $schema"
     file: tests/features/exportCompliance.test.tsx
     type: component
     runner: vitest
@@ -1215,7 +1215,7 @@ suites:
     golden: [tests/data/ssp-minimal.json]
 
   - id: TEST-SCHEMA-08
-    title: "Compliance gate at every workflow-input consumption point (G1–G8): non-compliant inputs (schema or TALOS rule, e.g. no creator) marked, refused, explained with the fields to fix; compliant inputs accepted"
+    title: "Compliance gate at every workflow-input consumption point (G1–G8): non-compliant inputs (schema or TALOS error rule) marked, refused, explained with the fields to fix; compliant inputs accepted, including a catalog without a creator (warning only, PO 2026-12-06)"
     file: tests/features/complianceGate.test.tsx
     type: component
     runner: vitest
@@ -1236,7 +1236,7 @@ suites:
 
   # ---- TALOS rules on top of the schema (PLAT-007, ADR-0040 §1a, PO 2026-12-05) -------
   - id: TEST-TALOSRULE-01
-    title: "TALOS rules (pure): creator rule as a finding for every model with pointers to the failing field; SSP import-profile empty / resolved via workspace profile (uuid, document-id, title) / external absolute URI / unresolved (deleted profile, unknown fragment, resource without absolute rlink, relative path)"
+    title: "TALOS rules (pure): creator rule as a warning finding for every model with pointers to the failing field; SSP import-profile empty / resolved via workspace profile (uuid, document-id, title) / external absolute URI / unresolved (deleted profile, unknown fragment, resource without absolute rlink, relative path)"
     file: tests/data/talosRules.test.ts
     type: unit
     runner: vitest
@@ -1245,7 +1245,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0040, ADR-0019]
 
   - id: TEST-TALOSRULE-02
-    title: "TALOS rules in the compliance service: source schema/talos, schema issues first, rule findings make the artifact non-compliant and blocked by the gate (catalog without creator), workspace changes (deleted profile) noticed without a new revision; counted and logged"
+    title: "TALOS rules in the compliance service: source schema/talos, schema issues first, error findings make the artifact non-compliant and blocked by the gate, creator findings are warnings (catalog/SSP without creator compliant and usable), workspace changes (deleted profile) noticed without a new revision; counted and logged"
     file: tests/data/talosRuleCompliance.test.ts
     type: integration
     runner: vitest

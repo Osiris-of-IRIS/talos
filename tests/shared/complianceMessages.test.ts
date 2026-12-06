@@ -133,17 +133,17 @@ describe('formatCreatorProblem (ADR-0019 export blocker, localized)', () => {
   });
 });
 
-describe('TALOS-rule reasons (PO 2026-12-05: creator + import-profile are compliance issues)', () => {
+describe('TALOS-rule reasons (import-profile: compliance issue, PO 2026-12-05; creator: warning, PO 2026-12-06)', () => {
   it.each([
     [
       { code: 'creator-missing', params: {} },
-      "No creator assigned (TALOS rule, ADR-0019). Assign a responsible party to the 'creator' role.",
-      'Kein Ersteller zugewiesen (TALOS-Regel, ADR-0019). Weisen Sie der Rolle „creator“ eine verantwortliche Partei zu.',
+      "No creator assigned (warning, ADR-0019). Assign a responsible party to the 'creator' role.",
+      'Kein Ersteller zugewiesen (Warnung, ADR-0019). Weisen Sie der Rolle „creator“ eine verantwortliche Partei zu.',
     ],
     [
       { code: 'creator-party-no-email', params: { label: 'Jane' } },
-      'The creator party (Jane) is missing an email address (TALOS rule, ADR-0019).',
-      'Der Ersteller-Partei (Jane) fehlt eine E-Mail-Adresse (TALOS-Regel, ADR-0019).',
+      'The creator party (Jane) is missing an email address (warning, ADR-0019).',
+      'Der Ersteller-Partei (Jane) fehlt eine E-Mail-Adresse (Warnung, ADR-0019).',
     ],
     [
       { code: 'import-profile-empty', params: {} },
@@ -159,5 +159,12 @@ describe('TALOS-rule reasons (PO 2026-12-05: creator + import-profile are compli
     const issue = { ...systemIds, ...partial, source: 'talos' } as ComplianceIssue;
     expect(formatIssueReason(tEn, issue)).toBe(english);
     expect(formatIssueReason(tDe, issue)).toBe(german);
+  });
+});
+
+describe('severity label (PO 2026-12-06)', () => {
+  it('compliant-with-warnings badge label in both languages', () => {
+    expect(tEn('compliance_badge_compliant_warnings', { version: '1.2.3', count: 1 })).toBe('✓ OSCAL 1.2.3 compliant · 1 warning(s)');
+    expect(tDe('compliance_badge_compliant_warnings', { version: '1.2.3', count: 1 })).toBe('✓ OSCAL-1.2.3-konform · 1 Warnung(en)');
   });
 });

@@ -6,7 +6,7 @@
 import { Link } from 'react-router-dom';
 import { useI18n } from '@/shared/i18n';
 import { OSCAL_AUTHORING_VERSION } from '@/models/oscalBase';
-import type { ComplianceReport } from '@/models/compliance';
+import { isBlockingIssue, type ComplianceReport } from '@/models/compliance';
 import type { StoredArtifact } from '@/data/db';
 import { ComplianceIssueList } from './ComplianceIssueList';
 
@@ -46,7 +46,7 @@ export function BlockedInputNotice({ record, report, onDismiss }: Props) {
       ) : (
         <>
           <p>{t(readOnly ? 'gate_blocked_fix_readonly' : 'gate_blocked_fix_editable')}</p>
-          <ComplianceIssueList issues={report.issues} limit={NOTICE_ISSUE_LIMIT} />
+          <ComplianceIssueList issues={report.issues.filter(isBlockingIssue)} limit={NOTICE_ISSUE_LIMIT} />
         </>
       )}
       <p>

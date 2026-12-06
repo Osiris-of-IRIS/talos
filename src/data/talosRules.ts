@@ -1,12 +1,14 @@
 /**
- * TALOS compliance rules on top of the OSCAL JSON schema (product-owner decisions of 2026-12-05,
- * ADR-0040 §1a): checks the schema cannot express but TALOS requires before an artifact counts as
- * compliant. A finding makes the artifact non-compliant exactly like a schema issue — it is listed
- * in the issue list and the draft dialog, and the compliance gate refuses the artifact as a
- * workflow input — but it never blocks a (draft) download.
+ * TALOS rules on top of the OSCAL JSON schema (product-owner decisions of 2026-12-05 and
+ * 2026-12-06, ADR-0040 §1a): checks the schema cannot express. An `error` finding makes the
+ * artifact non-compliant exactly like a schema issue — it is listed in the issue list and the draft
+ * dialog, and the compliance gate refuses the artifact as a workflow input — but it never blocks a
+ * (draft) download. A `warning` finding is only listed (issue lists, export warning).
  *
- *  1. Creator (ADR-0019, every model): a `creator` responsible-party whose party has a name and an
- *     email address. Wording and codes: src/models/creator.ts.
+ *  1. Creator (ADR-0019, every model) — a WARNING (PO 2026-12-06): a `creator` responsible-party
+ *     whose party has a name and an email address. Never makes an artifact non-compliant and never
+ *     blocks it as a workflow input (any model, incl. catalogs and BSI content). Codes:
+ *     src/models/creator.ts.
  *  2. SSP import-profile (SSPs only): `import-profile.href` must be non-empty and resolve — see
  *     `resolveSspImportProfile` for exactly what "resolves" means today.
  *
@@ -28,6 +30,8 @@ export interface TalosRuleFinding {
   pointer: string;
   code: TalosRuleCode;
   params: Record<string, string>;
+  /** `warning` = listed but not a compliance failure, never a gate block (creator, PO 2026-12-06). */
+  severity: 'error' | 'warning';
 }
 
 export interface TalosRuleContext {
@@ -104,7 +108,7 @@ function creatorFindings(root: string, metadata: Metadata | undefined): TalosRul
       const i = parties.findIndex((party) => party.uuid === p.partyUuid);
       pointer = `/${root}/metadata/parties/${i}/${p.code === 'creator-party-no-name' ? 'name' : 'email-addresses'}`;
     }
-    return { pointer, code: p.code, params: p.params };
+    return { pointer, code: p.code, params: p.params, severity: 'warning' as const };
   });
 }
 
@@ -121,9 +125,14 @@ export function talosRuleFindings(
     const ssp = artifact as Partial<SystemSecurityPlan>;
     const resolution = resolveSspImportProfile(ssp.importProfile, ssp.backMatter, context.profiles ?? []);
     const pointer = `/${root}/import-profile/href`;
-    if (resolution.status === 'empty') findings.push({ pointer, code: 'import-profile-empty', params: {} });
+    if (resolution.status === 'empty') findings.push({ pointer, code: 'import-profile-empty', params: {}, severity: 'error' });
     if (resolution.status === 'unresolved') {
-      findings.push({ pointer, code: 'import-profile-unresolved', params: { href: ssp.importProfile!.href.trim() } });
+      findings.push({
+        pointer,
+        code: 'import-profile-unresolved',
+        params: { href: ssp.importProfile!.href.trim() },
+        severity: 'error',
+      });
     }
   }
   return findings;

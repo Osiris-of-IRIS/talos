@@ -33,8 +33,6 @@ import type { ComponentDefinition } from '@/models/componentDefinition';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import { importComponentFromDefinition } from '@/features/ssps/componentImport';
 import { createBlankSsp } from '@/features/ssps/blank';
-import type { Metadata } from '@/models/oscalBase';
-import { withTestCreatorMetadata } from '../helpers/testCreator';
 
 vi.mock('@/data/targetObjectCategoryLoader', () => ({
   loadTargetObjectCategories: vi.fn(async () => ({ rows: [], fromCache: false })),
@@ -48,20 +46,15 @@ const BAD_PROFILE = '2b2b2b2b-0000-4000-8000-000000000002';
 const GOOD_CDEF = '3c3c3c3c-0000-4000-8000-000000000001';
 const BAD_CDEF = '3c3c3c3c-0000-4000-8000-000000000002';
 
-/** A "good" fixture (with last-modified) also has a creator — a TALOS rule since PO 2026-12-05. */
-function good(md: Metadata): Metadata {
-  return md.lastModified ? withTestCreatorMetadata(md) : md;
-}
-
 function catalog(uuid: string, title: string, lastModified?: string): Catalog {
   return {
     uuid,
-    metadata: good({
+    metadata: {
       title,
       version: '1.0.0',
       oscalVersion: '1.2.3',
       ...(lastModified ? { lastModified } : {}),
-    }),
+    },
     controls: [{ id: 'CTRL-1', title: 'Control One' }],
   };
 }
@@ -69,12 +62,12 @@ function catalog(uuid: string, title: string, lastModified?: string): Catalog {
 function profile(uuid: string, title: string, lastModified?: string): Profile {
   return {
     uuid,
-    metadata: good({
+    metadata: {
       title,
       version: '1.0.0',
       oscalVersion: '1.2.3',
       ...(lastModified ? { lastModified } : {}),
-    }),
+    },
     imports: [{ href: `#${GOOD_CATALOG}`, includeAll: {} }],
     merge: { asIs: true },
   };
@@ -83,12 +76,12 @@ function profile(uuid: string, title: string, lastModified?: string): Profile {
 function cdef(uuid: string, title: string, lastModified?: string): ComponentDefinition {
   return {
     uuid,
-    metadata: good({
+    metadata: {
       title,
       version: '1.0.0',
       oscalVersion: '1.2.3',
       ...(lastModified ? { lastModified } : {}),
-    }),
+    },
     components: [
       {
         uuid: uuid.replace(/1$|2$/, '9'),
@@ -275,7 +268,7 @@ describe('G3 profile editor › add import', () => {
     expect(screen.queryAllByTestId('profile-import-item')).toHaveLength(0);
   });
 
-  it('refuses a schema-valid catalog whose only problem is a missing creator (TALOS rule, PO 2026-12-05)', async () => {
+  it('accepts a schema-valid catalog without a creator — a warning, never a gate block (PO 2026-12-06)', async () => {
     const uuid = '1a1a1a1a-0000-4000-8000-000000000003';
     const noCreator = catalog(uuid, 'Creatorless Catalog', LM);
     noCreator.metadata = { ...noCreator.metadata, roles: [], parties: [], responsibleParties: [] };
@@ -283,11 +276,12 @@ describe('G3 profile editor › add import', () => {
     const user = userEvent.setup();
     renderAt('/profiles/new', '/profiles/new', <ProfileEditorPage />);
     await user.type(screen.getByTestId('profile-import-picker-input'), 'Creatorless');
-    await user.click(await screen.findByText('Creatorless Catalog'));
+    const option = await screen.findByText('Creatorless Catalog');
+    expect(option.closest('[data-testid="es-result"]')).not.toHaveTextContent('not OSCAL-compliant');
+    await user.click(option);
     await user.click(screen.getByTestId('profile-import-add'));
-    const notice = await screen.findByTestId('input-blocked-notice');
-    expect(notice).toHaveTextContent('Metadata › Responsible parties: No creator assigned (TALOS rule, ADR-0019).');
-    expect(screen.queryAllByTestId('profile-import-item')).toHaveLength(0);
+    await waitFor(() => expect(screen.getAllByTestId('profile-import-item')).toHaveLength(1));
+    expect(screen.queryByTestId('input-blocked-notice')).not.toBeInTheDocument();
   });
 });
 

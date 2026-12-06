@@ -3,9 +3,10 @@
  * "is this artifact compliant?": export (draft warning), the compliance gate for workflow inputs,
  * and the compliance badge/issue list in editors, detail and list pages.
  *
- * Compliant = the export document validates against the vendored NIST schema of its model AND the
- * TALOS rules hold (src/data/talosRules.ts: creator, SSP import-profile — PO decisions 2026-12-05,
- * ADR-0040 §1a). Issues carry `source: 'schema' | 'talos'`; schema issues come first.
+ * Compliant = the export document validates against the vendored NIST schema of its model AND no
+ * TALOS rule of severity `error` fails (src/data/talosRules.ts: SSP import-profile — ADR-0040 §1a).
+ * The ADR-0019 creator is a `warning` (PO 2026-12-06): listed, never non-compliant, never a gate
+ * block. Issues carry `source: 'schema' | 'talos'`; schema issues come first.
  *
  * Strategy (docs/performance.md): validation runs on demand, never per keystroke —
  *  - schema results of stored records are memoized by `type|uuid|updatedAt` (bounded), so a list
@@ -27,6 +28,7 @@ import {
   gateDecision,
   issuesFromSchemaErrors,
   pathFor,
+  isBlockingIssue,
   type ComplianceIssue,
   type ComplianceReport,
   type GateDecision,
@@ -45,8 +47,10 @@ export interface ComplianceStats {
   compliant: number;
   nonCompliant: number;
   unchecked: number;
-  /** checks with at least one TALOS-rule finding (creator, import-profile) */
+  /** checks with at least one TALOS-rule finding (creator warning or import-profile error) */
   talosRuleViolations: number;
+  /** checks with at least one warning (missing creator, PO 2026-12-06) */
+  withWarnings: number;
   /** cumulative schema validation wall time (ms), incl. building the export document */
   totalMs: number;
   gateAllowed: number;
@@ -61,6 +65,7 @@ const ZERO: ComplianceStats = {
   nonCompliant: 0,
   unchecked: 0,
   talosRuleViolations: 0,
+  withWarnings: 0,
   totalMs: 0,
   gateAllowed: 0,
   gateBlocked: 0,
@@ -176,15 +181,19 @@ function compose(
     code: f.code,
     params: f.params,
     source: 'talos' as const,
+    severity: f.severity,
   }));
   const issues = [...schema.report.issues, ...talos];
+  const blocking = issues.filter(isBlockingIssue).length;
+  const warnings = issues.length - blocking;
   const status =
-    schema.report.status === 'unchecked' ? 'unchecked' : issues.length === 0 ? 'compliant' : 'non-compliant';
+    schema.report.status === 'unchecked' ? 'unchecked' : blocking === 0 ? 'compliant' : 'non-compliant';
   stats.checks++;
   if (status === 'compliant') stats.compliant++;
   else if (status === 'unchecked') stats.unchecked++;
   else stats.nonCompliant++;
   if (talos.length > 0) stats.talosRuleViolations++;
+  if (warnings > 0) stats.withWarnings++;
   if (status === 'non-compliant') {
     logger.info('OSCAL compliance check: not compliant', COMPLIANCE_DECISION_IDS, {
       type,
@@ -192,6 +201,7 @@ function compose(
       issues: issues.length,
       schemaIssues: schema.report.issues.length,
       talosIssues: talos.length,
+      warnings,
       firstIssue: issues[0]?.pointer,
     });
   }

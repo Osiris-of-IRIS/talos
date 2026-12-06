@@ -13,7 +13,6 @@ import { ArtifactRepository } from '@/data/artifactRepository';
 import { ComponentDefinitionAssistantPage } from '@/features/componentDefinitions/ComponentDefinitionAssistantPage';
 import type { ComponentDefinition } from '@/models/componentDefinition';
 import type { Catalog } from '@/models/catalog';
-import { withTestCreatorMetadata } from '../helpers/testCreator';
 
 const repo = () => ArtifactRepository.forType<ComponentDefinition>('componentDefinition');
 const catalogRepo = () => ArtifactRepository.forType<Catalog>('catalog');
@@ -38,7 +37,7 @@ async function seedCatalog() {
     origin: 'user',
     artifact: {
       uuid: catalogUuid,
-      metadata: withTestCreatorMetadata({ title: 'Grundschutz Test', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
+      metadata: { title: 'Grundschutz Test', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
       controls: [
         { id: 'C1', title: 'No-param control' },
         { id: 'C2', title: 'Param control', params: [{ id: 'p1', label: 'Value' }] },
@@ -61,7 +60,7 @@ async function seedOtherCatalog() {
     origin: 'user',
     artifact: {
       uuid: otherCatalogUuid,
-      metadata: withTestCreatorMetadata({ title: 'Other Catalog', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
+      metadata: { title: 'Other Catalog', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
       controls: [{ id: 'X1', title: 'Unrelated control' }],
     } as Catalog,
   });

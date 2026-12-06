@@ -862,6 +862,15 @@ section[data-layer='Dashboard'] .feature-card {
   opacity: 1;
 }
 
+/* Compliant with warnings (missing creator, PO 2026-12-06): still green, but clickable. */
+.compliance-badge--compliant:not(:disabled) {
+  cursor: pointer;
+}
+
+.compliance-issue--warning {
+  color: var(--color-text-muted);
+}
+
 .compliance-issue-list {
   max-height: 22rem;
   overflow-y: auto;

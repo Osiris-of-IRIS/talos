@@ -1,6 +1,7 @@
 /**
- * TALOS compliance rules on top of the OSCAL JSON schema (PO decisions 2026-12-05):
- *  - the ADR-0019 creator rule is a compliance issue (no longer an export blocker), for every model;
+ * TALOS compliance rules on top of the OSCAL JSON schema (PO decisions 2026-12-05/06):
+ *  - the ADR-0019 creator rule is reported for every model as a *warning* (2026-12-06): listed,
+ *    but not a compliance failure and never a gate block;
  *  - an SSP's import-profile must be non-empty and resolve (definition in ADR-0040 §1a).
  * Issues carry `source: 'talos'`, a JSON pointer into the export document and a localizable code.
  * Decision IDs: ADR-0001, ADR-0040, ADR-0019.
@@ -50,12 +51,12 @@ function ssp(href: string, extra: Partial<SystemSecurityPlan> = {}): SystemSecur
   return { ...s, ...extra };
 }
 
-describe('creator rule (ADR-0019) as a compliance finding, every model', () => {
+describe('creator rule (ADR-0019) as a warning finding, every model', () => {
   it('no creator → creator-missing at metadata/responsible-parties', () => {
     const s = createBlankSsp();
     s.importProfile.href = `#${PROFILE_UUID}`;
     expect(talosRuleFindings('systemSecurityPlan', s, { profiles: [profileRecord()] })).toEqual([
-      { pointer: '/system-security-plan/metadata/responsible-parties', code: 'creator-missing', params: {} },
+      { pointer: '/system-security-plan/metadata/responsible-parties', code: 'creator-missing', params: {}, severity: 'warning' },
     ]);
   });
 
@@ -67,6 +68,7 @@ describe('creator rule (ADR-0019) as a compliance finding, every model', () => {
         pointer: '/system-security-plan/metadata/parties/1/email-addresses',
         code: 'creator-party-no-email',
         params: { label: 'Jane' },
+        severity: 'warning',
       },
     ]);
   });
@@ -74,7 +76,7 @@ describe('creator rule (ADR-0019) as a compliance finding, every model', () => {
   it('applies to catalogs too (wrapper key of the model)', () => {
     const catalog = { uuid: 'c', metadata: { title: 't', version: '1', oscalVersion: '1.2.3', lastModified: 'x' } };
     expect(talosRuleFindings('catalog', catalog, {})).toEqual([
-      { pointer: '/catalog/metadata/responsible-parties', code: 'creator-missing', params: {} },
+      { pointer: '/catalog/metadata/responsible-parties', code: 'creator-missing', params: {}, severity: 'warning' },
     ]);
   });
 
@@ -89,8 +91,8 @@ describe('SSP import-profile rule', () => {
     talosRuleFindings('systemSecurityPlan', s, { profiles });
 
   it('empty (or blank) href → import-profile-empty', () => {
-    expect(findings(ssp(''))).toEqual([{ pointer: at, code: 'import-profile-empty', params: {} }]);
-    expect(findings(ssp('   '))).toEqual([{ pointer: at, code: 'import-profile-empty', params: {} }]);
+    expect(findings(ssp(''))).toEqual([{ pointer: at, code: 'import-profile-empty', params: {}, severity: 'error' }]);
+    expect(findings(ssp('   '))).toEqual([{ pointer: at, code: 'import-profile-empty', params: {}, severity: 'error' }]);
   });
 
   it('#<uuid> of a stored profile (legacy direct reference) → resolved', () => {
@@ -108,7 +110,7 @@ describe('SSP import-profile rule', () => {
 
   it('the referenced profile was deleted → unresolved', () => {
     expect(findings(ssp(`#${PROFILE_UUID}`), [])).toEqual([
-      { pointer: at, code: 'import-profile-unresolved', params: { href: `#${PROFILE_UUID}` } },
+      { pointer: at, code: 'import-profile-unresolved', params: { href: `#${PROFILE_UUID}` }, severity: 'error' },
     ]);
   });
 

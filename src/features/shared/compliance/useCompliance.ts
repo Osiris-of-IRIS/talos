@@ -9,7 +9,7 @@
  */
 import { useEffect, useState } from 'react';
 import { checkArtifactCompliance, checkRecordCompliance } from '@/data/complianceCheck';
-import type { ComplianceReport } from '@/models/compliance';
+import { isBlockingIssue, type ComplianceReport } from '@/models/compliance';
 import { OSCAL_AUTHORING_VERSION, type OscalArtifactType } from '@/models/oscalBase';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { useI18n } from '@/shared/i18n';
@@ -105,7 +105,7 @@ export function useImportComplianceWarning(): (
       t('import_compliance_warning', {
         title,
         version: OSCAL_AUTHORING_VERSION,
-        count: report.issues.length,
+        count: report.issues.filter(isBlockingIssue).length,
       }),
       'warning',
     );

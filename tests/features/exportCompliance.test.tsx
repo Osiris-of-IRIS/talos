@@ -1,8 +1,9 @@
 /**
  * Validate on export (ADR-0040, PO decision backlog #3): a compliant artifact downloads at once; a
  * non-compliant one opens the draft dialog naming every non-compliant field (localized path +
- * reason) and downloads only after "Download as draft". A missing creator (ADR-0019) no longer
- * blocks: it is a TALOS-rule issue listed like any other (PO 2026-12-05). Draft files get a
+ * reason) and downloads only after "Download as draft". A missing creator (ADR-0019) never blocks:
+ * it is a warning (PO 2026-12-06) — listed in the draft dialog, and an artifact whose only issue it
+ * is downloads normally with one warning toast. Draft files get a
  * `-draft` filename suffix, content unchanged. Bulk zip download includes drafts after the same
  * confirmation. Detail and list pages show the compliance status. Every file carries "$schema".
  * Decision IDs: ADR-0001, ADR-0040, ADR-0019, ADR-0027, ADR-0012.
@@ -206,33 +207,43 @@ describe('single-artifact export', () => {
     );
   });
 
-  it('a missing creator no longer blocks (PO 2026-12-05): it is listed in the draft dialog and the draft downloads', async () => {
+  it('a missing creator never blocks: in a draft it is listed as a warning next to the real issues', async () => {
     const user = userEvent.setup();
     renderDetail(await seedDraftSsp(false));
     await screen.findByTestId('ssp-detail');
     await user.click(screen.getByTestId('download-artifact'));
     const dialog = await screen.findByTestId('export-dialog');
-    expect(screen.queryByTestId('toast')).not.toBeInTheDocument();
-    const lines = within(dialog).getAllByTestId('compliance-issue').map((li) => li.textContent);
-    expect(lines).toContain(
-      "Metadata › Responsible parties: No creator assigned (TALOS rule, ADR-0019). Assign a responsible party to the 'creator' role.",
+    const issues = within(dialog).getAllByTestId('compliance-issue');
+    const creator = issues.find((li) => li.textContent?.includes('No creator assigned'));
+    expect(creator).toHaveTextContent(
+      "Metadata › Responsible parties: No creator assigned (warning, ADR-0019). Assign a responsible party to the 'creator' role.",
     );
+    expect(creator).toHaveAttribute('data-severity', 'warning');
     await user.click(within(dialog).getByTestId('export-draft-download'));
     await waitFor(() => expect(blobs).toHaveLength(1));
     expect(filenames[0]).toMatch(/-draft\.json$/);
   });
 
-  it('an artifact whose only problem is the missing creator is still a draft (non-compliant), not compliant', async () => {
+  it('an artifact whose only issue is the missing creator is compliant (PO 2026-12-06): normal download, one warning toast', async () => {
     await seedImportedProfile();
     const { record } = parseOscalUpload<SystemSecurityPlan>(JSON.stringify(sspJson));
     await repo().create(record);
     const user = userEvent.setup();
     renderDetail(record.uuid);
     const badge = await screen.findByTestId('compliance-badge');
-    await waitFor(() => expect(badge).toHaveAttribute('data-status', 'non-compliant'));
-    expect(badge).toHaveTextContent('1');
+    await waitFor(() => expect(badge).toHaveAttribute('data-status', 'compliant'));
+    expect(badge).toHaveTextContent('1 warning');
     await user.click(screen.getByTestId('download-artifact'));
-    expect(within(await screen.findByTestId('export-dialog')).getAllByTestId('compliance-issue')).toHaveLength(1);
+    await waitFor(() => expect(blobs).toHaveLength(1));
+    expect(screen.queryByTestId('export-dialog')).not.toBeInTheDocument();
+    expect(filenames[0]).not.toMatch(/-draft/);
+    const toast = await screen.findByTestId('toast');
+    expect(toast).toHaveAttribute('data-level', 'warning');
+    expect(toast).toHaveTextContent('No creator assigned');
+    expect(getComplianceStats().compliantExports).toBe(1);
+    // the badge still shows the warning on demand
+    await user.click(badge);
+    expect(await screen.findAllByTestId('compliance-issue')).toHaveLength(1);
   });
 
   it('the detail page lists the issues behind the compliance badge', async () => {

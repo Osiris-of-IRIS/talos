@@ -16,7 +16,6 @@ import type { SystemSecurityPlan } from '@/models/ssp';
 import type { Profile } from '@/models/profile';
 import { BootstrapAssistantPage } from '@/features/bootstrap/BootstrapAssistantPage';
 import catalogDoc from '../data/catalog-target-object-categories.json';
-import { wireWithTestCreator, withTestCreatorMetadata } from '../helpers/testCreator';
 
 vi.mock('@/data/targetObjectCategoryLoader', () => ({
   loadTargetObjectCategories: vi.fn(async () => ({
@@ -35,12 +34,11 @@ beforeEach(() => {
 });
 
 async function seedCatalog() {
-  // A creator makes the baseline compliant (TALOS rule, PO 2026-12-05) — bootstrap gates it (G8).
   await ArtifactRepository.forType('catalog').create({
     uuid: catalogDoc.catalog.uuid,
     type: 'catalog',
     origin: 'user',
-    artifact: wireWithTestCreator(catalogDoc).catalog,
+    artifact: catalogDoc.catalog,
   });
 }
 
@@ -195,7 +193,7 @@ describe('BootstrapAssistantPage', () => {
         origin: 'user',
         artifact: {
           uuid: '9f9f9f9f-0000-4000-8000-000000000001',
-          metadata: withTestCreatorMetadata({ title: 'Baseline Profile', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' }),
+          metadata: { title: 'Baseline Profile', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
           imports: [{ href: `#${catalogDoc.catalog.uuid}`, includeAll: {} }],
         } as Profile,
       });

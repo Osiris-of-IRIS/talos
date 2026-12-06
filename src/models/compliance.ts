@@ -48,6 +48,14 @@ export interface ComplianceIssue {
   /** `schema`: the NIST OSCAL JSON schema; `talos`: a TALOS rule (creator, import-profile). Set by
    * the compliance service (src/data/complianceCheck.ts); absent on raw schema-error conversions. */
   source?: 'schema' | 'talos';
+  /** `warning`: shown in every issue list but not a compliance failure and never a gate block
+   * (today only the ADR-0019 creator, PO decision 2026-12-06). Absent = `error`. */
+  severity?: 'error' | 'warning';
+}
+
+/** An issue that makes the artifact non-compliant (everything except warnings). */
+export function isBlockingIssue(issue: ComplianceIssue): boolean {
+  return issue.severity !== 'warning';
 }
 
 export type ComplianceStatus = 'compliant' | 'non-compliant' | 'unchecked';
@@ -288,7 +296,8 @@ export type GateDecision =
  */
 export function gateDecision(report: ComplianceReport | undefined): GateDecision {
   if (!report) return { usable: false, reason: 'pending' };
-  if (report.status === 'compliant' && report.issues.length === 0) return { usable: true };
+  // Warnings (e.g. a missing creator, PO 2026-12-06) never block an input.
+  if (report.status === 'compliant' && !report.issues.some(isBlockingIssue)) return { usable: true };
   return {
     usable: false,
     reason: report.status === 'unchecked' ? 'unchecked' : 'non-compliant',

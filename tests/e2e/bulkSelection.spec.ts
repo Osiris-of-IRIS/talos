@@ -1,7 +1,7 @@
 /**
  * E2E: bulk artifact selection — select multiple, download as a zip (an item without a creator is
- * no longer skipped: it is a draft, named in the draft dialog and zipped as `…-draft.json` — PO
- * 2026-12-05), delete multiple with confirmation. Follows the E2E convention in docs/testing.md.
+ * neither skipped nor a draft: it downloads normally with a warning toast — PO 2026-12-05/06),
+ * delete multiple with confirmation. Follows the E2E convention in docs/testing.md.
  * Decision IDs: ADR-0001, ADR-0027, ADR-0040, ADR-0019 (feature IMPL-001).
  * Covers TEST-CDEF-03.
  */
@@ -18,7 +18,7 @@ const withCreatorFixture = fileURLToPath(
   new URL('../data/component-definition-with-creator.json', import.meta.url),
 );
 
-test('select multiple component-definitions, download as a zip (the one without a creator as a draft), then delete them', async ({
+test('select multiple component-definitions, download as a zip (the one without a creator with a warning, not a draft), then delete them', async ({
   page,
 }) => {
   await page.goto('/#/component-definitions');
@@ -31,20 +31,19 @@ test('select multiple component-definitions, download as a zip (the one without 
   await page.getByTestId('compdef-select-all').check();
   await expect(page.getByTestId('compdef-selected-count')).toContainText('2');
 
-  // The item without a creator is a draft: the dialog names it and the missing creator.
-  await page.getByTestId('compdef-download-selected').click();
-  const dialog = page.getByTestId('export-dialog');
-  await expect(dialog).toContainText('Passwortrichtlinie');
-  await expect(dialog).toContainText('No creator assigned (TALOS rule, ADR-0019)');
+  // Both are compliant (a missing creator is only a warning, PO 2026-12-06): the zip downloads at
+  // once, without draft entries, and one toast names the creator warning.
   const downloadPromise = page.waitForEvent('download');
-  await dialog.getByTestId('export-draft-download').click();
+  await page.getByTestId('compdef-download-selected').click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/\.zip$/);
+  await expect(page.getByTestId('export-dialog')).toHaveCount(0);
   const names = Object.keys(unzipSync(new Uint8Array(readFileSync((await download.path())!))));
   expect(names).toHaveLength(2);
-  expect(names.filter((n) => n.endsWith('-draft.json'))).toHaveLength(1);
-  // No "skipped" warning any more (the only toast is the upload's compliance warning).
-  await expect(page.getByTestId('toast').filter({ hasText: 'skipped' })).toHaveCount(0);
+  expect(names.filter((n) => n.endsWith('-draft.json'))).toHaveLength(0);
+  const warning = page.getByTestId('toast').filter({ hasText: 'No creator assigned (warning, ADR-0019)' });
+  await expect(warning).toBeVisible();
+  await expect(warning).toContainText('Passwortrichtlinie');
 
   // Delete the (still fully) selected items — confirm() is auto-accepted below.
   page.once('dialog', (d) => d.accept());

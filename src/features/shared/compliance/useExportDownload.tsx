@@ -1,7 +1,8 @@
 /**
  * Validate on export (ADR-0040, PO decisions backlog #3 and 2026-12-05), shared by every download
  * button:
- *  - compliant (schema + TALOS rules) → download at once;
+ *  - compliant (schema + TALOS error rules) → download at once (normal filename); warnings such as
+ *    a missing creator (PO 2026-12-06) are named once in a warning toast;
  *  - anything else → the draft dialog names every non-compliant field (localized path + reason),
  *    including a missing creator (ADR-0019, a TALOS-rule issue — no longer a blocker); the file is
  *    downloaded only after "Download as draft", named `…-draft.json`, content unchanged.
@@ -10,6 +11,8 @@
  */
 import { useState, type ReactNode } from 'react';
 import { useToast } from '@/shared/toast';
+import { useI18n } from '@/shared/i18n';
+import { formatIssue } from '@/shared/complianceMessages';
 import { defaultFilename, downloadArtifact } from '@/data/fileIo';
 import { downloadArtifactsAsZip } from '@/data/bulkExport';
 import {
@@ -23,17 +26,33 @@ import type { ComplianceReport } from '@/models/compliance';
 import type { StoredArtifact } from '@/data/db';
 import { ExportDraftDialog, type DraftEntry } from './ExportDraftDialog';
 
+function titleOf(record: StoredArtifact): string {
+  return (record.artifact as { metadata?: { title?: string } }).metadata?.title || record.uuid;
+}
+
 export function useExportDownload(): {
   requestDownload: (record: StoredArtifact) => Promise<void>;
   dialog: ReactNode;
 } {
   const { showToast } = useToast();
+  const { t } = useI18n();
   const [draft, setDraft] = useState<DraftEntry | null>(null);
 
   function download(record: StoredArtifact, report: ComplianceReport) {
     try {
-      downloadArtifact(record, defaultFilename(record, { draft: isDraftExport(report) }));
+      const draft = isDraftExport(report);
+      downloadArtifact(record, defaultFilename(record, { draft }));
       recordExport(record, report);
+      // A compliant download with warnings: warn once (drafts showed them in the dialog already).
+      if (!draft && report.issues.length > 0) {
+        showToast(
+          t('export_warnings_toast', {
+            title: titleOf(record),
+            warnings: report.issues.map((i) => formatIssue(t, i)).join(' '),
+          }),
+          'warning',
+        );
+      }
     } catch (e) {
       showToast(e instanceof Error ? e.message : String(e), 'error');
     }
@@ -64,6 +83,8 @@ export function useBulkExportDownload(): {
   requestBulkDownload: (records: StoredArtifact[], zipFilename: string) => Promise<void>;
   dialog: ReactNode;
 } {
+  const { showToast } = useToast();
+  const { t } = useI18n();
   const [pending, setPending] = useState<{ plan: BulkExportPlan; zipFilename: string } | null>(
     null,
   );
@@ -76,6 +97,18 @@ export function useBulkExportDownload(): {
       { draftUuids: new Set(plan.drafts.map((d) => d.record.uuid)) },
     );
     for (const e of exportable) recordExport(e.record, e.report);
+    const withWarnings = plan.compliant.filter((e) => e.report.issues.length > 0);
+    if (withWarnings.length > 0) {
+      showToast(
+        t('export_bulk_warnings_toast', {
+          count: withWarnings.length,
+          details: withWarnings
+            .map((e) => `${titleOf(e.record)}: ${e.report.issues.map((i) => formatIssue(t, i)).join(' ')}`)
+            .join('; '),
+        }),
+        'warning',
+      );
+    }
   }
 
   async function requestBulkDownload(records: StoredArtifact[], zipFilename: string) {

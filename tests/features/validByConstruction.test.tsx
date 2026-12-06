@@ -8,9 +8,9 @@
  *  - Bootstrap: generated SSPs never crash validation; they are drafts flagged with exactly the
  *    fields bootstrap cannot know (the import-profile — backlog #7; information-types for the ISMS
  *    SSP). The this-system component (ADR-0041 setting) fills system-implementation/components.
- * Since PO 2026-12-05 the creator (ADR-0019) and a resolving SSP import-profile are TALOS rules of
- * compliance: blanks report them; the UI paths fill the creator from the user's default creator
- * (ADR-0033/0041, configured here as a user would) and the import-profile through the picker.
+ * Since PO 2026-12-05/06 blanks also report the TALOS rules: a resolving SSP import-profile (error)
+ * and the creator (ADR-0019, a warning only); the UI paths fill the creator from the user's default
+ * creator (ADR-0033/0041, configured here as a user would) and the import-profile via the picker.
  * Decision IDs: ADR-0001, ADR-0040, ADR-0026, ADR-0036, ADR-0032, ADR-0017, ADR-0041.
  * Covers TEST-SCHEMA-06.
  */
@@ -52,7 +52,6 @@ import type { Catalog } from '@/models/catalog';
 import type { Asset } from '@/models/asset';
 import catalogJson from '../data/catalog-minimal.json';
 import cdefJson from '../data/component-definition-minimal.json';
-import { wireWithTestCreator, withTestCreatorMetadata } from '../helpers/testCreator';
 import { updateUserSettings } from '@/data/userSettingsStore';
 
 const CATALOG_UUID = 'cccccccc-0000-4000-8000-000000000001';
@@ -63,7 +62,7 @@ function pointers(report: ComplianceReport): string[] {
 }
 
 async function seedValidCatalog() {
-  const { record } = parseOscalUpload<Catalog>(JSON.stringify(wireWithTestCreator(catalogJson)));
+  const { record } = parseOscalUpload<Catalog>(JSON.stringify(catalogJson));
   await ArtifactRepository.forType<Catalog>('catalog').create(record);
 }
 
@@ -74,12 +73,12 @@ async function seedValidProfile() {
     origin: 'user',
     artifact: {
       uuid: PROFILE_UUID,
-      metadata: withTestCreatorMetadata({
+      metadata: {
         title: 'Kernel Baseline',
         version: '1.0.0',
         oscalVersion: '1.2.3',
         lastModified: '2026-11-19T10:00:00Z',
-      }),
+      },
       imports: [{ href: `#${CATALOG_UUID}`, includeAll: {} }],
       merge: { asIs: true },
     },
@@ -87,7 +86,7 @@ async function seedValidProfile() {
 }
 
 async function seedValidComponentDefinition() {
-  const { record } = parseOscalUpload<ComponentDefinition>(JSON.stringify(wireWithTestCreator(cdefJson)));
+  const { record } = parseOscalUpload<ComponentDefinition>(JSON.stringify(cdefJson));
   await ArtifactRepository.forType<ComponentDefinition>('componentDefinition').create(record);
 }
 

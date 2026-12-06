@@ -1,4 +1,5 @@
 // Localized list of non-compliant fields (ADR-0040): "<path>: <reason>", JSON pointer as a tooltip.
+// Warnings (missing creator, PO 2026-12-06) carry data-severity="warning"; their reason says so.
 import { useI18n } from '@/shared/i18n';
 import { formatIssuePath, formatIssueReason } from '@/shared/complianceMessages';
 import type { ComplianceIssue } from '@/models/compliance';
@@ -19,6 +20,8 @@ export function ComplianceIssueList({ issues, limit }: Props) {
           <li
             key={`${issue.pointer} ${issue.code}`}
             data-testid="compliance-issue"
+            data-severity={issue.severity ?? 'error'}
+            className={issue.severity === 'warning' ? 'compliance-issue--warning' : undefined}
             title={issue.pointer}
           >
             <strong>{formatIssuePath(t, issue)}</strong>: {formatIssueReason(t, issue)}

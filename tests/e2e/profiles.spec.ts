@@ -8,7 +8,6 @@ import { test, expect, type Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { useEnglishUi } from './i18nHelpers';
 import { TARGET_OBJECT_CATEGORIES_URL } from '../../src/config';
-import { withCreatorUpload } from './fixtureHelpers';
 
 const profileFixture = fileURLToPath(new URL('../data/profile-minimal.json', import.meta.url));
 const catalogFixture = fileURLToPath(
@@ -46,7 +45,7 @@ test('upload a profile, see it listed, open its detail', async ({ page }) => {
 
 test('create a profile via the editor: catalog import, specific-controls mode', async ({ page }) => {
   await page.goto('/#/catalogs');
-  await page.getByTestId('catalog-upload-input').setInputFiles(withCreatorUpload(catalogFixture));
+  await page.getByTestId('catalog-upload-input').setInputFiles(catalogFixture);
   await expect(page.getByTestId('catalog-item')).toHaveCount(1);
 
   await page.goto('/#/profiles/new');
@@ -71,7 +70,7 @@ test('Profile Creation Assistant: target-object hierarchy picks the right contro
   await mockTargetObjectCategories(page);
 
   await page.goto('/#/catalogs');
-  await page.getByTestId('catalog-upload-input').setInputFiles(withCreatorUpload(catalogFixture));
+  await page.getByTestId('catalog-upload-input').setInputFiles(catalogFixture);
   await expect(page.getByTestId('catalog-item')).toHaveCount(1);
 
   await page.goto('/#/profiles/assistant');
