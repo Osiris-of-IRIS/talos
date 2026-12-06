@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useI18n } from '@/shared/i18n';
 import { Modal } from '@/shared/Modal';
 import { OSCAL_AUTHORING_VERSION } from '@/models/oscalBase';
-import type { ComplianceReport } from '@/models/compliance';
+import { isBlockingIssue, type ComplianceReport } from '@/models/compliance';
 import { ComplianceIssueList } from './ComplianceIssueList';
 
 interface Props {
@@ -32,7 +32,7 @@ export function ComplianceBadge({ report, title }: Props) {
           : t('compliance_badge_compliant', { version })
         : status === 'unchecked'
           ? t('compliance_badge_unchecked')
-          : t('compliance_badge_non_compliant', { count: report!.issues.length });
+          : t('compliance_badge_non_compliant', { count: report!.issues.filter(isBlockingIssue).length });
   return (
     <>
       <button
@@ -51,7 +51,7 @@ export function ComplianceBadge({ report, title }: Props) {
           <p>
             <strong>
               {report.status === 'non-compliant'
-                ? t('compliance_issues_heading', { count: report.issues.length, version })
+                ? t('compliance_issues_heading', { count: report.issues.filter(isBlockingIssue).length, version })
                 : t('compliance_warnings_heading', { count: warnings })}
             </strong>
           </p>

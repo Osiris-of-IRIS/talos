@@ -219,6 +219,8 @@ describe('single-artifact export', () => {
       "Metadata › Responsible parties: No creator assigned (warning, ADR-0019). Assign a responsible party to the 'creator' role.",
     );
     expect(creator).toHaveAttribute('data-severity', 'warning');
+    // the badge counts only the non-compliant fields, not the warning
+    expect(screen.getByTestId('compliance-badge')).toHaveTextContent('(5)');
     await user.click(within(dialog).getByTestId('export-draft-download'));
     await waitFor(() => expect(blobs).toHaveLength(1));
     expect(filenames[0]).toMatch(/-draft\.json$/);
