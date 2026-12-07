@@ -342,6 +342,8 @@
   "bc_component_placeholder": "— Komponente wählen —",
   "bc_status_label": "Umsetzungsstatus",
   "bc_status_placeholder": "— Status wählen —",
+  "bc_status_remarks_label": "Bemerkungen zum Status",
+  "bc_status_remarks_needs_state": "Zuerst einen Status wählen",
 
   "implementation_status_planned": "Geplant",
   "implementation_status_implemented": "Umgesetzt",

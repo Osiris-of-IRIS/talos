@@ -10,7 +10,7 @@ import { useExportDownload } from '@/features/shared/compliance/useExportDownloa
 import { useRecordCompliance } from '@/features/shared/compliance/useCompliance';
 import { ComplianceBadge } from '@/features/shared/compliance/ComplianceBadge';
 import { useWorkspaceComponentDefinitions } from '@/features/shared/useWorkspaceComponentDefinitions';
-import { componentStaleness, getImplementationStatus } from './componentImport';
+import { componentStaleness, getImplementationStatus, getImplementationStatusRemarks } from './componentImport';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
 import { resolveControl } from '@/data/catalogResolution';
@@ -221,12 +221,18 @@ export function SspDetailPage() {
                       {(ir.byComponents ?? []).map((bc) => {
                         const comp = components.find((c) => c.uuid === bc.componentUuid);
                         const status = getImplementationStatus(bc);
+                        const statusRemarks = getImplementationStatusRemarks(bc);
                         return (
                           <li key={bc.uuid} data-testid="ssp-by-component">
                             <strong>{comp?.title ?? bc.componentUuid}</strong>
                             {status ? <small> · {t(`implementation_status_${status}`)}</small> : null}
                             {' — '}
                             <MarkupView value={bc.description} label={t('common_description')} />
+                            {statusRemarks ? (
+                              <div data-testid="ssp-by-component-status-remarks">
+                                <small>📝 <MarkupView value={statusRemarks} label={t('bc_status_remarks_label')} /></small>
+                              </div>
+                            ) : null}
                           </li>
                         );
                       })}

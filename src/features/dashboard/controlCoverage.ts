@@ -1,7 +1,7 @@
 /**
  * Management Dashboard — Control Coverage aggregation (ADR-0034, DASH-002). Pure, no React/
- * Recharts import — a control's `implementation-status` lives per by-component (ADR-0023,
- * T-113), so a single implemented-requirement is reduced to one bucket via a fixed,
+ * Recharts import — a control's native `implementation-status` lives per by-component (ADR-0023,
+ * T-113, ADR-0044), so a single implemented-requirement is reduced to one bucket via a fixed,
  * least-complete-wins order; see ADR-0034 for the full rationale.
  */
 import { getImplementationStatus } from '@/features/ssps/componentImport';

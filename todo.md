@@ -12,7 +12,7 @@ Effort: S / M / L
 
 ## Medium Priority
 
-### [ ] #6 Native OSCAL implementation-status and namespaced TALOS props (M)
+### [x] #6 Native OSCAL implementation-status and namespaced TALOS props (M)
 - **Scope:**
   - Store implementation status in OSCAL's native `implementation-status` field instead of a custom prop.
   - Move every TALOS-specific prop (`source-*`, `bootstrap-source`, `groups`, …) into a TALOS namespace.
@@ -20,6 +20,7 @@ Effort: S / M / L
 - **PO decisions:** Q5.
 - **Namespace URI (PO, 2026-11-18):** `https://osiris-of-iris.github.io/talos/ns`.
 - **ADRs:** new ADR.
+- **Done** (branch `feat/native-status-namespace`, ADR-0044, PO answers 2026-12-07: names unchanged, status remarks editable, no warning for old-form data, metaschema constraints stay a separate ticket, nothing to migrate): by-components use OSCAL's native `implementation-status` (state + remarks, editor and detail page); the five TALOS props carry the TALOS `ns` via `src/models/talosProps.ts`, readers ignore un-namespaced ones; a source guard keeps the names in that module. TEST-NS-01, TEST-NS-02.
 
 ### [ ] #7 Bootstrap: real baseline and safe re-runs (M)
 - **Scope:**
@@ -82,7 +83,7 @@ Each ticket generates from SSP + catalog and adds a table editor (PO Q10). Each 
   - [ ] **#8 resolver:** use `sameDocument` / `documentIdKey` from `src/models/artifactIdentity.ts` for back-matter document-ids.
 - [ ] **Asset editing (S–M), from #4.** There is no in-app editor for single assets; edits need a JSON/CSV round-trip. If added, ADR-0042's merge rule (keep the user's entry) applies unchanged.
 - [ ] **Follow-ups from #3 (ADR-0040):**
-  - [ ] **OSCAL metaschema constraints (M–L).** The compliance check is JSON-schema only. Allowed values with `allow-other="no"` (e.g. TALOS props without `ns`, fixed by #6), cardinality rules (`by-component` for a `this-system` component) and cross-reference checks are not validated.
+  - [ ] **OSCAL metaschema constraints (M–L).** The compliance check is JSON-schema only. Allowed values with `allow-other="no"` (TALOS props now carry `ns` since #6 / ADR-0044, so they are out of scope here), cardinality rules (`by-component` for a `this-system` component) and cross-reference checks are not validated.
   - [ ] **Transitive compliance gate (S).** A compliant profile is accepted as an SSP baseline even when a catalog it resolves through is not compliant; gate the resolved chain, not only the picked artifact.
   - [x] **`this-system` component default (S).** Decided by the PO on 2026-12-05 and done in #3b (setting, default on; ADR-0023 amendment).
   - [ ] **Assessment-layer schemas (#11).** Bundle the AP/AR/POA&M schemas with #11a–c; SSP → AP is a new consumption point (`useGatedSelection`).
@@ -101,8 +102,6 @@ Each ticket generates from SSP + catalog and adds a table editor (PO Q10). Each 
 
 | Date | Topic | Decision | ADR goes with |
 |------|-------|----------|---------------|
-| 2026-11-16 | implementation-status | Native OSCAL field, TALOS namespace for props, no old form | #6 |
-| 2026-11-18 | TALOS namespace URI | `https://osiris-of-iris.github.io/talos/ns` | #6 |
 | 2026-11-16 | Bootstrap re-run | Ask: create from scratch or update existing SSPs | #7 |
 | 2026-11-16 | Bootstrap profile | BSI-style generates per-category profiles; NIST-style picks a profile | #7 |
 | 2026-11-16 | Portable references | Yes | #8 |

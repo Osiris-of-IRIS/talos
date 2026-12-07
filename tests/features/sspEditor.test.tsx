@@ -6,6 +6,7 @@
  * Covers TEST-SSP-03.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { TALOS_NS } from '@/models/talosProps';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
@@ -221,7 +222,9 @@ describe('control implementation — requirements, by-components, status', () =>
     await waitFor(() => expect(within(screen.getByTestId('bc-component-select')).getByText('nginx')).toBeInTheDocument());
     await user.selectOptions(screen.getByTestId('bc-component-select'), 'nginx');
     await user.type(screen.getByTestId('bc-description-textarea'), 'nginx enforces password policy.');
+    expect(screen.getByTestId('bc-status-remarks-textarea')).toBeDisabled();
     await user.selectOptions(screen.getByTestId('bc-status'), 'implemented');
+    await user.type(screen.getByTestId('bc-status-remarks-textarea'), 'Verified in the last audit.');
 
     await user.click(screen.getByTestId('save-ssp'));
     await waitFor(() => expect(screen.getByTestId('detail-landed')).toBeInTheDocument());
@@ -232,7 +235,9 @@ describe('control implementation — requirements, by-components, status', () =>
     const bc = ir.byComponents![0]!;
     expect(bc.description).toBe('nginx enforces password policy.');
     expect(bc.componentUuid).toBe(ssp.systemImplementation.components.find((c) => c.title === 'nginx')!.uuid);
-    expect(bc.props?.find((p) => p.name === 'implementation-status')?.value).toBe('implemented');
+    // native OSCAL field with remarks (ADR-0044, PO Q2 2026-12-07); no old-form prop
+    expect(bc.implementationStatus).toEqual({ state: 'implemented', remarks: 'Verified in the last audit.' });
+    expect(bc.props ?? []).toEqual([]);
   });
 
   it('prefills a new by-component\'s description from the source component\'s matching requirement (item 3, ADR-0028)', async () => {
@@ -459,9 +464,9 @@ describe('loaded (existing) SSP — sections and rows collapsed by default', () 
               description: 'Reverse proxy and web server.',
               status: { state: 'operational' },
               props: [
-                { name: 'source-component-definition-uuid', value: cdUuid },
-                { name: 'source-component-uuid', value: compUuid },
-                { name: 'source-snapshot', value: 'deadbeef' }, // deliberately stale vs. live source
+                { name: 'source-component-definition-uuid', value: cdUuid, ns: TALOS_NS },
+                { name: 'source-component-uuid', value: compUuid, ns: TALOS_NS },
+                { name: 'source-snapshot', value: 'deadbeef', ns: TALOS_NS }, // deliberately stale vs. live source
               ],
             },
           ],
@@ -516,7 +521,7 @@ describe('group membership (T-512, ADR-0037)', () => {
     await waitFor(() => expect(screen.getByTestId('detail-landed')).toBeInTheDocument());
 
     const rec = (await sspRepo().getAll())[0]!;
-    expect(rec.artifact.metadata.props).toEqual([{ name: 'groups', value: 'g1' }]);
+    expect(rec.artifact.metadata.props).toEqual([{ name: 'groups', value: 'g1', ns: TALOS_NS }]);
   });
 
   it('shows the resolved asset-type read-only when the loaded SSP has an inventory-item carrying one', async () => {
@@ -599,7 +604,7 @@ describe('apply to... propagation (T-512, ADR-0037)', () => {
     const sourceUuid = 'ssp-source';
     const source: SystemSecurityPlan = {
       uuid: sourceUuid,
-      metadata: { title: 'Source SSP', version: '1.0.0', oscalVersion: '1.2.2', props: [{ name: 'groups', value: 'g1' }] },
+      metadata: { title: 'Source SSP', version: '1.0.0', oscalVersion: '1.2.2', props: [{ name: 'groups', value: 'g1', ns: TALOS_NS }] },
       importProfile: { href: '' },
       systemCharacteristics: sharedCharacteristics,
       systemImplementation: { users: [], components: [sourceSc] },
@@ -610,7 +615,7 @@ describe('apply to... propagation (T-512, ADR-0037)', () => {
             uuid: 'ir-1',
             controlId: 'CTRL-1',
             byComponents: [
-              { uuid: 'bc-1', componentUuid: sourceSc.uuid, description: 'new description', props: [{ name: 'implementation-status', value: 'planned' }] },
+              { uuid: 'bc-1', componentUuid: sourceSc.uuid, description: 'new description', implementationStatus: { state: 'planned', remarks: 'Next sprint.' } },
             ],
           },
         ],
@@ -622,7 +627,7 @@ describe('apply to... propagation (T-512, ADR-0037)', () => {
     const targetUuid = 'ssp-target';
     const target: SystemSecurityPlan = {
       uuid: targetUuid,
-      metadata: { title: 'Target SSP', version: '1.0.0', oscalVersion: '1.2.2', props: [{ name: 'groups', value: 'g1' }] },
+      metadata: { title: 'Target SSP', version: '1.0.0', oscalVersion: '1.2.2', props: [{ name: 'groups', value: 'g1', ns: TALOS_NS }] },
       importProfile: { href: '' },
       systemCharacteristics: sharedCharacteristics,
       systemImplementation: { users: [], components: [targetSc] },
@@ -646,7 +651,7 @@ describe('apply to... propagation (T-512, ADR-0037)', () => {
     const rec = (await sspRepo().get(targetUuid))!;
     const bc = rec.artifact.controlImplementation.implementedRequirements[0]!.byComponents![0]!;
     expect(bc.description).toBe('new description');
-    expect(bc.props).toEqual([{ name: 'implementation-status', value: 'planned' }]);
+    expect(bc.implementationStatus).toEqual({ state: 'planned', remarks: 'Next sprint.' });
   });
 
   it('propagates a component import to another SSP in the same group', async () => {
@@ -657,7 +662,7 @@ describe('apply to... propagation (T-512, ADR-0037)', () => {
     const sourceUuid = 'ssp-source-2';
     const source: SystemSecurityPlan = {
       uuid: sourceUuid,
-      metadata: { title: 'Source SSP 2', version: '1.0.0', oscalVersion: '1.2.2', props: [{ name: 'groups', value: 'g1' }] },
+      metadata: { title: 'Source SSP 2', version: '1.0.0', oscalVersion: '1.2.2', props: [{ name: 'groups', value: 'g1', ns: TALOS_NS }] },
       importProfile: { href: '' },
       systemCharacteristics: sharedCharacteristics,
       systemImplementation: { users: [], components: [sourceSc] },
@@ -668,7 +673,7 @@ describe('apply to... propagation (T-512, ADR-0037)', () => {
     const targetUuid = 'ssp-target-2';
     const target: SystemSecurityPlan = {
       uuid: targetUuid,
-      metadata: { title: 'Target SSP 2', version: '1.0.0', oscalVersion: '1.2.2', props: [{ name: 'groups', value: 'g1' }] },
+      metadata: { title: 'Target SSP 2', version: '1.0.0', oscalVersion: '1.2.2', props: [{ name: 'groups', value: 'g1', ns: TALOS_NS }] },
       importProfile: { href: '' },
       systemCharacteristics: sharedCharacteristics,
       systemImplementation: { users: [], components: [] },

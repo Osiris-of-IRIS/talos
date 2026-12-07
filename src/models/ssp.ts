@@ -126,11 +126,21 @@ export interface SystemImplementation {
   remarks?: MarkupMultiline;
 }
 
+/** OSCAL `implementation-status` (by-component only in the SSP model): `state` is required by the
+ * schema; the five NIST values are `IMPLEMENTATION_STATUS_VALUES`, others are allowed (`allow-other`)
+ * and count as unspecified in TALOS aggregations. Decision IDs: ADR-0044. */
+export interface ImplementationStatusField {
+  state: string;
+  remarks?: MarkupMultiline;
+}
+
 export interface ByComponent {
   componentUuid: string;
   uuid: string;
   description: MarkupMultiline;
   props?: Prop[];
+  /** Native OSCAL field (ADR-0044, replaces the former `implementation-status` prop of ADR-0023 §4). */
+  implementationStatus?: ImplementationStatusField;
   links?: Link[];
   setParameters?: { paramId: string; values?: string[] }[];
   responsibleRoles?: ResponsibleRole[];

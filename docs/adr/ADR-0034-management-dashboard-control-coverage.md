@@ -1,6 +1,7 @@
 # ADR-0034: Management Dashboard — Page Shell, Charting Dependency & Control Coverage Aggregation
 
 - **Status:** Approved
+  — amended 2026-12-07: Control Coverage reads the native `by-component.implementation-status` field (ADR-0044)
 - **Date:** 2026-07-12
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0034 (references ADR-0002, ADR-0006, ADR-0010, ADR-0011, ADR-0023, ADR-0029)

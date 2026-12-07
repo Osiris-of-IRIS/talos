@@ -32,7 +32,7 @@ function catalog(uuid: string, controls: Control[]): StoredArtifact<Catalog> {
 }
 
 function bc(status: string): ByComponent {
-  return { componentUuid: 'c1', uuid: `bc-${Math.random()}`, description: '', props: [{ name: 'implementation-status', value: status }] };
+  return { componentUuid: 'c1', uuid: `bc-${Math.random()}`, description: '', implementationStatus: { state: status } };
 }
 
 function requirement(controlId: string, status: string): SspImplementedRequirement {

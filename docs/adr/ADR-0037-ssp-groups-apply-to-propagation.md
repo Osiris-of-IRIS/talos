@@ -1,6 +1,7 @@
 # ADR-0037: SSP Groups & "Apply to..." Change Propagation
 
 - **Status:** Approved
+  — amended 2026-12-07: the `groups` prop carries the TALOS `ns`; Apply-to copies the native status with its remarks (ADR-0044)
 - **Date:** 2026-07-13
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0037 (references ADR-0003, ADR-0004, ADR-0011, ADR-0023, ADR-0031)

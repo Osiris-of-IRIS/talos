@@ -51,7 +51,7 @@ function sspWithWiredComponent(uuid: string, title: string, controlId: string, s
         uuid: 'bc-1',
         componentUuid: sc.uuid,
         description: 'old description',
-        ...(status ? { props: [{ name: 'implementation-status', value: status }] } : {}),
+        ...(status ? { implementationStatus: { state: status } } : {}),
       },
     ],
   });
@@ -129,7 +129,7 @@ describe('propagateByComponentField', () => {
     const result = await propagateByComponentField(
       sourceComponent,
       'CTRL-1',
-      'implemented',
+      { state: 'implemented' },
       'new description',
       [{ uuid: 's2', type: 'systemSecurityPlan', origin: 'user', createdAt: '', updatedAt: '', artifact: target }],
     );
@@ -139,7 +139,8 @@ describe('propagateByComponentField', () => {
     const rec = (await sspRepo().get('s2'))!;
     const bc = rec.artifact.controlImplementation.implementedRequirements[0]!.byComponents![0]!;
     expect(bc.description).toBe('new description');
-    expect(bc.props).toEqual([{ name: 'implementation-status', value: 'implemented' }]);
+    expect(bc.implementationStatus).toEqual({ state: 'implemented' });
+    expect(bc.props ?? []).toEqual([]);
   });
 
   it('skips a target missing the control-id, with a reason', async () => {
@@ -147,7 +148,7 @@ describe('propagateByComponentField', () => {
     const target = blankSsp('s2', 'Target');
     const sourceComponent = source.systemImplementation.components[0]!;
 
-    const result = await propagateByComponentField(sourceComponent, 'CTRL-1', 'implemented', 'x', [
+    const result = await propagateByComponentField(sourceComponent, 'CTRL-1', { state: 'implemented' }, 'x', [
       { uuid: 's2', type: 'systemSecurityPlan', origin: 'user', createdAt: '', updatedAt: '', artifact: target },
     ]);
 
@@ -161,7 +162,7 @@ describe('propagateByComponentField', () => {
     target.controlImplementation.implementedRequirements.push({ uuid: 'ir-x', controlId: 'CTRL-1', byComponents: [] });
     const sourceComponent = source.systemImplementation.components[0]!;
 
-    const result = await propagateByComponentField(sourceComponent, 'CTRL-1', 'implemented', 'x', [
+    const result = await propagateByComponentField(sourceComponent, 'CTRL-1', { state: 'implemented' }, 'x', [
       { uuid: 's2', type: 'systemSecurityPlan', origin: 'user', createdAt: '', updatedAt: '', artifact: target },
     ]);
 
@@ -173,7 +174,7 @@ describe('propagateByComponentField', () => {
     const handAuthored = { uuid: 'sc-1', type: 'software', title: 'Hand-authored', description: 'x', status: { state: 'operational' } };
     const target = blankSsp('s2', 'Target');
 
-    const result = await propagateByComponentField(handAuthored, 'CTRL-1', 'implemented', 'x', [
+    const result = await propagateByComponentField(handAuthored, 'CTRL-1', { state: 'implemented' }, 'x', [
       { uuid: 's2', type: 'systemSecurityPlan', origin: 'user', createdAt: '', updatedAt: '', artifact: target },
     ]);
 

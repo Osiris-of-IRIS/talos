@@ -78,7 +78,7 @@ describe('DashboardPage — Control Coverage with data', () => {
           {
             uuid: 'r1',
             controlId: 'C-1',
-            byComponents: [{ componentUuid: 'c1', uuid: 'bc1', description: '', props: [{ name: 'implementation-status', value: 'implemented' }] }],
+            byComponents: [{ componentUuid: 'c1', uuid: 'bc1', description: '', implementationStatus: { state: 'implemented' } }],
           },
         ],
       },
@@ -105,7 +105,7 @@ describe('DashboardPage — Control Coverage with data', () => {
           {
             uuid: 'r1',
             controlId: 'C-1',
-            byComponents: [{ componentUuid: 'c1', uuid: 'bc1', description: '', props: [{ name: 'implementation-status', value: 'implemented' }] }],
+            byComponents: [{ componentUuid: 'c1', uuid: 'bc1', description: '', implementationStatus: { state: 'implemented' } }],
           },
         ],
       },
@@ -155,7 +155,7 @@ describe('DashboardPage — Risk Coverage (ADR-0035)', () => {
           {
             uuid: 'r1',
             controlId: 'C1',
-            byComponents: [{ componentUuid: 'c1', uuid: 'bc1', description: '', props: [{ name: 'implementation-status', value: 'implemented' }] }],
+            byComponents: [{ componentUuid: 'c1', uuid: 'bc1', description: '', implementationStatus: { state: 'implemented' } }],
           },
         ],
       },

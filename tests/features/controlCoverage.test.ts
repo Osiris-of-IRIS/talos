@@ -1,6 +1,6 @@
 /**
  * Management Dashboard — Control Coverage aggregation (ADR-0034, DASH-002): per-control
- * worst-status-wins reduction over by-component `implementation-status` (ADR-0023), the
+ * worst-status-wins reduction over by-component `implementation-status` (native field, ADR-0023/ADR-0044), the
  * `not-applicable` special-casing, the `unspecified` bucket, and workspace + per-SSP totals.
  * Covers TEST-DASH-02.
  */
@@ -14,7 +14,7 @@ function bc(status?: string): ByComponent {
     componentUuid: 'comp-1',
     uuid: `bc-${Math.random()}`,
     description: '',
-    ...(status !== undefined ? { props: [{ name: 'implementation-status', value: status }] } : {}),
+    ...(status !== undefined ? { implementationStatus: { state: status } } : {}),
   };
 }
 
@@ -42,7 +42,7 @@ describe('controlBucket', () => {
     expect(controlBucket(requirement('C-1', []))).toBe('unspecified');
   });
 
-  it('buckets a control whose by-components have no implementation-status prop as unspecified', () => {
+  it('buckets a control whose by-components have no implementation-status as unspecified', () => {
     expect(controlBucket(requirement('C-1', [bc(undefined), bc(undefined)]))).toBe('unspecified');
   });
 

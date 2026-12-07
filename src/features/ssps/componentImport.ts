@@ -1,21 +1,19 @@
 /**
  * SSP system-implementation components are imported (copied) from workspace component-definitions
- * rather than authored from scratch, and by-components carry an OSCAL `implementation-status`
- * prop. Decision IDs: ADR-0003, ADR-0011 (Δ staleness symbol), ADR-0023.
+ * rather than authored from scratch, and by-components carry OSCAL's native `implementation-status`
+ * field (state + optional remarks). Decision IDs: ADR-0003, ADR-0011 (Δ staleness symbol),
+ * ADR-0023, ADR-0044.
  *
- * Provenance + a content-hash "snapshot" are stored as OSCAL `props[]` on the imported
- * SystemComponent (no model-shape changes, so round-trip fidelity to real OSCAL tooling is
- * preserved). `componentStaleness` recomputes the hash of the *current* source component and
+ * Provenance + a content-hash "snapshot" are stored as TALOS-namespaced `props[]` on the imported
+ * SystemComponent (ADR-0044; no model-shape changes, so round-trip fidelity to real OSCAL tooling
+ * is preserved). `componentStaleness` recomputes the hash of the *current* source component and
  * compares it against the stored snapshot to detect drift since import.
  */
 import type { StoredArtifact } from '@/data/db';
 import type { ComponentDefinition, DefinedComponent } from '@/models/componentDefinition';
 import type { SystemComponent, ByComponent } from '@/models/ssp';
-
-const PROP_CD_UUID = 'source-component-definition-uuid';
-const PROP_COMPONENT_UUID = 'source-component-uuid';
-const PROP_SNAPSHOT = 'source-snapshot';
-const PROP_IMPLEMENTATION_STATUS = 'implementation-status';
+import type { Prop } from '@/models/oscalBase';
+import { TALOS_PROP, getTalosProp, withTalosProp } from '@/models/talosProps';
 
 export type ComponentStaleness = 'fresh' | 'stale' | 'missing' | 'not-imported';
 
@@ -42,8 +40,11 @@ export function hashComponentContent(title: string, type: string, description: s
   return fnv1a(JSON.stringify({ title, type, description }));
 }
 
-function propValue(props: { name: string; value: string }[] | undefined, name: string): string | undefined {
-  return props?.find((p) => p.name === name)?.value;
+/** `props` with the three provenance props set (any earlier TALOS provenance replaced). */
+function withProvenance(props: readonly Prop[] | undefined, cdUuid: string, componentUuid: string, snapshot: string): Prop[] {
+  let next = withTalosProp(props, TALOS_PROP.sourceComponentDefinitionUuid, cdUuid);
+  next = withTalosProp(next, TALOS_PROP.sourceComponentUuid, componentUuid);
+  return withTalosProp(next, TALOS_PROP.sourceSnapshot, snapshot);
 }
 
 /** Import (copy) a component-definition's component into the SSP as a new SystemComponent. */
@@ -57,14 +58,12 @@ export function importComponentFromDefinition(
     title: component.title,
     description: component.description,
     status: { state: 'operational' },
-    props: [
-      { name: PROP_CD_UUID, value: componentDefinitionUuid },
-      { name: PROP_COMPONENT_UUID, value: component.uuid },
-      {
-        name: PROP_SNAPSHOT,
-        value: hashComponentContent(component.title, component.type, component.description),
-      },
-    ],
+    props: withProvenance(
+      undefined,
+      componentDefinitionUuid,
+      component.uuid,
+      hashComponentContent(component.title, component.type, component.description),
+    ),
   };
 }
 
@@ -76,9 +75,9 @@ export interface ComponentProvenance {
 
 /** Read back the provenance props written by `importComponentFromDefinition`, if present. */
 export function getComponentProvenance(sc: SystemComponent): ComponentProvenance | undefined {
-  const componentDefinitionUuid = propValue(sc.props, PROP_CD_UUID);
-  const componentUuid = propValue(sc.props, PROP_COMPONENT_UUID);
-  const snapshot = propValue(sc.props, PROP_SNAPSHOT);
+  const componentDefinitionUuid = getTalosProp(sc.props, TALOS_PROP.sourceComponentDefinitionUuid);
+  const componentUuid = getTalosProp(sc.props, TALOS_PROP.sourceComponentUuid);
+  const snapshot = getTalosProp(sc.props, TALOS_PROP.sourceSnapshot);
   if (!componentDefinitionUuid || !componentUuid || !snapshot) return undefined;
   return { componentDefinitionUuid, componentUuid, snapshot };
 }
@@ -114,14 +113,12 @@ export function refreshComponentFromSource(sc: SystemComponent, source: DefinedC
     title: source.title,
     type: source.type,
     description: source.description,
-    props: [
-      ...(sc.props ?? []).filter(
-        (p) => ![PROP_CD_UUID, PROP_COMPONENT_UUID, PROP_SNAPSHOT].includes(p.name),
-      ),
-      { name: PROP_CD_UUID, value: prov?.componentDefinitionUuid ?? '' },
-      { name: PROP_COMPONENT_UUID, value: source.uuid },
-      { name: PROP_SNAPSHOT, value: hashComponentContent(source.title, source.type, source.description) },
-    ],
+    props: withProvenance(
+      sc.props,
+      prov?.componentDefinitionUuid ?? '',
+      source.uuid,
+      hashComponentContent(source.title, source.type, source.description),
+    ),
   };
 }
 
@@ -152,14 +149,38 @@ export function findMatchingRequirementDescription(
   return undefined;
 }
 
-/** The by-component's `implementation-status` prop (T-113), one of IMPLEMENTATION_STATUS_VALUES. */
+/** The by-component's native `implementation-status.state` (T-113, ADR-0044). Usually one of
+ * IMPLEMENTATION_STATUS_VALUES; an uploaded document may carry another value (`allow-other`). */
 export function getImplementationStatus(bc: ByComponent): string | undefined {
-  return propValue(bc.props, PROP_IMPLEMENTATION_STATUS);
+  return bc.implementationStatus?.state || undefined;
 }
 
-export function setImplementationStatus(bc: ByComponent, status: ImplementationStatus): ByComponent {
-  return {
-    ...bc,
-    props: [...(bc.props ?? []).filter((p) => p.name !== PROP_IMPLEMENTATION_STATUS), { name: PROP_IMPLEMENTATION_STATUS, value: status }],
-  };
+/** The by-component's `implementation-status.remarks` (PO Q2, 2026-12-07). */
+export function getImplementationStatusRemarks(bc: ByComponent): string | undefined {
+  return bc.implementationStatus?.remarks || undefined;
+}
+
+/** Without the field (OSCAL requires `state`, so a status without one is not kept). */
+function withoutImplementationStatus(bc: ByComponent): ByComponent {
+  const rest = { ...bc };
+  delete rest.implementationStatus;
+  return rest;
+}
+
+/**
+ * Set the state, keeping existing remarks; `undefined` removes the whole field, remarks included
+ * (OSCAL requires `state`).
+ */
+export function setImplementationStatus(bc: ByComponent, state: ImplementationStatus | undefined): ByComponent {
+  if (!state) return withoutImplementationStatus(bc);
+  return { ...bc, implementationStatus: { ...bc.implementationStatus, state } };
+}
+
+/** Set the remarks; blank removes them. Without a state nothing is stored (the UI disables the field). */
+export function setImplementationStatusRemarks(bc: ByComponent, remarks: string): ByComponent {
+  if (!bc.implementationStatus?.state) return bc;
+  const status = { ...bc.implementationStatus };
+  if (remarks.trim()) status.remarks = remarks;
+  else delete status.remarks;
+  return { ...bc, implementationStatus: status };
 }
