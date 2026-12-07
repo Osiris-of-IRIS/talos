@@ -591,7 +591,7 @@ suites:
     runner: vitest
     status: implemented
     feature: IMPL-002
-    adr_refs: [ADR-0001, ADR-0023, ADR-0040, ADR-0041]
+    adr_refs: [ADR-0001, ADR-0023, ADR-0040, ADR-0041, ADR-0044]
 
   # ---- Persistence & file I/O (PLAT-003) ------------------------------------------
   - id: TEST-PERS-01
@@ -861,7 +861,7 @@ suites:
     runner: vitest
     status: implemented
     feature: IMPL-002
-    adr_refs: [ADR-0001, ADR-0004, ADR-0023, ADR-0027, ADR-0028]
+    adr_refs: [ADR-0001, ADR-0004, ADR-0023, ADR-0027, ADR-0028, ADR-0044]
     golden: [tests/data/ssp-minimal.json]
 
   - id: TEST-SSP-02
@@ -880,7 +880,7 @@ suites:
     runner: vitest
     status: implemented
     feature: IMPL-002
-    adr_refs: [ADR-0001, ADR-0003, ADR-0017, ADR-0023, ADR-0024, ADR-0025, ADR-0028, ADR-0032, ADR-0033, ADR-0037]
+    adr_refs: [ADR-0001, ADR-0003, ADR-0017, ADR-0023, ADR-0024, ADR-0025, ADR-0028, ADR-0032, ADR-0033, ADR-0037, ADR-0044]
 
   - id: TEST-SSP-IMPORT-01
     title: "Component import + staleness (hash snapshot) + refresh + implementation-status props; findMatchingRequirementDescription prefill lookup"
@@ -889,7 +889,7 @@ suites:
     runner: vitest
     status: implemented
     feature: IMPL-002
-    adr_refs: [ADR-0001, ADR-0023, ADR-0028]
+    adr_refs: [ADR-0001, ADR-0023, ADR-0028, ADR-0044]
 
   - id: TEST-SSP-RES-01
     title: "SSP detail: resolved controls via <ControlDisplay> in a control|implementation table (ADR-0028), unresolved fallback"
@@ -926,7 +926,7 @@ suites:
     runner: vitest
     status: implemented
     feature: IMPL-002
-    adr_refs: [ADR-0001, ADR-0023, ADR-0031, ADR-0037]
+    adr_refs: [ADR-0001, ADR-0023, ADR-0031, ADR-0037, ADR-0044]
 
   # ---- Assessment layer (ASMT-00x) -----------------------------------------------
   - id: TEST-AP-01
@@ -1201,7 +1201,7 @@ suites:
     runner: vitest
     status: implemented
     feature: DASH-002
-    adr_refs: [ADR-0001, ADR-0006, ADR-0010, ADR-0023, ADR-0034]
+    adr_refs: [ADR-0001, ADR-0006, ADR-0010, ADR-0023, ADR-0034, ADR-0044]
 
   - id: TEST-DASH-04
     title: Dashboard page — Control Coverage tile renders totals/breakdown; Risk/Assessment tiles render as disabled placeholders
@@ -1387,3 +1387,21 @@ suites:
     status: implemented
     feature: PLAT-008
     adr_refs: [ADR-0001, ADR-0043, ADR-0005]
+
+  - id: TEST-NS-01
+    title: "TALOS namespace helpers: TALOS props carry ns, readers ignore same-named props without/with another ns; source guard — no TALOS prop name or old implementation-status prop outside talosProps.ts"
+    file: tests/models/talosProps.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0044]
+
+  - id: TEST-NS-02
+    title: "Native by-component implementation-status (+ remarks) and namespaced TALOS props across component import, bootstrap correlation, SSP groups, Apply-to propagation, Control Coverage; export document validates against NIST 1.2.3"
+    file: tests/features/nativeImplementationStatus.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0044, ADR-0023, ADR-0026, ADR-0034, ADR-0037, ADR-0040]

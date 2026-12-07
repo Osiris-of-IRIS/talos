@@ -2,6 +2,7 @@
  * SSP feature: store + list + detail. Decision IDs: ADR-0001, ADR-0004, ADR-0023.
  * Covers TEST-SSP-01 (feature_registry IMPL-002).
  */
+import { TALOS_NS } from '@/models/talosProps';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -166,6 +167,22 @@ describe('detail page', () => {
     expect(byComponent).toHaveTextContent('nginx enforces password policy for admin access.');
   });
 
+  it('shows the native implementation-status and its remarks (ADR-0044)', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- editing the untyped wire document
+    const plan = structuredClone(golden) as { 'system-security-plan': Record<string, any> };
+    const bc = plan['system-security-plan']['control-implementation']['implemented-requirements'][0]['by-components'][0];
+    bc['implementation-status'] = { state: 'partial', remarks: 'Admin VPN still open.' };
+    plan['system-security-plan'].uuid = 'bbbbbbbb-2222-4bbb-8bbb-bbbbbbbbbbbb';
+    const uuid = (await useSspsStore.getState().importFromText(JSON.stringify(plan))).uuid!;
+    renderDetailAt(uuid);
+    const user = userEvent.setup();
+    await user.click(await screen.findByTestId('ssp-section-control-impl-toggle'));
+
+    const byComponent = screen.getByTestId('ssp-by-component');
+    expect(byComponent).toHaveTextContent('Partial');
+    expect(screen.getByTestId('ssp-by-component-status-remarks')).toHaveTextContent('Admin VPN still open.');
+  });
+
   it('shows a staleness badge for an imported component whose source has changed', async () => {
     const cdUuid = 'cd-changed';
     await ArtifactRepository.forType<ComponentDefinition>('componentDefinition').create({
@@ -194,9 +211,9 @@ describe('detail page', () => {
                 description: 'Reverse proxy and web server.',
                 status: { state: 'operational' },
                 props: [
-                  { name: 'source-component-definition-uuid', value: cdUuid },
-                  { name: 'source-component-uuid', value: 'comp-nginx' },
-                  { name: 'source-snapshot', value: 'stale-hash' },
+                  { name: 'source-component-definition-uuid', value: cdUuid, ns: TALOS_NS },
+                  { name: 'source-component-uuid', value: 'comp-nginx', ns: TALOS_NS },
+                  { name: 'source-snapshot', value: 'stale-hash', ns: TALOS_NS },
                 ],
               },
             ],

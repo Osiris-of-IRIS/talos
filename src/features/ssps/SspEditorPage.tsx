@@ -36,7 +36,7 @@ import { SspControlImplementationEditor } from './SspControlImplementationEditor
 import { createBlankSsp } from './blank';
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
-import type { SystemSecurityPlan, SystemComponent } from '@/models/ssp';
+import type { ImplementationStatusField, SystemSecurityPlan, SystemComponent } from '@/models/ssp';
 import type { DefinedComponent } from '@/models/componentDefinition';
 
 const repo = () => ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan');
@@ -192,7 +192,7 @@ export function SspEditorPage() {
     scope: PropagationScope,
     component: SystemComponent,
     controlId: string,
-    status: string | undefined,
+    status: ImplementationStatusField | undefined,
     description: string,
   ) {
     const targets = resolveScopeTargets(scope, draft!.uuid, workspaceSsps, workspaceGroups);

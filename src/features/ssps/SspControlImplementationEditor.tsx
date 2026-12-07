@@ -15,7 +15,9 @@ import { EntitySearchField } from '@/shared/EntitySearchField';
 import type { SearchItem } from '@/shared/useEntitySearch';
 import {
   getImplementationStatus,
+  getImplementationStatusRemarks,
   setImplementationStatus,
+  setImplementationStatusRemarks,
   findMatchingRequirementDescription,
   IMPLEMENTATION_STATUS_VALUES,
 } from './componentImport';
@@ -24,7 +26,13 @@ import { ApplyToControl } from './ApplyToControl';
 import type { PropagationScope, PropagationResult } from './propagateChange';
 import type { StoredArtifact } from '@/data/db';
 import type { ComponentDefinition } from '@/models/componentDefinition';
-import type { SystemComponent, SspControlImplementation, SspImplementedRequirement, ByComponent } from '@/models/ssp';
+import type {
+  ByComponent,
+  ImplementationStatusField,
+  SspControlImplementation,
+  SspImplementedRequirement,
+  SystemComponent,
+} from '@/models/ssp';
 
 function uuid(): string {
   return globalThis.crypto.randomUUID();
@@ -47,7 +55,7 @@ interface Props {
     scope: PropagationScope,
     component: SystemComponent,
     controlId: string,
-    status: string | undefined,
+    status: ImplementationStatusField | undefined,
     description: string,
   ) => Promise<PropagationResult>;
 }
@@ -199,9 +207,10 @@ export function SspControlImplementationEditor({
                           value={getImplementationStatus(bc) ?? ''}
                           onChange={(e) =>
                             updateByComponent(irIdx, bcIdx, (b) =>
-                              e.target.value
-                                ? setImplementationStatus(b, e.target.value as (typeof IMPLEMENTATION_STATUS_VALUES)[number])
-                                : b,
+                              setImplementationStatus(
+                                b,
+                                (e.target.value || undefined) as (typeof IMPLEMENTATION_STATUS_VALUES)[number] | undefined,
+                              ),
                             )
                           }
                         >
@@ -212,13 +221,22 @@ export function SspControlImplementationEditor({
                             </option>
                           ))}
                         </select>
+                        <MarkupEditor
+                          dataTestId="bc-status-remarks"
+                          ariaLabel={t('bc_status_remarks_label')}
+                          placeholder={t(getImplementationStatus(bc) ? 'bc_status_remarks_label' : 'bc_status_remarks_needs_state')}
+                          rows={2}
+                          disabled={!getImplementationStatus(bc)}
+                          value={getImplementationStatusRemarks(bc) ?? ''}
+                          onChange={(v) => updateByComponent(irIdx, bcIdx, (b) => setImplementationStatusRemarks(b, v))}
+                        />
                         {applyToScopes && onApplyByComponentField && (() => {
                           const component = systemComponents.find((c) => c.uuid === bc.componentUuid);
                           return component ? (
                             <ApplyToControl
                               scopes={applyToScopes}
                               onApply={(scope) =>
-                                onApplyByComponentField(scope, component, ir.controlId, getImplementationStatus(bc), bc.description)
+                                onApplyByComponentField(scope, component, ir.controlId, bc.implementationStatus, bc.description)
                               }
                             />
                           ) : null;

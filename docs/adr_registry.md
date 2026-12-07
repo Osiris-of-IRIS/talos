@@ -27,10 +27,10 @@ the order decisions were made.
 | [ADR-0020](adr/ADR-0020-visual-theme-cretan-bronze.md) | Visual Theme — "Ancient Guardian" (Cretan Bronze Motif) | Approved — amended by ADR-0041 (theme in the user settings, not localStorage) | ADR-0020 |
 | [ADR-0021](adr/ADR-0021-control-id-resolution.md) | Control-ID Resolution (Literal ID vs. Alt-Identifier UUID Reference) | Approved | ADR-0021 |
 | [ADR-0022](adr/ADR-0022-markup-truncate-expand.md) | Markup Truncate-and-Expand Display Helper | Approved | ADR-0022 |
-| [ADR-0023](adr/ADR-0023-ssp-component-import-staleness.md) | SSP Component Import, Staleness Tracking & Implementation-Status Convention | Approved — §1 amended 2026-12-05 by the PO (seeded `this-system` component, setting from ADR-0041) | ADR-0023 |
+| [ADR-0023](adr/ADR-0023-ssp-component-import-staleness.md) | SSP Component Import, Staleness Tracking & Implementation-Status Convention | Approved — §1 amended 2026-12-05 by the PO (seeded `this-system` component, setting from ADR-0041); §2/§4 amended by ADR-0044 (namespaced provenance props, native `implementation-status`) | ADR-0023 |
 | [ADR-0024](adr/ADR-0024-editor-ux-polish.md) | Editor UX Polish — Markup Editor, Datalist Focus Fix, Back-Matter Source Resolution, Control-ID Typeahead | Approved | ADR-0024 |
 | [ADR-0025](adr/ADR-0025-universal-markup-editor-adoption.md) | Universal `<MarkupEditor>` Adoption for OSCAL `markup-multiline` Fields | Approved | ADR-0025 |
-| [ADR-0026](adr/ADR-0026-ssp-bootstrap-methodology.md) | SSP Bootstrap Assistant — Asset Model, Target-Object-Category Hierarchy & Generation Methodology | Approved — amended by ADR-0042 (shipped example can be merged; uploads still replace) and on 2026-12-06 (Generate waits for the category hierarchy) | ADR-0026 |
+| [ADR-0026](adr/ADR-0026-ssp-bootstrap-methodology.md) | SSP Bootstrap Assistant — Asset Model, Target-Object-Category Hierarchy & Generation Methodology | Approved — amended by ADR-0042 (shipped example can be merged; uploads still replace) and on 2026-12-06 (Generate waits for the category hierarchy); `bootstrap-source` namespaced by ADR-0044 | ADR-0026 |
 | [ADR-0027](adr/ADR-0027-bulk-artifact-selection.md) | Bulk Artifact Selection — Multi-Delete & Zip/CSV Bundle Download | Approved | ADR-0027 |
 | [ADR-0028](adr/ADR-0028-detail-editor-visual-unification.md) | Detail/Editor Visual Unification — Full-Width Nested Boxes, SSP Control\|Implementation Table, By-Component Description Prefill | Approved | ADR-0028 |
 | [ADR-0029](adr/ADR-0029-sidebar-navigation-branding.md) | Sidebar Navigation, Logo Branding, Configurable Hero Background | Approved | ADR-0029 |
@@ -38,16 +38,17 @@ the order decisions were made.
 | [ADR-0031](adr/ADR-0031-asset-inventory-oscal-alignment.md) | Asset Inventory Data Structure — OSCAL Alignment & Inventory-Item Generation | Approved | ADR-0031 |
 | [ADR-0032](adr/ADR-0032-profile-tailoring.md) | OSCAL Profile CRUD, Tailoring Model & the Profile Creation Assistant | Approved | ADR-0032 |
 | [ADR-0033](adr/ADR-0033-global-default-creator-settings.md) | Global Default Creator Identity & Settings Page | Approved — amended by ADR-0041 (stored in the versioned user settings) | ADR-0033 |
-| [ADR-0034](adr/ADR-0034-management-dashboard-control-coverage.md) | Management Dashboard — Page Shell, Charting Dependency & Control Coverage Aggregation | Approved | ADR-0034 |
+| [ADR-0034](adr/ADR-0034-management-dashboard-control-coverage.md) | Management Dashboard — Page Shell, Charting Dependency & Control Coverage Aggregation | Approved — amended by ADR-0044 (Control Coverage reads the native `implementation-status`) | ADR-0034 |
 | [ADR-0035](adr/ADR-0035-risk-coverage.md) | Risk Coverage — Per-SSP Threat/Control Aggregation & Threat Catalog Loader | Approved | ADR-0035 |
 | [ADR-0036](adr/ADR-0036-component-definition-assistant.md) | Component-Definition Creation Assistant (Single Component) | Approved | ADR-0036 |
-| [ADR-0037](adr/ADR-0037-ssp-groups-apply-to-propagation.md) | SSP Groups & "Apply to..." Change Propagation | Approved | ADR-0037 |
+| [ADR-0037](adr/ADR-0037-ssp-groups-apply-to-propagation.md) | SSP Groups & "Apply to..." Change Propagation | Approved — amended by ADR-0044 (namespaced `groups` prop; Apply-to copies the native status with remarks) | ADR-0037 |
 | [ADR-0038](adr/ADR-0038-profile-detail-control-filter.md) | Profile Detail Page Control Text Filter | Approved | ADR-0038 |
 | [ADR-0039](adr/ADR-0039-bsi-upstream-live-main-resilience.md) | BSI Upstream — Follow Live `main`, Layout-Aware Index, Non-Silent Failures (PO Q1) | Approved | ADR-0039 |
 | [ADR-0040](adr/ADR-0040-oscal-schema-validation-compliance-gate.md) | OSCAL Schema Validation, Draft Export and the Compliance Gate for Workflow Inputs (PO Q4, `$schema`) | Approved — amends ADR-0003, ADR-0007, ADR-0018, ADR-0019; amended 2026-12-05/06 by the PO (§1a TALOS rules: SSP import-profile = error, creator = warning; drafts never blocked, `-draft` suffix; `this-system`) | ADR-0040 |
 | [ADR-0041](adr/ADR-0041-user-settings-module.md) | User Settings Module — Typed, Versioned, Validated, Downloadable (PO backlog #3b) | Approved — amends ADR-0012, ADR-0020, ADR-0033 | ADR-0041 |
 | [ADR-0042](adr/ADR-0042-shipped-example-asset-workspace.md) | Shipped Example Asset Workspace — Bundled RecPlast Data, Replace/Merge Semantics (ticket #4) | Approved — amends ADR-0026 §2 (example can be merged, uploads still replace) | ADR-0042 |
 | [ADR-0043](adr/ADR-0043-artifact-identity-and-versioning.md) | Artifact Identity and Versioning — One Entry per OSCAL Document (ticket #5) | Approved — amends ADR-0005 (adopt once per document) and the upload uuid-collision rule (ADR-0004, technical design §5) | ADR-0043 |
+| [ADR-0044](adr/ADR-0044-native-implementation-status-and-talos-namespace.md) | Native OSCAL Implementation Status and TALOS-Namespaced Props (ticket #6) | Approved — amends ADR-0023 §2/§4, ADR-0026, ADR-0034, ADR-0037 | ADR-0044 |
 
 ## Notes
 

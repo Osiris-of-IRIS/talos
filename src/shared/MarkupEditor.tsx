@@ -13,6 +13,8 @@ interface MarkupEditorProps {
   dataTestId?: string;
   ariaLabel?: string;
   placeholder?: string;
+  /** Read-only and greyed out, toolbar included (e.g. status remarks before a state is chosen). */
+  disabled?: boolean;
 }
 
 interface Wrap {
@@ -27,7 +29,7 @@ function wrapSelection(value: string, start: number, end: number, wrap: Wrap): {
   return { next, selStart: start + wrap.before.length, selEnd: start + wrap.before.length + selected.length };
 }
 
-export function MarkupEditor({ value, onChange, multiline = true, rows = 5, dataTestId, ariaLabel, placeholder }: MarkupEditorProps) {
+export function MarkupEditor({ value, onChange, multiline = true, rows = 5, dataTestId, ariaLabel, placeholder, disabled = false }: MarkupEditorProps) {
   const { t } = useI18n();
   const [previewing, setPreviewing] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -47,16 +49,16 @@ export function MarkupEditor({ value, onChange, multiline = true, rows = 5, data
   return (
     <div className="markup-editor" data-testid={tid}>
       <div className="markup-editor-toolbar" role="toolbar" aria-label={t('me_toolbar_label')}>
-        <button type="button" data-testid={`${tid}-bold`} title={t('me_bold_title')} aria-label={t('me_bold_title')} onClick={() => applyWrap({ before: '**', after: '**', placeholder: 'bold' })}>
+        <button type="button" data-testid={`${tid}-bold`} disabled={disabled} title={t('me_bold_title')} aria-label={t('me_bold_title')} onClick={() => applyWrap({ before: '**', after: '**', placeholder: 'bold' })}>
           <strong>B</strong>
         </button>
-        <button type="button" data-testid={`${tid}-italic`} title={t('me_italic_title')} aria-label={t('me_italic_title')} onClick={() => applyWrap({ before: '*', after: '*', placeholder: 'italic' })}>
+        <button type="button" data-testid={`${tid}-italic`} disabled={disabled} title={t('me_italic_title')} aria-label={t('me_italic_title')} onClick={() => applyWrap({ before: '*', after: '*', placeholder: 'italic' })}>
           <em>i</em>
         </button>
-        <button type="button" data-testid={`${tid}-code`} title={t('me_code_title')} aria-label={t('me_code_title')} onClick={() => applyWrap({ before: '`', after: '`', placeholder: 'code' })}>
+        <button type="button" data-testid={`${tid}-code`} disabled={disabled} title={t('me_code_title')} aria-label={t('me_code_title')} onClick={() => applyWrap({ before: '`', after: '`', placeholder: 'code' })}>
           {'</>'}
         </button>
-        <button type="button" data-testid={`${tid}-link`} title={t('me_link_title')} aria-label={t('me_link_title')} onClick={() => applyWrap({ before: '[', after: '](https://)', placeholder: 'link' })}>
+        <button type="button" data-testid={`${tid}-link`} disabled={disabled} title={t('me_link_title')} aria-label={t('me_link_title')} onClick={() => applyWrap({ before: '[', after: '](https://)', placeholder: 'link' })}>
           🔗
         </button>
         <button
@@ -81,6 +83,7 @@ export function MarkupEditor({ value, onChange, multiline = true, rows = 5, data
           aria-label={ariaLabel}
           placeholder={placeholder}
           rows={rows}
+          disabled={disabled}
           value={value}
           onChange={(e) => onChange(e.target.value)}
         />

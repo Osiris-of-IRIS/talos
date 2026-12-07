@@ -1,5 +1,5 @@
 /**
- * SSP component import + staleness tracking + by-component implementation-status.
+ * SSP component import + staleness tracking + by-component implementation-status (native, ADR-0044).
  * Decision IDs: ADR-0001, ADR-0003, ADR-0011 (Δ staleness symbol). Covers TEST-SSP-IMPORT-01.
  *
  * Provenance/staleness are tracked via OSCAL `props[]` (no model-shape changes), so round-trip
@@ -109,7 +109,7 @@ describe('refreshComponentFromSource', () => {
   });
 });
 
-describe('implementation-status props (T-113)', () => {
+describe('implementation-status (T-113, native field per ADR-0044)', () => {
   it('lists the 5 OSCAL implementation-status values', () => {
     expect(IMPLEMENTATION_STATUS_VALUES).toEqual([
       'planned',
@@ -120,7 +120,7 @@ describe('implementation-status props (T-113)', () => {
     ]);
   });
 
-  it('get/set round-trip via a prop on the by-component', () => {
+  it('get/set round-trip via the native implementation-status field', () => {
     const bc: ByComponent = { componentUuid: 'x', uuid: 'bc-1', description: 'd' };
     expect(getImplementationStatus(bc)).toBeUndefined();
     const withStatus = setImplementationStatus(bc, 'partial');

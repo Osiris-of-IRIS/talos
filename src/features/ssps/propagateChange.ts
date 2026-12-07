@@ -17,19 +17,13 @@ import { ArtifactRepository } from '@/data/artifactRepository';
 import { descendantChain } from '@/data/sspGroupHierarchy';
 import { getSspGroupIds } from '@/data/sspGroupMembership';
 import { getSspAssetType } from './sspAssetType';
-import { getComponentProvenance, importComponentFromDefinition, setImplementationStatus } from './componentImport';
-import type { ImplementationStatus } from './componentImport';
+import { getComponentProvenance, importComponentFromDefinition } from './componentImport';
 import type { StoredArtifact } from '@/data/db';
 import type { SspGroup } from '@/models/sspGroup';
 import type { DefinedComponent } from '@/models/componentDefinition';
-import type { SystemComponent, SystemSecurityPlan } from '@/models/ssp';
+import type { ImplementationStatusField, SystemComponent, SystemSecurityPlan } from '@/models/ssp';
 
 const repo = () => ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan');
-
-/** Mirrors componentImport.ts's private PROP_IMPLEMENTATION_STATUS — only needed here to *clear*
- * the prop when the source by-component has no status set; `setImplementationStatus` (exported)
- * covers the set case. */
-const PROP_IMPLEMENTATION_STATUS = 'implementation-status';
 
 export interface PropagationScope {
   kind: 'assetType' | 'group';
@@ -79,7 +73,8 @@ function sameOrigin(sc: SystemComponent, sourceComponentDefUuid: string, sourceC
 }
 
 /**
- * Propagate one by-component's `implementation-status` + `description` to every target SSP that
+ * Propagate one by-component's native `implementation-status` (state and remarks, ADR-0044) +
+ * `description` to every target SSP that
  * already has a matching control-id wired to the same shared component. `sourceComponent` is the
  * *source* SSP's own SystemComponent (used only for its provenance props — its uuid is never
  * compared directly, since a per-SSP componentUuid never matches across two documents).
@@ -87,7 +82,7 @@ function sameOrigin(sc: SystemComponent, sourceComponentDefUuid: string, sourceC
 export async function propagateByComponentField(
   sourceComponent: SystemComponent,
   controlId: string,
-  status: string | undefined,
+  status: ImplementationStatusField | undefined,
   description: string,
   targets: StoredArtifact<SystemSecurityPlan>[],
 ): Promise<PropagationResult> {
@@ -122,9 +117,8 @@ export async function propagateByComponentField(
     const nextIr = next.controlImplementation.implementedRequirements.find((r) => r.controlId === controlId)!;
     const nextBc = nextIr.byComponents!.find((b) => matchingComponentUuids.has(b.componentUuid))!;
     nextBc.description = description;
-    nextBc.props = status
-      ? setImplementationStatus(nextBc, status as ImplementationStatus).props
-      : (nextBc.props ?? []).filter((p) => p.name !== PROP_IMPLEMENTATION_STATUS);
+    if (status?.state) nextBc.implementationStatus = structuredClone(status);
+    else delete nextBc.implementationStatus;
     next.metadata.lastModified = new Date().toISOString();
     await repo().update(target.uuid, next);
     result.updated.push(title);

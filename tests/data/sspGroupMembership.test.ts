@@ -1,6 +1,7 @@
 /**
  * An SSP's group membership, `metadata.props[name="groups"]` (T-512, ADR-0037). Covers TEST-SGRP-01.
  */
+import { TALOS_NS } from '@/models/talosProps';
 import { describe, it, expect } from 'vitest';
 import { getSspGroupIds, setSspGroupIds } from '@/data/sspGroupMembership';
 import type { SystemSecurityPlan } from '@/models/ssp';
@@ -30,7 +31,7 @@ describe('getSspGroupIds / setSspGroupIds', () => {
   it('round-trips multiple groups, comma-separated like a control tags prop', () => {
     const ssp = blankSsp();
     setSspGroupIds(ssp, ['g1', 'g2', 'g3']);
-    expect(ssp.metadata.props).toEqual([{ name: 'groups', value: 'g1, g2, g3' }]);
+    expect(ssp.metadata.props).toEqual([{ name: 'groups', value: 'g1, g2, g3', ns: TALOS_NS }]);
     expect(getSspGroupIds(ssp)).toEqual(['g1', 'g2', 'g3']);
   });
 
@@ -47,6 +48,6 @@ describe('getSspGroupIds / setSspGroupIds', () => {
     ssp.metadata.props = [{ name: 'other-prop', value: 'keep-me' }];
     setSspGroupIds(ssp, ['g1']);
     expect(ssp.metadata.props).toContainEqual({ name: 'other-prop', value: 'keep-me' });
-    expect(ssp.metadata.props).toContainEqual({ name: 'groups', value: 'g1' });
+    expect(ssp.metadata.props).toContainEqual({ name: 'groups', value: 'g1', ns: TALOS_NS });
   });
 });

@@ -78,7 +78,7 @@ describe('pure helpers', () => {
       componentUuid: thisSystem.uuid,
       uuid: globalThis.crypto.randomUUID(),
       description: 'Enforced system-wide.',
-      props: [{ name: 'implementation-status', value: 'implemented' }],
+      implementationStatus: { state: 'implemented' },
     });
     const loaded = await loadSchemaValidator('systemSecurityPlan');
     const ok = loaded!.validate(buildExportDocument('systemSecurityPlan', ssp));

@@ -29,6 +29,14 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
   code + params); the UI renders them with `src/shared/importMessages.ts` — never toast the
   English `message` `[ADR-0007, ADR-0012]`.
 - Preserve unknown-but-allowed fields; keep unresolved refs verbatim `[ADR-0003, ADR-0014]`.
+- **Use OSCAL's own field before inventing a prop** `[ADR-0044]`: e.g. a by-component's status is
+  the native `implementation-status` (`{state, remarks?}`), never a prop.
+- **TALOS props are namespaced** `[ADR-0044]`: a prop TALOS defines gets `ns` =
+  `TALOS_NS` (`https://osiris-of-iris.github.io/talos/ns`). Add its name to `TALOS_PROP` in
+  `src/models/talosProps.ts` and read/write it only via `getTalosProp` / `withTalosProp` /
+  `withoutTalosProp` — never spell the name out elsewhere (TEST-NS-01 fails). Readers are strict:
+  a same-named prop without `ns` is someone else's; ignore it and keep it. NIST- and BSI-defined
+  props (`asset-id`, `tags`, …) are not TALOS props and keep no `ns`.
 - **One notion of valid** `[ADR-0040]`: "compliant" = the export document (`buildExportDocument`)
   validates against the vendored NIST schema of its model. Never write a second validity check;
   use `checkRecordCompliance` / `checkArtifactCompliance` (src/data/complianceCheck.ts) and render

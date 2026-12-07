@@ -1,6 +1,8 @@
 # ADR-0023: SSP Component Import, Staleness Tracking & Implementation-Status Convention
 
-- **Status:** Approved — §1 amended 2026-12-05 by the product owner (seeded `this-system` component)
+- **Status:** Approved — §1 amended 2026-12-05 by the product owner (seeded `this-system` component);
+  §2 and §4 amended 2026-12-07 by ADR-0044 (provenance props carry the TALOS `ns`; the status is the
+  native OSCAL `by-component.implementation-status` field with optional remarks, not a prop)
 - **Date:** 2026-07-07
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0023 (references ADR-0003, ADR-0011, ADR-0016, ADR-0017)

@@ -342,6 +342,8 @@
   "bc_component_placeholder": "— select a component —",
   "bc_status_label": "Implementation status",
   "bc_status_placeholder": "— select a status —",
+  "bc_status_remarks_label": "Status remarks",
+  "bc_status_remarks_needs_state": "Choose a status first",
 
   "implementation_status_planned": "Planned",
   "implementation_status_implemented": "Implemented",

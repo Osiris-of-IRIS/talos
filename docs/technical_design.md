@@ -123,6 +123,14 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   import path for upload and adopt). TALOS writes a document-id (scheme
   `https://osiris-of-iris.github.io/talos/ns/document-id`, identifier = a uuid) on everything it
   creates and on every upload/adopt without one.
+- **TALOS props & native fields (ADR-0044):** TALOS uses OSCAL's own field where one exists — a
+  by-component's status is `implementation-status` (`{state, remarks?}`), which drives Control
+  Coverage and "Apply to…". Data OSCAL has no field for is a prop with `ns` =
+  `https://osiris-of-iris.github.io/talos/ns`: `source-component-definition-uuid`,
+  `source-component-uuid`, `source-snapshot` (imported SSP component), `bootstrap-source`
+  (`system-characteristics`), `groups` (SSP `metadata`). `src/models/talosProps.ts` is the only
+  module that names them; readers ignore same-named props without that `ns` and keep them. NIST- and
+  BSI-defined props keep no `ns`.
 - **Fidelity:** unknown-but-spec-allowed fields (props/links/remarks) preserved on round-trip;
   unresolved cross-artifact refs kept verbatim, never dropped `[ADR-0014]`.
 
