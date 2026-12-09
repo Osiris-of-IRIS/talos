@@ -9,8 +9,13 @@ Effort: S / M / L
 ---
 
 ## High Priority
+- [ ] Show the control label, not the id (S): When catalog controls carry a positional label prop (e.g. GC.1.2) the id is technical. Create a helper used everywhere controls are shown: It shows the label and id on hover. If no label is present, the id is shown.
+- [ ] Language and keywords (S). Read language to show a note when a document's language differs from the UI's, and offer the artifacts metadata.keywords as a filter in the library browser.
 
 ## Medium Priority
+- [ ] Keep the document-id when adopting, and detect new versions (M). Adopting OSCAL artifacts today makes a copy with a new uuid. Keep the source's document-ids entry, as a link to the source or as a second document-id, and compare version / last-modified with the library index, so a user sees "a newer version of this catalog/profile is published". Match document-ids by identifier, whatever the scheme. BSI uses the RFC 9562 scheme for new content, TALOS should use the same in its own artifacts.
+- [ ] Parameters (L). Render param inserts ({{ insert: param, … }}) in statements using a reusable statement helper that also renders OSCAL markup of the statement, honour the profile's set-parameters and constraints, and let an SSP's by-component set the remaining values from the select choices. Without this, BSI's tailored requirements read as placeholders in TALOS. Support OSCAL features of a paran, including nested params (a choice that inserts another param).
+- [ ] Reuse the validator's rules (M). TALOS's open "metaschema constraints" item overlaps BSIs published checks (allowed prop names, id uniqueness, released oscal-version). A shared rule file, or running the same checks in a Web Worker, avoids two tools disagreeing on what is valid.
 
 ### [x] #6 Native OSCAL implementation-status and namespaced TALOS props (M)
 - **Scope:**
@@ -33,6 +38,7 @@ Effort: S / M / L
 - **Scope:**
   - Exported back-matter resources carry `rlinks` and `document-ids`, so profile → catalog and SSP → profile references resolve outside TALOS.
   - The resolver uses rlinks and document-ids, so BSI's own profiles resolve too.
+  - Resolve back-matter resources by their document-id against the library index first, then by rlinks relative to the library. It works for the library on GitHub as well as offline.
 - **PO decisions:** Q8.
 
 ## Backlog / Tech Debt
@@ -57,6 +63,8 @@ Each ticket generates from SSP + catalog and adds a table editor (PO Q10). Each 
 - **Scope:** ISO 27001 → GS++ and IT-GS 2023 → GS++.
 - **Until then:** a clear, localized "not supported" message on upload.
 - **PO decisions:** Q11.
+
+- [ ] Assessment layer from OSCAL assessment objectives and methods (M, with todo #11). OSCAL controls can carry assessment-objective and assessment-method parts. An assessment-plan generator can take its test steps from them instead of free text.
 
 ### Smaller items
 
