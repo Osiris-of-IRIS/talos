@@ -1080,7 +1080,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0012, ADR-0026, ADR-0027, ADR-0031]
 
   - id: TEST-ASSET-05
-    title: "Shipped example asset workspace (RecPlast, 26 types / 97 assets) is field-for-field identical to the golden data, references only upstream target-object categories (snapshot @ c3f3785); desktop PCs -> IT-Systeme; N901/N902/U001 fully modeled"
+    title: "Shipped example asset workspace (RecPlast, 26 types / 97 assets) is field-for-field identical to the golden data, references only upstream target-object categories (snapshot @ 685defc); desktop PCs -> IT-Systeme; N901/N902/U001 fully modeled"
     file: tests/data/exampleAssetWorkspace.test.ts
     type: contract
     runner: vitest
@@ -1154,7 +1154,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0026, ADR-0039]
 
   - id: TEST-TOC-05
-    title: "Golden recplast mappings reference only upstream target-object categories (snapshot @ c3f3785); desktop PCs not mapped to Mobile Endgeräte; networks/staff mapped to Interne Netzsegmente / Externe Netzanschlüsse / Mitarbeitende"
+    title: "Golden recplast mappings reference only upstream target-object categories (snapshot @ 685defc); desktop PCs not mapped to Mobile Endgeräte; networks/staff mapped to Interne Netzsegmente / Externe Netzanschlüsse / Mitarbeitende"
     file: tests/data/goldenTargetObjectMappings.test.ts
     type: unit
     runner: vitest
@@ -1192,7 +1192,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0003, ADR-0026, ADR-0031, ADR-0032]
 
   - id: TEST-BOOTSTRAP-04
-    title: "BSI-style modeling of the shipped example (offline: BSI hierarchy snapshot + verbatim GS++ excerpt @ c3f3785): 97 asset SSPs + ISMS, N901/N902/U001 get their categories' controls incl. ancestors, desktop PCs no Mobile Endgeräte controls"
+    title: "BSI-style modeling of the shipped example (offline: BSI hierarchy snapshot + verbatim GS++ excerpt @ 685defc): 97 asset SSPs + ISMS, N901/N902/U001 get their categories' controls incl. ancestors, desktop PCs no Mobile Endgeräte controls"
     file: tests/features/bootstrapExampleBsiModeling.test.ts
     type: integration
     runner: vitest

@@ -3,8 +3,8 @@
     "uuid": "d3fb98e5-14c6-4522-975c-a9a605e46a37",
     "metadata": {
       "title": "Anwenderkatalog Grundschutz++ (excerpt for TEST-BOOTSTRAP-04)",
-      "last-modified": "2026-10-29T08:03:17.266980922Z",
-      "version": "2026-10-29T08:03:12.736989+00:00",
+      "last-modified": "2026-12-04T02:58:15Z",
+      "version": "2026-12-04T02:58:12.236022+00:00",
       "oscal-version": "1.1.3"
     },
     "groups": [
@@ -19,13 +19,13 @@
             "params": [
               {
                 "id": "gc.1.1-prm1",
+                "label": "einem anerkannten Standard",
                 "props": [
                   {
                     "name": "alt-identifier",
                     "value": "1334b334-6fad-4595-97eb-3bb27c13e64b"
                   }
                 ],
-                "label": "BSI Grundschutz++",
                 "values": [
                   "BSI Grundschutz++"
                 ]
@@ -38,13 +38,13 @@
               },
               {
                 "name": "sec_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
-                "value": "normal-SdT"
+                "value": "normal-SdT",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
               },
               {
                 "name": "effort_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
-                "value": "0"
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
               }
             ],
             "parts": [
@@ -54,28 +54,28 @@
                 "props": [
                   {
                     "name": "documentation",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
-                    "value": "ISMS-Regelwerk"
+                    "value": "ISMS-Regelwerk",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv"
                   },
                   {
                     "name": "result",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
-                    "value": "Verfahren und Regelungen zur Errichtung und Aufrechterhaltung eines ISMS"
+                    "value": "Verfahren und Regelungen zur Errichtung und Aufrechterhaltung eines ISMS",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
                   },
                   {
                     "name": "result_specification",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
-                    "value": "nach {{einem anerkannten Standard}}"
+                    "value": "nach {{einem anerkannten Standard}}",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
                   },
                   {
                     "name": "action_word",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
-                    "value": "verankern"
+                    "value": "verankern",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
                   },
                   {
                     "name": "modal_verb",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
-                    "value": "MUSS"
+                    "value": "MUSS",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
                   }
                 ],
                 "prose": "Governance und Compliance MUSS Verfahren und Regelungen zur Errichtung und Aufrechterhaltung eines ISMS nach {{ insert: param, gc.1.1-prm1 }} verankern."
@@ -98,13 +98,13 @@
               },
               {
                 "name": "sec_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
-                "value": "normal-SdT"
+                "value": "normal-SdT",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
               },
               {
                 "name": "effort_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
-                "value": "0"
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
               }
             ],
             "parts": [
@@ -114,28 +114,28 @@
                 "props": [
                   {
                     "name": "documentation",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
-                    "value": "Managementbericht"
+                    "value": "Managementbericht",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv"
                   },
                   {
                     "name": "result",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
-                    "value": "alle festgelegten Verfahren für das ISMS"
+                    "value": "alle festgelegten Verfahren für das ISMS",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
                   },
                   {
                     "name": "result_specification",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
-                    "value": "durch die Institutionsleitung"
+                    "value": "durch die Institutionsleitung",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
                   },
                   {
                     "name": "action_word",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
-                    "value": "autorisieren"
+                    "value": "autorisieren",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
                   },
                   {
                     "name": "modal_verb",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
-                    "value": "MUSS"
+                    "value": "MUSS",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
                   }
                 ],
                 "prose": "Governance und Compliance MUSS alle festgelegten Verfahren für das ISMS durch die Institutionsleitung autorisieren."
@@ -164,49 +164,49 @@
               },
               {
                 "name": "sec_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
-                "value": "normal-SdT"
+                "value": "normal-SdT",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
               },
               {
                 "name": "effort_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
-                "value": "4"
+                "value": "4",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
               },
               {
                 "name": "confidentiality",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "integrity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "availability",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "2"
+                "value": "2",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "authenticity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "0"
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "threats",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
-                "value": "G 0.16, G 0.18, G 0.17, G 0.45"
+                "value": "G 0.16, G 0.18, G 0.17, G 0.45",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv"
               },
               {
                 "name": "tags",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv",
-                "value": "Rogue Access Point"
+                "value": "Rogue Access Point",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv"
               }
             ],
             "links": [
               {
-                "href": "#DET.4.19",
-                "rel": "related"
+                "rel": "related",
+                "href": "#DET.4.19"
               }
             ],
             "parts": [
@@ -216,28 +216,28 @@
                 "props": [
                   {
                     "name": "target_object_categories",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
-                    "value": "Netze"
+                    "value": "Netze",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv"
                   },
                   {
                     "name": "documentation",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
-                    "value": "Konfigurationshistorie"
+                    "value": "Konfigurationshistorie",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv"
                   },
                   {
                     "name": "result",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
-                    "value": "das Aufdecken unautorisierter IT-Systeme"
+                    "value": "das Aufdecken unautorisierter IT-Systeme",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
                   },
                   {
                     "name": "action_word",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
-                    "value": "verankern"
+                    "value": "verankern",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
                   },
                   {
                     "name": "modal_verb",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
-                    "value": "SOLLTE"
+                    "value": "SOLLTE",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
                   }
                 ],
                 "prose": "Informationen und Assets für Netze SOLLTE das Aufdecken unautorisierter IT-Systeme verankern."
@@ -256,13 +256,13 @@
             "params": [
               {
                 "id": "asst.2.3.1-prm1",
+                "label": "eine zuständige Person oder Rolle",
                 "props": [
                   {
                     "name": "alt-identifier",
                     "value": "6bb52d8b-3e2d-4bdc-a917-d47db6bbfaab"
                   }
-                ],
-                "label": "eine zuständige Person oder Rolle"
+                ]
               }
             ],
             "props": [
@@ -272,38 +272,38 @@
               },
               {
                 "name": "sec_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
-                "value": "normal-SdT"
+                "value": "normal-SdT",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
               },
               {
                 "name": "effort_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
-                "value": "3"
+                "value": "3",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
               },
               {
                 "name": "confidentiality",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "integrity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "availability",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "2"
+                "value": "2",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "authenticity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "0"
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "threats",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
-                "value": "G 0.18, G 0.16, G 0.17, G 0.45"
+                "value": "G 0.18, G 0.16, G 0.17, G 0.45",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv"
               }
             ],
             "parts": [
@@ -313,33 +313,33 @@
                 "props": [
                   {
                     "name": "target_object_categories",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
-                    "value": "IT-Systeme"
+                    "value": "IT-Systeme",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv"
                   },
                   {
                     "name": "documentation",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
-                    "value": "Inventar Anwendungen"
+                    "value": "Inventar Anwendungen",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv"
                   },
                   {
                     "name": "result",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
-                    "value": "die Nutzung von Anwendungen auf diesen"
+                    "value": "die Nutzung von Anwendungen auf diesen",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
                   },
                   {
                     "name": "result_specification",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
-                    "value": "durch {{eine zuständige Person oder Rolle}}"
+                    "value": "durch {{eine zuständige Person oder Rolle}}",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
                   },
                   {
                     "name": "action_word",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
-                    "value": "autorisieren"
+                    "value": "autorisieren",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
                   },
                   {
                     "name": "modal_verb",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
-                    "value": "SOLLTE"
+                    "value": "SOLLTE",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
                   }
                 ],
                 "prose": "Informationen und Assets für IT-Systeme SOLLTE die Nutzung von Anwendungen auf diesen durch {{ insert: param, asst.2.3.1-prm1 }} autorisieren."
@@ -368,44 +368,44 @@
               },
               {
                 "name": "sec_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
-                "value": "normal-SdT"
+                "value": "normal-SdT",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
               },
               {
                 "name": "effort_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
-                "value": "2"
+                "value": "2",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
               },
               {
                 "name": "confidentiality",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "integrity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "availability",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "authenticity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "0"
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "threats",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
-                "value": "G 0.18"
+                "value": "G 0.18",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv"
               }
             ],
             "links": [
               {
-                "href": "#SENS.1.1",
-                "rel": "related"
+                "rel": "related",
+                "href": "#SENS.1.1"
               }
             ],
             "parts": [
@@ -415,28 +415,28 @@
                 "props": [
                   {
                     "name": "target_object_categories",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
-                    "value": "Nutzende"
+                    "value": "Nutzende",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv"
                   },
                   {
                     "name": "documentation",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
-                    "value": "Arbeitsanweisung"
+                    "value": "Arbeitsanweisung",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv"
                   },
                   {
                     "name": "result",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
-                    "value": "diese zu den Regelungen der Nutzung von Informationen und anderen Assets"
+                    "value": "diese zu den Regelungen der Nutzung von Informationen und anderen Assets",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
                   },
                   {
                     "name": "action_word",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
-                    "value": "anweisen"
+                    "value": "anweisen",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
                   },
                   {
                     "name": "modal_verb",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
-                    "value": "SOLLTE"
+                    "value": "SOLLTE",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
                   }
                 ],
                 "prose": "Informationen und Assets für Nutzende SOLLTE diese zu den Regelungen der Nutzung von Informationen und anderen Assets anweisen."
@@ -459,44 +459,44 @@
               },
               {
                 "name": "sec_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
-                "value": "normal-SdT"
+                "value": "normal-SdT",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
               },
               {
                 "name": "effort_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
-                "value": "2"
+                "value": "2",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
               },
               {
                 "name": "confidentiality",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "integrity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "availability",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "authenticity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "0"
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "threats",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
-                "value": "G 0.18, G 0.29"
+                "value": "G 0.18, G 0.29",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv"
               }
             ],
             "links": [
               {
-                "href": "#SENS.5.2",
-                "rel": "related"
+                "rel": "related",
+                "href": "#SENS.5.2"
               }
             ],
             "parts": [
@@ -506,28 +506,28 @@
                 "props": [
                   {
                     "name": "target_object_categories",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
-                    "value": "Nutzende"
+                    "value": "Nutzende",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv"
                   },
                   {
                     "name": "documentation",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
-                    "value": "Arbeitsanweisung"
+                    "value": "Arbeitsanweisung",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv"
                   },
                   {
                     "name": "result",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
-                    "value": "zur Weitergabe von Informationen nur bei Erforderlichkeit"
+                    "value": "zur Weitergabe von Informationen nur bei Erforderlichkeit",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
                   },
                   {
                     "name": "action_word",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
-                    "value": "anweisen"
+                    "value": "anweisen",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
                   },
                   {
                     "name": "modal_verb",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
-                    "value": "SOLLTE"
+                    "value": "SOLLTE",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
                   }
                 ],
                 "prose": "Informationen und Assets für Nutzende SOLLTE zur Weitergabe von Informationen nur bei Erforderlichkeit anweisen."
@@ -550,38 +550,38 @@
               },
               {
                 "name": "sec_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
-                "value": "normal-SdT"
+                "value": "normal-SdT",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
               },
               {
                 "name": "effort_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
-                "value": "3"
+                "value": "3",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
               },
               {
                 "name": "confidentiality",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "2"
+                "value": "2",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "integrity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "availability",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "authenticity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "0"
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "threats",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
-                "value": "G 0.18, G 0.19"
+                "value": "G 0.18, G 0.19",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv"
               }
             ],
             "parts": [
@@ -591,28 +591,28 @@
                 "props": [
                   {
                     "name": "target_object_categories",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
-                    "value": "IT-Systeme"
+                    "value": "IT-Systeme",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv"
                   },
                   {
                     "name": "documentation",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
-                    "value": "Arbeitsanweisung"
+                    "value": "Arbeitsanweisung",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv"
                   },
                   {
                     "name": "result",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
-                    "value": "Kennzeichnung ohne vertrauliche Daten"
+                    "value": "Kennzeichnung ohne vertrauliche Daten",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
                   },
                   {
                     "name": "action_word",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
-                    "value": "verankern"
+                    "value": "verankern",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
                   },
                   {
                     "name": "modal_verb",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
-                    "value": "SOLLTE"
+                    "value": "SOLLTE",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
                   }
                 ],
                 "prose": "Informationen und Assets für IT-Systeme SOLLTE Kennzeichnung ohne vertrauliche Daten verankern."
@@ -641,44 +641,44 @@
               },
               {
                 "name": "sec_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
-                "value": "erhöht"
+                "value": "erhöht",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
               },
               {
                 "name": "effort_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
-                "value": "4"
+                "value": "4",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
               },
               {
                 "name": "confidentiality",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "integrity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "availability",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "2"
+                "value": "2",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "authenticity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "0"
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "threats",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
-                "value": "G 0.31, G 0.25, G 0.28, G 0.21"
+                "value": "G 0.31, G 0.25, G 0.28, G 0.21",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv"
               }
             ],
             "links": [
               {
-                "href": "#SENS.8.6",
-                "rel": "related"
+                "rel": "related",
+                "href": "#SENS.8.6"
               }
             ],
             "parts": [
@@ -688,33 +688,33 @@
                 "props": [
                   {
                     "name": "target_object_categories",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
-                    "value": "Mitarbeitende"
+                    "value": "Mitarbeitende",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv"
                   },
                   {
                     "name": "documentation",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
-                    "value": "IT-Betriebskonzept"
+                    "value": "IT-Betriebskonzept",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv"
                   },
                   {
                     "name": "result",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
-                    "value": "bei Wartungen, die von Externen ohne Sicherheitsüberprüfung vorgenommen werden,"
+                    "value": "bei Wartungen, die von Externen ohne Sicherheitsüberprüfung vorgenommen werden,",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
                   },
                   {
                     "name": "result_specification",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
-                    "value": "zur Beaufsichtigung durch internes Personal"
+                    "value": "zur Beaufsichtigung durch internes Personal",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
                   },
                   {
                     "name": "action_word",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
-                    "value": "anweisen"
+                    "value": "anweisen",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
                   },
                   {
                     "name": "modal_verb",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
-                    "value": "KANN"
+                    "value": "KANN",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
                   }
                 ],
                 "prose": "Informationen und Assets für Mitarbeitende KANN bei Wartungen, die von Externen ohne Sicherheitsüberprüfung vorgenommen werden, zur Beaufsichtigung durch internes Personal anweisen."
@@ -743,38 +743,38 @@
               },
               {
                 "name": "sec_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
-                "value": "normal-SdT"
+                "value": "normal-SdT",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
               },
               {
                 "name": "effort_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
-                "value": "2"
+                "value": "2",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
               },
               {
                 "name": "confidentiality",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "2"
+                "value": "2",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "integrity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "availability",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "authenticity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "0"
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "threats",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
-                "value": "G 0.31, G 0.33, G 0.32, G 0.35"
+                "value": "G 0.31, G 0.33, G 0.32, G 0.35",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv"
               }
             ],
             "parts": [
@@ -784,28 +784,28 @@
                 "props": [
                   {
                     "name": "target_object_categories",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
-                    "value": "Mitarbeitende"
+                    "value": "Mitarbeitende",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv"
                   },
                   {
                     "name": "documentation",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
-                    "value": "Arbeitsvertrag"
+                    "value": "Arbeitsvertrag",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv"
                   },
                   {
                     "name": "result",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
-                    "value": "die vertrauliche Behandlung von Betriebs- und Geschäftsgeheimnissen"
+                    "value": "die vertrauliche Behandlung von Betriebs- und Geschäftsgeheimnissen",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
                   },
                   {
                     "name": "action_word",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
-                    "value": "vereinbaren"
+                    "value": "vereinbaren",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
                   },
                   {
                     "name": "modal_verb",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
-                    "value": "SOLLTE"
+                    "value": "SOLLTE",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
                   }
                 ],
                 "prose": "Personal für Mitarbeitende SOLLTE die vertrauliche Behandlung von Betriebs- und Geschäftsgeheimnissen vereinbaren."
@@ -834,38 +834,38 @@
               },
               {
                 "name": "sec_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
-                "value": "normal-SdT"
+                "value": "normal-SdT",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
               },
               {
                 "name": "effort_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
-                "value": "3"
+                "value": "3",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
               },
               {
                 "name": "confidentiality",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "integrity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "availability",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "authenticity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "0"
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "threats",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
-                "value": "G 0.18"
+                "value": "G 0.18",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv"
               }
             ],
             "parts": [
@@ -875,28 +875,28 @@
                 "props": [
                   {
                     "name": "target_object_categories",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
-                    "value": "Netze"
+                    "value": "Netze",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv"
                   },
                   {
                     "name": "documentation",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
-                    "value": "Gebäudedokumentation"
+                    "value": "Gebäudedokumentation",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv"
                   },
                   {
                     "name": "result",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
-                    "value": "für die Funktionsfähigkeit des Netzes erforderliche Systeme ausschließlich in Räumen für technische Infrastruktur"
+                    "value": "für die Funktionsfähigkeit des Netzes erforderliche Systeme ausschließlich in Räumen für technische Infrastruktur",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
                   },
                   {
                     "name": "action_word",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
-                    "value": "platzieren"
+                    "value": "platzieren",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
                   },
                   {
                     "name": "modal_verb",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
-                    "value": "SOLLTE"
+                    "value": "SOLLTE",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
                   }
                 ],
                 "prose": "Gebäudemanagement für Netze SOLLTE für die Funktionsfähigkeit des Netzes erforderliche Systeme ausschließlich in Räumen für technische Infrastruktur platzieren."
@@ -925,38 +925,38 @@
               },
               {
                 "name": "sec_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
-                "value": "normal-SdT"
+                "value": "normal-SdT",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
               },
               {
                 "name": "effort_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
-                "value": "3"
+                "value": "3",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
               },
               {
                 "name": "confidentiality",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "2"
+                "value": "2",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "integrity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "availability",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "authenticity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "0"
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "threats",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
-                "value": "G 0.18"
+                "value": "G 0.18",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv"
               }
             ],
             "parts": [
@@ -966,28 +966,28 @@
                 "props": [
                   {
                     "name": "target_object_categories",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
-                    "value": "Nutzende, Mobile Endgeräte"
+                    "value": "Nutzende, Mobile Endgeräte",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv"
                   },
                   {
                     "name": "documentation",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
-                    "value": "Schulungsplan"
+                    "value": "Schulungsplan",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv"
                   },
                   {
                     "name": "result",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
-                    "value": "gegen die Risiken der Nutzung öffentlicher WLANs"
+                    "value": "gegen die Risiken der Nutzung öffentlicher WLANs",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
                   },
                   {
                     "name": "action_word",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
-                    "value": "sensibilisieren"
+                    "value": "sensibilisieren",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
                   },
                   {
                     "name": "modal_verb",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
-                    "value": "SOLLTE"
+                    "value": "SOLLTE",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
                   }
                 ],
                 "prose": "Sensibilisierung für Nutzende von Mobilen Endgeräten SOLLTE gegen die Risiken der Nutzung öffentlicher WLANs sensibilisieren."
@@ -1010,38 +1010,38 @@
               },
               {
                 "name": "sec_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
-                "value": "normal-SdT"
+                "value": "normal-SdT",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
               },
               {
                 "name": "effort_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
-                "value": "2"
+                "value": "2",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
               },
               {
                 "name": "confidentiality",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "2"
+                "value": "2",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "integrity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "availability",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "authenticity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "0"
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "threats",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
-                "value": "G 0.18"
+                "value": "G 0.18",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv"
               }
             ],
             "parts": [
@@ -1051,28 +1051,28 @@
                 "props": [
                   {
                     "name": "target_object_categories",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
-                    "value": "Nutzende, Mobile Endgeräte"
+                    "value": "Nutzende, Mobile Endgeräte",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv"
                   },
                   {
                     "name": "documentation",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
-                    "value": "Schulungsplan"
+                    "value": "Schulungsplan",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv"
                   },
                   {
                     "name": "result",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
-                    "value": "gegen die Risiken der Nutzung unverschlüsselter WLANs"
+                    "value": "gegen die Risiken der Nutzung unverschlüsselter WLANs",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
                   },
                   {
                     "name": "action_word",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
-                    "value": "sensibilisieren"
+                    "value": "sensibilisieren",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
                   },
                   {
                     "name": "modal_verb",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
-                    "value": "SOLLTE"
+                    "value": "SOLLTE",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
                   }
                 ],
                 "prose": "Sensibilisierung für Nutzende von Mobilen Endgeräten SOLLTE gegen die Risiken der Nutzung unverschlüsselter WLANs sensibilisieren."
@@ -1101,53 +1101,53 @@
               },
               {
                 "name": "sec_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
-                "value": "normal-SdT"
+                "value": "normal-SdT",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
               },
               {
                 "name": "effort_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
-                "value": "3"
+                "value": "3",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
               },
               {
                 "name": "confidentiality",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "2"
+                "value": "2",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "integrity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "2"
+                "value": "2",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "availability",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "authenticity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "0"
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "threats",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
-                "value": "G 0.18, G 0.23"
+                "value": "G 0.18, G 0.23",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv"
               },
               {
                 "name": "tags",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv",
-                "value": "Network Access Control, Rogue Access Point"
+                "value": "Network Access Control, Rogue Access Point",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv"
               }
             ],
             "links": [
               {
-                "href": "#DET.4.4",
-                "rel": "related"
+                "rel": "related",
+                "href": "#DET.4.4"
               },
               {
-                "href": "#DET.3.1.8",
-                "rel": "related"
+                "rel": "related",
+                "href": "#DET.3.1.2"
               }
             ],
             "parts": [
@@ -1157,33 +1157,33 @@
                 "props": [
                   {
                     "name": "target_object_categories",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
-                    "value": "Interne Netzsegmente"
+                    "value": "Interne Netzsegmente",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv"
                   },
                   {
                     "name": "documentation",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
-                    "value": "Konfigurationshistorie"
+                    "value": "Konfigurationshistorie",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv"
                   },
                   {
                     "name": "result",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
-                    "value": "den Zugriff von IT-Systemen auf das Netzsegment"
+                    "value": "den Zugriff von IT-Systemen auf das Netzsegment",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
                   },
                   {
                     "name": "result_specification",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
-                    "value": "im Einklang mit den zugehörigen Anforderungen des Identitäts- und Berechtigungsmanagements"
+                    "value": "im Einklang mit den zugehörigen Anforderungen des Identitäts- und Berechtigungsmanagements",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
                   },
                   {
                     "name": "action_word",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
-                    "value": "authentifizieren"
+                    "value": "authentifizieren",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
                   },
                   {
                     "name": "modal_verb",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
-                    "value": "SOLLTE"
+                    "value": "SOLLTE",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
                   }
                 ],
                 "prose": "Architektur für Interne Netzsegmente SOLLTE den Zugriff von IT-Systemen auf das Netzsegment im Einklang mit den zugehörigen Anforderungen des Identitäts- und Berechtigungsmanagements authentifizieren."
@@ -1202,13 +1202,13 @@
             "params": [
               {
                 "id": "arch.4.1.1-prm1",
+                "label": "dynamischer Kriterien",
                 "props": [
                   {
                     "name": "alt-identifier",
                     "value": "a5f2c7c8-b2f5-49da-bcee-96ce8ab14ce3"
                   }
-                ],
-                "label": "dynamischer Kriterien"
+                ]
               }
             ],
             "props": [
@@ -1218,43 +1218,43 @@
               },
               {
                 "name": "sec_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
-                "value": "normal-SdT"
+                "value": "normal-SdT",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
               },
               {
                 "name": "effort_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
-                "value": "4"
+                "value": "4",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
               },
               {
                 "name": "confidentiality",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "integrity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "availability",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "authenticity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "0"
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "threats",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
-                "value": "G 0.18, G 0.36"
+                "value": "G 0.18, G 0.36",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv"
               },
               {
                 "name": "tags",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv",
-                "value": "Network Access Control, Rogue Access Point"
+                "value": "Network Access Control, Rogue Access Point",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv"
               }
             ],
             "parts": [
@@ -1264,33 +1264,33 @@
                 "props": [
                   {
                     "name": "target_object_categories",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
-                    "value": "Interne Netzsegmente"
+                    "value": "Interne Netzsegmente",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv"
                   },
                   {
                     "name": "documentation",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
-                    "value": "Konfigurationshistorie"
+                    "value": "Konfigurationshistorie",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv"
                   },
                   {
                     "name": "result",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
-                    "value": "den Zugriff von IT-Systemen auf das Netzsegment"
+                    "value": "den Zugriff von IT-Systemen auf das Netzsegment",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
                   },
                   {
                     "name": "result_specification",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
-                    "value": "anhand {{dynamischer Kriterien}} im Einklang mit den zugehörigen Anforderungen des Identitäts- und Berechtigungsmanagements"
+                    "value": "anhand {{dynamischer Kriterien}} im Einklang mit den zugehörigen Anforderungen des Identitäts- und Berechtigungsmanagements",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
                   },
                   {
                     "name": "action_word",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
-                    "value": "authentifizieren"
+                    "value": "authentifizieren",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
                   },
                   {
                     "name": "modal_verb",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
-                    "value": "SOLLTE"
+                    "value": "SOLLTE",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
                   }
                 ],
                 "prose": "Architektur für Interne Netzsegmente SOLLTE den Zugriff von IT-Systemen auf das Netzsegment anhand {{ insert: param, arch.4.1.1-prm1 }} im Einklang mit den zugehörigen Anforderungen des Identitäts- und Berechtigungsmanagements authentifizieren."
@@ -1319,43 +1319,43 @@
               },
               {
                 "name": "sec_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
-                "value": "normal-SdT"
+                "value": "normal-SdT",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
               },
               {
                 "name": "effort_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
-                "value": "3"
+                "value": "3",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
               },
               {
                 "name": "confidentiality",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "2"
+                "value": "2",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "integrity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "availability",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "authenticity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "0"
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "threats",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
-                "value": "G 0.23, G 0.14"
+                "value": "G 0.23, G 0.14",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv"
               },
               {
                 "name": "tags",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv",
-                "value": "Internet Exposure"
+                "value": "Internet Exposure",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv"
               }
             ],
             "parts": [
@@ -1365,28 +1365,28 @@
                 "props": [
                   {
                     "name": "target_object_categories",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
-                    "value": "Externe Netzanschlüsse"
+                    "value": "Externe Netzanschlüsse",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv"
                   },
                   {
                     "name": "documentation",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
-                    "value": "Firewallregeln"
+                    "value": "Firewallregeln",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv"
                   },
                   {
                     "name": "result",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
-                    "value": "Split Tunneling"
+                    "value": "Split Tunneling",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
                   },
                   {
                     "name": "action_word",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
-                    "value": "blockieren"
+                    "value": "blockieren",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
                   },
                   {
                     "name": "modal_verb",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
-                    "value": "SOLLTE"
+                    "value": "SOLLTE",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
                   }
                 ],
                 "prose": "Architektur für Externe Netzanschlüsse SOLLTE Split Tunneling blockieren."
@@ -1409,43 +1409,43 @@
               },
               {
                 "name": "sec_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
-                "value": "normal-SdT"
+                "value": "normal-SdT",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
               },
               {
                 "name": "effort_level",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
-                "value": "3"
+                "value": "3",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
               },
               {
                 "name": "confidentiality",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "integrity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "availability",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "1"
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "authenticity",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
-                "value": "0"
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               },
               {
                 "name": "threats",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
-                "value": "G 0.23, G 0.40"
+                "value": "G 0.23, G 0.40",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv"
               },
               {
                 "name": "tags",
-                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv",
-                "value": "Internet Exposure"
+                "value": "Internet Exposure",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv"
               }
             ],
             "parts": [
@@ -1455,28 +1455,28 @@
                 "props": [
                   {
                     "name": "target_object_categories",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
-                    "value": "Externe Netzanschlüsse"
+                    "value": "Externe Netzanschlüsse",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv"
                   },
                   {
                     "name": "documentation",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
-                    "value": "Firewallregeln"
+                    "value": "Firewallregeln",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv"
                   },
                   {
                     "name": "result",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
-                    "value": "Verbindungen zu Management-Schnittstellen"
+                    "value": "Verbindungen zu Management-Schnittstellen",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
                   },
                   {
                     "name": "action_word",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
-                    "value": "blockieren"
+                    "value": "blockieren",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
                   },
                   {
                     "name": "modal_verb",
-                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
-                    "value": "SOLLTE"
+                    "value": "SOLLTE",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
                   }
                 ],
                 "prose": "Architektur für Externe Netzanschlüsse SOLLTE Verbindungen zu Management-Schnittstellen blockieren."

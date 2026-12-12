@@ -92,7 +92,7 @@ Keeping `client-pc` on that uuid would give the 18 Recplast desktop PCs mobile-d
 (e.g. loss/theft of mobile devices), so `client-pc` now maps to the parent category
 **IT-Systeme** (`427da6dd-…`), which carries the generic IT-system controls; `laptop` stays on
 "Mobile Endgeräte". Verified against the upstream snapshot in `tests/data/bsi/` by TEST-TOC-05.
-The titles in the table above are the current upstream titles (BSI `main` @ c3f3785); matching
+The titles in the table above are the current upstream titles (BSI `main` @ 685defc; unchanged since c3f3785); matching
 itself is by uuid.
 
 ## Security Sensitivity Levels
