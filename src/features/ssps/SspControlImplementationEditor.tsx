@@ -23,6 +23,7 @@ import {
 } from './componentImport';
 import { allControlIdOptions, resolveControl, type CatalogIndex } from '@/data/catalogResolution';
 import { ControlRef } from '@/features/shared/ControlRef';
+import { getControlLabel } from '@/models/controlDisplay';
 import { ApplyToControl } from './ApplyToControl';
 import type { PropagationScope, PropagationResult } from './propagateChange';
 import type { StoredArtifact } from '@/data/db';
@@ -131,6 +132,7 @@ export function SspControlImplementationEditor({
       <div data-testid="ci-requirements-list">
         {value.implementedRequirements.map((ir, irIdx) => {
           const isOpen = expanded.isExpanded(ir.uuid);
+          const irControl = catalogIndex && ir.controlId ? resolveControl(catalogIndex, ir.controlId)?.control : undefined;
           return (
             <div key={ir.uuid} className="collapsible-section" data-testid="ir-row">
               <button
@@ -144,7 +146,7 @@ export function SspControlImplementationEditor({
                 {ir.controlId ? (
                   <ControlRef
                     reference={ir.controlId}
-                    control={catalogIndex ? resolveControl(catalogIndex, ir.controlId)?.control : undefined}
+                    control={irControl}
                     lookedUp={!!catalogIndex}
                   />
                 ) : (
@@ -245,6 +247,7 @@ export function SspControlImplementationEditor({
                           return component ? (
                             <ApplyToControl
                               scopes={applyToScopes}
+                              controlLabel={irControl ? getControlLabel(irControl) : ir.controlId}
                               onApply={(scope) =>
                                 onApplyByComponentField(scope, component, ir.controlId, bc.implementationStatus, bc.description)
                               }

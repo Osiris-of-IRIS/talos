@@ -260,7 +260,9 @@ export function controlIdOptionsForSource(
 ): ControlIdOption[] {
   const entry = findSourceEntry(index, source, backMatter);
   if (!entry) return [];
-  return [...entry.controlsById.entries()].map(([id, control]) => ({
+  // Each control once, by its own id: the `_{uuid}` alias key still resolves (ADR-0021) but would
+  // show as a second, identical-looking option (ADR-0021 amendment 2026-12-12).
+  return uniqueCatalogControlEntries(entry.controlsById).map(([id, control]) => ({
     value: id,
     label: getControlHeadline(control),
   }));
@@ -268,10 +270,12 @@ export function controlIdOptionsForSource(
 
 /** Same as `controlIdOptionsForSource`, unscoped across every workspace catalog (SSPs have no per-requirement source). */
 export function allControlIdOptions(index: CatalogIndex): ControlIdOption[] {
-  return [...index.byControlId.entries()].map(([id, resolved]) => ({
-    value: id,
-    label: getControlHeadline(resolved.control),
-  }));
+  return [...index.byControlId.entries()]
+    .filter(([id, resolved]) => id === resolved.control.id)
+    .map(([id, resolved]) => ({
+      value: id,
+      label: getControlHeadline(resolved.control),
+    }));
 }
 
 /** Parameters of a control within a chosen source — the valid `set-parameter.param-id` picks (ADR-0016). */

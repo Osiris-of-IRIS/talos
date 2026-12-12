@@ -5,15 +5,24 @@
  */
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
-import type { PropagationScope, PropagationResult } from './propagateChange';
+import type { PropagationScope, PropagationResult, PropagationSkipReason } from './propagateChange';
 
 interface Props {
   scopes: PropagationScope[];
   disabled?: boolean;
+  /** The control the change belongs to, by its label (ADR-0016 §6), for the skip reasons. */
+  controlLabel?: string;
   onApply: (scope: PropagationScope) => Promise<PropagationResult>;
 }
 
-export function ApplyToControl({ scopes, disabled, onApply }: Props) {
+const SKIP_KEY: Record<PropagationSkipReason, string> = {
+  'source-not-imported': 'ssp_apply_skip_source_not_imported',
+  'control-missing': 'ssp_apply_skip_control_missing',
+  'component-not-wired': 'ssp_apply_skip_component_not_wired',
+  'already-has-component': 'ssp_apply_skip_already_has_component',
+};
+
+export function ApplyToControl({ scopes, disabled, controlLabel, onApply }: Props) {
   const { t } = useI18n();
   const { showToast } = useToast();
 
@@ -26,7 +35,9 @@ export function ApplyToControl({ scopes, disabled, onApply }: Props) {
       parts.push(
         t('ssp_apply_result_skipped', {
           count: result.skipped.length,
-          reasons: result.skipped.map((s) => `${s.title} (${s.reason})`).join('; '),
+          reasons: result.skipped
+            .map((s) => `${s.title} (${t(SKIP_KEY[s.reason], { control: controlLabel ?? '' })})`)
+            .join('; '),
         }),
       );
     }
