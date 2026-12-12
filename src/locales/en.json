@@ -725,5 +725,11 @@
   "sc_information_types_hint": "OSCAL requires at least one information type the system stores, processes or transmits.",
   "sc_information_type_title_label": "Title",
   "sc_add_information_type": "Add information type",
-  "sc_remove_information_type_aria": "Remove information type {title}"
+  "sc_remove_information_type_aria": "Remove information type {title}",
+  "language_note": "This document is in {language} ({tag}); TALOS is set to {ui}.",
+  "md_language_label": "Language (e.g. de, en)",
+  "md_keywords_label": "Keywords (comma-separated)",
+  "library_keyword_filter_legend": "Filter by keyword",
+  "library_keyword_filter_hint": "Shows entries with any of the selected keywords.",
+  "library_keyword_clear": "Clear"
 }

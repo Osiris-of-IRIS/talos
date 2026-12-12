@@ -140,10 +140,11 @@ const CATEGORY_BY_TYPE = {
  * @param {{
  *   files: { path: string, sha: string, size: number }[],
  *   profiles: Map<string, unknown>,
+ *   documentMeta?: Map<string, { language?: string, keywords?: string[] }>,
  *   source: string, ref: string, commit: string, generatedAt: string,
  * }} input
  */
-export function buildLibraryIndex({ files, profiles, source, ref, commit, generatedAt }) {
+export function buildLibraryIndex({ files, profiles, documentMeta = new Map(), source, ref, commit, generatedAt }) {
   const sourceCatalogs = new Set();
   for (const [profilePath, doc] of profiles) {
     for (const p of referencedCatalogPaths(profilePath, doc)) sourceCatalogs.add(p);
@@ -168,6 +169,7 @@ export function buildLibraryIndex({ files, profiles, source, ref, commit, genera
       category,
       sha: f.sha,
       size: f.size,
+      ...documentMeta.get(f.path),
     });
   }
   entries.sort((a, b) => a.path.localeCompare(b.path));
@@ -185,6 +187,38 @@ export function buildLibraryIndex({ files, profiles, source, ref, commit, genera
     entries,
     ...(skipped.length > 0 ? { skipped } : {}),
   };
+}
+
+const TALOS_NS = 'https://osiris-of-iris.github.io/talos/ns';
+
+/**
+ * A library document's `language` and `keywords` metadata props (ADR-0045): read in any namespace,
+ * language TALOS-namespace first, keywords comma-split, trimmed, case-insensitively de-duplicated.
+ * The same rule as `src/models/documentProps.ts` (this tool is plain Node and cannot import it;
+ * TEST-LIB-08 keeps the two in step). Absent values are omitted.
+ * @param {unknown} doc an OSCAL document (wire form, single root key)
+ * @returns {{ language?: string, keywords?: string[] }}
+ */
+export function documentMetaFromOscal(doc) {
+  const root = doc && typeof doc === 'object' ? Object.values(doc).find((v) => v && typeof v === 'object' && v.metadata) : undefined;
+  const props = Array.isArray(root?.metadata?.props) ? root.metadata.props : [];
+  const out = {};
+  const langs = props.filter((p) => p?.name === 'language' && typeof p.value === 'string' && p.value.trim() !== '');
+  const lang = (langs.find((p) => p.ns === TALOS_NS) ?? langs[0])?.value.trim();
+  if (lang) out.language = lang;
+  const seen = new Set();
+  const keywords = [];
+  for (const p of props) {
+    if (p?.name !== 'keywords' || typeof p.value !== 'string') continue;
+    for (const raw of p.value.split(',')) {
+      const k = raw.trim();
+      if (!k || seen.has(k.toLowerCase())) continue;
+      seen.add(k.toLowerCase());
+      keywords.push(k);
+    }
+  }
+  if (keywords.length > 0) out.keywords = keywords;
+  return out;
 }
 
 /** Percent-encode a repo path per segment (spaces and `+` occur in BSI paths). */

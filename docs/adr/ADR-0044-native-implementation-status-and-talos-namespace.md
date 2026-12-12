@@ -14,6 +14,9 @@
   field); ADR-0037 (`groups` is namespaced; "Apply to…" copies the native status with its remarks)
 - **Decision IDs:** ADR-0044 (references ADR-0023, ADR-0026, ADR-0034, ADR-0037, ADR-0040)
 
+> **Amended by ADR-0045 (2026-12-12):** `language` and `keywords` metadata props are read in any
+> namespace and written in the TALOS namespace — not strict TALOS props.
+
 ## Context
 
 ADR-0023 §4 stored a by-component's implementation status as a prop

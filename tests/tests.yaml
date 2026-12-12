@@ -51,6 +51,7 @@ adr_coverage_required:
   - ADR-0041 # user settings module: typed schema, versioned + migrated, validated upload/download, live
   - ADR-0042 # shipped example asset workspace: lazy-loaded RecPlast data, replace/merge semantics
   - ADR-0043 # artifact identity + versioning: one entry per document on upload/adopt, update in place
+  - ADR-0045 # document language + keywords: any-ns reading, TALOS-ns export, language note, library keyword filter
 
 # Golden OSCAL fixtures under tests/data/ (ADR-0001 golden-data rule).
 #   kind: oscal-document -> full document with a single wrapper key == artifact_type;
@@ -277,6 +278,25 @@ suites:
     feature: PLAT-004
     adr_refs: [ADR-0001, ADR-0012, ADR-0016, ADR-0021]
     golden: [tests/data/bsi/kernel-labelled-excerpt.json]
+
+  - id: TEST-DOCPROPS-01
+    title: "Document language/keywords: read in any namespace (TALOS first for language), keywords split/trimmed/de-duplicated, primary-subtag comparison, written in the TALOS namespace (editor and export document)"
+    file: tests/models/documentProps.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0040, ADR-0044, ADR-0045]
+    golden: [tests/data/bsi/kernel-labelled-excerpt.json]
+
+  - id: TEST-DOCPROPS-02
+    title: "<LanguageNote> (localized, primary subtag), metadata-editor language/keywords fields (TALOS namespace), library keyword filter (any match) + language note"
+    file: tests/features/languageKeywords.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0012, ADR-0045]
 
   - id: TEST-CATRES-01
     title: "Catalog resolution index + source→catalog/control/param pickers (T-142); back-matter-mediated source resolution + control-id typeahead richness (items 5, 7); source-scoped control resolution for the CD editor's 40/60 display (T-160 item 3)"
@@ -700,6 +720,16 @@ suites:
     status: implemented
     feature: PLAT-002
     adr_refs: [ADR-0001, ADR-0005, ADR-0039]
+
+  - id: TEST-LIB-08
+    title: "Library index records each document's language and keywords; generator rule pinned to the app rule; bundled index carries them"
+    file: tests/tools/libraryDocumentMeta.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-002
+    adr_refs: [ADR-0001, ADR-0039, ADR-0045]
+    golden: [tests/data/bsi/kernel-labelled-excerpt.json]
 
   - id: TEST-LIB-05
     title: "Upstream resilience: shared fetch (404 not retried), structured UpstreamLoadError, decision_ids logging + counters, stale-cache reason; namespace URLs on the new layout"

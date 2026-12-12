@@ -1,7 +1,7 @@
 /**
  * BSI library layout classifier + bundled index integrity (ADR-0039, ADR-0005). The paths and
  * profile rlinks below are the real upstream values of BSI-Bund/Stand-der-Technik-Bibliothek
- * `main` @ c3f3785 (2026-10-30), the commit the bundled index was generated from.
+ * `main` @ c3f3785 (2026-10-30); the bundled index was regenerated @ 685defc (2026-12-08, ADR-0045).
  * Decision IDs: ADR-0001, ADR-0005, ADR-0039.
  * Covers TEST-LIB-04.
  */

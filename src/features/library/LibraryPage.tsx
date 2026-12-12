@@ -1,7 +1,11 @@
 // BSI library browser: list read-only library artifacts, adopt into the workspace. Kinds TALOS
 // cannot open yet (mapping collections, PO Q11) are listed as "not supported yet", never adopted.
 // Adopting the same document again never adds a copy (ADR-0043).
-// Decision IDs: ADR-0005, ADR-0006, ADR-0010, ADR-0012, ADR-0039, ADR-0043.
+// Entries can be filtered by keyword (any selected keyword matches) and show a note when written in
+// another language than the UI (ADR-0045).
+// Decision IDs: ADR-0005, ADR-0006, ADR-0010, ADR-0012, ADR-0039, ADR-0043, ADR-0045.
+import { useMemo, useState } from 'react';
+import { LanguageNote } from '@/features/shared/LanguageNote';
 import { useImportComplianceWarning } from '@/features/shared/compliance/useCompliance';
 import { Link } from 'react-router-dom';
 import { LIBRARY_LICENSE } from '@/config';
@@ -27,7 +31,26 @@ export function LibraryPage() {
   const { resolve: resolveIdentity, dialog: identityDialog } = useIdentityResolver();
   const { items, showAdvanced, busyPath, toggleAdvanced, adopt } = useLibraryStore();
   const manifest = getLibraryManifest();
-  const visible = items.filter((e) => showAdvanced || DEFAULT_LIBRARY_CATEGORIES.has(e.category));
+  const [selectedKeywords, setSelectedKeywords] = useState<ReadonlySet<string>>(new Set());
+  const inCategories = items.filter((e) => showAdvanced || DEFAULT_LIBRARY_CATEGORIES.has(e.category));
+  const keywords = useMemo(
+    () => [...new Set(inCategories.flatMap((e) => e.keywords ?? []))].sort((a, b) => a.localeCompare(b)),
+    [inCategories],
+  );
+  // PO 2026-12-12: an entry matches when it has any selected keyword; nothing selected shows all.
+  const visible =
+    selectedKeywords.size === 0
+      ? inCategories
+      : inCategories.filter((e) => (e.keywords ?? []).some((k) => selectedKeywords.has(k)));
+
+  function toggleKeyword(keyword: string) {
+    setSelectedKeywords((prev) => {
+      const next = new Set(prev);
+      if (next.has(keyword)) next.delete(keyword);
+      else next.add(keyword);
+      return next;
+    });
+  }
 
   async function onAdopt(entry: LibraryManifestEntry) {
     await adopt(entry, resolveIdentity);
@@ -77,6 +100,26 @@ export function LibraryPage() {
         {t('library_show_advanced')}
       </label>
 
+      {keywords.length > 0 && (
+        <fieldset data-testid="library-keyword-filter">
+          <legend>{t('library_keyword_filter_legend')}</legend>
+          <small>{t('library_keyword_filter_hint')}</small>{' '}
+          {keywords.map((k) => (
+            <label key={k}>
+              <input type="checkbox" value={k} checked={selectedKeywords.has(k)} onChange={() => toggleKeyword(k)} /> {k}
+            </label>
+          ))}{' '}
+          <button
+            type="button"
+            data-testid="library-keyword-clear"
+            disabled={selectedKeywords.size === 0}
+            onClick={() => setSelectedKeywords(new Set())}
+          >
+            {t('library_keyword_clear')}
+          </button>
+        </fieldset>
+      )}
+
       <ul data-testid="library-list">
         {visible.map((e) => {
           const adoptable = isAdoptableLibraryEntry(e);
@@ -91,6 +134,7 @@ export function LibraryPage() {
                 📚 {t('library_readonly')}
               </span>{' '}
               <small>({e.category})</small>{' '}
+              <LanguageNote language={e.language} compact />{' '}
               {!adoptable && (
                 <>
                   <small

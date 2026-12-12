@@ -9,6 +9,8 @@ import { useI18n } from '@/shared/i18n';
 import { useExportDownload } from '@/features/shared/compliance/useExportDownload';
 import { useRecordCompliance } from '@/features/shared/compliance/useCompliance';
 import { ComplianceBadge } from '@/features/shared/compliance/ComplianceBadge';
+import { LanguageNote } from '@/features/shared/LanguageNote';
+import { getDocumentLanguage } from '@/models/documentProps';
 import { useWorkspaceComponentDefinitions } from '@/features/shared/useWorkspaceComponentDefinitions';
 import { componentStaleness, getImplementationStatus, getImplementationStatusRemarks } from './componentImport';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
@@ -87,6 +89,7 @@ export function SspDetailPage() {
         ⭳ {t('common_download')}
       </button>{' '}
       <ComplianceBadge report={compliance} title={record.artifact.metadata.title} />
+      <LanguageNote language={getDocumentLanguage(record.artifact.metadata.props)} />
       {exportDialog}
 
       <CollapsibleSection
