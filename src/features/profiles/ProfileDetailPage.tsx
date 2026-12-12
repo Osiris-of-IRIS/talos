@@ -13,6 +13,8 @@ import { useI18n } from '@/shared/i18n';
 import { useExportDownload } from '@/features/shared/compliance/useExportDownload';
 import { useRecordCompliance } from '@/features/shared/compliance/useCompliance';
 import { ComplianceBadge } from '@/features/shared/compliance/ComplianceBadge';
+import { LanguageNote } from '@/features/shared/LanguageNote';
+import { getDocumentLanguage } from '@/models/documentProps';
 import type { StoredArtifact } from '@/data/db';
 import type { Profile } from '@/models/profile';
 
@@ -81,6 +83,7 @@ export function ProfileDetailPage() {
         ⭳ {t('common_download')}
       </button>{' '}
       <ComplianceBadge report={compliance} title={record.artifact.metadata.title} />
+      <LanguageNote language={getDocumentLanguage(record.artifact.metadata.props)} />
       {exportDialog}
       {unresolvedCount > 0 && (
         <p role="status" data-testid="profile-detail-unresolved-banner" style={{ color: 'var(--color-warning, #a15c00)' }}>

@@ -725,5 +725,11 @@
   "sc_information_types_hint": "OSCAL verlangt mindestens einen Informationstyp, den das System speichert, verarbeitet oder überträgt.",
   "sc_information_type_title_label": "Titel",
   "sc_add_information_type": "Informationstyp hinzufügen",
-  "sc_remove_information_type_aria": "Informationstyp {title} entfernen"
+  "sc_remove_information_type_aria": "Informationstyp {title} entfernen",
+  "language_note": "Dieses Dokument ist in {language} ({tag}); TALOS ist auf {ui} eingestellt.",
+  "md_language_label": "Sprache (z. B. de, en)",
+  "md_keywords_label": "Schlagwörter (durch Kommas getrennt)",
+  "library_keyword_filter_legend": "Nach Schlagwort filtern",
+  "library_keyword_filter_hint": "Zeigt Einträge mit mindestens einem der gewählten Schlagwörter.",
+  "library_keyword_clear": "Zurücksetzen"
 }

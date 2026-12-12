@@ -1,10 +1,16 @@
-// Reusable metadata editor — used by every artifact type. Decision IDs: ADR-0003, ADR-0015, ADR-0017, ADR-0019, ADR-0012.
+// Reusable metadata editor — used by every artifact type. Decision IDs: ADR-0003, ADR-0015, ADR-0017, ADR-0019, ADR-0012, ADR-0045.
 import { useState } from 'react';
 import { externalizeLink, isExternalUrl } from '@/models/backMatter';
 import { creatorProblems as getCreatorProblems } from '@/models/creator';
 import { formatCreatorProblem } from '@/shared/complianceMessages';
 import { useI18n } from '@/shared/i18n';
 import { MarkupEditor } from '@/shared/MarkupEditor';
+import {
+  getDocumentKeywords,
+  getDocumentLanguage,
+  withDocumentKeywords,
+  withDocumentLanguage,
+} from '@/models/documentProps';
 import type { OscalArtifact, Party } from '@/models/oscalBase';
 
 interface Props<T extends OscalArtifact> {
@@ -24,6 +30,8 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange }: 
   const [partyEmail, setPartyEmail] = useState('');
   const [rpRoleId, setRpRoleId] = useState('');
   const [rpPartyUuids, setRpPartyUuids] = useState<Set<string>>(new Set());
+  // Keywords are edited as comma-separated text and committed on blur, so a trailing comma survives typing.
+  const [keywordsDraft, setKeywordsDraft] = useState<string | null>(null);
 
   function patch(mutator: (draft: T) => void) {
     const draft = structuredClone(artifact);
@@ -192,6 +200,32 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange }: 
           data-testid="md-version"
           value={md.version}
           onChange={(e) => patch((d) => (d.metadata.version = e.target.value))}
+        />
+      </label>
+
+      <label className="md-field md-field--language">
+        {t('md_language_label')}
+        <input
+          data-testid="md-language"
+          value={getDocumentLanguage(md.props) ?? ''}
+          onChange={(e) => patch((d) => (d.metadata.props = withDocumentLanguage(d.metadata.props, e.target.value)))}
+        />
+      </label>
+
+      <label className="md-field md-field--keywords">
+        {t('md_keywords_label')}
+        <input
+          data-testid="md-keywords"
+          value={keywordsDraft ?? getDocumentKeywords(md.props).join(', ')}
+          onFocus={() => setKeywordsDraft(getDocumentKeywords(md.props).join(', '))}
+          onChange={(e) => setKeywordsDraft(e.target.value)}
+          onBlur={() => {
+            if (keywordsDraft !== null) {
+              const text = keywordsDraft;
+              patch((d) => (d.metadata.props = withDocumentKeywords(d.metadata.props, [text])));
+            }
+            setKeywordsDraft(null);
+          }}
         />
       </label>
 

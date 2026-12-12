@@ -2,7 +2,7 @@
  * Grundschutz modeling of the shipped example workspace (ADR-0042, PO answer 2026-12-05: the
  * internal network, the internet connection and the staff must be "used on Grundschutz modeling").
  * Runs BSI-style generation offline over the shipped example, the BSI hierarchy snapshot and a
- * verbatim excerpt of the Grundschutz++ user catalog (tests/data/bsi/, both @ c3f3785): every one
+ * verbatim excerpt of the Grundschutz++ user catalog (tests/data/bsi/, both @ 685defc): every one
  * of the 97 assets gets an SSP; N901, N902 and U001 get the GS++ controls of their categories
  * (incl. ancestors); desktop PCs get no "Mobile Endgeräte" controls.
  * Decision IDs: ADR-0001, ADR-0026, ADR-0039, ADR-0042.

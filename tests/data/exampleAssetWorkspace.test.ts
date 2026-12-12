@@ -2,7 +2,7 @@
  * Contract: the example asset workspace shipped with the app (the "Load example environment"
  * button on #/assets, ADR-0042) must agree with the PO-approved golden RecPlast data
  * (tests/data/golden/recplast/) and reference only target-object categories that exist in the BSI
- * upstream snapshot (tests/data/bsi/, commit c3f3785) — in particular desktop PCs map to
+ * upstream snapshot (tests/data/bsi/, commit 685defc) — in particular desktop PCs map to
  * "IT-Systeme", not to "Mobile Endgeräte" (ADR-0039).
  * Decision IDs: ADR-0001, ADR-0026, ADR-0031, ADR-0039, ADR-0042.
  * Covers TEST-ASSET-05.

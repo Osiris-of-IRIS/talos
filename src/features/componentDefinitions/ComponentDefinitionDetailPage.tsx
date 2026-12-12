@@ -12,6 +12,8 @@ import { useI18n } from '@/shared/i18n';
 import { useExportDownload } from '@/features/shared/compliance/useExportDownload';
 import { useRecordCompliance } from '@/features/shared/compliance/useCompliance';
 import { ComplianceBadge } from '@/features/shared/compliance/ComplianceBadge';
+import { LanguageNote } from '@/features/shared/LanguageNote';
+import { getDocumentLanguage } from '@/models/documentProps';
 import { useExpandedSet } from '@/shared/useExpandedSet';
 import { useWorkspaceComponentDefinitions } from '@/features/shared/useWorkspaceComponentDefinitions';
 import { buildImportTree, unresolvedImportHrefs } from '@/data/componentImportResolution';
@@ -89,6 +91,7 @@ export function ComponentDefinitionDetailPage() {
         ⭳ {t('common_download')}
       </button>{' '}
       <ComplianceBadge report={compliance} title={record.artifact.metadata.title} />
+      <LanguageNote language={getDocumentLanguage(record.artifact.metadata.props)} />
       {exportDialog}
       {unresolvedCount > 0 && (
         <p role="status" data-testid="cdef-detail-unresolved-banner" style={{ color: 'var(--color-warning, #a15c00)' }}>
