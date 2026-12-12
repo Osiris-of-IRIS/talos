@@ -32,9 +32,16 @@ export interface PropagationScope {
   label: string;
 }
 
+/** Why a target was skipped; localized by the UI (`ssp_apply_skip_*`, ADR-0037 amendment 2026-12-12). */
+export type PropagationSkipReason =
+  | 'source-not-imported'
+  | 'control-missing'
+  | 'component-not-wired'
+  | 'already-has-component';
+
 export interface PropagationResult {
   updated: string[];
-  skipped: { title: string; reason: string }[];
+  skipped: { title: string; reason: PropagationSkipReason }[];
 }
 
 /** Every scope the given SSP can propagate to right now. */
@@ -90,7 +97,7 @@ export async function propagateByComponentField(
   const prov = getComponentProvenance(sourceComponent);
   if (!prov) {
     for (const t of targets) {
-      result.skipped.push({ title: t.artifact.metadata.title, reason: 'source component was not imported from a component-definition' });
+      result.skipped.push({ title: t.artifact.metadata.title, reason: 'source-not-imported' });
     }
     return result;
   }
@@ -99,7 +106,7 @@ export async function propagateByComponentField(
     const title = target.artifact.metadata.title;
     const ir = target.artifact.controlImplementation.implementedRequirements.find((r) => r.controlId === controlId);
     if (!ir) {
-      result.skipped.push({ title, reason: `control "${controlId}" not present` });
+      result.skipped.push({ title, reason: 'control-missing' });
       continue;
     }
     const matchingComponentUuids = new Set(
@@ -109,7 +116,7 @@ export async function propagateByComponentField(
     );
     const bc = (ir.byComponents ?? []).find((b) => matchingComponentUuids.has(b.componentUuid));
     if (!bc) {
-      result.skipped.push({ title, reason: `component not wired to control "${controlId}"` });
+      result.skipped.push({ title, reason: 'component-not-wired' });
       continue;
     }
 
@@ -144,7 +151,7 @@ export async function propagateComponentImport(
       sameOrigin(c, componentDefinitionUuid, component.uuid),
     );
     if (alreadyHas) {
-      result.skipped.push({ title, reason: 'already has this component' });
+      result.skipped.push({ title, reason: 'already-has-component' });
       continue;
     }
     const next = structuredClone(target.artifact);

@@ -216,15 +216,16 @@ describe('alt-identifier resolution (ADR-0021, TEST-CTRLID-01)', () => {
 });
 
 describe('control-id typeahead richness (item 7, ADR-0024)', () => {
-  it('controlIdOptionsForSource shows "{label|id} {title}" display text, id/alt-id as value', () => {
+  it('controlIdOptionsForSource shows "{label|id} {title}" display text, each control once by its id', () => {
     const { record } = parseOscalUpload<Catalog>(catalogText);
     const idx = buildCatalogIndex([record] as never);
     const options = controlIdOptionsForSource(idx, `#${record.uuid}`);
-    expect(options).toHaveLength(2);
-    const literal = options.find((o) => o.value === 'ASST.1.1.2');
-    expect(literal?.label).toBe('ASST.1.1.2 Zuweisung'); // fixture control has no "label" prop -> falls back to id
-    const altId = options.find((o) => o.value === '_b3a2e5a0-380a-4770-86e6-ea1d8d586ad7');
-    expect(altId?.label).toBe('ASST.1.1.2 Zuweisung'); // same control, same headline
+    // ADR-0021 amendment 2026-12-12: the `_{uuid}` alias still resolves, but is not offered as a
+    // second, identical-looking option.
+    expect(options).toEqual([{ value: 'ASST.1.1.2', label: 'ASST.1.1.2 Zuweisung' }]);
+    expect(resolveControlForSource(idx, `#${record.uuid}`, '_b3a2e5a0-380a-4770-86e6-ea1d8d586ad7')?.control.id).toBe(
+      'ASST.1.1.2',
+    );
   });
 
   it('allControlIdOptions is unscoped across every workspace catalog (SSPs have no per-requirement source)', () => {
@@ -233,6 +234,7 @@ describe('control-id typeahead richness (item 7, ADR-0024)', () => {
     const options = allControlIdOptions(idx);
     expect(options.map((o) => o.value)).toContain('ASST.1.1.2');
     expect(options.find((o) => o.value === 'ASST.1.1.2')?.label).toBe('ASST.1.1.2 Zuweisung');
+    expect(options.map((o) => o.value)).not.toContain('_b3a2e5a0-380a-4770-86e6-ea1d8d586ad7');
   });
 });
 

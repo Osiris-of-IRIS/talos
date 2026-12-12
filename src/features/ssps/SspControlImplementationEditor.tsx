@@ -21,7 +21,9 @@ import {
   findMatchingRequirementDescription,
   IMPLEMENTATION_STATUS_VALUES,
 } from './componentImport';
-import { allControlIdOptions, type CatalogIndex } from '@/data/catalogResolution';
+import { allControlIdOptions, resolveControl, type CatalogIndex } from '@/data/catalogResolution';
+import { ControlRef } from '@/features/shared/ControlRef';
+import { getControlLabel } from '@/models/controlDisplay';
 import { ApplyToControl } from './ApplyToControl';
 import type { PropagationScope, PropagationResult } from './propagateChange';
 import type { StoredArtifact } from '@/data/db';
@@ -130,6 +132,7 @@ export function SspControlImplementationEditor({
       <div data-testid="ci-requirements-list">
         {value.implementedRequirements.map((ir, irIdx) => {
           const isOpen = expanded.isExpanded(ir.uuid);
+          const irControl = catalogIndex && ir.controlId ? resolveControl(catalogIndex, ir.controlId)?.control : undefined;
           return (
             <div key={ir.uuid} className="collapsible-section" data-testid="ir-row">
               <button
@@ -139,7 +142,16 @@ export function SspControlImplementationEditor({
                 aria-expanded={isOpen}
                 onClick={() => expanded.toggle(ir.uuid)}
               >
-                {isOpen ? '▾' : '▸'} {ir.controlId || t('ci_untitled_requirement')}{' '}
+                {isOpen ? '▾' : '▸'}{' '}
+                {ir.controlId ? (
+                  <ControlRef
+                    reference={ir.controlId}
+                    control={irControl}
+                    lookedUp={!!catalogIndex}
+                  />
+                ) : (
+                  t('ci_untitled_requirement')
+                )}{' '}
                 <small>· {t('ssp_by_components_count', { count: (ir.byComponents ?? []).length })}</small>
               </button>
               {isOpen && (
@@ -235,6 +247,7 @@ export function SspControlImplementationEditor({
                           return component ? (
                             <ApplyToControl
                               scopes={applyToScopes}
+                              controlLabel={irControl ? getControlLabel(irControl) : ir.controlId}
                               onApply={(scope) =>
                                 onApplyByComponentField(scope, component, ir.controlId, bc.implementationStatus, bc.description)
                               }

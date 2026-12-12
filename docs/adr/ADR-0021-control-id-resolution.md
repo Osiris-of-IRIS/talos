@@ -60,6 +60,13 @@ literal control `id` — the underscore prefix is the actual OSCAL/NCName conven
 to signal "this is a UUID reference," so checking for it keeps the two resolution paths
 unambiguous rather than heuristic.
 
+## Amendment (2026-12-12): each control offered once
+Decided by: product owner (follow-up of the control-label ticket). The control-id typeahead
+(`controlIdOptionsForSource`, `allControlIdOptions`) offers every control **once, by its own
+`id`**. The `_{uuid}` key stays in the index, so references in that form still resolve, but it is
+no longer a second option that looks the same since both show the control's label (ADR-0016 §6).
+In BSI's new content the id *is* `_{uuid}`, so nothing changes there. Test: TEST-CATRES-01.
+
 ## Consequences
 
 **Positive:** component-definitions/SSPs authored against real BSI catalogs (e.g.

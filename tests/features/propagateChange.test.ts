@@ -153,7 +153,7 @@ describe('propagateByComponentField', () => {
     ]);
 
     expect(result.updated).toEqual([]);
-    expect(result.skipped).toEqual([{ title: 'Target', reason: 'control "CTRL-1" not present' }]);
+    expect(result.skipped).toEqual([{ title: 'Target', reason: 'control-missing' }]);
   });
 
   it('skips a target that has the control but not wired to the same shared component', async () => {
@@ -167,7 +167,7 @@ describe('propagateByComponentField', () => {
     ]);
 
     expect(result.updated).toEqual([]);
-    expect(result.skipped).toEqual([{ title: 'Target', reason: 'component not wired to control "CTRL-1"' }]);
+    expect(result.skipped).toEqual([{ title: 'Target', reason: 'component-not-wired' }]);
   });
 
   it('skips every target when the source component was never imported (no provenance to match on)', async () => {
@@ -179,7 +179,7 @@ describe('propagateByComponentField', () => {
     ]);
 
     expect(result.updated).toEqual([]);
-    expect(result.skipped[0]?.reason).toMatch(/not imported/);
+    expect(result.skipped[0]?.reason).toBe('source-not-imported');
   });
 });
 
@@ -206,6 +206,6 @@ describe('propagateComponentImport', () => {
     ]);
 
     expect(result.updated).toEqual([]);
-    expect(result.skipped).toEqual([{ title: 'Target', reason: 'already has this component' }]);
+    expect(result.skipped).toEqual([{ title: 'Target', reason: 'already-has-component' }]);
   });
 });

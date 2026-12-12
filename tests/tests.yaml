@@ -75,6 +75,9 @@ golden_data:
   - path: tests/data/control-sample.json
     kind: fragment
     id_field: id
+  - path: tests/data/bsi/kernel-labelled-excerpt.json
+    kind: oscal-document
+    artifact_type: catalog
   - path: tests/data/catalog-target-object-categories.json
     kind: oscal-document
     artifact_type: catalog
@@ -254,6 +257,26 @@ suites:
     status: implemented
     feature: PLAT-004
     adr_refs: [ADR-0001, ADR-0016]
+
+  - id: TEST-CTRL-03
+    title: "Control label rule (class-less, non-foreign-ns, non-empty label prop, else id) and control-reference description; new BSI `_{uuid}` + label form"
+    file: tests/models/controlLabel.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0016, ADR-0021]
+    golden: [tests/data/bsi/kernel-labelled-excerpt.json]
+
+  - id: TEST-CTRL-04
+    title: "<ControlRef> (label shown, id on hover, localized not-found hint) adopted in the SSP editor/detail, component-definition assistant; source guard against raw control-id JSX"
+    file: tests/features/controlRef.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0012, ADR-0016, ADR-0021]
+    golden: [tests/data/bsi/kernel-labelled-excerpt.json]
 
   - id: TEST-CATRES-01
     title: "Catalog resolution index + source→catalog/control/param pickers (T-142); back-matter-mediated source resolution + control-id typeahead richness (items 5, 7); source-scoped control resolution for the CD editor's 40/60 display (T-160 item 3)"
@@ -927,6 +950,15 @@ suites:
     status: implemented
     feature: IMPL-002
     adr_refs: [ADR-0001, ADR-0023, ADR-0031, ADR-0037, ADR-0044]
+
+  - id: TEST-SGRP-03
+    title: "Apply-to result toast: skip reasons are codes, localized (de/en) and naming the control by its label"
+    file: tests/features/applyToSkipMessages.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-003
+    adr_refs: [ADR-0001, ADR-0012, ADR-0016, ADR-0037]
 
   # ---- Assessment layer (ASMT-00x) -----------------------------------------------
   - id: TEST-AP-01

@@ -8,6 +8,7 @@ Verbatim copies of files from the BSI Stand-der-Technik-Bibliothek
 |------|---------------|--------|
 | `target_object_categories.csv` | `documentation/namespaces/target_object_categories.csv` | `c3f37859fdf302394de39e89252eb3e72a45953c` (2026-10-30) |
 | `grundschutz-plusplus-excerpt.json` | excerpt of `control_layer/Grundschutz++/Grundschutz++-resolved_catalog.json` | `c3f37859fdf302394de39e89252eb3e72a45953c` |
+| `kernel-labelled-excerpt.json` | excerpt of the "BSI Stand der Technik Kernel" catalog in the new id form (`_{uuid}` ids, positional `label`, `language` prop), sample handed to the PO by BSI, last-modified 2026-12-10 | — (not yet on `main`) |
 
 Used offline by TEST-TOC-05 to check that the golden recplast asset mappings
 (`tests/data/golden/recplast/mappings.csv`) only reference target-object categories that exist
@@ -19,6 +20,9 @@ group id/title kept, metadata title marked as excerpt) from the Grundschutz++ us
 category Interne Netzsegmente, Netze, Externe Netzanschlüsse, Mitarbeitende, Nutzende, IT-Systeme,
 Mobile Endgeräte, plus two untagged ISMS controls. TEST-BOOTSTRAP-04 runs BSI-style generation
 over the shipped example asset workspace with it, offline (ADR-0042).
+
+`kernel-labelled-excerpt.json` holds 2 controls copied verbatim (one group, metadata props kept, title marked as
+excerpt). TEST-CTRL-03/04 use it for the label display (ADR-0016 amendment 2026-12-12).
 
 TALOS itself always fetches the live files from `main` (PO decision Q1); refresh these
 snapshots together with `src/data/library-index.json` (`node tools/gen-library-index.mjs`).

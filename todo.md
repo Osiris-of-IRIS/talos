@@ -9,7 +9,7 @@ Effort: S / M / L
 ---
 
 ## High Priority
-- [ ] Show the control label, not the id (S): When catalog controls carry a positional label prop (e.g. GC.1.2) the id is technical. Create a helper used everywhere controls are shown: It shows the label and id on hover. If no label is present, the id is shown.
+- [x] Show the control label, not the id (S): When catalog controls carry a positional label prop (e.g. GC.1.2) the id is technical. Create a helper used everywhere controls are shown: It shows the label and id on hover. If no label is present, the id is shown. **Done** (branch `feat/control-label`, ADR-0016 amendment 2026-12-12, PO answers 2026-12-12: id stays the field value, native tooltip, class-less label first, old and new BSI content both work): label rule in `getControlLabel` (OSCAL-namespace, non-blank, class-less first); `<ControlRef>` (label, `id:`/`referenced as:` on hover, localized "not found") in the SSP editor rows and the unresolved fallbacks of the SSP, component-definition and profile detail pages; assistant aria uses the label; source guard. TEST-CTRL-03, TEST-CTRL-04. Follow-ups done on the same branch (PO, 2026-12-12): the control-id typeahead offers each control once (ADR-0021 amendment); "Apply to…" skip reasons are localized codes naming the control by its label (ADR-0037 amendment, TEST-SGRP-03).
 - [ ] Language and keywords (S). Read language to show a note when a document's language differs from the UI's, and offer the artifacts metadata.keywords as a filter in the library browser.
 
 ## Medium Priority
@@ -118,3 +118,4 @@ Each ticket generates from SSP + catalog and adds a table editor (PO Q10). Each 
 | 2026-11-16 | Mapping collections | Read-only, after assessment MVP; "not supported" message until then | #12 |
 | 2026-11-18 | BSI 1.1.x version warning | Show on every adopt, like uploads | (implemented in #2) |
 | 2026-11-16 | Localization | All user-facing text from the central de/en files | Localization sweep |
+| 2026-12-12 | Language and keywords | BSI writes `language` (e.g. `de`) and `keywords` as metadata props; accept them in any namespace on import, write them in the TALOS namespace on export | Language and keywords |

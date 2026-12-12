@@ -34,6 +34,7 @@ import { EntitySearchField } from '@/shared/EntitySearchField';
 import type { SearchItem } from '@/shared/useEntitySearch';
 import { useExpandedSet } from '@/shared/useExpandedSet';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
+import { getControlLabel } from '@/models/controlDisplay';
 import { SetParameterRow } from './ControlImplementationsEditor';
 import { createBlankComponentDefinition } from './blank';
 import { viewerHref } from '@/config';
@@ -244,7 +245,7 @@ export function ComponentDefinitionAssistantPage() {
                           <button
                             type="button"
                             data-testid="cdefa-set-parameter-toggle"
-                            aria-label={t('cdefa_set_parameter_toggle_aria', { controlId: req.controlId })}
+                            aria-label={t('cdefa_set_parameter_toggle_aria', { controlId: control ? getControlLabel(control) : req.controlId })}
                             aria-expanded={showParams}
                             onClick={() => paramsExpanded.toggle(req.uuid)}
                           >

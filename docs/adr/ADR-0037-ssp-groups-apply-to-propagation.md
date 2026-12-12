@@ -99,6 +99,13 @@ two separate buttons per the ticket's two example changes — both live on the s
 and a single "apply this by-component's current state" action is a simpler, still-faithful reading
 of "a change made to an SSP" than doubling the button count per row.
 
+## Amendment (2026-12-12): localized skip reasons
+Decided by: product owner (follow-up of the control-label ticket). `PropagationResult.skipped[].reason`
+is a code (`source-not-imported`, `control-missing`, `component-not-wired`,
+`already-has-component`), no longer English text. `<ApplyToControl>` localizes it
+(`ssp_apply_skip_*`, de/en) and names the control by its label (ADR-0016 §6), passed in as
+`controlLabel`. Tests: TEST-SGRP-02, TEST-SGRP-03.
+
 ## Consequences
 
 **Positive:** groups are reusable organizational data (not single-purpose to this feature) with a

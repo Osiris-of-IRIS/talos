@@ -116,6 +116,9 @@
 
   "control_viewer_link_title": "Katalog im Stand-der-Technik-Viewer öffnen",
   "control_tooltip_id_label": "id:",
+  "control_ref_id": "id: {id}",
+  "control_ref_referenced_as": "referenziert als: {reference}",
+  "control_ref_not_found": "in den Katalogen des Arbeitsbereichs nicht gefunden",
   "control_tooltip_uuid_label": "uuid:",
   "control_tooltip_class_label": "class:",
 
@@ -305,6 +308,10 @@
   "ssp_apply_to_label": "Anwenden auf:",
   "ssp_apply_result_updated": "Auf {count} SSP(s) angewendet.",
   "ssp_apply_result_skipped": "{count} übersprungen: {reasons}",
+  "ssp_apply_skip_source_not_imported": "Quellkomponente wurde nicht aus einer Komponentendefinition importiert",
+  "ssp_apply_skip_control_missing": "Control {control} nicht vorhanden",
+  "ssp_apply_skip_component_not_wired": "Komponente nicht mit Control {control} verknüpft",
+  "ssp_apply_skip_already_has_component": "hat diese Komponente bereits",
   "ssp_groups_none_yet_pre": "Noch keine Gruppen. Erstellen Sie eine auf der Seite",
   "ssp_system_implementation_heading": "Systemumsetzung",
   "ssp_inventory_items_heading": "Inventarelemente ({count})",

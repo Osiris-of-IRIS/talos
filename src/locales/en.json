@@ -116,6 +116,9 @@
 
   "control_viewer_link_title": "Open catalog in the Stand-der-Technik-Viewer",
   "control_tooltip_id_label": "id:",
+  "control_ref_id": "id: {id}",
+  "control_ref_referenced_as": "referenced as: {reference}",
+  "control_ref_not_found": "not found in the workspace catalogs",
   "control_tooltip_uuid_label": "uuid:",
   "control_tooltip_class_label": "class:",
 
@@ -305,6 +308,10 @@
   "ssp_apply_to_label": "Apply to:",
   "ssp_apply_result_updated": "Applied to {count} SSP(s).",
   "ssp_apply_result_skipped": "Skipped {count}: {reasons}",
+  "ssp_apply_skip_source_not_imported": "source component was not imported from a component-definition",
+  "ssp_apply_skip_control_missing": "control {control} not present",
+  "ssp_apply_skip_component_not_wired": "component not wired to control {control}",
+  "ssp_apply_skip_already_has_component": "already has this component",
   "ssp_groups_none_yet_pre": "No groups yet. Create one on the",
   "ssp_system_implementation_heading": "System implementation",
   "ssp_inventory_items_heading": "Inventory items ({count})",

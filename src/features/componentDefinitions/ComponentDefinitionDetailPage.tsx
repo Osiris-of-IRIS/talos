@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { MarkupView } from '@/shared/MarkupView';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
+import { ControlRef } from '@/features/shared/ControlRef';
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
 import { resolveControl } from '@/data/catalogResolution';
 import { viewerHref } from '@/config';
@@ -160,7 +161,9 @@ export function ComponentDefinitionDetailPage() {
                                   viewerUrl={viewerHref(resolved.catalogLibraryPath)}
                                 />
                               ) : (
-                                <code data-testid="compdef-requirement-unresolved">{ir.controlId}</code>
+                                <code data-testid="compdef-requirement-unresolved">
+                                  <ControlRef reference={ir.controlId} lookedUp={!!catalogIndex} />
+                                </code>
                               )}
                             </td>
                             <td>

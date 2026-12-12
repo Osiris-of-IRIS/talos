@@ -10,9 +10,38 @@ function propValue(props: { name: string; value: string }[] | undefined, name: s
   return props?.find((p) => p.name === name)?.value;
 }
 
-/** Control label = prop name="label" value, else the control id (ADR-0016 §1). */
+/** OSCAL's own namespace; a prop without `ns` is in it too. */
+const OSCAL_NS = 'http://csrc.nist.gov/ns/oscal';
+
+/**
+ * Control label (ADR-0016 §1, amended 2026-12-12): the OSCAL `label` prop — one in OSCAL's
+ * namespace, non-blank, trimmed; a label without `class` wins over a classed one (NIST also ships
+ * e.g. `class: sp800-53a` variants), else the first classed one — else the control id. New BSI
+ * content uses `_{uuid}` ids with the positional label (`SENS.4.1.2`); older content has no label
+ * and a readable id, so both show something a person can read.
+ */
 export function getControlLabel(control: Control): string {
-  return propValue(control.props, 'label') ?? control.id;
+  const labels = (control.props ?? []).filter(
+    (p) => p.name === 'label' && (p.ns === undefined || p.ns === OSCAL_NS) && p.value.trim() !== '',
+  );
+  const label = labels.find((p) => !p.class) ?? labels[0];
+  return label ? label.value.trim() : control.id;
+}
+
+/** What to show for a `control-id` reference (ADR-0016 §6); rendered by `<ControlRef>`. */
+export interface ControlRefDisplay {
+  /** visible text: the control's label (else its id), or the raw reference when unresolved */
+  text: string;
+  /** the resolved control's own id, or the reference when unresolved */
+  id: string;
+  /** the `control-id` as written in the document (may be the `_{uuid}` alt-identifier form, ADR-0021) */
+  reference: string;
+  resolved: boolean;
+}
+
+export function describeControlRef(reference: string, control: Control | undefined): ControlRefDisplay {
+  if (!control) return { text: reference, id: reference, reference, resolved: false };
+  return { text: getControlLabel(control), id: control.id, reference, resolved: true };
 }
 
 /** Headline text: "{label} {title}". */
