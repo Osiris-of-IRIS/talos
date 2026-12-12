@@ -21,7 +21,8 @@ import {
   findMatchingRequirementDescription,
   IMPLEMENTATION_STATUS_VALUES,
 } from './componentImport';
-import { allControlIdOptions, type CatalogIndex } from '@/data/catalogResolution';
+import { allControlIdOptions, resolveControl, type CatalogIndex } from '@/data/catalogResolution';
+import { ControlRef } from '@/features/shared/ControlRef';
 import { ApplyToControl } from './ApplyToControl';
 import type { PropagationScope, PropagationResult } from './propagateChange';
 import type { StoredArtifact } from '@/data/db';
@@ -139,7 +140,16 @@ export function SspControlImplementationEditor({
                 aria-expanded={isOpen}
                 onClick={() => expanded.toggle(ir.uuid)}
               >
-                {isOpen ? '▾' : '▸'} {ir.controlId || t('ci_untitled_requirement')}{' '}
+                {isOpen ? '▾' : '▸'}{' '}
+                {ir.controlId ? (
+                  <ControlRef
+                    reference={ir.controlId}
+                    control={catalogIndex ? resolveControl(catalogIndex, ir.controlId)?.control : undefined}
+                    lookedUp={!!catalogIndex}
+                  />
+                ) : (
+                  t('ci_untitled_requirement')
+                )}{' '}
                 <small>· {t('ssp_by_components_count', { count: (ir.byComponents ?? []).length })}</small>
               </button>
               {isOpen && (

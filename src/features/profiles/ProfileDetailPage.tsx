@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { MarkupView } from '@/shared/MarkupView';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
+import { ControlRef } from '@/features/shared/ControlRef';
 import { useWorkspaceCatalogs } from '@/features/shared/useWorkspaceCatalogs';
 import { useWorkspaceProfiles } from '@/features/shared/useWorkspaceProfiles';
 import { resolveProfileImportSource, resolveProfileImportControls, unresolvedProfileImportHrefs } from '@/data/profileImportResolution';
@@ -152,7 +153,7 @@ export function ProfileDetailPage() {
                       const c = importResolution.sourceControlsById.get(id);
                       return (
                         <span key={id} data-testid="profile-detail-include-control">
-                          {c ? <ControlDisplay control={c} /> : <code>{id}</code>}{' '}
+                          {c ? <ControlDisplay control={c} /> : <code><ControlRef reference={id} /></code>}{' '}
                         </span>
                       );
                     })}
@@ -169,7 +170,7 @@ export function ProfileDetailPage() {
                     const c = importResolution.sourceControlsById.get(id);
                     return (
                       <span key={id} data-testid="profile-detail-exclude-control">
-                        {c ? <ControlDisplay control={c} /> : <code>{id}</code>}{' '}
+                        {c ? <ControlDisplay control={c} /> : <code><ControlRef reference={id} /></code>}{' '}
                       </span>
                     );
                   })}

@@ -116,6 +116,9 @@
 
   "control_viewer_link_title": "Open catalog in the Stand-der-Technik-Viewer",
   "control_tooltip_id_label": "id:",
+  "control_ref_id": "id: {id}",
+  "control_ref_referenced_as": "referenced as: {reference}",
+  "control_ref_not_found": "not found in the workspace catalogs",
   "control_tooltip_uuid_label": "uuid:",
   "control_tooltip_class_label": "class:",
 

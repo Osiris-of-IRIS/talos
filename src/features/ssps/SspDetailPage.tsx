@@ -12,6 +12,7 @@ import { ComplianceBadge } from '@/features/shared/compliance/ComplianceBadge';
 import { useWorkspaceComponentDefinitions } from '@/features/shared/useWorkspaceComponentDefinitions';
 import { componentStaleness, getImplementationStatus, getImplementationStatusRemarks } from './componentImport';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
+import { ControlRef } from '@/features/shared/ControlRef';
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
 import { resolveControl } from '@/data/catalogResolution';
 import { viewerHref } from '@/config';
@@ -213,7 +214,9 @@ export function SspDetailPage() {
                         viewerUrl={viewerHref(resolved.catalogLibraryPath)}
                       />
                     ) : (
-                      <code data-testid="ssp-requirement-unresolved">{ir.controlId}</code>
+                      <code data-testid="ssp-requirement-unresolved">
+                        <ControlRef reference={ir.controlId} lookedUp={!!catalogIndex} />
+                      </code>
                     )}
                   </td>
                   <td>
