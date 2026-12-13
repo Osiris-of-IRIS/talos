@@ -6,7 +6,7 @@ the order decisions were made.
 | ADR | Title | Status | Decision IDs |
 |-----|-------|--------|--------------|
 | [ADR-0001](adr/ADR-0001-tdd-methodology.md) | Test-Driven Development Methodology | Approved | ADR-0001 |
-| [ADR-0002](adr/ADR-0002-static-clientside-architecture.md) | Static Client-Side Architecture (React + Vite + TS, GitHub Pages) | Approved | ADR-0002 |
+| [ADR-0002](adr/ADR-0002-static-clientside-architecture.md) | Static Client-Side Architecture (React + Vite + TS, GitHub Pages) | Approved — toolchain versions updated by ADR-0049 | ADR-0002 |
 | [ADR-0003](adr/ADR-0003-oscal-artifact-data-model.md) | Reusable OSCAL Artifact Data Model | Approved — validation section implemented by ADR-0040 | ADR-0003 |
 | [ADR-0004](adr/ADR-0004-clientside-persistence.md) | Client-Side Persistence (IndexedDB + File I/O) | Approved | ADR-0004 |
 | [ADR-0005](adr/ADR-0005-bsi-library-integration.md) | BSI Stand-der-Technik-Bibliothek Integration | Approved — amended by ADR-0039 (layout, manifest semantics, refresh policy, errors) and ADR-0043 (adopt once per document) | ADR-0005 |
@@ -52,8 +52,8 @@ the order decisions were made.
 | [ADR-0045](adr/ADR-0045-document-language-and-keywords.md) | Document Language and Keywords — BSI Props Read in Any Namespace, Written in the TALOS Namespace | Approved — amends ADR-0039 (index fields), ADR-0040 (export normalization), ADR-0044 (two shared names) | ADR-0045 |
 | [ADR-0046](adr/ADR-0046-document-ids-and-published-versions.md) | Document-ids Matched by Identifier, RFC 9562 TALOS Ids, "Newer Version Published" | Approved — amends ADR-0043 §1/§3/§5, ADR-0039/ADR-0045 (index fields) | ADR-0046 |
 | [ADR-0047](adr/ADR-0047-common-artifact-page-tabs.md) | Common Artifact Page with Tabs — Read Pages and Editors, Catalog Page, Profile Groups/Modify | Approved — amends ADR-0008, ADR-0028, ADR-0032 | ADR-0047 |
-| [ADR-0048](adr/ADR-0048-ci-checks-pull-requests.md) | CI Checks on Pull Requests and Branches, Shared with the Deploy Gate | Approved — amends ADR-0002 (deploy reuses the CI gate) | ADR-0048 |
-| [ADR-0049](adr/ADR-0049-toolchain-upgrade-dependency-hygiene.md) | Toolchain Upgrade (Vite 8, Vitest 5, React Router 7) and Dependency Hygiene | Approved — amends ADR-0001, ADR-0048 | ADR-0049 |
+| [ADR-0048](adr/ADR-0048-ci-checks-pull-requests.md) | CI Checks on Pull Requests and Branches, Shared with the Deploy Gate | Approved — amends ADR-0002 (deploy reuses the CI gate); amended by ADR-0049 (Dependabot) | ADR-0048 |
+| [ADR-0049](adr/ADR-0049-toolchain-upgrade-dependency-hygiene.md) | Toolchain Upgrade (Vite 8, Vitest 5, React Router 7) and Dependency Hygiene | Approved — amends ADR-0002, ADR-0048 | ADR-0049 |
 
 ## Notes
 

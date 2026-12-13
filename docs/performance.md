@@ -64,6 +64,8 @@ Decision IDs: ADR-0002. Verification: todo T-503.
   Grundschutz++ — and every tailoring helper clones the profile once per edit (same as the editors'
   existing `structuredClone`). Bundle: app shell **174.9 KB gzip** (+11.5 KB vs. `main` @ 70978a8:
   tabs, catalog page, Groups/Modify, ~80 locale keys per language) — inside the 250 KB budget.
+- **Toolchain upgrade (ADR-0049, 2026-12-13):** Vite 8 (Rolldown) builds in ≈ 0.8 s instead of
+  5.7 s; app shell **168.8 KB gzip** (−6.1 KB vs. 0.2.0).
 - Vite bundle-size report in CI; fail the build if the shell budget regresses.
 - Lighthouse (Playwright) run for TTI on the landing route.
 - Micro-benchmarks for codec round-trip and IndexedDB queries on representative BSI fixtures.

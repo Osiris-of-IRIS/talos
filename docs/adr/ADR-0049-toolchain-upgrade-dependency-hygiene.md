@@ -6,8 +6,9 @@
   Q1–Q3), engineering (version ranges, commit split)
 - **Decided by:** product owner (scope, regenerated lockfile, audit stays report-only + Dependabot),
   engineering (everything marked as such)
-- **Amends:** ADR-0001 (toolchain versions), ADR-0048 (adds Dependabot next to the report-only audit)
-- **Decision IDs:** ADR-0049 (references ADR-0001, ADR-0002, ADR-0048)
+- **Amends:** ADR-0002 (toolchain versions: Vite 8, React Router 7), ADR-0048 (adds Dependabot next
+  to the report-only audit)
+- **Decision IDs:** ADR-0049 (references ADR-0001 for the test gate, ADR-0002, ADR-0048)
 
 ## Context
 
