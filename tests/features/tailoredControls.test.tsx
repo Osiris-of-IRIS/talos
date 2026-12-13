@@ -6,7 +6,7 @@
  * Decision IDs: ADR-0050, ADR-0047, ADR-0016. Covers TEST-MODIFY-03.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { IDBFactory } from 'fake-indexeddb';
@@ -153,11 +153,13 @@ describe('profile Modify tab shows the tailored control', () => {
     const diag = await screen.findByTestId('modify-diagnostics');
     expect(within(diag).getAllByTestId('modify-diagnostic')).toHaveLength(1);
     expect(diag).toHaveTextContent('missing-part');
-    const logged = warn.mock.calls
-      .map((c) => JSON.stringify(c))
-      .filter((s) => s.includes('profile_modify_unmatched'));
-    expect(logged).toHaveLength(1);
-    expect(logged[0]).toContain('ADR-0050');
+    const logged = () =>
+      warn.mock.calls.map((c) => JSON.stringify(c)).filter((s) => s.includes('profile_modify_unmatched'));
+    // The log comes from an effect, which can run after the warning box is on screen.
+    await waitFor(() => expect(logged()).toHaveLength(1));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(logged()).toHaveLength(1);
+    expect(logged()[0]).toContain('ADR-0050');
   });
 });
 
