@@ -12,6 +12,7 @@ import {
   getImplementationStatusRemarks,
 } from './componentImport';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
+import { Statement } from '@/features/shared/Statement';
 import { ControlRef } from '@/features/shared/ControlRef';
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
 import { resolveControlScoped } from '@/data/catalogResolution';
@@ -216,6 +217,18 @@ function ControlImplementationView({ ssp }: { ssp: SystemSecurityPlan }) {
                           {status ? <small> · {t(`implementation_status_${status}`)}</small> : null}
                           {' — '}
                           <MarkupView value={bc.description} label={t('common_description')} />
+                          {resolved && (bc.setParameters ?? []).length > 0 && (
+                            // This component's own values (ADR-0051 §8): by-component first, then the requirement.
+                            <div data-testid="ssp-by-component-statement">
+                              <Statement
+                                control={resolved.control}
+                                layers={[
+                                  { source: 'by-component', setParameters: bc.setParameters },
+                                  { source: 'requirement', setParameters: ir.setParameters },
+                                ]}
+                              />
+                            </div>
+                          )}
                           {statusRemarks ? (
                             <div data-testid="ssp-by-component-status-remarks">
                               <small>

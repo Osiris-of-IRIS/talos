@@ -6,7 +6,12 @@
  * Covers TEST-SSPPARAM-01.
  */
 import { describe, it, expect } from 'vitest';
-import { withSetParameterValues, getSetParameterValues, paramEditState, paramChoiceProblem } from '@/models/sspParameters';
+import {
+  withSetParameterValues,
+  getSetParameterValues,
+  paramEditState,
+  paramChoiceProblem,
+} from '@/models/sspParameters';
 import { talosRuleFindings } from '@/data/talosRules';
 import { createBlankSsp } from '@/features/ssps/blank';
 import type { Parameter } from '@/models/control';
@@ -24,8 +29,14 @@ describe('withSetParameterValues', () => {
   it('adds, replaces and removes entries immutably, never leaving empty arrays', () => {
     const start = Object.freeze([Object.freeze({ paramId: 'x', values: ['1'] })]);
     const added = withSetParameterValues(start, 'y', ['2']);
-    expect(added).toEqual([{ paramId: 'x', values: ['1'] }, { paramId: 'y', values: ['2'] }]);
-    expect(withSetParameterValues(added, 'x', ['3'])).toEqual([{ paramId: 'x', values: ['3'] }, { paramId: 'y', values: ['2'] }]);
+    expect(added).toEqual([
+      { paramId: 'x', values: ['1'] },
+      { paramId: 'y', values: ['2'] },
+    ]);
+    expect(withSetParameterValues(added, 'x', ['3'])).toEqual([
+      { paramId: 'x', values: ['3'] },
+      { paramId: 'y', values: ['2'] },
+    ]);
     expect(withSetParameterValues(added, 'x', [])).toEqual([{ paramId: 'y', values: ['2'] }]);
     expect(withSetParameterValues([{ paramId: 'y', values: ['2'] }], 'y', [' '])).toBeUndefined();
     expect(withSetParameterValues(undefined, 'z', [])).toBeUndefined();
@@ -74,7 +85,12 @@ describe('TALOS rule: param values outside the choices (warning)', () => {
     updatedAt: '1',
     artifact: {
       uuid: catalogUuid,
-      metadata: { title: 'C', version: '1', oscalVersion: '1.2.3', lastModified: '2026-12-01T00:00:00Z' },
+      metadata: {
+        title: 'C',
+        version: '1',
+        oscalVersion: '1.2.3',
+        lastModified: '2026-12-01T00:00:00Z',
+      },
       controls: [{ id: 'ac-1', title: 'Policy', params: [one, many] }],
     },
   };
@@ -86,7 +102,12 @@ describe('TALOS rule: param values outside the choices (warning)', () => {
     updatedAt: '1',
     artifact: {
       uuid: profileUuid,
-      metadata: { title: 'P', version: '1', oscalVersion: '1.2.3', lastModified: '2026-12-01T00:00:00Z' },
+      metadata: {
+        title: 'P',
+        version: '1',
+        oscalVersion: '1.2.3',
+        lastModified: '2026-12-01T00:00:00Z',
+      },
       imports: [{ href: `#${catRes}`, includeAll: {} }],
       backMatter: { resources: [{ uuid: catRes, documentIds: [{ identifier: catalogUuid }] }] },
     },
@@ -108,7 +129,9 @@ describe('TALOS rule: param values outside the choices (warning)', () => {
             byComponents: [
               {
                 uuid: '6b6b6b6b-1111-4222-8333-444455556666',
-                componentUuid: s.systemImplementation.components[0]?.uuid ?? '7c7c7c7c-1111-4222-8333-444455556666',
+                componentUuid:
+                  s.systemImplementation.components[0]?.uuid ??
+                  '7c7c7c7c-1111-4222-8333-444455556666',
                 description: 'x',
                 setParameters: [
                   { paramId: 'many', values: ['a'] },
@@ -123,12 +146,18 @@ describe('TALOS rule: param values outside the choices (warning)', () => {
   }
 
   it('reports requirement and by-component values as warnings with pointers', () => {
-    const findings = talosRuleFindings('systemSecurityPlan', ssp(), { profiles: [profile], catalogs: [catalog] }).filter((f) =>
-      f.code.startsWith('param-'),
-    );
+    const findings = talosRuleFindings('systemSecurityPlan', ssp(), {
+      profiles: [profile],
+      catalogs: [catalog],
+    }).filter((f) => f.code.startsWith('param-'));
     const base = '/system-security-plan/control-implementation/implemented-requirements/0';
     expect(findings).toEqual([
-      { pointer: `${base}/set-parameters/0/values`, code: 'param-value-not-a-choice', params: { paramId: 'one', controlId: 'ac-1' }, severity: 'warning' },
+      {
+        pointer: `${base}/set-parameters/0/values`,
+        code: 'param-value-not-a-choice',
+        params: { paramId: 'one', controlId: 'ac-1' },
+        severity: 'warning',
+      },
       {
         pointer: `${base}/by-components/0/set-parameters/1/values`,
         code: 'param-too-many-values',
@@ -139,6 +168,10 @@ describe('TALOS rule: param values outside the choices (warning)', () => {
   });
 
   it('is silent when the import profile or its catalogs are not in the workspace', () => {
-    expect(talosRuleFindings('systemSecurityPlan', ssp(), { profiles: [profile] }).filter((f) => f.code.startsWith('param-'))).toEqual([]);
+    expect(
+      talosRuleFindings('systemSecurityPlan', ssp(), { profiles: [profile] }).filter((f) =>
+        f.code.startsWith('param-'),
+      ),
+    ).toEqual([]);
   });
 });

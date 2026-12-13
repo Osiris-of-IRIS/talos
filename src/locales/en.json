@@ -848,5 +848,13 @@
   "param_one_or_more_of": "one or more of",
   "param_constraints": "Constraints",
   "param_guidelines": "Guidelines",
-  "param_usage": "Usage"
+  "param_usage": "Usage",
+
+  "compliance_reason_param_value_not_a_choice": "Value of parameter {paramId} ({controlId}) is not one of its choices (TALOS rule, warning).",
+  "compliance_reason_param_too_many_values": "Parameter {paramId} ({controlId}) allows one value only (TALOS rule, warning).",
+
+  "bc_params_heading": "Parameters of this component",
+  "bc_param_value_aria": "Value of parameter {id} for this component",
+  "bc_param_set_by_profile": "set by profile",
+  "bc_param_not_a_choice": "not one of the choices"
 }

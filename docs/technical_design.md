@@ -270,6 +270,11 @@ flowchart LR
   (catalog/profile) → its choices (nested params resolved, depth ≤ 5) → its label → its id — and
   builds the statement tree as safe HTML. `<ControlDisplay full>` / `<Statement>` render it on read
   pages, the Modify tab and SSP requirements; lists and pickers keep the one-line form.
+- **SSP parameter values** `[ADR-0051 §6–§8]`: each by-component sets the params its control leaves
+  open (`<ByComponentParams>`, helpers in `src/models/sspParameters.ts`); values with a profile or
+  catalog value are read-only. TALOS rule `param-value-not-a-choice` / `param-too-many-values`
+  (warning) checks SSP values against the choices — the SSP compliance context now also reads the
+  workspace catalogs.
 - **Shared widgets:** markup renderer `[ADR-0009]`, entity-search over IndexedDB `[ADR-0013]`,
   symbol set `[ADR-0011]`.
 - **Management Dashboard** (`/dashboard`, `[ADR-0034]`): one page, one section per tile in

@@ -28,7 +28,12 @@ const componentUuid = '5e6f7081-1111-4222-8333-444455556666';
 
 const catalog: Catalog = {
   uuid: catalogUuid,
-  metadata: { title: 'C', version: '1', oscalVersion: '1.2.3', lastModified: '2026-12-01T00:00:00Z' },
+  metadata: {
+    title: 'C',
+    version: '1',
+    oscalVersion: '1.2.3',
+    lastModified: '2026-12-01T00:00:00Z',
+  },
   controls: [
     {
       id: 'ac-1',
@@ -36,7 +41,11 @@ const catalog: Catalog = {
       params: [
         { id: 'p-fixed', label: 'standard' },
         { id: 'p-one', label: 'frequency', select: { choice: ['monthly', 'yearly'] } },
-        { id: 'p-many', label: 'scopes', select: { howMany: 'one-or-more', choice: ['servers', 'clients', 'network'] } },
+        {
+          id: 'p-many',
+          label: 'scopes',
+          select: { howMany: 'one-or-more', choice: ['servers', 'clients', 'network'] },
+        },
         { id: 'p-free', label: 'responsible role' },
       ],
       parts: [
@@ -53,25 +62,50 @@ const catalog: Catalog = {
 
 const profile: Profile = {
   uuid: profileUuid,
-  metadata: { title: 'P', version: '1', oscalVersion: '1.2.3', lastModified: '2026-12-01T00:00:00Z' },
+  metadata: {
+    title: 'P',
+    version: '1',
+    oscalVersion: '1.2.3',
+    lastModified: '2026-12-01T00:00:00Z',
+  },
   imports: [{ href: `#${catRes}`, includeAll: {} }],
   modify: { setParameters: [{ paramId: 'p-fixed', values: ['BSI Grundschutz++'] }] },
-  backMatter: { resources: [{ uuid: catRes, title: 'C', documentIds: [{ identifier: catalogUuid }] }] },
+  backMatter: {
+    resources: [{ uuid: catRes, title: 'C', documentIds: [{ identifier: catalogUuid }] }],
+  },
 };
 
 const sspRepo = () => ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan');
 
 async function seed(bc: Partial<ByComponent> = {}) {
-  await ArtifactRepository.forType<Catalog>('catalog').create({ uuid: catalogUuid, type: 'catalog', origin: 'user', artifact: catalog });
-  await ArtifactRepository.forType<Profile>('profile').create({ uuid: profileUuid, type: 'profile', origin: 'user', artifact: profile });
+  await ArtifactRepository.forType<Catalog>('catalog').create({
+    uuid: catalogUuid,
+    type: 'catalog',
+    origin: 'user',
+    artifact: catalog,
+  });
+  await ArtifactRepository.forType<Profile>('profile').create({
+    uuid: profileUuid,
+    type: 'profile',
+    origin: 'user',
+    artifact: profile,
+  });
   const s = createBlankSsp();
   const ssp: SystemSecurityPlan = {
     ...s,
-    metadata: { ...s.metadata, lastModified: '2026-12-01T00:00:00Z' },
+    metadata: { ...s.metadata, title: 'SSP', lastModified: '2026-12-01T00:00:00Z' },
     importProfile: { href: `#${profRes}` },
     systemImplementation: {
       ...s.systemImplementation,
-      components: [{ uuid: componentUuid, type: 'software', title: 'nginx', description: 'Web', status: { state: 'operational' } }],
+      components: [
+        {
+          uuid: componentUuid,
+          type: 'software',
+          title: 'nginx',
+          description: 'Web',
+          status: { state: 'operational' },
+        },
+      ],
     },
     controlImplementation: {
       ...s.controlImplementation,
@@ -80,13 +114,27 @@ async function seed(bc: Partial<ByComponent> = {}) {
           uuid: '6f708192-1111-4222-8333-444455556666',
           controlId: 'ac-1',
           setParameters: [{ paramId: 'p-free', values: ['CISO'] }],
-          byComponents: [{ uuid: '708192a3-1111-4222-8333-444455556666', componentUuid, description: 'Done', ...bc }],
+          byComponents: [
+            {
+              uuid: '708192a3-1111-4222-8333-444455556666',
+              componentUuid,
+              description: 'Done',
+              ...bc,
+            },
+          ],
         },
       ],
     },
-    backMatter: { resources: [{ uuid: profRes, title: 'P', documentIds: [{ identifier: profileUuid }] }] },
+    backMatter: {
+      resources: [{ uuid: profRes, title: 'P', documentIds: [{ identifier: profileUuid }] }],
+    },
   };
-  await sspRepo().create({ uuid: s.uuid, type: 'systemSecurityPlan', origin: 'user', artifact: ssp });
+  await sspRepo().create({
+    uuid: s.uuid,
+    type: 'systemSecurityPlan',
+    origin: 'user',
+    artifact: ssp,
+  });
   return s.uuid;
 }
 
@@ -103,7 +151,10 @@ function renderAt(path: string) {
   );
 }
 
-const paramRow = (scope: HTMLElement, id: string) => within(scope).getAllByTestId('bc-param').find((r) => r.getAttribute('data-param-id') === id)!;
+const paramRow = (scope: HTMLElement, id: string) =>
+  within(scope)
+    .getAllByTestId('bc-param')
+    .find((r) => r.getAttribute('data-param-id') === id)!;
 
 async function openBcParams(user: ReturnType<typeof userEvent.setup>, uuid: string) {
   renderAt(`/ssps/${uuid}/edit?tab=control-implementation`);
@@ -127,7 +178,11 @@ describe('SSP editor: by-component parameters', () => {
     expect(within(fixedRow).getByTestId('bc-param-fixed')).toHaveTextContent('BSI Grundschutz++');
     expect(within(fixedRow).queryByRole('textbox')).toBeNull();
     const oneSelect = within(paramRow(bc, 'p-one')).getByTestId('bc-param-choice');
-    expect([...oneSelect.querySelectorAll('option')].map((o) => o.value)).toEqual(['', 'monthly', 'yearly']);
+    expect([...oneSelect.querySelectorAll('option')].map((o) => o.value)).toEqual([
+      '',
+      'monthly',
+      'yearly',
+    ]);
     expect(within(paramRow(bc, 'p-many')).getAllByTestId('bc-param-checkbox')).toHaveLength(3);
     const freeInput = within(paramRow(bc, 'p-free')).getByTestId('bc-param-text');
     expect(freeInput).toHaveAttribute('placeholder', 'CISO');
@@ -137,19 +192,29 @@ describe('SSP editor: by-component parameters', () => {
     const uuid = await seed();
     const user = userEvent.setup();
     const bc = await openBcParams(user, uuid);
-    await user.selectOptions(within(paramRow(bc, 'p-one')).getByTestId('bc-param-choice'), 'yearly');
+    await user.selectOptions(
+      within(paramRow(bc, 'p-one')).getByTestId('bc-param-choice'),
+      'yearly',
+    );
     const boxes = within(paramRow(bc, 'p-many')).getAllByTestId('bc-param-checkbox');
     await user.click(boxes[0]!);
     await user.click(boxes[2]!);
     await user.type(within(paramRow(bc, 'p-free')).getByTestId('bc-param-text'), 'Web team');
     const preview = within(bc).getByTestId('bc-statement');
     const params = within(preview).getAllByTestId('control-param');
-    expect(params.map((p) => p.textContent)).toEqual(['BSI Grundschutz++', 'yearly', 'servers, network', 'Web team']);
+    expect(params.map((p) => p.textContent)).toEqual([
+      'BSI Grundschutz++',
+      'yearly',
+      'servers, network',
+      'Web team',
+    ]);
     expect(params[1]).toHaveAttribute('data-param-source', 'by-component');
     await user.click(screen.getByTestId('save-ssp'));
     await waitFor(async () => {
       const saved = (await sspRepo().get(uuid))!.artifact;
-      expect(saved.controlImplementation.implementedRequirements[0]!.byComponents![0]!.setParameters).toEqual([
+      expect(
+        saved.controlImplementation.implementedRequirements[0]!.byComponents![0]!.setParameters,
+      ).toEqual([
         { paramId: 'p-one', values: ['yearly'] },
         { paramId: 'p-many', values: ['servers', 'network'] },
         { paramId: 'p-free', values: ['Web team'] },
@@ -165,7 +230,9 @@ describe('SSP editor: by-component parameters', () => {
     await user.click(screen.getByTestId('save-ssp'));
     await waitFor(async () => {
       const saved = (await sspRepo().get(uuid))!.artifact;
-      expect(saved.controlImplementation.implementedRequirements[0]!.byComponents![0]!.setParameters).toBeUndefined();
+      expect(
+        saved.controlImplementation.implementedRequirements[0]!.byComponents![0]!.setParameters,
+      ).toBeUndefined();
     });
   });
 

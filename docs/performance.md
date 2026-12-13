@@ -75,6 +75,9 @@ Decision IDs: ADR-0002. Verification: todo T-503.
 - **Full statements (ADR-0051):** statement HTML is built once per control and memoised per
   (control, value layers, language); catalog rows stay collapsed in the Groups tab, and the Controls
   tab renders only the filtered rows. Checked with the real Grundschutz++ catalog (1,001 controls).
+- **SSP compliance context (ADR-0051 §7):** SSP compliance checks also read the workspace
+  catalogs (one IndexedDB `getAll`) and resolve the import profile once per check — a few ms for
+  Grundschutz++ — still debounced and cached by catalog/profile revisions.
 - Vite bundle-size report in CI; fail the build if the shell budget regresses.
 - Lighthouse (Playwright) run for TTI on the landing route.
 - Micro-benchmarks for codec round-trip and IndexedDB queries on representative BSI fixtures.
