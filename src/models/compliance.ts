@@ -32,7 +32,9 @@ export type ComplianceIssueCode =
   | 'creator-party-no-name'
   | 'creator-party-no-email'
   | 'import-profile-empty'
-  | 'import-profile-unresolved';
+  | 'import-profile-unresolved'
+  | 'param-value-not-a-choice'
+  | 'param-too-many-values';
 
 /** One path step below the document's wrapper key: an OSCAL JSON key or an array position. */
 export type IssuePathSegment = { key: string } | { index: number; hint?: string };

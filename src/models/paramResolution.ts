@@ -123,6 +123,11 @@ export function paramPlainText(r: ParamResolution, labels: ParamLabels): string 
   return r.label;
 }
 
+/** Plain text of prose with its params resolved (e.g. a choice shown as a dropdown option). */
+export function prosePlainText(prose: string, ctx: ParamContext, labels: ParamLabels): string {
+  return nodesPlain(parseProse(prose, ctx), labels);
+}
+
 /** Tooltip text of a param: label, usage, choices, constraints (with tests) and guidelines. */
 export function paramTooltipText(param: Parameter | undefined, labels: ParamLabels): string {
   if (!param) return '';

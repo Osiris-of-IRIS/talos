@@ -11,10 +11,14 @@
  *     src/models/creator.ts.
  *  2. SSP import-profile (SSPs only): `import-profile.href` must be non-empty and resolve — see
  *     `resolveSspImportProfile` for exactly what "resolves" means today.
+ *  3. SSP param values (ADR-0051 §7) — a WARNING: a requirement- or by-component set-parameter
+ *     whose param (resolved through the import profile and the workspace catalogs) has choices
+ *     must use them, and only one for `how-many: one`. Silent when the profile or its catalogs are
+ *     not in the workspace.
  *
  * Pure: the caller (src/data/complianceCheck.ts) supplies the workspace profiles. Pointers address
  * the export document (`buildExportDocument`), so the UI labels them like schema issues.
- * Decision IDs: ADR-0040, ADR-0019.
+ * Decision IDs: ADR-0040, ADR-0019, ADR-0051.
  */
 import { CREATOR_ROLE_ID, creatorProblems, type CreatorProblemCode } from '@/models/creator';
 import { OSCAL_WRAPPER_KEYS, type BackMatter, type Metadata, type OscalArtifactType } from '@/models/oscalBase';
@@ -22,8 +26,16 @@ import type { Profile } from '@/models/profile';
 import type { ImportProfile, SystemSecurityPlan } from '@/models/ssp';
 import { refOf, resolveBackMatterReference, type ReferencePool } from './backMatterReferenceResolution';
 import type { StoredArtifact } from './db';
+import type { Catalog } from '@/models/catalog';
+import { paramChoiceProblem, type SetParameterList } from '@/models/sspParameters';
+import { resolveProfileEffectiveControls } from './profileImportResolution';
 
-export type TalosRuleCode = CreatorProblemCode | 'import-profile-empty' | 'import-profile-unresolved';
+export type TalosRuleCode =
+  | CreatorProblemCode
+  | 'import-profile-empty'
+  | 'import-profile-unresolved'
+  | 'param-value-not-a-choice'
+  | 'param-too-many-values';
 
 export interface TalosRuleFinding {
   /** JSON pointer into the export document. */
@@ -37,6 +49,8 @@ export interface TalosRuleFinding {
 export interface TalosRuleContext {
   /** Workspace profiles — needed for SSPs (import-profile rule); treated as none when absent. */
   profiles?: readonly StoredArtifact<Profile>[];
+  /** Workspace catalogs — needed for SSPs (param-value rule, ADR-0051 §7); none when absent. */
+  catalogs?: readonly StoredArtifact<Catalog>[];
 }
 
 /** Which models a rule needs workspace context for (lets the caller skip the IndexedDB read). */
@@ -112,6 +126,35 @@ function creatorFindings(root: string, metadata: Metadata | undefined): TalosRul
   });
 }
 
+/** Rule 3 (ADR-0051 §7): set-parameter values outside the param's choices. */
+function sspParamFindings(root: string, ssp: Partial<SystemSecurityPlan>, context: TalosRuleContext): TalosRuleFinding[] {
+  const profiles = context.profiles ?? [];
+  const resolution = resolveSspImportProfile(ssp.importProfile, ssp.backMatter, profiles);
+  if (resolution.status !== 'workspace' || !context.catalogs?.length) return [];
+  const { controlsById } = resolveProfileEffectiveControls(resolution.profile.artifact, [...context.catalogs], [...profiles]);
+  const findings: TalosRuleFinding[] = [];
+  const check = (controlId: string, list: SetParameterList | undefined, base: string) => {
+    const params = new Map((controlsById.get(controlId)?.params ?? []).map((p) => [p.id, p]));
+    (list ?? []).forEach((sp, k) => {
+      const param = params.get(sp.paramId);
+      const problem = param ? paramChoiceProblem(param, sp.values ?? []) : undefined;
+      if (!problem) return;
+      findings.push({
+        pointer: `${base}/set-parameters/${k}/values`,
+        code: problem === 'not-a-choice' ? 'param-value-not-a-choice' : 'param-too-many-values',
+        params: { paramId: sp.paramId, controlId },
+        severity: 'warning',
+      });
+    });
+  };
+  (ssp.controlImplementation?.implementedRequirements ?? []).forEach((ir, i) => {
+    const base = `/${root}/control-implementation/implemented-requirements/${i}`;
+    check(ir.controlId, ir.setParameters, base);
+    (ir.byComponents ?? []).forEach((bc, j) => check(ir.controlId, bc.setParameters, `${base}/by-components/${j}`));
+  });
+  return findings;
+}
+
 /** Every TALOS-rule finding for an artifact of `type` (empty ⇒ the rules are satisfied). */
 export function talosRuleFindings(
   type: OscalArtifactType,
@@ -134,6 +177,7 @@ export function talosRuleFindings(
         severity: 'error',
       });
     }
+    findings.push(...sspParamFindings(root, ssp, context));
   }
   return findings;
 }

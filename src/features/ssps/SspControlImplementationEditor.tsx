@@ -8,6 +8,7 @@
  * (ADR-0017), so a single unscoped picker is used instead of a source-scoped one (T-142).
  * Decision IDs: ADR-0003, ADR-0016, ADR-0017, ADR-0023.
  */
+import { ByComponentParams } from './ByComponentParams';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
 import type { BackMatter } from '@/models/oscalBase';
 import { useI18n } from '@/shared/i18n';
@@ -254,6 +255,20 @@ export function SspControlImplementationEditor({
                           value={getImplementationStatusRemarks(bc) ?? ''}
                           onChange={(v) => updateByComponent(irIdx, bcIdx, (b) => setImplementationStatusRemarks(b, v))}
                         />
+                        {irControl && (
+                          <ByComponentParams
+                            control={irControl}
+                            requirementSetParameters={ir.setParameters}
+                            value={bc.setParameters}
+                            onChange={(next) =>
+                              updateByComponent(irIdx, bcIdx, (b) => {
+                                const updated: ByComponent = { ...b, setParameters: next };
+                                if (!next) delete updated.setParameters;
+                                return updated;
+                              })
+                            }
+                          />
+                        )}
                         {applyToScopes && onApplyByComponentField && (() => {
                           const component = systemComponents.find((c) => c.uuid === bc.componentUuid);
                           return component ? (

@@ -14,8 +14,8 @@
  *  - editor drafts are memoized by object identity (a WeakMap), and editors debounce (see
  *    `useArtifactCompliance`), so typing re-validates at most once per pause;
  *  - the TALOS rules are cheap and re-evaluated against the current workspace: for SSPs the stored
- *    profiles are read (one IndexedDB `getAll`) and their revisions are part of the cache key, so a
- *    deleted or added profile is noticed without a new SSP revision;
+ *    profiles and catalogs are read (one IndexedDB `getAll` each) and their revisions are part of
+ *    the cache key, so a deleted or added profile/catalog is noticed without a new SSP revision;
  *  - the validator chunk of a model is loaded on first use (src/models/schemaValidator.ts).
  * Every composed check and gate decision is logged with decision_ids and counted (`getComplianceStats`).
  *
@@ -34,6 +34,7 @@ import {
   type GateDecision,
 } from '@/models/compliance';
 import { OSCAL_AUTHORING_VERSION, type OscalArtifactType } from '@/models/oscalBase';
+import type { Catalog } from '@/models/catalog';
 import type { Profile } from '@/models/profile';
 import { logger } from '@/shared/logger';
 import { ArtifactRepository } from './artifactRepository';
@@ -142,19 +143,24 @@ async function runSchemaCheck(type: OscalArtifactType, artifact: unknown): Promi
 async function ruleContext(type: OscalArtifactType): Promise<{ context: TalosRuleContext; signature: string }> {
   if (!needsProfiles(type)) return { context: {}, signature: '' };
   let profiles: StoredArtifact<Profile>[] = [];
+  let catalogs: StoredArtifact<Catalog>[] = [];
   try {
-    profiles = await ArtifactRepository.forType<Profile>('profile').getAll();
+    // Catalogs too: the param-value rule resolves the import profile's controls (ADR-0051 §7).
+    [profiles, catalogs] = await Promise.all([
+      ArtifactRepository.forType<Profile>('profile').getAll(),
+      ArtifactRepository.forType<Catalog>('catalog').getAll(),
+    ]);
   } catch (e) {
     // Fail closed: without the workspace profiles a workspace reference counts as unresolved.
     logger.warn('Compliance check: workspace profiles unavailable', COMPLIANCE_DECISION_IDS, {
       error: e instanceof Error ? e.message : String(e),
     });
   }
-  const signature = profiles
+  const signature = [...profiles, ...catalogs]
     .map((p) => `${p.uuid}@${p.updatedAt}`)
     .sort()
     .join(',');
-  return { context: { profiles }, signature };
+  return { context: { profiles, catalogs }, signature };
 }
 
 function exportedModel(doc: unknown, fallback: unknown): unknown {

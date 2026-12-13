@@ -848,5 +848,13 @@
   "param_one_or_more_of": "eins oder mehrere von",
   "param_constraints": "Einschränkungen",
   "param_guidelines": "Hinweise",
-  "param_usage": "Verwendung"
+  "param_usage": "Verwendung",
+
+  "compliance_reason_param_value_not_a_choice": "Wert des Parameters {paramId} ({controlId}) ist keine seiner Auswahlmöglichkeiten (TALOS-Regel, Warnung).",
+  "compliance_reason_param_too_many_values": "Parameter {paramId} ({controlId}) erlaubt nur einen Wert (TALOS-Regel, Warnung).",
+
+  "bc_params_heading": "Parameter dieser Komponente",
+  "bc_param_value_aria": "Wert des Parameters {id} für diese Komponente",
+  "bc_param_set_by_profile": "vom Profil gesetzt",
+  "bc_param_not_a_choice": "keine der Auswahlmöglichkeiten"
 }
