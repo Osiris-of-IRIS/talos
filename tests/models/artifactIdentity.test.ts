@@ -14,6 +14,8 @@ import type { StoredArtifact } from '@/data/db';
 import type { OscalArtifact } from '@/models/oscalBase';
 import {
   TALOS_DOCUMENT_ID_SCHEME,
+  LEGACY_TALOS_DOCUMENT_ID_SCHEME,
+  isLegacyTalosDocumentId,
   decideIdentity,
   documentIdKey,
   groupByIdentity,
@@ -59,7 +61,7 @@ describe('golden identity scenarios (tests/data/identity/scenarios.json)', () =>
 });
 
 describe('identity keys', () => {
-  it('compares scheme and identifier; trims, lower-cases uuid identifiers; a missing scheme differs from a set one', () => {
+  it('compares the identifier only, whatever the scheme (ADR-0046 §1); trims, lower-cases uuid identifiers', () => {
     expect(
       documentIdKey({
         scheme: ' https://x ',
@@ -68,8 +70,9 @@ describe('identity keys', () => {
     ).toBe(
       documentIdKey({ scheme: 'https://x', identifier: 'abcdef00-0000-4000-8000-000000000001' }),
     );
-    expect(documentIdKey({ identifier: 'a' })).not.toBe(
-      documentIdKey({ scheme: 'https://x', identifier: 'a' }),
+    expect(documentIdKey({ identifier: 'a' })).toBe(documentIdKey({ scheme: 'https://x', identifier: 'a' }));
+    expect(documentIdKey({ scheme: 'http://www.ietf.org/rfc/rfc4122', identifier: 'a' })).toBe(
+      documentIdKey({ scheme: 'https://www.ietf.org/rfc/rfc9562', identifier: 'a' }),
     );
     expect(documentIdKey({ scheme: 'https://x', identifier: 'Alpha' })).not.toBe(
       documentIdKey({ scheme: 'https://x', identifier: 'alpha' }),
@@ -94,13 +97,35 @@ describe('identity keys', () => {
     expect(decideIdentity(lookalike, [stored(a)]).kind).toBe('new');
   });
 
-  it('a TALOS document-id does not veto the uuid fallback (only publisher ids do)', () => {
+  it('a TALOS document-id does not veto the uuid fallback when the file has no document-id', () => {
     const a = withTalosDocumentId(
       fixture('no-document-id.json'),
       'ffffffff-0000-4000-8000-000000000001',
     );
     const m = matchIdentity(fixture('no-document-id.json'), [stored(a)]);
     expect(m.tier).toBe('uuid');
+  });
+
+  it('ADR-0046 §2: a TALOS RFC 9562 id vetoes like any publisher id (PO Q4); the legacy TALOS scheme never does', () => {
+    const incoming = fixture('no-document-id.json');
+    incoming.metadata.documentIds = [{ scheme: 'https://www.ietf.org/rfc/rfc9562', identifier: 'other-tool-id' }];
+    const modern = withTalosDocumentId(fixture('no-document-id.json'), 'ffffffff-0000-4000-8000-000000000001');
+    expect(matchIdentity(incoming, [stored(modern)]).tier).toBeNull();
+    const legacy = fixture('no-document-id.json');
+    legacy.metadata.documentIds = [
+      { scheme: LEGACY_TALOS_DOCUMENT_ID_SCHEME, identifier: 'ffffffff-0000-4000-8000-000000000001' },
+    ];
+    expect(matchIdentity(incoming, [stored(legacy)]).tier).toBe('uuid');
+    expect(isLegacyTalosDocumentId(legacy.metadata.documentIds[0]!)).toBe(true);
+  });
+
+  it('a legacy TALOS-scheme id still matches the same identifier under the new scheme (no migration, PO Q5)', () => {
+    const legacy = fixture('no-document-id.json');
+    legacy.metadata.documentIds = [
+      { scheme: LEGACY_TALOS_DOCUMENT_ID_SCHEME, identifier: 'D1000000-0000-4000-8000-000000000001' },
+    ];
+    const reexport = withTalosDocumentId({ ...fixture('no-document-id.json'), uuid: 'e1000000-0000-4000-8000-000000000009' }, 'd1000000-0000-4000-8000-000000000001');
+    expect(matchIdentity(reexport, [stored(legacy)]).tier).toBe('document-id');
   });
 
   it('uuid fallback also matches the uuids a record was loaded from (identity sidecar), not only its own', () => {
@@ -205,27 +230,27 @@ describe('version comparison', () => {
 });
 
 describe('TALOS document-id', () => {
-  it('adds one only when the document has none, under the TALOS namespace, without touching anything else', () => {
+  it('adds one only when the document has none, in the RFC 9562 scheme BSI uses, without touching anything else', () => {
     const a = fixture('no-document-id.json');
     const withId = withTalosDocumentId(a, a.uuid);
     expect(withId.metadata.documentIds).toEqual([
       { scheme: TALOS_DOCUMENT_ID_SCHEME, identifier: a.uuid },
     ]);
-    expect(TALOS_DOCUMENT_ID_SCHEME.startsWith('https://osiris-of-iris.github.io/talos/ns')).toBe(
-      true,
-    );
+    expect(TALOS_DOCUMENT_ID_SCHEME).toBe('https://www.ietf.org/rfc/rfc9562');
+    expect(LEGACY_TALOS_DOCUMENT_ID_SCHEME).toBe('https://osiris-of-iris.github.io/talos/ns/document-id');
     expect(withId.metadata.lastModified).toBe(a.metadata.lastModified);
     expect(a.metadata.documentIds).toBeUndefined(); // input not mutated
     const pub = fixture('alpha-v1.json');
     expect(withTalosDocumentId(pub, 'x').metadata.documentIds).toEqual(pub.metadata.documentIds);
   });
 
-  it('merges document-id lists without duplicates, first list first', () => {
+  it('merges document-id lists without duplicates (same identifier = duplicate, whatever the scheme), first list first', () => {
     expect(
       mergeDocumentIds(
         [{ scheme: 'https://a', identifier: '1' }],
         [
           { scheme: 'https://a ', identifier: '1' },
+          { scheme: 'https://b', identifier: '1' },
           { scheme: TALOS_DOCUMENT_ID_SCHEME, identifier: '2' },
         ],
       ),

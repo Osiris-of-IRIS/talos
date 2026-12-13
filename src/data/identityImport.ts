@@ -22,7 +22,6 @@ import {
   IDENTITY_DECISION_IDS,
   TALOS_DOCUMENT_ID_SCHEME,
   decideIdentity,
-  isTalosDocumentId,
   mergeDocumentIds,
   type IdentityTier,
 } from '@/models/artifactIdentity';
@@ -236,10 +235,9 @@ async function createRecord(
 
   let documentIds = incoming.metadata.documentIds ?? [];
   if (documentIds.length === 0) {
-    // Same document as `matched` (kept both): share its TALOS id; otherwise mint one from the uuid it arrived with.
-    const inherited = matched.flatMap((m) =>
-      (m.artifact.metadata.documentIds ?? []).filter(isTalosDocumentId),
-    );
+    // Same document as `matched` (kept both): share its ids (any scheme, ADR-0046 §2); otherwise
+    // mint one from the uuid it arrived with.
+    const inherited = matched.flatMap((m) => m.artifact.metadata.documentIds ?? []);
     documentIds =
       inherited.length > 0
         ? mergeDocumentIds([], inherited)

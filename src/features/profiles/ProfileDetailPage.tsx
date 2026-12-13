@@ -14,6 +14,8 @@ import { useExportDownload } from '@/features/shared/compliance/useExportDownloa
 import { useRecordCompliance } from '@/features/shared/compliance/useCompliance';
 import { ComplianceBadge } from '@/features/shared/compliance/ComplianceBadge';
 import { LanguageNote } from '@/features/shared/LanguageNote';
+import { PublishedVersionNote } from '@/features/shared/identity/PublishedVersionNote';
+import { DocumentIdentity } from '@/features/shared/identity/DocumentIdentity';
 import { getDocumentLanguage } from '@/models/documentProps';
 import type { StoredArtifact } from '@/data/db';
 import type { Profile } from '@/models/profile';
@@ -22,6 +24,8 @@ export function ProfileDetailPage() {
   const { uuid = '' } = useParams();
   const { t } = useI18n();
   const [record, setRecord] = useState<StoredArtifact<Profile> | null | undefined>(undefined);
+  // bumped after "update from the library" (ADR-0046) to show the updated content
+  const [reloadKey, setReloadKey] = useState(0);
   // Validate on export + compliance status (ADR-0040).
   const { requestDownload, dialog: exportDialog } = useExportDownload();
   const compliance = useRecordCompliance(record);
@@ -40,7 +44,7 @@ export function ProfileDetailPage() {
     return () => {
       active = false;
     };
-  }, [uuid]);
+  }, [uuid, reloadKey]);
 
   if (record === undefined) return <main>{t('common_loading')}</main>;
   if (record === null) {
@@ -84,6 +88,8 @@ export function ProfileDetailPage() {
       </button>{' '}
       <ComplianceBadge report={compliance} title={record.artifact.metadata.title} />
       <LanguageNote language={getDocumentLanguage(record.artifact.metadata.props)} />
+      <DocumentIdentity artifact={record.artifact} />
+      <PublishedVersionNote type="profile" record={record} onUpdated={() => setReloadKey((k) => k + 1)} />
       {exportDialog}
       {unresolvedCount > 0 && (
         <p role="status" data-testid="profile-detail-unresolved-banner" style={{ color: 'var(--color-warning, #a15c00)' }}>

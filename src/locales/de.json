@@ -731,5 +731,15 @@
   "md_keywords_label": "Schlagwörter (durch Kommas getrennt)",
   "library_keyword_filter_legend": "Nach Schlagwort filtern",
   "library_keyword_filter_hint": "Zeigt Einträge mit mindestens einem der gewählten Schlagwörter.",
-  "library_keyword_clear": "Zurücksetzen"
+  "library_keyword_clear": "Zurücksetzen",
+  "published_version_badge": "neuere Version veröffentlicht ({date})",
+  "published_version_detail": "Version {version}, zuletzt geändert am {date}.",
+  "published_version_note": "Eine neuere Version dieses Dokuments ist in der BSI-Bibliothek veröffentlicht.",
+  "published_version_update": "Aus der Bibliothek aktualisieren",
+  "identity_line_ids": "Dokument-ID: {ids}",
+  "identity_line_no_ids": "Keine Dokument-ID",
+  "identity_line_version": "Version {version}",
+  "identity_line_modified": "zuletzt geändert am {date}",
+  "library_status_in_workspace": "✓ in Ihrem Arbeitsbereich",
+  "library_status_newer": "⬆ neuer als Ihre Kopie"
 }

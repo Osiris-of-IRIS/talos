@@ -55,6 +55,11 @@ export interface LibraryManifestEntry {
   language?: string;
   /** the document's keywords, if any (ADR-0045) */
   keywords?: string[];
+  /** the document's `document-ids` identifiers, scheme dropped (ADR-0046) */
+  documentIds?: string[];
+  /** the document's `metadata.version` / `metadata.last-modified` when the index was generated (ADR-0046) */
+  version?: string;
+  lastModified?: string;
 }
 
 export interface LibraryManifest {

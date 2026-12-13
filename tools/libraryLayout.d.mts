@@ -14,12 +14,18 @@ export interface LibraryIndexEntry {
   size: number;
   language?: string;
   keywords?: string[];
+  documentIds?: string[];
+  version?: string;
+  lastModified?: string;
 }
 
-/** A document's language and keywords (ADR-0045); absent values omitted. */
+/** A document's language and keywords (ADR-0045), document-id identifiers, version and last-modified (ADR-0046); absent values omitted. */
 export interface LibraryDocumentMeta {
   language?: string;
   keywords?: string[];
+  documentIds?: string[];
+  version?: string;
+  lastModified?: string;
 }
 
 export interface LibraryIndex {

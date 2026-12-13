@@ -1,8 +1,9 @@
 /**
  * The library index records each document's language and keywords (PO 2026-12-12), read with the
  * same rule as the app (`src/models/documentProps.ts`) — the generator is plain Node and keeps its
- * own copy of the rule, so this test pins the two together. Decision IDs: ADR-0001, ADR-0039,
- * ADR-0045. Covers TEST-LIB-08.
+ * own copy of the rule, so this test pins the two together. Since ADR-0046 it also records each
+ * document's document-id identifiers, version and last-modified, for the "newer version published"
+ * check. Decision IDs: ADR-0001, ADR-0039, ADR-0045, ADR-0046. Covers TEST-LIB-08.
  */
 import { describe, it, expect } from 'vitest';
 import { buildLibraryIndex, documentMetaFromOscal } from '../../tools/libraryLayout.mjs';
@@ -31,14 +32,42 @@ const CASES = [
 ];
 
 describe('documentMetaFromOscal', () => {
-  it('reads the BSI sample: language de, no keywords', () => {
-    expect(documentMetaFromOscal(kernelJson)).toEqual({ language: 'de' });
+  it('reads the BSI sample: language de, no keywords, its version and last-modified', () => {
+    expect(documentMetaFromOscal(kernelJson)).toEqual({
+      language: 'de',
+      version: kernelJson.catalog.metadata.version,
+      lastModified: kernelJson.catalog.metadata['last-modified'],
+    });
+  });
+
+  it('records document-id identifiers (trimmed, de-duplicated, scheme dropped), version and last-modified', () => {
+    const doc = {
+      profile: {
+        uuid: 'u',
+        metadata: {
+          title: 't',
+          version: ' 2026-12-04T02:58:12.236022+00:00 ',
+          'last-modified': '2026-12-04T02:58:12.236012+00:00',
+          'document-ids': [
+            { scheme: 'https://www.ietf.org/rfc/rfc9562', identifier: ' ebe77c16-3ddc-42ce-8d53-eff5b6e23334 ' },
+            { identifier: 'ebe77c16-3ddc-42ce-8d53-eff5b6e23334' },
+            { scheme: 'https://x', identifier: 'other' },
+          ],
+        },
+      },
+    };
+    expect(documentMetaFromOscal(doc)).toEqual({
+      documentIds: ['ebe77c16-3ddc-42ce-8d53-eff5b6e23334', 'other'],
+      version: '2026-12-04T02:58:12.236022+00:00',
+      lastModified: '2026-12-04T02:58:12.236012+00:00',
+    });
   });
 
   it.each(CASES.map((c, i) => [i, c] as const))('agrees with the app rule (case %i)', (_i, props) => {
     const meta = documentMetaFromOscal(wrap(props));
     expect(meta.language).toBe(getDocumentLanguage(props));
     expect(meta.keywords ?? []).toEqual(getDocumentKeywords(props));
+    expect(meta).not.toHaveProperty('documentIds');
   });
 
   it('tolerates documents without metadata', () => {
@@ -75,6 +104,15 @@ describe('buildLibraryIndex with document metadata', () => {
 });
 
 describe('bundled index', () => {
+  it('records document-ids, version and last-modified for every adoptable BSI file that has them (ADR-0046)', () => {
+    const gs = (manifest.entries as { path: string; documentIds?: string[]; version?: string; lastModified?: string }[]).find((e) =>
+      e.path.endsWith('Grundschutz++-resolved_catalog.json'),
+    );
+    expect(gs?.documentIds).toEqual(['ebe77c16-3ddc-42ce-8d53-eff5b6e23334']);
+    expect(gs?.version).toBeTruthy();
+    expect(gs?.lastModified).toBeTruthy();
+  });
+
   it('was generated with document metadata (at least one entry has a language or keywords)', () => {
     const withMeta = (manifest.entries as { language?: string; keywords?: string[] }[]).filter(
       (e) => e.language || (e.keywords && e.keywords.length > 0),

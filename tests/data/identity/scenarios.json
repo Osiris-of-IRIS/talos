@@ -71,6 +71,24 @@
       "incoming": "conflicting.json",
       "decision": "conflict",
       "tier": "document-id"
+    },
+    {
+      "name": "same document-id identifier, other scheme (ADR-0046 §1: scheme ignored)",
+      "stored": [
+        "alpha-v1.json"
+      ],
+      "incoming": "alpha-v2-other-scheme.json",
+      "decision": "other-version",
+      "tier": "document-id"
+    },
+    {
+      "name": "same document-id identifier, no scheme on one side",
+      "stored": [
+        "alpha-v1.json"
+      ],
+      "incoming": "alpha-v2-no-scheme.json",
+      "decision": "other-version",
+      "tier": "document-id"
     }
   ]
 }

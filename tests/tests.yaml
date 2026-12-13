@@ -52,6 +52,7 @@ adr_coverage_required:
   - ADR-0042 # shipped example asset workspace: lazy-loaded RecPlast data, replace/merge semantics
   - ADR-0043 # artifact identity + versioning: one entry per document on upload/adopt, update in place
   - ADR-0045 # document language + keywords: any-ns reading, TALOS-ns export, language note, library keyword filter
+  - ADR-0046 # document-ids by identifier, RFC 9562 TALOS ids, newer-version-published detection
 
 # Golden OSCAL fixtures under tests/data/ (ADR-0001 golden-data rule).
 #   kind: oscal-document -> full document with a single wrapper key == artifact_type;
@@ -120,6 +121,12 @@ golden_data:
     kind: oscal-document
     artifact_type: catalog
   - path: tests/data/identity/alpha-v2.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/identity/alpha-v2-other-scheme.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/identity/alpha-v2-no-scheme.json
     kind: oscal-document
     artifact_type: catalog
   - path: tests/data/identity/alpha-lookalike.json
@@ -297,6 +304,24 @@ suites:
     status: implemented
     feature: PLAT-004
     adr_refs: [ADR-0001, ADR-0012, ADR-0045]
+
+  - id: TEST-PUBVER-01
+    title: "Pairing a workspace record with its library entry (document-id identifier per type, library-path fallback, publisher veto) and its published state (current / newer / older / differs); version date formatting"
+    file: tests/models/publishedVersion.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-002
+    adr_refs: [ADR-0001, ADR-0043, ADR-0046]
+
+  - id: TEST-PUBVER-02
+    title: "'Newer version published' badge (lists), note + update-from-library button (detail pages), workspace status on library entries, read-only document identity line"
+    file: tests/features/publishedVersionUi.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-002
+    adr_refs: [ADR-0001, ADR-0012, ADR-0043, ADR-0046]
 
   - id: TEST-CATRES-01
     title: "Catalog resolution index + source→catalog/control/param pickers (T-142); back-matter-mediated source resolution + control-id typeahead richness (items 5, 7); source-scoped control resolution for the CD editor's 40/60 display (T-160 item 3)"
@@ -722,13 +747,13 @@ suites:
     adr_refs: [ADR-0001, ADR-0005, ADR-0039]
 
   - id: TEST-LIB-08
-    title: "Library index records each document's language and keywords; generator rule pinned to the app rule; bundled index carries them"
+    title: "Library index records each document's language and keywords (generator rule pinned to the app rule) and its document-id identifiers, version and last-modified (ADR-0046); bundled index carries them"
     file: tests/tools/libraryDocumentMeta.test.ts
     type: unit
     runner: vitest
     status: implemented
     feature: PLAT-002
-    adr_refs: [ADR-0001, ADR-0039, ADR-0045]
+    adr_refs: [ADR-0001, ADR-0039, ADR-0045, ADR-0046]
     golden: [tests/data/bsi/kernel-labelled-excerpt.json]
 
   - id: TEST-LIB-05
@@ -1419,7 +1444,7 @@ suites:
     runner: vitest
     status: implemented
     feature: PLAT-008
-    adr_refs: [ADR-0001, ADR-0043, ADR-0003]
+    adr_refs: [ADR-0001, ADR-0043, ADR-0003, ADR-0046]
     golden: [tests/data/identity/scenarios.json, tests/data/identity/alpha-v1.json, tests/data/identity/alpha-v2.json, tests/data/identity/conflicting.json, tests/data/identity/no-document-id.json]
 
   - id: TEST-IDENT-02
@@ -1429,7 +1454,7 @@ suites:
     runner: vitest
     status: implemented
     feature: PLAT-008
-    adr_refs: [ADR-0001, ADR-0043, ADR-0004, ADR-0005, ADR-0040]
+    adr_refs: [ADR-0001, ADR-0043, ADR-0004, ADR-0005, ADR-0040, ADR-0046]
     golden: [tests/data/identity/alpha-v1.json, tests/data/identity/alpha-v2.json, tests/data/identity/profile-referencing-alpha.json]
 
   - id: TEST-IDENT-03
