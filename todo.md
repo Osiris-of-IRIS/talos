@@ -9,29 +9,6 @@ Effort: S / M / L
 ---
 
 ## High Priority
-- [x] **Common artifact page with tabbed layout (L).** **Done** (branch `feat/artifact-tabs`, ADR-0047, v0.2.0; PO answers 2026-12-13 Q1–Q8): every catalog/profile/component-definition/SSP read page and editor uses `<ArtifactPage>`/`<ArtifactTabs>` — Metadata first, Back-Matter last, list counts, empty-state notes, opens on Metadata, `?tab=` deep links; read-only catalog page (amends ADR-0008); profile Groups (as-is/flat/custom groups) and Modify (param values, alters) editable (amends ADR-0032). TEST-TABS-01, TEST-ARTPAGE-01, TEST-CATDETAIL-01, TEST-TAILOR-01/02, TEST-TABS-E2E-01.
-- [x] **CI checks on GitHub (S).** **Done** (branch `feat/artifact-tabs`, ADR-0048, plan approved 2026-12-13): `ci.yml` runs lint, typecheck, harness, Vitest, Playwright and build on pull requests and non-main branches, plus a report-only `npm audit`; `deploy.yml` reuses it. Branch protection on `main` is left to the owner. TEST-CI-01.
-- [x] **Fix the dependency audit findings (S–M).** **Done** (branch `chore/dependency-upgrades`, ADR-0049, v0.2.1): non-breaking fixes, vite 8 / vitest 5 / @vitejs/plugin-react 6, react-router-dom 7.18; `npm audit` = 0; Dependabot weekly grouped updates; engines.node >=20.19. TEST-DEPS-01.
-- [x] **Apply profile alters and set-parameters at resolution (M).** **Done** (branch `feat/apply-profile-modify`, ADR-0050, v0.3.0): `applyProfileModify` used by `resolveProfileEffectiveControls` (imported profiles first; alters, then set-parameters; values/select kept as an OSCAL choice); SSP and component-definition views resolve through their import profile / source; the Modify tab shows the tailored control with added parts marked, removed items listed and unmatched alters warned about (logged once imports resolve). TEST-MODIFY-01/02/03, TEST-MODIFY-E2E-01.
-
-## Medium Priority
-- [ ] **Cull ADR mentions from the frontend (S).** Accepted 2026-12-13 (PO), decision recorded in ADR-0052. Users should only see explanations, never decision-record ids. Scope found on 2026-12-13: 12 strings (6 per language) in `src/locales/{en,de}.json` — `md_links_hint` ("— ADR-0015") and the five `compliance_reason_creator_*` messages ("(warning, ADR-0019)"); no component renders an ADR id from code. Acceptance: (1) those texts explain instead of citing (e.g. "No creator assigned (warning). Assign a responsible party to the 'creator' role so readers know who is accountable for this document."; links hint: "external URLs are stored as back-matter resources and referenced from here"); (2) a guard test fails on `ADR-\d{4}`, `TEST-[A-Z]` or ticket ids (`T-\d{3}`) in the locale files and in rendered UI text (labels, `title`, `aria-*`, placeholders); (3) ADR-0052 joins `adr_coverage_required` with that test; (4) existing tests that assert the old wording are updated (`tests/shared/complianceMessages.test.ts`, `tests/features/componentDefinitions.test.tsx`, `tests/features/exportCompliance.test.tsx`, `tests/features/ssps.test.tsx`).
-- [ ] **Capability editor for component-definitions (S–M).** Accepted 2026-12-13. Edit `capabilities` (name, description, incorporates-components, control-implementations) on the editor's Capabilities tab, which is read-only today (ADR-0047 §7).
-- [ ] **Cover the rest of OSCAL alters in the Modify editor (S).** Accepted 2026-12-13. Removes by item name / namespace; adds with params, props, links and title (kept read-only today, ADR-0047 §6).
-- [ ] **Owner action: protect `main`.** Require the CI checks Static, Unit, E2E and Build (GitHub → Settings → Branches; ADR-0048 §4).
-- [x] **Parameters (L).** **Done** (ADR-0051; PR A v0.4.0 rendering, PR B v0.5.0 SSP editing; PO answers 2026-12-13 Q1–Q7, full OSCAL support): full statements with items and markup; param precedence by-component → requirement → param values (catalog/profile) → choices (nested params) → label; constraints and guidelines; SSP by-components set open params (dropdown / checkboxes / text), profile values read-only; out-of-range values are a compliance warning; SSP read page shows each by-component's statement. TEST-PARAM-01/02, TEST-SSPPARAM-01/02, TEST-SSPPARAM-E2E-01.
-- [ ] Reuse the validator's rules (M). TALOS's open "metaschema constraints" item overlaps BSIs published checks (allowed prop names, id uniqueness, released oscal-version). A shared rule file, or running the same checks in a Web Worker, avoids two tools disagreeing on what is valid.
-
-### [x] #6 Native OSCAL implementation-status and namespaced TALOS props (M)
-- **Scope:**
-  - Store implementation status in OSCAL's native `implementation-status` field instead of a custom prop.
-  - Move every TALOS-specific prop (`source-*`, `bootstrap-source`, `groups`, …) into a TALOS namespace.
-  - No backward-compatible reading of the old form; we're still in development.
-- **PO decisions:** Q5.
-- **Namespace URI (PO, 2026-11-18):** `https://osiris-of-iris.github.io/talos/ns`.
-- **ADRs:** new ADR.
-- **Done** (branch `feat/native-status-namespace`, ADR-0044, PO answers 2026-12-07: names unchanged, status remarks editable, no warning for old-form data, metaschema constraints stay a separate ticket, nothing to migrate): by-components use OSCAL's native `implementation-status` (state + remarks, editor and detail page); the five TALOS props carry the TALOS `ns` via `src/models/talosProps.ts`, readers ignore un-namespaced ones; a source guard keeps the names in that module. TEST-NS-01, TEST-NS-02.
-
 ### [ ] #7 Bootstrap: real baseline and safe re-runs (M)
 - **Scope:**
   - BSI-style bootstrap generates per-category profiles and sets `import-profile`. NIST-style bootstrap requires the user to pick a profile.
@@ -46,19 +23,8 @@ Effort: S / M / L
   - Resolve back-matter resources by their document-id against the library index first, then by rlinks relative to the library. It works for the library on GitHub as well as offline.
 - **PO decisions:** Q8.
 
-## Backlog / Tech Debt
-
-### [ ] #9 Tailoring by BSI attributes (M)
-- **Scope:** filter profile tailoring by Grundschutz++ `sec_level` and the CIA protection levels, with modal verb (MUSS/SOLLTE/KANN) and effort as secondary filters.
-- **PO decisions:** Q9.
-
-### [ ] #10 Assistant entry step and required remarks (S–M)
-- **Scope:**
-  - One entry step routes the user to the right assistant (B.1).
-  - `metadata.remarks` is required where the mission statement asks for it.
-
 ### [ ] #11 Assessment layer MVP (L, split into four tickets)
-Each ticket generates from SSP + catalog and adds a table editor (PO Q10). Each one consumes only compliant inputs (#3).
+Each ticket generates from SSP + catalog or profile and adds a table editor (PO Q10). Each one consumes only compliant inputs (#3).
 - [ ] #11a Assessment Plan
 - [ ] #11b Assessment Results
 - [ ] #11c POA&M (ordering by effort and required/related links)
@@ -68,6 +34,27 @@ Each ticket generates from SSP + catalog and adds a table editor (PO Q10). Each 
 - **Scope:** ISO 27001 → GS++ and IT-GS 2023 → GS++.
 - **Until then:** a clear, localized "not supported" message on upload.
 - **PO decisions:** Q11.
+
+## Medium Priority
+- [ ] **Cull ADR mentions from the frontend (S).** Accepted 2026-12-13 (PO), decision recorded in ADR-0052. Users should only see explanations, never decision-record ids. Scope found on 2026-12-13: 12 strings (6 per language) in `src/locales/{en,de}.json` — `md_links_hint` ("— ADR-0015") and the five `compliance_reason_creator_*` messages ("(warning, ADR-0019)"); no component renders an ADR id from code. Acceptance: (1) those texts explain instead of citing (e.g. "No creator assigned (warning). Assign a responsible party to the 'creator' role so readers know who is accountable for this document."; links hint: "external URLs are stored as back-matter resources and referenced from here"); (2) a guard test fails on `ADR-\d{4}`, `TEST-[A-Z]` or ticket ids (`T-\d{3}`) in the locale files and in rendered UI text (labels, `title`, `aria-*`, placeholders); (3) ADR-0052 joins `adr_coverage_required` with that test; (4) existing tests that assert the old wording are updated (`tests/shared/complianceMessages.test.ts`, `tests/features/componentDefinitions.test.tsx`, `tests/features/exportCompliance.test.tsx`, `tests/features/ssps.test.tsx`).
+- [ ] **Capability editor for component-definitions (S–M).** Accepted 2026-12-13. Edit `capabilities` (name, description, incorporates-components, control-implementations) on the editor's Capabilities tab, which is read-only today (ADR-0047 §7).
+- [ ] **Cover the rest of OSCAL alters in the Modify editor (S).** Accepted 2026-12-13. Removes by item name / namespace; adds with params, props, links and title (kept read-only today, ADR-0047 §6).
+- [ ] **Owner action: protect `main`.** Require the CI checks Static, Unit, E2E and Build (GitHub → Settings → Branches; ADR-0048 §4).
+- [x] **Parameters (L).** **Done** (ADR-0051; PR A v0.4.0 rendering, PR B v0.5.0 SSP editing; PO answers 2026-12-13 Q1–Q7, full OSCAL support): full statements with items and markup; param precedence by-component → requirement → param values (catalog/profile) → choices (nested params) → label; constraints and guidelines; SSP by-components set open params (dropdown / checkboxes / text), profile values read-only; out-of-range values are a compliance warning; SSP read page shows each by-component's statement. TEST-PARAM-01/02, TEST-SSPPARAM-01/02, TEST-SSPPARAM-E2E-01.
+- [ ] Reuse the validator's rules (M). TALOS's open "metaschema constraints" item overlaps BSIs published checks (allowed prop names, id uniqueness, released oscal-version). A shared rule file, or running the same checks in a Web Worker, avoids two tools disagreeing on what is valid.
+
+
+
+## Backlog / Tech Debt
+
+### [ ] #13 Tailoring by BSI attributes (M)
+- **Scope:** filter profile tailoring by Grundschutz++ `sec_level` and the Threats, with modal verb (MUSS/SOLLTE/KANN) and effort as secondary filters.
+- **PO decisions:** Q9.
+
+### [ ] #14 Assistant entry step and required remarks (S–M)
+- **Scope:**
+  - One entry step routes the user to the right assistant (B.1).
+  - `metadata.remarks` is required where the mission statement asks for it.
 
 - [ ] Show what changed in a newer published version (M), from ADR-0046. Before "Update from the library" (or adopting a newer version), show what differs between the workspace copy and the library version: controls added, removed or retitled, and changed parameters; for profiles, changed selections. Lets the user judge the update before the ADR-0043 dialog replaces the content. Needs the library document loaded (cached, ADR-0039); compare by control id/label (ADR-0016).
 - [ ] Assessment layer from OSCAL assessment objectives and methods (M, with todo #11). OSCAL controls can carry assessment-objective and assessment-method parts. An assessment-plan generator can take its test steps from them instead of free text.
