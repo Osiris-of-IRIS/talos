@@ -195,9 +195,11 @@ const TALOS_NS = 'https://osiris-of-iris.github.io/talos/ns';
  * A library document's `language` and `keywords` metadata props (ADR-0045): read in any namespace,
  * language TALOS-namespace first, keywords comma-split, trimmed, case-insensitively de-duplicated.
  * The same rule as `src/models/documentProps.ts` (this tool is plain Node and cannot import it;
- * TEST-LIB-08 keeps the two in step). Absent values are omitted.
+ * TEST-LIB-08 keeps the two in step). Since ADR-0046 also the document-id identifiers (trimmed,
+ * de-duplicated; the scheme is not kept, matching ignores it), `version` and `last-modified`, for
+ * the "newer version published" check. Absent values are omitted.
  * @param {unknown} doc an OSCAL document (wire form, single root key)
- * @returns {{ language?: string, keywords?: string[] }}
+ * @returns {{ language?: string, keywords?: string[], documentIds?: string[], version?: string, lastModified?: string }}
  */
 export function documentMetaFromOscal(doc) {
   const root = doc && typeof doc === 'object' ? Object.values(doc).find((v) => v && typeof v === 'object' && v.metadata) : undefined;
@@ -218,6 +220,16 @@ export function documentMetaFromOscal(doc) {
     }
   }
   if (keywords.length > 0) out.keywords = keywords;
+  const ids = [];
+  for (const d of Array.isArray(root?.metadata?.['document-ids']) ? root.metadata['document-ids'] : []) {
+    const id = typeof d?.identifier === 'string' ? d.identifier.trim() : '';
+    if (id && !ids.includes(id)) ids.push(id);
+  }
+  if (ids.length > 0) out.documentIds = ids;
+  const version = typeof root?.metadata?.version === 'string' ? root.metadata.version.trim() : '';
+  if (version) out.version = version;
+  const lastModified = typeof root?.metadata?.['last-modified'] === 'string' ? root.metadata['last-modified'].trim() : '';
+  if (lastModified) out.lastModified = lastModified;
   return out;
 }
 

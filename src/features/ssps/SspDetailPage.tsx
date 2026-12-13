@@ -10,6 +10,7 @@ import { useExportDownload } from '@/features/shared/compliance/useExportDownloa
 import { useRecordCompliance } from '@/features/shared/compliance/useCompliance';
 import { ComplianceBadge } from '@/features/shared/compliance/ComplianceBadge';
 import { LanguageNote } from '@/features/shared/LanguageNote';
+import { DocumentIdentity } from '@/features/shared/identity/DocumentIdentity';
 import { getDocumentLanguage } from '@/models/documentProps';
 import { useWorkspaceComponentDefinitions } from '@/features/shared/useWorkspaceComponentDefinitions';
 import { componentStaleness, getImplementationStatus, getImplementationStatusRemarks } from './componentImport';
@@ -90,6 +91,7 @@ export function SspDetailPage() {
       </button>{' '}
       <ComplianceBadge report={compliance} title={record.artifact.metadata.title} />
       <LanguageNote language={getDocumentLanguage(record.artifact.metadata.props)} />
+      <DocumentIdentity artifact={record.artifact} />
       {exportDialog}
 
       <CollapsibleSection

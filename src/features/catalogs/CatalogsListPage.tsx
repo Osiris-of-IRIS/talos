@@ -10,6 +10,7 @@ import { useBulkExportDownload } from '@/features/shared/compliance/useExportDow
 import { useRecordsCompliance } from '@/features/shared/compliance/useCompliance';
 import { useArtifactUpload } from '@/features/shared/identity/useArtifactUpload';
 import { IdentityBadge } from '@/features/shared/identity/IdentityBadge';
+import { PublishedVersionNote } from '@/features/shared/identity/PublishedVersionNote';
 import { useIdentityGroups } from '@/features/shared/identity/useIdentityGroups';
 import { ComplianceBadge } from '@/features/shared/compliance/ComplianceBadge';
 import { LanguageNote } from '@/features/shared/LanguageNote';
@@ -124,6 +125,7 @@ export function CatalogsListPage() {
             {r.artifact.metadata.title} <small>({r.origin})</small>{' '}
             <ComplianceBadge report={complianceByUuid.get(r.uuid)} title={r.artifact.metadata.title} />{' '}
             <IdentityBadge record={r} others={identityGroups.get(r.uuid)} />{' '}
+            <PublishedVersionNote type="catalog" record={r} compact />{' '}
             <LanguageNote language={getDocumentLanguage(r.artifact.metadata.props)} compact />{' '}
             <a href={VIEWER_URL} target="_blank" rel="noopener noreferrer">
               ≡ {t('catalog_view_in_viewer')}

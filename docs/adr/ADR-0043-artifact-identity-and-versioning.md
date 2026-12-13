@@ -16,6 +16,10 @@
   imported as a copy)
 - **Decision IDs:** ADR-0043 (references ADR-0003, ADR-0004, ADR-0005, ADR-0012, ADR-0039, ADR-0040)
 
+> **Amended by ADR-0046 (2026-12-13):** document-ids are compared by identifier only (scheme
+> ignored); TALOS writes `https://www.ietf.org/rfc/rfc9562` ids, which veto like any publisher id —
+> only ids in the old TALOS scheme of §5 never veto; "keep both" inherits all ids of the matched record.
+
 ## Context
 
 `todo.md` #5: library adopt (`adoptLibraryArtifact`) and upload (`createArtifactStore`) assigned a

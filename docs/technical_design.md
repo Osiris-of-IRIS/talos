@@ -123,8 +123,14 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   document-ids are authoritative. A version = `metadata.version` + the `last-modified` instant.
   `src/models/artifactIdentity.ts` (pure, reused by #8), `src/data/identityImport.ts` (the one
   import path for upload and adopt). TALOS writes a document-id (scheme
-  `https://osiris-of-iris.github.io/talos/ns/document-id`, identifier = a uuid) on everything it
-  creates and on every upload/adopt without one.
+  `https://www.ietf.org/rfc/rfc9562` as BSI, identifier = a uuid; older records keep the former TALOS
+  scheme) on everything it creates and on every upload/adopt without one. Document-ids match by
+  identifier, whatever the scheme `[ADR-0046]`.
+- **Newer version published (ADR-0046):** library index entries carry document-ids, `version` and
+  `last-modified`; `src/models/publishedVersion.ts` pairs a workspace record with its entry (same
+  type; document-id, else library path) and marks it when the entry is newer. Shown as a list badge,
+  a detail-page note with "Update from the library" (normal adopt, ADR-0043 dialog) and a status on
+  library entries. No network request: as fresh as the bundled index.
 - **TALOS props & native fields (ADR-0044):** TALOS uses OSCAL's own field where one exists — a
   by-component's status is `implementation-status` (`{state, remarks?}`), which drives Control
   Coverage and "Apply to…". Data OSCAL has no field for is a prop with `ns` =

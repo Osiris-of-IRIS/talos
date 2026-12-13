@@ -731,5 +731,15 @@
   "md_keywords_label": "Keywords (comma-separated)",
   "library_keyword_filter_legend": "Filter by keyword",
   "library_keyword_filter_hint": "Shows entries with any of the selected keywords.",
-  "library_keyword_clear": "Clear"
+  "library_keyword_clear": "Clear",
+  "published_version_badge": "newer version published ({date})",
+  "published_version_detail": "Version {version}, last modified {date}.",
+  "published_version_note": "A newer version of this document is published in the BSI library.",
+  "published_version_update": "Update from the library",
+  "identity_line_ids": "Document-id: {ids}",
+  "identity_line_no_ids": "No document-id",
+  "identity_line_version": "version {version}",
+  "identity_line_modified": "last modified {date}",
+  "library_status_in_workspace": "✓ in your workspace",
+  "library_status_newer": "⬆ newer than your copy"
 }

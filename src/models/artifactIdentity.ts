@@ -11,11 +11,13 @@
  *   1. `document-id`: the incoming document and a record share at least one document-id.
  *   2. `uuid`: a record's own uuid or one of its source uuids equals the incoming uuid.
  *   3. `library-path`: both come from the same BSI library path (adopt only).
- * Publisher document-ids (any scheme but TALOS's) are authoritative: when both sides carry them
- * and tier 1 found no shared one, tiers 2/3 do not match them (they are different documents).
+ * Document-ids are compared by **identifier only, whatever the scheme** (ADR-0046 §1, PO 2026-12-13).
+ * Document-ids are authoritative: when both sides carry them and tier 1 found no shared one, tiers
+ * 2/3 do not match (they are different documents). Only ids in the legacy TALOS scheme (written
+ * before ADR-0046) never veto. TALOS now writes RFC 9562 ids like BSI, so they veto too (PO Q4).
  *
  * Exposed for the portable-reference resolver of #8 (`sameDocument`, `documentIdKey`).
- * Decision IDs: ADR-0043, ADR-0003.
+ * Decision IDs: ADR-0043, ADR-0046, ADR-0003.
  */
 import type { DocumentId, Metadata, OscalArtifact } from './oscalBase';
 
@@ -36,10 +38,13 @@ export interface IdentityRecord<A extends OscalArtifact = OscalArtifact> {
   identity?: StoredIdentity;
 }
 
-/** Document-id scheme TALOS writes when a document has none (under the PO's TALOS namespace). */
-export const TALOS_DOCUMENT_ID_SCHEME = 'https://osiris-of-iris.github.io/talos/ns/document-id';
+/** Document-id scheme TALOS writes when a document has none: RFC 9562, as BSI uses (ADR-0046 §2). */
+export const TALOS_DOCUMENT_ID_SCHEME = 'https://www.ietf.org/rfc/rfc9562';
 
-export const IDENTITY_DECISION_IDS = ['ADR-0043'];
+/** The scheme TALOS wrote before ADR-0046; such ids stay as they are (no migration, PO Q5) and never veto. */
+export const LEGACY_TALOS_DOCUMENT_ID_SCHEME = 'https://osiris-of-iris.github.io/talos/ns/document-id';
+
+export const IDENTITY_DECISION_IDS = ['ADR-0043', 'ADR-0046'];
 
 export type IdentityTier = 'document-id' | 'uuid' | 'library-path';
 
@@ -57,17 +62,18 @@ function normalizeIdentifier(identifier: string): string {
   return UUID_RE.test(id) ? id.toLowerCase() : id;
 }
 
-/** Comparison key of a document-id: scheme (trimmed, '' when absent) + identifier (trimmed; uuids lower-cased). */
+/** Comparison key of a document-id: its identifier (trimmed; uuids lower-cased) — the scheme is ignored (ADR-0046 §1). */
 export function documentIdKey(d: DocumentId): string {
-  return JSON.stringify([(d.scheme ?? '').trim(), normalizeIdentifier(d.identifier)]);
+  return normalizeIdentifier(d.identifier);
 }
 
-export function isTalosDocumentId(d: DocumentId): boolean {
-  return (d.scheme ?? '').trim() === TALOS_DOCUMENT_ID_SCHEME;
+export function isLegacyTalosDocumentId(d: DocumentId): boolean {
+  return (d.scheme ?? '').trim() === LEGACY_TALOS_DOCUMENT_ID_SCHEME;
 }
 
-function publisherKeys(f: IdentityFacts): Set<string> {
-  return new Set(f.documentIds.filter((d) => !isTalosDocumentId(d)).map(documentIdKey));
+/** Keys of the ids that can veto a uuid/path match: all but legacy TALOS ones. */
+function vetoKeys(f: IdentityFacts): Set<string> {
+  return new Set(f.documentIds.filter((d) => !isLegacyTalosDocumentId(d)).map(documentIdKey));
 }
 
 /** Identity facts of an incoming (not yet stored) document. */
@@ -95,8 +101,8 @@ export function storedIdentity(record: IdentityRecord): IdentityFacts {
 export function sameDocument(a: IdentityFacts, b: IdentityFacts): IdentityTier | null {
   const aKeys = new Set(a.documentIds.map(documentIdKey));
   if (b.documentIds.some((d) => aKeys.has(documentIdKey(d)))) return 'document-id';
-  // Publisher document-ids on both sides, none shared: the publisher says these are different documents.
-  if (publisherKeys(a).size > 0 && publisherKeys(b).size > 0) return null;
+  // Document-ids on both sides, none shared: their publishers say these are different documents.
+  if (vetoKeys(a).size > 0 && vetoKeys(b).size > 0) return null;
   if (a.uuids.some((u) => b.uuids.includes(u))) return 'uuid';
   if (a.libraryPath && a.libraryPath === b.libraryPath) return 'library-path';
   return null;

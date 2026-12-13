@@ -2,11 +2,11 @@
 // cannot open yet (mapping collections, PO Q11) are listed as "not supported yet", never adopted.
 // Adopting the same document again never adds a copy (ADR-0043).
 // Entries can be filtered by keyword (any selected keyword matches) and show a note when written in
-// another language than the UI (ADR-0045).
-// Decision IDs: ADR-0005, ADR-0006, ADR-0010, ADR-0012, ADR-0039, ADR-0043, ADR-0045.
-import { useMemo, useState } from 'react';
+// another language than the UI (ADR-0045). Entries already in the workspace say so, and whether the
+// library version is newer than the copy (ADR-0046).
+// Decision IDs: ADR-0005, ADR-0006, ADR-0010, ADR-0012, ADR-0039, ADR-0043, ADR-0045, ADR-0046.
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { LanguageNote } from '@/features/shared/LanguageNote';
-import { useImportComplianceWarning } from '@/features/shared/compliance/useCompliance';
 import { Link } from 'react-router-dom';
 import { LIBRARY_LICENSE } from '@/config';
 import {
@@ -16,20 +16,33 @@ import {
   type LibraryManifestEntry,
 } from '@/data/libraryLoader';
 import { useLibraryStore } from './store';
+import { useLibraryAdopt } from './useLibraryAdopt';
 import { useI18n } from '@/shared/i18n';
-import { useToast } from '@/shared/toast';
-import { formatUpstreamProblem } from '@/shared/upstreamMessages';
-import { formatImportWarnings, importErrorMessage } from '@/shared/importMessages';
-import { identityOutcomeToast } from '@/shared/identityMessages';
-import { useIdentityResolver } from '@/features/shared/identity/useIdentityResolver';
+import { ArtifactRepository } from '@/data/artifactRepository';
+import type { StoredArtifact } from '@/data/db';
+import type { OscalArtifact, OscalArtifactType } from '@/models/oscalBase';
+import { libraryEntryStatus } from '@/models/publishedVersion';
+
+const LIBRARY_TYPES: OscalArtifactType[] = ['catalog', 'profile', 'componentDefinition'];
+
+/** The workspace's catalogs, profiles and component-definitions, reloadable after an adopt (ADR-0046). */
+function useWorkspaceCopies(): [Partial<Record<OscalArtifactType, StoredArtifact<OscalArtifact>[]>>, () => void] {
+  const [copies, setCopies] = useState<Partial<Record<OscalArtifactType, StoredArtifact<OscalArtifact>[]>>>({});
+  const reload = useCallback(() => {
+    void Promise.all(LIBRARY_TYPES.map((type) => ArtifactRepository.forType<OscalArtifact>(type).getAll())).then((lists) =>
+      setCopies(Object.fromEntries(LIBRARY_TYPES.map((type, i) => [type, lists[i]]))),
+    );
+  }, []);
+  useEffect(reload, [reload]);
+  return [copies, reload];
+}
 
 export function LibraryPage() {
   const { t } = useI18n();
-  const { showToast } = useToast();
-  const warnImportCompliance = useImportComplianceWarning();
   // ADR-0043: adopting a document that is already loaded asks (other version) or just says so.
-  const { resolve: resolveIdentity, dialog: identityDialog } = useIdentityResolver();
-  const { items, showAdvanced, busyPath, toggleAdvanced, adopt } = useLibraryStore();
+  const { adoptEntry, dialog: identityDialog } = useLibraryAdopt();
+  const [copies, reloadCopies] = useWorkspaceCopies();
+  const { items, showAdvanced, busyPath, toggleAdvanced } = useLibraryStore();
   const manifest = getLibraryManifest();
   const [selectedKeywords, setSelectedKeywords] = useState<ReadonlySet<string>>(new Set());
   const inCategories = items.filter((e) => showAdvanced || DEFAULT_LIBRARY_CATEGORIES.has(e.category));
@@ -53,23 +66,8 @@ export function LibraryPage() {
   }
 
   async function onAdopt(entry: LibraryManifestEntry) {
-    await adopt(entry, resolveIdentity);
-    const { error, errorCause, warning, warningProblem, versionWarnings, adoptedTitle, adoptedRef, identityResult } =
-      useLibraryStore.getState();
-    if (error) {
-      showToast(importErrorMessage(t, errorCause ?? new Error(error)), 'error');
-      return;
-    }
-    if (warningProblem) showToast(formatUpstreamProblem(t, warningProblem, true), 'warning');
-    else if (warning) showToast(warning, 'warning');
-    // ADR-0007: same version policy and wording as a file upload.
-    if (versionWarnings.length > 0) showToast(formatImportWarnings(t, versionWarnings), 'warning');
-    if (adoptedTitle) showToast(t('library_adopted_status', { title: adoptedTitle }), 'success');
-    const identityToast = identityResult && identityOutcomeToast(t, identityResult);
-    if (identityToast) showToast(identityToast.text, identityToast.level);
-    // Upstream content that fails the OSCAL schema (e.g. BSI Lieferkettensicherheit) is adopted and
-    // flagged, never rejected (ADR-0040).
-    if (adoptedRef) await warnImportCompliance(adoptedRef.type, adoptedRef.uuid);
+    await adoptEntry(entry);
+    reloadCopies();
   }
 
   return (
@@ -135,6 +133,7 @@ export function LibraryPage() {
               </span>{' '}
               <small>({e.category})</small>{' '}
               <LanguageNote language={e.language} compact />{' '}
+              <WorkspaceStatus entry={e} copies={copies} />
               {!adoptable && (
                 <>
                   <small
@@ -162,5 +161,27 @@ export function LibraryPage() {
       {visible.length === 0 && <p data-testid="library-empty">{t('library_empty')}</p>}
       {identityDialog}
     </main>
+  );
+}
+
+function WorkspaceStatus({
+  entry,
+  copies,
+}: {
+  entry: LibraryManifestEntry;
+  copies: Partial<Record<OscalArtifactType, StoredArtifact<OscalArtifact>[]>>;
+}) {
+  const { t } = useI18n();
+  const status = libraryEntryStatus(entry, copies);
+  if (status === 'none') return null;
+  return (
+    <>
+      <small
+        data-testid={`library-workspace-status-${entry.path}`}
+        style={{ color: status === 'newer-than-copy' ? 'var(--color-warning, #a15c00)' : 'var(--color-text-muted)' }}
+      >
+        {t(status === 'newer-than-copy' ? 'library_status_newer' : 'library_status_in_workspace')}
+      </small>{' '}
+    </>
   );
 }

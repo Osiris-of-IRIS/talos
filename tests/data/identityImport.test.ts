@@ -193,6 +193,19 @@ describe('upload (createArtifactStore path)', () => {
     ]);
   });
 
+  it('keep both: a file without document-id next to a record with ids shares that record\'s ids, whatever their scheme (ADR-0046 §2)', async () => {
+    const first = await upload('no-document-id.json'); // gets a TALOS RFC 9562 id
+    const kept = await upload('no-document-id-v2.json', always('keep-both'));
+    expect(kept.outcome).toBe('kept-both');
+    const [a, b] = await Promise.all(
+      [first.uuid!, kept.uuid!].map((u) => ArtifactRepository.forType<Catalog>('catalog').get(u)),
+    );
+    expect(b!.artifact.metadata.documentIds).toEqual(a!.artifact.metadata.documentIds);
+    expect(a!.artifact.metadata.documentIds).toEqual([
+      { scheme: 'https://www.ietf.org/rfc/rfc9562', identifier: 'd1000000-0000-4000-8000-000000000001' },
+    ]);
+  });
+
   it('identity is per artifact type (BSI gives its GS++ catalog and profile the same document-id)', async () => {
     const shared = [
       {
