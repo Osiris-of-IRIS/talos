@@ -96,9 +96,10 @@ function renderPage() {
 }
 
 async function pickCatalogBsi(user: ReturnType<typeof userEvent.setup>) {
-  await waitFor(() => expect(screen.getByTestId('bootstrap-catalog-select')).toBeInTheDocument());
-  await user.selectOptions(screen.getByTestId('bootstrap-catalog-select'), catalogDoc.catalog.uuid);
+  // BSI-style shows the catalog picker (NIST-style picks a profile, ADR-0053 §2).
+  await waitFor(() => expect(screen.getByTestId('bootstrap-methodology-bsi')).toBeInTheDocument());
   await user.click(screen.getByTestId('bootstrap-methodology-bsi'));
+  await user.selectOptions(screen.getByTestId('bootstrap-catalog-select'), catalogDoc.catalog.uuid);
 }
 
 describe('BootstrapAssistantPage — target-object-category hierarchy loading (TEST-BOOTSTRAP-05)', () => {

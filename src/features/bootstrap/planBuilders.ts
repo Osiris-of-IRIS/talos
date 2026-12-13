@@ -13,9 +13,27 @@ import type { Prop } from '@/models/oscalBase';
 import type { InventoryItem, SspControlImplementation, SystemCharacteristics } from '@/models/ssp';
 import { withBootstrapSource } from './bootstrapProvenance';
 
+/** The profile a generated SSP imports (ADR-0053): a picked workspace profile (NIST-style) or a
+ * profile generated in the same run (BSI-style), referenced by its correlation key. */
+export type BaselineRef =
+  | { kind: 'profile'; profileUuid: string; title: string }
+  | { kind: 'generated'; correlationKey: string };
+
+/** A generated (or to-be-updated) BSI-style baseline profile (ADR-0053 §1): selects `controlIds`
+ * from one catalog. Correlated to its target-object category / the ISMS sentinel. */
+export interface BootstrapProfilePlan {
+  correlationKey: string;
+  title: string;
+  catalogUuid: string;
+  catalogTitle: string;
+  controlIds: string[];
+}
+
 /** A generated (or to-be-updated) SSP body, correlated to its source asset / the ISMS sentinel. */
 export interface BootstrapSspPlan {
   correlationKey: string;
+  /** The SSP's `import-profile`; absent = left as it is (Single System, ADR-0053 §6). */
+  baseline?: BaselineRef;
   systemCharacteristics: SystemCharacteristics;
   controlImplementation: SspControlImplementation;
   /** One inventory-item for the source asset (ADR-0031); absent for the BSI ISMS-wide plan, which
@@ -29,7 +47,10 @@ export function uniqueCatalogControls(catalog: Catalog): Control[] {
 }
 
 /** Seed `system-characteristics` from an asset's CSV fields, tagged with its correlation key. */
-export function buildAssetSystemCharacteristics(asset: Asset, correlationKey: string): SystemCharacteristics {
+export function buildAssetSystemCharacteristics(
+  asset: Asset,
+  correlationKey: string,
+): SystemCharacteristics {
   return {
     systemIds: [],
     systemName: asset.name,
@@ -49,7 +70,10 @@ export function buildAssetSystemCharacteristics(asset: Asset, correlationKey: st
 }
 
 /** Seed `system-characteristics` for the BSI-style "ISMS as a whole" SSP. */
-export function buildIsmsSystemCharacteristics(systemName: string, correlationKey: string): SystemCharacteristics {
+export function buildIsmsSystemCharacteristics(
+  systemName: string,
+  correlationKey: string,
+): SystemCharacteristics {
   return {
     systemIds: [],
     systemName,
@@ -62,8 +86,7 @@ export function buildIsmsSystemCharacteristics(systemName: string, correlationKe
 }
 
 export type AssetCategoryResolution =
-  | { ok: true; category: TargetObjectCategory }
-  | { ok: false; warning: string };
+  { ok: true; category: TargetObjectCategory } | { ok: false; warning: string };
 
 /**
  * Resolve an asset's `assetType` to its mapped `TargetObjectCategory`, shared by both generators
@@ -94,7 +117,10 @@ export function resolveAssetCategory(
  * plus every populated optional prop as `props[]`. A prop is included only when the asset has a
  * value for it — never emitted blank.
  */
-export function buildAssetInventoryItem(asset: Asset, assetType: AssetType | undefined): InventoryItem {
+export function buildAssetInventoryItem(
+  asset: Asset,
+  assetType: AssetType | undefined,
+): InventoryItem {
   const props: Prop[] = [
     { name: 'asset-id', value: asset.assetId },
     { name: 'asset-type', value: assetType?.oscalAssetType || assetType?.title || asset.assetType },
@@ -122,7 +148,10 @@ export function buildAssetInventoryItem(asset: Asset, assetType: AssetType | und
 }
 
 /** Build `control-implementation.implemented-requirements` from a set of controls (no by-components — see ADR-0026). */
-export function buildControlImplementation(description: string, controls: Control[]): SspControlImplementation {
+export function buildControlImplementation(
+  description: string,
+  controls: Control[],
+): SspControlImplementation {
   return {
     description,
     implementedRequirements: controls.map((c) => ({
@@ -136,7 +165,10 @@ export function buildControlImplementation(description: string, controls: Contro
  * objects — the Single-System generator's profile-sourced path only has ids (`resolveProfileControlIds`
  * resolves against a profile's own imports, which doesn't hand back full `Control` objects when
  * those ids were named explicitly rather than expanded from a catalog). */
-export function buildControlImplementationFromIds(description: string, controlIds: string[]): SspControlImplementation {
+export function buildControlImplementationFromIds(
+  description: string,
+  controlIds: string[],
+): SspControlImplementation {
   return {
     description,
     implementedRequirements: controlIds.map((controlId) => ({

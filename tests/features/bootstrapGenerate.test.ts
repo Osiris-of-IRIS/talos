@@ -12,6 +12,8 @@ import { ISMS_CORRELATION_KEY, assetCorrelationKey, getBootstrapSource } from '@
 import type { Asset, AssetType } from '@/models/asset';
 import type { TargetObjectCategory } from '@/models/targetObjectCategory';
 import type { Catalog } from '@/models/catalog';
+import type { Profile } from '@/models/profile';
+import type { StoredArtifact } from '@/data/db';
 import catalogDoc from '../data/catalog-target-object-categories.json';
 
 const catalog = catalogDoc.catalog as unknown as Catalog;
@@ -39,11 +41,29 @@ const ASSETS: Asset[] = [
   { assetId: 'D001', name: 'Cloud-Provider', assetType: 'service-provider', description: 'Externer Dienstleister', securitySensitivityLevel: 'normal', informationTypes: '' },
 ];
 
+// NIST-style picks a profile (ADR-0053 §2): an include-all profile over the fixture catalog.
+const catalogRecord: StoredArtifact<Catalog> = {
+  uuid: catalog.uuid, type: 'catalog', origin: 'user', createdAt: '', updatedAt: '', artifact: catalog,
+};
+const profileRecord: StoredArtifact<Profile> = {
+  uuid: 'aaaaaaaa-0000-4000-8000-0000000000a1',
+  type: 'profile',
+  origin: 'user',
+  createdAt: '',
+  updatedAt: '',
+  artifact: {
+    uuid: 'aaaaaaaa-0000-4000-8000-0000000000a1',
+    metadata: { title: 'All of Kernel', version: '1.0.0', oscalVersion: '1.2.3', lastModified: '2026-12-13T10:00:00Z' },
+    imports: [{ href: `#${catalog.uuid}`, includeAll: {} }],
+  },
+};
+const NIST_BASELINE = { profile: profileRecord, catalogs: [catalogRecord], profiles: [profileRecord] };
+
 const ALL_CONTROL_IDS = ['APP.1.1.1', 'APP.1.1.2', 'SYS.1.1.1', 'ISMS.1.1.1'];
 
 describe('generateNist', () => {
   it('creates one SSP per "system"-typed asset (mapped category Typ === IT-Systeme), all catalog controls', () => {
-    const { plans, warnings } = generateNist({ assets: ASSETS, assetTypes: ASSET_TYPES, categoryRows: CATEGORY_ROWS, catalog });
+    const { plans, warnings } = generateNist({ assets: ASSETS, assetTypes: ASSET_TYPES, categoryRows: CATEGORY_ROWS, ...NIST_BASELINE });
 
     const systemNames = plans.map((p) => p.systemCharacteristics.systemName).sort();
     expect(systemNames).toEqual(['Clients der Finanzbuchhaltung', 'Domänen-Controller']);
@@ -56,14 +76,14 @@ describe('generateNist', () => {
   });
 
   it('tags each generated SSP with a correlation key for idempotent re-run', () => {
-    const { plans } = generateNist({ assets: ASSETS, assetTypes: ASSET_TYPES, categoryRows: CATEGORY_ROWS, catalog });
+    const { plans } = generateNist({ assets: ASSETS, assetTypes: ASSET_TYPES, categoryRows: CATEGORY_ROWS, ...NIST_BASELINE });
     const c001 = plans.find((p) => p.systemCharacteristics.systemName === 'Clients der Finanzbuchhaltung');
     expect(c001?.correlationKey).toBe(assetCorrelationKey('C001'));
     expect(getBootstrapSource(c001?.systemCharacteristics.props)).toBe(assetCorrelationKey('C001'));
   });
 
   it('builds a single inventory-item per asset, with a fresh real uuid and asset-id/asset-type props (ADR-0031)', () => {
-    const { plans } = generateNist({ assets: ASSETS, assetTypes: ASSET_TYPES, categoryRows: CATEGORY_ROWS, catalog });
+    const { plans } = generateNist({ assets: ASSETS, assetTypes: ASSET_TYPES, categoryRows: CATEGORY_ROWS, ...NIST_BASELINE });
     const c001 = plans.find((p) => p.systemCharacteristics.systemName === 'Clients der Finanzbuchhaltung');
     expect(c001?.inventoryItems).toHaveLength(1);
     const item = c001!.inventoryItems![0]!;
@@ -86,7 +106,7 @@ describe('generateNist', () => {
     const alignedAssets: Asset[] = [
       { assetId: 'N001', name: 'Internet-Router', assetType: 'network-router', description: '', securitySensitivityLevel: 'hoch', informationTypes: '' },
     ];
-    const { plans } = generateNist({ assets: alignedAssets, assetTypes: alignedTypes, categoryRows: CATEGORY_ROWS, catalog });
+    const { plans } = generateNist({ assets: alignedAssets, assetTypes: alignedTypes, categoryRows: CATEGORY_ROWS, ...NIST_BASELINE });
     expect(plans[0]!.inventoryItems![0]!.props).toEqual(
       expect.arrayContaining([{ name: 'asset-type', value: 'router' }]),
     );

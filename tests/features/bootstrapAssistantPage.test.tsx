@@ -1,7 +1,8 @@
 /**
  * SSP Bootstrap Assistant wizard page (ADR-0026): prerequisite gating, catalog + methodology
  * selection, generation, idempotent re-run.
- * Covers TEST-ASST-02, TEST-BOOTSTRAP-02, TEST-BOOTSTRAP-03 (Single System variant).
+ * Covers TEST-ASST-02, TEST-BOOTSTRAP-02, TEST-BOOTSTRAP-03 (Single System variant), TEST-BOOTSTRAP-09
+ * (baseline profile picker and re-run dialog, ADR-0053).
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, waitFor, act } from '@testing-library/react';
@@ -20,7 +21,15 @@ import catalogDoc from '../data/catalog-target-object-categories.json';
 vi.mock('@/data/targetObjectCategoryLoader', () => ({
   loadTargetObjectCategories: vi.fn(async () => ({
     rows: [
-      { title: 'Anwendungen', definition: '', typ: 'IT-Systeme', category: '', synonyms: '', parentUuid: undefined, uuid: '7e41ecf5-1831-4691-ad0c-4fc7bbc1b871' },
+      {
+        title: 'Anwendungen',
+        definition: '',
+        typ: 'IT-Systeme',
+        category: '',
+        synonyms: '',
+        parentUuid: undefined,
+        uuid: '7e41ecf5-1831-4691-ad0c-4fc7bbc1b871',
+      },
     ],
     fromCache: false,
   })),
@@ -29,7 +38,13 @@ vi.mock('@/data/targetObjectCategoryLoader', () => ({
 beforeEach(() => {
   globalThis.indexedDB = new IDBFactory();
   _resetDbForTests();
-  useAssetsStore.setState({ assets: [], assetTypes: [], loading: false, error: null, warnings: [] });
+  useAssetsStore.setState({
+    assets: [],
+    assetTypes: [],
+    loading: false,
+    error: null,
+    warnings: [],
+  });
   useCatalogsStore.setState({ items: [], loading: false, error: null, warnings: [] });
 });
 
@@ -50,6 +65,34 @@ async function seedAsset() {
       'asset-id,name,asset-type,description,security-sensitivity-level,information-types\nC001,Finance Clients,client-pc,,normal,\n',
       'asset_type_uuid,targetobj_class_uuid\nclient-pc,7e41ecf5-1831-4691-ad0c-4fc7bbc1b871\n',
     );
+}
+
+const PROFILE_UUID = '9f9f9f9f-0000-4000-8000-000000000001';
+
+async function seedProfile() {
+  await ArtifactRepository.forType<Profile>('profile').create({
+    uuid: PROFILE_UUID,
+    type: 'profile',
+    origin: 'user',
+    artifact: {
+      uuid: PROFILE_UUID,
+      metadata: {
+        title: 'Baseline Profile',
+        version: '1.0.0',
+        oscalVersion: '1.2.2',
+        lastModified: '2026-07-02T10:00:00Z',
+      },
+      imports: [{ href: `#${catalogDoc.catalog.uuid}`, includeAll: {} }],
+    } as Profile,
+  });
+}
+
+async function runBsi(user: ReturnType<typeof userEvent.setup>) {
+  await waitFor(() => expect(screen.getByTestId('bootstrap-methodology-bsi')).toBeInTheDocument());
+  await user.click(screen.getByTestId('bootstrap-methodology-bsi'));
+  await user.selectOptions(screen.getByTestId('bootstrap-catalog-select'), catalogDoc.catalog.uuid);
+  await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
+  await user.click(screen.getByTestId('bootstrap-generate'));
 }
 
 describe('BootstrapAssistantPage', () => {
@@ -118,9 +161,15 @@ describe('BootstrapAssistantPage', () => {
       </MemoryRouter>,
     );
 
-    await waitFor(() => expect(screen.getByTestId('bootstrap-catalog-select')).toBeInTheDocument());
-    await user.selectOptions(screen.getByTestId('bootstrap-catalog-select'), catalogDoc.catalog.uuid);
+    // BSI-style keeps the catalog picker; NIST-style picks a profile (ADR-0053 §2).
+    await waitFor(() =>
+      expect(screen.getByTestId('bootstrap-methodology-bsi')).toBeInTheDocument(),
+    );
     await user.click(screen.getByTestId('bootstrap-methodology-bsi'));
+    await user.selectOptions(
+      screen.getByTestId('bootstrap-catalog-select'),
+      catalogDoc.catalog.uuid,
+    );
     await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
     await user.click(screen.getByTestId('bootstrap-generate'));
 
@@ -130,9 +179,12 @@ describe('BootstrapAssistantPage', () => {
 
     const all = await ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').getAll();
     expect(all).toHaveLength(2);
+    // ADR-0053 §1: one generated profile per category in use + the ISMS profile.
+    expect(screen.getByTestId('bootstrap-result')).toHaveTextContent('2 profile(s) created');
+    expect(await ArtifactRepository.forType<Profile>('profile').getAll()).toHaveLength(2);
   });
 
-  it('re-running generation updates rather than duplicates', async () => {
+  it('re-running asks first; "update" keeps the SSPs and reports them as updated (ADR-0053 §3)', async () => {
     await act(async () => {
       await seedAsset();
       await seedCatalog();
@@ -143,18 +195,118 @@ describe('BootstrapAssistantPage', () => {
         <BootstrapAssistantPage />
       </MemoryRouter>,
     );
-    await waitFor(() => expect(screen.getByTestId('bootstrap-catalog-select')).toBeInTheDocument());
-    await user.selectOptions(screen.getByTestId('bootstrap-catalog-select'), catalogDoc.catalog.uuid);
-    await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
-    await user.click(screen.getByTestId('bootstrap-generate'));
-    await waitFor(() => expect(screen.getByTestId('bootstrap-result')).toBeInTheDocument());
+    await runBsi(user);
+    await waitFor(() =>
+      expect(screen.getByTestId('bootstrap-result')).toHaveTextContent('2 SSP(s) created'),
+    );
+    expect(screen.queryByTestId('bootstrap-rerun-dialog')).not.toBeInTheDocument(); // nothing existed yet
 
     await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
     await user.click(screen.getByTestId('bootstrap-generate'));
-    await waitFor(() => expect(screen.getByTestId('bootstrap-result')).toHaveTextContent('0 SSP(s) created'));
+    await waitFor(() => expect(screen.getByTestId('bootstrap-rerun-dialog')).toBeInTheDocument());
+    expect(screen.getByTestId('bootstrap-rerun-dialog')).toHaveTextContent('2');
+    await user.click(screen.getByTestId('bootstrap-rerun-update'));
+    await waitFor(() =>
+      expect(screen.getByTestId('bootstrap-result')).toHaveTextContent(
+        '0 SSP(s) created, 2 SSP(s) updated',
+      ),
+    );
 
     const all = await ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').getAll();
-    expect(all).toHaveLength(1); // NIST-style: 1 system asset -> 1 SSP, still 1 after re-run
+    expect(all).toHaveLength(2);
+    expect(await ArtifactRepository.forType<Profile>('profile').getAll()).toHaveLength(2);
+  });
+
+  it('re-run "recreate" also updates in place; "cancel" writes nothing', async () => {
+    await act(async () => {
+      await seedAsset();
+      await seedCatalog();
+    });
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <BootstrapAssistantPage />
+      </MemoryRouter>,
+    );
+    await runBsi(user);
+    await waitFor(() => expect(screen.getByTestId('bootstrap-result')).toBeInTheDocument());
+    const firstUpdatedAt = (
+      await ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').getAll()
+    )
+      .map((r) => r.updatedAt)
+      .sort();
+
+    await user.click(screen.getByTestId('bootstrap-generate'));
+    await waitFor(() => expect(screen.getByTestId('bootstrap-rerun-dialog')).toBeInTheDocument());
+    await user.click(screen.getByTestId('bootstrap-rerun-cancel'));
+    await waitFor(() =>
+      expect(screen.queryByTestId('bootstrap-rerun-dialog')).not.toBeInTheDocument(),
+    );
+    const afterCancel = (
+      await ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').getAll()
+    )
+      .map((r) => r.updatedAt)
+      .sort();
+    expect(afterCancel).toEqual(firstUpdatedAt);
+
+    await user.click(screen.getByTestId('bootstrap-generate'));
+    await waitFor(() => expect(screen.getByTestId('bootstrap-rerun-dialog')).toBeInTheDocument());
+    await user.click(screen.getByTestId('bootstrap-rerun-recreate'));
+    await waitFor(() =>
+      expect(screen.getByTestId('bootstrap-result')).toHaveTextContent(
+        '0 SSP(s) created, 2 SSP(s) updated',
+      ),
+    );
+    expect(
+      await ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').getAll(),
+    ).toHaveLength(2);
+  });
+
+  it('NIST-style picks a profile (no catalog picker) and the SSP imports it (ADR-0053 §2)', async () => {
+    await act(async () => {
+      await seedAsset();
+      await seedCatalog();
+      await seedProfile();
+    });
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <BootstrapAssistantPage />
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(screen.getByTestId('bootstrap-profile-select')).toBeInTheDocument());
+    expect(screen.queryByTestId('bootstrap-catalog-select')).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByTestId('bootstrap-profile-select')).toHaveTextContent('Baseline Profile'),
+    );
+    await user.selectOptions(screen.getByTestId('bootstrap-profile-select'), PROFILE_UUID);
+    await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
+    await user.click(screen.getByTestId('bootstrap-generate'));
+    await waitFor(() =>
+      expect(screen.getByTestId('bootstrap-result')).toHaveTextContent('1 SSP(s) created'),
+    );
+
+    const [ssp] =
+      await ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').getAll();
+    expect(ssp!.artifact.importProfile.href).toMatch(/^#/);
+    const resource = ssp!.artifact.backMatter?.resources?.find(
+      (r) => `#${r.uuid}` === ssp!.artifact.importProfile.href,
+    );
+    expect(resource?.documentIds?.[0]?.identifier).toBe(PROFILE_UUID);
+  });
+
+  it('NIST-style shows a hint linking to Profiles when the workspace has no profile', async () => {
+    await act(async () => {
+      await seedAsset();
+      await seedCatalog();
+    });
+    render(
+      <MemoryRouter>
+        <BootstrapAssistantPage />
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(screen.getByTestId('bootstrap-no-profiles')).toBeInTheDocument());
+    expect(screen.getByTestId('bootstrap-generate')).toBeDisabled();
   });
 
   it('Single System variant: generates exactly one SSP for the picked asset + catalog', async () => {
@@ -169,10 +321,15 @@ describe('BootstrapAssistantPage', () => {
       </MemoryRouter>,
     );
 
-    await waitFor(() => expect(screen.getByTestId('bootstrap-methodology-single-system')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByTestId('bootstrap-methodology-single-system')).toBeInTheDocument(),
+    );
     await user.click(screen.getByTestId('bootstrap-methodology-single-system'));
     await user.selectOptions(screen.getByTestId('bootstrap-single-asset-select'), 'C001');
-    await user.selectOptions(screen.getByTestId('bootstrap-single-source-select'), catalogDoc.catalog.uuid);
+    await user.selectOptions(
+      screen.getByTestId('bootstrap-single-source-select'),
+      catalogDoc.catalog.uuid,
+    );
     await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
     await user.click(screen.getByTestId('bootstrap-generate'));
 
@@ -193,7 +350,12 @@ describe('BootstrapAssistantPage', () => {
         origin: 'user',
         artifact: {
           uuid: '9f9f9f9f-0000-4000-8000-000000000001',
-          metadata: { title: 'Baseline Profile', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' },
+          metadata: {
+            title: 'Baseline Profile',
+            version: '1.0.0',
+            oscalVersion: '1.2.2',
+            lastModified: '2026-07-02T10:00:00Z',
+          },
           imports: [{ href: `#${catalogDoc.catalog.uuid}`, includeAll: {} }],
         } as Profile,
       });
@@ -205,13 +367,20 @@ describe('BootstrapAssistantPage', () => {
       </MemoryRouter>,
     );
 
-    await waitFor(() => expect(screen.getByTestId('bootstrap-methodology-single-system')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByTestId('bootstrap-methodology-single-system')).toBeInTheDocument(),
+    );
     await user.click(screen.getByTestId('bootstrap-methodology-single-system'));
     await user.selectOptions(screen.getByTestId('bootstrap-single-asset-select'), 'C001');
     await waitFor(() =>
-      expect(screen.getByTestId('bootstrap-single-source-select')).toHaveTextContent('Baseline Profile'),
+      expect(screen.getByTestId('bootstrap-single-source-select')).toHaveTextContent(
+        'Baseline Profile',
+      ),
     );
-    await user.selectOptions(screen.getByTestId('bootstrap-single-source-select'), '9f9f9f9f-0000-4000-8000-000000000001');
+    await user.selectOptions(
+      screen.getByTestId('bootstrap-single-source-select'),
+      '9f9f9f9f-0000-4000-8000-000000000001',
+    );
     await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
     await user.click(screen.getByTestId('bootstrap-generate'));
 

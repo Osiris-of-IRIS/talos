@@ -9,12 +9,8 @@ Effort: S / M / L
 ---
 
 ## High Priority
-### [ ] #7 Bootstrap: real baseline and safe re-runs (M)
-- **Scope:**
-  - BSI-style bootstrap generates per-category profiles and sets `import-profile`. NIST-style bootstrap requires the user to pick a profile.
-  - When SSPs already exist, ask the user whether to create them from scratch or update the existing ones. Update keeps hand-entered statuses and remarks (merge by control-id) and updates `last-modified`.
-- **PO decisions:** Q6, Q7.
-- **ADRs:** new ADR, superseding ADR-0026 §7.
+### [x] #7 Bootstrap: real baseline and safe re-runs (M)
+- **Done** (ADR-0053, v0.6.0, branch `feat/bootstrap-baseline`; PO Q6/Q7 2026-11-16, Q1–Q6 2026-12-13): BSI-style generates one profile per category in use + ISMS, NIST-style picks a profile, every generated SSP imports its baseline; a re-run asks update (merge by control-id) / recreate (in place) / cancel. TEST-BOOTSTRAP-06…10.
 
 ### [ ] #8 Portable references (M)
 - **Scope:**
@@ -51,6 +47,9 @@ Each ticket generates from SSP + catalog or profile and adds a table editor (PO 
 - **Scope:** filter profile tailoring by Grundschutz++ `sec_level` and the Threats, with modal verb (MUSS/SOLLTE/KANN) and effort as secondary filters.
 - **PO decisions:** Q9.
 
+### [ ] Single System bootstrap baseline (S), from #7
+- **Scope:** Single System still leaves `import-profile` empty (ADR-0053 §6). With a profile picked, import it; with a catalog picked, generate a profile as BSI-style does (or ask). Accepted by the PO 2026-12-13 (Q6).
+
 ### [ ] #14 Assistant entry step and required remarks (S–M)
 - **Scope:**
   - One entry step routes the user to the right assistant (B.1).
@@ -66,7 +65,7 @@ Each ticket generates from SSP + catalog or profile and adds a table editor (PO 
   - the store's type-mismatch message;
   - the `fileIo` errors (invalid JSON, missing uuid/title);
   - the library loader's "not supported", type-mismatch and offline warnings;
-  - the bootstrap generator warnings;
+  - the bootstrap generator warnings (incl. the new ADR-0053 ones: empty category, no untagged controls, unresolved profile);
   - the mapping-collection upload error.
   - (done in #3: the ADR-0019 creator problems in the metadata editor and on export are now localized.)
 - [ ] **Library cache freshness (S).** Re-check cached library files against BSI on adopt with a conditional GET (ETag). PO-approved, ADR-0039.
@@ -103,8 +102,6 @@ Each ticket generates from SSP + catalog or profile and adds a table editor (PO 
 
 | Date | Topic | Decision | ADR goes with |
 |------|-------|----------|---------------|
-| 2026-11-16 | Bootstrap re-run | Ask: create from scratch or update existing SSPs | #7 |
-| 2026-11-16 | Bootstrap profile | BSI-style generates per-category profiles; NIST-style picks a profile | #7 |
 | 2026-11-16 | Portable references | Yes | #8 |
 | 2026-11-16 | Tailoring | `sec_level` + CIA levels first; modal verb + effort secondary | #9 |
 | 2026-11-16 | Assessment MVP | Generator + table editor | #11 |

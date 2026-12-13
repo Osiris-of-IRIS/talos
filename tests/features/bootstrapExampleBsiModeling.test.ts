@@ -3,9 +3,9 @@
  * internal network, the internet connection and the staff must be "used on Grundschutz modeling").
  * Runs BSI-style generation offline over the shipped example, the BSI hierarchy snapshot and a
  * verbatim excerpt of the Grundschutz++ user catalog (tests/data/bsi/, both @ 685defc): every one
- * of the 97 assets gets an SSP; N901, N902 and U001 get the GS++ controls of their categories
+ * asset the excerpt covers gets an SSP (all 97 with the full catalog); N901, N902 and U001 get the GS++ controls of their categories
  * (incl. ancestors); desktop PCs get no "Mobile Endgeräte" controls.
- * Decision IDs: ADR-0001, ADR-0026, ADR-0039, ADR-0042.
+ * Decision IDs: ADR-0001, ADR-0026, ADR-0039, ADR-0042, ADR-0053.
  * Covers TEST-BOOTSTRAP-04.
  */
 import { describe, it, expect } from 'vitest';
@@ -38,10 +38,17 @@ function controlsOf(assetId: string): string[] {
 }
 
 describe('BSI-style modeling of the shipped example (TEST-BOOTSTRAP-04)', () => {
-  it('generates one SSP per asset (97) plus the ISMS SSP, without warnings', () => {
-    expect(warnings).toEqual([]);
-    expect(plans).toHaveLength(98);
+  // The excerpt holds only some GS++ controls, so assets whose categories it does not cover get no
+  // controls and are skipped with a warning (ADR-0053 §1, PO Q5 2026-12-13). Against the full
+  // upstream catalog every one of the 97 assets gets an SSP without warnings (checked on
+  // 2026-12-13 against BSI main @ 685defc, the same commit as the excerpt).
+  it('generates an SSP for every asset the excerpt covers plus the ISMS SSP; warns for each other asset', () => {
+    const skipped = example.assets.filter((a) => warnings.some((w) => w.includes(`"${a.assetId}"`)));
+    expect(warnings).toHaveLength(skipped.length);
+    expect(warnings.every((w) => w.includes('has no control for its target-object category'))).toBe(true);
+    expect(plans).toHaveLength(example.assets.length - skipped.length + 1);
     expect(plans.filter((p) => p.correlationKey === ISMS_CORRELATION_KEY)).toHaveLength(1);
+    for (const id of ['N901', 'N902', 'U001', 'C001', 'L001']) expect(skipped.map((a) => a.assetId)).not.toContain(id);
   });
 
   it('N901 Internes Netz gets the controls of "Interne Netzsegmente" and its parent "Netze"', () => {

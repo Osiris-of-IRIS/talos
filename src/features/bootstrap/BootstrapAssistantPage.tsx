@@ -1,7 +1,9 @@
-// SSP Bootstrap Assistant: generate/update SSPs from an uploaded asset list. Decision IDs: ADR-0026, ADR-0006.
+// SSP Bootstrap Assistant: generate/update SSPs from an uploaded asset list, each importing a baseline
+// profile; a re-run asks whether to update or recreate. Decision IDs: ADR-0026, ADR-0053, ADR-0006.
 import { useCallback, useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useI18n } from '@/shared/i18n';
+import { Modal } from '@/shared/Modal';
 import { useToast } from '@/shared/toast';
 import { useAssetsStore } from '@/features/assets/store';
 import { useCatalogsStore } from '@/features/catalogs/store';
@@ -9,10 +11,15 @@ import { useWorkspaceProfiles } from '@/features/shared/useWorkspaceProfiles';
 import { loadTargetObjectCategories } from '@/data/targetObjectCategoryLoader';
 import { upstreamErrorMessage, upstreamWarningMessage } from '@/shared/upstreamMessages';
 import type { TargetObjectCategory } from '@/models/targetObjectCategory';
-import { generateNist } from './generateNist';
+import { generateNist, type GenerateResult } from './generateNist';
 import { generateBsi } from './generateBsi';
 import { generateSingleSystem, type SingleSystemSource } from './generateSingleSystem';
-import { applyBootstrapPlans, type ApplyResult } from './applyPlans';
+import {
+  applyBootstrapPlans,
+  countExistingBootstrapSsps,
+  type ApplyMode,
+  type ApplyResult,
+} from './applyPlans';
 import { useGatedSelection } from '@/features/shared/compliance/useInputGate';
 
 const ISMS_SYSTEM_NAME = 'ISMS';
@@ -20,7 +27,8 @@ const ISMS_SYSTEM_NAME = 'ISMS';
 type Methodology = 'nist' | 'bsi' | 'single-system';
 
 /** State of the BSI target-object-category hierarchy NIST/BSI-style generation needs (ADR-0026). */
-type CategoryState = { status: 'loading' } | { status: 'ready' } | { status: 'error'; error: unknown };
+type CategoryState =
+  { status: 'loading' } | { status: 'ready' } | { status: 'error'; error: unknown };
 
 export function BootstrapAssistantPage() {
   const { t } = useI18n();
@@ -37,17 +45,32 @@ export function BootstrapAssistantPage() {
   // and reported every catalog category as unknown (todo.md follow-up of #4).
   const [categoryState, setCategoryState] = useState<CategoryState>({ status: 'loading' });
   const [catalogUuid, setCatalogUuid] = useState('');
+  const [profileUuid, setProfileUuid] = useState('');
   const [methodology, setMethodology] = useState<Methodology>('nist');
   const [singleAssetId, setSingleAssetId] = useState('');
   const [singleSourceUuid, setSingleSourceUuid] = useState('');
   const [generating, setGenerating] = useState(false);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [result, setResult] = useState<ApplyResult | null>(null);
+  // A generated result waiting for the re-run answer (update / recreate / cancel, ADR-0053 §3).
+  const [pending, setPending] = useState<{ generated: GenerateResult; existing: number } | null>(
+    null,
+  );
   // Compliance gate (ADR-0040, G8): the baseline (catalog, or catalog/profile for single-system)
   // must be OSCAL-compliant. Bootstrap *output* is not gated: generated SSPs are drafts, flagged.
   const catalogGate = useGatedSelection(catalogs, catalogUuid, 'bootstrap-baseline');
-  const singleSourceGate = useGatedSelection([...catalogs, ...profiles], singleSourceUuid, 'bootstrap-baseline');
-  const baselineGate = methodology === 'single-system' ? singleSourceGate : catalogGate;
+  const profileGate = useGatedSelection(profiles, profileUuid, 'bootstrap-baseline');
+  const singleSourceGate = useGatedSelection(
+    [...catalogs, ...profiles],
+    singleSourceUuid,
+    'bootstrap-baseline',
+  );
+  const baselineGate =
+    methodology === 'single-system'
+      ? singleSourceGate
+      : methodology === 'nist'
+        ? profileGate
+        : catalogGate;
 
   const mounted = useRef(true);
   useEffect(() => {
@@ -88,57 +111,71 @@ export function BootstrapAssistantPage() {
     return undefined;
   }
 
-  async function onGenerate() {
-    setResult(null);
-    if (!baselineGate.usable) return;
-
+  /** Pure generation for the chosen methodology; undefined when an input is missing. */
+  function generate(): GenerateResult | undefined {
     if (methodology === 'single-system') {
       const asset = assets.find((a) => a.assetId === singleAssetId);
       const source = resolveSingleSystemSource();
-      if (!asset || !source) return;
-
-      setGenerating(true);
-      try {
-        const { plans, warnings: genWarnings } = generateSingleSystem({
-          asset,
-          assetType: assetTypes.find((t) => t.uuid === asset.assetType),
-          source,
-          catalogs,
-          profiles,
-        });
-        setWarnings(genWarnings);
-        setResult(await applyBootstrapPlans(plans));
-      } catch (e) {
-        showToast(e instanceof Error ? e.message : String(e), 'error');
-      } finally {
-        setGenerating(false);
-      }
-      return;
+      if (!asset || !source) return undefined;
+      return generateSingleSystem({
+        asset,
+        assetType: assetTypes.find((t) => t.uuid === asset.assetType),
+        source,
+        catalogs,
+        profiles,
+      });
     }
-
+    if (categoryState.status !== 'ready') return undefined;
+    if (methodology === 'nist') {
+      const profile = profiles.find((p) => p.uuid === profileUuid);
+      return profile
+        ? generateNist({ assets, assetTypes, categoryRows, profile, catalogs, profiles })
+        : undefined;
+    }
     const catalogRecord = catalogs.find((c) => c.uuid === catalogUuid);
-    if (!catalogRecord || categoryState.status !== 'ready') return;
+    return catalogRecord
+      ? generateBsi({
+          assets,
+          assetTypes,
+          categoryRows,
+          catalog: catalogRecord.artifact,
+          ismsSystemName: ISMS_SYSTEM_NAME,
+        })
+      : undefined;
+  }
 
+  async function apply(generated: GenerateResult, mode: ApplyMode) {
+    setPending(null);
     setGenerating(true);
     try {
-      const { plans, warnings: genWarnings } =
-        methodology === 'nist'
-          ? generateNist({ assets, assetTypes, categoryRows, catalog: catalogRecord.artifact })
-          : generateBsi({
-              assets,
-              assetTypes,
-              categoryRows,
-              catalog: catalogRecord.artifact,
-              ismsSystemName: ISMS_SYSTEM_NAME,
-            });
-      setWarnings(genWarnings);
-      const applied = await applyBootstrapPlans(plans);
-      setResult(applied);
+      setResult(await applyBootstrapPlans(generated.plans, { profiles: generated.profiles, mode }));
     } catch (e) {
       showToast(e instanceof Error ? e.message : String(e), 'error');
     } finally {
       setGenerating(false);
     }
+  }
+
+  async function onGenerate() {
+    setResult(null);
+    if (!baselineGate.usable) return;
+    let generated: GenerateResult | undefined;
+    let existing = 0;
+    setGenerating(true);
+    try {
+      generated = generate();
+      if (generated) existing = await countExistingBootstrapSsps(generated.plans);
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : String(e), 'error');
+      generated = undefined;
+    } finally {
+      setGenerating(false);
+    }
+    if (!generated) return;
+    setWarnings(generated.warnings);
+    // Ask before touching SSPs an earlier run generated (PO decision Q7, 2026-11-16).
+    if (existing > 0) setPending({ generated, existing });
+    else await apply(generated, 'update');
   }
 
   const loading = assetsLoading || catalogsLoading;
@@ -147,10 +184,13 @@ export function BootstrapAssistantPage() {
   // Single System uses no target-object categories, so only NIST/BSI-style wait for them.
   const needsCategories = methodology !== 'single-system';
   const categoriesReady = !needsCategories || categoryState.status === 'ready';
-  const canGenerate =
-    (methodology === 'single-system' ? Boolean(singleAssetId && singleSourceUuid) : Boolean(catalogUuid)) &&
-    baselineGate.usable &&
-    categoriesReady;
+  const baselinePicked =
+    methodology === 'single-system'
+      ? Boolean(singleAssetId && singleSourceUuid)
+      : methodology === 'nist'
+        ? Boolean(profileUuid)
+        : Boolean(catalogUuid);
+  const canGenerate = baselinePicked && baselineGate.usable && categoriesReady;
 
   return (
     <main data-testid="bootstrap-page">
@@ -166,15 +206,18 @@ export function BootstrapAssistantPage() {
 
       {!loading && !hasAssets && (
         <p data-testid="bootstrap-no-assets" role="alert">
-          ⚠️ {t('bootstrap_no_assets_hint_pre')} <Link to="/assets">{t('landing_feature_assets')}</Link>
+          ⚠️ {t('bootstrap_no_assets_hint_pre')}{' '}
+          <Link to="/assets">{t('landing_feature_assets')}</Link>
           {t('bootstrap_no_assets_hint_mid')}
         </p>
       )}
 
       {!loading && hasAssets && !hasCatalogs && (
         <p data-testid="bootstrap-no-catalogs" role="alert">
-          ⚠️ {t('bootstrap_no_catalogs_hint_pre')} <Link to="/catalogs">{t('landing_feature_catalogs')}</Link>
-          {t('bootstrap_no_catalogs_hint_mid')} <Link to="/library">{t('landing_feature_library')}</Link>.
+          ⚠️ {t('bootstrap_no_catalogs_hint_pre')}{' '}
+          <Link to="/catalogs">{t('landing_feature_catalogs')}</Link>
+          {t('bootstrap_no_catalogs_hint_mid')}{' '}
+          <Link to="/library">{t('landing_feature_library')}</Link>.
         </p>
       )}
 
@@ -256,7 +299,8 @@ export function BootstrapAssistantPage() {
                     {catalogs.map((c) => (
                       <option key={c.uuid} value={c.uuid}>
                         {c.artifact.metadata.title}
-                        {singleSourceGate.markerFor(c.uuid) && ` — ${singleSourceGate.markerFor(c.uuid)}`}
+                        {singleSourceGate.markerFor(c.uuid) &&
+                          ` — ${singleSourceGate.markerFor(c.uuid)}`}
                       </option>
                     ))}
                   </optgroup>
@@ -264,12 +308,41 @@ export function BootstrapAssistantPage() {
                     {profiles.map((p) => (
                       <option key={p.uuid} value={p.uuid}>
                         {p.artifact.metadata.title}
-                        {singleSourceGate.markerFor(p.uuid) && ` — ${singleSourceGate.markerFor(p.uuid)}`}
+                        {singleSourceGate.markerFor(p.uuid) &&
+                          ` — ${singleSourceGate.markerFor(p.uuid)}`}
                       </option>
                     ))}
                   </optgroup>
                 </select>
               </label>
+            </fieldset>
+          ) : methodology === 'nist' ? (
+            <fieldset>
+              <legend>{t('bootstrap_step_profile_heading')}</legend>
+              {profiles.length === 0 ? (
+                <p data-testid="bootstrap-no-profiles" role="alert">
+                  ⚠️ {t('bootstrap_no_profiles_hint_pre')}{' '}
+                  <Link to="/profiles">{t('landing_feature_profiles')}</Link>
+                  {t('bootstrap_no_profiles_hint_mid')}
+                </p>
+              ) : (
+                <label>
+                  {t('bootstrap_profile_label')}
+                  <select
+                    data-testid="bootstrap-profile-select"
+                    value={profileUuid}
+                    onChange={(e) => setProfileUuid(e.target.value)}
+                  >
+                    <option value="">{t('bootstrap_profile_placeholder')}</option>
+                    {profiles.map((p) => (
+                      <option key={p.uuid} value={p.uuid}>
+                        {p.artifact.metadata.title}
+                        {profileGate.markerFor(p.uuid) && ` — ${profileGate.markerFor(p.uuid)}`}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
             </fieldset>
           ) : (
             <fieldset>
@@ -311,7 +384,11 @@ export function BootstrapAssistantPage() {
           {needsCategories && categoryState.status === 'error' && (
             <p data-testid="bootstrap-categories-error" role="alert">
               ⚠️ {upstreamErrorMessage(t, categoryState.error)}{' '}
-              <button type="button" onClick={loadCategories} data-testid="bootstrap-categories-retry">
+              <button
+                type="button"
+                onClick={loadCategories}
+                data-testid="bootstrap-categories-retry"
+              >
                 {t('bootstrap_categories_retry')}
               </button>
             </p>
@@ -337,9 +414,59 @@ export function BootstrapAssistantPage() {
             </div>
           )}
 
+          <Modal
+            open={pending !== null}
+            onClose={() => setPending(null)}
+            title={t('bootstrap_rerun_dialog_title')}
+          >
+            <div data-testid="bootstrap-rerun-dialog">
+              <p>{t('bootstrap_rerun_dialog_intro', { count: String(pending?.existing ?? 0) })}</p>
+              <p>
+                <button
+                  type="button"
+                  onClick={() => pending && void apply(pending.generated, 'update')}
+                  data-testid="bootstrap-rerun-update"
+                >
+                  {t('bootstrap_rerun_update')}
+                </button>{' '}
+                <small>{t('bootstrap_rerun_update_hint')}</small>
+              </p>
+              <p>
+                <button
+                  type="button"
+                  onClick={() => pending && void apply(pending.generated, 'recreate')}
+                  data-testid="bootstrap-rerun-recreate"
+                >
+                  {t('bootstrap_rerun_recreate')}
+                </button>{' '}
+                <small>{t('bootstrap_rerun_recreate_hint')}</small>
+              </p>
+              <p>
+                <button
+                  type="button"
+                  onClick={() => setPending(null)}
+                  data-testid="bootstrap-rerun-cancel"
+                >
+                  {t('common_cancel')}
+                </button>
+              </p>
+            </div>
+          </Modal>
+
           {result && (
             <p data-testid="bootstrap-result">
-              ✅ {t('bootstrap_result_summary', { created: String(result.created), updated: String(result.updated) })}{' '}
+              ✅{' '}
+              {t('bootstrap_result_summary', {
+                created: String(result.created),
+                updated: String(result.updated),
+              })}{' '}
+              {result.profilesCreated + result.profilesUpdated > 0 &&
+                `${t('bootstrap_result_profiles', {
+                  created: String(result.profilesCreated),
+                  updated: String(result.profilesUpdated),
+                })} `}
+              {result.keptControls > 0 &&
+                `${t('bootstrap_result_kept', { count: String(result.keptControls) })} `}
               <Link to="/ssps">{t('bootstrap_result_view_link')}</Link>
             </p>
           )}

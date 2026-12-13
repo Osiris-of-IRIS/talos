@@ -2,6 +2,7 @@
 
 - **Status:** Approved
   — amended 2026-12-07: the `bootstrap-source` correlation prop carries the TALOS `ns` (ADR-0044)
+  — §1 and §7 superseded 2026-12-13 by ADR-0053 (baseline profiles; re-run asks update/recreate)
 - **Date:** 2026-07-08 (revised 2026-07-11: §9, Single-System variant, below)
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0026 (references ADR-0003, ADR-0004, ADR-0005, ADR-0006, ADR-0012, ADR-0017, ADR-0023, ADR-0032)
@@ -18,7 +19,7 @@ choices) and the two generation algorithms.
 
 ## Decision
 
-### 1. Baseline is catalog-only in this phase (Profiles remain deferred)
+### 1. Baseline is catalog-only in this phase (Profiles remain deferred) — *superseded by ADR-0053 §1–§2*
 The ticket allowed "a catalog or profile" as the baseline; Profiles (`T-200`) don't exist yet and
 were explicitly deferred by ADR-0017. This phase supports **catalog only** — the picker shows
 workspace catalogs; a note explains profile support is pending `T-200`. No model or picker changes
@@ -95,7 +96,7 @@ IndexedDB access, fully unit-testable against fixture data:
 Neither generator touches `system-implementation` (components/by-components) — that stays a manual
 follow-up step in the existing SSP editor (T-111/ADR-0023), out of this ticket's scope.
 
-### 7. Idempotent re-run via a `bootstrap-source` provenance prop
+### 7. Idempotent re-run via a `bootstrap-source` provenance prop — *overwrite rule superseded by ADR-0053 §3; the correlation key stays*
 The ticket's title ("creating **or updating** the list of SSPs") requires re-running the assistant
 to update, not duplicate, previously-generated SSPs. Each plan carries a `correlationKey`
 (`asset:<uuid>`, or the `isms` sentinel) written as a `bootstrap-source` prop on
