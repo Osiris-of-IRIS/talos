@@ -53,9 +53,12 @@ async function createInEditor(title: string, expectThisSystem: boolean): Promise
   const user = userEvent.setup();
   renderAt('/ssps/new');
   await screen.findByTestId('ssp-editor');
+  // Components are on the System implementation tab (ADR-0047).
+  await user.click(screen.getByTestId('tab-implementation'));
   // The defaults are applied once the settings are read (at once when already loaded).
   if (expectThisSystem) await screen.findByTestId('si-component-this-system');
   else await new Promise((r) => setTimeout(r, 50));
+  await user.click(screen.getByTestId('tab-metadata'));
   await user.type(screen.getByTestId('md-title'), title);
   await user.click(screen.getByTestId('save-ssp'));
   await waitFor(() => expect(screen.getByTestId('detail-landed')).toBeInTheDocument());
@@ -89,7 +92,7 @@ describe('pure helpers', () => {
 
 describe('SSP editor', () => {
   it('setting on (default): a new SSP has the this-system component, marked in the editor', async () => {
-    renderAt('/ssps/new');
+    renderAt('/ssps/new?tab=implementation');
     expect(await screen.findByTestId('si-component-this-system')).toHaveTextContent('seeded by TALOS');
   });
 
@@ -107,7 +110,7 @@ describe('SSP editor', () => {
 
   it('with the settings already loaded, a new SSP is seeded synchronously (no unseeded first render)', async () => {
     await loadUserSettings();
-    renderAt('/ssps/new');
+    renderAt('/ssps/new?tab=implementation');
     expect(screen.getByTestId('si-component-this-system')).toBeInTheDocument();
   });
 
@@ -115,7 +118,7 @@ describe('SSP editor', () => {
     const blank = createBlankSsp();
     blank.metadata.title = 'Existing';
     await sspRepo().create({ uuid: blank.uuid, type: 'systemSecurityPlan', origin: 'user', artifact: blank });
-    renderAt(`/ssps/${blank.uuid}/edit`);
+    renderAt(`/ssps/${blank.uuid}/edit?tab=implementation`);
     await screen.findByTestId('ssp-editor');
     await new Promise((r) => setTimeout(r, 50));
     expect(screen.queryByTestId('si-component-this-system')).not.toBeInTheDocument();

@@ -1,6 +1,6 @@
 # ADR-0032: OSCAL Profile CRUD, Tailoring Model & the Profile Creation Assistant
 
-- **Status:** Approved
+- **Status:** Approved — §1/§5/§6 amended 2026-12-13 by ADR-0047 (merge structures and alters editable)
 - **Date:** 2026-07-10 (revised 2026-07-10: §4's product-tag correction and dedup fix, §6a nav
   listing; revised 2026-07-11: §7, SSP `import-profile` picker; revised 2026-07-11: §5, recursive
   profile-of-profile control resolution (T-206); revised 2026-07-11: §8,
@@ -307,3 +307,10 @@ reproduction of all 41 nodes — accepted given the alternative breaks under a l
   `tests/features/profileCreationAssistant.test.tsx`; §8 (T-205):
   `tests/data/catalogResolution.test.ts` (new `describe('control-implementation.source over a
   profile...')`, TEST-CATRES-03), plus a new case in `tests/features/componentDefinitionEditor.test.tsx`.
+
+## Amendment 2026-12-13 (ADR-0047, product owner)
+`merge` (`as-is` / `flat` / `custom` with groups and `insert-controls`; an imported `combine` is kept) and
+`modify.alters` (removes by id/name/class, part adds) are now typed and edited on the profile editor's
+Groups and Modify tabs through `src/models/profileTailoring.ts`. New profiles still default to `as-is`
+(§6). The effective control set (§5) is still computed from the imports only; alters are not applied
+to displayed control text.

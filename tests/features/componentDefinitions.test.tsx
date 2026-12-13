@@ -247,6 +247,7 @@ describe('detail page', () => {
     const uuid = (await useComponentDefinitionsStore.getState().importFromText(goldenText)).uuid!;
     renderDetailAt(uuid);
     expect(await screen.findByTestId('compdef-detail')).toBeInTheDocument();
+    await user.click(await screen.findByTestId('tab-components'));
     const summary = screen.getByTestId('compdef-component-summary');
     expect(summary).toHaveTextContent('Password Policy');
     // Full-width bordered box treatment shared across every expandable (UI feedback items 1+4).

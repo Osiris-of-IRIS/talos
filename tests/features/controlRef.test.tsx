@@ -203,7 +203,7 @@ describe('SSP detail page', () => {
         </Routes>
       </MemoryRouter>,
     );
-    await userEvent.setup().click(await screen.findByTestId('ssp-section-control-impl-toggle'));
+    await userEvent.setup().click(await screen.findByTestId('tab-control-implementation'));
   }
 
   it('resolved new-form control: headline shows the label', async () => {

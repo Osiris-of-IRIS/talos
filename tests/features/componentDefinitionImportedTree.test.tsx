@@ -24,7 +24,7 @@ beforeEach(() => {
 
 function renderDetail(uuid: string) {
   return render(
-    <MemoryRouter initialEntries={[`/component-definitions/${uuid}`]}>
+    <MemoryRouter initialEntries={[`/component-definitions/${uuid}?tab=imports`]}>
       <Routes>
         <Route path="/component-definitions/:uuid" element={<ComponentDefinitionDetailPage />} />
       </Routes>
@@ -170,7 +170,7 @@ describe('Unresolved-reference summary banner — detail page (T-105)', () => {
     expect(banner).toHaveTextContent('1');
     expect(within(banner).getByRole('link', { name: /Edit/ })).toHaveAttribute(
       'href',
-      `/component-definitions/${rootUuid}/edit`,
+      `/component-definitions/${rootUuid}/edit?tab=imports`, // the banner opens the Imports tab (ADR-0047)
     );
   });
 

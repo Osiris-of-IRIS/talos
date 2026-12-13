@@ -40,6 +40,7 @@ test('upload a profile, see it listed, open its detail', async ({ page }) => {
 
   await item.getByText('Web Application Baseline').click();
   await expect(page.getByTestId('profile-detail')).toBeVisible();
+  await page.getByTestId('tab-modify').click(); // ADR-0047
   await expect(page.getByTestId('profile-detail-set-parameters')).toContainText('ia-5.1_prm_2');
 });
 
@@ -51,6 +52,7 @@ test('create a profile via the editor: catalog import, specific-controls mode', 
   await page.goto('/#/profiles/new');
   await page.getByTestId('md-title').fill('E2E Profile');
 
+  await page.getByTestId('tab-imports').click(); // ADR-0047
   await page.getByTestId('profile-import-picker-input').fill('BSI Kernel');
   await page.getByText('BSI Kernel (target-object-category excerpt)').click();
   await page.getByTestId('profile-import-add').click();
@@ -63,6 +65,7 @@ test('create a profile via the editor: catalog import, specific-controls mode', 
   await page.getByTestId('save-profile').click();
 
   await expect(page.getByTestId('profile-detail')).toBeVisible();
+  await page.getByTestId('tab-imports').click(); // ADR-0047
   await expect(page.getByTestId('profile-detail-include-control')).toContainText('SYS.1.1.1');
 });
 
@@ -87,6 +90,7 @@ test('Profile Creation Assistant: target-object hierarchy picks the right contro
   await page.getByTestId('profile-assistant-create').click();
 
   await expect(page.getByTestId('profile-detail')).toBeVisible();
+  await page.getByTestId('tab-imports').click(); // ADR-0047
   await expect(page.getByTestId('profile-detail-include-control')).toContainText('SYS.1.1.1');
 });
 

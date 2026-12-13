@@ -53,6 +53,8 @@ adr_coverage_required:
   - ADR-0043 # artifact identity + versioning: one entry per document on upload/adopt, update in place
   - ADR-0045 # document language + keywords: any-ns reading, TALOS-ns export, language note, library keyword filter
   - ADR-0046 # document-ids by identifier, RFC 9562 TALOS ids, newer-version-published detection
+  - ADR-0047 # common artifact page with tabs: read pages + editors, catalog page, profile groups/modify
+  - ADR-0048 # CI checks on pull requests and branches, deploy reuses the gate
 
 # Golden OSCAL fixtures under tests/data/ (ADR-0001 golden-data rule).
 #   kind: oscal-document -> full document with a single wrapper key == artifact_type;
@@ -1492,3 +1494,66 @@ suites:
     status: implemented
     feature: IMPL-002
     adr_refs: [ADR-0044, ADR-0023, ADR-0026, ADR-0034, ADR-0037, ADR-0040]
+
+  - id: TEST-TABS-01
+    title: "Generic <Tabs>: WAI-ARIA roles/aria-selected/aria-controls, roving tabIndex, arrow/Home/End keys, ?tab= deep link and back button, unknown id falls back to the default with a warning log, lazy mount then kept mounted"
+    file: tests/shared/Tabs.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-009
+    adr_refs: [ADR-0001, ADR-0047, ADR-0012]
+
+  - id: TEST-ARTPAGE-01
+    title: "Common artifact page: Metadata first and Back-Matter last on every read page and editor (profile, component-definition, SSP), per-type tab sets, default Metadata tab, deep link, full metadata and back-matter views, empty-state notes, list counts, save visible on every editor tab"
+    file: tests/features/artifactPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-009
+    adr_refs: [ADR-0001, ADR-0047, ADR-0009, ADR-0012]
+
+  - id: TEST-CATDETAIL-01
+    title: "Catalog read page: list links to it, Groups tree (nested groups, enhancements), flat Controls list with text filter, viewer hand-off in the header, not found"
+    file: tests/features/catalogDetail.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-009
+    adr_refs: [ADR-0001, ADR-0047, ADR-0008, ADR-0016, ADR-0038]
+
+  - id: TEST-TAILOR-01
+    title: "Profile tailoring helpers (pure, immutable): merge structure choice (combine kept, never set), custom groups (add/rename/nest/remove, put controls), set a param value (create/update/clear), alters (remove by id/name/class, add part at position), unknown entries kept; results validate against the NIST 1.2.3 profile schema"
+    file: tests/models/profileTailoring.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0032, ADR-0047, ADR-0040]
+
+  - id: TEST-TAILOR-02
+    title: "Profile Groups and Modify tabs (read page and editor): merge strategy and custom groups editing, resolved controls with params and alters, param value from select choices, unknown set-parameters/alters listed, save round-trips"
+    file: tests/features/profileTailoringTabs.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0032, ADR-0047]
+
+  - id: TEST-TABS-E2E-01
+    title: "E2E: upload a catalog, open its read page from the list, switch tabs, deep link into Controls, back button returns to Metadata"
+    file: tests/e2e/artifactTabs.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-009
+    adr_refs: [ADR-0001, ADR-0047, ADR-0008]
+
+  - id: TEST-CI-01
+    title: "CI workflow contract: ci.yml triggers (pull_request, non-main push, workflow_call), every gate command in its job, read-only permissions, cancel superseded runs, job timeouts, report-only audit, uploaded reports, Pages artifact on request; deploy.yml reuses ci.yml and repeats no gate step"
+    file: tests/tools/ciWorkflow.test.ts
+    type: contract
+    runner: vitest
+    status: implemented
+    feature: PLAT-010
+    adr_refs: [ADR-0001, ADR-0048, ADR-0002, ADR-0018]

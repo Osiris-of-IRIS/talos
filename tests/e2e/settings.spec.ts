@@ -95,7 +95,7 @@ test('a malformed settings file is refused with a localized error; nothing chang
 });
 
 test('new SSPs get the this-system component only while the setting is on', async ({ page }) => {
-  await page.goto('/#/ssps/new');
+  await page.goto('/#/ssps/new?tab=implementation');
   await expect(page.getByTestId('si-component-this-system')).toBeVisible();
 
   await page.goto('/#/settings');
@@ -103,7 +103,7 @@ test('new SSPs get the this-system component only while the setting is on', asyn
   await expect.poll(() => storedSeedSetting(page)).toBe(false);
   // In-app navigation (no reload), as a user would continue.
   await page.evaluate(() => {
-    window.location.hash = '#/ssps/new';
+    window.location.hash = '#/ssps/new?tab=implementation';
   });
   await expect(page.getByTestId('ssp-editor')).toBeVisible();
   await page.waitForTimeout(500); // the seeding effect would have run by now

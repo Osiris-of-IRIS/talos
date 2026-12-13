@@ -23,6 +23,7 @@ vi.mock('@/features/library/useLibraryAdopt', () => ({
 }));
 
 const { CatalogsListPage } = await import('@/features/catalogs/CatalogsListPage');
+const { useCatalogsStore } = await import('@/features/catalogs/store');
 const { ProfileDetailPage } = await import('@/features/profiles/ProfileDetailPage');
 const { LibraryPage } = await import('@/features/library/LibraryPage');
 const { useLibraryStore } = await import('@/features/library/store');
@@ -79,6 +80,9 @@ beforeEach(() => {
   globalThis.indexedDB = new IDBFactory();
   _resetDbForTests();
   adoptEntry.mockClear();
+  // The list store is module state: without a reset the next test can see the previous test's
+  // catalog before its own reload lands (flaky under load).
+  useCatalogsStore.setState({ items: [], loading: false, error: null, warnings: [], selected: new Set() });
 });
 
 describe('catalog list', () => {

@@ -183,6 +183,7 @@ describe('G1 SSP editor › import-profile', () => {
     globalThis.confirm = confirm;
     const user = userEvent.setup();
     renderAt('/ssps/new', '/ssps/new', <SspEditorPage />);
+    await user.click(await screen.findByTestId('tab-import-profile'));
     await user.type(screen.getByTestId('ssp-import-profile-input'), 'Profile');
     const bad = await screen.findByText('Broken Profile');
     await waitFor(() => expect(bad.closest('li')).toHaveTextContent('not OSCAL-compliant'));
@@ -197,6 +198,7 @@ describe('G1 SSP editor › import-profile', () => {
     globalThis.confirm = () => true;
     const user = userEvent.setup();
     renderAt('/ssps/new', '/ssps/new', <SspEditorPage />);
+    await user.click(await screen.findByTestId('tab-import-profile'));
     await user.type(screen.getByTestId('ssp-import-profile-input'), 'Profile');
     await user.click(await screen.findByText('Broken Profile'));
     await expectBlocked('Broken Profile');
@@ -214,6 +216,7 @@ describe('G2 SSP editor › component import from a component-definition', () =>
   it('refuses a non-compliant component-definition; a compliant one imports', async () => {
     const user = userEvent.setup();
     renderAt('/ssps/new', '/ssps/new', <SspEditorPage />);
+    await user.click(await screen.findByTestId('tab-implementation'));
     await waitFor(() => expect(screen.getByTestId('si-cd-select')).toBeInTheDocument());
     await user.selectOptions(screen.getByTestId('si-cd-select'), BAD_CDEF);
     await expectBlocked('Broken CD');
@@ -249,7 +252,7 @@ describe('G2b SSP editor › refresh a stale imported component', () => {
 
     const user = userEvent.setup();
     renderAt(`/ssps/${ssp.uuid}/edit`, '/ssps/:uuid/edit', <SspEditorPage />);
-    await user.click(await screen.findByTestId('ssp-section-implementation-toggle'));
+    await user.click(await screen.findByTestId('tab-implementation'));
     await user.click(await screen.findByTestId('si-component-summary'));
     await user.click(await screen.findByTestId('si-refresh-component'));
     await expectBlocked('Good CD');
@@ -261,6 +264,7 @@ describe('G3 profile editor › add import', () => {
   it('refuses to import a non-compliant catalog', async () => {
     const user = userEvent.setup();
     renderAt('/profiles/new', '/profiles/new', <ProfileEditorPage />);
+    await user.click(await screen.findByTestId('tab-imports'));
     await user.type(screen.getByTestId('profile-import-picker-input'), 'Catalog');
     await user.click(await screen.findByText('Broken Catalog'));
     await user.click(screen.getByTestId('profile-import-add'));
@@ -275,6 +279,7 @@ describe('G3 profile editor › add import', () => {
     await ArtifactRepository.forType<Catalog>('catalog').create({ uuid, type: 'catalog', origin: 'imported', artifact: noCreator });
     const user = userEvent.setup();
     renderAt('/profiles/new', '/profiles/new', <ProfileEditorPage />);
+    await user.click(await screen.findByTestId('tab-imports'));
     await user.type(screen.getByTestId('profile-import-picker-input'), 'Creatorless');
     const option = await screen.findByText('Creatorless Catalog');
     expect(option.closest('[data-testid="es-result"]')).not.toHaveTextContent('not OSCAL-compliant');
@@ -305,6 +310,7 @@ describe('G5 component-definition editor › import-component-definition', () =>
       '/component-definitions/new',
       <ComponentDefinitionEditorPage />,
     );
+    await user.click(await screen.findByTestId('tab-imports'));
     await user.type(screen.getByTestId('cdef-import-picker-input'), 'CD');
     await user.click(await screen.findByText('Broken CD'));
     await user.click(screen.getByTestId('cdef-import-add'));
@@ -321,6 +327,7 @@ describe('G6 component-definition editor › control-implementation source', () 
       '/component-definitions/new',
       <ComponentDefinitionEditorPage />,
     );
+    await user.click(await screen.findByTestId('tab-components'));
     await user.click(screen.getByTestId('add-component'));
     await user.click(screen.getByTestId('add-control-implementation'));
     await user.type(screen.getByTestId('ci-source-input'), 'Catalog');

@@ -57,6 +57,13 @@ Decision IDs: ADR-0002. Verification: todo T-503.
   `durationMs` in the load log record shows the real cost).
 
 ## Measurement
+- **Artifact pages (ADR-0047, 2026-12-13):** a tab panel is rendered only once opened, then kept
+  mounted; group trees, Modify rows and new-group control pickers are collapsed, so opening a
+  ≈1,000-control catalog or profile renders only the header and the Metadata tab. The profile editor
+  resolves its effective control set on every render — O(#controls of its sources), a few ms for
+  Grundschutz++ — and every tailoring helper clones the profile once per edit (same as the editors'
+  existing `structuredClone`). Bundle: app shell **174.9 KB gzip** (+11.5 KB vs. `main` @ 70978a8:
+  tabs, catalog page, Groups/Modify, ~80 locale keys per language) — inside the 250 KB budget.
 - Vite bundle-size report in CI; fail the build if the shell budget regresses.
 - Lighthouse (Playwright) run for TTI on the landing route.
 - Micro-benchmarks for codec round-trip and IndexedDB queries on representative BSI fixtures.

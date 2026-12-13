@@ -122,7 +122,10 @@ export function CatalogsListPage() {
               aria-label={t('bulk_select_item', { title: r.artifact.metadata.title })}
               data-testid="catalog-select-item"
             />{' '}
-            {r.artifact.metadata.title} <small>({r.origin})</small>{' '}
+            <Link to={`/catalogs/${r.uuid}`} data-testid="catalog-item-link">
+              {r.artifact.metadata.title}
+            </Link>{' '}
+            <small>({r.origin})</small>{' '}
             <ComplianceBadge report={complianceByUuid.get(r.uuid)} title={r.artifact.metadata.title} />{' '}
             <IdentityBadge record={r} others={identityGroups.get(r.uuid)} />{' '}
             <PublishedVersionNote type="catalog" record={r} compact />{' '}

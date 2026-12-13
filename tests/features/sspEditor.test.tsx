@@ -102,15 +102,15 @@ beforeEach(() => {
 });
 
 describe('create', () => {
-  it('creates a blank SSP from metadata, with sections auto-expanded for a new document', async () => {
+  it('creates a blank SSP from metadata; a new SSP opens on the Metadata tab (ADR-0047 replaces the auto-expanded sections)', async () => {
     const user = userEvent.setup();
     renderAt('/ssps/new');
 
     expect(screen.getByTestId('ssp-editor')).toBeInTheDocument();
-    // new-document sections start expanded so the author can start typing immediately
-    expect(screen.getByTestId('ssp-section-characteristics-body')).toBeInTheDocument();
-    expect(screen.getByTestId('ssp-section-implementation-body')).toBeInTheDocument();
-    expect(screen.getByTestId('ssp-section-control-impl-body')).toBeInTheDocument();
+    expect(screen.getByTestId('tab-metadata')).toHaveAttribute('aria-selected', 'true');
+    await user.click(screen.getByTestId('tab-characteristics'));
+    expect(screen.getByTestId('ssp-section-characteristics')).toBeVisible();
+    await user.click(screen.getByTestId('tab-metadata'));
 
     await user.type(screen.getByTestId('md-title'), 'My SSP');
     await user.click(screen.getByTestId('save-ssp'));
@@ -125,6 +125,7 @@ describe('create', () => {
   it('does not save without a title', async () => {
     const user = userEvent.setup();
     renderAt('/ssps/new');
+    await user.click(await screen.findByTestId('tab-implementation'));
     await waitFor(() => expect(screen.getByTestId('si-no-component-defs-hint')).toBeInTheDocument());
     await user.click(screen.getByTestId('save-ssp'));
     expect(await sspRepo().count()).toBe(0);
@@ -143,6 +144,7 @@ describe('system characteristics', () => {
     const user = userEvent.setup();
     renderAt('/ssps/new');
     await user.type(screen.getByTestId('md-title'), 'Chars SSP');
+    await user.click(await screen.findByTestId('tab-characteristics'));
     await user.type(screen.getByTestId('sc-system-name'), 'Web Cluster');
     await user.type(screen.getByTestId('sc-description-textarea'), 'Public web hosting.');
     await user.clear(screen.getByTestId('sc-status'));
@@ -167,6 +169,7 @@ describe('system implementation — import components from component-definitions
     renderAt('/ssps/new');
     await user.type(screen.getByTestId('md-title'), 'Import SSP');
 
+    await user.click(await screen.findByTestId('tab-implementation'));
     await waitFor(() => expect(screen.getByTestId('si-cd-select')).toBeInTheDocument());
     await user.selectOptions(screen.getByTestId('si-cd-select'), 'nginx CD');
     await waitFor(() => expect(within(screen.getByTestId('si-component-select')).getByText('nginx')).toBeInTheDocument());
@@ -193,6 +196,7 @@ describe('system implementation — import components from component-definitions
     await seedComponentDefinition();
     const user = userEvent.setup();
     renderAt('/ssps/new');
+    await user.click(await screen.findByTestId('tab-implementation'));
     await waitFor(() => expect(screen.getByTestId('si-cd-select')).toBeInTheDocument());
     await user.selectOptions(screen.getByTestId('si-cd-select'), 'nginx CD');
     await user.selectOptions(screen.getByTestId('si-component-select'), 'c0c0c0c0-0000-4000-8000-00000000c0c0');
@@ -210,11 +214,13 @@ describe('control implementation — requirements, by-components, status', () =>
     await user.type(screen.getByTestId('md-title'), 'CI SSP');
 
     // import a component first so it's available to the by-components picker
+    await user.click(await screen.findByTestId('tab-implementation'));
     await waitFor(() => expect(screen.getByTestId('si-cd-select')).toBeInTheDocument());
     await user.selectOptions(screen.getByTestId('si-cd-select'), 'nginx CD');
     await user.selectOptions(screen.getByTestId('si-component-select'), 'c0c0c0c0-0000-4000-8000-00000000c0c0');
     await user.click(screen.getByTestId('si-import'));
 
+    await user.click(await screen.findByTestId('tab-control-implementation'));
     await user.click(screen.getByTestId('ci-add-requirement'));
     await user.type(screen.getByTestId('ir-control-id-input'), 'IA-5');
 
@@ -246,11 +252,13 @@ describe('control implementation — requirements, by-components, status', () =>
     renderAt('/ssps/new');
     await user.type(screen.getByTestId('md-title'), 'Prefill SSP');
 
+    await user.click(await screen.findByTestId('tab-implementation'));
     await waitFor(() => expect(screen.getByTestId('si-cd-select')).toBeInTheDocument());
     await user.selectOptions(screen.getByTestId('si-cd-select'), 'nginx CD');
     await user.selectOptions(screen.getByTestId('si-component-select'), 'c0c0c0c0-0000-4000-8000-00000000c0c0');
     await user.click(screen.getByTestId('si-import'));
 
+    await user.click(await screen.findByTestId('tab-control-implementation'));
     await user.click(screen.getByTestId('ci-add-requirement'));
     await user.type(screen.getByTestId('ir-control-id-input'), 'IA-5');
     await user.click(screen.getByTestId('ci-add-by-component'));
@@ -268,11 +276,13 @@ describe('control implementation — requirements, by-components, status', () =>
     await seedComponentDefinitionWithRequirement();
     const user = userEvent.setup();
     renderAt('/ssps/new');
+    await user.click(await screen.findByTestId('tab-implementation'));
     await waitFor(() => expect(screen.getByTestId('si-cd-select')).toBeInTheDocument());
     await user.selectOptions(screen.getByTestId('si-cd-select'), 'nginx CD');
     await user.selectOptions(screen.getByTestId('si-component-select'), 'c0c0c0c0-0000-4000-8000-00000000c0c0');
     await user.click(screen.getByTestId('si-import'));
 
+    await user.click(await screen.findByTestId('tab-control-implementation'));
     await user.click(screen.getByTestId('ci-add-requirement'));
     await user.type(screen.getByTestId('ir-control-id-input'), 'IA-5');
     await user.click(screen.getByTestId('ci-add-by-component'));
@@ -288,6 +298,7 @@ describe('control implementation — requirements, by-components, status', () =>
 
     const user = userEvent.setup();
     renderAt('/ssps/new');
+    await user.click(await screen.findByTestId('tab-control-implementation'));
     await user.click(screen.getByTestId('ci-add-requirement'));
     await user.type(screen.getByTestId('ir-control-id-input'), 'ASST.1.1.2');
     // the control also carries an alt-identifier (ADR-0021), so it's offered twice (once per
@@ -300,11 +311,13 @@ describe('control implementation — requirements, by-components, status', () =>
     const user = userEvent.setup();
     renderAt('/ssps/new');
     await user.type(screen.getByTestId('md-title'), 'Cascade SSP');
+    await user.click(await screen.findByTestId('tab-implementation'));
     await waitFor(() => expect(screen.getByTestId('si-cd-select')).toBeInTheDocument());
     await user.selectOptions(screen.getByTestId('si-cd-select'), 'nginx CD');
     await user.selectOptions(screen.getByTestId('si-component-select'), 'c0c0c0c0-0000-4000-8000-00000000c0c0');
     await user.click(screen.getByTestId('si-import'));
 
+    await user.click(await screen.findByTestId('tab-control-implementation'));
     await user.click(screen.getByTestId('ci-add-requirement'));
     await user.click(screen.getByTestId('ci-add-by-component'));
     await user.selectOptions(screen.getByTestId('bc-component-select'), 'nginx');
@@ -362,10 +375,12 @@ describe('import-profile picker — resolution + apply-time "add all controls" o
     renderAt('/ssps/new');
     await user.type(screen.getByTestId('md-title'), 'Profile-Linked SSP');
 
+    await user.click(await screen.findByTestId('tab-import-profile'));
     await user.type(screen.getByTestId('ssp-import-profile-input'), 'Baseline');
     await user.click(await screen.findByText('Baseline Profile'));
 
     await waitFor(() => expect(screen.getByTestId('ssp-import-profile-resolved')).toHaveTextContent('Baseline Profile'));
+    await user.click(screen.getByTestId('tab-control-implementation'));
     expect(screen.getAllByTestId('ir-row')).toHaveLength(2);
 
     await user.click(screen.getByTestId('save-ssp'));
@@ -385,10 +400,12 @@ describe('import-profile picker — resolution + apply-time "add all controls" o
     const user = userEvent.setup();
     renderAt('/ssps/new');
 
+    await user.click(await screen.findByTestId('tab-import-profile'));
     await user.type(screen.getByTestId('ssp-import-profile-input'), 'Baseline');
     await user.click(await screen.findByText('Baseline Profile'));
 
     await waitFor(() => expect(screen.getByTestId('ssp-import-profile-resolved')).toBeInTheDocument());
+    await user.click(screen.getByTestId('tab-control-implementation'));
     expect(screen.queryAllByTestId('ir-row')).toHaveLength(0);
   });
 
@@ -404,6 +421,7 @@ describe('import-profile picker — resolution + apply-time "add all controls" o
     const user = userEvent.setup();
     renderAt('/ssps/new');
 
+    await user.click(await screen.findByTestId('tab-import-profile'));
     await user.type(screen.getByTestId('ssp-import-profile-input'), 'Empty');
     await user.click(await screen.findByText('Empty Profile'));
 
@@ -419,9 +437,11 @@ describe('import-profile picker — resolution + apply-time "add all controls" o
     const user = userEvent.setup();
     renderAt('/ssps/new');
 
+    await user.click(await screen.findByTestId('tab-control-implementation'));
     await user.click(screen.getByTestId('ci-add-requirement'));
     await user.type(screen.getByTestId('ir-control-id-input'), 'CTRL-1');
 
+    await user.click(await screen.findByTestId('tab-import-profile'));
     await user.type(screen.getByTestId('ssp-import-profile-input'), 'Baseline');
     await user.click(await screen.findByText('Baseline Profile'));
 
@@ -481,17 +501,17 @@ describe('loaded (existing) SSP — sections and rows collapsed by default', () 
     renderAt(`/ssps/${uuid}/edit`);
     await waitFor(() => expect(screen.getByTestId('md-title')).toHaveValue('Loaded SSP'));
 
-    expect(screen.queryByTestId('ssp-section-characteristics-body')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('ssp-section-implementation-body')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('ssp-section-control-impl-body')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('ssp-section-characteristics')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('ssp-section-implementation')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('ssp-section-control-impl')).not.toBeInTheDocument();
 
     const user = userEvent.setup();
-    await user.click(screen.getByTestId('ssp-section-implementation-toggle'));
+    await user.click(screen.getByTestId('tab-implementation'));
     expect(screen.queryByTestId('si-component-body')).not.toBeInTheDocument();
     expect(screen.getByTestId('si-component-stale-badge')).toBeInTheDocument();
 
     // per-item collapse also applies to requirements within Control Implementation
-    await user.click(screen.getByTestId('ssp-section-control-impl-toggle'));
+    await user.click(screen.getByTestId('tab-control-implementation'));
     expect(screen.getByTestId('ir-summary')).toHaveTextContent('IA-5');
     expect(screen.getByTestId('ir-row')).toHaveClass('collapsible-section'); // UI feedback items 1+4
     expect(screen.queryByTestId('ir-control-id-input')).not.toBeInTheDocument();
@@ -642,7 +662,7 @@ describe('apply to... propagation (T-512, ADR-0037)', () => {
     renderWithToast(`/ssps/${sourceUuid}/edit`);
     await waitFor(() => expect(screen.getByTestId('md-title')).toHaveValue('Source SSP'));
 
-    await user.click(screen.getByTestId('ssp-section-control-impl-toggle'));
+    await user.click(screen.getByTestId('tab-control-implementation'));
     await user.click(screen.getByTestId('ir-summary'));
     await user.click(await screen.findByTestId('apply-to-scope-button'));
 
@@ -685,7 +705,7 @@ describe('apply to... propagation (T-512, ADR-0037)', () => {
     renderWithToast(`/ssps/${sourceUuid}/edit`);
     await waitFor(() => expect(screen.getByTestId('md-title')).toHaveValue('Source SSP 2'));
 
-    await user.click(screen.getByTestId('ssp-section-implementation-toggle'));
+    await user.click(screen.getByTestId('tab-implementation'));
     await user.click(screen.getByTestId('si-component-summary'));
     await user.click(await screen.findByTestId('apply-to-scope-button'));
 

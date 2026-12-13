@@ -3,13 +3,13 @@
  * (control tailoring: import/select/exclude, merge strategy, parameter/control modification).
  * Decision IDs: ADR-0003, ADR-0032.
  *
- * Typed for lossless round-trip of the full NIST OSCAL v1.2.3 shape; fields the editor
- * doesn't expose yet (`matching`, `merge.flat`/`merge.custom`, `modify.alters`) stay typed as
- * `unknown` passthrough rather than a fully-modeled-but-unused shape — the envelope codec
- * (envelope.ts) is generic key-casing only, so an `unknown` field round-trips exactly like a
- * fully-typed one (ADR-0032 §1).
+ * Typed for lossless round-trip of the full NIST OSCAL v1.2.3 shape. `merge` (incl. custom groups)
+ * and `modify.alters` are fully typed since ADR-0047 §6 (edited via `profileTailoring.ts`); fields
+ * the editor doesn't expose (`matching`) stay `unknown` passthrough — the envelope codec
+ * (envelope.ts) is generic key-casing only, so either round-trips exactly (ADR-0032 §1).
  */
 import type { OscalArtifact, Prop, Link, MarkupLine, MarkupMultiline } from './oscalBase';
+import type { Parameter, Part } from './control';
 
 export interface SelectControlById {
   withChildControls?: 'yes' | 'no';
@@ -53,13 +53,42 @@ export function applyExclusion(imp: ProfileImport, ids: string[] | undefined): v
   else imp.excludeControls = [{ withIds: ids }];
 }
 
+export type CombineMethod = 'use-first' | 'merge' | 'keep';
+export type MergeStructure = 'as-is' | 'flat' | 'custom';
+
+/** OSCAL `insert-controls`: which resolved controls a custom group (or the custom root) holds. */
+export interface InsertControls {
+  order?: 'keep' | 'ascending' | 'descending';
+  includeAll?: Record<string, never>;
+  includeControls?: SelectControlById[];
+  excludeControls?: SelectControlById[];
+}
+
+/** A `merge.custom` group (ADR-0047 §6). */
+export interface ProfileGroup {
+  id?: string;
+  class?: string;
+  title: MarkupLine;
+  params?: Parameter[];
+  props?: Prop[];
+  links?: Link[];
+  parts?: Part[];
+  groups?: ProfileGroup[];
+  insertControls?: InsertControls[];
+}
+
+export interface CustomMerge {
+  groups?: ProfileGroup[];
+  insertControls?: InsertControls[];
+}
+
 export interface Merge {
-  combine?: { method?: 'use-first' | 'merge' | 'keep' };
-  /** Presence (an empty object) selects the flat strategy — not editor-supported (ADR-0032 §5). */
+  /** Kept as imported; TALOS never writes it (1.2.3: an empty object only, ADR-0047 §6). */
+  combine?: { method?: CombineMethod };
+  /** OSCAL choice: exactly one of `asIs` / `flat` / `custom` (ADR-0047 §6). */
   flat?: Record<string, never>;
   asIs?: boolean;
-  /** Custom group/ordering strategy — passthrough only, not editor-supported (ADR-0032 §5). */
-  custom?: unknown;
+  custom?: CustomMerge;
 }
 
 export interface ProfileParameterSelection {
@@ -80,10 +109,36 @@ export interface ProfileSetParameter {
   remarks?: MarkupMultiline;
 }
 
+export interface AlterRemove {
+  byName?: string;
+  byClass?: string;
+  byId?: string;
+  byItemName?: string;
+  byNs?: string;
+}
+
+export type AlterPosition = 'before' | 'after' | 'starting' | 'ending';
+
+export interface AlterAdd {
+  position?: AlterPosition;
+  byId?: string;
+  title?: MarkupLine;
+  params?: Parameter[];
+  props?: Prop[];
+  links?: Link[];
+  parts?: Part[];
+}
+
+/** OSCAL `alter`: surgery on one control of the resolved set (ADR-0047 §6). */
+export interface Alter {
+  controlId: string;
+  removes?: AlterRemove[];
+  adds?: AlterAdd[];
+}
+
 export interface Modify {
   setParameters?: ProfileSetParameter[];
-  /** Control-element add/remove surgery — passthrough only, not editor-supported (ADR-0032 §1). */
-  alters?: unknown[];
+  alters?: Alter[];
 }
 
 /** The merge block every profile TALOS authors gets (ADR-0032 §5) — v1 always merges as-is. */

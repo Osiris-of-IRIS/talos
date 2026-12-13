@@ -72,7 +72,7 @@ async function seed(controlId: string, withCatalog: boolean, irDescription?: str
 
 function renderDetail() {
   return render(
-    <MemoryRouter initialEntries={[`/component-definitions/${cdUuid}`]}>
+    <MemoryRouter initialEntries={[`/component-definitions/${cdUuid}?tab=components`]}>
       <Routes>
         <Route path="/component-definitions/:uuid" element={<ComponentDefinitionDetailPage />} />
       </Routes>

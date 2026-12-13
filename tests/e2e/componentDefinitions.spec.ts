@@ -27,6 +27,7 @@ test('upload a component-definition, see it listed, open its detail', async ({ p
   // Open the detail and verify content rendered from OSCAL.
   await item.getByText('Passwortrichtlinie').click();
   await expect(page.getByTestId('compdef-detail')).toBeVisible();
+  await page.getByTestId('tab-components').click(); // ADR-0047
   await expect(page.getByText('Password Policy')).toBeVisible();
 
   // Components are collapsed by default (item 3) — expand to see requirements.

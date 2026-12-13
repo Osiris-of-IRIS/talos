@@ -1,4 +1,5 @@
-// Profile editor (create + edit). Decision IDs: ADR-0003, ADR-0032 (feature CTRL-001, T-200/T-201).
+// Profile editor (create + edit), tabbed like the read page (ADR-0047): Metadata · Imports · Groups ·
+// Modify · Back-Matter. Decision IDs: ADR-0003, ADR-0032, ADR-0047 (feature CTRL-001, T-200/T-201).
 import { useDraftCompliance } from '@/features/shared/compliance/useCompliance';
 import { ComplianceBadge } from '@/features/shared/compliance/ComplianceBadge';
 import { useInputGate } from '@/features/shared/compliance/useInputGate';
@@ -27,29 +28,13 @@ import { useI18n } from '@/shared/i18n';
 import type { Profile, ProfileImport, ProfileSetParameter } from '@/models/profile';
 import { applyInclusion, applyExclusion } from '@/models/profile';
 import { parseCommaList } from '@/data/commaList';
+import { CommaListInput } from '@/shared/CommaListInput';
+import { ArtifactTabs } from '@/features/shared/artifactPage/ArtifactTabs';
+import { unresolvedTailoring } from '@/models/profileTailoring';
+import { ProfileGroupsTab } from './ProfileGroupsTab';
+import { ProfileModifyTab } from './ProfileModifyTab';
 
 const repo = () => ArtifactRepository.forType<Profile>('profile');
-
-/** Keeps the values text in local state so mid-word spaces/commas survive typing (same pattern as
- * ControlImplementationsEditor's SetParameterRow) — the parsed array is written to the model on
- * every change, but the *displayed* text isn't re-derived from that array until blur. */
-function SetParameterValuesInput({ value, onChange }: { value: string[]; onChange: (next: string[]) => void }) {
-  const { t } = useI18n();
-  const [raw, setRaw] = useState(value.join(', '));
-  return (
-    <input
-      aria-label={t('ci_param_values_aria')}
-      placeholder={t('ci_param_values_placeholder')}
-      data-testid="profile-sp-values"
-      value={raw}
-      onChange={(e) => {
-        setRaw(e.target.value);
-        onChange(parseCommaList(e.target.value));
-      }}
-      onBlur={() => setRaw(value.join(', '))}
-    />
-  );
-}
 
 export function ProfileEditorPage() {
   const { uuid } = useParams();
@@ -86,7 +71,9 @@ export function ProfileEditorPage() {
         if (!active) return;
         if (r) {
           setDraft(r.artifact);
-          setSpKeys((r.artifact.modify?.setParameters ?? []).map(() => globalThis.crypto.randomUUID()));
+          setSpKeys(
+            (r.artifact.modify?.setParameters ?? []).map(() => globalThis.crypto.randomUUID()),
+          );
         } else {
           setNotFound(true);
         }
@@ -140,7 +127,11 @@ export function ProfileEditorPage() {
     setDraft((prev) => {
       if (!prev) return prev;
       const next = structuredClone(prev);
-      const resourceUuid = ensureArtifactResource(next, target.uuid, target.artifact.metadata.title);
+      const resourceUuid = ensureArtifactResource(
+        next,
+        target.uuid,
+        target.artifact.metadata.title,
+      );
       const imp: ProfileImport = { href: `#${resourceUuid}` };
       applyInclusion(imp, { mode: 'all' });
       next.imports.push(imp);
@@ -160,7 +151,9 @@ export function ProfileEditorPage() {
   }
 
   function setImportMode(idx: number, mode: 'all' | 'byId') {
-    patchImport(idx, (imp) => applyInclusion(imp, mode === 'all' ? { mode: 'all' } : { mode: 'byId', ids: [] }));
+    patchImport(idx, (imp) =>
+      applyInclusion(imp, mode === 'all' ? { mode: 'all' } : { mode: 'byId', ids: [] }),
+    );
   }
 
   function setIncludeIds(idx: number, ids: Set<string>) {
@@ -221,7 +214,12 @@ export function ProfileEditorPage() {
       const toSave = structuredClone(current);
       toSave.metadata.lastModified = new Date().toISOString();
       if (isNew) {
-        await repo().create({ uuid: toSave.uuid, type: 'profile', origin: 'user', artifact: toSave });
+        await repo().create({
+          uuid: toSave.uuid,
+          type: 'profile',
+          origin: 'user',
+          artifact: toSave,
+        });
       } else {
         await repo().update(toSave.uuid, toSave);
       }
@@ -229,7 +227,12 @@ export function ProfileEditorPage() {
         toSave.uuid,
         'profiles',
         'profile-import',
-        unresolvedProfileImportHrefs(toSave.imports, toSave.backMatter, workspaceCatalogs, workspaceProfiles),
+        unresolvedProfileImportHrefs(
+          toSave.imports,
+          toSave.backMatter,
+          workspaceCatalogs,
+          workspaceProfiles,
+        ),
       );
       navigate(`/profiles/${toSave.uuid}`);
     } finally {
@@ -239,17 +242,246 @@ export function ProfileEditorPage() {
 
   const imports = draft.imports;
   const importSearchItems: SearchItem[] = [
-    ...workspaceCatalogs.map(
-      (c): SearchItem => ({ id: c.uuid, title: c.artifact.metadata.title, badge: [c.origin, importGate.markerFor(c.uuid)].filter(Boolean).join(' · ') }),
-    ),
+    ...workspaceCatalogs.map((c): SearchItem => ({
+      id: c.uuid,
+      title: c.artifact.metadata.title,
+      badge: [c.origin, importGate.markerFor(c.uuid)].filter(Boolean).join(' · '),
+    })),
     ...workspaceProfiles
-      .filter((p) => p.uuid !== draftUuid && !wouldCreateProfileCycle(draftUuid, p.uuid, workspaceProfiles))
-      .map(
-        (p): SearchItem => ({ id: p.uuid, title: p.artifact.metadata.title, badge: [p.origin, importGate.markerFor(p.uuid)].filter(Boolean).join(' · ') }),
-      ),
+      .filter(
+        (p) =>
+          p.uuid !== draftUuid && !wouldCreateProfileCycle(draftUuid, p.uuid, workspaceProfiles),
+      )
+      .map((p): SearchItem => ({
+        id: p.uuid,
+        title: p.artifact.metadata.title,
+        badge: [p.origin, importGate.markerFor(p.uuid)].filter(Boolean).join(' · '),
+      })),
   ];
-  const unresolvedCount = unresolvedProfileImportHrefs(imports, draft.backMatter, workspaceCatalogs, workspaceProfiles).length;
+  const unresolvedCount = unresolvedProfileImportHrefs(
+    imports,
+    draft.backMatter,
+    workspaceCatalogs,
+    workspaceProfiles,
+  ).length;
   const setParameters = draft.modify?.setParameters ?? [];
+  const effective = resolveProfileEffectiveControls(draft, workspaceCatalogs, workspaceProfiles);
+  const unknownTailoring = unresolvedTailoring(draft, effective.controlsById);
+  /** Applies a pure tailoring helper (ADR-0047 §6) to the current draft. */
+  const updateWith = (fn: (p: Profile) => Profile) => setDraft((prev) => (prev ? fn(prev) : prev));
+
+  const renderImports = () => (
+    <fieldset>
+      <legend>{t('profile_imports_heading', { count: imports.length })}</legend>
+      {unresolvedCount > 0 && (
+        <p
+          role="status"
+          data-testid="profile-imports-unresolved-banner"
+          style={{ color: 'var(--color-warning, #a15c00)' }}
+        >
+          ⚠️ {t('profile_imports_unresolved_banner', { count: unresolvedCount })}
+        </p>
+      )}
+      <ul data-testid="profile-imports-list">
+        {imports.map((imp, i) => {
+          const resolved = resolveProfileImportSource(
+            imp,
+            draft.backMatter,
+            workspaceCatalogs,
+            workspaceProfiles,
+          );
+          // A profile-sourced import's checklist universe is *that* profile's own effective
+          // control set, recursively resolved through its own imports (T-206, ADR-0032 §5) —
+          // same shape a catalog-sourced universe already has, so the same
+          // <ControlSelectionChecklist> renders either way instead of falling back to a plain
+          // comma-separated text field.
+          const nestedResolution =
+            resolved?.type === 'profile'
+              ? resolveProfileEffectiveControls(
+                  resolved.item.artifact,
+                  workspaceCatalogs,
+                  workspaceProfiles,
+                )
+              : undefined;
+          const controlsById =
+            resolved?.type === 'catalog'
+              ? catalogControlsByUuid.get(resolved.item.uuid)
+              : nestedResolution?.controlsById;
+          const mode: 'all' | 'byId' = imp.includeAll ? 'all' : 'byId';
+          return (
+            <li
+              key={`${imp.href}-${i}`}
+              className="collapsible-section"
+              data-testid="profile-import-item"
+            >
+              {resolved ? (
+                <span data-testid="profile-import-source">
+                  {resolved.type === 'catalog' ? '📘' : '📑'}{' '}
+                  <Link
+                    to={
+                      resolved.type === 'catalog'
+                        ? `/catalogs/${resolved.item.uuid}`
+                        : `/profiles/${resolved.item.uuid}`
+                    }
+                  >
+                    {resolved.item.artifact.metadata.title}
+                  </Link>
+                </span>
+              ) : (
+                <span data-testid="profile-import-unresolved" title={imp.href}>
+                  ⚠️ {t('profile_imports_unresolved')}
+                </span>
+              )}{' '}
+              <button
+                type="button"
+                aria-label={t('profile_imports_remove_aria', {
+                  title: resolved?.item.artifact.metadata.title ?? imp.href,
+                })}
+                data-testid="profile-import-remove"
+                onClick={() => removeImport(i)}
+              >
+                🗑️ {t('profile_imports_remove_button')}
+              </button>
+              <div className="collapsible-body">
+                <label>
+                  <input
+                    type="radio"
+                    name={`import-mode-${i}`}
+                    checked={mode === 'all'}
+                    onChange={() => setImportMode(i, 'all')}
+                    data-testid="profile-import-mode-all"
+                  />{' '}
+                  {t('profile_imports_mode_all')}
+                </label>{' '}
+                <label>
+                  <input
+                    type="radio"
+                    name={`import-mode-${i}`}
+                    checked={mode === 'byId'}
+                    onChange={() => setImportMode(i, 'byId')}
+                    data-testid="profile-import-mode-by-id"
+                  />{' '}
+                  {t('profile_imports_mode_by_id')}
+                </label>
+                {nestedResolution?.hasUnresolved && (
+                  <p data-testid="profile-import-nested-unresolved-hint">
+                    <small>⚠️ {t('profile_imports_nested_unresolved_hint')}</small>
+                  </p>
+                )}
+                {mode === 'byId' &&
+                  (controlsById ? (
+                    <ControlSelectionChecklist
+                      controlsById={controlsById}
+                      selectedIds={new Set(imp.includeControls?.[0]?.withIds ?? [])}
+                      onChange={(ids) => setIncludeIds(i, ids)}
+                      dataTestId="profile-import-include-checklist"
+                    />
+                  ) : (
+                    <label>
+                      {t('profile_imports_ids_text_label')}
+                      <input
+                        data-testid="profile-import-include-text"
+                        value={(imp.includeControls?.[0]?.withIds ?? []).join(', ')}
+                        onChange={(e) => setIncludeIdsText(i, e.target.value)}
+                      />
+                    </label>
+                  ))}
+                <p>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={!!imp.excludeControls}
+                      onChange={(e) => toggleExclude(i, e.target.checked)}
+                      data-testid="profile-import-exclude-toggle"
+                    />{' '}
+                    {t('profile_imports_exclude_toggle')}
+                  </label>
+                </p>
+                {imp.excludeControls &&
+                  (controlsById ? (
+                    <ControlSelectionChecklist
+                      controlsById={controlsById}
+                      selectedIds={new Set(imp.excludeControls[0]?.withIds ?? [])}
+                      onChange={(ids) => setExcludeIds(i, ids)}
+                      dataTestId="profile-import-exclude-checklist"
+                    />
+                  ) : (
+                    <label>
+                      {t('profile_imports_ids_text_label')}
+                      <input
+                        data-testid="profile-import-exclude-text"
+                        value={(imp.excludeControls[0]?.withIds ?? []).join(', ')}
+                        onChange={(e) => setExcludeIdsText(i, e.target.value)}
+                      />
+                    </label>
+                  ))}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <label>
+        {t('profile_imports_add_label')}
+        <EntitySearchField
+          ariaLabel={t('profile_imports_add_aria')}
+          dataTestId="profile-import-picker"
+          items={importSearchItems}
+          value={importPick}
+          onChange={setImportPick}
+        />
+      </label>{' '}
+      <button type="button" data-testid="profile-import-add" onClick={() => void addImport()}>
+        ➕ {t('profile_imports_add_label')}
+      </button>
+      {importError && (
+        <p role="alert" data-testid="profile-import-error">
+          ⚠️ {importError}
+        </p>
+      )}
+      {importGate.notice}
+    </fieldset>
+  );
+
+  const renderSetParameters = () => (
+    <fieldset>
+      <legend>{t('profile_set_parameters_heading', { count: setParameters.length })}</legend>
+      <ul data-testid="profile-set-parameters-list">
+        {setParameters.map((sp, i) => (
+          <li key={spKeys[i] ?? i} data-testid="profile-set-parameter">
+            <input
+              aria-label={t('ci_param_id_aria')}
+              placeholder={t('ci_param_id_placeholder')}
+              data-testid="profile-sp-param-id"
+              value={sp.paramId}
+              onChange={(e) => patchSetParameter(i, { paramId: e.target.value })}
+            />{' '}
+            <CommaListInput
+              value={sp.values ?? []}
+              onChange={(values) => patchSetParameter(i, { values })}
+              ariaLabel={t('ci_param_values_aria')}
+              placeholder={t('ci_param_values_placeholder')}
+              testId="profile-sp-values"
+            />{' '}
+            {unknownTailoring.setParameterIds.includes(sp.paramId) && sp.paramId && (
+              <small data-testid="profile-sp-unresolved" title={t('modify_sp_unresolved_title')}>
+                ⚠️ {t('modify_sp_unresolved')}
+              </small>
+            )}{' '}
+            <button
+              type="button"
+              data-testid="profile-sp-remove"
+              onClick={() => removeSetParameter(i)}
+            >
+              🗑️ {t('ci_remove_set_parameter')}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <button type="button" data-testid="profile-sp-add" onClick={addSetParameter}>
+        ➕ {t('profile_set_parameters_add')}
+      </button>
+    </fieldset>
+  );
 
   return (
     <main data-testid="profile-editor">
@@ -258,186 +490,53 @@ export function ProfileEditorPage() {
       </p>
       <h1>{isNew ? `➕ ${t('profile_new')}` : `✎ ${t('profile_edit_heading')}`}</h1>
 
-      <MetadataEditor artifact={draft} onChange={update} />
-
-      <fieldset>
-        <legend>{t('profile_imports_heading', { count: imports.length })}</legend>
-        {unresolvedCount > 0 && (
-          <p role="status" data-testid="profile-imports-unresolved-banner" style={{ color: 'var(--color-warning, #a15c00)' }}>
-            ⚠️ {t('profile_imports_unresolved_banner', { count: unresolvedCount })}
-          </p>
-        )}
-        <ul data-testid="profile-imports-list">
-          {imports.map((imp, i) => {
-            const resolved = resolveProfileImportSource(imp, draft.backMatter, workspaceCatalogs, workspaceProfiles);
-            // A profile-sourced import's checklist universe is *that* profile's own effective
-            // control set, recursively resolved through its own imports (T-206, ADR-0032 §5) —
-            // same shape a catalog-sourced universe already has, so the same
-            // <ControlSelectionChecklist> renders either way instead of falling back to a plain
-            // comma-separated text field.
-            const nestedResolution =
-              resolved?.type === 'profile'
-                ? resolveProfileEffectiveControls(resolved.item.artifact, workspaceCatalogs, workspaceProfiles)
-                : undefined;
-            const controlsById =
-              resolved?.type === 'catalog' ? catalogControlsByUuid.get(resolved.item.uuid) : nestedResolution?.controlsById;
-            const mode: 'all' | 'byId' = imp.includeAll ? 'all' : 'byId';
-            return (
-              <li key={`${imp.href}-${i}`} className="collapsible-section" data-testid="profile-import-item">
-                {resolved ? (
-                  <span data-testid="profile-import-source">
-                    {resolved.type === 'catalog' ? '📘' : '📑'}{' '}
-                    <Link to={resolved.type === 'catalog' ? '/catalogs' : `/profiles/${resolved.item.uuid}`}>
-                      {resolved.item.artifact.metadata.title}
-                    </Link>
-                  </span>
-                ) : (
-                  <span data-testid="profile-import-unresolved" title={imp.href}>
-                    ⚠️ {t('profile_imports_unresolved')}
-                  </span>
-                )}{' '}
-                <button
-                  type="button"
-                  aria-label={t('profile_imports_remove_aria', { title: resolved?.item.artifact.metadata.title ?? imp.href })}
-                  data-testid="profile-import-remove"
-                  onClick={() => removeImport(i)}
-                >
-                  🗑️ {t('profile_imports_remove_button')}
-                </button>
-                <div className="collapsible-body">
-                  <label>
-                    <input
-                      type="radio"
-                      name={`import-mode-${i}`}
-                      checked={mode === 'all'}
-                      onChange={() => setImportMode(i, 'all')}
-                      data-testid="profile-import-mode-all"
-                    />{' '}
-                    {t('profile_imports_mode_all')}
-                  </label>{' '}
-                  <label>
-                    <input
-                      type="radio"
-                      name={`import-mode-${i}`}
-                      checked={mode === 'byId'}
-                      onChange={() => setImportMode(i, 'byId')}
-                      data-testid="profile-import-mode-by-id"
-                    />{' '}
-                    {t('profile_imports_mode_by_id')}
-                  </label>
-                  {nestedResolution?.hasUnresolved && (
-                    <p data-testid="profile-import-nested-unresolved-hint">
-                      <small>⚠️ {t('profile_imports_nested_unresolved_hint')}</small>
-                    </p>
-                  )}
-                  {mode === 'byId' &&
-                    (controlsById ? (
-                      <ControlSelectionChecklist
-                        controlsById={controlsById}
-                        selectedIds={new Set(imp.includeControls?.[0]?.withIds ?? [])}
-                        onChange={(ids) => setIncludeIds(i, ids)}
-                        dataTestId="profile-import-include-checklist"
-                      />
-                    ) : (
-                      <label>
-                        {t('profile_imports_ids_text_label')}
-                        <input
-                          data-testid="profile-import-include-text"
-                          value={(imp.includeControls?.[0]?.withIds ?? []).join(', ')}
-                          onChange={(e) => setIncludeIdsText(i, e.target.value)}
-                        />
-                      </label>
-                    ))}
-                  <p>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={!!imp.excludeControls}
-                        onChange={(e) => toggleExclude(i, e.target.checked)}
-                        data-testid="profile-import-exclude-toggle"
-                      />{' '}
-                      {t('profile_imports_exclude_toggle')}
-                    </label>
-                  </p>
-                  {imp.excludeControls &&
-                    (controlsById ? (
-                      <ControlSelectionChecklist
-                        controlsById={controlsById}
-                        selectedIds={new Set(imp.excludeControls[0]?.withIds ?? [])}
-                        onChange={(ids) => setExcludeIds(i, ids)}
-                        dataTestId="profile-import-exclude-checklist"
-                      />
-                    ) : (
-                      <label>
-                        {t('profile_imports_ids_text_label')}
-                        <input
-                          data-testid="profile-import-exclude-text"
-                          value={(imp.excludeControls[0]?.withIds ?? []).join(', ')}
-                          onChange={(e) => setExcludeIdsText(i, e.target.value)}
-                        />
-                      </label>
-                    ))}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-        <label>
-          {t('profile_imports_add_label')}
-          <EntitySearchField
-            ariaLabel={t('profile_imports_add_aria')}
-            dataTestId="profile-import-picker"
-            items={importSearchItems}
-            value={importPick}
-            onChange={setImportPick}
-          />
-        </label>{' '}
-        <button type="button" data-testid="profile-import-add" onClick={() => void addImport()}>
-          ➕ {t('profile_imports_add_label')}
-        </button>
-        {importError && (
-          <p role="alert" data-testid="profile-import-error">
-            ⚠️ {importError}
-          </p>
-        )}
-        {importGate.notice}
-      </fieldset>
-
-      <fieldset>
-        <legend>{t('profile_set_parameters_heading', { count: setParameters.length })}</legend>
-        <ul data-testid="profile-set-parameters-list">
-          {setParameters.map((sp, i) => (
-            <li key={spKeys[i] ?? i} data-testid="profile-set-parameter">
-              <input
-                aria-label={t('ci_param_id_aria')}
-                placeholder={t('ci_param_id_placeholder')}
-                data-testid="profile-sp-param-id"
-                value={sp.paramId}
-                onChange={(e) => patchSetParameter(i, { paramId: e.target.value })}
-              />{' '}
-              <SetParameterValuesInput
-                value={sp.values ?? []}
-                onChange={(values) => patchSetParameter(i, { values })}
-              />{' '}
-              <button type="button" data-testid="profile-sp-remove" onClick={() => removeSetParameter(i)}>
-                🗑️ {t('ci_remove_set_parameter')}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <button type="button" data-testid="profile-sp-add" onClick={addSetParameter}>
-          ➕ {t('profile_set_parameters_add')}
-        </button>
-      </fieldset>
-
-      <BackMatterEditor artifact={draft} onChange={update} />
+      <ArtifactTabs
+        type="profile"
+        metadata={() => <MetadataEditor artifact={draft} onChange={update} />}
+        backMatter={() => <BackMatterEditor artifact={draft} onChange={update} />}
+        backMatterCount={draft.backMatter?.resources?.length ?? 0}
+        tabs={[
+          { id: 'imports', label: t('tab_imports'), count: imports.length, render: renderImports },
+          {
+            id: 'grouping',
+            label: t('tab_groups'),
+            count: draft.merge?.custom?.groups?.length ?? 0,
+            render: () => (
+              <ProfileGroupsTab
+                profile={draft}
+                controlsById={effective.controlsById}
+                update={updateWith}
+              />
+            ),
+          },
+          {
+            id: 'modify',
+            label: t('tab_modify'),
+            count: setParameters.length + (draft.modify?.alters?.length ?? 0),
+            render: () => (
+              <ProfileModifyTab
+                profile={draft}
+                controlsById={effective.controlsById}
+                hasUnresolved={effective.hasUnresolved}
+                update={updateWith}
+                setParametersEditor={renderSetParameters()}
+              />
+            ),
+          },
+        ]}
+      />
 
       <div>
-        <button type="button" data-testid="save-profile" onClick={() => void save()} disabled={saving}>
+        <button
+          type="button"
+          data-testid="save-profile"
+          onClick={() => void save()}
+          disabled={saving}
+        >
           💾 {t('common_save')}
         </button>{' '}
         {!draft.metadata.title.trim() && <small>{t('profile_title_required')}</small>}
-              <p data-testid="compliance-panel">
+        <p data-testid="compliance-panel">
           <ComplianceBadge report={draftCompliance} title={draft.metadata.title} />{' '}
           <small>{t('compliance_panel_draft_note')}</small>
         </p>

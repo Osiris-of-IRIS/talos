@@ -1,4 +1,4 @@
-%% TALOS architecture (diagram-as-code). Decision IDs: ADR-0002..0008, 0010, 0015, 0040, 0047, 0053, 0099
+%% TALOS architecture (diagram-as-code). Decision IDs: ADR-0002..0008, 0010, 0015, 0040, 0047, 0048
 %% Render: any Mermaid renderer; also embedded in readme.md.
 flowchart TB
     classDef ui fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
@@ -12,11 +12,14 @@ flowchart TB
 
         subgraph UI["UI layer — src/features, src/app"]
             Landing["Landing hub (ADR-0006)"]:::ui
-            CtrlF["Profiles (ADR-0003)"]:::ui
+            ArtPage["Common artifact page: header + tabs (ADR-0047)"]:::ui
+            CtrlF["Catalogs (read) & Profiles (ADR-0003, ADR-0047)"]:::ui
             ImplF["Component-Defs & SSPs (ADR-0003, ADR-0014)"]:::ui
             AsmtF["Assessment: AP/AR/POA&M (ADR-0003)"]:::ui
             AsstF["Assistants (ADR-0006)"]:::ui
             DashF["Dashboard (ADR-0006)"]:::ui
+            CtrlF --> ArtPage
+            ImplF --> ArtPage
         end
 
         subgraph Shared["Shared — src/shared"]
@@ -50,16 +53,16 @@ flowchart TB
     end
 
     BSI[("BSI Stand-der-Technik-Bibliothek\nraw.githubusercontent (read-only, ADR-0005)")]:::ext
-    Viewer["Stand-der-Technik-Viewer\n(external catalog viewing, ADR-0008)"]:::ext
+    Viewer["Stand-der-Technik-Viewer\n(optional catalog hand-off, ADR-0008)"]:::ext
     Files[("OSCAL JSON files\n(user upload/download)")]:::ext
 
     BSI -->|fetch index + lazy bodies| LibLoader
     UI -->|open new tab + public URL| Viewer
     FileIO <-->|import/export| Files
 
-    subgraph CI["CI/CD — GitHub Actions (ADR-0001, ADR-0002)"]
-        Build["npm ci -> lint + typecheck + tests (GATE) -> vite build"]:::ext
-        Pages["Deploy /dist -> GitHub Pages (base /talos/)"]:::ext
-        Build --> Pages
+    subgraph CI["CI/CD — GitHub Actions (ADR-0001, ADR-0002, ADR-0048)"]
+        PR["ci.yml on PRs + branches: static | unit | e2e | build (GATE), audit (report)"]:::ext
+        Pages["deploy.yml on main: ci.yml -> deploy /dist -> GitHub Pages (base /talos/)"]:::ext
+        PR -.same gate.-> Pages
     end
     Pages -.serves.-> Browser

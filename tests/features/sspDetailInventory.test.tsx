@@ -82,7 +82,7 @@ describe('SSP detail — Inventory Items (ADR-0031)', () => {
 
     const user = userEvent.setup();
     renderDetail();
-    await user.click(await screen.findByTestId('ssp-section-inventory-toggle'));
+    await user.click(await screen.findByTestId('tab-implementation'));
 
     const item = await screen.findByTestId('ssp-inventory-item');
     expect(item).toHaveTextContent('Desktop-PCs für Finanzbuchhaltung');

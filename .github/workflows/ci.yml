@@ -1,0 +1,120 @@
+# CI gate for every pull request and every branch push; deploy.yml calls it before deploying main.
+# Decision IDs: ADR-0048, ADR-0001, ADR-0002, ADR-0018.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+  workflow_call:
+    inputs:
+      pages-artifact:
+        description: Upload dist/ as the GitHub Pages artifact (deploy only)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: Lint, typecheck, traceability harness
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tests/test_harness/requirements.txt
+      - run: pip install -r tests/test_harness/requirements.txt
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: python tests/test_harness/runner.py # traceability + golden-data gate (ADR-0018)
+      - run: python -m unittest discover -s tests/test_harness -p 'test_*.py' # harness self-tests
+      - if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: harness-report
+          path: |
+            test-results/harness-junit.xml
+            test-results/harness-log.jsonl
+          if-no-files-found: ignore
+
+  unit:
+    name: Unit and integration tests (Vitest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: vitest-junit
+          path: test-results/junit.xml
+          if-no-files-found: ignore
+
+  e2e:
+    name: E2E tests (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 14
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - if: ${{ inputs.pages-artifact }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  audit:
+    name: Dependency audit (report only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm audit --audit-level=high

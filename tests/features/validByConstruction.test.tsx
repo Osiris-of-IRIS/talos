@@ -185,6 +185,7 @@ describe('editors and assistants produce compliant artifacts once required field
     renderRoutes('/ssps/new', [['/ssps/new', <SspEditorPage />]]);
 
     await user.type(screen.getByTestId('md-title'), 'Webshop SSP');
+    await user.click(await screen.findByTestId('tab-characteristics'));
     await user.type(screen.getByTestId('sc-system-name'), 'Webshop');
     expect(screen.getAllByTestId('sc-system-id-row')).toHaveLength(1);
     await user.click(screen.getByTestId('sc-add-information-type'));
@@ -194,12 +195,14 @@ describe('editors and assistants produce compliant artifacts once required field
       'Bestellungen und Adressen.',
     );
 
+    await user.click(await screen.findByTestId('tab-import-profile'));
     await user.type(screen.getByTestId('ssp-import-profile-input'), 'Kernel');
     await user.click(await screen.findByText('Kernel Baseline'));
     await waitFor(() =>
       expect(screen.getByTestId('ssp-import-profile-resolved')).toBeInTheDocument(),
     );
 
+    await user.click(await screen.findByTestId('tab-implementation'));
     await waitFor(() => expect(screen.getByTestId('si-cd-select')).toBeInTheDocument());
     await user.selectOptions(screen.getByTestId('si-cd-select'), 'Passwortrichtlinie');
     await user.selectOptions(screen.getByTestId('si-component-select'), 'Password Policy');
@@ -246,6 +249,7 @@ describe('editors and assistants produce compliant artifacts once required field
       ['/component-definitions/new', <ComponentDefinitionEditorPage />],
     ]);
     await user.type(screen.getByTestId('md-title'), 'Komponenten');
+    await user.click(await screen.findByTestId('tab-components'));
     await user.click(screen.getByTestId('add-component'));
     await user.type(screen.getByTestId('component-title'), 'Webserver');
     await user.click(screen.getByTestId('save-compdef'));
@@ -277,6 +281,7 @@ describe('editors and assistants produce compliant artifacts once required field
     const user = userEvent.setup();
     renderRoutes('/profiles/new', [['/profiles/new', <ProfileEditorPage />]]);
     await user.type(screen.getByTestId('md-title'), 'Handprofil');
+    await user.click(await screen.findByTestId('tab-imports'));
     await user.type(screen.getByTestId('profile-import-picker-input'), 'BSI');
     await user.click(await screen.findByText('BSI Kernel (excerpt)'));
     await user.click(screen.getByTestId('profile-import-add'));

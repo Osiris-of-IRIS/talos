@@ -90,6 +90,7 @@ test('a new version: dialog → update in place keeps the id; the referencing pr
     .getByTestId('profile-item')
     .getByRole('link', { name: 'Profile On Identity Alpha' })
     .click();
+  await page.getByTestId('tab-imports').click(); // ADR-0047
   await expect(
     page.getByTestId('profile-detail-import').getByRole('link', { name: 'Identity Alpha' }),
   ).toBeVisible();
@@ -129,6 +130,7 @@ test('a new version: dialog → update in place keeps the id; the referencing pr
     .getByTestId('profile-item')
     .getByRole('link', { name: 'Profile On Identity Alpha' })
     .click();
+  await page.getByTestId('tab-imports').click(); // ADR-0047
   await expect(page.getByTestId('profile-detail-import-unresolved')).toHaveCount(0);
   await expect(page.getByTestId('profile-detail-include-control')).toHaveCount(2);
 });

@@ -1,6 +1,6 @@
 # ADR-0008: Catalog & Control Viewing via the External Stand-der-Technik-Viewer
 
-- **Status:** Approved
+- **Status:** Approved — amended 2026-12-13 by ADR-0047 (TALOS has its own read-only catalog page)
 - **Date:** 2026-07-02
 - **Deciders:** Human supervisor (Q2 of technical-design clarification), engineering
 - **Decision IDs:** ADR-0008
@@ -61,3 +61,8 @@ local catalogs require a manual upload step into the viewer.
 - Stand-der-Technik-Viewer (`bsi-community.github.io/Stand-der-Technik-Viewer/`).
 - ADR-0005 (library/public URLs), ADR-0009 (title rendering), ADR-0010 (unresolved styling),
   ADR-0003 (control-ref resolution).
+
+## Amendment 2026-12-13 (ADR-0047, product owner)
+The "do not build a catalog viewer" decision is replaced: TALOS has a read-only catalog page
+(`#/catalogs/:uuid`, tabs Metadata · Groups · Controls · Back-Matter). Catalogs are still not edited
+in TALOS. The hand-off to the Stand-der-Technik-Viewer stays as an additional action in the page header.

@@ -1,7 +1,7 @@
 /**
  * Profile detail page: resolved imports (catalog/profile source), included/excluded control
  * display, set-parameters, and the control text filter (T-513, ADR-0038). Decision IDs:
- * ADR-0032, ADR-0038. Covers TEST-PROF-04.
+ * ADR-0032, ADR-0038, ADR-0047 (imports on the Imports tab, set-parameters on Modify). Covers TEST-PROF-04.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
@@ -76,14 +76,16 @@ async function seed() {
 describe('detail page', () => {
   it('shows the resolved import source, included/excluded controls, and set-parameters', async () => {
     await seed();
-    renderAt(`/profiles/${profileUuid}`);
-    await waitFor(() => expect(screen.getByText('Web Baseline')).toBeInTheDocument());
+    renderAt(`/profiles/${profileUuid}?tab=imports`);
+    await screen.findByTestId('profile-detail');
 
     const importSection = await screen.findByTestId('profile-detail-import');
     expect(importSection).toHaveTextContent('Grundschutz Test');
     expect(await screen.findByTestId('profile-detail-include-control')).toHaveTextContent('Secure web apps');
     expect(await screen.findByTestId('profile-detail-exclude-control')).toHaveTextContent('Inventory apps');
 
+    // Set-parameters live on the Modify tab since ADR-0047.
+    await userEvent.setup().click(screen.getByTestId('tab-modify'));
     const setParams = screen.getByTestId('profile-detail-set-parameters');
     expect(setParams).toHaveTextContent('ia-5.1_prm_2');
     expect(setParams).toHaveTextContent('14');
@@ -134,7 +136,7 @@ describe('control filter (T-513, ADR-0038)', () => {
     });
 
     const user = userEvent.setup();
-    renderAt(`/profiles/${byIdProfileUuid}`);
+    renderAt(`/profiles/${byIdProfileUuid}?tab=imports`);
     expect(await screen.findAllByTestId('profile-detail-include-control')).toHaveLength(3);
 
     await user.type(screen.getByTestId('profile-detail-control-filter'), 'firewall');
@@ -158,7 +160,7 @@ describe('control filter (T-513, ADR-0038)', () => {
     });
 
     const user = userEvent.setup();
-    renderAt(`/profiles/${byIdProfileUuid}`);
+    renderAt(`/profiles/${byIdProfileUuid}?tab=imports`);
     expect(await screen.findAllByTestId('profile-detail-include-control')).toHaveLength(3);
 
     await user.type(screen.getByTestId('profile-detail-control-filter'), 'no-such-control-xyz');
@@ -181,7 +183,7 @@ describe('control filter (T-513, ADR-0038)', () => {
       } as Profile,
     });
 
-    renderAt(`/profiles/${allProfileUuid}`);
+    renderAt(`/profiles/${allProfileUuid}?tab=imports`);
     const rows = await screen.findAllByTestId('profile-detail-include-control');
     expect(rows.map((r) => r.textContent)).toEqual(
       expect.arrayContaining([expect.stringContaining('firewall'), expect.stringContaining('encryption'), expect.stringContaining('segmentation')]),
@@ -215,7 +217,7 @@ describe('control filter (T-513, ADR-0038)', () => {
       } as Profile,
     });
 
-    renderAt(`/profiles/${allProfileUuid}`);
+    renderAt(`/profiles/${allProfileUuid}?tab=imports`);
     expect(await screen.findByTestId('profile-detail-include-control')).toHaveTextContent('Web application firewall');
   });
 });

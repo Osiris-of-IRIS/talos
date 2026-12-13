@@ -17,6 +17,7 @@ import { ComponentDefinitionAssistantPage } from '@/features/componentDefinition
 import { SspListPage } from '@/features/ssps/SspListPage';
 import { SspDetailPage } from '@/features/ssps/SspDetailPage';
 import { SspEditorPage } from '@/features/ssps/SspEditorPage';
+import { CatalogDetailPage } from '@/features/catalogs/CatalogDetailPage';
 import { CatalogsListPage } from '@/features/catalogs/CatalogsListPage';
 import { ProfilesListPage } from '@/features/profiles/ProfilesListPage';
 import { ProfileDetailPage } from '@/features/profiles/ProfileDetailPage';
@@ -61,6 +62,7 @@ export function App() {
                 <Route path="/ssps/:uuid/edit" element={<SspEditorPage />} />
                 <Route path="/ssp-groups" element={<SspGroupsPage />} />
                 <Route path="/catalogs" element={<CatalogsListPage />} />
+                <Route path="/catalogs/:uuid" element={<CatalogDetailPage />} />
                 <Route path="/profiles" element={<ProfilesListPage />} />
                 <Route path="/profiles/new" element={<ProfileEditorPage />} />
                 <Route path="/profiles/assistant" element={<ProfileCreationAssistantPage />} />

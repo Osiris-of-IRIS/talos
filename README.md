@@ -44,6 +44,9 @@ into a non-empty workspace asks whether to replace or merge (ADR-0042).
 | `npm run check:library` | **Network, opt-in, not CI:** checks that every BSI library path and namespace CSV in `src/data/library-index.json` still resolves on BSI's live `main` |
 | `npm run gen:library-index` | Regenerate the BSI library index (`> src/data/library-index.json`; add `-- --clone <dir>` to use a local clone) |
 
+CI (`.github/workflows/ci.yml`, ADR-0048) runs lint, typecheck, the harness, Vitest, Playwright and the
+build on every pull request and branch push; `main` deploys to GitHub Pages only after the same gate passed.
+
 ## BSI Stand-der-Technik-Bibliothek
 
 TALOS reads catalogs, profiles and component-definitions from the
@@ -74,6 +77,15 @@ warning that names every non-compliant field, but only compliant artifacts can b
 later steps (ADR-0040). On top of the schema, TALOS requires a resolvable import-profile on every
 SSP (listed like a schema issue). A missing creator with name and email (ADR-0019) is shown as a
 warning only: it never blocks a download or the use of an artifact as an input.
+
+## Artifact pages
+
+Every catalog, profile, component-definition and SSP opens on the same tabbed page (ADR-0047):
+**Metadata** first, **Back-Matter** last, the type's own tabs between — e.g. a profile has
+*Imports* (catalogs, profiles or single controls), *Groups* (merge structure and your own groups) and
+*Modify* (the resolved controls with parameter values and alters). Editors use the same tabs, with
+*Save* below. A link can open any tab: `#/profiles/<uuid>?tab=modify`. Catalogs are read-only and
+can also be opened in the external Stand-der-Technik-Viewer.
 
 ## Settings
 
