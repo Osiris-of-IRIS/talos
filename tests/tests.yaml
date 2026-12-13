@@ -55,6 +55,7 @@ adr_coverage_required:
   - ADR-0046 # document-ids by identifier, RFC 9562 TALOS ids, newer-version-published detection
   - ADR-0047 # common artifact page with tabs: read pages + editors, catalog page, profile groups/modify
   - ADR-0048 # CI checks on pull requests and branches, deploy reuses the gate
+  - ADR-0049 # toolchain upgrade (vite 8, vitest 5, react-router 7), Dependabot
 
 # Golden OSCAL fixtures under tests/data/ (ADR-0001 golden-data rule).
 #   kind: oscal-document -> full document with a single wrapper key == artifact_type;
@@ -1557,3 +1558,12 @@ suites:
     status: implemented
     feature: PLAT-010
     adr_refs: [ADR-0001, ADR-0048, ADR-0002, ADR-0018]
+
+  - id: TEST-DEPS-01
+    title: "Toolchain contract: vite 8 / vitest 5 / @vitejs/plugin-react 6 / react-router-dom >=7.18.7 declared and locked, engines.node >=20.19, Dependabot weekly grouped updates for npm and GitHub Actions"
+    file: tests/tools/toolchain.test.ts
+    type: contract
+    runner: vitest
+    status: implemented
+    feature: PLAT-010
+    adr_refs: [ADR-0001, ADR-0049, ADR-0048]
