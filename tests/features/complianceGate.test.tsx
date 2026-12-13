@@ -10,6 +10,7 @@
  * Decision IDs: ADR-0001, ADR-0040, ADR-0032, ADR-0036, ADR-0026, ADR-0014, ADR-0023.
  * Covers TEST-SCHEMA-08.
  */
+import type React from 'react';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -136,7 +137,7 @@ async function seedAll() {
   });
 }
 
-function renderAt(path: string, routePath: string, element: JSX.Element) {
+function renderAt(path: string, routePath: string, element: React.JSX.Element) {
   return render(
     <ToastProvider>
       <MemoryRouter initialEntries={[path]}>

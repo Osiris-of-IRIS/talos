@@ -70,6 +70,8 @@ Decision IDs: ADR-0002. Verification: todo T-503.
   param-id index per resolution — linear in the selection; an unmodified profile returns its
   selection untouched (no copy). The profile editor still resolves on every render (see above).
   App shell 171.1 KB gzip (+2.3 KB vs. 0.2.1).
+- **React 19 batch (ADR-0049 amendment, 2026-12-13):** app shell **193.9 KB gzip** (+22.8 KB vs.
+  0.3.0, mostly React DOM 19) — inside the 250 KB budget, 56 KB headroom left.
 - Vite bundle-size report in CI; fail the build if the shell budget regresses.
 - Lighthouse (Playwright) run for TTI on the landing route.
 - Micro-benchmarks for codec round-trip and IndexedDB queries on representative BSI fixtures.

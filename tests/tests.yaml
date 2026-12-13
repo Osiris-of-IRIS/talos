@@ -1604,3 +1604,12 @@ suites:
     status: implemented
     feature: CTRL-001
     adr_refs: [ADR-0001, ADR-0050, ADR-0047]
+
+  - id: TEST-SMOKE-E2E-01
+    title: "Runtime smoke: with catalog, profile, component-definition and SSP uploaded, every static route, every read page and editor and every tab renders without a console error or uncaught page error (guards dependency upgrades)"
+    file: tests/e2e/runtimeSmoke.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-010
+    adr_refs: [ADR-0001, ADR-0049, ADR-0047, ADR-0002]

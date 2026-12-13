@@ -14,6 +14,7 @@
  * Decision IDs: ADR-0001, ADR-0040, ADR-0026, ADR-0036, ADR-0032, ADR-0017, ADR-0041.
  * Covers TEST-SCHEMA-06.
  */
+import type React from 'react';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -90,7 +91,7 @@ async function seedValidComponentDefinition() {
   await ArtifactRepository.forType<ComponentDefinition>('componentDefinition').create(record);
 }
 
-function renderRoutes(path: string, routes: [string, JSX.Element][]) {
+function renderRoutes(path: string, routes: [string, React.JSX.Element][]) {
   return render(
     <ToastProvider>
       <MemoryRouter initialEntries={[path]}>

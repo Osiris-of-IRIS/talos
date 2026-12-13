@@ -1,4 +1,4 @@
-// Flat ESLint config. Decision IDs: ADR-0001, ADR-0002.
+// Flat ESLint config. Decision IDs: ADR-0001, ADR-0002, ADR-0049.
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
@@ -14,7 +14,11 @@ export default tseslint.config(
       'react-refresh': reactRefresh,
     },
     rules: {
-      ...reactHooks.configs.recommended.rules,
+      // The two classic hook rules only. react-hooks 7's React-Compiler rules (set-state-in-effect,
+      // refs, immutability, …) are not enabled yet — TALOS does not use the compiler; adopting them
+      // is a backlog item (ADR-0049 amendment 2026-12-13).
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'warn',
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
     },
   },

@@ -65,7 +65,7 @@ export function getUserSettingsStats(): UserSettingsStats {
 }
 
 function env(): SettingsDefaultsEnv {
-  let prefersDark = false;
+  let prefersDark: boolean;
   try {
     prefersDark = globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
   } catch {
