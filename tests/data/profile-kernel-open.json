@@ -1,0 +1,39 @@
+{
+  "profile": {
+    "uuid": "8c9d0e1f-2a3b-4c4d-9e5f-6a7b8c9d0e1f",
+    "metadata": {
+      "title": "Open Kernel Profile",
+      "last-modified": "2026-12-13T10:00:00Z",
+      "version": "1.0.0",
+      "oscal-version": "1.2.3"
+    },
+    "imports": [
+      {
+        "href": "#9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c60",
+        "include-controls": [
+          {
+            "with-ids": [
+              "ASST.1.1.2"
+            ]
+          }
+        ]
+      }
+    ],
+    "merge": {
+      "as-is": true
+    },
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c60",
+          "title": "BSI Kernel (excerpt)",
+          "document-ids": [
+            {
+              "identifier": "cccccccc-0000-4000-8000-000000000001"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -44,6 +44,29 @@ around an insert survives and no value can inject HTML.
 the profile Modify tab, SSP requirements. Lists and pickers (control checklists, assistants) keep
 the 180-character one-line statement.
 
+### 6. SSP: values per by-component (PO Q2, Q3, Q4)
+In the SSP editor every by-component of a requirement has a **Parameters** section listing the
+control's params (control as resolved through the SSP's import profile, ADR-0050 §5):
+- a param that already has a value (profile or catalog) is **read-only**, marked "set by profile";
+- otherwise the by-component sets it: a dropdown for `how-many: one` choices, checkboxes for
+  `one-or-more`, a text field when the param has no choices. The value is written to that
+  by-component's `set-parameters`; clearing it removes the entry (no empty arrays);
+- a requirement-level value from an imported file is shown as the fallback, not edited;
+- an imported by-component value that is not one of the choices stays selected, marked
+  "not one of the choices" — it is never dropped silently.
+Helpers: `src/models/sspParameters.ts` (pure, immutable).
+
+### 7. Out-of-range values are a compliance warning (PO Q4)
+TALOS rule `param-value-not-a-choice` (and `param-too-many-values` for `how-many: one`) — a
+**warning**, never a gate block — for requirement- and by-component set-parameters of an SSP whose
+param has choices. The rule resolves the import profile against the workspace catalogs and
+profiles, so the compliance context for SSPs now also reads the catalogs (their revisions join the
+cache key). *(engineering)*
+
+### 8. SSP read page
+Each by-component that sets params shows its own statement with its values (by-component values
+first, then the requirement's).
+
 ## Consequences
 **Positive:** BSI requirements read as full sentences with their values; one rendering path for
 statement and tailored parts.
@@ -52,4 +75,6 @@ as a string (safe by construction, covered by escaping tests).
 
 ## Tests
 TEST-PARAM-01 (`tests/models/paramResolution.test.ts`), TEST-PARAM-02
-(`tests/features/statementRendering.test.tsx`).
+(`tests/features/statementRendering.test.tsx`), TEST-SSPPARAM-01 (`tests/models/sspParameters.test.ts`),
+TEST-SSPPARAM-02 (`tests/features/sspParameterEditing.test.tsx`), TEST-SSPPARAM-E2E-01
+(`tests/e2e/sspParameters.spec.ts`).

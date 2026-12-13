@@ -1632,3 +1632,30 @@ suites:
     status: implemented
     feature: CTRL-001
     adr_refs: [ADR-0001, ADR-0051, ADR-0016, ADR-0047]
+
+  - id: TEST-SSPPARAM-01
+    title: "SSP parameter helpers and rule: immutable by-component set-parameters (no empty arrays), param edit state (fixed / one choice / several / text), choice problems, TALOS warning for requirement and by-component values outside the choices or too many for how-many one (resolved through the import profile; silent without the workspace)"
+    file: tests/models/sspParameters.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0051, ADR-0040, ADR-0050]
+
+  - id: TEST-SSPPARAM-02
+    title: "SSP editor by-component parameters: profile value read-only, dropdown / checkboxes / text by param, requirement value as placeholder, values saved to the by-component and previewed in its statement, clearing removes the entry, out-of-range imported value kept and marked; read page shows the by-component statement with by-component and requirement values"
+    file: tests/features/sspParameterEditing.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0051, ADR-0050, ADR-0047]
+
+  - id: TEST-SSPPARAM-E2E-01
+    title: "E2E: an SSP by-component fills a param the profile leaves open; after saving, the read page shows the value in the by-component statement"
+    file: tests/e2e/sspParameters.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0051, ADR-0047]
