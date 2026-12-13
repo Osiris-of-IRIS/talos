@@ -1,6 +1,6 @@
 # ADR-0028: Detail/Editor Visual Unification — Full-Width Nested Boxes, SSP Control|Implementation Table, By-Component Description Prefill
 
-- **Status:** Approved
+- **Status:** Approved — amended 2026-12-13 by ADR-0047 (SSP sections are tabs)
 - **Date:** 2026-07-08
 - **Deciders:** UI experts (reviewer feedback), human supervisor, engineering
 - **Decision IDs:** ADR-0028 (references ADR-0003, ADR-0011, ADR-0016, ADR-0017, ADR-0023, ADR-0024)
@@ -100,3 +100,8 @@ same component").
   extended `componentDefinitions.test.tsx`, `componentDefinitionEditor.test.tsx`,
   `sspEditor.test.tsx`, `ssps.test.tsx`, `componentImport.test.ts` (TEST-COLLAPSE-02,
   TEST-SSP-RES-01).
+
+## Amendment 2026-12-13 (ADR-0047)
+The SSP detail page's and editor's three collapsible sections (characteristics, implementation,
+control implementation) are tabs of the common artifact page now; the `.collapsible-section` box
+language stays for rows inside a tab (components, requirements, by-components, groups).

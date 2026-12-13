@@ -70,6 +70,10 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
 - Colors/tokens per `[ADR-0010]`; symbols per `[ADR-0011]` (interactive symbols need
   `aria-label` + `title`). Theme via `data-theme`, never `@media (prefers-color-scheme)`.
 - All user-facing strings via `t('key')` `[ADR-0012]`; no hard-coded copy. Default language `de`.
+- **Artifact pages are tabbed** `[ADR-0047]`: a read page is `<ArtifactPage>`, an editor wraps its
+  sections in `<ArtifactTabs>` (Metadata first, Back-Matter last, list tabs carry a count, empty tabs
+  show `<EmptyTab>`). Tab ids are lower-case and stable — they are URLs (`?tab=<id>`); never reuse a
+  TALOS prop name as an id (the TEST-NS-01 guard rejects e.g. `'groups'`).
   Add a key to **both** `src/locales/en.json` and `src/locales/de.json` (parity is enforced by
   `TEST-I18N-01`). Isolated component tests render without an `<I18nProvider>` on purpose — the
   `useI18n()` context default resolves against English, so keep the English catalog value

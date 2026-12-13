@@ -138,8 +138,8 @@
     - "Tabs follow the WAI-ARIA tabs pattern (roles, aria-selected, arrow/Home/End keys); a panel mounts when first opened and stays mounted (ADR-0047 §3)."
     - "Metadata and back-matter are shown in full on every read page; empty tabs show an empty-state note; list tabs show a count (ADR-0047 §1, §4)."
     - "Catalogs have a read page with a group tree and a filterable flat control list; the external viewer hand-off stays (ADR-0047 §5, amends ADR-0008)."
-  status: "In-Progress"
-  scope_note: "Backlog high-priority item, PO answers 2026-12-13 (Q1-Q8). Profile Groups/Modify tab semantics are tracked under CTRL-001."
+  status: "Validated"
+  scope_note: "Backlog high-priority item, PO answers 2026-12-13 (Q1-Q8). Profile Groups/Modify tab semantics are tracked under CTRL-001. Tab id of the Groups tab is `grouping` (TEST-NS-01 guard). Component-definition capabilities are read-only in the editor; SSP group membership sits on the SSP Metadata tab; the SSP editor's collapsible sections became tabs (a new SSP no longer auto-expands them)."
   linked_adr_ids: ["ADR-0047", "ADR-0008", "ADR-0010", "ADR-0011", "ADR-0012", "ADR-0038"]
   linked_test_ids: ["TEST-TABS-01", "TEST-ARTPAGE-01", "TEST-CATDETAIL-01", "TEST-TABS-E2E-01"]
 

@@ -35,7 +35,7 @@ primary end-to-end flow. A feature slice is not "done" without it.
   since persistence survives navigations (ADR-0004). Do not rely on test ordering.
 - **Scope:** cover the happy path a user actually performs (e.g. upload → list → detail →
   download), plus navigation from the landing page. Exhaustive edge cases stay in Vitest.
-- **CI:** `test:e2e` is a **blocking** gate in `.github/workflows/deploy.yml`
+- **CI:** `test:e2e` is a **blocking** job in `.github/workflows/ci.yml` (ADR-0048)
   (`playwright install --with-deps chromium` → `npm run test:e2e`) before build/deploy.
 - **Reference implementation:** `tests/e2e/componentDefinitions.spec.ts` — copy its shape for
   new features.
@@ -89,8 +89,14 @@ non-zero on failure, and gates CI ahead of the JS suite.
   `[ADR-0040]`.
 
 ## CI gate
-GitHub Actions runs lint + typecheck + the full suite; a failure **blocks** the Pages deploy
-`[ADR-0002]`. `runner.py` emits JUnit XML consumed by the workflow.
+`.github/workflows/ci.yml` runs lint + typecheck + harness + Vitest + Playwright + build on every pull
+request and branch push; `deploy.yml` reuses it, so a failure **blocks** the Pages deploy
+`[ADR-0002, ADR-0048]`. Harness and Vitest JUnit reports (and the Playwright report on failure) are
+run artifacts. `npm audit --audit-level=high` runs as a report-only job. TEST-CI-01 pins the workflow
+contract.
+
+**Tabbed pages (ADR-0047):** content of an artifact page sits on a tab that mounts on first open —
+a test clicks `tab-<id>` first or renders the route with `?tab=<id>`.
 
 ## Metrics
 Track change-failure rate and MTTR (final report, T-506); flaky tests are quarantined with an

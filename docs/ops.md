@@ -5,9 +5,13 @@ Decision IDs: ADR-0002 (deploy), ADR-0005 (library), ADR-0001 (CI). TALOS is a s
 
 ## Build & deploy
 - **Dedicated `talos` GitHub repo**, GitHub Pages, Vite `base: '/talos/'`.
-- GitHub Actions (`.github/workflows/deploy.yml`, T-024):
-  `npm ci` → lint + typecheck → **full test suite (gate)** → `vite build` → deploy `/dist`
-  via `actions/deploy-pages`.
+- GitHub Actions (ADR-0048): `.github/workflows/ci.yml` checks every pull request and branch
+  (static, unit, e2e, build jobs + report-only `npm audit`); `.github/workflows/deploy.yml` on `main`
+  calls it and then deploys `/dist` via `actions/deploy-pages`.
+- **Runbook — "CI is red":** open the failing job; download `harness-report`, `vitest-junit` or
+  `playwright-report` from the run's artifacts. The audit job never fails the run; read its log.
+- **Recommended:** protect `main` (Settings → Branches) and require the CI jobs Static, Unit, E2E and
+  Build (owner action, not configured by the workflows).
 - `404.html` = copy of `index.html` for non-hash path fallback `[ADR-0002]`.
 - URL: `https://<user>.github.io/talos/`. License: **MIT** (code); BSI content CC-BY-SA-4.0.
 
@@ -68,7 +72,7 @@ Decision IDs: ADR-0002 (deploy), ADR-0005 (library), ADR-0001 (CI). TALOS is a s
 | IndexedDB quota exceeded | Warn + guide to export; never drop data `[ADR-0004]` |
 | Invalid uploaded OSCAL | Unparseable / wrong type / non-1.x: reject with clear error, nothing stored `[ADR-0003, ADR-0007]`. Schema-invalid but parseable: stored, warning toast + badge, blocked as workflow input until fixed `[ADR-0040]` |
 | "Load example environment" fails (e.g. stale chunk after a deploy) | Red toast + `error` log `Example asset workspace could not be loaded`; nothing written; `getExampleLoadStats().failures` counts it; a reload fetches the new chunk `[ADR-0042]` |
-| External viewer unavailable | Show catalog data inline (minimal) + notice `[ADR-0008]` |
+| External viewer unavailable | Catalogs stay readable on TALOS's own catalog page `[ADR-0047]` |
 | Corrupt/incompatible stored record | Isolate record, surface error, allow export of the rest |
 | Invalid / unreadable stored user settings | Defaults are used, boot continues; `warn`/`error` log with `ADR-0041`; the stored row is kept until the next save `[ADR-0041]` |
 | Invalid settings file uploaded | Refused as a whole with localized `<field>: <reason>` lines; current settings unchanged `[ADR-0041]` |

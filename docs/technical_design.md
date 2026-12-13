@@ -220,7 +220,8 @@ on quota error, warn + guide to export, never drop data.
   copies into the workspace as `origin: user` with a new `uuid` for tailoring — once per document
   (ADR-0043: same version → "already loaded", other version → update in place / keep both). A root `"$schema"`
   key in a BSI file is ignored on parse.
-- **Catalog viewing:** offloaded to the external Stand-der-Technik-Viewer `[ADR-0008]`.
+- **Catalog viewing:** read-only catalog page in TALOS (`#/catalogs/:uuid`, group tree + filterable
+  control list) `[ADR-0047]`; the Stand-der-Technik-Viewer hand-off stays in its header `[ADR-0008]`.
 - **Attribution:** CC-BY-SA-4.0 surfaced in the library browser + README.
 
 ```mermaid
@@ -250,6 +251,13 @@ flowchart LR
   counts + empty-state guidance.
 - **Editors:** hand-built bespoke editors for priority artifacts (Q4), reusing the shared
   metadata/back-matter panels; no generic schema-form dependency.
+- **Common artifact page** `[ADR-0047]`: every read page and editor is `<ArtifactPage>` /
+  `<ArtifactTabs>` (`src/features/shared/artifactPage/`) — shared header, then tabs: Metadata first,
+  Back-Matter last, the type's own between (catalog: Groups · Controls; profile: Imports · Groups ·
+  Modify; component-definition: Imports · Components · Capabilities; SSP: Import profile · System
+  characteristics · System implementation · Control implementation). Opens on Metadata; `?tab=<id>`
+  deep-links; panels mount on first open and stay mounted. Profile Groups/Modify edit `merge` and
+  `modify` through the pure helpers in `src/models/profileTailoring.ts`.
 - **Shared widgets:** markup renderer `[ADR-0009]`, entity-search over IndexedDB `[ADR-0013]`,
   symbol set `[ADR-0011]`.
 - **Management Dashboard** (`/dashboard`, `[ADR-0034]`): one page, one section per tile in
@@ -419,14 +427,17 @@ interface UserSettings {            // src/models/userSettings.ts, USER_SETTINGS
 - **E2E** (Playwright): landing → adopt-from-library → edit component-def/SSP → download.
 - **YAML harness** (`tests/test_harness/runner.py`): executes `tests/tests.yaml`, validates
   golden/schema, emits JSON logs + JUnit XML.
-- **CI gate:** full suite blocks the Pages deploy `[ADR-0002]`.
+- **CI gate:** `ci.yml` runs the full suite on every pull request and branch push; `deploy.yml`
+  reuses it, so a failure blocks the Pages deploy `[ADR-0002, ADR-0048]`.
 
 ---
 
 ## 13. Deployment `[ADR-0002]`
 
-GitHub Actions: `npm ci` → lint + typecheck + **tests (gate)** → `vite build` → deploy `/dist`
-to Pages (`actions/deploy-pages`). `404.html` = `index.html` copy for non-hash fallback.
+GitHub Actions `[ADR-0048]`: `ci.yml` (pull requests, non-main branches, reusable) runs parallel jobs
+— static (lint, typecheck, harness), unit (Vitest), e2e (Playwright), build, and a report-only
+`npm audit`. `deploy.yml` on `main` calls `ci.yml` (which uploads the Pages artifact) and then deploys
+`/dist` (`actions/deploy-pages`). `404.html` = `index.html` copy for non-hash fallback.
 
 ---
 
@@ -437,7 +448,7 @@ to Pages (`actions/deploy-pages`). `404.html` = `index.html` copy for non-hash f
    referencing `basethreats.csv` in the BSI namespace folder, exactly as anticipated. Loader
    mirrors the target-object-category namespace CSV loader (item 4 below).
 2. **External viewer deep-linking** — no per-control URL API today; revisit if the viewer adds
-   one `[ADR-0008]`.
+   one `[ADR-0008]`. Less pressing since TALOS has its own catalog page `[ADR-0047]`.
 3. **Multi-version OSCAL conversion** — deferred; revisit if BSI/user files diverge from 1.2.3
    materially `[ADR-0007]`.
 4. ~~**Assistant SSP-bootstrap input format**~~ — **Resolved (ADR-0026, T-301):** 3-file CSV asset
