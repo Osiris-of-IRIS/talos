@@ -1,6 +1,6 @@
 # ADR-0050: Apply a Profile's Modify (Alters and Set-Parameters) at Resolution
 
-- **Status:** Approved
+- **Status:** Approved — §2 amended 2026-12-13 by ADR-0051 (constraints and guidelines appended)
 - **Date:** 2026-12-13
 - **Deciders:** Product owner (follow-up ticket "apply alters in the resolved view", answers of
   2026-12-13 to Q4–Q6), engineering (matching rules, data shape, SSP lookup)

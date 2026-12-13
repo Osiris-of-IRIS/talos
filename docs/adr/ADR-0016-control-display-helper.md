@@ -1,6 +1,6 @@
 # ADR-0016: Reusable Control-Display Helper
 
-- **Status:** Approved
+- **Status:** Approved; §2/§3 amended 2026-12-13 by ADR-0051 (full statements, param precedence, choices)
 - **Date:** 2026-07-02
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0016 (references ADR-0008, ADR-0009, ADR-0010, ADR-0011)
