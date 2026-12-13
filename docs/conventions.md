@@ -81,6 +81,8 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
   Default seed values written into new artifacts (e.g. a blank component's title, the seeded
   `Creator` role title) are **not** translated — they're user-editable document content, not UI
   chrome.
+- Resolve a control shown for an SSP or a control-implementation with `resolveControlScoped`
+  (through its import profile / `source` first), so profile tailoring shows `[ADR-0050]`.
 - Show a control as `<ControlDisplay>` (full) or `<ControlRef>` (inline): never print a
   `control-id` as raw text — new BSI ids are `_{uuid}`; the label is the readable name
   `[ADR-0016 §6]`. A source test (TEST-CTRL-04) enforces it.

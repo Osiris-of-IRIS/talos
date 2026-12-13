@@ -256,8 +256,7 @@ export function ProfileDetailPage() {
           render: () => (
             <ProfileModifyTab
               profile={profile}
-              controlsById={controlsById}
-              hasUnresolved={!!resolution?.hasUnresolved}
+              resolution={resolution ?? resolveProfileEffectiveControls(profile, [], [])}
             />
           ),
         },

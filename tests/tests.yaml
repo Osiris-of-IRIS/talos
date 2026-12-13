@@ -56,6 +56,7 @@ adr_coverage_required:
   - ADR-0047 # common artifact page with tabs: read pages + editors, catalog page, profile groups/modify
   - ADR-0048 # CI checks on pull requests and branches, deploy reuses the gate
   - ADR-0049 # toolchain upgrade (vite 8, vitest 5, react-router 7), Dependabot
+  - ADR-0050 # profile modify (alters + set-parameters) applied at resolution
 
 # Golden OSCAL fixtures under tests/data/ (ADR-0001 golden-data rule).
 #   kind: oscal-document -> full document with a single wrapper key == artifact_type;
@@ -1567,3 +1568,39 @@ suites:
     status: implemented
     feature: PLAT-010
     adr_refs: [ADR-0001, ADR-0049, ADR-0048]
+
+  - id: TEST-MODIFY-01
+    title: "applyProfileModify: set-parameters merge (replace values/label/usage/select/class/remarks, append props/links), removes by id/name/class/ns/item-name (all criteria), adds starting/ending/before/after with and without by-id, title replace, alters before set-parameters, diagnostics for unmatched entries, no input mutation, dual keys share one tailored object, schema-valid result"
+    file: tests/models/profileModify.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0050, ADR-0021, ADR-0032]
+
+  - id: TEST-MODIFY-02
+    title: "Resolution applies modify: a profile's own modify tailors its selection; an imported profile is tailored first and the importing profile wins; untailored selection and own diagnostics returned; stored catalog not mutated; resolveControlScoped resolves through the source first, then any catalog"
+    file: tests/data/profileModifyResolution.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0050, ADR-0032, ADR-0016]
+
+  - id: TEST-MODIFY-03
+    title: "Tailored controls in the UI: profile Modify tab (read page and editor) shows the tailored statement and parts, marks added parts, lists removed items, warns about unmatched alters and logs once; SSP and component-definition views show the profile's value through their import profile / source"
+    file: tests/features/tailoredControls.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0050, ADR-0047, ADR-0016]
+
+  - id: TEST-MODIFY-E2E-01
+    title: "E2E: upload catalog, a tailored profile (set-parameter + alter) and an SSP on it; the SSP control text shows the profile value; the profile Modify tab marks the added part"
+    file: tests/e2e/tailoredControls.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0050, ADR-0047]
