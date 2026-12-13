@@ -64,6 +64,7 @@ Each ticket generates from SSP + catalog and adds a table editor (PO Q10). Each 
 - **Until then:** a clear, localized "not supported" message on upload.
 - **PO decisions:** Q11.
 
+- [ ] Show what changed in a newer published version (M), from ADR-0046. Before "Update from the library" (or adopting a newer version), show what differs between the workspace copy and the library version: controls added, removed or retitled, and changed parameters; for profiles, changed selections. Lets the user judge the update before the ADR-0043 dialog replaces the content. Needs the library document loaded (cached, ADR-0039); compare by control id/label (ADR-0016).
 - [ ] Assessment layer from OSCAL assessment objectives and methods (M, with todo #11). OSCAL controls can carry assessment-objective and assessment-method parts. An assessment-plan generator can take its test steps from them instead of free text.
 
 ### Smaller items
