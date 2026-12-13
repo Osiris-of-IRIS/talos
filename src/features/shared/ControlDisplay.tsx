@@ -1,4 +1,7 @@
-// Reusable control renderer. Decision IDs: ADR-0016, ADR-0008, ADR-0009, ADR-0010, ADR-0012.
+// Reusable control renderer: compact one-line statement (lists, pickers) or, with `full`, the whole
+// statement via <Statement> (read pages, ADR-0051 §5). Decision IDs: ADR-0016, ADR-0051, ADR-0008,
+// ADR-0009, ADR-0010, ADR-0012.
+import { useMemo } from 'react';
 import { Markup } from '@/shared/Markup';
 import { useI18n } from '@/shared/i18n';
 import {
@@ -8,6 +11,8 @@ import {
   flattenParts,
 } from '@/models/controlDisplay';
 import type { Control } from '@/models/control';
+import type { ParamLayer } from '@/models/paramResolution';
+import { Statement } from './Statement';
 import './controlDisplay.css';
 
 interface Props {
@@ -17,17 +22,30 @@ interface Props {
   /** Href that opens the catalog in the external Stand-der-Technik-Viewer (ADR-0008). */
   viewerUrl?: string;
   statementMaxChars?: number;
+  /** Whole statement with items and resolved params instead of the one-line form (ADR-0051). */
+  full?: boolean;
+  /** Value layers above `setParameters` (e.g. an SSP by-component), highest first (ADR-0051 §1). */
+  layers?: ParamLayer[];
 }
 
-export function ControlDisplay({ control, setParameters, viewerUrl, statementMaxChars }: Props) {
+const NO_LAYERS: ParamLayer[] = [];
+
+export function ControlDisplay({ control, setParameters, viewerUrl, statementMaxChars, full, layers = NO_LAYERS }: Props) {
   const { t } = useI18n();
   const headline = getControlHeadline(control);
   const altId = getControlAltIdentifier(control);
   const segments = getStatementSegments(control, setParameters, statementMaxChars);
   const allParts = flattenParts(control.parts);
 
+  const allLayers = useMemo<ParamLayer[]>(
+    () => (setParameters ? [...layers, { source: 'requirement', setParameters }] : layers),
+    [layers, setParameters],
+  );
+  const hasStatement = (control.parts ?? []).some((p) => p.name === 'statement');
+  const Root = full ? 'div' : 'span';
+
   return (
-    <span className="control-display" data-testid="control-display" tabIndex={0}>
+    <Root className={full ? 'control-display control-display-full' : 'control-display'} data-testid="control-display" tabIndex={0}>
       {viewerUrl ? (
         <a
           className="control-headline"
@@ -45,18 +63,22 @@ export function ControlDisplay({ control, setParameters, viewerUrl, statementMax
         </span>
       )}
 
-      <span className="control-statement" data-testid="control-statement">
-        {' — '}
-        {segments.map((seg, i) =>
-          seg.type === 'param' ? (
-            <span key={i} className="control-param" data-testid="control-param">
-              {seg.text}
-            </span>
-          ) : (
-            <Markup key={i} value={seg.text} />
-          ),
-        )}
-      </span>
+      {full && hasStatement ? (
+        <Statement control={control} layers={allLayers} />
+      ) : (
+        <span className="control-statement" data-testid="control-statement">
+          {' — '}
+          {segments.map((seg, i) =>
+            seg.type === 'param' ? (
+              <span key={i} className="control-param" data-testid="control-param">
+                {seg.text}
+              </span>
+            ) : (
+              <Markup key={i} value={seg.text} />
+            ),
+          )}
+        </span>
+      )}
 
       <span className="control-tooltip" role="tooltip" data-testid="control-tooltip">
         <div>
@@ -74,6 +96,6 @@ export function ControlDisplay({ control, setParameters, viewerUrl, statementMax
           </div>
         ))}
       </span>
-    </span>
+    </Root>
   );
 }

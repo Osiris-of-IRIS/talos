@@ -9,13 +9,14 @@ import { useI18n } from '@/shared/i18n';
 import { useExpandedSet } from '@/shared/useExpandedSet';
 import { CommaListInput } from '@/shared/CommaListInput';
 import { MarkupView } from '@/shared/MarkupView';
-import { Markup } from '@/shared/Markup';
 import { logger } from '@/shared/logger';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
 import { ControlRef } from '@/features/shared/ControlRef';
 import { EmptyTab } from '@/features/shared/artifactPage/ArtifactTabs';
 import { uniqueCatalogControlEntries } from '@/data/catalogResolution';
-import { controlMatchesSearch, getControlHeadline, toSegments } from '@/models/controlDisplay';
+import { controlMatchesSearch, getControlHeadline } from '@/models/controlDisplay';
+import { contextForControl, renderProseHtml } from '@/models/paramResolution';
+import { useParamLabels } from '@/features/shared/useParamLabels';
 import type { ControlTailoring, ModifyDiagnostic } from '@/models/profileModify';
 import type { ProfileEffectiveResolution } from '@/data/profileImportResolution';
 import {
@@ -270,6 +271,8 @@ function TailoredParts({
 }) {
   const { t } = useI18n();
   const added = new Set(tailoring?.addedParts ?? []);
+  const labels = useParamLabels();
+  const ctx = contextForControl(control);
   const renderParts = (parts: Part[] | undefined): ReactNode =>
     parts?.length ? (
       <ul>
@@ -291,17 +294,8 @@ function TailoredParts({
               </small>
             )}
             {p.prose && (
-              <div>
-                {toSegments(p.prose, control.params).map((seg, k) =>
-                  seg.type === 'param' ? (
-                    <span key={k} className="control-param">
-                      {seg.text}
-                    </span>
-                  ) : (
-                    <Markup key={k} value={seg.text} />
-                  ),
-                )}
-              </div>
+              // Same renderer as <Statement> (ADR-0051 §4): safe HTML with resolved params.
+              <div className="statement-prose" dangerouslySetInnerHTML={{ __html: renderProseHtml(p.prose, ctx, labels) }} />
             )}
             {renderParts(p.parts)}
           </li>
@@ -456,7 +450,7 @@ export function ProfileModifyTab({ profile, resolution, update, setParametersEdi
                 </button>
                 {isOpen && (
                   <div className="collapsible-body" data-testid="modify-control-body">
-                    <ControlDisplay control={resolution.controlsById.get(id) ?? control} />
+                    <ControlDisplay control={resolution.controlsById.get(id) ?? control} full />
                     <TailoredParts
                       control={resolution.controlsById.get(id) ?? control}
                       tailoring={resolution.tailoring.get(

@@ -122,8 +122,10 @@ describe('control resolution in detail', () => {
     await expandFirstComponent();
     expect(await screen.findByTestId('control-display')).toBeInTheDocument();
     expect(screen.getByTestId('control-headline')).toHaveTextContent('ASST.1.1.2 Zuweisung');
-    // set-parameter override flows into the param token
-    expect(screen.getByTestId('control-param')).toHaveTextContent('< den IT-Betrieb >');
+    // set-parameter override flows into the param token; since ADR-0051 a set value shows plainly
+    // (only an unset param keeps the "< label >" placeholder) and carries its source
+    expect(screen.getByTestId('control-param')).toHaveTextContent(/^den IT-Betrieb$/);
+    expect(screen.getByTestId('control-param')).toHaveAttribute('data-param-source', 'requirement');
   });
 
   it('falls back to the plain control-id when unresolved', async () => {

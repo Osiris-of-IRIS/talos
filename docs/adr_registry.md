@@ -20,7 +20,7 @@ the order decisions were made.
 | [ADR-0013](adr/ADR-0013-entity-search-widget.md) | Shared Entity-Search Widget | Approved | ADR-0013 |
 | [ADR-0014](adr/ADR-0014-import-component-definition.md) | Import-Component-Definition Composition | Approved | ADR-0014 |
 | [ADR-0015](adr/ADR-0015-back-matter-resources.md) | Back-Matter Resource Management & Embedded-File Limits | Approved | ADR-0015 |
-| [ADR-0016](adr/ADR-0016-control-display-helper.md) | Reusable Control-Display Helper | Approved — amended 2026-12-12 by the PO (label rule: class-less OSCAL `label` first; `<ControlRef>` shows the label, id on hover) | ADR-0016 |
+| [ADR-0016](adr/ADR-0016-control-display-helper.md) | Reusable Control-Display Helper | Approved — amended 2026-12-12 by the PO (label rule: class-less OSCAL `label` first; `<ControlRef>` shows the label, id on hover); §2/§3 amended by ADR-0051 (full statements, param precedence) | ADR-0016 |
 | [ADR-0017](adr/ADR-0017-authoring-scope-phase1.md) | Authoring Scope & Cross-Artifact Reference-Picking (Phase 1) | Approved | ADR-0017 |
 | [ADR-0018](adr/ADR-0018-test-harness-scope.md) | Test-Harness Scope (Python contract & traceability checker) | Approved — amended by ADR-0040 (schema-snapshot check, invalid golden fixtures) | ADR-0018 |
 | [ADR-0019](adr/ADR-0019-mandatory-creator-identity.md) | Mandatory Creator Identity (name + email), enforced at export | Approved — amended by ADR-0040 and by the PO on 2026-12-05/06 (a missing creator is a warning: listed, never non-compliant, never blocks an input or a download) | ADR-0019 |
@@ -54,7 +54,8 @@ the order decisions were made.
 | [ADR-0047](adr/ADR-0047-common-artifact-page-tabs.md) | Common Artifact Page with Tabs — Read Pages and Editors, Catalog Page, Profile Groups/Modify | Approved — amends ADR-0008, ADR-0028, ADR-0032; §6 amended by ADR-0050 (alters applied) | ADR-0047 |
 | [ADR-0048](adr/ADR-0048-ci-checks-pull-requests.md) | CI Checks on Pull Requests and Branches, Shared with the Deploy Gate | Approved — amends ADR-0002 (deploy reuses the CI gate); amended by ADR-0049 (Dependabot) | ADR-0048 |
 | [ADR-0049](adr/ADR-0049-toolchain-upgrade-dependency-hygiene.md) | Toolchain Upgrade (Vite 8, Vitest 5, React Router 7) and Dependency Hygiene | Approved — amends ADR-0002, ADR-0048; amended 2026-12-13 (React 19, ESLint 10 batch) | ADR-0049 |
-| [ADR-0050](adr/ADR-0050-apply-profile-modify-at-resolution.md) | Apply a Profile's Modify (Alters and Set-Parameters) at Resolution | Approved — amends ADR-0032 §5, ADR-0047 §6 | ADR-0050 |
+| [ADR-0050](adr/ADR-0050-apply-profile-modify-at-resolution.md) | Apply a Profile's Modify (Alters and Set-Parameters) at Resolution | Approved — amends ADR-0032 §5, ADR-0047 §6; §2 amended by ADR-0051 (constraints, guidelines) | ADR-0050 |
+| [ADR-0051](adr/ADR-0051-parameter-rendering.md) | Parameter Rendering — Full Statements, Value Precedence, Choices, Nested Params, Constraints | Approved — amends ADR-0016 §2/§3, ADR-0050 §2 | ADR-0051 |
 
 ## Notes
 

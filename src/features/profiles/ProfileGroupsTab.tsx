@@ -40,7 +40,7 @@ function GroupControls({
         return (
           <li key={id}>
             {c ? (
-              <ControlDisplay control={c} />
+              <ControlDisplay control={c} full />
             ) : (
               <code>
                 <ControlRef reference={id} />

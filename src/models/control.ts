@@ -9,6 +9,17 @@ export interface ParameterSelection {
   choice?: string[];
 }
 
+/** OSCAL parameter constraint (ADR-0051 §3). */
+export interface ParameterConstraint {
+  description?: MarkupMultiline;
+  tests?: { expression: string; remarks?: MarkupMultiline }[];
+}
+
+/** OSCAL parameter guideline (ADR-0051 §3). */
+export interface ParameterGuideline {
+  prose: MarkupMultiline;
+}
+
 export interface Parameter {
   id: string;
   class?: string;
@@ -16,6 +27,8 @@ export interface Parameter {
   links?: Link[];
   label?: MarkupLine;
   usage?: MarkupMultiline;
+  constraints?: ParameterConstraint[];
+  guidelines?: ParameterGuideline[];
   values?: string[];
   select?: ParameterSelection;
   remarks?: MarkupMultiline;

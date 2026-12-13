@@ -57,6 +57,7 @@ adr_coverage_required:
   - ADR-0048 # CI checks on pull requests and branches, deploy reuses the gate
   - ADR-0049 # toolchain upgrade (vite 8, vitest 5, react-router 7), Dependabot
   - ADR-0050 # profile modify (alters + set-parameters) applied at resolution
+  - ADR-0051 # parameter rendering: full statements, precedence, choices, nested params, constraints
 
 # Golden OSCAL fixtures under tests/data/ (ADR-0001 golden-data rule).
 #   kind: oscal-document -> full document with a single wrapper key == artifact_type;
@@ -1613,3 +1614,21 @@ suites:
     status: implemented
     feature: PLAT-010
     adr_refs: [ADR-0001, ADR-0049, ADR-0047, ADR-0002]
+
+  - id: TEST-PARAM-01
+    title: "Parameter resolution and statement HTML: precedence by-component > requirement > param values > choices > label > id with source, empty layers ignored, one / one-or-more choices, nested params in choices with cycle and depth-5 guard, markup kept around inserts, values escaped (XSS), placeholder labels as inline markup, tooltip text (label, usage, choices, constraints, guidelines), statement item tree with labels, constraints/guidelines appended by set-parameters"
+    file: tests/models/paramResolution.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0051, ADR-0050, ADR-0009, ADR-0016]
+
+  - id: TEST-PARAM-02
+    title: "Full statements in the UI: <ControlDisplay full> with labelled items, placeholder, choices and param tooltip; requirement set-parameters fill values; compact form unchanged; catalog Controls tab, SSP requirement (incl. its own set-parameters) and component-definition requirement render the full statement"
+    file: tests/features/statementRendering.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0051, ADR-0016, ADR-0047]

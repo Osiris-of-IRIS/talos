@@ -194,7 +194,9 @@ function ControlImplementationView({ ssp }: { ssp: SystemSecurityPlan }) {
                   {resolved ? (
                     <ControlDisplay
                       control={resolved.control}
+                      setParameters={ir.setParameters}
                       viewerUrl={viewerHref(resolved.catalogLibraryPath)}
+                      full
                     />
                   ) : (
                     <code data-testid="ssp-requirement-unresolved">

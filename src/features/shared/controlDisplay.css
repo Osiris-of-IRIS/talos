@@ -41,3 +41,40 @@
 .control-display:focus-within > .control-tooltip {
   display: block;
 }
+
+/* Full statement (ADR-0051 §4): items as a nested list with their OSCAL labels. */
+.control-display-full > .control-headline {
+  display: block;
+}
+
+.statement {
+  margin: 0.3rem 0 0.5rem;
+}
+
+.statement-prose > p {
+  margin: 0.2rem 0;
+}
+
+.statement-items > li > .statement-prose > p:first-child {
+  display: inline;
+}
+
+.statement-items {
+  list-style: none;
+  margin: 0.2rem 0;
+  padding-left: 1.4rem;
+}
+
+.statement-item-label {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.control-param[data-param-state='placeholder'],
+.control-param[data-param-state='choice'] {
+  font-style: italic;
+}
+
+.control-param[title] {
+  cursor: help;
+}

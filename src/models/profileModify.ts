@@ -218,6 +218,9 @@ function mergeSetParameter(param: Parameter, sp: ProfileSetParameter) {
   if (sp.remarks !== undefined) param.remarks = sp.remarks;
   if (sp.props?.length) param.props = [...(param.props ?? []), ...structuredClone(sp.props)];
   if (sp.links?.length) param.links = [...(param.links ?? []), ...structuredClone(sp.links)];
+  // ADR-0051 §3: constraints and guidelines are appended like props and links.
+  if (sp.constraints?.length) param.constraints = [...(param.constraints ?? []), ...structuredClone(sp.constraints)];
+  if (sp.guidelines?.length) param.guidelines = [...(param.guidelines ?? []), ...structuredClone(sp.guidelines)];
 }
 
 // ---------------------------------------------------------------- entry point

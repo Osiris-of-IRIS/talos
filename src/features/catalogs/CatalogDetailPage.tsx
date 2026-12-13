@@ -23,7 +23,7 @@ function ControlTree({ controls }: { controls: Control[] | undefined }) {
     <ul>
       {controls.map((c) => (
         <li key={c.id} data-testid="catalog-group-control">
-          <ControlDisplay control={c} />
+          <ControlDisplay control={c} full />
           <ControlTree controls={c.controls} />
         </li>
       ))}
@@ -106,7 +106,7 @@ function ControlsTab({ entries }: { entries: [string, Control][] }) {
       <ul>
         {rows.map(([id, c]) => (
           <li key={id} data-testid="catalog-control">
-            <ControlDisplay control={c} />
+            <ControlDisplay control={c} full />
           </li>
         ))}
       </ul>

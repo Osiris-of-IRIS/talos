@@ -83,6 +83,9 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
   chrome.
 - Resolve a control shown for an SSP or a control-implementation with `resolveControlScoped`
   (through its import profile / `source` first), so profile tailoring shows `[ADR-0050]`.
+- On read pages and requirement rows pass `full` to `<ControlDisplay>` (whole statement, ADR-0051);
+  lists and pickers stay compact. Pass value layers (by-component first) rather than merging values
+  yourself.
 - Show a control as `<ControlDisplay>` (full) or `<ControlRef>` (inline): never print a
   `control-id` as raw text — new BSI ids are `_{uuid}`; the label is the readable name
   `[ADR-0016 §6]`. A source test (TEST-CTRL-04) enforces it.
