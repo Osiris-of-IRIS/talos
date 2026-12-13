@@ -247,7 +247,7 @@
   "ssp_requirements_heading": "Umgesetzte Anforderungen ({count})",
   "ssp_by_components_count": "{count} Komponente(n)",
 
-  "catalog_readonly_hint": "Kataloge sind schreibgeschützte Quellen; öffnen Sie sie im Stand-der-Technik-Viewer zum vollständigen Durchsuchen.",
+  "catalog_readonly_hint": "Kataloge sind schreibgeschützte Quellen; öffnen Sie einen Katalog, um seine Gruppen und Controls zu lesen, oder sehen Sie ihn im Stand-der-Technik-Viewer an.",
   "catalog_upload": "Katalog hochladen (OSCAL JSON)",
   "catalog_empty": "Noch keine Kataloge. Laden Sie einen hoch, oder laden Sie (bald) aus der BSI-Bibliothek.",
   "catalog_view_in_viewer": "im SdT-Viewer ansehen",
@@ -842,5 +842,11 @@
   "modify_diag_remove_unmatched": "{control}: Entfernen {remove} trifft nichts",
   "modify_diag_add_target_unmatched": "{control}: kein Teil oder Parameter mit der ID {id}, neben dem hinzugefügt werden kann",
   "modify_diag_control_unmatched": "{control}: Control ist nicht in der aufgelösten Menge",
-  "modify_diag_param_unmatched": "{id}: kein aufgelöstes Control hat diesen Parameter"
+  "modify_diag_param_unmatched": "{id}: kein aufgelöstes Control hat diesen Parameter",
+
+  "param_one_of": "eins von",
+  "param_one_or_more_of": "eins oder mehrere von",
+  "param_constraints": "Einschränkungen",
+  "param_guidelines": "Hinweise",
+  "param_usage": "Verwendung"
 }

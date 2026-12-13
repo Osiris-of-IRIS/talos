@@ -131,7 +131,8 @@ describe('profile Modify tab shows the tailored control', () => {
     const user = userEvent.setup();
     renderAt(pattern.replace('%s', profileUuid));
     const { row } = await openAc1(user);
-    expect(within(row).getByTestId('control-statement')).toHaveTextContent('quarterly');
+    // Full statement since ADR-0051: the profile value fills the param.
+    expect(within(row).getByTestId('statement')).toHaveTextContent('quarterly');
     const parts = within(row).getByTestId('modify-tailored-parts');
     expect(
       within(parts)
@@ -187,7 +188,7 @@ describe('SSP and component-definition views use the tailored control', () => {
     });
     renderAt(`/ssps/${s.uuid}?tab=control-implementation`);
     const req = await screen.findByTestId('ssp-requirement');
-    expect(await within(req).findByText('< quarterly >')).toBeInTheDocument();
+    expect((await within(req).findAllByTestId('control-param'))[0]).toHaveTextContent('quarterly');
   });
 
   it('component-definition with a profile source shows the profile value', async () => {
@@ -233,6 +234,6 @@ describe('SSP and component-definition views use the tailored control', () => {
     renderAt(`/component-definitions/${c.uuid}?tab=components`);
     await user.click(await screen.findByTestId('compdef-component-summary'));
     const req = await screen.findByTestId('compdef-requirement');
-    expect(await within(req).findByText('< quarterly >')).toBeInTheDocument();
+    expect((await within(req).findAllByTestId('control-param'))[0]).toHaveTextContent('quarterly');
   });
 });

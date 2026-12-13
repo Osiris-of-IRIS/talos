@@ -26,7 +26,9 @@ test('resolved control renders with headline, statement param, and viewer link',
   // 3. The control resolves: headline "{id} {title}" + coloured param token from set-parameters.
   await expect(page.getByTestId('control-display')).toBeVisible();
   await expect(page.getByTestId('control-headline')).toHaveText('ASST.1.1.2 Zuweisung');
-  await expect(page.getByTestId('control-param')).toHaveText('< den IT-Betrieb >');
+  // Full statement since ADR-0051: a set value shows plainly, with its source.
+  await expect(page.getByTestId('control-param')).toHaveText('den IT-Betrieb');
+  await expect(page.getByTestId('control-param')).toHaveAttribute('data-param-source', 'requirement');
 
   // headline links to the external viewer (ADR-0008)
   await expect(page.getByTestId('control-headline')).toHaveAttribute('target', '_blank');

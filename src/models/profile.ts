@@ -9,7 +9,7 @@
  * (envelope.ts) is generic key-casing only, so either round-trips exactly (ADR-0032 §1).
  */
 import type { OscalArtifact, Prop, Link, MarkupLine, MarkupMultiline } from './oscalBase';
-import type { Parameter, Part } from './control';
+import type { Parameter, ParameterConstraint, ParameterGuideline, Part } from './control';
 
 export interface SelectControlById {
   withChildControls?: 'yes' | 'no';
@@ -104,6 +104,8 @@ export interface ProfileSetParameter {
   links?: Link[];
   label?: MarkupLine;
   usage?: MarkupMultiline;
+  constraints?: ParameterConstraint[];
+  guidelines?: ParameterGuideline[];
   values?: string[];
   select?: ProfileParameterSelection;
   remarks?: MarkupMultiline;

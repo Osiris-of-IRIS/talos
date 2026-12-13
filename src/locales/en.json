@@ -247,7 +247,7 @@
   "ssp_requirements_heading": "Implemented requirements ({count})",
   "ssp_by_components_count": "{count} by-component(s)",
 
-  "catalog_readonly_hint": "Catalogs are read-only sources; open them in the Stand-der-Technik-Viewer for full browsing.",
+  "catalog_readonly_hint": "Catalogs are read-only sources; open one to read its groups and controls, or view it in the Stand-der-Technik-Viewer.",
   "catalog_upload": "Upload catalog (OSCAL JSON)",
   "catalog_empty": "No catalogs yet. Upload one, or (soon) load from the BSI library.",
   "catalog_view_in_viewer": "view in SdT-Viewer",
@@ -842,5 +842,11 @@
   "modify_diag_remove_unmatched": "{control}: remove {remove} matches nothing",
   "modify_diag_add_target_unmatched": "{control}: no part or param with id {id} to add next to",
   "modify_diag_control_unmatched": "{control}: control is not in the resolved set",
-  "modify_diag_param_unmatched": "{id}: no resolved control has this parameter"
+  "modify_diag_param_unmatched": "{id}: no resolved control has this parameter",
+
+  "param_one_of": "one of",
+  "param_one_or_more_of": "one or more of",
+  "param_constraints": "Constraints",
+  "param_guidelines": "Guidelines",
+  "param_usage": "Usage"
 }

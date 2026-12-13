@@ -8,6 +8,7 @@
  * (ADR-0017), so a single unscoped picker is used instead of a source-scoped one (T-142).
  * Decision IDs: ADR-0003, ADR-0016, ADR-0017, ADR-0023.
  */
+import { ControlDisplay } from '@/features/shared/ControlDisplay';
 import type { BackMatter } from '@/models/oscalBase';
 import { useI18n } from '@/shared/i18n';
 import { useExpandedSet } from '@/shared/useExpandedSet';
@@ -166,6 +167,7 @@ export function SspControlImplementationEditor({
               </button>
               {isOpen && (
                 <div className="collapsible-body" data-testid="ir-body">
+                  {irControl && <ControlDisplay control={irControl} setParameters={ir.setParameters} full />}
                   <label>
                     {t('ci_control_id_label')}
                     <EntitySearchField

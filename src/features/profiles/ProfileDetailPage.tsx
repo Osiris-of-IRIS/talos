@@ -101,7 +101,7 @@ function ProfileImportsView({ profile, workspaceCatalogs, workspaceProfiles }: I
                 <ul data-testid="profile-detail-effective-controls">
                   {effectiveEntries.map(([id, c]) => (
                     <li key={id} data-testid="profile-detail-include-control">
-                      <ControlDisplay control={c} />
+                      <ControlDisplay control={c} full />
                     </li>
                   ))}
                   {effectiveEntries.length === 0 && (
@@ -123,7 +123,7 @@ function ProfileImportsView({ profile, workspaceCatalogs, workspaceProfiles }: I
                       return (
                         <span key={id} data-testid="profile-detail-include-control">
                           {c ? (
-                            <ControlDisplay control={c} />
+                            <ControlDisplay control={c} full />
                           ) : (
                             <code>
                               <ControlRef reference={id} />
@@ -148,7 +148,7 @@ function ProfileImportsView({ profile, workspaceCatalogs, workspaceProfiles }: I
                     return (
                       <span key={id} data-testid="profile-detail-exclude-control">
                         {c ? (
-                          <ControlDisplay control={c} />
+                          <ControlDisplay control={c} full />
                         ) : (
                           <code>
                             <ControlRef reference={id} />

@@ -102,6 +102,7 @@ function ComponentsView({ cd }: { cd: ComponentDefinition }) {
                                     control={resolved.control}
                                     setParameters={ir.setParameters}
                                     viewerUrl={viewerHref(resolved.catalogLibraryPath)}
+                                    full
                                   />
                                 ) : (
                                   <code data-testid="compdef-requirement-unresolved">

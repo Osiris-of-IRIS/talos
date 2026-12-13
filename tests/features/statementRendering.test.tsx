@@ -42,8 +42,18 @@ const control: Control = {
       name: 'statement',
       prose: 'The organization **must**:',
       parts: [
-        { id: 'ac-1_smt.a', name: 'item', props: [{ name: 'label', value: 'a.' }], prose: 'assign {{ insert: param, ac-1_who }};' },
-        { id: 'ac-1_smt.b', name: 'item', props: [{ name: 'label', value: 'b.' }], prose: 'review it {{ insert: param, ac-1_freq }}.' },
+        {
+          id: 'ac-1_smt.a',
+          name: 'item',
+          props: [{ name: 'label', value: 'a.' }],
+          prose: 'assign {{ insert: param, ac-1_who }};',
+        },
+        {
+          id: 'ac-1_smt.b',
+          name: 'item',
+          props: [{ name: 'label', value: 'b.' }],
+          prose: 'review it {{ insert: param, ac-1_freq }}.',
+        },
       ],
     },
   ],
@@ -55,7 +65,10 @@ describe('<ControlDisplay>', () => {
     const statement = screen.getByTestId('statement');
     expect(statement.querySelector('strong')).toHaveTextContent('must');
     const items = within(statement).getAllByTestId('statement-item');
-    expect(items.map((i) => within(i).getByTestId('statement-item-label').textContent)).toEqual(['a.', 'b.']);
+    expect(items.map((i) => within(i).getByTestId('statement-item-label').textContent)).toEqual([
+      'a.',
+      'b.',
+    ]);
     const params = within(statement).getAllByTestId('control-param');
     expect(params[0]).toHaveAttribute('data-param-state', 'placeholder');
     expect(params[0]).toHaveTextContent('< responsible role >');
@@ -65,7 +78,13 @@ describe('<ControlDisplay>', () => {
   });
 
   it('full: requirement set-parameters fill the values', () => {
-    render(<ControlDisplay control={control} full setParameters={[{ paramId: 'ac-1_freq', values: ['monthly'] }]} />);
+    render(
+      <ControlDisplay
+        control={control}
+        full
+        setParameters={[{ paramId: 'ac-1_freq', values: ['monthly'] }]}
+      />,
+    );
     const p = screen.getAllByTestId('control-param')[1]!;
     expect(p).toHaveAttribute('data-param-source', 'requirement');
     expect(p).toHaveTextContent('monthly');
@@ -88,7 +107,12 @@ describe('read pages render the full statement', () => {
   const resource = '6b6b6b6b-1111-4222-8333-444455556666';
   const catalog: Catalog = {
     uuid: catalogUuid,
-    metadata: { title: 'Cat', version: '1', oscalVersion: '1.2.3', lastModified: '2026-12-01T00:00:00Z' },
+    metadata: {
+      title: 'Cat',
+      version: '1',
+      oscalVersion: '1.2.3',
+      lastModified: '2026-12-01T00:00:00Z',
+    },
     controls: [control],
   };
 
@@ -99,7 +123,10 @@ describe('read pages render the full statement', () => {
           <Routes>
             <Route path="/catalogs/:uuid" element={<CatalogDetailPage />} />
             <Route path="/ssps/:uuid" element={<SspDetailPage />} />
-            <Route path="/component-definitions/:uuid" element={<ComponentDefinitionDetailPage />} />
+            <Route
+              path="/component-definitions/:uuid"
+              element={<ComponentDefinitionDetailPage />}
+            />
           </Routes>
         </MemoryRouter>
       </ToastProvider>,
@@ -107,7 +134,12 @@ describe('read pages render the full statement', () => {
   }
 
   async function seedCatalog() {
-    await ArtifactRepository.forType<Catalog>('catalog').create({ uuid: catalogUuid, type: 'catalog', origin: 'user', artifact: catalog });
+    await ArtifactRepository.forType<Catalog>('catalog').create({
+      uuid: catalogUuid,
+      type: 'catalog',
+      origin: 'user',
+      artifact: catalog,
+    });
   }
 
   it('catalog Controls tab', async () => {
@@ -125,10 +157,16 @@ describe('read pages render the full statement', () => {
       controlImplementation: {
         ...s.controlImplementation,
         implementedRequirements: [
-          { uuid: '7c7c7c7c-1111-4222-8333-444455556666', controlId: 'ac-1', setParameters: [{ paramId: 'ac-1_who', values: ['ISB'] }] },
+          {
+            uuid: '7c7c7c7c-1111-4222-8333-444455556666',
+            controlId: 'ac-1',
+            setParameters: [{ paramId: 'ac-1_who', values: ['ISB'] }],
+          },
         ],
       },
-      backMatter: { resources: [{ uuid: resource, title: 'Cat', documentIds: [{ identifier: catalogUuid }] }] },
+      backMatter: {
+        resources: [{ uuid: resource, title: 'Cat', documentIds: [{ identifier: catalogUuid }] }],
+      },
     };
     await ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').create({
       uuid: s.uuid,
@@ -172,7 +210,9 @@ describe('read pages render the full statement', () => {
           ],
         },
       ],
-      backMatter: { resources: [{ uuid: resource, title: 'Cat', documentIds: [{ identifier: catalogUuid }] }] },
+      backMatter: {
+        resources: [{ uuid: resource, title: 'Cat', documentIds: [{ identifier: catalogUuid }] }],
+      },
     };
     await ArtifactRepository.forType<ComponentDefinition>('componentDefinition').create({
       uuid: c.uuid,

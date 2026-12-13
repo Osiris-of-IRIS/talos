@@ -265,6 +265,11 @@ flowchart LR
   It returns the tailored set, the untailored selection (edited by the Modify tab) and diagnostics
   for unmatched entries. SSP views resolve a control through the import profile first
   (`resolveControlScoped`), component-definition views through the `source`.
+- **Parameters and statements** `[ADR-0051]`: `src/models/paramResolution.ts` resolves an
+  inserted param — by-component set-parameter → requirement set-parameter → the param's values
+  (catalog/profile) → its choices (nested params resolved, depth ≤ 5) → its label → its id — and
+  builds the statement tree as safe HTML. `<ControlDisplay full>` / `<Statement>` render it on read
+  pages, the Modify tab and SSP requirements; lists and pickers keep the one-line form.
 - **Shared widgets:** markup renderer `[ADR-0009]`, entity-search over IndexedDB `[ADR-0013]`,
   symbol set `[ADR-0011]`.
 - **Management Dashboard** (`/dashboard`, `[ADR-0034]`): one page, one section per tile in
