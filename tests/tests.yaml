@@ -54,6 +54,7 @@ adr_coverage_required:
   - ADR-0045 # document language + keywords: any-ns reading, TALOS-ns export, language note, library keyword filter
   - ADR-0046 # document-ids by identifier, RFC 9562 TALOS ids, newer-version-published detection
   - ADR-0047 # common artifact page with tabs: read pages + editors, catalog page, profile groups/modify
+  - ADR-0048 # CI checks on pull requests and branches, deploy reuses the gate
 
 # Golden OSCAL fixtures under tests/data/ (ADR-0001 golden-data rule).
 #   kind: oscal-document -> full document with a single wrapper key == artifact_type;
@@ -1547,3 +1548,12 @@ suites:
     status: implemented
     feature: PLAT-009
     adr_refs: [ADR-0001, ADR-0047, ADR-0008]
+
+  - id: TEST-CI-01
+    title: "CI workflow contract: ci.yml triggers (pull_request, non-main push, workflow_call), every gate command in its job, read-only permissions, cancel superseded runs, job timeouts, report-only audit, uploaded reports, Pages artifact on request; deploy.yml reuses ci.yml and repeats no gate step"
+    file: tests/tools/ciWorkflow.test.ts
+    type: contract
+    runner: vitest
+    status: implemented
+    feature: PLAT-010
+    adr_refs: [ADR-0001, ADR-0048, ADR-0002, ADR-0018]

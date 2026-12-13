@@ -143,6 +143,18 @@
   linked_adr_ids: ["ADR-0047", "ADR-0008", "ADR-0010", "ADR-0011", "ADR-0012", "ADR-0038"]
   linked_test_ids: ["TEST-TABS-01", "TEST-ARTPAGE-01", "TEST-CATDETAIL-01", "TEST-TABS-E2E-01"]
 
+- id: PLAT-010
+  title: "CI checks on pull requests and branches"
+  user_story: "As the product owner, I want every pull request and branch checked before merge, so a broken change never reaches main."
+  acceptance_criteria:
+    - "ci.yml runs lint, typecheck, the traceability harness and its self-tests, Vitest, Playwright and the build on pull requests and non-main branch pushes (ADR-0048)."
+    - "deploy.yml reuses ci.yml; main deploys only after the same gate passed; no gate step is defined twice."
+    - "npm audit (high) is report-only; superseded runs are cancelled; every job has a timeout; reports are uploaded."
+  status: "Validated"
+  scope_note: "Backlog high-priority item, plan approved by the PO on 2026-12-13. Branch protection on main is a repository setting for the owner."
+  linked_adr_ids: ["ADR-0048", "ADR-0002", "ADR-0018"]
+  linked_test_ids: ["TEST-CI-01"]
+
 - id: CTRL-001
   title: "OSCAL Profiles (control tailoring)"
   user_story: "As a compliance author, I want to CRUD OSCAL profiles that select and tailor controls from catalogs."
