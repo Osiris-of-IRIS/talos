@@ -154,7 +154,7 @@
   status: "Validated"
   scope_note: "Backlog high-priority item, plan approved by the PO on 2026-12-13. Branch protection on main is a repository setting for the owner."
   linked_adr_ids: ["ADR-0048", "ADR-0049", "ADR-0002", "ADR-0018"]
-  linked_test_ids: ["TEST-CI-01", "TEST-DEPS-01"]
+  linked_test_ids: ["TEST-CI-01", "TEST-DEPS-01", "TEST-SMOKE-E2E-01"]
 
 - id: CTRL-001
   title: "OSCAL Profiles (control tailoring)"

@@ -39,4 +39,21 @@ PRs need someone to merge them.
 
 ## Tests
 TEST-DEPS-01 (`tests/tools/toolchain.test.ts`): toolchain majors in `package.json` and installed in
-`package-lock.json`, `engines.node`, and the Dependabot configuration.
+`package-lock.json`, `engines.node`, and the Dependabot configuration. TEST-SMOKE-E2E-01
+(`tests/e2e/runtimeSmoke.spec.ts`): runtime smoke over every route, page, editor and tab.
+
+## Amendment 2026-12-13 — first Dependabot batch (PRs #17–#22, product owner: "merge them all")
+- **Merged together** on one branch (React and React DOM must move together; ESLint 10 needs
+  `eslint-plugin-react-hooks` 7 and `@eslint/js` 10, which the individual PRs lacked): React 19.3,
+  React DOM 19.3, `@types/react(-dom)` 19, ESLint 10.17, `@eslint/js` 10, `eslint-plugin-react-hooks`
+  7.1, `eslint-plugin-react-refresh` 0.5, `@types/node` 26, and six GitHub Actions updates.
+- **Code changes:** `JSX.Element` → `React.JSX.Element` in two tests (React 19 types drop the global
+  `JSX`); three dead assignments removed (ESLint 10's `no-useless-assignment`).
+- **Hook lint rules** *(engineering)*: only `rules-of-hooks` (error) and `exhaustive-deps` (warn),
+  as before. react-hooks 7's React-Compiler rules (`set-state-in-effect`, `refs`, `immutability`, …;
+  27 findings) are not enabled: TALOS does not use the compiler and the flagged patterns behave
+  correctly; adopting them is a proposed follow-up.
+- **Runtime check:** TEST-SMOKE-E2E-01 opens every route, read page, editor and tab and fails on
+  any console error or uncaught page error; it and the full E2E suite pass on the dev server and on
+  the production build (`vite preview`). `act(...)` warnings in unit tests: 11 (were 14 on React 18).
+- **Bundle:** app shell 193.9 KB gzip (+22.8 KB, mostly React DOM 19) — inside the 250 KB budget.

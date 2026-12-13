@@ -95,6 +95,9 @@ request and branch push; `deploy.yml` reuses it, so a failure **blocks** the Pag
 run artifacts. `npm audit --audit-level=high` runs as a report-only job. TEST-CI-01 pins the workflow
 contract.
 
+**Runtime smoke (ADR-0049):** `tests/e2e/runtimeSmoke.spec.ts` opens every route, page, editor and
+tab and fails on any console error — run it after every dependency upgrade (CI does).
+
 **Tabbed pages (ADR-0047):** content of an artifact page sits on a tab that mounts on first open —
 a test clicks `tab-<id>` first or renders the route with `?tab=<id>`.
 

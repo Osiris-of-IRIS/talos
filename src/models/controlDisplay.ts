@@ -145,7 +145,6 @@ export function truncateSegments(segments: Segment[], max: number = STATEMENT_MA
       used += seg.text.length;
     } else {
       out.push({ ...seg, text: seg.text.slice(0, remaining).trimEnd() + '…' });
-      used = max;
       break;
     }
   }
