@@ -39,12 +39,24 @@ const catalog: Catalog = {
           controls: [{ id: 'ac-1.1', title: 'Policy Enhancement' }],
         },
       ],
-      groups: [{ id: 'grp-a1', title: 'Remote Access', controls: [{ id: 'ac-17', title: 'Remote Access Control' }] }],
+      groups: [
+        {
+          id: 'grp-a1',
+          title: 'Remote Access',
+          controls: [{ id: 'ac-17', title: 'Remote Access Control' }],
+        },
+      ],
     },
   ],
   controls: [{ id: 'top-1', title: 'Top-level Control' }],
   backMatter: {
-    resources: [{ uuid: '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d', title: 'Reference doc', rlinks: [{ href: 'https://example.org/ref.pdf' }] }],
+    resources: [
+      {
+        uuid: '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d',
+        title: 'Reference doc',
+        rlinks: [{ href: 'https://example.org/ref.pdf' }],
+      },
+    ],
   },
 };
 
@@ -54,7 +66,12 @@ beforeEach(() => {
 });
 
 async function seed() {
-  await ArtifactRepository.forType<Catalog>('catalog').create({ uuid: catalogUuid, type: 'catalog', origin: 'user', artifact: catalog });
+  await ArtifactRepository.forType<Catalog>('catalog').create({
+    uuid: catalogUuid,
+    type: 'catalog',
+    origin: 'user',
+    artifact: catalog,
+  });
 }
 
 function renderAt(path: string) {
@@ -99,8 +116,8 @@ describe('catalog read page', () => {
   it('Groups shows the collapsed tree; expanding reveals controls, enhancements and sub-groups', async () => {
     await seed();
     const user = userEvent.setup();
-    renderAt(`/catalogs/${catalogUuid}?tab=groups`);
-    const panel = await screen.findByTestId('tabpanel-groups');
+    renderAt(`/catalogs/${catalogUuid}?tab=grouping`);
+    const panel = await screen.findByTestId('tabpanel-grouping');
     const group = within(panel).getByTestId('catalog-group');
     expect(within(group).queryByText(/Policy and Procedures/)).toBeNull();
     await user.click(within(group).getByTestId('catalog-group-toggle'));
@@ -128,7 +145,10 @@ describe('catalog read page', () => {
     renderAt(`/catalogs/${catalogUuid}?tab=back-matter`);
     const panel = await screen.findByTestId('tabpanel-back-matter');
     expect(within(panel).getByText('Reference doc')).toBeInTheDocument();
-    expect(within(panel).getByRole('link', { name: /ref\.pdf/ })).toHaveAttribute('href', 'https://example.org/ref.pdf');
+    expect(within(panel).getByRole('link', { name: /ref\.pdf/ })).toHaveAttribute(
+      'href',
+      'https://example.org/ref.pdf',
+    );
   });
 
   it('shows not found for an unknown uuid', async () => {

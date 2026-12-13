@@ -42,6 +42,8 @@ note (Q6). *(counts: engineering)*
 A page opens on **Metadata**. The open tab is the `tab` search parameter (`#/profiles/<uuid>?tab=modify`),
 so a link can open any tab and the back button returns to the previous one. The default tab writes no
 parameter. An unknown value opens Metadata and logs a warning (`decision_ids: ["ADR-0047"]`).
+Tab ids are lower-case words (`imports`, `modify`, …); the Groups tab's id is `grouping`, because
+`groups` is a TALOS prop name and the TEST-NS-01 source guard rejects that literal. *(engineering)*
 
 ### 3. Mounting and accessibility *(engineering)*
 A tab panel is mounted the first time it is opened and then kept (hidden), so unopened tabs of a
@@ -65,8 +67,10 @@ in the header. Read-only: catalogs are still not edited in TALOS.
 ### 6. Profile tabs (PO, Q4) — amends ADR-0032
 - **Imports:** import catalogs or profiles, all controls or individual ones, with excludes (the
   existing import editor).
-- **Groups:** the merge strategy — combine method (`use-first` / `merge` / `keep`) and structure
-  (`as-is` / `flat` / `custom`, OSCAL choice: exactly one). For `custom`, define groups (id, title,
+- **Groups:** the merge strategy — structure `as-is` / `flat` / `custom` (OSCAL choice: exactly
+  one). No combine method: the NIST 1.2.3 schema allows only an empty `combine` object, so a method
+  would make the profile non-compliant; an imported `combine` is kept and shown read-only.
+  *(engineering, found against the vendored schema)* For `custom`, define groups (id, title,
   nested sub-groups) and put controls of the resolved set into them (`insert-controls` with
   `include-controls`). Switching away from `custom` drops the groups after a confirmation.
   New profiles still default to `as-is` (ADR-0032 §6).

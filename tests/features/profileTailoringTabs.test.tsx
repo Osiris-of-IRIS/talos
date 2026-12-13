@@ -1,6 +1,6 @@
 /**
- * Profile Groups and Modify tabs (ADR-0047 §6, PO Q4): Groups sets the merge combine method and
- * structure and, for custom, groups holding controls; Modify shows the resolved controls with their
+ * Profile Groups and Modify tabs (ADR-0047 §6, PO Q4): Groups sets the merge structure (an imported
+ * combine is kept and shown read-only) and, for custom, groups holding controls; Modify shows the resolved controls with their
  * params and alters, sets param values (select choices offered) and edits alters. Set-parameters and
  * alters outside the resolved set are listed and kept. Decision IDs: ADR-0047, ADR-0032.
  * Covers TEST-TAILOR-02.
@@ -24,12 +24,23 @@ const resourceUuid = '9c0d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f';
 
 const catalog: Catalog = {
   uuid: catalogUuid,
-  metadata: { title: 'Tailor Catalog', version: '1.0.0', oscalVersion: '1.2.3', lastModified: '2026-12-01T00:00:00Z' },
+  metadata: {
+    title: 'Tailor Catalog',
+    version: '1.0.0',
+    oscalVersion: '1.2.3',
+    lastModified: '2026-12-01T00:00:00Z',
+  },
   controls: [
     {
       id: 'ac-1',
       title: 'Policy',
-      params: [{ id: 'ac-1_prm_1', label: 'Frequency', select: { howMany: 'one', choice: ['monthly', 'yearly'] } }],
+      params: [
+        {
+          id: 'ac-1_prm_1',
+          label: 'Frequency',
+          select: { howMany: 'one', choice: ['monthly', 'yearly'] },
+        },
+      ],
       parts: [
         { id: 'ac-1_smt', name: 'statement', prose: 'Review {{ insert: param, ac-1_prm_1 }}.' },
         { id: 'ac-1_gdn', name: 'guidance', prose: 'Guidance text.' },
@@ -42,7 +53,12 @@ const catalog: Catalog = {
 function profile(overrides: Partial<Profile> = {}): Profile {
   return {
     uuid: profileUuid,
-    metadata: { title: 'Tailored', version: '1.0.0', oscalVersion: '1.2.3', lastModified: '2026-12-01T00:00:00Z' },
+    metadata: {
+      title: 'Tailored',
+      version: '1.0.0',
+      oscalVersion: '1.2.3',
+      lastModified: '2026-12-01T00:00:00Z',
+    },
     imports: [{ href: `#${resourceUuid}`, includeAll: {} }],
     merge: { asIs: true },
     modify: {
@@ -52,10 +68,17 @@ function profile(overrides: Partial<Profile> = {}): Profile {
       ],
       alters: [
         { controlId: 'ac-1', removes: [{ byName: 'guidance' }] },
-        { controlId: 'gone-1', adds: [{ position: 'ending', parts: [{ name: 'item', prose: 'Lost' }] }] },
+        {
+          controlId: 'gone-1',
+          adds: [{ position: 'ending', parts: [{ name: 'item', prose: 'Lost' }] }],
+        },
       ],
     },
-    backMatter: { resources: [{ uuid: resourceUuid, title: 'Tailor Catalog', documentIds: [{ identifier: catalogUuid }] }] },
+    backMatter: {
+      resources: [
+        { uuid: resourceUuid, title: 'Tailor Catalog', documentIds: [{ identifier: catalogUuid }] },
+      ],
+    },
     ...overrides,
   };
 }
@@ -63,7 +86,12 @@ function profile(overrides: Partial<Profile> = {}): Profile {
 const profileRepo = () => ArtifactRepository.forType<Profile>('profile');
 
 async function seed(p: Profile = profile()) {
-  await ArtifactRepository.forType<Catalog>('catalog').create({ uuid: catalogUuid, type: 'catalog', origin: 'user', artifact: catalog });
+  await ArtifactRepository.forType<Catalog>('catalog').create({
+    uuid: catalogUuid,
+    type: 'catalog',
+    origin: 'user',
+    artifact: catalog,
+  });
   await profileRepo().create({ uuid: profileUuid, type: 'profile', origin: 'user', artifact: p });
 }
 
@@ -82,12 +110,18 @@ function renderAt(path: string) {
 
 async function saved(): Promise<Profile> {
   await waitFor(async () => {
-    expect((await profileRepo().get(profileUuid))?.artifact.metadata.lastModified).not.toBe('2026-12-01T00:00:00Z');
+    expect((await profileRepo().get(profileUuid))?.artifact.metadata.lastModified).not.toBe(
+      '2026-12-01T00:00:00Z',
+    );
   });
   return (await profileRepo().get(profileUuid))!.artifact;
 }
 
-async function openControl(panel: HTMLElement, id: string, user: ReturnType<typeof userEvent.setup>) {
+async function openControl(
+  panel: HTMLElement,
+  id: string,
+  user: ReturnType<typeof userEvent.setup>,
+) {
   const row = within(panel)
     .getAllByTestId('modify-control')
     .find((r) => r.getAttribute('data-control-id') === id)!;
@@ -108,12 +142,21 @@ describe('read page', () => {
       profile({
         merge: {
           combine: { method: 'merge' },
-          custom: { groups: [{ id: 'g1', title: 'Core', insertControls: [{ includeControls: [{ withIds: ['ac-2'] }] }], groups: [{ title: 'Sub' }] }] },
+          custom: {
+            groups: [
+              {
+                id: 'g1',
+                title: 'Core',
+                insertControls: [{ includeControls: [{ withIds: ['ac-2'] }] }],
+                groups: [{ title: 'Sub' }],
+              },
+            ],
+          },
         },
       }),
     );
-    renderAt(`/profiles/${profileUuid}?tab=groups`);
-    const panel = await screen.findByTestId('tabpanel-groups');
+    renderAt(`/profiles/${profileUuid}?tab=grouping`);
+    const panel = await screen.findByTestId('tabpanel-grouping');
     expect(within(panel).getByTestId('merge-structure-value')).toHaveTextContent(/custom/i);
     expect(within(panel).getByTestId('merge-combine-value')).toHaveTextContent('merge');
     const groups = within(panel).getAllByTestId('custom-group');
@@ -131,7 +174,9 @@ describe('read page', () => {
     const row = await openControl(panel, 'ac-1', user);
     expect(within(row).getByTestId('modify-param')).toHaveTextContent('monthly');
     expect(within(row).getByTestId('alter-remove-item')).toHaveTextContent('guidance');
-    expect(within(panel).getByTestId('modify-unknown-set-parameters')).toHaveTextContent('orphan_prm');
+    expect(within(panel).getByTestId('modify-unknown-set-parameters')).toHaveTextContent(
+      'orphan_prm',
+    );
     expect(within(panel).getByTestId('modify-unknown-alters')).toHaveTextContent('gone-1');
     await user.type(within(panel).getByTestId('modify-filter'), 'accounts');
     expect(within(panel).getAllByTestId('modify-control')).toHaveLength(1);
@@ -139,12 +184,12 @@ describe('read page', () => {
 });
 
 describe('editor: Groups tab', () => {
-  it('sets the combine method and builds custom groups with controls and a sub-group', async () => {
+  it('builds custom groups with controls and a sub-group, and offers no combine method (1.2.3)', async () => {
     await seed();
     const user = userEvent.setup();
-    renderAt(`/profiles/${profileUuid}/edit?tab=groups`);
-    const panel = await screen.findByTestId('tabpanel-groups');
-    await user.selectOptions(within(panel).getByTestId('merge-combine'), 'use-first');
+    renderAt(`/profiles/${profileUuid}/edit?tab=grouping`);
+    const panel = await screen.findByTestId('tabpanel-grouping');
+    expect(within(panel).queryByTestId('merge-combine')).toBeNull();
     await user.click(within(panel).getByTestId('merge-structure-custom'));
     await user.click(within(panel).getByTestId('custom-group-add'));
     const group = within(panel).getByTestId('custom-group');
@@ -156,10 +201,14 @@ describe('editor: Groups tab', () => {
     await user.click(screen.getByTestId('save-profile'));
     const p = await saved();
     expect(p.merge).toEqual({
-      combine: { method: 'use-first' },
       custom: {
         groups: [
-          { id: 'core', title: 'Core', insertControls: [{ includeControls: [{ withIds: ['ac-2'] }] }], groups: [{ title: 'Sub' }] },
+          {
+            id: 'core',
+            title: 'Core',
+            insertControls: [{ includeControls: [{ withIds: ['ac-2'] }] }],
+            groups: [{ title: 'Sub' }],
+          },
         ],
       },
     });
@@ -167,10 +216,13 @@ describe('editor: Groups tab', () => {
 
   it('asks before leaving custom with groups, and keeps them on cancel', async () => {
     await seed(profile({ merge: { custom: { groups: [{ title: 'Keep me' }] } } }));
-    const confirm = vi.spyOn(globalThis, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    const confirm = vi
+      .spyOn(globalThis, 'confirm')
+      .mockReturnValueOnce(false)
+      .mockReturnValueOnce(true);
     const user = userEvent.setup();
-    renderAt(`/profiles/${profileUuid}/edit?tab=groups`);
-    const panel = await screen.findByTestId('tabpanel-groups');
+    renderAt(`/profiles/${profileUuid}/edit?tab=grouping`);
+    const panel = await screen.findByTestId('tabpanel-grouping');
     await user.click(within(panel).getByTestId('merge-structure-flat'));
     expect(confirm).toHaveBeenCalledTimes(1);
     expect(within(panel).getByTestId('merge-structure-custom')).toBeChecked();
@@ -184,8 +236,8 @@ describe('editor: Groups tab', () => {
   it('removes a group', async () => {
     await seed(profile({ merge: { custom: { groups: [{ title: 'A' }, { title: 'B' }] } } }));
     const user = userEvent.setup();
-    renderAt(`/profiles/${profileUuid}/edit?tab=groups`);
-    const panel = await screen.findByTestId('tabpanel-groups');
+    renderAt(`/profiles/${profileUuid}/edit?tab=grouping`);
+    const panel = await screen.findByTestId('tabpanel-grouping');
     await user.click(within(panel).getAllByTestId('custom-group-remove')[0]!);
     await user.click(screen.getByTestId('save-profile'));
     expect((await saved()).merge).toEqual({ custom: { groups: [{ title: 'B' }] } });
@@ -200,7 +252,11 @@ describe('editor: Modify tab', () => {
     const panel = await screen.findByTestId('tabpanel-modify');
     const ac1 = await openControl(panel, 'ac-1', user);
     const choice = within(ac1).getByTestId('modify-param-choice');
-    expect([...choice.querySelectorAll('option')].map((o) => o.value)).toEqual(['', 'monthly', 'yearly']);
+    expect([...choice.querySelectorAll('option')].map((o) => o.value)).toEqual([
+      '',
+      'monthly',
+      'yearly',
+    ]);
     await user.selectOptions(choice, 'yearly');
     const ac2 = await openControl(panel, 'ac-2', user);
     await user.type(within(ac2).getByTestId('modify-param-value'), 'admin, guest');
@@ -243,11 +299,16 @@ describe('editor: Modify tab', () => {
     await user.click(screen.getByTestId('save-profile'));
     const alters = (await saved()).modify?.alters;
     expect(alters).toEqual([
-      { controlId: 'gone-1', adds: [{ position: 'ending', parts: [{ name: 'item', prose: 'Lost' }] }] },
+      {
+        controlId: 'gone-1',
+        adds: [{ position: 'ending', parts: [{ name: 'item', prose: 'Lost' }] }],
+      },
       {
         controlId: 'ac-1',
         removes: [{ byId: 'ac-1_gdn' }],
-        adds: [{ position: 'after', byId: 'ac-1_smt', parts: [{ name: 'item', prose: 'Extra step.' }] }],
+        adds: [
+          { position: 'after', byId: 'ac-1_smt', parts: [{ name: 'item', prose: 'Extra step.' }] },
+        ],
       },
     ]);
   });
@@ -261,6 +322,8 @@ describe('editor: Modify tab', () => {
     expect(unknown).toHaveTextContent('gone-1');
     await user.click(within(unknown).getByTestId('alter-unknown-remove'));
     await user.click(screen.getByTestId('save-profile'));
-    expect((await saved()).modify?.alters).toEqual([{ controlId: 'ac-1', removes: [{ byName: 'guidance' }] }]);
+    expect((await saved()).modify?.alters).toEqual([
+      { controlId: 'ac-1', removes: [{ byName: 'guidance' }] },
+    ]);
   });
 });

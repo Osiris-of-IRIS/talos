@@ -309,7 +309,7 @@ reproduction of all 41 nodes — accepted given the alternative breaks under a l
   profile...')`, TEST-CATRES-03), plus a new case in `tests/features/componentDefinitionEditor.test.tsx`.
 
 ## Amendment 2026-12-13 (ADR-0047, product owner)
-`merge` (combine method; `as-is` / `flat` / `custom` with groups and `insert-controls`) and
+`merge` (`as-is` / `flat` / `custom` with groups and `insert-controls`; an imported `combine` is kept) and
 `modify.alters` (removes by id/name/class, part adds) are now typed and edited on the profile editor's
 Groups and Modify tabs through `src/models/profileTailoring.ts`. New profiles still default to `as-is`
 (§6). The effective control set (§5) is still computed from the imports only; alters are not applied

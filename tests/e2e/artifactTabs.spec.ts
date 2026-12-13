@@ -11,33 +11,37 @@ const catalog = fileURLToPath(new URL('../data/catalog-minimal.json', import.met
 test('catalog read page: tabs, deep link, back button', async ({ page }) => {
   await page.goto('/#/catalogs');
   await page.getByTestId('catalog-upload-input').setInputFiles(catalog);
-  await page.getByTestId('catalog-item').getByRole('link', { name: 'BSI Kernel (excerpt)' }).click();
+  await page
+    .getByTestId('catalog-item')
+    .getByRole('link', { name: 'BSI Kernel (excerpt)' })
+    .click();
 
   await expect(page.getByTestId('catalog-detail')).toBeVisible();
   await expect(page.getByTestId('tab-metadata')).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByTestId('metadata-view')).toBeVisible();
 
-  await page.getByTestId('tab-groups').click();
+  await page.getByTestId('tab-grouping').click();
   await page.getByTestId('catalog-group-toggle').first().click();
-  await expect(page.getByTestId('tabpanel-groups').getByText(/ASST\.1\.1\.2/)).toBeVisible();
+  await expect(page.getByTestId('catalog-group-control')).toHaveCount(1);
+  await expect(page.getByTestId('catalog-group-control')).toBeVisible();
 
   await page.getByTestId('tab-controls').click();
   await expect(page).toHaveURL(/\?tab=controls$/);
   await expect(page.getByTestId('catalog-control')).toHaveCount(1);
 
   await page.goBack();
-  await expect(page.getByTestId('tab-groups')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('tab-grouping')).toHaveAttribute('aria-selected', 'true');
 
   // Deep link straight into the Controls tab.
-  const url = page.url().replace(/\?tab=groups$/, '?tab=controls');
+  const url = page.url().replace(/\?tab=grouping$/, '?tab=controls');
   await page.goto(url);
   await expect(page.getByTestId('tab-controls')).toHaveAttribute('aria-selected', 'true');
 
   // Keyboard: ArrowLeft moves to Groups.
   await page.getByTestId('tab-controls').focus();
   await page.keyboard.press('ArrowLeft');
-  await expect(page.getByTestId('tab-groups')).toBeFocused();
-  await expect(page.getByTestId('tab-groups')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('tab-grouping')).toBeFocused();
+  await expect(page.getByTestId('tab-grouping')).toHaveAttribute('aria-selected', 'true');
 });
 
 test.afterEach(async ({ page }) => {

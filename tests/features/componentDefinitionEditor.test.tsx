@@ -42,6 +42,7 @@ describe('create', () => {
     renderAt('/component-definitions/new');
 
     await user.type(screen.getByTestId('md-title'), 'My Policy');
+    await user.click(await screen.findByTestId('tab-components'));
     await user.click(screen.getByTestId('add-component'));
     await user.type(screen.getByTestId('component-title'), 'X'); // append to default title
 
@@ -89,6 +90,7 @@ describe('component body: type + control-implementations', () => {
     renderAt('/component-definitions/new');
 
     await user.type(screen.getByTestId('md-title'), 'Body Test');
+    await user.click(await screen.findByTestId('tab-components'));
     await user.click(screen.getByTestId('add-component'));
 
     // type field is a datalist input — accepts a standard value or a custom one
@@ -137,6 +139,7 @@ describe('source→catalog + param pickers (T-142)', () => {
     renderAt('/component-definitions/new');
 
     await user.type(screen.getByTestId('md-title'), 'Picker Test');
+    await user.click(await screen.findByTestId('tab-components'));
     await user.click(screen.getByTestId('add-component'));
     await user.click(screen.getByTestId('add-control-implementation'));
 
@@ -173,6 +176,7 @@ describe('source→catalog + param pickers (T-142)', () => {
 
     renderAt('/component-definitions/new');
     await user.type(screen.getByTestId('md-title'), 'Source Resolution Test');
+    await user.click(await screen.findByTestId('tab-components'));
     await user.click(screen.getByTestId('add-component'));
     await user.click(screen.getByTestId('add-control-implementation'));
 
@@ -213,6 +217,7 @@ describe('source→catalog + param pickers (T-142)', () => {
 
     renderAt('/component-definitions/new');
     await user.type(screen.getByTestId('md-title'), 'Profile Source Test');
+    await user.click(await screen.findByTestId('tab-components'));
     await user.click(screen.getByTestId('add-component'));
     await user.click(screen.getByTestId('add-control-implementation'));
 
@@ -251,6 +256,7 @@ describe('no workspace catalogs — guidance message (T-161)', () => {
     const user = userEvent.setup();
     renderAt('/component-definitions/new');
     await user.type(screen.getByTestId('md-title'), 'No Catalogs');
+    await user.click(await screen.findByTestId('tab-components'));
     await user.click(screen.getByTestId('add-component'));
     await user.click(screen.getByTestId('add-control-implementation'));
 
@@ -271,6 +277,7 @@ describe('no workspace catalogs — guidance message (T-161)', () => {
 
     const user = userEvent.setup();
     renderAt('/component-definitions/new');
+    await user.click(await screen.findByTestId('tab-components'));
     await user.click(screen.getByTestId('add-component'));
     await user.click(screen.getByTestId('add-control-implementation'));
 
@@ -332,6 +339,7 @@ describe('imports (ADR-0014)', () => {
     await waitFor(() => expect(screen.getByTestId('md-title')).toHaveValue('Editor Def'));
 
     // "Def" matches both "Editor Def" (self) and "Other Def" by title.
+    await user.click(await screen.findByTestId('tab-imports'));
     await user.type(screen.getByTestId('cdef-import-picker-input'), 'Def');
     expect(await screen.findByText('Other Def')).toBeInTheDocument();
     expect(screen.queryByText('Editor Def')).not.toBeInTheDocument();
@@ -343,6 +351,7 @@ describe('imports (ADR-0014)', () => {
     renderAt(`/component-definitions/${editorUuid}/edit`);
     await waitFor(() => expect(screen.getByTestId('md-title')).toHaveValue('Editor Def'));
 
+    await user.click(await screen.findByTestId('tab-imports'));
     await user.type(screen.getByTestId('cdef-import-picker-input'), 'Other Def');
     await user.click(await screen.findByText('Other Def'));
     await user.click(screen.getByTestId('cdef-import-add'));
@@ -378,6 +387,7 @@ describe('imports (ADR-0014)', () => {
 
     const user = userEvent.setup();
     renderAt(`/component-definitions/${editorUuid}/edit`);
+    await user.click(await screen.findByTestId('tab-imports'));
     expect(await screen.findByTestId('cdef-import-item')).toBeInTheDocument();
 
     await user.click(screen.getByTestId('cdef-import-remove'));
@@ -419,7 +429,7 @@ describe('imports (ADR-0014)', () => {
         importComponentDefinitions: [{ href: '#nonexistent' }],
       },
     });
-    renderAt(`/component-definitions/${editorUuid}/edit`);
+    renderAt(`/component-definitions/${editorUuid}/edit?tab=imports`);
     expect(await screen.findByTestId('cdef-import-unresolved')).toBeInTheDocument();
   });
 
@@ -434,7 +444,7 @@ describe('imports (ADR-0014)', () => {
         importComponentDefinitions: [{ href: '#nonexistent-1' }, { href: '#nonexistent-2' }],
       },
     });
-    renderAt(`/component-definitions/${editorUuid}/edit`);
+    renderAt(`/component-definitions/${editorUuid}/edit?tab=imports`);
     expect(await screen.findByTestId('cdef-imports-unresolved-banner')).toHaveTextContent('2');
   });
 
@@ -458,6 +468,7 @@ describe('imports (ADR-0014)', () => {
 
     const user = userEvent.setup();
     renderAt(`/component-definitions/${editorUuid}/edit`);
+    await user.click(await screen.findByTestId('tab-imports'));
     expect(await screen.findByTestId('cdef-import-unresolved')).toBeInTheDocument();
 
     await user.type(screen.getByTestId('cdef-import-resolve-picker-input'), otherUuid);
@@ -499,6 +510,7 @@ describe('imports (ADR-0014)', () => {
 
     const user = userEvent.setup();
     renderAt(`/component-definitions/${editorUuid}/edit`);
+    await user.click(await screen.findByTestId('tab-imports'));
     await screen.findByTestId('cdef-import-unresolved');
 
     // The cycle-inducing definition isn't even offered as a resolve option (same proactive filter
@@ -534,6 +546,7 @@ describe('imports (ADR-0014)', () => {
     await waitFor(() => expect(screen.getByTestId('md-title')).toHaveValue('Editor Def'));
 
     // The cycle-inducing definition isn't even offered as an option (proactive UX filter).
+    await user.click(await screen.findByTestId('tab-imports'));
     await user.type(screen.getByTestId('cdef-import-picker-input'), 'Def');
     expect(screen.queryByText('Other Def')).not.toBeInTheDocument();
   });
@@ -585,6 +598,7 @@ describe('component list — collapse/expand (item 2)', () => {
     renderAt(`/component-definitions/${uuid}/edit`);
     await waitFor(() => expect(screen.getByTestId('md-title')).toHaveValue('Multi'));
 
+    await user.click(await screen.findByTestId('tab-components'));
     const summaries = screen.getAllByTestId('compdef-component-summary');
     expect(summaries).toHaveLength(2);
     expect(summaries[0]).toHaveClass('collapsible-toggle'); // UI feedback items 1+4
@@ -610,6 +624,7 @@ describe('component list — collapse/expand (item 2)', () => {
   it('auto-expands a newly-added component', async () => {
     const user = userEvent.setup();
     renderAt('/component-definitions/new');
+    await user.click(await screen.findByTestId('tab-components'));
     await user.click(screen.getByTestId('add-component'));
     expect(screen.getByTestId('component-title')).toBeInTheDocument();
   });

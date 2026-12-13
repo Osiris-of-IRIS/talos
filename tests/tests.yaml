@@ -1522,7 +1522,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0047, ADR-0008, ADR-0016, ADR-0038]
 
   - id: TEST-TAILOR-01
-    title: "Profile tailoring helpers (pure, immutable): merge combine/structure choice, custom groups (add/rename/nest/remove, put controls), set a param value (create/update/clear), alters (remove by id/name/class, add part at position), unknown entries kept; results validate against the NIST 1.2.3 profile schema"
+    title: "Profile tailoring helpers (pure, immutable): merge structure choice (combine kept, never set), custom groups (add/rename/nest/remove, put controls), set a param value (create/update/clear), alters (remove by id/name/class, add part at position), unknown entries kept; results validate against the NIST 1.2.3 profile schema"
     file: tests/models/profileTailoring.test.ts
     type: unit
     runner: vitest

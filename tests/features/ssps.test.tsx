@@ -128,10 +128,10 @@ describe('detail page', () => {
     expect(screen.queryByTestId('ssp-requirement')).not.toBeInTheDocument();
 
     const user = userEvent.setup();
-    await user.click(screen.getByTestId('ssp-section-characteristics-toggle'));
+    await user.click(screen.getByTestId('tab-characteristics'));
     expect(screen.getByTestId('ssp-system-name')).toHaveTextContent('Webserver Cluster');
 
-    await user.click(screen.getByTestId('ssp-section-control-impl-toggle'));
+    await user.click(screen.getByTestId('tab-control-implementation'));
     // Requirements render as a control|implementation table (ADR-0028, matches the
     // component-definition detail page) — no per-requirement collapse, every row shows in full
     // once Control Implementation is open.
@@ -160,7 +160,7 @@ describe('detail page', () => {
     const uuid = (await useSspsStore.getState().importFromText(goldenText)).uuid!;
     renderDetailAt(uuid);
     const user = userEvent.setup();
-    await user.click(await screen.findByTestId('ssp-section-control-impl-toggle'));
+    await user.click(await screen.findByTestId('tab-control-implementation'));
 
     const byComponent = screen.getByTestId('ssp-by-component');
     expect(byComponent).toHaveTextContent('nginx');
@@ -176,7 +176,7 @@ describe('detail page', () => {
     const uuid = (await useSspsStore.getState().importFromText(JSON.stringify(plan))).uuid!;
     renderDetailAt(uuid);
     const user = userEvent.setup();
-    await user.click(await screen.findByTestId('ssp-section-control-impl-toggle'));
+    await user.click(await screen.findByTestId('tab-control-implementation'));
 
     const byComponent = screen.getByTestId('ssp-by-component');
     expect(byComponent).toHaveTextContent('Partial');
@@ -224,7 +224,7 @@ describe('detail page', () => {
   ).uuid!;
 
     renderDetailAt(uuid);
-    await userEvent.setup().click(await screen.findByTestId('ssp-section-implementation-toggle'));
+    await userEvent.setup().click(await screen.findByTestId('tab-implementation'));
     expect(screen.getByTestId('ssp-component-stale-badge')).toBeInTheDocument();
   });
 });

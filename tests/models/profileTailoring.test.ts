@@ -8,7 +8,6 @@ import { describe, it, expect } from 'vitest';
 import {
   getMergeStructure,
   setMergeStructure,
-  setCombineMethod,
   addGroup,
   updateGroup,
   removeGroup,
@@ -42,7 +41,9 @@ function baseProfile(): Profile {
     },
     imports: [{ href: `#${resourceUuid}`, includeAll: {} }],
     merge: { asIs: true },
-    backMatter: { resources: [{ uuid: resourceUuid, title: 'Catalog', rlinks: [{ href: 'catalog.json' }] }] },
+    backMatter: {
+      resources: [{ uuid: resourceUuid, title: 'Catalog', rlinks: [{ href: 'catalog.json' }] }],
+    },
   };
 }
 
@@ -50,7 +51,7 @@ function frozen(p: Profile): Profile {
   return Object.freeze(structuredClone(p)) as Profile;
 }
 
-describe('merge structure and combine method', () => {
+describe('merge structure', () => {
   it('reads as-is by default, flat and custom from the OSCAL choice', () => {
     expect(getMergeStructure({ ...baseProfile(), merge: undefined })).toBe('as-is');
     expect(getMergeStructure(baseProfile())).toBe('as-is');
@@ -64,19 +65,19 @@ describe('merge structure and combine method', () => {
     expect(flat.merge).toEqual({ combine: { method: 'merge' }, flat: {} });
     const custom = setMergeStructure(flat, 'custom');
     expect(custom.merge).toEqual({ combine: { method: 'merge' }, custom: {} });
-    expect(setMergeStructure(custom, 'as-is').merge).toEqual({ combine: { method: 'merge' }, asIs: true });
+    expect(setMergeStructure(custom, 'as-is').merge).toEqual({
+      combine: { method: 'merge' },
+      asIs: true,
+    });
     expect(p.merge).toEqual({ asIs: true, combine: { method: 'merge' } });
   });
 
   it('keeps existing custom groups when custom is set again', () => {
-    const withGroup = addGroup(setMergeStructure(baseProfile(), 'custom'), null, { id: 'g1', title: 'One' });
+    const withGroup = addGroup(setMergeStructure(baseProfile(), 'custom'), null, {
+      id: 'g1',
+      title: 'One',
+    });
     expect(setMergeStructure(withGroup, 'custom').merge?.custom?.groups).toHaveLength(1);
-  });
-
-  it('sets and clears the combine method', () => {
-    const p = setCombineMethod(baseProfile(), 'use-first');
-    expect(p.merge).toEqual({ asIs: true, combine: { method: 'use-first' } });
-    expect(setCombineMethod(p, undefined).merge).toEqual({ asIs: true });
   });
 });
 
@@ -114,7 +115,9 @@ describe('custom groups', () => {
 
   it('puts controls into a group as insert-controls/include-controls and clears them', () => {
     const p = setGroupControls(addGroup(custom(), null, { title: 'A' }), [0], ['ac-1', 'ac-2']);
-    expect(getGroupAt(p, [0])?.insertControls).toEqual([{ includeControls: [{ withIds: ['ac-1', 'ac-2'] }] }]);
+    expect(getGroupAt(p, [0])?.insertControls).toEqual([
+      { includeControls: [{ withIds: ['ac-1', 'ac-2'] }] },
+    ]);
     expect(getGroupControlIds(getGroupAt(p, [0])!)).toEqual(['ac-1', 'ac-2']);
     const cleared = setGroupControls(p, [0], []);
     expect(getGroupAt(cleared, [0])).toEqual({ title: 'A' });
@@ -124,7 +127,10 @@ describe('custom groups', () => {
     expect(
       getGroupControlIds({
         title: 'X',
-        insertControls: [{ includeControls: [{ withIds: ['a'] }, { withIds: ['b'] }] }, { includeControls: [{ withIds: ['a', 'c'] }] }],
+        insertControls: [
+          { includeControls: [{ withIds: ['a'] }, { withIds: ['b'] }] },
+          { includeControls: [{ withIds: ['a', 'c'] }] },
+        ],
       }),
     ).toEqual(['a', 'b', 'c']);
   });
@@ -136,7 +142,10 @@ describe('set-parameters', () => {
     const p1 = setParameterValues(p0, 'ac-1_prm_1', ['monthly']);
     expect(p1.modify?.setParameters).toEqual([{ paramId: 'ac-1_prm_1', values: ['monthly'] }]);
     expect(getSetParameterValues(p1, 'ac-1_prm_1')).toEqual(['monthly']);
-    const withLabel = { ...p1, modify: { setParameters: [{ paramId: 'ac-1_prm_1', values: ['monthly'], label: 'Freq' }] } };
+    const withLabel = {
+      ...p1,
+      modify: { setParameters: [{ paramId: 'ac-1_prm_1', values: ['monthly'], label: 'Freq' }] },
+    };
     const p2 = setParameterValues(withLabel, 'ac-1_prm_1', []);
     expect(p2.modify?.setParameters).toEqual([{ paramId: 'ac-1_prm_1', label: 'Freq' }]);
     expect(p0.modify).toBeUndefined();
@@ -148,8 +157,12 @@ describe('set-parameters', () => {
   });
 
   it('keeps alters when the last set-parameter is removed', () => {
-    const p = addAlterRemove(setParameterValues(baseProfile(), 'x', ['1']), 'ac-1', { byName: 'guidance' });
-    expect(removeSetParameter(p, 'x').modify).toEqual({ alters: [{ controlId: 'ac-1', removes: [{ byName: 'guidance' }] }] });
+    const p = addAlterRemove(setParameterValues(baseProfile(), 'x', ['1']), 'ac-1', {
+      byName: 'guidance',
+    });
+    expect(removeSetParameter(p, 'x').modify).toEqual({
+      alters: [{ controlId: 'ac-1', removes: [{ byName: 'guidance' }] }],
+    });
   });
 });
 
@@ -170,19 +183,37 @@ describe('alters', () => {
   });
 
   it('adds a part at a position, by-id only for before/after', () => {
-    const p1 = addAlterPart(baseProfile(), 'ac-1', { position: 'ending', part: { name: 'guidance', prose: 'Do it.' } });
-    const p2 = addAlterPart(p1, 'ac-1', { position: 'after', byId: 'ac-1_smt', part: { name: 'item', title: 'Extra', prose: 'More.' } });
-    const p3 = addAlterPart(p2, 'ac-1', { position: 'starting', byId: 'ignored', part: { name: 'x', prose: '' } });
+    const p1 = addAlterPart(baseProfile(), 'ac-1', {
+      position: 'ending',
+      part: { name: 'guidance', prose: 'Do it.' },
+    });
+    const p2 = addAlterPart(p1, 'ac-1', {
+      position: 'after',
+      byId: 'ac-1_smt',
+      part: { name: 'item', title: 'Extra', prose: 'More.' },
+    });
+    const p3 = addAlterPart(p2, 'ac-1', {
+      position: 'starting',
+      byId: 'ignored',
+      part: { name: 'x', prose: '' },
+    });
     expect(getAlter(p3, 'ac-1')?.adds).toEqual([
       { position: 'ending', parts: [{ name: 'guidance', prose: 'Do it.' }] },
-      { position: 'after', byId: 'ac-1_smt', parts: [{ name: 'item', title: 'Extra', prose: 'More.' }] },
+      {
+        position: 'after',
+        byId: 'ac-1_smt',
+        parts: [{ name: 'item', title: 'Extra', prose: 'More.' }],
+      },
       { position: 'starting', parts: [{ name: 'x' }] },
     ]);
     expect(getAlter(removeAlterAdd(p3, 'ac-1', 1), 'ac-1')?.adds).toHaveLength(2);
   });
 
   it('refuses a part without a name', () => {
-    expect(addAlterPart(baseProfile(), 'ac-1', { position: 'ending', part: { name: ' ', prose: 'x' } }).modify).toBeUndefined();
+    expect(
+      addAlterPart(baseProfile(), 'ac-1', { position: 'ending', part: { name: ' ', prose: 'x' } })
+        .modify,
+    ).toBeUndefined();
   });
 });
 
@@ -206,14 +237,17 @@ describe('unresolvedTailoring', () => {
 });
 
 describe('schema validity (ADR-0040)', () => {
-  it('a profile built through every helper validates against the NIST 1.2.3 profile schema', async () => {
-    let p = setCombineMethod(baseProfile(), 'merge');
-    p = addGroup(p, null, { id: 'g1', title: 'Group one' });
+  it('a profile built through every helper validates (combine is not set: in 1.2.3 it must be an empty object) against the NIST 1.2.3 profile schema', async () => {
+    let p = addGroup(baseProfile(), null, { id: 'g1', title: 'Group one' });
     p = addGroup(p, [0], { title: 'Sub' });
     p = setGroupControls(p, [0, 0], ['ac-1']);
     p = setParameterValues(p, 'ac-1_prm_1', ['monthly']);
     p = addAlterRemove(p, 'ac-1', { byName: 'guidance' });
-    p = addAlterPart(p, 'ac-1', { position: 'after', byId: 'ac-1_smt', part: { name: 'item', prose: 'Extra *text*.' } });
+    p = addAlterPart(p, 'ac-1', {
+      position: 'after',
+      byId: 'ac-1_smt',
+      part: { name: 'item', prose: 'Extra *text*.' },
+    });
     const report = await checkArtifactCompliance('profile', p);
     expect(report.issues.filter((i) => i.source === 'schema')).toEqual([]);
   });

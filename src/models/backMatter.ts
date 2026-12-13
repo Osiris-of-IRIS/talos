@@ -143,3 +143,10 @@ export function removeResource(artifact: OscalArtifact, resourceUuid: string): b
   resources.splice(idx, 1);
   return true;
 }
+
+/** Decoded size in bytes of a base64 payload (whitespace ignored). */
+export function base64ByteSize(value: string): number {
+  const clean = value.replace(/\s/g, '');
+  const padding = clean.endsWith('==') ? 2 : clean.endsWith('=') ? 1 : 0;
+  return Math.max(0, Math.floor((clean.length * 3) / 4) - padding);
+}

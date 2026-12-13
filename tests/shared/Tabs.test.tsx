@@ -115,11 +115,17 @@ describe('<Tabs>', () => {
   it('opens the tab named in the URL (deep link) and the back button returns', async () => {
     const user = userEvent.setup();
     renderTabs('/x?tab=back-matter');
-    expect(screen.getByRole('tab', { name: /Back-Matter/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: /Back-Matter/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     expect(screen.getByText('no resources')).toBeVisible();
     await user.click(screen.getByTestId('tab-controls'));
     await user.click(screen.getByTestId('go-back'));
-    expect(screen.getByRole('tab', { name: /Back-Matter/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: /Back-Matter/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
   });
 
   it('keeps other search parameters', async () => {

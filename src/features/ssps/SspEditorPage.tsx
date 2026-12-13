@@ -1,5 +1,12 @@
-// SSP editor (create + edit). Decision IDs: ADR-0003, ADR-0017, ADR-0019, ADR-0023, ADR-0032, ADR-0040, ADR-0041 (feature IMPL-002, T-111, T-204).
-import { useDraftCompliance, useRecordsCompliance } from '@/features/shared/compliance/useCompliance';
+// SSP editor (create + edit), tabbed like the read page (ADR-0047): Metadata (incl. SSP groups) · Import
+// profile · System characteristics · System implementation · Control implementation · Back-Matter. The
+// tabs replace the collapsible sections. Decision IDs: ADR-0003, ADR-0017, ADR-0019, ADR-0023, ADR-0032,
+// ADR-0040, ADR-0041, ADR-0047 (feature IMPL-002, T-111, T-204).
+import { ArtifactTabs } from '@/features/shared/artifactPage/ArtifactTabs';
+import {
+  useDraftCompliance,
+  useRecordsCompliance,
+} from '@/features/shared/compliance/useCompliance';
 import { useInputGate } from '@/features/shared/compliance/useInputGate';
 import { gateDecision } from '@/models/compliance';
 import { ComplianceBadge } from '@/features/shared/compliance/ComplianceBadge';
@@ -8,8 +15,6 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { MetadataEditor } from '@/features/shared/MetadataEditor';
 import { BackMatterEditor } from '@/features/shared/BackMatterEditor';
-import { CollapsibleSection } from '@/shared/CollapsibleSection';
-import { useExpandedSet } from '@/shared/useExpandedSet';
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
 import { useWorkspaceCatalogs } from '@/features/shared/useWorkspaceCatalogs';
 import { useWorkspaceComponentDefinitions } from '@/features/shared/useWorkspaceComponentDefinitions';
@@ -19,7 +24,12 @@ import { useWorkspaceSsps } from '@/features/shared/useWorkspaceSsps';
 import { getSspGroupIds, setSspGroupIds } from '@/data/sspGroupMembership';
 import { groupDepth } from '@/data/sspGroupHierarchy';
 import { getSspAssetType } from './sspAssetType';
-import { propagationScopesFor, resolveScopeTargets, propagateByComponentField, propagateComponentImport } from './propagateChange';
+import {
+  propagationScopesFor,
+  resolveScopeTargets,
+  propagateByComponentField,
+  propagateComponentImport,
+} from './propagateChange';
 import type { PropagationScope } from './propagateChange';
 import { EntitySearchField } from '@/shared/EntitySearchField';
 import type { SearchItem } from '@/shared/useEntitySearch';
@@ -40,8 +50,6 @@ import type { ImplementationStatusField, SystemSecurityPlan, SystemComponent } f
 import type { DefinedComponent } from '@/models/componentDefinition';
 
 const repo = () => ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan');
-
-const SECTION_IDS = ['characteristics', 'implementation', 'control-impl'] as const;
 
 function seededBlankSsp(): SystemSecurityPlan {
   const blank = createBlankSsp();
@@ -66,12 +74,11 @@ export function SspEditorPage() {
   // A new SSP is seeded synchronously when the user settings are already loaded (normal case: boot
   // loads them), so there is no window in which it could be saved without its defaults; the
   // effects below are the (idempotent) fallback while they are still loading.
-  const [draft, setDraft] = useState<SystemSecurityPlan | null>(() => (isNew ? seededBlankSsp() : null));
+  const [draft, setDraft] = useState<SystemSecurityPlan | null>(() =>
+    isNew ? seededBlankSsp() : null,
+  );
   const [notFound, setNotFound] = useState(false);
   const [saving, setSaving] = useState(false);
-  // SSPs can be large (supervisor note): sections default-collapsed for an existing/loaded SSP,
-  // but auto-expanded for a brand-new one so authoring can start immediately.
-  const sections = useExpandedSet(isNew ? SECTION_IDS : []);
   useSeedDefaultCreator(isNew, setDraft);
   // A new SSP gets the `this-system` component when the user setting is on (default; ADR-0041,
   // ADR-0023 amendment). Idempotent, so StrictMode's double effect cannot add two.
@@ -93,7 +100,9 @@ export function SspEditorPage() {
   // only compliant component-definitions feed by-component description prefill (G2).
   const profileGate = useInputGate(workspaceProfiles, 'ssp-import-profile');
   const componentDefReports = useRecordsCompliance(workspaceComponentDefs);
-  const compliantComponentDefs = workspaceComponentDefs.filter((r) => gateDecision(componentDefReports.get(r.uuid)).usable);
+  const compliantComponentDefs = workspaceComponentDefs.filter(
+    (r) => gateDecision(componentDefReports.get(r.uuid)).usable,
+  );
 
   useEffect(() => {
     if (isNew || !uuid) return;
@@ -143,11 +152,21 @@ export function SspEditorPage() {
     // G1: a non-compliant profile is refused; the notice says why and which fields to fix.
     if (!(await profileGate.admit(matched))) return;
     const next = structuredClone(current);
-    const resourceUuid = ensureArtifactResource(next, matched.uuid, matched.artifact.metadata.title);
+    const resourceUuid = ensureArtifactResource(
+      next,
+      matched.uuid,
+      matched.artifact.metadata.title,
+    );
     next.importProfile.href = `#${resourceUuid}`;
 
-    const { controlIds } = resolveProfileControlIds(matched.artifact, workspaceCatalogs, workspaceProfiles);
-    const existingIds = new Set(next.controlImplementation.implementedRequirements.map((ir) => ir.controlId));
+    const { controlIds } = resolveProfileControlIds(
+      matched.artifact,
+      workspaceCatalogs,
+      workspaceProfiles,
+    );
+    const existingIds = new Set(
+      next.controlImplementation.implementedRequirements.map((ir) => ir.controlId),
+    );
     const idsToAdd = controlIds.filter((id) => !existingIds.has(id));
 
     if (
@@ -186,7 +205,9 @@ export function SspEditorPage() {
   // "Apply to..." (T-512, ADR-0037): null while the SSP is unsaved (isNew) — there's no persisted
   // uuid yet for other SSPs to have been matched against, so the controls stay hidden rather than
   // shown disabled. Once saved, scope options come from the SSP's *own* asset-type/groups only.
-  const applyToScopes: PropagationScope[] | null = isNew ? null : propagationScopesFor(draft, workspaceGroups);
+  const applyToScopes: PropagationScope[] | null = isNew
+    ? null
+    : propagationScopesFor(draft, workspaceGroups);
 
   function applyByComponentField(
     scope: PropagationScope,
@@ -199,7 +220,11 @@ export function SspEditorPage() {
     return propagateByComponentField(component, controlId, status, description, targets);
   }
 
-  function applyComponentImport(scope: PropagationScope, componentDefinitionUuid: string, component: DefinedComponent) {
+  function applyComponentImport(
+    scope: PropagationScope,
+    componentDefinitionUuid: string,
+    component: DefinedComponent,
+  ) {
     const targets = resolveScopeTargets(scope, draft!.uuid, workspaceSsps, workspaceGroups);
     return propagateComponentImport(componentDefinitionUuid, component, targets);
   }
@@ -209,7 +234,9 @@ export function SspEditorPage() {
       if (!prev) return prev;
       const next = structuredClone(prev);
       for (const ir of next.controlImplementation.implementedRequirements) {
-        ir.byComponents = (ir.byComponents ?? []).filter((bc) => bc.componentUuid !== componentUuid);
+        ir.byComponents = (ir.byComponents ?? []).filter(
+          (bc) => bc.componentUuid !== componentUuid,
+        );
       }
       return next;
     });
@@ -245,45 +272,19 @@ export function SspEditorPage() {
   }));
   // Same resolution the import-profile compliance rule uses (ADR-0040 §1a), so the hint and the
   // compliance badge always agree.
-  const importProfileResolution = resolveSspImportProfile(draft.importProfile, draft.backMatter, workspaceProfiles);
+  const importProfileResolution = resolveSspImportProfile(
+    draft.importProfile,
+    draft.backMatter,
+    workspaceProfiles,
+  );
   const sspAssetType = getSspAssetType(draft);
   const memberGroupIds = new Set(getSspGroupIds(draft));
   const groupByUuid = new Map(workspaceGroups.map((g) => [g.uuid, g]));
 
-  return (
-    <main data-testid="ssp-editor">
-      <p>
-        <Link to="/ssps">← {t('landing_feature_ssps')}</Link>
-      </p>
-      <h1>{isNew ? `➕ ${t('ssp_new')}` : `✎ ${t('ssp_edit_heading')}`}</h1>
-
+  const renderMetadata = () => (
+    <>
       <MetadataEditor artifact={draft} onChange={update} />
-
-      <fieldset>
-        <legend>{t('ssp_import_profile_heading')}</legend>
-        <label>
-          {t('ssp_import_profile_label')}
-          <EntitySearchField
-            dataTestId="ssp-import-profile"
-            value={draft.importProfile.href}
-            placeholder={t('ssp_import_profile_placeholder')}
-            items={importProfileSearchItems}
-            onChange={(v) => void setImportProfile(v)}
-          />
-        </label>
-        {profileGate.notice}
-        {importProfileResolution.status === 'workspace' && (
-          <small data-testid="ssp-import-profile-resolved"> ✓ {importProfileResolution.profile.artifact.metadata.title}</small>
-        )}
-        {importProfileResolution.status === 'external' && (
-          <small data-testid="ssp-import-profile-external"> {t('ssp_import_profile_external')}</small>
-        )}
-        {importProfileResolution.status === 'unresolved' && (
-          <small data-testid="ssp-import-profile-unresolved"> {t('ssp_import_profile_unresolved')}</small>
-        )}
-      </fieldset>
-
-      <fieldset>
+      <fieldset data-testid="ssp-groups-fieldset">
         <legend>🗂️ {t('ssp_groups_heading')}</legend>
         {sspAssetType && (
           <p data-testid="ssp-asset-type-readout">
@@ -293,13 +294,17 @@ export function SspEditorPage() {
         {workspaceGroups.length === 0 ? (
           <p>
             <small>
-              {t('ssp_groups_none_yet_pre')} <Link to="/ssp-groups">{t('landing_feature_ssp_groups')}</Link>.
+              {t('ssp_groups_none_yet_pre')}{' '}
+              <Link to="/ssp-groups">{t('landing_feature_ssp_groups')}</Link>.
             </small>
           </p>
         ) : (
           <ul data-testid="ssp-editor-group-list">
             {workspaceGroups.map((g) => (
-              <li key={g.uuid} style={{ paddingLeft: `${groupDepth(g.uuid, groupByUuid) * 1.5}rem` }}>
+              <li
+                key={g.uuid}
+                style={{ paddingLeft: `${groupDepth(g.uuid, groupByUuid) * 1.5}rem` }}
+              >
                 <label>
                   <input
                     type="checkbox"
@@ -314,60 +319,109 @@ export function SspEditorPage() {
           </ul>
         )}
       </fieldset>
-
-      <CollapsibleSection
-        testId="ssp-section-characteristics"
-        isOpen={sections.isExpanded('characteristics')}
-        onToggle={() => sections.toggle('characteristics')}
-        summary={t('ssp_system_characteristics_heading')}
-      >
-        <SystemCharacteristicsEditor
-          value={draft.systemCharacteristics}
-          onChange={(sc) => update({ ...draft, systemCharacteristics: sc })}
+    </>
+  );
+  const renderImportProfile = () => (
+    <fieldset>
+      <legend>{t('ssp_import_profile_heading')}</legend>
+      <label>
+        {t('ssp_import_profile_label')}
+        <EntitySearchField
+          dataTestId="ssp-import-profile"
+          value={draft.importProfile.href}
+          placeholder={t('ssp_import_profile_placeholder')}
+          items={importProfileSearchItems}
+          onChange={(v) => void setImportProfile(v)}
         />
-      </CollapsibleSection>
+      </label>
+      {profileGate.notice}
+      {importProfileResolution.status === 'workspace' && (
+        <small data-testid="ssp-import-profile-resolved">
+          {' '}
+          ✓ {importProfileResolution.profile.artifact.metadata.title}
+        </small>
+      )}
+      {importProfileResolution.status === 'external' && (
+        <small data-testid="ssp-import-profile-external"> {t('ssp_import_profile_external')}</small>
+      )}
+      {importProfileResolution.status === 'unresolved' && (
+        <small data-testid="ssp-import-profile-unresolved">
+          {' '}
+          {t('ssp_import_profile_unresolved')}
+        </small>
+      )}
+    </fieldset>
+  );
+  const renderCharacteristics = () => (
+    <section data-testid="ssp-section-characteristics">
+      <SystemCharacteristicsEditor
+        value={draft.systemCharacteristics}
+        onChange={(sc) => update({ ...draft, systemCharacteristics: sc })}
+      />
+    </section>
+  );
+  const renderImplementation = () => (
+    <section data-testid="ssp-section-implementation">
+      <SystemImplementationEditor
+        value={draft.systemImplementation}
+        onChange={(si) => update({ ...draft, systemImplementation: si })}
+        onComponentRemoved={removeByComponentsReferencing}
+        workspaceComponentDefs={workspaceComponentDefs}
+        applyToScopes={applyToScopes}
+        onApplyComponentImport={applyComponentImport}
+      />
+    </section>
+  );
+  const renderControlImplementation = () => (
+    <section data-testid="ssp-section-control-impl">
+      <SspControlImplementationEditor
+        value={draft.controlImplementation}
+        onChange={(ci) => update({ ...draft, controlImplementation: ci })}
+        systemComponents={draft.systemImplementation.components}
+        catalogIndex={catalogIndex}
+        workspaceComponentDefs={compliantComponentDefs}
+        applyToScopes={applyToScopes}
+        onApplyByComponentField={applyByComponentField}
+      />
+    </section>
+  );
 
-      <CollapsibleSection
-        testId="ssp-section-implementation"
-        isOpen={sections.isExpanded('implementation')}
-        onToggle={() => sections.toggle('implementation')}
-        summary={t('ssp_system_implementation_heading')}
-      >
-        <SystemImplementationEditor
-          value={draft.systemImplementation}
-          onChange={(si) => update({ ...draft, systemImplementation: si })}
-          onComponentRemoved={removeByComponentsReferencing}
-          workspaceComponentDefs={workspaceComponentDefs}
-          applyToScopes={applyToScopes}
-          onApplyComponentImport={applyComponentImport}
-        />
-      </CollapsibleSection>
+  return (
+    <main data-testid="ssp-editor">
+      <p>
+        <Link to="/ssps">← {t('landing_feature_ssps')}</Link>
+      </p>
+      <h1>{isNew ? `➕ ${t('ssp_new')}` : `✎ ${t('ssp_edit_heading')}`}</h1>
 
-      <CollapsibleSection
-        testId="ssp-section-control-impl"
-        isOpen={sections.isExpanded('control-impl')}
-        onToggle={() => sections.toggle('control-impl')}
-        summary={t('ci_heading_ssp', { count: draft.controlImplementation.implementedRequirements.length })}
-      >
-        <SspControlImplementationEditor
-          value={draft.controlImplementation}
-          onChange={(ci) => update({ ...draft, controlImplementation: ci })}
-          systemComponents={draft.systemImplementation.components}
-          catalogIndex={catalogIndex}
-          workspaceComponentDefs={compliantComponentDefs}
-          applyToScopes={applyToScopes}
-          onApplyByComponentField={applyByComponentField}
-        />
-      </CollapsibleSection>
-
-      <BackMatterEditor artifact={draft} onChange={update} />
+      <ArtifactTabs
+        type="systemSecurityPlan"
+        metadata={renderMetadata}
+        backMatter={() => <BackMatterEditor artifact={draft} onChange={update} />}
+        backMatterCount={draft.backMatter?.resources?.length ?? 0}
+        tabs={[
+          { id: 'import-profile', label: t('tab_import_profile'), render: renderImportProfile },
+          { id: 'characteristics', label: t('tab_characteristics'), render: renderCharacteristics },
+          {
+            id: 'implementation',
+            label: t('tab_implementation'),
+            count: draft.systemImplementation.components.length,
+            render: renderImplementation,
+          },
+          {
+            id: 'control-implementation',
+            label: t('tab_control_implementation'),
+            count: draft.controlImplementation.implementedRequirements.length,
+            render: renderControlImplementation,
+          },
+        ]}
+      />
 
       <div>
         <button type="button" data-testid="save-ssp" onClick={() => void save()} disabled={saving}>
           💾 {t('common_save')}
         </button>{' '}
         {!draft.metadata.title.trim() && <small>{t('cdef_title_required')}</small>}
-              <p data-testid="compliance-panel">
+        <p data-testid="compliance-panel">
           <ComplianceBadge report={draftCompliance} title={draft.metadata.title} />{' '}
           <small>{t('compliance_panel_draft_note')}</small>
         </p>

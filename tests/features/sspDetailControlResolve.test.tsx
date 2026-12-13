@@ -74,7 +74,7 @@ function renderDetail() {
 
 async function expandControlImpl() {
   const user = userEvent.setup();
-  await user.click(await screen.findByTestId('ssp-section-control-impl-toggle'));
+  await user.click(await screen.findByTestId('tab-control-implementation'));
 }
 
 describe('control | implementation table layout (ADR-0028)', () => {

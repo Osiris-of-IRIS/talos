@@ -94,6 +94,7 @@ describe('imports', () => {
     renderAt('/profiles/new');
     await user.type(screen.getByTestId('md-title'), 'My Profile');
 
+    await user.click(await screen.findByTestId('tab-imports'));
     await user.type(screen.getByTestId('profile-import-picker-input'), 'Grundschutz');
     await user.click(await screen.findByText('Grundschutz Test'));
     await user.click(screen.getByTestId('profile-import-add'));
@@ -114,6 +115,7 @@ describe('imports', () => {
     const user = userEvent.setup();
     renderAt('/profiles/new');
     await user.type(screen.getByTestId('md-title'), 'My Profile');
+    await user.click(await screen.findByTestId('tab-imports'));
     await user.type(screen.getByTestId('profile-import-picker-input'), 'Grundschutz');
     await user.click(await screen.findByText('Grundschutz Test'));
     await user.click(screen.getByTestId('profile-import-add'));
@@ -135,6 +137,7 @@ describe('imports', () => {
     const user = userEvent.setup();
     renderAt('/profiles/new');
     await user.type(screen.getByTestId('md-title'), 'My Profile');
+    await user.click(await screen.findByTestId('tab-imports'));
     await user.type(screen.getByTestId('profile-import-picker-input'), 'Grundschutz');
     await user.click(await screen.findByText('Grundschutz Test'));
     await user.click(screen.getByTestId('profile-import-add'));
@@ -152,6 +155,7 @@ describe('imports', () => {
     const user = userEvent.setup();
     renderAt('/profiles/new');
     await user.type(screen.getByTestId('md-title'), 'My Profile');
+    await user.click(await screen.findByTestId('tab-imports'));
     await user.type(screen.getByTestId('profile-import-picker-input'), 'Grundschutz');
     await user.click(await screen.findByText('Grundschutz Test'));
     await user.click(screen.getByTestId('profile-import-add'));
@@ -185,6 +189,7 @@ describe('imports', () => {
     const user = userEvent.setup();
     renderAt('/profiles/new');
     await user.type(screen.getByTestId('md-title'), 'My Profile');
+    await user.click(await screen.findByTestId('tab-imports'));
     await user.type(screen.getByTestId('profile-import-picker-input'), 'Baseline');
     await user.click(await screen.findByText('Baseline Profile'));
     await user.click(screen.getByTestId('profile-import-add'));
@@ -217,6 +222,7 @@ describe('imports', () => {
     const user = userEvent.setup();
     renderAt('/profiles/new');
     await user.type(screen.getByTestId('md-title'), 'My Profile');
+    await user.click(await screen.findByTestId('tab-imports'));
     await user.type(screen.getByTestId('profile-import-picker-input'), 'Broken');
     await user.click(await screen.findByText('Broken Profile'));
     await user.click(screen.getByTestId('profile-import-add'));
@@ -250,6 +256,7 @@ describe('imports', () => {
 
     // "Other Profile" already imports the editor profile, so importing it back would cycle —
     // it's excluded from the candidate list entirely, not offered then rejected.
+    await user.click(await screen.findByTestId('tab-imports'));
     await user.type(screen.getByTestId('profile-import-picker-input'), 'Other');
     await waitFor(() => expect(screen.queryByTestId('profile-import-picker-results')).not.toBeInTheDocument());
   });
@@ -260,6 +267,7 @@ describe('set-parameters', () => {
     const user = userEvent.setup();
     renderAt('/profiles/new');
     await user.type(screen.getByTestId('md-title'), 'My Profile');
+    await user.click(await screen.findByTestId('tab-modify'));
     await user.click(screen.getByTestId('profile-sp-add'));
     await user.type(screen.getByTestId('profile-sp-param-id'), 'ia-5.1_prm_2');
     await user.type(screen.getByTestId('profile-sp-values'), '14, 30');
@@ -274,6 +282,7 @@ describe('set-parameters', () => {
     renderAt('/profiles/new');
     await user.type(screen.getByTestId('md-title'), 'My Profile');
 
+    await user.click(await screen.findByTestId('tab-modify'));
     await user.click(screen.getByTestId('profile-sp-add'));
     const paramIdInputs1 = screen.getAllByTestId('profile-sp-param-id');
     await user.type(paramIdInputs1[0]!, 'p1');

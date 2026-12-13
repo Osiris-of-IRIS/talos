@@ -76,7 +76,7 @@ test('a non-compliant profile cannot be used as an SSP baseline; the UI says whi
   await page.getByTestId('profile-upload-input').setInputFiles(brokenProfile);
   await expect(page.getByTestId('profile-item')).toHaveCount(1);
 
-  await page.goto('/#/ssps/new');
+  await page.goto('/#/ssps/new?tab=import-profile');
   await page.getByTestId('ssp-import-profile-input').fill('Profile without');
   const option = page.getByTestId('es-result').filter({ hasText: 'Profile without imports' });
   await expect(option).toContainText('not OSCAL-compliant');

@@ -1,4 +1,7 @@
-// Component-definition editor (create + edit). Decision IDs: ADR-0003, ADR-0015 (feature IMPL-001, T-101).
+// Component-definition editor (create + edit), tabbed like the read page (ADR-0047): Metadata · Imports ·
+// Components · Capabilities (read-only) · Back-Matter. Decision IDs: ADR-0003, ADR-0015, ADR-0047 (feature IMPL-001, T-101).
+import { ArtifactTabs } from '@/features/shared/artifactPage/ArtifactTabs';
+import { CapabilitiesView } from './CapabilitiesView';
 import { useDraftCompliance } from '@/features/shared/compliance/useCompliance';
 import { ComplianceBadge } from '@/features/shared/compliance/ComplianceBadge';
 import { useInputGate } from '@/features/shared/compliance/useInputGate';
@@ -21,11 +24,14 @@ import { EntitySearchField } from '@/shared/EntitySearchField';
 import type { SearchItem } from '@/shared/useEntitySearch';
 import { ensureArtifactResource } from '@/models/backMatter';
 import { useWorkspaceComponentDefinitions } from '@/features/shared/useWorkspaceComponentDefinitions';
-import { resolveImport, wouldCreateCycle, unresolvedImportHrefs } from '@/data/componentImportResolution';
+import {
+  resolveImport,
+  wouldCreateCycle,
+  unresolvedImportHrefs,
+} from '@/data/componentImportResolution';
 import { syncUnresolvedReferences } from '@/data/unresolvedReferences';
 import { useSeedDefaultCreator } from '@/features/shared/useSeedDefaultCreator';
 import type { ComponentDefinition, DefinedComponent } from '@/models/componentDefinition';
-
 
 const repo = () => ArtifactRepository.forType<ComponentDefinition>('componentDefinition');
 
@@ -35,7 +41,9 @@ export function ComponentDefinitionEditorPage() {
   const { t } = useI18n();
   const catalogIndex = useCatalogIndex();
   const isNew = !uuid;
-  const [draft, setDraft] = useState<ComponentDefinition | null>(isNew ? createBlankComponentDefinition() : null);
+  const [draft, setDraft] = useState<ComponentDefinition | null>(
+    isNew ? createBlankComponentDefinition() : null,
+  );
   const [notFound, setNotFound] = useState(false);
   const [saving, setSaving] = useState(false);
   // Which components render their full editor vs. a collapsed summary row (item 2). A newly
@@ -135,7 +143,10 @@ export function ComponentDefinitionEditorPage() {
   }
 
   function requirementCount(c: DefinedComponent): number {
-    return (c.controlImplementations ?? []).reduce((sum, ci) => sum + ci.implementedRequirements.length, 0);
+    return (c.controlImplementations ?? []).reduce(
+      (sum, ci) => sum + ci.implementedRequirements.length,
+      0,
+    );
   }
 
   /** Ensures a back-matter resource identifying a picked catalog or profile (T-205) and returns
@@ -170,7 +181,11 @@ export function ComponentDefinitionEditorPage() {
     setDraft((prev) => {
       if (!prev) return prev;
       const next = structuredClone(prev);
-      const resourceUuid = ensureArtifactResource(next, target.uuid, target.artifact.metadata.title);
+      const resourceUuid = ensureArtifactResource(
+        next,
+        target.uuid,
+        target.artifact.metadata.title,
+      );
       (next.importComponentDefinitions ??= []).push({ href: `#${resourceUuid}` });
       return next;
     });
@@ -195,7 +210,11 @@ export function ComponentDefinitionEditorPage() {
     setDraft((prev) => {
       if (!prev) return prev;
       const next = structuredClone(prev);
-      const resourceUuid = ensureArtifactResource(next, target.uuid, target.artifact.metadata.title);
+      const resourceUuid = ensureArtifactResource(
+        next,
+        target.uuid,
+        target.artifact.metadata.title,
+      );
       next.importComponentDefinitions![idx]!.href = `#${resourceUuid}`;
       return next;
     });
@@ -247,7 +266,11 @@ export function ComponentDefinitionEditorPage() {
         toSave.uuid,
         'componentDefinitions',
         'import-component-definition',
-        unresolvedImportHrefs(toSave.importComponentDefinitions, toSave.backMatter, workspaceComponentDefs),
+        unresolvedImportHrefs(
+          toSave.importComponentDefinitions,
+          toSave.backMatter,
+          workspaceComponentDefs,
+        ),
       );
       navigate(`/component-definitions/${toSave.uuid}`);
     } finally {
@@ -258,27 +281,30 @@ export function ComponentDefinitionEditorPage() {
   const components = draft.components ?? [];
   const imports = draft.importComponentDefinitions ?? [];
   const importSearchItems: SearchItem[] = workspaceComponentDefs
-    .filter((w) => w.uuid !== draft.uuid && !wouldCreateCycle(draft.uuid, w.uuid, workspaceComponentDefs))
+    .filter(
+      (w) => w.uuid !== draft.uuid && !wouldCreateCycle(draft.uuid, w.uuid, workspaceComponentDefs),
+    )
     .map((w) => ({
       id: w.uuid,
       title: w.artifact.metadata.title,
       badge: [w.origin, importGate.markerFor(w.uuid)].filter(Boolean).join(' · '),
     }));
-  const unresolvedCount = unresolvedImportHrefs(imports, draft.backMatter, workspaceComponentDefs).length;
+  const unresolvedCount = unresolvedImportHrefs(
+    imports,
+    draft.backMatter,
+    workspaceComponentDefs,
+  ).length;
 
-  return (
-    <main data-testid="compdef-editor">
-      <p>
-        <Link to="/component-definitions">← {t('landing_feature_component_definitions')}</Link>
-      </p>
-      <h1>{isNew ? `➕ ${t('cdef_new')}` : `✎ ${t('cdef_edit_heading')}`}</h1>
-
-      <MetadataEditor artifact={draft} onChange={update} />
-
+  const renderImports = () => (
+    <>
       <fieldset>
         <legend>{t('cdef_imports_heading', { count: imports.length })}</legend>
         {unresolvedCount > 0 && (
-          <p role="status" data-testid="cdef-imports-unresolved-banner" style={{ color: 'var(--color-warning, #a15c00)' }}>
+          <p
+            role="status"
+            data-testid="cdef-imports-unresolved-banner"
+            style={{ color: 'var(--color-warning, #a15c00)' }}
+          >
             ⚠️ {t('cdef_imports_unresolved_banner', { count: unresolvedCount })}
           </p>
         )}
@@ -288,7 +314,9 @@ export function ComponentDefinitionEditorPage() {
             return (
               <li key={`${imp.href}-${i}`} data-testid="cdef-import-item">
                 {resolved ? (
-                  <Link to={`/component-definitions/${resolved.uuid}`}>{resolved.artifact.metadata.title}</Link>
+                  <Link to={`/component-definitions/${resolved.uuid}`}>
+                    {resolved.artifact.metadata.title}
+                  </Link>
                 ) : (
                   <span data-testid="cdef-import-unresolved" title={imp.href}>
                     ⚠️ {t('cdef_imports_unresolved')}
@@ -313,14 +341,20 @@ export function ComponentDefinitionEditorPage() {
                         onChange={(v) => setResolvePicks((prev) => ({ ...prev, [i]: v }))}
                       />
                     </label>{' '}
-                    <button type="button" data-testid="cdef-import-resolve" onClick={() => void resolveDanglingImport(i)}>
+                    <button
+                      type="button"
+                      data-testid="cdef-import-resolve"
+                      onClick={() => void resolveDanglingImport(i)}
+                    >
                       ✓ {t('cdef_imports_resolve_button')}
                     </button>{' '}
                   </>
                 )}
                 <button
                   type="button"
-                  aria-label={t('cdef_imports_remove_aria', { title: resolved?.artifact.metadata.title ?? imp.href })}
+                  aria-label={t('cdef_imports_remove_aria', {
+                    title: resolved?.artifact.metadata.title ?? imp.href,
+                  })}
                   data-testid="cdef-import-remove"
                   onClick={() => removeImport(i)}
                 >
@@ -350,94 +384,134 @@ export function ComponentDefinitionEditorPage() {
         )}
         {importGate.notice}
       </fieldset>
-
+    </>
+  );
+  const renderComponents = () => (
+    <>
       <fieldset>
         <legend>{t('compdef_components_count', { count: components.length })}</legend>
         {components.map((c, i) => {
           const isOpen = expanded.isExpanded(c.uuid);
           const reqCount = requirementCount(c);
           return (
-          <div key={c.uuid} className="collapsible-section" data-testid="compdef-edit-component">
-            <button
-              type="button"
-              className="collapsible-toggle"
-              data-testid="compdef-component-summary"
-              aria-expanded={isOpen}
-              aria-label={t(isOpen ? 'cdef_component_collapse_aria' : 'cdef_component_expand_aria', {
-                title: c.title,
-              })}
-              onClick={() => expanded.toggle(c.uuid)}
-            >
-              {isOpen ? '▾' : '▸'} {c.title} <small>[{c.type}]</small>{' '}
-              <small>· {t('cdef_component_requirements_count', { count: reqCount })}</small>
-            </button>
-            {isOpen && (
-              <div className="collapsible-body" data-testid="compdef-component-body">
-                <label>
-                  {t('md_title_label')}
-                  <input
-                    aria-label={t('cdef_field_component_title')}
-                    data-testid="component-title"
-                    value={c.title}
-                    onChange={(e) => patchComponent(i, (cc) => (cc.title = e.target.value))}
+            <div key={c.uuid} className="collapsible-section" data-testid="compdef-edit-component">
+              <button
+                type="button"
+                className="collapsible-toggle"
+                data-testid="compdef-component-summary"
+                aria-expanded={isOpen}
+                aria-label={t(
+                  isOpen ? 'cdef_component_collapse_aria' : 'cdef_component_expand_aria',
+                  {
+                    title: c.title,
+                  },
+                )}
+                onClick={() => expanded.toggle(c.uuid)}
+              >
+                {isOpen ? '▾' : '▸'} {c.title} <small>[{c.type}]</small>{' '}
+                <small>· {t('cdef_component_requirements_count', { count: reqCount })}</small>
+              </button>
+              {isOpen && (
+                <div className="collapsible-body" data-testid="compdef-component-body">
+                  <label>
+                    {t('md_title_label')}
+                    <input
+                      aria-label={t('cdef_field_component_title')}
+                      data-testid="component-title"
+                      value={c.title}
+                      onChange={(e) => patchComponent(i, (cc) => (cc.title = e.target.value))}
+                    />
+                  </label>
+                  <label>
+                    {t('cdef_component_type_label')}
+                    <DatalistInput
+                      ariaLabel={t('cdef_component_type_aria')}
+                      dataTestId="component-type"
+                      listId={`component-type-options-${c.uuid}`}
+                      options={componentTypeOptions(t)}
+                      value={c.type}
+                      onChange={(v) => patchComponent(i, (cc) => (cc.type = v))}
+                    />
+                  </label>
+                  <label>
+                    {t('common_description')}
+                    <MarkupEditor
+                      dataTestId="component-description"
+                      ariaLabel={t('cdef_field_component_description')}
+                      rows={5}
+                      value={c.description}
+                      onChange={(v) => patchComponent(i, (cc) => (cc.description = v))}
+                    />
+                  </label>
+                  <ControlImplementationsEditor
+                    value={c}
+                    onChange={(next) => patchComponent(i, (cc) => Object.assign(cc, next))}
+                    catalogIndex={catalogIndex}
+                    backMatter={draft.backMatter}
+                    onEnsureSource={ensureSource}
+                    admitSource={admitSource}
+                    sourceMarker={sourceGate.markerFor}
+                    sourceNotice={sourceGate.notice}
                   />
-                </label>
-                <label>
-                  {t('cdef_component_type_label')}
-                  <DatalistInput
-                    ariaLabel={t('cdef_component_type_aria')}
-                    dataTestId="component-type"
-                    listId={`component-type-options-${c.uuid}`}
-                    options={componentTypeOptions(t)}
-                    value={c.type}
-                    onChange={(v) => patchComponent(i, (cc) => (cc.type = v))}
-                  />
-                </label>
-                <label>
-                  {t('common_description')}
-                  <MarkupEditor
-                    dataTestId="component-description"
-                    ariaLabel={t('cdef_field_component_description')}
-                    rows={5}
-                    value={c.description}
-                    onChange={(v) => patchComponent(i, (cc) => (cc.description = v))}
-                  />
-                </label>
-                <ControlImplementationsEditor
-                  value={c}
-                  onChange={(next) => patchComponent(i, (cc) => Object.assign(cc, next))}
-                  catalogIndex={catalogIndex}
-                  backMatter={draft.backMatter}
-                  onEnsureSource={ensureSource}
-                  admitSource={admitSource}
-                  sourceMarker={sourceGate.markerFor}
-                  sourceNotice={sourceGate.notice}
-                />
-                <button
-                  type="button"
-                  aria-label={t('cdef_remove_component_aria', { title: c.title })}
-                  onClick={() => removeComponent(i)}
-                >
-                  🗑️ {t('cdef_remove_component_button')}
-                </button>
-              </div>
-            )}
-          </div>
+                  <button
+                    type="button"
+                    aria-label={t('cdef_remove_component_aria', { title: c.title })}
+                    onClick={() => removeComponent(i)}
+                  >
+                    🗑️ {t('cdef_remove_component_button')}
+                  </button>
+                </div>
+              )}
+            </div>
           );
         })}
         <button type="button" data-testid="add-component" onClick={addComponent}>
           ➕ {t('cdef_add_component')}
         </button>
       </fieldset>
+    </>
+  );
 
-      <BackMatterEditor artifact={draft} onChange={update} />
+  return (
+    <main data-testid="compdef-editor">
+      <p>
+        <Link to="/component-definitions">← {t('landing_feature_component_definitions')}</Link>
+      </p>
+      <h1>{isNew ? `➕ ${t('cdef_new')}` : `✎ ${t('cdef_edit_heading')}`}</h1>
+
+      <ArtifactTabs
+        type="componentDefinition"
+        metadata={() => <MetadataEditor artifact={draft} onChange={update} />}
+        backMatter={() => <BackMatterEditor artifact={draft} onChange={update} />}
+        backMatterCount={draft.backMatter?.resources?.length ?? 0}
+        tabs={[
+          { id: 'imports', label: t('tab_imports'), count: imports.length, render: renderImports },
+          {
+            id: 'components',
+            label: t('tab_components'),
+            count: components.length,
+            render: renderComponents,
+          },
+          {
+            id: 'capabilities',
+            label: t('tab_capabilities'),
+            count: draft.capabilities?.length ?? 0,
+            render: () => <CapabilitiesView cd={draft} readOnlyNote />,
+          },
+        ]}
+      />
 
       <div>
-        <button type="button" data-testid="save-compdef" onClick={() => void save()} disabled={saving}>
+        <button
+          type="button"
+          data-testid="save-compdef"
+          onClick={() => void save()}
+          disabled={saving}
+        >
           💾 {t('common_save')}
         </button>{' '}
         {!draft.metadata.title.trim() && <small>{t('cdef_title_required')}</small>}
-              <p data-testid="compliance-panel">
+        <p data-testid="compliance-panel">
           <ComplianceBadge report={draftCompliance} title={draft.metadata.title} />{' '}
           <small>{t('compliance_panel_draft_note')}</small>
         </p>

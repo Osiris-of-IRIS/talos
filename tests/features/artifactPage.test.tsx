@@ -44,7 +44,9 @@ const richMetadata = (title: string): Metadata => ({
   props: [{ name: 'keywords', value: 'ISMS', ns: 'https://bsi.bund.de/ns/sdt' }],
   links: [{ href: 'https://example.org/about', text: 'About page' }],
   roles: [{ id: 'creator', title: 'Creator' }],
-  parties: [{ uuid: partyUuid, type: 'person', name: 'Ada Lovelace', emailAddresses: ['ada@example.org'] }],
+  parties: [
+    { uuid: partyUuid, type: 'person', name: 'Ada Lovelace', emailAddresses: ['ada@example.org'] },
+  ],
   responsibleParties: [{ roleId: 'creator', partyUuids: [partyUuid] }],
   revisions: [{ version: '3.0.0', title: 'Previous release' }],
   remarks: 'Metadata <img src=x onerror="alert(1)"> remarks',
@@ -73,7 +75,12 @@ async function seedProfile(withContent = true) {
   const artifact: Profile = withContent
     ? { ...p, metadata: richMetadata('Rich Profile'), backMatter: richBackMatter }
     : { ...p, metadata: { ...p.metadata, title: 'Empty Profile' } };
-  await ArtifactRepository.forType<Profile>('profile').create({ uuid: p.uuid, type: 'profile', origin: 'user', artifact });
+  await ArtifactRepository.forType<Profile>('profile').create({
+    uuid: p.uuid,
+    type: 'profile',
+    origin: 'user',
+    artifact,
+  });
   return p.uuid;
 }
 
@@ -86,8 +93,21 @@ async function seedCdef() {
     artifact: {
       ...c,
       metadata: { ...c.metadata, title: 'Cdef' },
-      components: [{ uuid: '6f708192-abbc-4cde-8f0a-2b3c4d5e6f70', type: 'software', title: 'nginx', description: 'Web server' }],
-      capabilities: [{ uuid: '708192a3-bccd-4def-8a1b-3c4d5e6f7081', name: 'Web hosting', description: 'Hosts websites' }],
+      components: [
+        {
+          uuid: '6f708192-abbc-4cde-8f0a-2b3c4d5e6f70',
+          type: 'software',
+          title: 'nginx',
+          description: 'Web server',
+        },
+      ],
+      capabilities: [
+        {
+          uuid: '708192a3-bccd-4def-8a1b-3c4d5e6f7081',
+          name: 'Web hosting',
+          description: 'Hosts websites',
+        },
+      ],
     },
   });
   return c.uuid;
@@ -114,7 +134,10 @@ function renderAt(path: string) {
           <Route path="/profiles/:uuid/edit" element={<ProfileEditorPage />} />
           <Route path="/component-definitions/new" element={<ComponentDefinitionEditorPage />} />
           <Route path="/component-definitions/:uuid" element={<ComponentDefinitionDetailPage />} />
-          <Route path="/component-definitions/:uuid/edit" element={<ComponentDefinitionEditorPage />} />
+          <Route
+            path="/component-definitions/:uuid/edit"
+            element={<ComponentDefinitionEditorPage />}
+          />
           <Route path="/ssps/new" element={<SspEditorPage />} />
           <Route path="/ssps/:uuid" element={<SspDetailPage />} />
           <Route path="/ssps/:uuid/edit" element={<SspEditorPage />} />
@@ -126,8 +149,20 @@ function renderAt(path: string) {
 
 const tabIds = () => screen.getAllByRole('tab').map((t) => t.getAttribute('data-testid'));
 
-const PROFILE_TABS = ['tab-metadata', 'tab-imports', 'tab-groups', 'tab-modify', 'tab-back-matter'];
-const CDEF_TABS = ['tab-metadata', 'tab-imports', 'tab-components', 'tab-capabilities', 'tab-back-matter'];
+const PROFILE_TABS = [
+  'tab-metadata',
+  'tab-imports',
+  'tab-grouping',
+  'tab-modify',
+  'tab-back-matter',
+];
+const CDEF_TABS = [
+  'tab-metadata',
+  'tab-imports',
+  'tab-components',
+  'tab-capabilities',
+  'tab-back-matter',
+];
 const SSP_TABS = [
   'tab-metadata',
   'tab-import-profile',
@@ -198,11 +233,16 @@ describe('metadata view', () => {
     expect(within(view).getByTestId('metadata-document-ids')).toHaveTextContent('doc-id-42');
     expect(within(view).getByTestId('metadata-keywords')).toHaveTextContent('ISMS');
     expect(within(view).getByTestId('metadata-props')).toHaveTextContent('keywords');
-    expect(within(view).getByRole('link', { name: 'About page' })).toHaveAttribute('href', 'https://example.org/about');
+    expect(within(view).getByRole('link', { name: 'About page' })).toHaveAttribute(
+      'href',
+      'https://example.org/about',
+    );
     expect(within(view).getByTestId('metadata-roles')).toHaveTextContent('Creator');
     expect(within(view).getByTestId('metadata-parties')).toHaveTextContent('Ada Lovelace');
     expect(within(view).getByTestId('metadata-parties')).toHaveTextContent('ada@example.org');
-    expect(within(view).getByTestId('metadata-responsible-parties')).toHaveTextContent('Ada Lovelace');
+    expect(within(view).getByTestId('metadata-responsible-parties')).toHaveTextContent(
+      'Ada Lovelace',
+    );
     expect(within(view).getByTestId('metadata-revisions')).toHaveTextContent('Previous release');
     expect(within(view).getByTestId('metadata-remarks')).toBeInTheDocument();
     expect(view.querySelector('img')).toBeNull();
@@ -289,6 +329,8 @@ describe('editors: save and compliance on every tab', () => {
     const uuid = await seedSsp();
     renderAt(`/ssps/${uuid}/edit`);
     await screen.findByTestId('ssp-editor');
-    expect(within(screen.getByTestId('tabpanel-metadata')).getByTestId('ssp-groups-fieldset')).toBeVisible();
+    expect(
+      within(screen.getByTestId('tabpanel-metadata')).getByTestId('ssp-groups-fieldset'),
+    ).toBeVisible();
   });
 });
