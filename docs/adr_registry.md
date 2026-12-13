@@ -16,7 +16,7 @@ the order decisions were made.
 | [ADR-0009](adr/ADR-0009-oscal-markdown-rendering.md) | OSCAL Markdown Rendering Strategy | Approved | ADR-0009 |
 | [ADR-0010](adr/ADR-0010-color-palette.md) | Color Palette (OSCAL layers) | Approved | ADR-0010 |
 | [ADR-0011](adr/ADR-0011-ui-symbol-conventions.md) | UI Symbol Conventions | Approved | ADR-0011 |
-| [ADR-0012](adr/ADR-0012-i18n.md) | Internationalization (de/en) | Approved — amended by ADR-0041 (language in the user settings) | ADR-0012 |
+| [ADR-0012](adr/ADR-0012-i18n.md) | Internationalization (de/en) | Approved — amended by ADR-0041 (language in the user settings); amended by ADR-0052 (no internal references in UI text) | ADR-0012 |
 | [ADR-0013](adr/ADR-0013-entity-search-widget.md) | Shared Entity-Search Widget | Approved | ADR-0013 |
 | [ADR-0014](adr/ADR-0014-import-component-definition.md) | Import-Component-Definition Composition | Approved | ADR-0014 |
 | [ADR-0015](adr/ADR-0015-back-matter-resources.md) | Back-Matter Resource Management & Embedded-File Limits | Approved | ADR-0015 |
@@ -56,6 +56,7 @@ the order decisions were made.
 | [ADR-0049](adr/ADR-0049-toolchain-upgrade-dependency-hygiene.md) | Toolchain Upgrade (Vite 8, Vitest 5, React Router 7) and Dependency Hygiene | Approved — amends ADR-0002, ADR-0048; amended 2026-12-13 (React 19, ESLint 10 batch) | ADR-0049 |
 | [ADR-0050](adr/ADR-0050-apply-profile-modify-at-resolution.md) | Apply a Profile's Modify (Alters and Set-Parameters) at Resolution | Approved — amends ADR-0032 §5, ADR-0047 §6; §2 amended by ADR-0051 (constraints, guidelines) | ADR-0050 |
 | [ADR-0051](adr/ADR-0051-parameter-rendering.md) | Parameter Rendering — Full Statements, Value Precedence, Choices, Nested Params, Constraints | Approved — amends ADR-0016 §2/§3, ADR-0050 §2 | ADR-0051 |
+| [ADR-0052](adr/ADR-0052-no-internal-references-in-ui.md) | No Decision Records or Other Internal References in User-Facing Text | Approved — implementation pending (todo.md, medium); amends ADR-0012 | ADR-0052 |
 
 ## Notes
 
