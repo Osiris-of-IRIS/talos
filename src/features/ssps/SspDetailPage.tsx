@@ -14,7 +14,7 @@ import {
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
 import { ControlRef } from '@/features/shared/ControlRef';
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
-import { resolveControl } from '@/data/catalogResolution';
+import { resolveControlScoped } from '@/data/catalogResolution';
 import { viewerHref } from '@/config';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import { useWorkspaceProfiles } from '@/features/shared/useWorkspaceProfiles';
@@ -184,7 +184,10 @@ function ControlImplementationView({ ssp }: { ssp: SystemSecurityPlan }) {
         </thead>
         <tbody>
           {requirements.map((ir) => {
-            const resolved = catalogIndex ? resolveControl(catalogIndex, ir.controlId) : undefined;
+            // Through the SSP's import profile first, so its tailoring shows (ADR-0050 §5).
+            const resolved = catalogIndex
+              ? resolveControlScoped(catalogIndex, ssp.importProfile?.href, ir.controlId, ssp.backMatter)
+              : undefined;
             return (
               <tr key={ir.uuid} data-testid="ssp-requirement">
                 <td>

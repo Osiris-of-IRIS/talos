@@ -31,14 +31,23 @@ const profResource = 'e1e1e1e1-1111-4222-8333-444455556666';
 
 const catalog: Catalog = {
   uuid: catalogUuid,
-  metadata: { title: 'Cat', version: '1', oscalVersion: '1.2.3', lastModified: '2026-12-01T00:00:00Z' },
+  metadata: {
+    title: 'Cat',
+    version: '1',
+    oscalVersion: '1.2.3',
+    lastModified: '2026-12-01T00:00:00Z',
+  },
   controls: [
     {
       id: 'ac-1',
       title: 'Policy',
       params: [{ id: 'ac-1_prm_1', label: 'Frequency' }],
       parts: [
-        { id: 'ac-1_smt', name: 'statement', prose: 'Review the policy {{ insert: param, ac-1_prm_1 }}.' },
+        {
+          id: 'ac-1_smt',
+          name: 'statement',
+          prose: 'Review the policy {{ insert: param, ac-1_prm_1 }}.',
+        },
         { id: 'ac-1_gdn', name: 'guidance', prose: 'Original guidance.' },
       ],
     },
@@ -47,7 +56,12 @@ const catalog: Catalog = {
 
 const profile: Profile = {
   uuid: profileUuid,
-  metadata: { title: 'Tailored', version: '1', oscalVersion: '1.2.3', lastModified: '2026-12-01T00:00:00Z' },
+  metadata: {
+    title: 'Tailored',
+    version: '1',
+    oscalVersion: '1.2.3',
+    lastModified: '2026-12-01T00:00:00Z',
+  },
   imports: [{ href: `#${catResource}`, includeAll: {} }],
   merge: { asIs: true },
   modify: {
@@ -63,12 +77,24 @@ const profile: Profile = {
       },
     ],
   },
-  backMatter: { resources: [{ uuid: catResource, title: 'Cat', documentIds: [{ identifier: catalogUuid }] }] },
+  backMatter: {
+    resources: [{ uuid: catResource, title: 'Cat', documentIds: [{ identifier: catalogUuid }] }],
+  },
 };
 
 async function seed() {
-  await ArtifactRepository.forType<Catalog>('catalog').create({ uuid: catalogUuid, type: 'catalog', origin: 'user', artifact: catalog });
-  await ArtifactRepository.forType<Profile>('profile').create({ uuid: profileUuid, type: 'profile', origin: 'user', artifact: profile });
+  await ArtifactRepository.forType<Catalog>('catalog').create({
+    uuid: catalogUuid,
+    type: 'catalog',
+    origin: 'user',
+    artifact: catalog,
+  });
+  await ArtifactRepository.forType<Profile>('profile').create({
+    uuid: profileUuid,
+    type: 'profile',
+    origin: 'user',
+    artifact: profile,
+  });
 }
 
 function renderAt(path: string) {
@@ -107,7 +133,11 @@ describe('profile Modify tab shows the tailored control', () => {
     const { row } = await openAc1(user);
     expect(within(row).getByTestId('control-statement')).toHaveTextContent('quarterly');
     const parts = within(row).getByTestId('modify-tailored-parts');
-    expect(within(parts).getAllByTestId('modify-part').map((p) => p.textContent)).toEqual([
+    expect(
+      within(parts)
+        .getAllByTestId('modify-part')
+        .map((p) => p.textContent),
+    ).toEqual([
       expect.stringContaining('Review the policy'),
       expect.stringContaining('Profile guidance.'),
     ]);
@@ -122,7 +152,9 @@ describe('profile Modify tab shows the tailored control', () => {
     const diag = await screen.findByTestId('modify-diagnostics');
     expect(within(diag).getAllByTestId('modify-diagnostic')).toHaveLength(1);
     expect(diag).toHaveTextContent('missing-part');
-    const logged = warn.mock.calls.map((c) => String(c[0])).filter((s) => s.includes('profile_modify_unmatched'));
+    const logged = warn.mock.calls
+      .map((c) => JSON.stringify(c))
+      .filter((s) => s.includes('profile_modify_unmatched'));
     expect(logged).toHaveLength(1);
     expect(logged[0]).toContain('ADR-0050');
   });
@@ -137,14 +169,25 @@ describe('SSP and component-definition views use the tailored control', () => {
       importProfile: { href: `#${profResource}` },
       controlImplementation: {
         ...s.controlImplementation,
-        implementedRequirements: [{ uuid: 'f1f1f1f1-1111-4222-8333-444455556666', controlId: 'ac-1' }],
+        implementedRequirements: [
+          { uuid: 'f1f1f1f1-1111-4222-8333-444455556666', controlId: 'ac-1' },
+        ],
       },
-      backMatter: { resources: [{ uuid: profResource, title: 'Tailored', documentIds: [{ identifier: profileUuid }] }] },
+      backMatter: {
+        resources: [
+          { uuid: profResource, title: 'Tailored', documentIds: [{ identifier: profileUuid }] },
+        ],
+      },
     };
-    await ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').create({ uuid: s.uuid, type: 'systemSecurityPlan', origin: 'user', artifact: ssp });
+    await ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').create({
+      uuid: s.uuid,
+      type: 'systemSecurityPlan',
+      origin: 'user',
+      artifact: ssp,
+    });
     renderAt(`/ssps/${s.uuid}?tab=control-implementation`);
     const req = await screen.findByTestId('ssp-requirement');
-    expect(await within(req).findByText('quarterly')).toBeInTheDocument();
+    expect(await within(req).findByText('< quarterly >')).toBeInTheDocument();
   });
 
   it('component-definition with a profile source shows the profile value', async () => {
@@ -163,18 +206,33 @@ describe('SSP and component-definition views use the tailored control', () => {
               uuid: 'b2b2b2b2-1111-4222-8333-444455556666',
               source: `#${profResource}`,
               description: 'Impl',
-              implementedRequirements: [{ uuid: 'c2c2c2c2-1111-4222-8333-444455556666', controlId: 'ac-1', description: 'Done' }],
+              implementedRequirements: [
+                {
+                  uuid: 'c2c2c2c2-1111-4222-8333-444455556666',
+                  controlId: 'ac-1',
+                  description: 'Done',
+                },
+              ],
             },
           ],
         },
       ],
-      backMatter: { resources: [{ uuid: profResource, title: 'Tailored', documentIds: [{ identifier: profileUuid }] }] },
+      backMatter: {
+        resources: [
+          { uuid: profResource, title: 'Tailored', documentIds: [{ identifier: profileUuid }] },
+        ],
+      },
     };
-    await ArtifactRepository.forType<ComponentDefinition>('componentDefinition').create({ uuid: c.uuid, type: 'componentDefinition', origin: 'user', artifact: cd });
+    await ArtifactRepository.forType<ComponentDefinition>('componentDefinition').create({
+      uuid: c.uuid,
+      type: 'componentDefinition',
+      origin: 'user',
+      artifact: cd,
+    });
     const user = userEvent.setup();
     renderAt(`/component-definitions/${c.uuid}?tab=components`);
     await user.click(await screen.findByTestId('compdef-component-summary'));
     const req = await screen.findByTestId('compdef-requirement');
-    expect(await within(req).findByText('quarterly')).toBeInTheDocument();
+    expect(await within(req).findByText('< quarterly >')).toBeInTheDocument();
   });
 });

@@ -5,6 +5,7 @@
  * (T-102/`componentImportResolution.ts`) — same shared resolver (`backMatterReferenceResolution.ts`),
  * with a catalog pool and a profile pool tried in order at each tier.
  */
+import { applyProfileModify, type ControlTailoring, type ModifyDiagnostic } from '@/models/profileModify';
 import type { BackMatter } from '@/models/oscalBase';
 import type { Catalog } from '@/models/catalog';
 import type { Control } from '@/models/control';
@@ -121,6 +122,15 @@ export interface ProfileControlsResolution {
   hasUnresolved: boolean;
 }
 
+/** The effective set *with* this profile's own `modify` applied (ADR-0050): `controlsById` is the
+ * tailored set; `untailoredControlsById` the selection before this profile's own modify (imported
+ * profiles are already tailored); `diagnostics`/`tailoring` describe this profile's own modify. */
+export interface ProfileEffectiveResolution extends ProfileControlsResolution {
+  untailoredControlsById: Map<string, Control>;
+  diagnostics: ModifyDiagnostic[];
+  tailoring: Map<Control, ControlTailoring>;
+}
+
 export interface ProfileImportControlsResolution extends ProfileControlsResolution {
   /** Every control the import's *source* resolves to, before this import's own excludes are
    * applied — needed to look up an excluded control's own display info (the profile detail page,
@@ -132,9 +142,9 @@ export interface ProfileImportControlsResolution extends ProfileControlsResoluti
  * One import's own contribution to a profile's effective control set (ADR-0032 §5/§7, T-206):
  * a catalog-sourced import contributes its own `indexCatalogControls` map directly; a
  * profile-sourced import recursively resolves *that* profile's own effective set first, via
- * `resolveProfileEffectiveControls`. `merge`/`modify` don't affect which controls make it through
- * (merge is fixed `as-is` for v1, ADR-0032 §6), so only this one import's own
- * `includeAll`/`includeControls`/`excludeControls` matter. `visited` guards recursive
+ * `resolveProfileEffectiveControls` — tailored by that profile's modify (ADR-0050). Which controls
+ * make it through depends only on this one import's own `includeAll`/`includeControls`/
+ * `excludeControls`. `visited` guards recursive
  * profile-of-profile resolution against a cycle in already-stored data (see
  * `resolveProfileEffectiveControls`'s doc comment).
  */
@@ -178,7 +188,8 @@ export function resolveProfileImportControls(
 
 /**
  * A profile's own effective control set (ADR-0032 §5/§7, T-206) — every import's own contribution
- * (`resolveProfileImportControls`) merged together. `visited` (the chain of profile uuids walked
+ * (`resolveProfileImportControls`) merged together, then tailored by the profile's own `modify`
+ * (`applyProfileModify`, ADR-0050). `visited` (the chain of profile uuids walked
  * so far) guards against a cycle in already-stored data — not just at add-time
  * (`wouldCreateProfileCycle`, used when a *new* import is picked in the editor); a cycle here just
  * stops the walk and flags `hasUnresolved`, never loops forever.
@@ -188,8 +199,10 @@ export function resolveProfileEffectiveControls(
   catalogs: StoredArtifact<Catalog>[],
   profiles: StoredArtifact<Profile>[],
   visited: Set<string> = new Set(),
-): ProfileControlsResolution {
-  if (visited.has(profile.uuid)) return { controlsById: new Map(), hasUnresolved: true };
+): ProfileEffectiveResolution {
+  if (visited.has(profile.uuid)) {
+    return { controlsById: new Map(), untailoredControlsById: new Map(), hasUnresolved: true, diagnostics: [], tailoring: new Map() };
+  }
   const nextVisited = new Set(visited).add(profile.uuid);
 
   const controlsById = new Map<string, Control>();
@@ -201,7 +214,14 @@ export function resolveProfileEffectiveControls(
     for (const [id, control] of importResolution.controlsById) controlsById.set(id, control);
   }
 
-  return { controlsById, hasUnresolved };
+  const tailored = applyProfileModify(controlsById, profile.modify);
+  return {
+    controlsById: tailored.controlsById,
+    untailoredControlsById: controlsById,
+    hasUnresolved,
+    diagnostics: tailored.diagnostics,
+    tailoring: tailored.tailoring,
+  };
 }
 
 export interface ProfileControlResolution {

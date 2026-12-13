@@ -833,5 +833,14 @@
   "cdef_capability_control_implementations": "{count} implemented requirements",
 
   "ssp_implementation_none": "No components or inventory items yet.",
-  "ssp_requirements_none": "No implemented requirements yet."
+  "ssp_requirements_none": "No implemented requirements yet.",
+
+  "modify_part_added": "added by this profile",
+  "modify_tailored_heading": "Tailored control",
+  "modify_removed_item": "removed {item}: {label}",
+  "modify_diagnostics_heading": "Some alters match nothing and have no effect:",
+  "modify_diag_remove_unmatched": "{control}: remove {remove} matches nothing",
+  "modify_diag_add_target_unmatched": "{control}: no part or param with id {id} to add next to",
+  "modify_diag_control_unmatched": "{control}: control is not in the resolved set",
+  "modify_diag_param_unmatched": "{id}: no resolved control has this parameter"
 }

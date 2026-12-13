@@ -379,6 +379,8 @@ export function SspEditorPage() {
         onChange={(ci) => update({ ...draft, controlImplementation: ci })}
         systemComponents={draft.systemImplementation.components}
         catalogIndex={catalogIndex}
+        importProfileHref={draft.importProfile?.href}
+        backMatter={draft.backMatter}
         workspaceComponentDefs={compliantComponentDefs}
         applyToScopes={applyToScopes}
         onApplyByComponentField={applyByComponentField}

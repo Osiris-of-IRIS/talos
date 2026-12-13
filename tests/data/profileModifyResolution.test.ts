@@ -41,7 +41,12 @@ const base = stored('aaaaaaaa-0000-4000-8000-000000000001', 'profile', {
   imports: [{ href: `#${catalogUuid}`, includeAll: {} }],
   modify: {
     setParameters: [{ paramId: 'ac-1_prm_1', values: ['monthly'] }],
-    alters: [{ controlId: 'ac-1', adds: [{ position: 'ending', parts: [{ name: 'base-note', prose: 'From base.' }] }] }],
+    alters: [
+      {
+        controlId: 'ac-1',
+        adds: [{ position: 'ending', parts: [{ name: 'base-note', prose: 'From base.' }] }],
+      },
+    ],
   },
 } as Profile);
 
@@ -104,7 +109,9 @@ describe('resolveControlScoped (SSP / component-definition lookups)', () => {
   });
 
   it('falls back to any catalog when the source does not resolve or lacks the control', () => {
-    expect(resolveControlScoped(index, '#unknown', 'ac-1')?.control.params![0]!.values).toBeUndefined();
+    expect(
+      resolveControlScoped(index, '#unknown', 'ac-1')?.control.params![0]!.values,
+    ).toBeUndefined();
     expect(resolveControlScoped(index, undefined, 'ac-2')?.control.title).toBe('Accounts');
   });
 });

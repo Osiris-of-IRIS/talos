@@ -15,7 +15,12 @@ function ac1(): Control {
     id: 'ac-1',
     title: 'Policy',
     params: [
-      { id: 'ac-1_prm_1', label: 'Frequency', select: { choice: ['monthly', 'yearly'] }, props: [{ name: 'a', value: '1' }] },
+      {
+        id: 'ac-1_prm_1',
+        label: 'Frequency',
+        select: { choice: ['monthly', 'yearly'] },
+        props: [{ name: 'a', value: '1' }],
+      },
       { id: 'ac-1_prm_2', class: 'drop-me' },
     ],
     props: [
@@ -45,8 +50,10 @@ function index(...controls: Control[]): Map<string, Control> {
   return m;
 }
 
-const run = (modify: Modify | undefined, controls = index(ac1(), { id: 'ac-2', title: 'Accounts' })) =>
-  applyProfileModify(controls, modify);
+const run = (
+  modify: Modify | undefined,
+  controls = index(ac1(), { id: 'ac-2', title: 'Accounts' }),
+) => applyProfileModify(controls, modify);
 
 describe('no modify', () => {
   it('returns the same control objects and no diagnostics', () => {
@@ -58,7 +65,7 @@ describe('no modify', () => {
 });
 
 describe('set-parameters', () => {
-  it('replaces values/label/usage/select/class/remarks and appends props/links', () => {
+  it('replaces values/label/usage/class/remarks, drops select for values, appends props/links', () => {
     const r = run({
       setParameters: [
         {
@@ -66,7 +73,6 @@ describe('set-parameters', () => {
           values: ['monthly'],
           label: 'How often',
           usage: 'Use wisely',
-          select: { howMany: 'one', choice: ['monthly'] },
           class: 'tailored',
           remarks: 'note',
           props: [{ name: 'b', value: '2' }],
@@ -79,18 +85,34 @@ describe('set-parameters', () => {
       label: 'How often',
       usage: 'Use wisely',
       values: ['monthly'],
-      select: { howMany: 'one', choice: ['monthly'] },
       class: 'tailored',
       remarks: 'note',
-      props: [{ name: 'a', value: '1' }, { name: 'b', value: '2' }],
+      props: [
+        { name: 'a', value: '1' },
+        { name: 'b', value: '2' },
+      ],
       links: [{ href: '#x' }],
     });
+  });
+
+  it('a set-parameter with select replaces the select and drops values', () => {
+    const c = ac1();
+    c.params![0]!.values = ['yearly'];
+    delete c.params![0]!.select;
+    const r = applyProfileModify(index(c), {
+      setParameters: [{ paramId: 'ac-1_prm_1', select: { howMany: 'one', choice: ['a', 'b'] } }],
+    });
+    const p = r.controlsById.get('ac-1')!.params![0]!;
+    expect(p.select).toEqual({ howMany: 'one', choice: ['a', 'b'] });
+    expect(p.values).toBeUndefined();
   });
 
   it('a set-parameter without values keeps the param values', () => {
     const c = ac1();
     c.params![0]!.values = ['yearly'];
-    const r = applyProfileModify(index(c), { setParameters: [{ paramId: 'ac-1_prm_1', label: 'X' }] });
+    const r = applyProfileModify(index(c), {
+      setParameters: [{ paramId: 'ac-1_prm_1', label: 'X' }],
+    });
     expect(r.controlsById.get('ac-1')!.params![0]!.values).toEqual(['yearly']);
   });
 
@@ -116,7 +138,11 @@ describe('immutability and dual keys', () => {
   });
 
   it('finds the control of an alter by its alt-identifier key', () => {
-    const r = run({ alters: [{ controlId: '_11111111-1111-4111-8111-111111111111', adds: [{ title: 'Renamed' }] }] });
+    const r = run({
+      alters: [
+        { controlId: '_11111111-1111-4111-8111-111111111111', adds: [{ title: 'Renamed' }] },
+      ],
+    });
     expect(r.controlsById.get('ac-1')!.title).toBe('Renamed');
   });
 });
@@ -125,34 +151,52 @@ describe('alters: removes', () => {
   const parts = (r: ReturnType<typeof run>) => r.controlsById.get('ac-1')!.parts!.map((p) => p.id);
 
   it('by-name removes parts and props', () => {
-    const r = run({ alters: [{ controlId: 'ac-1', removes: [{ byName: 'guidance' }, { byName: 'sort-id' }] }] });
+    const r = run({
+      alters: [{ controlId: 'ac-1', removes: [{ byName: 'guidance' }, { byName: 'sort-id' }] }],
+    });
     expect(parts(r)).toEqual(['ac-1_smt']);
     expect(r.controlsById.get('ac-1')!.props!.map((p) => p.name)).toEqual(['alt-identifier']);
   });
 
   it('by-id removes nested parts and params', () => {
-    const r = run({ alters: [{ controlId: 'ac-1', removes: [{ byId: 'ac-1_smt.a' }, { byId: 'ac-1_prm_2' }] }] });
+    const r = run({
+      alters: [{ controlId: 'ac-1', removes: [{ byId: 'ac-1_smt.a' }, { byId: 'ac-1_prm_2' }] }],
+    });
     expect(r.controlsById.get('ac-1')!.parts![0]!.parts).toBeUndefined();
     expect(r.controlsById.get('ac-1')!.params!.map((p) => p.id)).toEqual(['ac-1_prm_1']);
   });
 
   it('by-class, by-ns and by-item-name', () => {
-    expect(parts(run({ alters: [{ controlId: 'ac-1', removes: [{ byClass: 'bsi' }] }] }))).toEqual(['ac-1_smt']);
-    const ns = run({ alters: [{ controlId: 'ac-1', removes: [{ byNs: 'https://example.org/ns' }] }] });
+    expect(parts(run({ alters: [{ controlId: 'ac-1', removes: [{ byClass: 'bsi' }] }] }))).toEqual([
+      'ac-1_smt',
+    ]);
+    const ns = run({
+      alters: [{ controlId: 'ac-1', removes: [{ byNs: 'https://example.org/ns' }] }],
+    });
     expect(ns.controlsById.get('ac-1')!.props).toHaveLength(1);
     const links = run({ alters: [{ controlId: 'ac-1', removes: [{ byItemName: 'link' }] }] });
     expect(links.controlsById.get('ac-1')!.links).toBeUndefined();
   });
 
   it('all criteria of one remove must match', () => {
-    const r = run({ alters: [{ controlId: 'ac-1', removes: [{ byName: 'guidance', byClass: 'other' }] }] });
+    const r = run({
+      alters: [{ controlId: 'ac-1', removes: [{ byName: 'guidance', byClass: 'other' }] }],
+    });
     expect(parts(r)).toEqual(['ac-1_smt', 'ac-1_gdn']);
-    expect(r.diagnostics).toEqual([{ code: 'alter-remove-unmatched', controlId: 'ac-1', remove: { byName: 'guidance', byClass: 'other' } }]);
+    expect(r.diagnostics).toEqual([
+      {
+        code: 'alter-remove-unmatched',
+        controlId: 'ac-1',
+        remove: { byName: 'guidance', byClass: 'other' },
+      },
+    ]);
   });
 
   it('records what was removed for display', () => {
     const r = run({ alters: [{ controlId: 'ac-1', removes: [{ byName: 'guidance' }] }] });
-    expect(r.tailoring.get(r.controlsById.get('ac-1')!)!.removed).toEqual([{ itemName: 'part', label: 'guidance (ac-1_gdn)' }]);
+    expect(r.tailoring.get(r.controlsById.get('ac-1')!)!.removed).toEqual([
+      { itemName: 'part', label: 'guidance (ac-1_gdn)' },
+    ]);
   });
 });
 
@@ -163,14 +207,27 @@ describe('alters: adds', () => {
         {
           controlId: 'ac-1',
           adds: [
-            { position: 'ending', parts: [{ name: 'assessment', prose: 'Check.' }], props: [{ name: 'p', value: 'v' }] },
-            { position: 'starting', parts: [{ name: 'overview', prose: 'Intro.' }], title: 'Policy (tailored)' },
+            {
+              position: 'ending',
+              parts: [{ name: 'assessment', prose: 'Check.' }],
+              props: [{ name: 'p', value: 'v' }],
+            },
+            {
+              position: 'starting',
+              parts: [{ name: 'overview', prose: 'Intro.' }],
+              title: 'Policy (tailored)',
+            },
           ],
         },
       ],
     });
     const c = r.controlsById.get('ac-1')!;
-    expect(c.parts!.map((p) => p.name)).toEqual(['overview', 'statement', 'guidance', 'assessment']);
+    expect(c.parts!.map((p) => p.name)).toEqual([
+      'overview',
+      'statement',
+      'guidance',
+      'assessment',
+    ]);
     expect(c.props!.at(-1)).toEqual({ name: 'p', value: 'v' });
     expect(c.title).toBe('Policy (tailored)');
     expect(r.tailoring.get(c)!.addedParts.map((p) => p.name)).toEqual(['assessment', 'overview']);
@@ -200,14 +257,28 @@ describe('alters: adds', () => {
   });
 
   it('before/after by-id a param insert params next to it', () => {
-    const r = run({ alters: [{ controlId: 'ac-1', adds: [{ position: 'before', byId: 'ac-1_prm_2', params: [{ id: 'new_prm' }] }] }] });
-    expect(r.controlsById.get('ac-1')!.params!.map((p) => p.id)).toEqual(['ac-1_prm_1', 'new_prm', 'ac-1_prm_2']);
+    const r = run({
+      alters: [
+        {
+          controlId: 'ac-1',
+          adds: [{ position: 'before', byId: 'ac-1_prm_2', params: [{ id: 'new_prm' }] }],
+        },
+      ],
+    });
+    expect(r.controlsById.get('ac-1')!.params!.map((p) => p.id)).toEqual([
+      'ac-1_prm_1',
+      'new_prm',
+      'ac-1_prm_2',
+    ]);
   });
 
   it('reports an add whose by-id is not found and an alter for an unknown control', () => {
     const r = run({
       alters: [
-        { controlId: 'ac-1', adds: [{ position: 'after', byId: 'missing', parts: [{ name: 'x' }] }] },
+        {
+          controlId: 'ac-1',
+          adds: [{ position: 'after', byId: 'missing', parts: [{ name: 'x' }] }],
+        },
         { controlId: 'zz-9', removes: [{ byName: 'guidance' }] },
       ],
     });
@@ -235,13 +306,20 @@ describe('schema validity', () => {
         {
           controlId: 'ac-1',
           removes: [{ byName: 'guidance' }],
-          adds: [{ position: 'after', byId: 'ac-1_smt', parts: [{ name: 'item', prose: 'Added.' }] }],
+          adds: [
+            { position: 'after', byId: 'ac-1_smt', parts: [{ name: 'item', prose: 'Added.' }] },
+          ],
         },
       ],
     });
     const catalog: Catalog = {
       uuid: '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d',
-      metadata: { title: 'Tailored', version: '1', oscalVersion: '1.2.3', lastModified: '2026-12-13T12:00:00Z' },
+      metadata: {
+        title: 'Tailored',
+        version: '1',
+        oscalVersion: '1.2.3',
+        lastModified: '2026-12-13T12:00:00Z',
+      },
       controls: [r.controlsById.get('ac-1')!],
     };
     const report = await checkArtifactCompliance('catalog', catalog);

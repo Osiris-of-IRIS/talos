@@ -323,3 +323,17 @@ export async function loadCatalogIndex(): Promise<CatalogIndex> {
 export function resolveControl(index: CatalogIndex, controlId: string): ResolvedControl | undefined {
   return index.byControlId.get(normalizeControlIdKey(controlId));
 }
+
+/**
+ * Resolve a control through a `source` first — an SSP's import-profile href or a
+ * control-implementation's `source`, so a profile's tailoring (ADR-0050 §5) shows — then, when
+ * that source does not resolve or lacks the control, through any workspace catalog as before.
+ */
+export function resolveControlScoped(
+  index: CatalogIndex,
+  source: string | undefined,
+  controlId: string,
+  backMatter?: BackMatter,
+): ResolvedControl | undefined {
+  return (source ? resolveControlForSource(index, source, controlId, backMatter) : undefined) ?? resolveControl(index, controlId);
+}

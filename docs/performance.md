@@ -66,6 +66,10 @@ Decision IDs: ADR-0002. Verification: todo T-503.
   tabs, catalog page, Groups/Modify, ~80 locale keys per language) — inside the 250 KB budget.
 - **Toolchain upgrade (ADR-0049, 2026-12-13):** Vite 8 (Rolldown) builds in ≈ 0.8 s instead of
   5.7 s; app shell **168.8 KB gzip** (−6.1 KB vs. 0.2.0).
+- **Profile modify at resolution (ADR-0050):** one `structuredClone` per tailored control plus one
+  param-id index per resolution — linear in the selection; an unmodified profile returns its
+  selection untouched (no copy). The profile editor still resolves on every render (see above).
+  App shell 171.1 KB gzip (+2.3 KB vs. 0.2.1).
 - Vite bundle-size report in CI; fail the build if the shell budget regresses.
 - Lighthouse (Playwright) run for TTI on the landing route.
 - Micro-benchmarks for codec round-trip and IndexedDB queries on representative BSI fixtures.

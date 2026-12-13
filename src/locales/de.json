@@ -833,5 +833,14 @@
   "cdef_capability_control_implementations": "{count} umgesetzte Anforderungen",
 
   "ssp_implementation_none": "Noch keine Komponenten oder Inventareinträge.",
-  "ssp_requirements_none": "Noch keine umgesetzten Anforderungen."
+  "ssp_requirements_none": "Noch keine umgesetzten Anforderungen.",
+
+  "modify_part_added": "von diesem Profil hinzugefügt",
+  "modify_tailored_heading": "Angepasstes Control",
+  "modify_removed_item": "entfernt ({item}): {label}",
+  "modify_diagnostics_heading": "Einige Alters treffen nichts und wirken nicht:",
+  "modify_diag_remove_unmatched": "{control}: Entfernen {remove} trifft nichts",
+  "modify_diag_add_target_unmatched": "{control}: kein Teil oder Parameter mit der ID {id}, neben dem hinzugefügt werden kann",
+  "modify_diag_control_unmatched": "{control}: Control ist nicht in der aufgelösten Menge",
+  "modify_diag_param_unmatched": "{id}: kein aufgelöstes Control hat diesen Parameter"
 }

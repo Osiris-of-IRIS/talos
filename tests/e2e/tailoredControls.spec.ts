@@ -22,14 +22,18 @@ test('profile tailoring shows in the SSP and on the Modify tab', async ({ page }
   await page.getByTestId('ssp-upload-input').setInputFiles(data('ssp-on-tailored-profile.json'));
   await page.getByTestId('ssp-item').getByText('SSP on the tailored profile').click();
   await page.getByTestId('tab-control-implementation').click();
-  await expect(page.getByTestId('ssp-requirement')).toContainText('der Informationssicherheitsbeauftragten');
+  await expect(page.getByTestId('ssp-requirement')).toContainText(
+    'der Informationssicherheitsbeauftragten',
+  );
 
   await page.goto('/#/profiles');
   await page.getByTestId('profile-item').getByText('Tailored Kernel Profile').click();
   await page.getByTestId('tab-modify').click();
   await page.getByTestId('modify-control-toggle').click();
   await expect(page.getByTestId('modify-part-added')).toHaveCount(1);
-  await expect(page.getByTestId('modify-tailored-parts')).toContainText('Zusatzhinweis aus dem Profil.');
+  await expect(page.getByTestId('modify-tailored-parts')).toContainText(
+    'Zusatzhinweis aus dem Profil.',
+  );
 });
 
 test.afterEach(async ({ page }) => {

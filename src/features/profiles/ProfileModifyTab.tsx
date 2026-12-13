@@ -1,18 +1,23 @@
 // Profile "Modify" tab (ADR-0047 §6, PO Q4): the resolved control set with each control's params
 // (values set by the profile) and alters; editable in the editor. Set-parameters and alters outside
-// the resolved set are listed and kept. Alters are listed, not applied to the control text.
+// the resolved set are listed and kept. Each control is shown as tailored (ADR-0050 §5): added parts
+// marked, removed items listed, unmatched alters warned about and logged.
 // Rows are collapsed: a resolved Grundschutz++ profile has ≈ 1,000 controls. Decision IDs:
-// ADR-0047, ADR-0032, ADR-0016, ADR-0038.
-import { useState, type ReactNode } from 'react';
+// ADR-0047, ADR-0050, ADR-0032, ADR-0016, ADR-0038.
+import { useEffect, useState, type ReactNode } from 'react';
 import { useI18n } from '@/shared/i18n';
 import { useExpandedSet } from '@/shared/useExpandedSet';
 import { CommaListInput } from '@/shared/CommaListInput';
 import { MarkupView } from '@/shared/MarkupView';
+import { Markup } from '@/shared/Markup';
+import { logger } from '@/shared/logger';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
 import { ControlRef } from '@/features/shared/ControlRef';
 import { EmptyTab } from '@/features/shared/artifactPage/ArtifactTabs';
 import { uniqueCatalogControlEntries } from '@/data/catalogResolution';
-import { controlMatchesSearch, getControlHeadline } from '@/models/controlDisplay';
+import { controlMatchesSearch, getControlHeadline, toSegments } from '@/models/controlDisplay';
+import type { ControlTailoring, ModifyDiagnostic } from '@/models/profileModify';
+import type { ProfileEffectiveResolution } from '@/data/profileImportResolution';
 import {
   addAlterPart,
   addAlterRemove,
@@ -24,7 +29,7 @@ import {
   unresolvedTailoring,
 } from '@/models/profileTailoring';
 import type { Alter, AlterPosition, AlterRemove, Profile } from '@/models/profile';
-import type { Control, Parameter } from '@/models/control';
+import type { Control, Parameter, Part } from '@/models/control';
 
 type Update = (fn: (p: Profile) => Profile) => void;
 
@@ -255,27 +260,121 @@ function AlterForms({ controlId, update }: { controlId: string; update: Update }
   );
 }
 
+/** The tailored control's parts (ADR-0050 §5), params resolved in prose, added parts marked. */
+function TailoredParts({
+  control,
+  tailoring,
+}: {
+  control: Control;
+  tailoring: ControlTailoring | undefined;
+}) {
+  const { t } = useI18n();
+  const added = new Set(tailoring?.addedParts ?? []);
+  const renderParts = (parts: Part[] | undefined): ReactNode =>
+    parts?.length ? (
+      <ul>
+        {parts.map((p, i) => (
+          <li key={p.id ?? `${p.name}-${i}`} data-testid="modify-part">
+            <code>{p.name}</code>
+            {p.title && (
+              <>
+                {' '}
+                <strong>
+                  <MarkupView value={p.title} />
+                </strong>
+              </>
+            )}
+            {added.has(p) && (
+              <small className="modify-part-added" data-testid="modify-part-added">
+                {' '}
+                ➕ {t('modify_part_added')}
+              </small>
+            )}
+            {p.prose && (
+              <div>
+                {toSegments(p.prose, control.params).map((seg, k) =>
+                  seg.type === 'param' ? (
+                    <span key={k} className="control-param">
+                      {seg.text}
+                    </span>
+                  ) : (
+                    <Markup key={k} value={seg.text} />
+                  ),
+                )}
+              </div>
+            )}
+            {renderParts(p.parts)}
+          </li>
+        ))}
+      </ul>
+    ) : null;
+  return (
+    <div data-testid="modify-tailored-parts">
+      <h4>{t('modify_tailored_heading')}</h4>
+      {renderParts(control.parts)}
+      {(tailoring?.removed ?? []).length > 0 && (
+        <ul>
+          {tailoring!.removed.map((r, i) => (
+            <li key={i} data-testid="modify-removed-item">
+              ✕ {t('modify_removed_item', { item: r.itemName, label: r.label })}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function diagnosticText(d: ModifyDiagnostic, t: ReturnType<typeof useI18n>['t']): string {
+  switch (d.code) {
+    case 'alter-remove-unmatched':
+      return t('modify_diag_remove_unmatched', {
+        control: d.controlId,
+        remove: describeRemove(d.remove),
+      });
+    case 'alter-add-target-unmatched':
+      return t('modify_diag_add_target_unmatched', { control: d.controlId, id: d.byId });
+    case 'alter-control-unmatched':
+      return t('modify_diag_control_unmatched', { control: d.controlId });
+    case 'set-parameter-unmatched':
+      return t('modify_diag_param_unmatched', { id: d.paramId });
+  }
+}
+
 interface Props {
   profile: Profile;
-  /** The profile's resolved control set (`resolveProfileEffectiveControls`, dual-keyed, ADR-0021). */
-  controlsById: Map<string, Control>;
-  hasUnresolved: boolean;
+  /** The profile's resolution (`resolveProfileEffectiveControls`, ADR-0050): the untailored
+   * selection drives the editable rows, the tailored set is what each row displays. */
+  resolution: ProfileEffectiveResolution;
   /** Present in the editor; absent on the read page. */
   update?: Update;
   /** The editor's full set-parameters list, rendered below the controls. */
   setParametersEditor?: ReactNode;
 }
 
-export function ProfileModifyTab({
-  profile,
-  controlsById,
-  hasUnresolved,
-  update,
-  setParametersEditor,
-}: Props) {
+export function ProfileModifyTab({ profile, resolution, update, setParametersEditor }: Props) {
   const { t } = useI18n();
   const [filter, setFilter] = useState('');
   const expanded = useExpandedSet();
+  const controlsById = resolution.untailoredControlsById;
+  const hasUnresolved = resolution.hasUnresolved;
+  // Unknown controls/params have their own lists below; the rest is listed here (ADR-0050 §4).
+  const shownDiagnostics = resolution.diagnostics.filter(
+    (d) => d.code === 'alter-remove-unmatched' || d.code === 'alter-add-target-unmatched',
+  );
+  // Logged once per change, and only when every import resolved: before the workspace has loaded
+  // (or with a dangling import) every alter looks unmatched.
+  const diagnosticsKey = hasUnresolved ? '[]' : JSON.stringify(resolution.diagnostics);
+  useEffect(() => {
+    const diagnostics = JSON.parse(diagnosticsKey) as ModifyDiagnostic[];
+    if (diagnostics.length === 0) return;
+    logger.warn('Profile modify has entries that match nothing', ['ADR-0050'], {
+      event: 'profile_modify_unmatched',
+      component: 'ProfileModifyTab',
+      count: diagnostics.length,
+      codes: diagnostics.map((d) => d.code),
+    });
+  }, [diagnosticsKey]);
   const entries = uniqueCatalogControlEntries(controlsById);
   const rows = entries.filter(([id, c]) => controlMatchesSearch(id, c, filter));
   const alters = profile.modify?.alters ?? [];
@@ -294,6 +393,18 @@ export function ProfileModifyTab({
         <p className="artifact-warning" role="status">
           ⚠️ {t('modify_unresolved_hint')}
         </p>
+      )}
+      {shownDiagnostics.length > 0 && (
+        <div className="artifact-warning" role="status" data-testid="modify-diagnostics">
+          ⚠️ {t('modify_diagnostics_heading')}
+          <ul>
+            {shownDiagnostics.map((d, i) => (
+              <li key={i} data-testid="modify-diagnostic">
+                {diagnosticText(d, t)}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {entries.length === 0 ? (
         <EmptyTab>{t('modify_no_controls')}</EmptyTab>
@@ -345,7 +456,13 @@ export function ProfileModifyTab({
                 </button>
                 {isOpen && (
                   <div className="collapsible-body" data-testid="modify-control-body">
-                    <ControlDisplay control={control} setParameters={setParameters} />
+                    <ControlDisplay control={resolution.controlsById.get(id) ?? control} />
+                    <TailoredParts
+                      control={resolution.controlsById.get(id) ?? control}
+                      tailoring={resolution.tailoring.get(
+                        resolution.controlsById.get(id) ?? control,
+                      )}
+                    />
                     {(control.params ?? []).length > 0 && (
                       <>
                         <h4>λ {t('modify_params_heading')}</h4>

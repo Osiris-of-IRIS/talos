@@ -8,6 +8,7 @@
  * (ADR-0017), so a single unscoped picker is used instead of a source-scoped one (T-142).
  * Decision IDs: ADR-0003, ADR-0016, ADR-0017, ADR-0023.
  */
+import type { BackMatter } from '@/models/oscalBase';
 import { useI18n } from '@/shared/i18n';
 import { useExpandedSet } from '@/shared/useExpandedSet';
 import { MarkupEditor } from '@/shared/MarkupEditor';
@@ -21,7 +22,7 @@ import {
   findMatchingRequirementDescription,
   IMPLEMENTATION_STATUS_VALUES,
 } from './componentImport';
-import { allControlIdOptions, resolveControl, type CatalogIndex } from '@/data/catalogResolution';
+import { allControlIdOptions, resolveControlScoped, type CatalogIndex } from '@/data/catalogResolution';
 import { ControlRef } from '@/features/shared/ControlRef';
 import { getControlLabel } from '@/models/controlDisplay';
 import { ApplyToControl } from './ApplyToControl';
@@ -45,6 +46,10 @@ interface Props {
   onChange: (next: SspControlImplementation) => void;
   systemComponents: SystemComponent[];
   catalogIndex: CatalogIndex | null;
+  /** The SSP's import-profile href and back-matter: controls resolve through that profile first, so
+   * its tailoring shows (ADR-0050 §5). */
+  importProfileHref?: string;
+  backMatter?: BackMatter;
   /** For prefilling a by-component's description from its source component (item 3, ADR-0028). */
   workspaceComponentDefs: StoredArtifact<ComponentDefinition>[];
   /** "Apply to..." (T-512, ADR-0037): this SSP's own propagation scopes, and the callback that
@@ -67,6 +72,8 @@ export function SspControlImplementationEditor({
   onChange,
   systemComponents,
   catalogIndex,
+  importProfileHref,
+  backMatter,
   workspaceComponentDefs,
   applyToScopes,
   onApplyByComponentField,
@@ -132,7 +139,10 @@ export function SspControlImplementationEditor({
       <div data-testid="ci-requirements-list">
         {value.implementedRequirements.map((ir, irIdx) => {
           const isOpen = expanded.isExpanded(ir.uuid);
-          const irControl = catalogIndex && ir.controlId ? resolveControl(catalogIndex, ir.controlId)?.control : undefined;
+          const irControl =
+            catalogIndex && ir.controlId
+              ? resolveControlScoped(catalogIndex, importProfileHref, ir.controlId, backMatter)?.control
+              : undefined;
           return (
             <div key={ir.uuid} className="collapsible-section" data-testid="ir-row">
               <button

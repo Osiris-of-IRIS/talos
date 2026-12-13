@@ -266,7 +266,7 @@ export function ProfileEditorPage() {
   ).length;
   const setParameters = draft.modify?.setParameters ?? [];
   const effective = resolveProfileEffectiveControls(draft, workspaceCatalogs, workspaceProfiles);
-  const unknownTailoring = unresolvedTailoring(draft, effective.controlsById);
+  const unknownTailoring = unresolvedTailoring(draft, effective.untailoredControlsById);
   /** Applies a pure tailoring helper (ADR-0047 §6) to the current draft. */
   const updateWith = (fn: (p: Profile) => Profile) => setDraft((prev) => (prev ? fn(prev) : prev));
 
@@ -516,8 +516,7 @@ export function ProfileEditorPage() {
             render: () => (
               <ProfileModifyTab
                 profile={draft}
-                controlsById={effective.controlsById}
-                hasUnresolved={effective.hasUnresolved}
+                resolution={effective}
                 update={updateWith}
                 setParametersEditor={renderSetParameters()}
               />

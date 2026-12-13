@@ -28,7 +28,8 @@ selection (for the profile editor, whose inputs edit the profile's own entries) 
 
 ### 2. Set-parameters merge into the control's params (PO Q4)
 For the param with that id: `values`, `label`, `usage`, `select`, `class`, `remarks` replace;
-`props` and `links` are appended. Alters run first, then set-parameters, so a set-parameter can
+`props` and `links` are appended. A param has `values` or `select`, never both (OSCAL choice):
+set values drop the select, a set select drops the values. Alters run first, then set-parameters, so a set-parameter can
 set a param that an alter added. *(order: engineering)* The Parameters ticket keeps the rest (statement renderer, an SSP
 by-component's values, nested params).
 
@@ -45,7 +46,7 @@ by-component's values, nested params).
 An alter for a control outside the set, a remove that matches nothing, an add whose `by-id` is not
 found and a set-parameter for an unknown param are returned as diagnostics. The Modify tab lists
 them and logs one warning per change (`event: profile_modify_unmatched`, `decision_ids:
-["ADR-0050"]`). They are not compliance issues: OSCAL leaves it to the resolver.
+["ADR-0050"]`) — only once every import resolved, since before that every alter looks unmatched. They are not compliance issues: OSCAL leaves it to the resolver.
 
 ### 5. Display (PO Q6)
 The Modify tab shows each control as tailored: all parts, those added by this profile marked

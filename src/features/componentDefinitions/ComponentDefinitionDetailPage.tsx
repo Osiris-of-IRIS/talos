@@ -5,7 +5,7 @@ import { MarkupView } from '@/shared/MarkupView';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
 import { ControlRef } from '@/features/shared/ControlRef';
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
-import { resolveControl } from '@/data/catalogResolution';
+import { resolveControlScoped } from '@/data/catalogResolution';
 import { viewerHref } from '@/config';
 import { useI18n } from '@/shared/i18n';
 import { useExpandedSet } from '@/shared/useExpandedSet';
@@ -90,8 +90,9 @@ function ComponentsView({ cd }: { cd: ComponentDefinition }) {
                       </thead>
                       <tbody>
                         {ci.implementedRequirements.map((ir) => {
+                          // Through the control-implementation's source first (ADR-0050 §5).
                           const resolved = catalogIndex
-                            ? resolveControl(catalogIndex, ir.controlId)
+                            ? resolveControlScoped(catalogIndex, ci.source, ir.controlId, cd.backMatter)
                             : undefined;
                           return (
                             <tr key={ir.uuid} data-testid="compdef-requirement">

@@ -258,6 +258,12 @@ flowchart LR
   characteristics · System implementation · Control implementation). Opens on Metadata; `?tab=<id>`
   deep-links; panels mount on first open and stay mounted. Profile Groups/Modify edit `merge` and
   `modify` through the pure helpers in `src/models/profileTailoring.ts`.
+- **Profile resolution applies `modify`** `[ADR-0050]`: `resolveProfileEffectiveControls` selects
+  the imported controls (imported profiles already tailored), then `applyProfileModify`
+  (`src/models/profileModify.ts`, pure) applies the profile's alters and then its set-parameters.
+  It returns the tailored set, the untailored selection (edited by the Modify tab) and diagnostics
+  for unmatched entries. SSP views resolve a control through the import profile first
+  (`resolveControlScoped`), component-definition views through the `source`.
 - **Shared widgets:** markup renderer `[ADR-0009]`, entity-search over IndexedDB `[ADR-0013]`,
   symbol set `[ADR-0011]`.
 - **Management Dashboard** (`/dashboard`, `[ADR-0034]`): one page, one section per tile in

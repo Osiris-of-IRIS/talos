@@ -83,7 +83,8 @@ warning only: it never blocks a download or the use of an artifact as an input.
 Every catalog, profile, component-definition and SSP opens on the same tabbed page (ADR-0047):
 **Metadata** first, **Back-Matter** last, the type's own tabs between — e.g. a profile has
 *Imports* (catalogs, profiles or single controls), *Groups* (merge structure and your own groups) and
-*Modify* (the resolved controls with parameter values and alters). Editors use the same tabs, with
+*Modify* (the resolved controls with parameter values and alters, shown as tailored). A profile's
+values and alters also appear wherever its controls are shown, e.g. in an SSP that imports it. Editors use the same tabs, with
 *Save* below. A link can open any tab: `#/profiles/<uuid>?tab=modify`. Catalogs are read-only and
 can also be opened in the external Stand-der-Technik-Viewer.
 
