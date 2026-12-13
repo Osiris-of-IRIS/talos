@@ -1,0 +1,89 @@
+{
+  "system-security-plan": {
+    "uuid": "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e70",
+    "metadata": {
+      "title": "SSP on the tailored profile",
+      "last-modified": "2026-12-13T10:00:00Z",
+      "version": "1.0.0",
+      "oscal-version": "1.2.3"
+    },
+    "import-profile": {
+      "href": "#4d5e6f70-8a9b-4cad-8ebf-0a1b2c3d4e60"
+    },
+    "system-characteristics": {
+      "system-ids": [
+        {
+          "id": "web-01"
+        }
+      ],
+      "system-name": "Webserver Cluster",
+      "description": "Public web hosting cluster.",
+      "system-information": {
+        "information-types": [
+          {
+            "uuid": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+            "title": "Web content",
+            "description": "Publicly served web content."
+          }
+        ]
+      },
+      "status": {
+        "state": "operational"
+      },
+      "authorization-boundary": {
+        "description": "The cluster and its load balancer."
+      }
+    },
+    "system-implementation": {
+      "users": [
+        {
+          "uuid": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+          "title": "Administrator",
+          "role-ids": [
+            "admin"
+          ]
+        }
+      ],
+      "components": [
+        {
+          "uuid": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+          "type": "software",
+          "title": "nginx",
+          "description": "Reverse proxy and web server.",
+          "status": {
+            "state": "operational"
+          }
+        }
+      ]
+    },
+    "control-implementation": {
+      "description": "Implements the tailored controls for the web cluster.",
+      "implemented-requirements": [
+        {
+          "uuid": "ffffffff-ffff-4fff-8fff-ffffffffffff",
+          "control-id": "ASST.1.1.2",
+          "by-components": [
+            {
+              "component-uuid": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+              "uuid": "10101010-1010-4010-8010-101010101010",
+              "description": "nginx enforces password policy for admin access."
+            }
+          ]
+        }
+      ]
+    },
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "4d5e6f70-8a9b-4cad-8ebf-0a1b2c3d4e60",
+          "title": "Tailored Kernel Profile",
+          "document-ids": [
+            {
+              "identifier": "7a1f0c2e-5b3d-4e6f-8a9b-0c1d2e3f4a5b"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

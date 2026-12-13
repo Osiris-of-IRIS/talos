@@ -80,8 +80,8 @@ in the header. Read-only: catalogs are still not edited in TALOS.
   `by-id`, `by-name` or `by-class`; *add* a part (name, optional title, prose) at `starting`/`ending`
   of the control, or `before`/`after` a part `by-id`. Set-parameters and alters whose control or
   param is not in the resolved set are listed separately and kept. *(alters subset: engineering)*
-- Alters are shown, **not applied** to the displayed control text; a resolved-profile engine is a
-  follow-up. All mutations go through pure helpers in `src/models/profileTailoring.ts`.
+- ~~Alters are shown, not applied~~ — **amended by ADR-0050:** resolution applies alters and
+  set-parameters; the Modify tab shows the tailored control. All mutations go through pure helpers in `src/models/profileTailoring.ts`.
 
 ### 7. Type-specific placement *(engineering)*
 SSP group membership (ADR-0037) sits on the SSP Metadata tab; inventory items on System
