@@ -1,6 +1,6 @@
 /**
  * Golden-data contract: the recplast asset-type -> target-object-category mappings must reference
- * categories that exist in the BSI upstream hierarchy (snapshot tests/data/bsi/, commit c3f3785),
+ * categories that exist in the BSI upstream hierarchy (snapshot tests/data/bsi/, commit 685defc),
  * and must stay semantically right after BSI's in-place rename of uuid 837781a4 from "Endgeräte"
  * to "Mobile Endgeräte" (ADR-0039). Asset matching is uuid-based end to end up to the hierarchy;
  * only the final hop to catalog controls is by title, because BSI catalogs tag controls by title.

@@ -51,6 +51,10 @@ export interface LibraryManifestEntry {
   category: LibraryCategory | string;
   sha: string;
   size: number;
+  /** the document's language prop, if it has one (ADR-0045) */
+  language?: string;
+  /** the document's keywords, if any (ADR-0045) */
+  keywords?: string[];
 }
 
 export interface LibraryManifest {

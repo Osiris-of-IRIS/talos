@@ -22,7 +22,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { buildLibraryIndex, classifyLibraryFile, encodeRepoPath } from './libraryLayout.mjs';
+import { buildLibraryIndex, classifyLibraryFile, documentMetaFromOscal, encodeRepoPath } from './libraryLayout.mjs';
 
 const OWNER = 'BSI-Bund';
 const REPO = 'Stand-der-Technik-Bibliothek';
@@ -53,7 +53,22 @@ function fromClone(dir) {
       .filter((f) => classifyLibraryFile(f.path)?.artifactType === 'profile')
       .map((f) => [f.path, JSON.parse(readFileSync(join(root, f.path), 'utf-8'))]),
   );
-  return { files, profiles, commit };
+  // ADR-0045: language + keywords of every indexed document (read once, at generation time).
+  const documentMeta = new Map(
+    files
+      .filter((f) => classifyLibraryFile(f.path))
+      .map((f) => [f.path, documentMetaFromOscal(readJsonOrNull(join(root, f.path)))]),
+  );
+  return { files, profiles, documentMeta, commit };
+}
+
+function readJsonOrNull(file) {
+  try {
+    return JSON.parse(readFileSync(file, 'utf-8'));
+  } catch (e) {
+    process.stderr.write(`\x1b[33mwarning: cannot read ${file}: ${e.message}\x1b[0m\n`);
+    return null;
+  }
 }
 
 async function ghJson(url) {
@@ -76,16 +91,24 @@ async function fromGitHub() {
     if (!res.ok) throw new Error(`HTTP ${res.status} fetching profile ${f.path}`);
     profiles.set(f.path, await res.json());
   }
-  return { files, profiles, commit };
+  // ADR-0045: language + keywords need every indexed document's metadata (one fetch each).
+  const documentMeta = new Map();
+  for (const f of files) {
+    if (!classifyLibraryFile(f.path)) continue;
+    const res = await fetch(RAW.replace(`/${REF}/`, `/${commit}/`) + encodeRepoPath(f.path));
+    documentMeta.set(f.path, res.ok ? documentMetaFromOscal(await res.json().catch(() => null)) : {});
+  }
+  return { files, profiles, documentMeta, commit };
 }
 
 const cloneIdx = process.argv.indexOf('--clone');
-const { files, profiles, commit } =
+const { files, profiles, documentMeta, commit } =
   cloneIdx >= 0 ? fromClone(process.argv[cloneIdx + 1] ?? '.') : await fromGitHub();
 
 const index = buildLibraryIndex({
   files,
   profiles,
+  documentMeta,
   source: SOURCE,
   ref: REF,
   commit,
@@ -95,6 +118,7 @@ for (const p of index.skipped ?? []) {
   process.stderr.write(`\x1b[33mwarning: unrecognised OSCAL-layer file, not indexed: ${p}\x1b[0m\n`);
 }
 process.stderr.write(
-  `indexed ${index.entries.length} artifacts @ ${commit.slice(0, 7)}; namespaces: ${Object.values(index.namespaces).join(', ')}\n`,
+  `indexed ${index.entries.length} artifacts @ ${commit.slice(0, 7)} (${index.entries.filter((e) => e.language).length} with a language, ` +
+    `${index.entries.filter((e) => e.keywords).length} with keywords); namespaces: ${Object.values(index.namespaces).join(', ')}\n`,
 );
 process.stdout.write(JSON.stringify(index, null, 2) + '\n');

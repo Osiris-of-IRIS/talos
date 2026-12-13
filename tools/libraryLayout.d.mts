@@ -1,4 +1,4 @@
-// Type declarations for tools/libraryLayout.mjs (plain Node ESM, imported by vitest). ADR-0039.
+// Type declarations for tools/libraryLayout.mjs (plain Node ESM, imported by vitest). ADR-0039, ADR-0045.
 export interface LibraryTreeFile {
   path: string;
   sha: string;
@@ -12,6 +12,14 @@ export interface LibraryIndexEntry {
   category: string;
   sha: string;
   size: number;
+  language?: string;
+  keywords?: string[];
+}
+
+/** A document's language and keywords (ADR-0045); absent values omitted. */
+export interface LibraryDocumentMeta {
+  language?: string;
+  keywords?: string[];
 }
 
 export interface LibraryIndex {
@@ -38,11 +46,13 @@ export function findNamespacePaths(files: { path: string }[]): { targetObjectCat
 export function buildLibraryIndex(input: {
   files: LibraryTreeFile[];
   profiles: Map<string, unknown>;
+  documentMeta?: Map<string, LibraryDocumentMeta>;
   source: string;
   ref: string;
   commit: string;
   generatedAt: string;
 }): LibraryIndex;
+export function documentMetaFromOscal(doc: unknown): LibraryDocumentMeta;
 export function encodeRepoPath(path: string): string;
 export function libraryCheckTargets(
   index: { entries: { path: string; title: string }[]; namespaces: Record<string, string> },
