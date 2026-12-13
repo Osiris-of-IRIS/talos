@@ -12,7 +12,7 @@ for architecture and decisions.
 
 ## Quick Start
 
-Requires Node.js >= 20.
+Requires Node.js >= 20.19 (Vite 8; CI uses Node 24).
 
 ```bash
 npm install

@@ -150,10 +150,11 @@
     - "ci.yml runs lint, typecheck, the traceability harness and its self-tests, Vitest, Playwright and the build on pull requests and non-main branch pushes (ADR-0048)."
     - "deploy.yml reuses ci.yml; main deploys only after the same gate passed; no gate step is defined twice."
     - "npm audit (high) is report-only; superseded runs are cancelled; every job has a timeout; reports are uploaded."
+    - "Dependencies have no known audit findings; Dependabot proposes weekly grouped updates for npm and GitHub Actions (ADR-0049)."
   status: "Validated"
   scope_note: "Backlog high-priority item, plan approved by the PO on 2026-12-13. Branch protection on main is a repository setting for the owner."
-  linked_adr_ids: ["ADR-0048", "ADR-0002", "ADR-0018"]
-  linked_test_ids: ["TEST-CI-01"]
+  linked_adr_ids: ["ADR-0048", "ADR-0049", "ADR-0002", "ADR-0018"]
+  linked_test_ids: ["TEST-CI-01", "TEST-DEPS-01"]
 
 - id: CTRL-001
   title: "OSCAL Profiles (control tailoring)"

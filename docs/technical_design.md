@@ -67,15 +67,15 @@ flowchart TB
 |---|---|---|
 | Language | TypeScript | Strict mode |
 | UI | React 18 | Function components + hooks |
-| Build | Vite | `base: '/talos/'` for Pages |
-| Routing | React Router **HashRouter** | Static-host deep links `[ADR-0002]` |
+| Build | Vite 8 | `base: '/talos/'` for Pages; Node ≥ 20.19 `[ADR-0049]` |
+| Routing | React Router 7 **HashRouter** (declarative mode) | Static-host deep links `[ADR-0002, ADR-0049]` |
 | State | **Zustand** | Light stores, IndexedDB-synced (Q5) |
 | Schema validation | **Ajv 8 standalone code**, generated at build time (`tools/oscalValidators.mjs`, Vite/Vitest plugin, `virtual:oscal-validator/<type>`) — no runtime compilation (CSP) | Vendored NIST OSCAL v1.2.3 JSON schemas (draft-07), `schemas/oscal/1.2.3/` + `MANIFEST.json` (sha256) `[ADR-0040]` |
 | Persistence | **IndexedDB** (`idb` wrapper) | `[ADR-0004]` |
 | Zip (workspace bundle) | a small zip lib (e.g. `fflate`) | export/import-all (Q8) |
 | Markdown | dependency-free renderer (optionally `marked`+`DOMPurify`, constrained) | `[ADR-0009]` |
 | Charts (Management Dashboard) | **Recharts** | SVG-based, composes with ADR-0010 CSS tokens directly `[ADR-0034]` |
-| Tests | Vitest + React Testing Library; Playwright (E2E); `runner.py` (YAML/golden) | `[ADR-0001]` |
+| Tests | Vitest 5 + React Testing Library; Playwright (E2E); `runner.py` (YAML/golden) | `[ADR-0001, ADR-0049]` |
 
 Dependency manifest lives in `package.json` (T-023); Python-side harness deps in
 `tests/test_harness/requirements.txt`.

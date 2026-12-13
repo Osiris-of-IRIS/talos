@@ -8,6 +8,9 @@ Decision IDs: ADR-0002 (deploy), ADR-0005 (library), ADR-0001 (CI). TALOS is a s
 - GitHub Actions (ADR-0048): `.github/workflows/ci.yml` checks every pull request and branch
   (static, unit, e2e, build jobs + report-only `npm audit`); `.github/workflows/deploy.yml` on `main`
   calls it and then deploys `/dist` via `actions/deploy-pages`.
+- **Dependencies (ADR-0049):** Dependabot opens grouped update PRs every Monday (npm minor/patch
+  in one PR, majors one by one, GitHub Actions in one PR); merge them once CI is green. The audit
+  job reports new advisories between those runs.
 - **Runbook — "CI is red":** open the failing job; download `harness-report`, `vitest-junit` or
   `playwright-report` from the run's artifacts. The audit job never fails the run; read its log.
 - **Recommended:** protect `main` (Settings → Branches) and require the CI jobs Static, Unit, E2E and
