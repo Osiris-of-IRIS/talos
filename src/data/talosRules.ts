@@ -24,7 +24,8 @@ import { CREATOR_ROLE_ID, creatorProblems, type CreatorProblemCode } from '@/mod
 import { OSCAL_WRAPPER_KEYS, type BackMatter, type Metadata, type OscalArtifactType } from '@/models/oscalBase';
 import type { Profile } from '@/models/profile';
 import type { ImportProfile, SystemSecurityPlan } from '@/models/ssp';
-import { refOf, resolveBackMatterReference, type ReferencePool } from './backMatterReferenceResolution';
+import { ABSOLUTE_URI, candidateFromRecord, resolveReference, type ReferenceMatch } from './referenceResolution';
+import { getLibraryManifest, type LibraryManifestEntry } from './libraryLoader';
 import type { StoredArtifact } from './db';
 import type { Catalog } from '@/models/catalog';
 import { paramChoiceProblem, type SetParameterList } from '@/models/sspParameters';
@@ -60,52 +61,57 @@ export function needsProfiles(type: OscalArtifactType): boolean {
 
 export type SspImportProfileResolution =
   | { status: 'empty' }
-  /** A profile stored in this workspace (back-matter tiers of ADR-0032, or a legacy direct uuid). */
+  /** A profile stored in this workspace (ADR-0054 tiers: document-id, uuid, path, title). */
   | { status: 'workspace'; profile: StoredArtifact<Profile> }
-  /** An absolute URI (the href itself or an rlink of the named resource): recorded, not fetched (#8). */
+  /** Only the BSI library knows it: offer to adopt; non-compliant until adopted (ADR-0054 §5). */
+  | { status: 'library'; entry: LibraryManifestEntry }
+  /** Several stored profiles match equally: the user chooses (ADR-0054 §1, PO Q3). */
+  | { status: 'ambiguous'; candidates: ReferenceMatch<StoredArtifact<Profile>>[] }
+  /** An absolute URI nothing matches: recorded, not fetched (ADR-0040 §1a). */
   | { status: 'external'; uri: string }
   | { status: 'unresolved' };
 
-/** `scheme:` prefix (RFC 3986) — an absolute URI, as opposed to a fragment or relative path. */
-const ABSOLUTE_URI = /^[A-Za-z][A-Za-z0-9+.-]*:\S+$/;
-
-function profilePool(profiles: readonly StoredArtifact<Profile>[]): ReferencePool<StoredArtifact<Profile>> {
-  return {
-    findByUuid: (uuid) => profiles.find((p) => p.uuid === uuid),
-    findByTitle: (title) => profiles.find((p) => p.artifact.metadata?.title === title),
-  };
-}
-
 /**
- * How an SSP's `import-profile` resolves **today** (PO decision 2026-12-05, ADR-0040 §1a). In order:
+ * How an SSP's `import-profile` resolves (ADR-0040 §1a, refined by ADR-0054): through the shared
+ * reference resolver against the workspace profiles, then the BSI library index.
  *  - empty or blank href → `empty`;
- *  - `#<ref>` that resolves to a profile stored in the workspace — via the back-matter resource it
- *    names (document-id, resource uuid, resource title; ADR-0032) or, without such a resource, as a
- *    profile uuid (legacy direct reference) → `workspace`;
- *  - `#<ref>` naming a back-matter resource that has an rlink with an absolute URI → `external`;
- *  - an href that is itself an absolute URI (`https://…`, `urn:…`) → `external`;
- *  - everything else → `unresolved`: a fragment naming neither a resource nor a stored profile, a
- *    resource that identifies no stored profile and has no absolute rlink (only relative ones, or
- *    none), a reference that only matches a catalog, a relative path (TALOS documents have no base
- *    location to resolve it against).
- * `external` references are accepted without fetching or verifying them; portable references
- * (rlinks + document-ids resolving outside TALOS, backlog #8) will refine this.
+ *  - exactly one workspace profile at the strongest tier → `workspace`; several → `ambiguous`;
+ *  - only a library entry → `library`;
+ *  - an absolute URI (the href or an rlink of the named resource) nothing matches → `external`;
+ *  - everything else → `unresolved` (a dangling fragment, a resource that identifies nothing, a
+ *    reference that only matches a catalog, a relative path that names nothing known).
+ * Only `workspace` and `external` satisfy the import-profile rule.
  */
 export function resolveSspImportProfile(
   importProfile: ImportProfile | undefined,
   backMatter: BackMatter | undefined,
   profiles: readonly StoredArtifact<Profile>[],
+  baseLibraryPath?: string,
 ): SspImportProfileResolution {
   const href = importProfile?.href?.trim() ?? '';
   if (!href) return { status: 'empty' };
-  if (href.startsWith('#')) {
-    const profile = resolveBackMatterReference(refOf(href), backMatter, [profilePool(profiles)]);
-    if (profile) return { status: 'workspace', profile };
-    const resource = backMatter?.resources?.find((r) => r.uuid === href.slice(1));
-    const uri = resource?.rlinks?.map((l) => l.href?.trim() ?? '').find((h) => ABSOLUTE_URI.test(h));
-    return uri ? { status: 'external', uri } : { status: 'unresolved' };
+  if (!href.startsWith('#') && !ABSOLUTE_URI.test(href)) {
+    // A relative path: resolvable only through the library (a TALOS document has no base location).
+    if (!baseLibraryPath) return { status: 'unresolved' };
   }
-  return ABSOLUTE_URI.test(href) ? { status: 'external', uri: href } : { status: 'unresolved' };
+  const r = resolveReference(
+    { href, backMatter, baseLibraryPath },
+    {
+      targetTypes: ['profile'],
+      candidates: profiles.map((p) => candidateFromRecord(p)),
+      library: getLibraryManifest().entries,
+    },
+  );
+  switch (r.status) {
+    case 'resolved':
+      return r.match.kind === 'workspace' ? { status: 'workspace', profile: r.match.value } : { status: 'library', entry: r.match.entry };
+    case 'ambiguous':
+      return { status: 'ambiguous', candidates: r.candidates };
+    case 'external':
+      return { status: 'external', uri: r.url };
+    default:
+      return { status: r.reason === 'empty' ? 'empty' : 'unresolved' };
+  }
 }
 
 function creatorFindings(root: string, metadata: Metadata | undefined): TalosRuleFinding[] {
@@ -169,7 +175,9 @@ export function talosRuleFindings(
     const resolution = resolveSspImportProfile(ssp.importProfile, ssp.backMatter, context.profiles ?? []);
     const pointer = `/${root}/import-profile/href`;
     if (resolution.status === 'empty') findings.push({ pointer, code: 'import-profile-empty', params: {}, severity: 'error' });
-    if (resolution.status === 'unresolved') {
+    // Only a stored profile or an external URI satisfies the rule; a library-only or ambiguous
+    // reference stays an error until the user adopts or chooses (ADR-0054 §5).
+    if (resolution.status === 'unresolved' || resolution.status === 'library' || resolution.status === 'ambiguous') {
       findings.push({
         pointer,
         code: 'import-profile-unresolved',

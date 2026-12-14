@@ -4,6 +4,6 @@ import { useWorkspaceArtifacts } from './useWorkspaceArtifacts';
 import type { StoredArtifact } from '@/data/db';
 import type { Profile } from '@/models/profile';
 
-export function useWorkspaceProfiles(): StoredArtifact<Profile>[] {
-  return useWorkspaceArtifacts<Profile>('profile');
+export function useWorkspaceProfiles(refreshKey = 0): StoredArtifact<Profile>[] {
+  return useWorkspaceArtifacts<Profile>('profile', refreshKey);
 }

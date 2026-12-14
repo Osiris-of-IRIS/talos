@@ -73,7 +73,7 @@ likewise the ISMS SSP when no control is untagged. Against the full Grundschutz+
 (@ 685defc) every asset of the shipped example still gets an SSP; the trimmed test excerpt
 (TEST-BOOTSTRAP-04) skips 53 of 97 assets.
 
-### 6. Single System is unchanged for now (PO Q6 2026-12-13)
+### 6. Single System is unchanged for now (PO Q6 2026-12-13) — *superseded by ADR-0054 §6*
 It still leaves `import-profile` as it is; it does share the re-run question and merge (§3). A
 backlog item tracks giving it a baseline too.
 

@@ -24,6 +24,7 @@ import { EntitySearchField } from '@/shared/EntitySearchField';
 import type { SearchItem } from '@/shared/useEntitySearch';
 import { ensureArtifactResource } from '@/models/backMatter';
 import { useWorkspaceComponentDefinitions } from '@/features/shared/useWorkspaceComponentDefinitions';
+import { ResolveReferenceButton } from '@/features/shared/references/ResolveReferenceButton';
 import {
   resolveImport,
   wouldCreateCycle,
@@ -49,7 +50,8 @@ export function ComponentDefinitionEditorPage() {
   // Which components render their full editor vs. a collapsed summary row (item 2). A newly
   // added component auto-opens; an existing/loaded one starts collapsed.
   const expanded = useExpandedSet();
-  const workspaceComponentDefs = useWorkspaceComponentDefinitions();
+  const [cdefsKey, setCdefsKey] = useState(0);
+  const workspaceComponentDefs = useWorkspaceComponentDefinitions(cdefsKey);
   const [importPick, setImportPick] = useState('');
   const [importError, setImportError] = useState<string | null>(null);
   // Per-row pending pick for the inline "resolve a dangling import" picker (T-105), keyed by
@@ -348,6 +350,19 @@ export function ComponentDefinitionEditorPage() {
                     >
                       ✓ {t('cdef_imports_resolve_button')}
                     </button>{' '}
+                    <ResolveReferenceButton
+                      testId="cdef-import-resolve-dialog"
+                      href={imp.href}
+                      backMatter={draft.backMatter}
+                      targetTypes={['componentDefinition']}
+                      onBind={(bind) => {
+                        // In the draft; saved with the component definition (ADR-0054 §3).
+                        const next = structuredClone(draft);
+                        next.importComponentDefinitions![i]!.href = bind(next);
+                        update(next);
+                        setCdefsKey((k) => k + 1);
+                      }}
+                    />{' '}
                   </>
                 )}
                 <button

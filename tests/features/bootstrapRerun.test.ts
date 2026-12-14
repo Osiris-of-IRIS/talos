@@ -4,7 +4,7 @@
  * key (tailoring kept), every SSP's import-profile resolves to its baseline, and a re-run either
  * merges by control-id ("update") or resets content in place ("recreate"), keeping uuid and
  * document-id. Integration against fake IndexedDB.
- * Covers TEST-BOOTSTRAP-08.
+ * Covers TEST-BOOTSTRAP-08, TEST-BOOTSTRAP-11 (include-all profile).
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
@@ -189,6 +189,15 @@ describe('applyBootstrapPlans — baseline profiles', () => {
     expect(p.modify).toEqual({ setParameters: [{ paramId: 'p1', values: ['30'] }] });
     expect(p.metadata.title).toBe('Our host baseline');
     expect(p.metadata.lastModified).not.toBe('2020-01-01T00:00:00Z');
+  });
+});
+
+describe('applyBootstrapPlans — Single-System shared profile (ADR-0054 §6)', () => {
+  it('an include-all profile plan creates a profile that includes all controls of the catalog', async () => {
+    await applyBootstrapPlans([sspPlan(['A.1'])], { profiles: [{ ...profilePlan([]), includeAll: true }] });
+    const [p] = await profileRepo().getAll();
+    expect(p!.artifact.imports[0]!.includeAll).toEqual({});
+    expect(p!.artifact.imports[0]!.includeControls).toBeUndefined();
   });
 });
 

@@ -12,12 +12,8 @@ Effort: S / M / L
 ### [x] #7 Bootstrap: real baseline and safe re-runs (M)
 - **Done** (ADR-0053, v0.6.0, branch `feat/bootstrap-baseline`; PO Q6/Q7 2026-11-16, Q1–Q6 2026-12-13): BSI-style generates one profile per category in use + ISMS, NIST-style picks a profile, every generated SSP imports its baseline; a re-run asks update (merge by control-id) / recreate (in place) / cancel. TEST-BOOTSTRAP-06…10.
 
-### [ ] #8 Portable references (M)
-- **Scope:**
-  - Exported back-matter resources carry `rlinks` and `document-ids`, so profile → catalog and SSP → profile references resolve outside TALOS.
-  - The resolver uses rlinks and document-ids, so BSI's own profiles resolve too.
-  - Resolve back-matter resources by their document-id against the library index first, then by rlinks relative to the library. It works for the library on GitHub as well as offline.
-- **PO decisions:** Q8.
+### [x] #8 Portable references (M) — with the Single System baseline from #7
+- **Done** (ADR-0054, v0.7.0, branch `feat/portable-references`; PO Q8 2026-11-16, helper scope and Q1–Q5 2026-12-14): one resolver for every reference (document-id, root uuid, path, title; workspace, then the bundled BSI library); a "Resolve…" dialog (adopt, choose, pick, upload, URL) that remembers the choice in the reference; portable exports; Single System imports the picked profile or a shared include-all profile per catalog. TEST-REF-01…06, TEST-BOOTSTRAP-11.
 
 ### [ ] #11 Assessment layer MVP (L, split into four tickets)
 Each ticket generates from SSP + catalog or profile and adds a table editor (PO Q10). Each one consumes only compliant inputs (#3).
@@ -46,9 +42,6 @@ Each ticket generates from SSP + catalog or profile and adds a table editor (PO 
 ### [ ] #13 Tailoring by BSI attributes (M)
 - **Scope:** filter profile tailoring by Grundschutz++ `sec_level` and the Threats, with modal verb (MUSS/SOLLTE/KANN) and effort as secondary filters.
 - **PO decisions:** Q9.
-
-### [ ] Single System bootstrap baseline (S), from #7
-- **Scope:** Single System still leaves `import-profile` empty (ADR-0053 §6). With a profile picked, import it; with a catalog picked, generate a profile as BSI-style does (or ask). Accepted by the PO 2026-12-13 (Q6).
 
 ### [ ] #14 Assistant entry step and required remarks (S–M)
 - **Scope:**
@@ -80,7 +73,7 @@ Each ticket generates from SSP + catalog or profile and adds a table editor (PO 
   - [ ] **Warn before overwriting TALOS edits (S).** Update in place replaces the whole content; for editable types (profiles, component-definitions, SSPs) the dialog could say "edited in TALOS since it was loaded" (e.g. `updatedAt` after the last import) and recommend "keep both" then.
   - [x] **Show a document's identity (S).** `metadata.document-ids` is preserved but not shown or editable anywhere (the metadata editor has no field for it); a read-only line on detail pages would explain why two entries are "the same document". **Done** with ADR-0046 (read-only line on profile, component-definition and SSP detail pages).
   - [ ] **Future bulk/zip upload must use `importWithIdentity` (note).** There is no bulk upload today (ADR-0027 is download only); ADR-0043 §7 and conventions.md say so.
-  - [ ] **#8 resolver:** use `sameDocument` / `documentIdKey` from `src/models/artifactIdentity.ts` for back-matter document-ids.
+  - [x] **#8 resolver:** use `sameDocument` / `documentIdKey` from `src/models/artifactIdentity.ts` for back-matter document-ids. **Done** with ADR-0054 (`documentIdKey`).
 - [ ] **Asset editing (S–M), from #4.** There is no in-app editor for single assets; edits need a JSON/CSV round-trip. If added, ADR-0042's merge rule (keep the user's entry) applies unchanged.
 - [ ] **Follow-ups from #3 (ADR-0040):**
   - [ ] **OSCAL metaschema constraints (M–L).** The compliance check is JSON-schema only. Allowed values with `allow-other="no"` (TALOS props now carry `ns` since #6 / ADR-0044, so they are out of scope here), cardinality rules (`by-component` for a `this-system` component) and cross-reference checks are not validated.
@@ -94,7 +87,7 @@ Each ticket generates from SSP + catalog or profile and adds a table editor (PO 
   - [x] **Creator for third-party content.** Decided by the PO on 2026-12-06: a missing creator is a warning only (listed, never non-compliant, never a gate block, any type); done on `feat/user-settings` (ADR-0040/0019 amendments).
   - [ ] **Wording "OSCAL-compliant" (S).** Since the creator became a warning, only an SSP whose sole problem is its import-profile is labelled "not OSCAL-compliant" while being schema-valid; consider "not compliant" / "not TALOS-compliant" in the badge, gate marker and upload toast.
   - [ ] **Settings persistence race (S).** A setting changed and the tab closed within a few milliseconds may not reach IndexedDB (the change applies in memory first); acceptable today, revisit if settings grow.
-  - [ ] **Import-profile resolution after #8 (S).** #8 may tighten what counts as a resolved external import-profile (ADR-0040 §1a table).
+  - [x] **Import-profile resolution after #8 (S).** **Done** with ADR-0054 §5: `library` and `ambiguous` added, both non-compliant; `external` unchanged.
 
 ---
 
@@ -102,7 +95,6 @@ Each ticket generates from SSP + catalog or profile and adds a table editor (PO 
 
 | Date | Topic | Decision | ADR goes with |
 |------|-------|----------|---------------|
-| 2026-11-16 | Portable references | Yes | #8 |
 | 2026-11-16 | Tailoring | `sec_level` + CIA levels first; modal verb + effort secondary | #9 |
 | 2026-11-16 | Assessment MVP | Generator + table editor | #11 |
 | 2026-11-16 | Mapping collections | Read-only, after assessment MVP; "not supported" message until then | #12 |

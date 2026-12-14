@@ -1,7 +1,7 @@
 // Hook: load the workspace catalog+profile resolution index. Decision IDs: ADR-0016, ADR-0005, ADR-0032 (T-205).
 import { useEffect, useState } from 'react';
 import { ArtifactRepository } from '@/data/artifactRepository';
-import { buildCatalogIndex, type CatalogIndex, type ProfileSourceEntry } from '@/data/catalogResolution';
+import { buildCatalogIndex, referenceFactsOf, type CatalogIndex, type ProfileSourceEntry } from '@/data/catalogResolution';
 import { resolveProfileEffectiveControls } from '@/data/profileImportResolution';
 import type { Catalog } from '@/models/catalog';
 import type { Profile } from '@/models/profile';
@@ -24,6 +24,7 @@ export function useCatalogIndex(): CatalogIndex | null {
         uuid: p.uuid,
         title: p.artifact.metadata.title,
         controlsById: resolveProfileEffectiveControls(p.artifact, catalogs, profiles).controlsById,
+        reference: referenceFactsOf(p),
       }));
       setIndex(buildCatalogIndex(catalogs, profileEntries));
     });

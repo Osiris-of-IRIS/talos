@@ -10,7 +10,8 @@
 import type { BackMatter } from '@/models/oscalBase';
 import type { ComponentDefinition, ImportComponentDefinition } from '@/models/componentDefinition';
 import type { StoredArtifact } from './db';
-import { refOf, resolveBackMatterReference } from './backMatterReferenceResolution';
+import { candidateFromRecord, resolveReference, resolvedWorkspaceValue, type ReferenceResolution } from './referenceResolution';
+import { getLibraryManifest } from './libraryLoader';
 
 type CompDef = StoredArtifact<ComponentDefinition>;
 
@@ -23,13 +24,28 @@ export function resolveImport(
   imp: ImportComponentDefinition,
   backMatter: BackMatter | undefined,
   workspace: CompDef[],
+  baseLibraryPath?: string,
 ): CompDef | undefined {
-  return resolveBackMatterReference<CompDef>(refOf(imp.href), backMatter, [
+  if (!imp.href?.trim().startsWith('#')) return undefined; // back-matter fragments only (ADR-0014)
+  return resolvedWorkspaceValue(resolveImportReference(imp, backMatter, workspace, baseLibraryPath));
+}
+
+/** The full resolution of one import through the shared resolver (ADR-0054): workspace, BSI
+ * library, ambiguous, external or unresolved. */
+export function resolveImportReference(
+  imp: ImportComponentDefinition,
+  backMatter: BackMatter | undefined,
+  workspace: CompDef[],
+  baseLibraryPath?: string,
+): ReferenceResolution<CompDef> {
+  return resolveReference(
+    { href: imp.href, backMatter, baseLibraryPath },
     {
-      findByUuid: (uuid) => workspace.find((w) => w.uuid === uuid),
-      findByTitle: (title) => workspace.find((w) => w.artifact.metadata.title === title),
+      targetTypes: ['componentDefinition'],
+      candidates: workspace.map((w) => candidateFromRecord(w)),
+      library: getLibraryManifest().entries,
     },
-  ]);
+  );
 }
 
 /**

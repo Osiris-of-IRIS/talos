@@ -3,14 +3,17 @@
  * generates one profile per target-object category in use (plus one for the ISMS), and every
  * generated SSP names its baseline profile; NIST-style takes the controls of a picked profile.
  * Pure generators, no IndexedDB.
- * Covers TEST-BOOTSTRAP-07.
+ * Single-System baseline (ADR-0054 §6): a catalog source gets a shared include-all profile.
+ * Covers TEST-BOOTSTRAP-07, TEST-BOOTSTRAP-11.
  */
 import { describe, it, expect } from 'vitest';
 import { generateBsi } from '@/features/bootstrap/generateBsi';
 import { generateNist } from '@/features/bootstrap/generateNist';
+import { generateSingleSystem } from '@/features/bootstrap/generateSingleSystem';
 import {
   ISMS_CORRELATION_KEY,
   assetCorrelationKey,
+  catalogCorrelationKey,
   categoryCorrelationKey,
 } from '@/features/bootstrap/bootstrapProvenance';
 import type { Asset, AssetType } from '@/models/asset';
@@ -252,5 +255,59 @@ describe('NIST-style baseline profile', () => {
       profiles: [empty],
     });
     expect(warnings.some((w) => w.includes('Host baseline'))).toBe(true);
+  });
+});
+
+describe('Single-System baseline (ADR-0054 §6, PO Q5 2026-12-14)', () => {
+  const asset1 = asset('S001', 'server');
+
+  it('a catalog source plans one shared include-all profile per catalog, which the SSP imports', () => {
+    const { plans, profiles } = generateSingleSystem({
+      asset: asset1,
+      assetType: ASSET_TYPES[0],
+      source: { type: 'catalog', catalog, uuid: 'rec-catalog' },
+      catalogs: [],
+      profiles: [],
+    });
+    expect(profiles).toEqual([
+      {
+        correlationKey: catalogCorrelationKey('rec-catalog'),
+        title: `${catalog.metadata.title} — all controls`,
+        catalogUuid: 'rec-catalog',
+        catalogTitle: catalog.metadata.title,
+        controlIds: [],
+        includeAll: true,
+      },
+    ]);
+    expect(plans[0]!.baseline).toEqual({ kind: 'generated', correlationKey: catalogCorrelationKey('rec-catalog') });
+  });
+
+  it('the shared profile does not depend on the asset (a second system reuses it)', () => {
+    const run = (id: string) =>
+      generateSingleSystem({
+        asset: asset(id, 'server'),
+        assetType: ASSET_TYPES[0],
+        source: { type: 'catalog', catalog, uuid: 'rec-catalog' },
+        catalogs: [],
+        profiles: [],
+      }).profiles[0]!.correlationKey;
+    expect(run('S001')).toBe(run('S002'));
+  });
+
+  it('a profile source is imported as it is; no profile is generated', () => {
+    const picked: Profile = {
+      uuid: 'p-root',
+      metadata: { title: 'Picked', version: '1', oscalVersion: '1.2.3' },
+      imports: [{ href: `#${catalog.uuid}`, includeAll: {} }],
+    };
+    const { plans, profiles } = generateSingleSystem({
+      asset: asset1,
+      assetType: ASSET_TYPES[0],
+      source: { type: 'profile', profile: picked, uuid: 'rec-picked' },
+      catalogs: [{ uuid: catalog.uuid, type: 'catalog', origin: 'user', createdAt: '', updatedAt: '', artifact: catalog }],
+      profiles: [],
+    });
+    expect(profiles).toEqual([]);
+    expect(plans[0]!.baseline).toEqual({ kind: 'profile', profileUuid: 'rec-picked', title: 'Picked' });
   });
 });

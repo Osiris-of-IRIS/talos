@@ -2,8 +2,9 @@
  * `imports[].href` resolution for profiles (ADR-0032 §2): a profile's import source is either a
  * workspace catalog or another workspace profile, back-matter-mediated exactly like
  * `control-implementation.source` (T-142/`catalogResolution.ts`) and `import-component-definition`
- * (T-102/`componentImportResolution.ts`) — same shared resolver (`backMatterReferenceResolution.ts`),
- * with a catalog pool and a profile pool tried in order at each tier.
+ * (T-102/`componentImportResolution.ts`) — same shared resolver (`referenceResolution.ts`, ADR-0054):
+ * document-id, uuid, path, title; catalogs and profiles as candidates. A relative rlink (BSI's own
+ * profiles) resolves against the importing profile's library path.
  */
 import { applyProfileModify, type ControlTailoring, type ModifyDiagnostic } from '@/models/profileModify';
 import type { BackMatter } from '@/models/oscalBase';
@@ -11,37 +12,51 @@ import type { Catalog } from '@/models/catalog';
 import type { Control } from '@/models/control';
 import type { Profile, ProfileImport } from '@/models/profile';
 import type { StoredArtifact } from './db';
-import { refOf, resolveBackMatterReference, type ReferencePool } from './backMatterReferenceResolution';
+import {
+  candidateFromRecord,
+  resolveReference,
+  resolvedWorkspaceValue,
+  type ReferenceCandidate,
+  type ReferenceResolution,
+} from './referenceResolution';
+import { getLibraryManifest } from './libraryLoader';
 import { indexCatalogControls, uniqueCatalogControlEntries } from './catalogResolution';
 
 export type ResolvedImportSource =
   | { type: 'catalog'; item: StoredArtifact<Catalog> }
   | { type: 'profile'; item: StoredArtifact<Profile> };
 
-function catalogPool(catalogs: StoredArtifact<Catalog>[]): ReferencePool<ResolvedImportSource> {
-  return {
-    findByUuid: (uuid) => {
-      const c = catalogs.find((c) => c.uuid === uuid);
-      return c ? { type: 'catalog', item: c } : undefined;
-    },
-    findByTitle: (title) => {
-      const c = catalogs.find((c) => c.artifact.metadata.title === title);
-      return c ? { type: 'catalog', item: c } : undefined;
-    },
-  };
+function importCandidates(
+  catalogs: StoredArtifact<Catalog>[],
+  profiles: StoredArtifact<Profile>[],
+): ReferenceCandidate<ResolvedImportSource>[] {
+  return [
+    ...catalogs.map((c) => candidateFromRecord(c, { type: 'catalog', item: c } as ResolvedImportSource)),
+    ...profiles.map((p) => candidateFromRecord(p, { type: 'profile', item: p } as ResolvedImportSource)),
+  ];
 }
 
-function profilePool(profiles: StoredArtifact<Profile>[]): ReferencePool<ResolvedImportSource> {
-  return {
-    findByUuid: (uuid) => {
-      const p = profiles.find((p) => p.uuid === uuid);
-      return p ? { type: 'profile', item: p } : undefined;
-    },
-    findByTitle: (title) => {
-      const p = profiles.find((p) => p.artifact.metadata.title === title);
-      return p ? { type: 'profile', item: p } : undefined;
-    },
-  };
+/** Library path of the stored record holding `profile` (the base for its relative rlinks). */
+function libraryPathOfProfile(profile: Profile, profiles: StoredArtifact<Profile>[]): string | undefined {
+  return profiles.find((p) => p.artifact === profile || p.artifact.uuid === profile.uuid)?.identity?.libraryPath;
+}
+
+/**
+ * The full resolution of one import (ADR-0054): workspace match, BSI library match (offer to
+ * adopt), ambiguous candidates, external URL or unresolved. `baseLibraryPath` is the importing
+ * profile's library path, if it came from the library.
+ */
+export function resolveProfileImportReference(
+  imp: ProfileImport,
+  backMatter: BackMatter | undefined,
+  catalogs: StoredArtifact<Catalog>[],
+  profiles: StoredArtifact<Profile>[],
+  baseLibraryPath?: string,
+): ReferenceResolution<ResolvedImportSource> {
+  return resolveReference(
+    { href: imp.href, backMatter, baseLibraryPath },
+    { targetTypes: ['catalog', 'profile'], candidates: importCandidates(catalogs, profiles), library: getLibraryManifest().entries },
+  );
 }
 
 /**
@@ -54,11 +69,10 @@ export function resolveProfileImportSource(
   backMatter: BackMatter | undefined,
   catalogs: StoredArtifact<Catalog>[],
   profiles: StoredArtifact<Profile>[],
+  baseLibraryPath?: string,
 ): ResolvedImportSource | undefined {
-  return resolveBackMatterReference<ResolvedImportSource>(refOf(imp.href), backMatter, [
-    catalogPool(catalogs),
-    profilePool(profiles),
-  ]);
+  if (!imp.href?.trim().startsWith('#')) return undefined; // OSCAL imports are back-matter fragments (ADR-0032 §2)
+  return resolvedWorkspaceValue(resolveProfileImportReference(imp, backMatter, catalogs, profiles, baseLibraryPath));
 }
 
 /**
@@ -74,7 +88,6 @@ export function wouldCreateProfileCycle(
   if (importerUuid === targetUuid) return true;
   const byUuid = new Map(profiles.map((p) => [p.uuid, p]));
   const visited = new Set<string>();
-  const pool = profilePool(profiles);
 
   function reaches(fromUuid: string): boolean {
     if (fromUuid === importerUuid) return true;
@@ -83,7 +96,7 @@ export function wouldCreateProfileCycle(
     const from = byUuid.get(fromUuid);
     const imports = from?.artifact.imports ?? [];
     return imports.some((imp) => {
-      const resolved = resolveBackMatterReference(refOf(imp.href), from!.artifact.backMatter, [pool]);
+      const resolved = resolveProfileImportSource(imp, from!.artifact.backMatter, [], profiles, from!.identity?.libraryPath);
       return resolved?.type === 'profile' && reaches(resolved.item.uuid);
     });
   }
@@ -101,9 +114,10 @@ export function unresolvedProfileImportHrefs(
   backMatter: BackMatter | undefined,
   catalogs: StoredArtifact<Catalog>[],
   profiles: StoredArtifact<Profile>[],
+  baseLibraryPath?: string,
 ): string[] {
   return (imports ?? [])
-    .filter((imp) => !resolveProfileImportSource(imp, backMatter, catalogs, profiles))
+    .filter((imp) => !resolveProfileImportSource(imp, backMatter, catalogs, profiles, baseLibraryPath))
     .map((imp) => imp.href);
 }
 
@@ -156,7 +170,13 @@ export function resolveProfileImportControls(
   visited: Set<string> = new Set(),
 ): ProfileImportControlsResolution {
   const excluded = new Set(imp.excludeControls?.[0]?.withIds ?? []);
-  const resolved = resolveProfileImportSource(imp, profile.backMatter, catalogs, profiles);
+  const resolved = resolveProfileImportSource(
+    imp,
+    profile.backMatter,
+    catalogs,
+    profiles,
+    libraryPathOfProfile(profile, profiles),
+  );
   let sourceControlsById: Map<string, Control>;
   let hasUnresolved = false;
 

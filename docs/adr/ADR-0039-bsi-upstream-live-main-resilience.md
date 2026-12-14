@@ -75,8 +75,8 @@ folder names — `Kernel/` and `Risikomanagement/` sit beside `Mindeststandard-T
 layout, so folder position alone cannot tell them apart. The default view is unchanged in spirit
 (user catalogs + components); everything aimed at catalog editors or not yet usable sits behind
 the existing advanced toggle (label extended to "source catalogs, profiles and mappings").
-Profiles are adoptable but their imports resolve only once T-05 (rlink/document-id resolution)
-lands; that is why they are not in the default view.
+Profiles are adoptable; since ADR-0054 their imports resolve by document-id and relative rlink
+(earlier: only once T-05, rlink/document-id resolution, landed); that is why they are not in the default view.
 
 Unrecognised `.json` files in the layer folders are reported by the generator (stderr +
 `skipped`), never silently dropped. Entries whose `artifactType` TALOS cannot open are listed with

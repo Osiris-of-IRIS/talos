@@ -105,9 +105,9 @@ export function BootstrapAssistantPage() {
 
   function resolveSingleSystemSource(): SingleSystemSource | undefined {
     const catalogRecord = catalogs.find((c) => c.uuid === singleSourceUuid);
-    if (catalogRecord) return { type: 'catalog', catalog: catalogRecord.artifact };
+    if (catalogRecord) return { type: 'catalog', catalog: catalogRecord.artifact, uuid: catalogRecord.uuid };
     const profileRecord = profiles.find((p) => p.uuid === singleSourceUuid);
-    if (profileRecord) return { type: 'profile', profile: profileRecord.artifact };
+    if (profileRecord) return { type: 'profile', profile: profileRecord.artifact, uuid: profileRecord.uuid };
     return undefined;
   }
 

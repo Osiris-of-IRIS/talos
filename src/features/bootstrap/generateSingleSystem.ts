@@ -1,26 +1,32 @@
 /**
  * Single-System SSP bootstrap (ADR-0026 §MVP-Feedback "Single System" variant, T-301 follow-up):
- * the user picks exactly one asset and one baseline source (a workspace catalog *or* profile,
- * unlike NIST/BSI-style, which are catalog-only) and gets back one SSP for that asset holding
- * every control the source resolves to — no target-object-category filtering, unlike BSI-style.
+ * the user picks exactly one asset and one baseline source (a workspace catalog *or* profile) and
+ * gets back one SSP for that asset holding every control the source resolves to — no
+ * target-object-category filtering, unlike BSI-style. Baseline (ADR-0054 §6, PO Q5 2026-12-14): a
+ * picked profile is imported as it is; a picked catalog gets one shared include-all profile per
+ * catalog ("<catalog> — all controls", correlation key `catalog:<uuid>`), which the SSP imports.
  */
 import type { Asset, AssetType } from '@/models/asset';
 import type { Catalog } from '@/models/catalog';
 import type { Profile } from '@/models/profile';
 import type { StoredArtifact } from '@/data/db';
 import { resolveProfileControlIds } from '@/data/profileImportResolution';
-import { assetCorrelationKey } from './bootstrapProvenance';
+import { assetCorrelationKey, catalogCorrelationKey } from './bootstrapProvenance';
 import {
   buildAssetInventoryItem,
   buildAssetSystemCharacteristics,
   buildControlImplementationFromIds,
   uniqueCatalogControls,
+  type BaselineRef,
+  type BootstrapProfilePlan,
   type BootstrapSspPlan,
 } from './planBuilders';
 import type { GenerateResult } from './generateNist';
 
+/** `uuid` is the workspace record uuid (defaults to the document uuid), needed for the baseline. */
 export type SingleSystemSource =
-  { type: 'catalog'; catalog: Catalog } | { type: 'profile'; profile: Profile };
+  | { type: 'catalog'; catalog: Catalog; uuid?: string }
+  | { type: 'profile'; profile: Profile; uuid?: string };
 
 export interface GenerateSingleSystemParams {
   asset: Asset;
@@ -55,9 +61,28 @@ export function generateSingleSystem(params: GenerateSingleSystemParams): Genera
     warnings.push(`The chosen ${sourceLabel} resolves to no controls.`);
   }
 
+  const profilePlans: BootstrapProfilePlan[] = [];
+  let baseline: BaselineRef;
+  if (source.type === 'catalog') {
+    const catalogUuid = source.uuid ?? source.catalog.uuid;
+    const key = catalogCorrelationKey(catalogUuid);
+    profilePlans.push({
+      correlationKey: key,
+      title: `${source.catalog.metadata.title} — all controls`,
+      catalogUuid,
+      catalogTitle: source.catalog.metadata.title,
+      controlIds: [],
+      includeAll: true,
+    });
+    baseline = { kind: 'generated', correlationKey: key };
+  } else {
+    baseline = { kind: 'profile', profileUuid: source.uuid ?? source.profile.uuid, title: source.profile.metadata.title };
+  }
+
   const correlationKey = assetCorrelationKey(asset.assetId);
   const plan: BootstrapSspPlan = {
     correlationKey,
+    baseline,
     systemCharacteristics: buildAssetSystemCharacteristics(asset, correlationKey),
     controlImplementation: buildControlImplementationFromIds(
       `Bootstrapped from ${sourceLabel} (Single-System style).`,
@@ -66,5 +91,5 @@ export function generateSingleSystem(params: GenerateSingleSystemParams): Genera
     inventoryItems: [buildAssetInventoryItem(asset, assetType)],
   };
 
-  return { plans: [plan], profiles: [], warnings };
+  return { plans: [plan], profiles: profilePlans, warnings };
 }

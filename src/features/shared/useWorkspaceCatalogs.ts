@@ -4,6 +4,6 @@ import { useWorkspaceArtifacts } from './useWorkspaceArtifacts';
 import type { StoredArtifact } from '@/data/db';
 import type { Catalog } from '@/models/catalog';
 
-export function useWorkspaceCatalogs(): StoredArtifact<Catalog>[] {
-  return useWorkspaceArtifacts<Catalog>('catalog');
+export function useWorkspaceCatalogs(refreshKey = 0): StoredArtifact<Catalog>[] {
+  return useWorkspaceArtifacts<Catalog>('catalog', refreshKey);
 }

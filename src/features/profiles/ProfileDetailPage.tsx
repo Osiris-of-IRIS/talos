@@ -1,5 +1,6 @@
 // Profile read page (ADR-0047 §1/§6): Metadata · Imports · Groups · Modify · Back-Matter.
-// Decision IDs: ADR-0003, ADR-0009, ADR-0032, ADR-0038, ADR-0047 (feature CTRL-001).
+// An unresolved import offers "Resolve…" (ADR-0054 §2); the choice is saved into the profile.
+// Decision IDs: ADR-0003, ADR-0009, ADR-0032, ADR-0038, ADR-0047, ADR-0054 (feature CTRL-001).
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
@@ -21,6 +22,8 @@ import { useI18n } from '@/shared/i18n';
 import type { StoredArtifact } from '@/data/db';
 import type { Profile } from '@/models/profile';
 import type { Catalog } from '@/models/catalog';
+import { ResolveReferenceButton } from '@/features/shared/references/ResolveReferenceButton';
+import { saveResolvedReference, type ReferenceBinder } from '@/features/shared/references/binding';
 import { ProfileGroupsTab } from './ProfileGroupsTab';
 import { ProfileModifyTab } from './ProfileModifyTab';
 
@@ -28,9 +31,13 @@ interface ImportsProps {
   profile: Profile;
   workspaceCatalogs: StoredArtifact<Catalog>[];
   workspaceProfiles: StoredArtifact<Profile>[];
+  /** Library path of this profile (base for BSI's relative rlinks, ADR-0054). */
+  baseLibraryPath?: string;
+  /** Resolve import `index` with `bind` and save (ADR-0054 §3). */
+  onBindImport: (index: number, bind: ReferenceBinder) => Promise<void>;
 }
 
-function ProfileImportsView({ profile, workspaceCatalogs, workspaceProfiles }: ImportsProps) {
+function ProfileImportsView({ profile, workspaceCatalogs, workspaceProfiles, baseLibraryPath, onBindImport }: ImportsProps) {
   const { t } = useI18n();
   const [filter, setFilter] = useState('');
   const imports = profile.imports;
@@ -53,6 +60,7 @@ function ProfileImportsView({ profile, workspaceCatalogs, workspaceProfiles }: I
           profile.backMatter,
           workspaceCatalogs,
           workspaceProfiles,
+          baseLibraryPath,
         );
         // Resolves both catalog- and profile-sourced imports (recursively, T-206) — not just
         // catalog sources like the old `catalogControlsByUuid`-only lookup did.
@@ -90,9 +98,19 @@ function ProfileImportsView({ profile, workspaceCatalogs, workspaceProfiles }: I
                   </Link>
                 </>
               ) : (
-                <span data-testid="profile-detail-import-unresolved">
-                  ⚠️ {t('profile_imports_unresolved')}
-                </span>
+                <>
+                  <span data-testid="profile-detail-import-unresolved">
+                    ⚠️ {t('profile_imports_unresolved')}
+                  </span>{' '}
+                  <ResolveReferenceButton
+                    testId="profile-detail-import-resolve"
+                    href={imp.href}
+                    backMatter={profile.backMatter}
+                    baseLibraryPath={baseLibraryPath}
+                    targetTypes={['catalog', 'profile']}
+                    onBind={(bind) => onBindImport(i, bind)}
+                  />
+                </>
               )}
             </h3>
             <div>
@@ -170,8 +188,9 @@ export function ProfileDetailPage() {
   const { uuid = '' } = useParams();
   const { t } = useI18n();
   const { record, reload } = useArtifactRecord<Profile>('profile', uuid);
-  const workspaceCatalogs = useWorkspaceCatalogs();
-  const workspaceProfiles = useWorkspaceProfiles();
+  const [refreshKey, setRefreshKey] = useState(0);
+  const workspaceCatalogs = useWorkspaceCatalogs(refreshKey);
+  const workspaceProfiles = useWorkspaceProfiles(refreshKey);
   const resolution = useMemo(
     () =>
       record
@@ -193,12 +212,21 @@ export function ProfileDetailPage() {
   }
 
   const profile = record.artifact;
+  const baseLibraryPath = record.identity?.libraryPath;
   const unresolvedCount = unresolvedProfileImportHrefs(
     profile.imports,
     profile.backMatter,
     workspaceCatalogs,
     workspaceProfiles,
+    baseLibraryPath,
   ).length;
+  async function bindImport(index: number, bind: ReferenceBinder) {
+    await saveResolvedReference(record!, (draft) => {
+      draft.imports[index]!.href = bind(draft);
+    });
+    setRefreshKey((k) => k + 1);
+    await reload();
+  }
   const controlsById = resolution?.controlsById ?? new Map();
 
   return (
@@ -239,6 +267,8 @@ export function ProfileDetailPage() {
               profile={profile}
               workspaceCatalogs={workspaceCatalogs}
               workspaceProfiles={workspaceProfiles}
+              baseLibraryPath={baseLibraryPath}
+              onBindImport={bindImport}
             />
           ),
         },

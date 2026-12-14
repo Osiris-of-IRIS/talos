@@ -103,7 +103,7 @@ async function applyProfilePlan(
   const resourceUuid = ensureArtifactResource(profile, plan.catalogUuid, plan.catalogTitle);
   const first = profile.imports[0] ?? { href: '' };
   first.href = `#${resourceUuid}`;
-  applyInclusion(first, { mode: 'byId', ids: plan.controlIds });
+  applyInclusion(first, plan.includeAll ? { mode: 'all' } : { mode: 'byId', ids: plan.controlIds });
   profile.imports = [first, ...profile.imports.slice(1)];
   profile.metadata.lastModified = now();
 
