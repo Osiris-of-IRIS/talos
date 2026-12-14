@@ -54,6 +54,7 @@
   "resolve_ref_link": "Link",
   "resolve_ref_library_heading": "In der BSI-Bibliothek verfügbar",
   "resolve_ref_adopt": "Übernehmen",
+  "resolve_ref_blocked": "Dieses Dokument ist nicht konform und kann hier nicht verwendet werden (siehe Hinweis).",
   "resolve_ref_ambiguous_heading": "Mehrere Dokumente passen – bitte eines wählen:",
   "resolve_ref_pick_heading": "Vorhandenes Dokument wählen",
   "resolve_ref_pick_placeholder": "— Dokument wählen —",
@@ -186,9 +187,6 @@
   "cdef_imported_definitions_heading": "Importierte Definitionen ({count})",
   "cdef_imports_cycle_detected": "Zyklus — wird nicht weiter aufgeklappt",
   "cdef_imports_unresolved_banner": "{count} nicht auflösbare Referenz(en) unten — wählen Sie einen Ersatz oder entfernen Sie sie.",
-  "cdef_imports_resolve_label": "Auflösen zu",
-  "cdef_imports_resolve_aria": "{href} zu einer Component-Definition im Workspace auflösen",
-  "cdef_imports_resolve_button": "Auflösen",
   "cdef_imports_unresolved_detail_banner": "{count} nicht auflösbare Referenz(en) in dieser Definition.",
 
   "profile_new": "Neues Profil",

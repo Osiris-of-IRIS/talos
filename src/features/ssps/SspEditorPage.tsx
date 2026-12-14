@@ -371,6 +371,7 @@ export function SspEditorPage() {
             href={draft.importProfile.href}
             backMatter={draft.backMatter}
             targetTypes={['profile']}
+            admit={async (r) => ((await profileGate.admit(r)) ? true : t('resolve_ref_blocked'))}
             onBind={(bind) => {
               // In the draft; saved with the SSP (ADR-0054 §3).
               const next = structuredClone(draft);

@@ -3,6 +3,8 @@
  * reference it offers the BSI library match (Adopt), the ambiguous candidates, picking an existing
  * document, uploading a file, or loading a URL (imported like an upload; recorded as a link when the
  * download fails, PO Q1). Every way in goes through the identity import (ADR-0043).
+ * Guards (ADR-0054 §2, follow-up 2026-12-14): `exclude` keeps documents (self, cycles) out of the
+ * choices; `admit` can refuse a choice (cycle, compliance gate) with a reason, nothing is bound.
  * Covers TEST-REF-04.
  */
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
@@ -73,7 +75,11 @@ function mockFetch(body: unknown, ok = true) {
   return fetchMock;
 }
 
-function renderDialog(href = '#res-1', backMatter: BackMatter | undefined = BM) {
+function renderDialog(
+  href = '#res-1',
+  backMatter: BackMatter | undefined = BM,
+  guards: { exclude?: (r: StoredArtifact) => boolean; admit?: (r: StoredArtifact) => Promise<true | string> } = {},
+) {
   const onResolved = vi.fn<(target: StoredArtifact) => void>();
   const onExternal = vi.fn<(url: string) => void>();
   const onClose = vi.fn();
@@ -86,6 +92,8 @@ function renderDialog(href = '#res-1', backMatter: BackMatter | undefined = BM) 
       onResolved={onResolved}
       onExternal={onExternal}
       onClose={onClose}
+      exclude={guards.exclude}
+      admit={guards.admit}
     />,
   );
   return { onResolved, onExternal, onClose };
@@ -176,5 +184,41 @@ describe('ResolveReferenceDialog', () => {
     await userEvent.click(screen.getByTestId('resolve-ref-url-load'));
     await waitFor(() => expect(onExternal).toHaveBeenCalledWith('https://example.org/c.json'));
     expect(onResolved).not.toHaveBeenCalled();
+  });
+
+  it('exclude keeps documents out of the pick list and the ambiguous candidates', async () => {
+    await act(async () => {
+      await seedCatalog('v1', 'Kernel (old)', KERNEL_DOC_ID);
+      await seedCatalog('v2', 'Kernel (new)', KERNEL_DOC_ID);
+    });
+    renderDialog('#res-1', BM, { exclude: (r) => r.uuid === 'v1' });
+    // With v1 excluded only v2 matches: no longer ambiguous, so no candidate list.
+    const select = await screen.findByTestId('resolve-ref-pick');
+    await waitFor(() => expect(select).toHaveTextContent('Kernel (new)'));
+    expect(select).not.toHaveTextContent('Kernel (old)');
+    expect(screen.queryByTestId('resolve-ref-candidate-v1')).not.toBeInTheDocument();
+  });
+
+  it('admit can refuse a choice with a reason; nothing is bound', async () => {
+    await act(async () => {
+      await seedCatalog('mine', 'My catalog');
+    });
+    const { onResolved } = renderDialog('#gone', undefined, { admit: async () => 'That would create a cycle.' });
+    const select = await screen.findByTestId('resolve-ref-pick');
+    await waitFor(() => expect(select).toHaveTextContent('My catalog'));
+    await userEvent.selectOptions(select, 'mine');
+    await userEvent.click(screen.getByTestId('resolve-ref-pick-apply'));
+    expect(await screen.findByTestId('resolve-ref-error')).toHaveTextContent('That would create a cycle.');
+    expect(onResolved).not.toHaveBeenCalled();
+  });
+
+  it('a refused URL import is reported, not recorded as a link', async () => {
+    mockFetch(catalogDoc('55555555-0000-4000-8000-000000000005', 'Blocked'));
+    const { onResolved, onExternal } = renderDialog('#gone', undefined, { admit: async () => 'Blocked by the gate.' });
+    await userEvent.type(await screen.findByTestId('resolve-ref-url'), 'https://example.org/b.json');
+    await userEvent.click(screen.getByTestId('resolve-ref-url-load'));
+    expect(await screen.findByTestId('resolve-ref-error')).toHaveTextContent('Blocked by the gate.');
+    expect(onResolved).not.toHaveBeenCalled();
+    expect(onExternal).not.toHaveBeenCalled();
   });
 });

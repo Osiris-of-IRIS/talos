@@ -357,6 +357,13 @@ export function ProfileEditorPage() {
                     baseLibraryPath={baseLibraryPath}
                     targetTypes={['catalog', 'profile']}
                     onBind={(bind) => bindImport(i, bind)}
+                    exclude={(r) => r.type === 'profile' && wouldCreateProfileCycle(draft.uuid, r.uuid, workspaceProfiles)}
+                    admit={async (r) => {
+                      if (r.type === 'profile' && wouldCreateProfileCycle(draft.uuid, r.uuid, workspaceProfiles)) {
+                        return t('profile_imports_cycle_error');
+                      }
+                      return (await importGate.admit(r)) ? true : t('resolve_ref_blocked');
+                    }}
                   />
                 </>
               )}{' '}

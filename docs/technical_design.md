@@ -265,7 +265,8 @@ flowchart LR
   `src/data/referenceResolution.ts` — document-id → root uuid → path (relative rlink against the
   referring document's library path, BSI raw URL, file name) → title, workspace first, then the
   bundled library index; one match resolves, several are ambiguous. Unresolved references offer
-  `<ResolveReferenceButton>` (adopt / choose / pick / upload / URL; `src/features/shared/references/`),
+  `<ResolveReferenceButton>` (adopt / choose / pick / upload / URL, with `exclude`/`admit` guards for
+  cycles and the compliance gate; `src/features/shared/references/`),
   which binds the choice into the back-matter resource (`src/models/portableReferences.ts`). Downloads
   pass through `toPortableRecord` (`src/data/portableExport.ts`) before validation.
 - **Profile resolution applies `modify`** `[ADR-0050]`: `resolveProfileEffectiveControls` selects

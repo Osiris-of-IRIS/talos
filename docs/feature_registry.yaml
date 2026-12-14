@@ -161,13 +161,13 @@
   user_story: "As a compliance author, I want references between OSCAL documents (profile imports, SSP baselines, component imports, control sources) to resolve inside and outside TALOS, and a way to fix the ones that do not, so BSI's own profiles work and my exports work in other tools."
   acceptance_criteria:
     - "One resolver finds the referenced document by document-id, root uuid, path (relative rlink, BSI raw URL, file name) and title, in the workspace first and then the bundled BSI library index; exactly one match resolves, several are ambiguous (ADR-0054 §1)."
-    - "An unresolved, library-only or ambiguous reference offers Resolve…: adopt the library match, choose a candidate, pick an existing document, upload a file, or load a URL (imported like an upload; recorded as a link if it cannot be downloaded) (§2)."
+    - "An unresolved, library-only or ambiguous reference offers Resolve… (profile imports, SSP baseline, component-definition imports, control-implementation sources): adopt the library match, choose a candidate, pick an existing document, upload a file, or load a URL (imported like an upload; recorded as a link if it cannot be downloaded). Cycles and non-compliant documents are refused as in the other pickers (§2)."
     - "The choice is remembered in the reference (target document-ids added, links kept, last-modified updated) (§3)."
     - "Exports name referenced workspace documents by their own document-ids plus a link (BSI raw URL or export file name); stored documents are unchanged (§4)."
   status: "Validated"
   scope_note: "Backlog #8, PO decisions Q8 (2026-11-16) and 2026-12-14 (helper scope; Q1–Q5 as recommended). Replaces src/data/backMatterReferenceResolution.ts (T-208) with src/data/referenceResolution.ts."
   linked_adr_ids: ["ADR-0054", "ADR-0032", "ADR-0040", "ADR-0043", "ADR-0046", "ADR-0014", "ADR-0024"]
-  linked_test_ids: ["TEST-REF-01", "TEST-REF-02", "TEST-REF-03", "TEST-REF-04", "TEST-REF-05", "TEST-REF-06"]
+  linked_test_ids: ["TEST-REF-01", "TEST-REF-02", "TEST-REF-03", "TEST-REF-04", "TEST-REF-05", "TEST-REF-06", "TEST-REF-07"]
 
 - id: CTRL-001
   title: "OSCAL Profiles (control tailoring)"

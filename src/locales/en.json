@@ -54,6 +54,7 @@
   "resolve_ref_link": "Link",
   "resolve_ref_library_heading": "Available in the BSI library",
   "resolve_ref_adopt": "Adopt",
+  "resolve_ref_blocked": "This document is not compliant, so it cannot be used here (see the notice).",
   "resolve_ref_ambiguous_heading": "Several documents match — choose one:",
   "resolve_ref_pick_heading": "Pick an existing document",
   "resolve_ref_pick_placeholder": "— select a document —",
@@ -186,9 +187,6 @@
   "cdef_imported_definitions_heading": "Imported definitions ({count})",
   "cdef_imports_cycle_detected": "cycle — not expanded further",
   "cdef_imports_unresolved_banner": "{count} unresolved reference(s) below — pick a replacement or remove them.",
-  "cdef_imports_resolve_label": "Resolve to",
-  "cdef_imports_resolve_aria": "Resolve {href} to a workspace component-definition",
-  "cdef_imports_resolve_button": "Resolve",
   "cdef_imports_unresolved_detail_banner": "{count} unresolved reference(s) in this definition.",
 
   "profile_new": "New profile",

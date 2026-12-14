@@ -27,6 +27,8 @@ import {
   sourceToRefUuid,
   type CatalogIndex,
 } from '@/data/catalogResolution';
+import { ResolveReferenceButton } from '@/features/shared/references/ResolveReferenceButton';
+import type { ReferenceBinder } from '@/features/shared/references/binding';
 import { useI18n } from '@/shared/i18n';
 import { MarkupEditor } from '@/shared/MarkupEditor';
 import { EntitySearchField } from '@/shared/EntitySearchField';
@@ -43,6 +45,13 @@ import type {
   SetParameter,
 } from '@/models/componentDefinition';
 
+/** A source the shared resolver should treat as a back-matter reference: a bare uuid (T-142's
+ * older form) is read as `#uuid`, so binding creates a resource instead of keeping it as a link. */
+function sourceAsReference(source: string): string {
+  const s = source.trim();
+  return s.startsWith('#') || s.includes('/') || s.includes(':') || /\.json$/i.test(s) ? s : `#${s}`;
+}
+
 interface Props {
   value: DefinedComponent;
   onChange: (next: DefinedComponent) => void;
@@ -58,6 +67,9 @@ interface Props {
   sourceMarker?: (uuid: string) => string;
   /** Why the last picked source was refused (rendered above the control-implementations). */
   sourceNotice?: ReactNode;
+  /** Resolve an unresolved source (ADR-0054 §2): applies `bind` to the owning artifact's
+   * back-matter and returns the href the source must hold. Without it no Resolve… button. */
+  onBindSource?: (bind: ReferenceBinder) => string;
 }
 
 function uuid(): string {
@@ -169,6 +181,7 @@ export function ControlImplementationsEditor({
   admitSource,
   sourceMarker,
   sourceNotice,
+  onBindSource,
 }: Props) {
   const { t } = useI18n();
   const cis = value.controlImplementations ?? [];
@@ -249,6 +262,19 @@ export function ControlImplementationsEditor({
                 ci.source && <small> {t('ci_source_unresolved')}</small>
               ))}
           </label>
+          {catalogIndex && ci.source.trim() && !resolvedSource && onBindSource && (
+            <ResolveReferenceButton
+              testId="ci-source-resolve"
+              href={sourceAsReference(ci.source)}
+              backMatter={backMatter}
+              targetTypes={['catalog', 'profile']}
+              admit={async (r) => (!admitSource || (await admitSource(r.uuid)) ? true : t('resolve_ref_blocked'))}
+              onBind={(bind) => {
+                const href = onBindSource(bind);
+                update((c) => (c.controlImplementations![ciIdx]!.source = href));
+              }}
+            />
+          )}
           {catalogIndex && catalogIndex.catalogCount === 0 && (
             <p data-testid="no-catalogs-hint">
               {t('ci_no_catalogs_hint_pre')}{' '}

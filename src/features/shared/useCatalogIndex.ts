@@ -6,7 +6,9 @@ import { resolveProfileEffectiveControls } from '@/data/profileImportResolution'
 import type { Catalog } from '@/models/catalog';
 import type { Profile } from '@/models/profile';
 
-export function useCatalogIndex(): CatalogIndex | null {
+/** `refreshKey`: change it to rebuild (e.g. after a source was resolved by adopting or uploading
+ * its catalog, ADR-0054). */
+export function useCatalogIndex(refreshKey = 0): CatalogIndex | null {
   const [index, setIndex] = useState<CatalogIndex | null>(null);
   useEffect(() => {
     let active = true;
@@ -31,6 +33,6 @@ export function useCatalogIndex(): CatalogIndex | null {
     return () => {
       active = false;
     };
-  }, []);
+  }, [refreshKey]);
   return index;
 }
