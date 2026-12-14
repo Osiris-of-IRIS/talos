@@ -1307,7 +1307,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0040, ADR-0043, ADR-0046, ADR-0054]
 
   - id: TEST-REF-03
-    title: "Every reference resolves through the shared resolver: BSI profile imports (document-id, relative rlink via the profile's library path), library-only and ambiguous reported; SSP import-profile states library/ambiguous stay non-compliant; component-definition imports and control sources by document-id"
+    title: "Every reference resolves through the shared resolver: BSI profile imports (document-id, relative rlink via the profile's library path), library-only and ambiguous reported; SSP import-profile: library-only and same-document ambiguity are warnings (an SSP stays compliant), ambiguity by path/title an error; component-definition imports and control sources by document-id"
     file: tests/data/referenceCallers.test.ts
     type: unit
     runner: vitest

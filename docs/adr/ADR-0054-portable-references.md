@@ -86,6 +86,15 @@ checked is what is downloaded (ADR-0040 §5). Ids with a scheme are left alone.
 stays an error until the user adopts or chooses (engineering, conservative: an SSP should name a
 profile the workspace can resolve).
 
+> **Amended 2026-12-14 (PO, as recommended):** that was stricter than the `external` case, which a
+> library reference identifies far better. Now:
+> - `library` → warning `import-profile-library` (names the entry; Resolve… offers Adopt);
+> - `ambiguous` by **document-id or uuid** → warning `import-profile-ambiguous` (versions of one
+>   document; only the version is open — Resolve… lets the user choose);
+> - `ambiguous` by **path or title** → error `import-profile-ambiguous` (possibly different documents);
+> - `empty`, `unresolved` → errors as before.
+> Warnings are listed but never fail compliance or block a gate (ADR-0040).
+
 ### 6. Single System gets a baseline (PO Q5; supersedes ADR-0053 §6)
 A picked profile is imported as it is. A picked catalog gets **one shared include-all profile per
 catalog** ("<catalog> — all controls", correlation key `catalog:<record uuid>`), created and
