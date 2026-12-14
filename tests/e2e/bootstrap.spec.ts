@@ -1,19 +1,26 @@
 /**
  * E2E: SSP-bootstrap assistant major flow — prerequisite gating, asset-list upload, catalog
- * upload, generate SSPs, idempotent re-run. Follows the E2E convention in docs/testing.md.
- * Decision IDs: ADR-0001, ADR-0026 (feature ASST-002).
- * Covers TEST-ASST-03.
+ * upload, generate SSPs, idempotent re-run (asks first: update / recreate, ADR-0053), BSI-style
+ * baseline profiles. Follows the E2E convention in docs/testing.md.
+ * Decision IDs: ADR-0001, ADR-0026, ADR-0053 (feature ASST-002).
+ * Covers TEST-ASST-03, TEST-BOOTSTRAP-10.
  */
 import { test, expect, type Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { useEnglishUi } from './i18nHelpers';
 import { TARGET_OBJECT_CATEGORIES_URL } from '../../src/config';
 
-const assetTypesCsv = fileURLToPath(new URL('../data/golden/recplast/asset_types.csv', import.meta.url));
+const assetTypesCsv = fileURLToPath(
+  new URL('../data/golden/recplast/asset_types.csv', import.meta.url),
+);
 const assetsCsv = fileURLToPath(new URL('../data/golden/recplast/assets.csv', import.meta.url));
 const mappingsCsv = fileURLToPath(new URL('../data/golden/recplast/mappings.csv', import.meta.url));
 const catalogFixture = fileURLToPath(
   new URL('../data/catalog-target-object-categories.json', import.meta.url),
+);
+// NIST-style picks a profile (ADR-0053 §2): include-all over the catalog fixture above.
+const profileFixture = fileURLToPath(
+  new URL('../data/profile-bootstrap-baseline.json', import.meta.url),
 );
 
 // Real BSI rows for the categories the golden recplast mappings reference (client-pc -> IT-Systeme,
@@ -33,7 +40,9 @@ async function mockTargetObjectCategories(page: Page): Promise<void> {
   );
 }
 
-test('bootstrap assistant is gated on the landing page until an asset list is uploaded', async ({ page }) => {
+test('bootstrap assistant is gated on the landing page until an asset list is uploaded', async ({
+  page,
+}) => {
   await page.goto('/');
   await useEnglishUi(page);
   // Not-yet-built features (Assessment layer, Dashboard) are also always-disabled (ADR-0034), so
@@ -54,7 +63,9 @@ test('bootstrap assistant is gated on the landing page until an asset list is up
   await page.goto('/');
   await useEnglishUi(page);
   // Scoped to <main>: the persistent sidebar (ADR-0029) also links here once assets exist.
-  await expect(page.locator('main').getByRole('link', { name: 'SSP Bootstrap Assistant' })).toBeVisible();
+  await expect(
+    page.locator('main').getByRole('link', { name: 'SSP Bootstrap Assistant' }),
+  ).toBeVisible();
 });
 
 test('generates SSPs (NIST-style) from the uploaded asset list, then updates in place on re-run', async ({
@@ -75,13 +86,19 @@ test('generates SSPs (NIST-style) from the uploaded asset list, then updates in 
   await page.getByTestId('catalog-upload-input').setInputFiles(catalogFixture);
   await expect(page.getByTestId('catalog-item')).toHaveCount(1);
 
+  await page.goto('/#/profiles');
+  await page.getByTestId('profile-upload-input').setInputFiles(profileFixture);
+  await expect(page.getByTestId('profile-item')).toHaveCount(1);
+
   await page.goto('/#/bootstrap');
-  await page.getByTestId('bootstrap-catalog-select').selectOption({
-    label: 'BSI Kernel (target-object-category excerpt)',
-  });
-  // NIST-style is the default methodology.
+  // NIST-style is the default methodology; it picks a profile.
+  await page
+    .getByTestId('bootstrap-profile-select')
+    .selectOption({ label: 'Kernel excerpt (all controls)' });
   await page.getByTestId('bootstrap-generate').click();
-  await expect(page.getByTestId('bootstrap-result')).toContainText('SSP(s) created', { timeout: 30_000 });
+  await expect(page.getByTestId('bootstrap-result')).toContainText('SSP(s) created', {
+    timeout: 30_000,
+  });
 
   const firstResult = await page.getByTestId('bootstrap-result').textContent();
   const firstCreatedCount = Number(firstResult?.match(/(\d+) SSP\(s\) created/)?.[1]);
@@ -103,14 +120,120 @@ test('generates SSPs (NIST-style) from the uploaded asset list, then updates in 
 
   // Re-run: idempotent — updates, not duplicates.
   await page.goto('/#/bootstrap');
-  await page.getByTestId('bootstrap-catalog-select').selectOption({
-    label: 'BSI Kernel (target-object-category excerpt)',
-  });
+  await page
+    .getByTestId('bootstrap-profile-select')
+    .selectOption({ label: 'Kernel excerpt (all controls)' });
   await page.getByTestId('bootstrap-generate').click();
-  await expect(page.getByTestId('bootstrap-result')).toContainText(`0 SSP(s) created`, { timeout: 30_000 });
+  // Existing SSPs: the assistant asks first (ADR-0053 §3).
+  await expect(page.getByTestId('bootstrap-rerun-dialog')).toBeVisible();
+  await page.getByTestId('bootstrap-rerun-update').click();
+  await expect(page.getByTestId('bootstrap-result')).toContainText(`0 SSP(s) created`, {
+    timeout: 30_000,
+  });
 
   await page.goto('/#/ssps');
   await expect(page.getByTestId('ssp-item')).toHaveCount(sspCountAfterFirstRun);
+});
+
+test('BSI-style generates baseline profiles; a re-run with "update" keeps a hand-entered status', async ({
+  page,
+}) => {
+  await mockTargetObjectCategories(page);
+  await page.goto('/#/assets');
+  await useEnglishUi(page);
+  await page.getByTestId('assets-upload-types').setInputFiles(assetTypesCsv);
+  await page.getByTestId('assets-upload-assets').setInputFiles(assetsCsv);
+  await page.getByTestId('assets-upload-mappings').setInputFiles(mappingsCsv);
+  await page.getByTestId('assets-upload-submit').click();
+  await expect(page.getByTestId('assets-count')).toBeVisible();
+
+  await page.goto('/#/catalogs');
+  await page.getByTestId('catalog-upload-input').setInputFiles(catalogFixture);
+  await expect(page.getByTestId('catalog-item')).toHaveCount(1);
+
+  await page.goto('/#/bootstrap');
+  await page.getByTestId('bootstrap-methodology-bsi').check();
+  await page
+    .getByTestId('bootstrap-catalog-select')
+    .selectOption({ label: 'BSI Kernel (target-object-category excerpt)' });
+  await page.getByTestId('bootstrap-generate').click();
+  await expect(page.getByTestId('bootstrap-result')).toContainText('profile(s) created', {
+    timeout: 30_000,
+  });
+
+  // The generated profiles are ordinary workspace profiles.
+  await page.goto('/#/profiles');
+  await expect(page.getByTestId('profile-item').first()).toBeVisible();
+  const profileCount = await page.getByTestId('profile-item').count();
+  expect(profileCount).toBeGreaterThan(0);
+
+  // Hand-enter a remark into the stored ISMS SSP's first requirement (stands in for the editor).
+  const marked = await page.evaluate(async () => {
+    const db: IDBDatabase = await new Promise((resolve, reject) => {
+      const req = indexedDB.open('talos');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    const store = db.transaction('ssps', 'readwrite').objectStore('ssps');
+    const all: {
+      artifact: {
+        systemCharacteristics: { systemName: string };
+        controlImplementation: {
+          implementedRequirements: { controlId: string; remarks?: string }[];
+        };
+      };
+    }[] = await new Promise((resolve) => {
+      const r = store.getAll();
+      r.onsuccess = () => resolve(r.result);
+    });
+    const isms = all.find((rec) => rec.artifact.systemCharacteristics.systemName === 'ISMS')!;
+    const ir = isms.artifact.controlImplementation.implementedRequirements[0]!;
+    ir.remarks = 'Hand-entered remark';
+    await new Promise((resolve) => {
+      const r = store.put(isms);
+      r.onsuccess = resolve;
+    });
+    return ir.controlId;
+  });
+
+  await page.goto('/#/bootstrap');
+  await page.getByTestId('bootstrap-methodology-bsi').check();
+  await page
+    .getByTestId('bootstrap-catalog-select')
+    .selectOption({ label: 'BSI Kernel (target-object-category excerpt)' });
+  await page.getByTestId('bootstrap-generate').click();
+  await expect(page.getByTestId('bootstrap-rerun-dialog')).toBeVisible();
+  await page.getByTestId('bootstrap-rerun-update').click();
+  await expect(page.getByTestId('bootstrap-result')).toContainText('0 SSP(s) created', {
+    timeout: 30_000,
+  });
+
+  await page.goto('/#/profiles');
+  await expect(page.getByTestId('profile-item')).toHaveCount(profileCount);
+
+  const remark = await page.evaluate(async (controlId) => {
+    const db: IDBDatabase = await new Promise((resolve, reject) => {
+      const req = indexedDB.open('talos');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    const all: {
+      artifact: {
+        systemCharacteristics: { systemName: string };
+        controlImplementation: {
+          implementedRequirements: { controlId: string; remarks?: string }[];
+        };
+      };
+    }[] = await new Promise((resolve) => {
+      const r = db.transaction('ssps').objectStore('ssps').getAll();
+      r.onsuccess = () => resolve(r.result);
+    });
+    const isms = all.find((rec) => rec.artifact.systemCharacteristics.systemName === 'ISMS')!;
+    return isms.artifact.controlImplementation.implementedRequirements.find(
+      (r) => r.controlId === controlId,
+    )?.remarks;
+  }, marked);
+  expect(remark).toBe('Hand-entered remark');
 });
 
 test.afterEach(async ({ page }) => {

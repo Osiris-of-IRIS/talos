@@ -1,20 +1,24 @@
 /**
- * NIST-style SSP bootstrap (ADR-0026): one SSP per "system"-typed asset — an asset whose mapped
- * target-object-category has `Typ === "IT-Systeme"` in the BSI hierarchy — with
- * `system-characteristics` seeded from the asset and `control-implementation` populated with
- * every control in the chosen catalog (NIST style does not filter by target-object-category).
+ * NIST-style SSP bootstrap (ADR-0026, ADR-0053 §2): one SSP per "system"-typed asset — an asset
+ * whose mapped target-object-category has `Typ === "IT-Systeme"` in the BSI hierarchy — with
+ * `system-characteristics` seeded from the asset and `control-implementation` populated with every
+ * control the picked baseline profile resolves to (NIST style does not filter by
+ * target-object-category). Every SSP imports that profile.
  */
 import type { Asset, AssetType } from '@/models/asset';
 import type { TargetObjectCategory } from '@/models/targetObjectCategory';
 import type { Catalog } from '@/models/catalog';
+import type { Profile } from '@/models/profile';
+import type { StoredArtifact } from '@/data/db';
 import { buildCategoryIndex } from '@/data/targetObjectHierarchy';
+import { resolveProfileControlIds } from '@/data/profileImportResolution';
 import { assetCorrelationKey } from './bootstrapProvenance';
 import {
   buildAssetInventoryItem,
   buildAssetSystemCharacteristics,
-  buildControlImplementation,
+  buildControlImplementationFromIds,
   resolveAssetCategory,
-  uniqueCatalogControls,
+  type BootstrapProfilePlan,
   type BootstrapSspPlan,
 } from './planBuilders';
 
@@ -24,23 +28,35 @@ export interface GenerateNistParams {
   assets: Asset[];
   assetTypes: AssetType[];
   categoryRows: TargetObjectCategory[];
-  catalog: Catalog;
+  /** The baseline every generated SSP imports (PO decision Q6, 2026-11-16). */
+  profile: StoredArtifact<Profile>;
+  /** Workspace catalogs and profiles, to resolve the baseline's imports. */
+  catalogs: StoredArtifact<Catalog>[];
+  profiles: StoredArtifact<Profile>[];
 }
 
 export interface GenerateResult {
   plans: BootstrapSspPlan[];
+  /** Baseline profiles to create or update before the SSPs (BSI-style only, ADR-0053 §1). */
+  profiles: BootstrapProfilePlan[];
   warnings: string[];
 }
 
 export function generateNist(params: GenerateNistParams): GenerateResult {
-  const { assets, assetTypes, categoryRows, catalog } = params;
+  const { assets, assetTypes, categoryRows, profile, catalogs, profiles } = params;
   const typeByUuid = new Map(assetTypes.map((t) => [t.uuid, t]));
   const byUuid = buildCategoryIndex(categoryRows);
-  const controls = uniqueCatalogControls(catalog);
+  const title = profile.artifact.metadata.title;
+  const resolution = resolveProfileControlIds(profile.artifact, catalogs, profiles);
   const warnings: string[] = [];
 
-  if (controls.length === 0) {
-    warnings.push(`Catalog "${catalog.metadata.title}" has no controls.`);
+  if (resolution.hasUnresolvedAll) {
+    warnings.push(
+      `Profile "${title}" has an import that could not be fully resolved (a missing catalog or profile, or a cycle); some controls may be missing.`,
+    );
+  }
+  if (resolution.controlIds.length === 0) {
+    warnings.push(`Profile "${title}" resolves to no controls.`);
   }
 
   const plans: BootstrapSspPlan[] = [];
@@ -55,13 +71,14 @@ export function generateNist(params: GenerateNistParams): GenerateResult {
     const correlationKey = assetCorrelationKey(asset.assetId);
     plans.push({
       correlationKey,
+      baseline: { kind: 'profile', profileUuid: profile.uuid, title },
       systemCharacteristics: buildAssetSystemCharacteristics(asset, correlationKey),
-      controlImplementation: buildControlImplementation(
-        `Bootstrapped from catalog "${catalog.metadata.title}" (NIST-style, ADR-0026).`,
-        controls,
+      controlImplementation: buildControlImplementationFromIds(
+        `Bootstrapped from profile "${title}" (NIST-style).`,
+        resolution.controlIds,
       ),
       inventoryItems: [buildAssetInventoryItem(asset, typeByUuid.get(asset.assetType))],
     });
   }
-  return { plans, warnings };
+  return { plans, profiles: [], warnings };
 }

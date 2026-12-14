@@ -366,17 +366,33 @@ describe('G8 bootstrap assistant › baseline', () => {
       );
   }
 
-  it('NIST/BSI: a non-compliant catalog baseline is blocked, Generate disabled', async () => {
+  it('BSI-style: a non-compliant catalog baseline is blocked, Generate disabled', async () => {
     await act(async () => {
       await seedAsset();
     });
     const user = userEvent.setup();
     renderAt('/bootstrap', '/bootstrap', <BootstrapAssistantPage />);
-    await waitFor(() => expect(screen.getByTestId('bootstrap-catalog-select')).toBeInTheDocument());
+    // BSI-style picks a catalog; NIST-style picks a profile (ADR-0053 §2, next test).
+    await waitFor(() => expect(screen.getByTestId('bootstrap-methodology-bsi')).toBeInTheDocument());
+    await user.click(screen.getByTestId('bootstrap-methodology-bsi'));
     await user.selectOptions(screen.getByTestId('bootstrap-catalog-select'), BAD_CATALOG);
     await expectBlocked('Broken Catalog');
     expect(screen.getByTestId('bootstrap-generate')).toBeDisabled();
     await user.selectOptions(screen.getByTestId('bootstrap-catalog-select'), GOOD_CATALOG);
+    await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
+  });
+
+  it('NIST-style: a non-compliant profile baseline is blocked, Generate disabled (ADR-0053 §2)', async () => {
+    await act(async () => {
+      await seedAsset();
+    });
+    const user = userEvent.setup();
+    renderAt('/bootstrap', '/bootstrap', <BootstrapAssistantPage />);
+    await waitFor(() => expect(screen.getByTestId('bootstrap-profile-select')).toBeInTheDocument());
+    await user.selectOptions(screen.getByTestId('bootstrap-profile-select'), BAD_PROFILE);
+    await expectBlocked('Broken Profile');
+    expect(screen.getByTestId('bootstrap-generate')).toBeDisabled();
+    await user.selectOptions(screen.getByTestId('bootstrap-profile-select'), GOOD_PROFILE);
     await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
   });
 

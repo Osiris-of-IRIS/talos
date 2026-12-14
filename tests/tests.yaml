@@ -58,6 +58,7 @@ adr_coverage_required:
   - ADR-0049 # toolchain upgrade (vite 8, vitest 5, react-router 7), Dependabot
   - ADR-0050 # profile modify (alters + set-parameters) applied at resolution
   - ADR-0051 # parameter rendering: full statements, precedence, choices, nested params, constraints
+  - ADR-0053 # bootstrap baseline profiles + safe re-runs (update merge / recreate)
 
 # Golden OSCAL fixtures under tests/data/ (ADR-0001 golden-data rule).
 #   kind: oscal-document -> full document with a single wrapper key == artifact_type;
@@ -1222,13 +1223,13 @@ suites:
     adr_refs: [ADR-0001, ADR-0003, ADR-0026, ADR-0031, ADR-0032]
 
   - id: TEST-BOOTSTRAP-04
-    title: "BSI-style modeling of the shipped example (offline: BSI hierarchy snapshot + verbatim GS++ excerpt @ 685defc): 97 asset SSPs + ISMS, N901/N902/U001 get their categories' controls incl. ancestors, desktop PCs no Mobile Endgeräte controls"
+    title: "BSI-style modeling of the shipped example (offline: BSI hierarchy snapshot + verbatim GS++ excerpt @ 685defc): an SSP for every asset the excerpt covers + ISMS, a warning for each other asset (ADR-0053 §5), N901/N902/U001 get their categories' controls incl. ancestors, desktop PCs no Mobile Endgeräte controls"
     file: tests/features/bootstrapExampleBsiModeling.test.ts
     type: integration
     runner: vitest
     status: implemented
     feature: ASST-002
-    adr_refs: [ADR-0001, ADR-0026, ADR-0039, ADR-0042]
+    adr_refs: [ADR-0001, ADR-0026, ADR-0039, ADR-0042, ADR-0053]
     golden: [tests/data/bsi/target_object_categories.csv, tests/data/bsi/grundschutz-plusplus-excerpt.json]
 
   - id: TEST-BOOTSTRAP-05
@@ -1240,14 +1241,60 @@ suites:
     feature: ASST-002
     adr_refs: [ADR-0001, ADR-0026, ADR-0039]
 
-  - id: TEST-ASST-03
-    title: "E2E: landing gating, asset+catalog upload, generate SSPs, idempotent re-run"
+  - id: TEST-BOOTSTRAP-06
+    title: "Re-run merge by control-id (pure): stored requirements kept unchanged (status, remarks, params), new baseline controls added in order, orphans removed unless hand-edited (then kept and reported), stored description/set-params kept, duplicates, no input mutation"
+    file: tests/features/bootstrapMerge.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0053]
+
+  - id: TEST-BOOTSTRAP-07
+    title: "Bootstrap baseline generation (pure): BSI-style plans one profile per category in use + ISMS (shared, same controls as the SSPs), SSP plans name their profile, empty sets skipped with a warning, no decision ids in generated text; NIST-style takes a picked profile's controls and names it as baseline"
+    file: tests/features/bootstrapBaseline.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0026, ADR-0032, ADR-0052, ADR-0053]
+    golden: [tests/data/catalog-target-object-categories.json]
+
+  - id: TEST-BOOTSTRAP-08
+    title: "Applying bootstrap results with a baseline: generated profiles created (TALOS bootstrap-source, catalog via back-matter) and updated in place keeping tailoring; SSP import-profile resolves; re-run 'update' merges and sets last-modified, 'recreate' resets in place keeping uuid/document-ids/system ids; structured log per run"
+    file: tests/features/bootstrapRerun.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0002, ADR-0026, ADR-0043, ADR-0044, ADR-0053]
+
+  - id: TEST-BOOTSTRAP-09
+    title: "Bootstrap page: NIST-style profile picker (no-profiles hint), BSI-style reports generated profiles, re-run dialog only when SSPs exist — update / recreate / cancel (cancel writes nothing)"
+    file: tests/features/bootstrapAssistantPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0012, ADR-0053]
+
+  - id: TEST-BOOTSTRAP-10
+    title: "E2E: BSI-style generates baseline profiles; a re-run with 'update' keeps a hand-entered remark and creates no duplicate profiles"
     file: tests/e2e/bootstrap.spec.ts
     type: e2e
     runner: playwright
     status: implemented
     feature: ASST-002
-    adr_refs: [ADR-0001, ADR-0026]
+    adr_refs: [ADR-0001, ADR-0053]
+
+  - id: TEST-ASST-03
+    title: "E2E: landing gating, asset+catalog+profile upload, generate SSPs (NIST-style, picked profile), idempotent re-run via the re-run dialog"
+    file: tests/e2e/bootstrap.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0026, ADR-0053]
 
   # ---- Dashboard (DASH-00x) -------------------------------------------------------
   - id: TEST-DASH-01

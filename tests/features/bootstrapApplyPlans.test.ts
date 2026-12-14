@@ -48,7 +48,7 @@ describe('applyBootstrapPlans', () => {
       inventoryItems: [buildAssetInventoryItem(ASSET, undefined)],
     };
     const result = await applyBootstrapPlans([plan]);
-    expect(result).toEqual({ created: 1, updated: 0 });
+    expect(result).toMatchObject({ created: 1, updated: 0 });
 
     const all = await ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').getAll();
     expect(all).toHaveLength(1);
@@ -127,7 +127,7 @@ describe('applyBootstrapPlans', () => {
       inventoryItems: [buildAssetInventoryItem(ASSET, undefined)],
     };
     const result = await applyBootstrapPlans([planV2]);
-    expect(result).toEqual({ created: 0, updated: 1 });
+    expect(result).toMatchObject({ created: 0, updated: 1 });
 
     const all = await repo.getAll();
     expect(all).toHaveLength(1); // no duplicate
@@ -157,7 +157,7 @@ describe('applyBootstrapPlans', () => {
     expect((await repo.getAll())[0]!.artifact.metadata.title).toBe('');
 
     const result = await applyBootstrapPlans([plan]);
-    expect(result).toEqual({ created: 0, updated: 1 });
+    expect(result).toMatchObject({ created: 0, updated: 1 });
     expect((await repo.getAll())[0]!.artifact.metadata.title).toBe(ASSET.name);
   });
 });

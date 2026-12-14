@@ -137,7 +137,8 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   Coverage and "Apply to…". Data OSCAL has no field for is a prop with `ns` =
   `https://osiris-of-iris.github.io/talos/ns`: `source-component-definition-uuid`,
   `source-component-uuid`, `source-snapshot` (imported SSP component), `bootstrap-source`
-  (`system-characteristics`), `groups` (SSP `metadata`). `src/models/talosProps.ts` is the only
+  (`system-characteristics`; generated profile `metadata`, ADR-0053), `groups` (SSP `metadata`).
+  `src/models/talosProps.ts` is the only
   module that names them; readers ignore same-named props without that `ns` and keep them. NIST- and
   BSI-defined props keep no `ns`.
 - **Language & keywords (ADR-0045):** BSI writes them as metadata props (`language`, `keywords`);

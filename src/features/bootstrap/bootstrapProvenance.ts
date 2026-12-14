@@ -1,14 +1,15 @@
 /**
- * Correlation-key provenance for bootstrap-generated SSPs (ADR-0026). Re-running the assistant
- * must update, not duplicate, previously-generated SSPs — each generated SSP's
- * `system-characteristics.props` carries a TALOS-namespaced `bootstrap-source` prop (ADR-0044)
- * naming the asset (or the ISMS sentinel) it was generated from, like the component-import
- * provenance props (ADR-0023, `componentImport.ts`).
+ * Correlation-key provenance for bootstrap-generated SSPs and baseline profiles (ADR-0026,
+ * ADR-0053). Re-running the assistant must update, not duplicate, what it generated before — each
+ * generated SSP's `system-characteristics.props` carries a TALOS-namespaced `bootstrap-source` prop
+ * (ADR-0044) naming the asset (or the ISMS sentinel) it was generated from; each generated profile's
+ * `metadata.props` carries the same prop naming its target-object category (or the ISMS sentinel).
  */
 import type { Prop } from '@/models/oscalBase';
 import { TALOS_PROP, getTalosProp, withTalosProp } from '@/models/talosProps';
 import type { StoredArtifact } from '@/data/db';
 import type { SystemSecurityPlan } from '@/models/ssp';
+import type { Profile } from '@/models/profile';
 
 /** Correlation key for the single BSI-style "ISMS as a whole" SSP. */
 export const ISMS_CORRELATION_KEY = 'isms';
@@ -16,6 +17,11 @@ export const ISMS_CORRELATION_KEY = 'isms';
 /** Correlation key for a per-asset generated SSP. */
 export function assetCorrelationKey(assetId: string): string {
   return `asset:${assetId}`;
+}
+
+/** Correlation key for a BSI-style baseline profile of one target-object category (ADR-0053 §1). */
+export function categoryCorrelationKey(categoryUuid: string): string {
+  return `category:${categoryUuid}`;
 }
 
 /** Set (replacing any existing TALOS one) the `bootstrap-source` prop. */
@@ -36,4 +42,12 @@ export function findSspByCorrelationKey(
   return ssps.find(
     (r) => getBootstrapSource(r.artifact.systemCharacteristics.props) === correlationKey,
   );
+}
+
+/** Find a previously generated baseline profile by its correlation key (ADR-0053 §1). */
+export function findProfileByCorrelationKey(
+  profiles: StoredArtifact<Profile>[],
+  correlationKey: string,
+): StoredArtifact<Profile> | undefined {
+  return profiles.find((r) => getBootstrapSource(r.artifact.metadata.props) === correlationKey);
 }

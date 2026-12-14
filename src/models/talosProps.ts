@@ -28,7 +28,7 @@ export const TALOS_PROP = {
   sourceComponentUuid: 'source-component-uuid',
   /** SSP system component: content hash at import, for staleness (ADR-0023 §2). */
   sourceSnapshot: 'source-snapshot',
-  /** SSP `system-characteristics`: bootstrap correlation key (ADR-0026). */
+  /** SSP `system-characteristics` and generated profile `metadata`: bootstrap correlation key (ADR-0026, ADR-0053). */
   bootstrapSource: 'bootstrap-source',
   /** SSP `metadata`: comma-separated SSP group uuids (ADR-0037). */
   groups: 'groups',

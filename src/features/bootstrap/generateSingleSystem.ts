@@ -19,7 +19,8 @@ import {
 } from './planBuilders';
 import type { GenerateResult } from './generateNist';
 
-export type SingleSystemSource = { type: 'catalog'; catalog: Catalog } | { type: 'profile'; profile: Profile };
+export type SingleSystemSource =
+  { type: 'catalog'; catalog: Catalog } | { type: 'profile'; profile: Profile };
 
 export interface GenerateSingleSystemParams {
   asset: Asset;
@@ -59,11 +60,11 @@ export function generateSingleSystem(params: GenerateSingleSystemParams): Genera
     correlationKey,
     systemCharacteristics: buildAssetSystemCharacteristics(asset, correlationKey),
     controlImplementation: buildControlImplementationFromIds(
-      `Bootstrapped from ${sourceLabel} (Single-System style, ADR-0026).`,
+      `Bootstrapped from ${sourceLabel} (Single-System style).`,
       controlIds,
     ),
     inventoryItems: [buildAssetInventoryItem(asset, assetType)],
   };
 
-  return { plans: [plan], warnings };
+  return { plans: [plan], profiles: [], warnings };
 }
