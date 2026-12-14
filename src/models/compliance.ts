@@ -33,6 +33,8 @@ export type ComplianceIssueCode =
   | 'creator-party-no-email'
   | 'import-profile-empty'
   | 'import-profile-unresolved'
+  | 'import-profile-library'
+  | 'import-profile-ambiguous'
   | 'param-value-not-a-choice'
   | 'param-too-many-values';
 

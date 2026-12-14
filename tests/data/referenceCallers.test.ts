@@ -3,6 +3,8 @@
  * imports, an SSP's import-profile, component-definition imports and control-implementation
  * sources. An adopted BSI profile's imports now resolve against adopted BSI catalogs; references
  * that only the library knows, or that several documents match, are reported as such.
+ * SSP baseline severities (ADR-0054 §5 amended 2026-12-14): library-only and same-document ambiguity
+ * are warnings; ambiguity by path or title only is an error.
  * Covers TEST-REF-03.
  */
 import { describe, it, expect } from 'vitest';
@@ -20,6 +22,18 @@ import type { Catalog } from '@/models/catalog';
 import type { Profile } from '@/models/profile';
 import type { ComponentDefinition } from '@/models/componentDefinition';
 import type { BackMatter } from '@/models/oscalBase';
+import type { SystemSecurityPlan } from '@/models/ssp';
+import { IDBFactory } from 'fake-indexeddb';
+import { _resetDbForTests } from '@/data/db';
+import { checkRecordCompliance } from '@/data/complianceCheck';
+import { LIBRARY_RAW_BASE } from '@/config';
+import { parseOscalUpload } from '@/data/fileIo';
+import sspMinimal from '../data/ssp-minimal.json';
+
+/** A complete, schema-valid SSP (fixture) whose baseline the test replaces. */
+function blankCompliantSsp(): SystemSecurityPlan {
+  return parseOscalUpload(JSON.stringify(sspMinimal)).record.artifact as SystemSecurityPlan;
+}
 
 // adr_refs: ["ADR-0054", "ADR-0032", "ADR-0040", "ADR-0014", "ADR-0024"]
 
@@ -123,17 +137,76 @@ describe('SSP import-profile', () => {
     expect(resolveSspImportProfile({ href: '#r' }, bm, [profile])).toEqual({ status: 'workspace', profile });
   });
 
-  it('a profile only the BSI library knows is reported as "library" and stays non-compliant until adopted', () => {
+  // ADR-0054 §5 as amended 2026-12-14 (PO): library-only and same-document ambiguity are warnings;
+  // ambiguity by path or title only stays an error.
+  const findingsFor = (backMatter: BackMatter, profiles: StoredArtifact<Profile>[]) =>
+    talosRuleFindings('systemSecurityPlan', { importProfile: { href: '#r' }, backMatter } as never, { profiles }).filter((f) =>
+      f.code.startsWith('import-profile'),
+    );
+
+  it('a profile only the BSI library knows is "library": a warning naming the entry, not a failure', () => {
     const lksBm: BackMatter = { resources: [{ uuid: 'r', documentIds: [{ identifier: '4d2f44da-dd24-4adb-9e27-515f0d1fd9d5' }], rlinks: [{ href: 'x', mediaType: 'application/oscal.profile+json' }] }] };
     const r = resolveSspImportProfile({ href: '#r' }, lksBm, []);
     expect(r.status).toBe('library');
-    const findings = talosRuleFindings('systemSecurityPlan', { importProfile: { href: '#r' }, backMatter: lksBm } as never, { profiles: [] });
-    expect(findings.some((f) => f.code === 'import-profile-unresolved')).toBe(true);
+    expect(findingsFor(lksBm, [])).toEqual([
+      { pointer: '/system-security-plan/import-profile/href', code: 'import-profile-library', params: { href: '#r', title: r.status === 'library' ? r.entry.title : '' }, severity: 'warning' },
+    ]);
   });
 
-  it('two matching profiles are "ambiguous" and non-compliant', () => {
+  it('two stored versions of the same document (document-id) are "ambiguous": a warning', () => {
     const twin = { ...profile, uuid: 'rec-p2' };
-    expect(resolveSspImportProfile({ href: '#r' }, bm, [profile, twin]).status).toBe('ambiguous');
+    const r = resolveSspImportProfile({ href: '#r' }, bm, [profile, twin]);
+    expect(r).toMatchObject({ status: 'ambiguous', tier: 'document-id' });
+    expect(findingsFor(bm, [profile, twin])).toEqual([
+      { pointer: '/system-security-plan/import-profile/href', code: 'import-profile-ambiguous', params: { href: '#r', count: '2' }, severity: 'warning' },
+    ]);
+  });
+
+  it('ambiguity by title only stays an error (possibly different documents)', () => {
+    const a = { ...profile, uuid: 'rec-a', artifact: { ...profile.artifact, metadata: { ...profile.artifact.metadata, documentIds: undefined, title: 'Same title' } } };
+    const b = { ...a, uuid: 'rec-b', artifact: { ...a.artifact, uuid: 'other-root' } };
+    const byTitle: BackMatter = { resources: [{ uuid: 'r', title: 'Same title' }] };
+    expect(resolveSspImportProfile({ href: '#r' }, byTitle, [a, b])).toMatchObject({ status: 'ambiguous', tier: 'title' });
+    expect(findingsFor(byTitle, [a, b])).toEqual([
+      { pointer: '/system-security-plan/import-profile/href', code: 'import-profile-ambiguous', params: { href: '#r', count: '2' }, severity: 'error' },
+    ]);
+  });
+
+  it('ambiguity by path (two documents adopted from the same library file) stays an error', () => {
+    const path = 'control_layer/Somewhere/x-profile.json';
+    const noIds = { ...profile.artifact.metadata, documentIds: undefined };
+    const a = { ...profile, uuid: 'rec-a', identity: { libraryPath: path }, artifact: { ...profile.artifact, uuid: 'root-a', metadata: { ...noIds, title: 'A' } } };
+    const b = { ...profile, uuid: 'rec-b', identity: { libraryPath: path }, artifact: { ...profile.artifact, uuid: 'root-b', metadata: { ...noIds, title: 'B' } } };
+    const byPath: BackMatter = { resources: [{ uuid: 'r', rlinks: [{ href: LIBRARY_RAW_BASE + path }] }] };
+    expect(resolveSspImportProfile({ href: '#r' }, byPath, [a, b])).toMatchObject({ status: 'ambiguous', tier: 'path' });
+    expect(findingsFor(byPath, [a, b])).toMatchObject([{ code: 'import-profile-ambiguous', severity: 'error' }]);
+  });
+
+  it('an SSP whose baseline is only in the library is compliant, with the warning listed', async () => {
+    globalThis.indexedDB = new IDBFactory();
+    _resetDbForTests();
+    const lksBm: BackMatter = {
+      resources: [
+        {
+          uuid: 'aaaaaaaa-1111-4111-8111-111111111111',
+          documentIds: [{ identifier: '4d2f44da-dd24-4adb-9e27-515f0d1fd9d5' }],
+          rlinks: [{ href: 'x.json', mediaType: 'application/oscal.profile+json' }],
+        },
+      ],
+    };
+    const ssp = blankCompliantSsp();
+    ssp.importProfile = { href: '#aaaaaaaa-1111-4111-8111-111111111111' };
+    ssp.backMatter = lksBm;
+    const report = await checkRecordCompliance({ uuid: ssp.uuid, type: 'systemSecurityPlan', origin: 'user', createdAt: '', updatedAt: '', artifact: ssp });
+    expect(report.issues.filter((i) => !('severity' in i && i.severity === 'warning'))).toEqual([]);
+    expect(report.status).toBe('compliant');
+    expect(report.issues.some((i) => i.code === 'import-profile-library')).toBe(true);
+  });
+
+  it('a stored profile and an unresolved reference keep their earlier outcomes', () => {
+    expect(findingsFor(bm, [profile])).toEqual([]);
+    const dangling: BackMatter = { resources: [{ uuid: 'r', title: 'Nothing like it' }] };
+    expect(findingsFor(dangling, [profile])).toMatchObject([{ code: 'import-profile-unresolved', severity: 'error' }]);
   });
 
   it('keeps the external rule: an absolute rlink nothing matches is external', () => {

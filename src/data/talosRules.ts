@@ -24,7 +24,13 @@ import { CREATOR_ROLE_ID, creatorProblems, type CreatorProblemCode } from '@/mod
 import { OSCAL_WRAPPER_KEYS, type BackMatter, type Metadata, type OscalArtifactType } from '@/models/oscalBase';
 import type { Profile } from '@/models/profile';
 import type { ImportProfile, SystemSecurityPlan } from '@/models/ssp';
-import { ABSOLUTE_URI, candidateFromRecord, resolveReference, type ReferenceMatch } from './referenceResolution';
+import {
+  ABSOLUTE_URI,
+  candidateFromRecord,
+  resolveReference,
+  type ReferenceMatch,
+  type ReferenceTier,
+} from './referenceResolution';
 import { getLibraryManifest, type LibraryManifestEntry } from './libraryLoader';
 import type { StoredArtifact } from './db';
 import type { Catalog } from '@/models/catalog';
@@ -35,6 +41,8 @@ export type TalosRuleCode =
   | CreatorProblemCode
   | 'import-profile-empty'
   | 'import-profile-unresolved'
+  | 'import-profile-library'
+  | 'import-profile-ambiguous'
   | 'param-value-not-a-choice'
   | 'param-too-many-values';
 
@@ -63,10 +71,10 @@ export type SspImportProfileResolution =
   | { status: 'empty' }
   /** A profile stored in this workspace (ADR-0054 tiers: document-id, uuid, path, title). */
   | { status: 'workspace'; profile: StoredArtifact<Profile> }
-  /** Only the BSI library knows it: offer to adopt; non-compliant until adopted (ADR-0054 §5). */
+  /** Only the BSI library knows it: offer to adopt; a warning, not a failure (ADR-0054 §5). */
   | { status: 'library'; entry: LibraryManifestEntry }
   /** Several stored profiles match equally: the user chooses (ADR-0054 §1, PO Q3). */
-  | { status: 'ambiguous'; candidates: ReferenceMatch<StoredArtifact<Profile>>[] }
+  | { status: 'ambiguous'; tier: ReferenceTier; candidates: ReferenceMatch<StoredArtifact<Profile>>[] }
   /** An absolute URI nothing matches: recorded, not fetched (ADR-0040 §1a). */
   | { status: 'external'; uri: string }
   | { status: 'unresolved' };
@@ -80,7 +88,9 @@ export type SspImportProfileResolution =
  *  - an absolute URI (the href or an rlink of the named resource) nothing matches → `external`;
  *  - everything else → `unresolved` (a dangling fragment, a resource that identifies nothing, a
  *    reference that only matches a catalog, a relative path that names nothing known).
- * Only `workspace` and `external` satisfy the import-profile rule.
+ * `workspace` and `external` satisfy the import-profile rule; `library` and an `ambiguous` match by
+ * document-id or uuid (versions of one document) are warnings; ambiguity by path or title, `empty`
+ * and `unresolved` are errors (ADR-0054 §5, PO 2026-12-14).
  */
 export function resolveSspImportProfile(
   importProfile: ImportProfile | undefined,
@@ -106,7 +116,7 @@ export function resolveSspImportProfile(
     case 'resolved':
       return r.match.kind === 'workspace' ? { status: 'workspace', profile: r.match.value } : { status: 'library', entry: r.match.entry };
     case 'ambiguous':
-      return { status: 'ambiguous', candidates: r.candidates };
+      return { status: 'ambiguous', tier: r.tier, candidates: r.candidates };
     case 'external':
       return { status: 'external', uri: r.url };
     default:
@@ -175,9 +185,23 @@ export function talosRuleFindings(
     const resolution = resolveSspImportProfile(ssp.importProfile, ssp.backMatter, context.profiles ?? []);
     const pointer = `/${root}/import-profile/href`;
     if (resolution.status === 'empty') findings.push({ pointer, code: 'import-profile-empty', params: {}, severity: 'error' });
-    // Only a stored profile or an external URI satisfies the rule; a library-only or ambiguous
-    // reference stays an error until the user adopts or chooses (ADR-0054 §5).
-    if (resolution.status === 'unresolved' || resolution.status === 'library' || resolution.status === 'ambiguous') {
+    // ADR-0054 §5 (PO 2026-12-14): a library-only baseline names a published document anyone can
+    // resolve, and same-document ambiguity (document-id/uuid) only leaves the version open — both are
+    // warnings. Ambiguity by path or title may mean different documents: an error.
+    const href = ssp.importProfile?.href?.trim() ?? '';
+    if (resolution.status === 'library') {
+      findings.push({ pointer, code: 'import-profile-library', params: { href, title: resolution.entry.title }, severity: 'warning' });
+    }
+    if (resolution.status === 'ambiguous') {
+      const sameDocument = resolution.tier === 'document-id' || resolution.tier === 'uuid';
+      findings.push({
+        pointer,
+        code: 'import-profile-ambiguous',
+        params: { href, count: String(resolution.candidates.length) },
+        severity: sameDocument ? 'warning' : 'error',
+      });
+    }
+    if (resolution.status === 'unresolved') {
       findings.push({
         pointer,
         code: 'import-profile-unresolved',

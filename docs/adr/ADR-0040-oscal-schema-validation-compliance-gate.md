@@ -182,8 +182,9 @@ form, so they see exactly what is validated and downloaded) and produce issues w
    | `#<ref>` naming neither a resource nor a stored profile; a resource that identifies no stored profile and has no absolute rlink (none, or only relative ones); a reference that only matches a catalog; a relative path (`profile.json` — a TALOS document has no base location) | **unresolved** → non-compliant |
 
    > **Refined by ADR-0054 (2026-12-14):** resolution goes through the shared resolver (document-id,
-   > uuid, path, title; workspace, then BSI library). New outcomes `library` and `ambiguous` do not
-   > satisfy the rule; only `workspace` and `external` do.
+   > uuid, path, title; workspace, then BSI library). New outcomes: `library` (warning) and
+   > `ambiguous` (warning by document-id/uuid, error by path/title) — ADR-0054 §5 as amended
+   > 2026-12-14; `workspace` and `external` satisfy the rule.
 
    This deliberately does not pre-empt backlog #8 (portable references): #8 defines how rlinks and
    document-ids resolve outside TALOS and may tighten "external". Deleting the referenced profile
