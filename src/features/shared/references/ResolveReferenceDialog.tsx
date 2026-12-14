@@ -4,7 +4,7 @@
 // when it cannot be downloaded, PO Q1). The caller decides what "resolved" writes (`onResolved`,
 // `onExternal`) — usually `bindReference` / `bindExternalUrl` on the referring document.
 // Decision IDs: ADR-0054, ADR-0043, ADR-0012.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Modal } from '@/shared/Modal';
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
@@ -35,12 +35,16 @@ export interface ResolveReferenceDialogProps {
   targetTypes: readonly OscalArtifactType[];
   onResolved: (target: StoredArtifact) => void | Promise<void>;
   onExternal: (url: string) => void | Promise<void>;
+  /** Documents never offered or matched (the referring document itself, import cycles). */
+  exclude?: (record: StoredArtifact) => boolean;
+  /** Last check before binding (cycle, compliance gate): `true`, or the reason it is refused. */
+  admit?: (target: StoredArtifact) => Promise<true | string>;
 }
 
 const titleOf = (r: StoredArtifact) => (r.artifact as { metadata?: { title?: string } }).metadata?.title || r.uuid;
 
 export function ResolveReferenceDialog(props: ResolveReferenceDialogProps) {
-  const { open, onClose, href, backMatter, baseLibraryPath, targetTypes, onResolved, onExternal } = props;
+  const { open, onClose, href, backMatter, baseLibraryPath, targetTypes, onResolved, onExternal, exclude, admit } = props;
   const { t } = useI18n();
   const { showToast } = useToast();
   const { adoptEntry, dialog: adoptDialog, busy: adopting } = useLibraryAdopt();
@@ -52,6 +56,9 @@ export function ResolveReferenceDialog(props: ResolveReferenceDialogProps) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const typesKey = targetTypes.join(',');
+  // Callers pass `exclude` inline; read it through a ref so a new function does not reload.
+  const excludeRef = useRef(exclude);
+  excludeRef.current = exclude;
 
   useEffect(() => {
     if (!open) return;
@@ -59,7 +66,7 @@ export function ResolveReferenceDialog(props: ResolveReferenceDialogProps) {
     void Promise.all(typesKey.split(',').map((type) => ArtifactRepository.forType(type as OscalArtifactType).getAll())).then(
       (lists) => {
         if (!active) return;
-        const all = lists.flat();
+        const all = lists.flat().filter((r) => !excludeRef.current?.(r));
         setRecords(all);
         setResolution(
           resolveReference(
@@ -79,6 +86,11 @@ export function ResolveReferenceDialog(props: ResolveReferenceDialogProps) {
   }, [open, href, backMatter, baseLibraryPath, typesKey]);
 
   async function finish(target: StoredArtifact) {
+    const verdict = admit ? await admit(target) : true;
+    if (verdict !== true) {
+      setError(verdict);
+      return;
+    }
     await onResolved(target);
     showToast(t('resolve_ref_resolved_toast', { title: titleOf(target) }), 'success');
     onClose();
@@ -116,8 +128,9 @@ export function ResolveReferenceDialog(props: ResolveReferenceDialogProps) {
     if (!target) return;
     setError(null);
     setBusy(true);
+    let imported: StoredArtifact | undefined;
     try {
-      await finish(await importReferenceTargetFromUrl(target, targetTypes, resolveIdentity));
+      imported = await importReferenceTargetFromUrl(target, targetTypes, resolveIdentity);
     } catch (e) {
       if (e instanceof ReferenceImportError) {
         setError(
@@ -129,9 +142,11 @@ export function ResolveReferenceDialog(props: ResolveReferenceDialogProps) {
         showToast(t('resolve_ref_url_recorded', { url: target }), 'warning');
         onClose();
       }
-    } finally {
       setBusy(false);
+      return;
     }
+    // Loaded: from here on a refusal (admit) is reported, never turned into a link.
+    await run(() => finish(imported!));
   }
 
   const resource = href.startsWith('#') ? backMatter?.resources?.find((r) => r.uuid === href.slice(1)) : undefined;

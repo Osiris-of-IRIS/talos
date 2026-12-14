@@ -25,6 +25,7 @@ import { ArtifactPage, ArtifactNotFound } from '@/features/shared/artifactPage/A
 import { EmptyTab } from '@/features/shared/artifactPage/ArtifactTabs';
 import { useArtifactRecord } from '@/features/shared/artifactPage/useArtifactRecord';
 import { ResolveReferenceButton } from '@/features/shared/references/ResolveReferenceButton';
+import { useInputGate } from '@/features/shared/compliance/useInputGate';
 import { saveResolvedReference, type ReferenceBinder } from '@/features/shared/references/binding';
 import type { StoredArtifact } from '@/data/db';
 
@@ -33,6 +34,8 @@ function ImportProfileView({ record, onBind }: { record: StoredArtifact<SystemSe
   const { t } = useI18n();
   const [refreshKey, setRefreshKey] = useState(0);
   const workspaceProfiles = useWorkspaceProfiles(refreshKey);
+  // Same compliance gate as the editor's baseline picker (ADR-0040).
+  const profileGate = useInputGate(workspaceProfiles, 'ssp-import-profile');
   const ssp = record.artifact;
   const href = ssp.importProfile?.href ?? '';
   const resolution = resolveSspImportProfile(ssp.importProfile, ssp.backMatter, workspaceProfiles);
@@ -43,6 +46,7 @@ function ImportProfileView({ record, onBind }: { record: StoredArtifact<SystemSe
       backMatter={ssp.backMatter}
       baseLibraryPath={record.identity?.libraryPath}
       targetTypes={['profile']}
+      admit={async (r) => ((await profileGate.admit(r)) ? true : t('resolve_ref_blocked'))}
       onBind={async (bind) => {
         await onBind(bind);
         setRefreshKey((k) => k + 1);
@@ -53,11 +57,13 @@ function ImportProfileView({ record, onBind }: { record: StoredArtifact<SystemSe
     return (
       <EmptyTab>
         {t('ssp_import_profile_unresolved')} {resolve}
+        {profileGate.notice}
       </EmptyTab>
     );
   }
   return (
     <section data-testid="ssp-import-profile-view">
+      {profileGate.notice}
       <p>
         {t('ssp_imports_profile')} <code>{href}</code>
       </p>

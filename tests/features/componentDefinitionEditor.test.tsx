@@ -471,8 +471,12 @@ describe('imports (ADR-0014)', () => {
     await user.click(await screen.findByTestId('tab-imports'));
     expect(await screen.findByTestId('cdef-import-unresolved')).toBeInTheDocument();
 
-    await user.type(screen.getByTestId('cdef-import-resolve-picker-input'), otherUuid);
+    // The shared Resolve reference dialog (ADR-0054 §2) replaces the older inline picker.
     await user.click(screen.getByTestId('cdef-import-resolve'));
+    const pick = await screen.findByTestId('resolve-ref-pick');
+    await waitFor(() => expect(pick).toHaveTextContent('Other Def'));
+    await user.selectOptions(pick, otherUuid);
+    await user.click(screen.getByTestId('resolve-ref-pick-apply'));
 
     expect(await screen.findByRole('link', { name: 'Other Def' })).toBeInTheDocument();
     expect(screen.queryByTestId('cdef-import-unresolved')).not.toBeInTheDocument();
@@ -508,15 +512,25 @@ describe('imports (ADR-0014)', () => {
       },
     });
 
+    await repo().create({
+      uuid: 'third-def-uuid',
+      type: 'componentDefinition',
+      origin: 'user',
+      artifact: { uuid: 'third-def-uuid', metadata: { title: 'Third Def', version: '1.0.0', oscalVersion: '1.2.2', lastModified: '2026-07-02T10:00:00Z' } },
+    });
+
     const user = userEvent.setup();
     renderAt(`/component-definitions/${editorUuid}/edit`);
     await user.click(await screen.findByTestId('tab-imports'));
     await screen.findByTestId('cdef-import-unresolved');
 
-    // The cycle-inducing definition isn't even offered as a resolve option (same proactive filter
-    // as the add-import picker).
-    await user.type(screen.getByTestId('cdef-import-resolve-picker-input'), 'Def');
-    expect(screen.queryByText('Other Def')).not.toBeInTheDocument();
+    // The cycle-inducing definition and the definition itself aren't offered (same proactive
+    // filter as the add-import picker), now in the shared Resolve reference dialog.
+    await user.click(screen.getByTestId('cdef-import-resolve'));
+    const pick = await screen.findByTestId('resolve-ref-pick');
+    await waitFor(() => expect(pick).toHaveTextContent('Third Def'));
+    expect(pick).not.toHaveTextContent('Other Def');
+    expect(pick).not.toHaveTextContent('Editor Def');
   });
 
   it('rejects an import that would create a cycle', async () => {

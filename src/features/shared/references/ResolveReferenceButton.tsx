@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { useI18n } from '@/shared/i18n';
 import type { BackMatter, OscalArtifactType } from '@/models/oscalBase';
+import type { StoredArtifact } from '@/data/db';
 import { bindExternalUrl, bindReference } from '@/models/portableReferences';
 import { bindTargetOf, type ReferenceBinder } from './binding';
 import { ResolveReferenceDialog } from './ResolveReferenceDialog';
@@ -17,9 +18,13 @@ export interface ResolveReferenceButtonProps {
   baseLibraryPath?: string;
   targetTypes: readonly OscalArtifactType[];
   onBind: (bind: ReferenceBinder) => void | Promise<void>;
+  /** See `ResolveReferenceDialog`: documents never offered, and the last check before binding. */
+  exclude?: (record: StoredArtifact) => boolean;
+  admit?: (target: StoredArtifact) => Promise<true | string>;
 }
 
-export function ResolveReferenceButton({ testId, href, backMatter, baseLibraryPath, targetTypes, onBind }: ResolveReferenceButtonProps) {
+export function ResolveReferenceButton(props: ResolveReferenceButtonProps) {
+  const { testId, href, backMatter, baseLibraryPath, targetTypes, onBind, exclude, admit } = props;
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   return (
@@ -37,6 +42,8 @@ export function ResolveReferenceButton({ testId, href, backMatter, baseLibraryPa
           targetTypes={targetTypes}
           onResolved={(target) => onBind((doc) => bindReference(doc, href, bindTargetOf(target)))}
           onExternal={(url) => onBind((doc) => bindExternalUrl(doc, href, url))}
+          exclude={exclude}
+          admit={admit}
         />
       )}
     </>

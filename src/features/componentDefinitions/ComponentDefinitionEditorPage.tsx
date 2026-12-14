@@ -25,6 +25,7 @@ import type { SearchItem } from '@/shared/useEntitySearch';
 import { ensureArtifactResource } from '@/models/backMatter';
 import { useWorkspaceComponentDefinitions } from '@/features/shared/useWorkspaceComponentDefinitions';
 import { ResolveReferenceButton } from '@/features/shared/references/ResolveReferenceButton';
+import type { ReferenceBinder } from '@/features/shared/references/binding';
 import {
   resolveImport,
   wouldCreateCycle,
@@ -40,7 +41,8 @@ export function ComponentDefinitionEditorPage() {
   const { uuid } = useParams();
   const navigate = useNavigate();
   const { t } = useI18n();
-  const catalogIndex = useCatalogIndex();
+  const [catalogIndexKey, setCatalogIndexKey] = useState(0);
+  const catalogIndex = useCatalogIndex(catalogIndexKey);
   const isNew = !uuid;
   const [draft, setDraft] = useState<ComponentDefinition | null>(
     isNew ? createBlankComponentDefinition() : null,
@@ -56,7 +58,6 @@ export function ComponentDefinitionEditorPage() {
   const [importError, setImportError] = useState<string | null>(null);
   // Per-row pending pick for the inline "resolve a dangling import" picker (T-105), keyed by
   // import index — independent of importPick, which is only for the add-new-import picker.
-  const [resolvePicks, setResolvePicks] = useState<Record<number, string>>({});
   useSeedDefaultCreator(isNew, setDraft);
   // Live OSCAL compliance of the unsaved draft, debounced (ADR-0040) — never blocks editing or saving.
   const draftCompliance = useDraftCompliance('componentDefinition', draft);
@@ -195,37 +196,15 @@ export function ComponentDefinitionEditorPage() {
     setImportError(null);
   }
 
-  /** Resolve a dangling import in place (T-105): rewrite its href to point at the picked
-   * workspace target via a back-matter resource, preserving remarks — same cycle guard as adding
-   * a fresh import. Once resolved, the next save() clears it from the unresolvedReferences store
-   * (unresolvedImportHrefs no longer lists it). */
-  async function resolveDanglingImport(idx: number) {
-    const targetUuid = resolvePicks[idx]?.trim();
-    if (!targetUuid) return;
-    if (wouldCreateCycle(draft!.uuid, targetUuid, workspaceComponentDefs)) {
-      setImportError(t('cdef_imports_cycle_error'));
-      return;
-    }
-    const target = workspaceComponentDefs.find((w) => w.uuid === targetUuid);
-    if (!target) return;
-    if (!(await importGate.admit(target))) return;
-    setDraft((prev) => {
-      if (!prev) return prev;
-      const next = structuredClone(prev);
-      const resourceUuid = ensureArtifactResource(
-        next,
-        target.uuid,
-        target.artifact.metadata.title,
-      );
-      next.importComponentDefinitions![idx]!.href = `#${resourceUuid}`;
-      return next;
-    });
-    setResolvePicks((prev) => {
-      const next = { ...prev };
-      delete next[idx];
-      return next;
-    });
-    setImportError(null);
+  /** Apply a resolved control-implementation source to the draft's back-matter (ADR-0054 §3) and
+   * return the href the source must hold. The binder runs once, on a copy, so the resource uuid it
+   * creates is the one returned. */
+  function bindSource(bind: ReferenceBinder): string {
+    const holder = { backMatter: structuredClone(draft!.backMatter) };
+    const href = bind(holder);
+    setDraft((prev) => (prev ? { ...structuredClone(prev), backMatter: holder.backMatter } : prev));
+    setCatalogIndexKey((k) => k + 1);
+    return href;
   }
 
   function removeImport(idx: number) {
@@ -333,33 +312,24 @@ export function ComponentDefinitionEditorPage() {
                 />{' '}
                 {!resolved && (
                   <>
-                    <label>
-                      {t('cdef_imports_resolve_label')}
-                      <EntitySearchField
-                        ariaLabel={t('cdef_imports_resolve_aria', { href: imp.href })}
-                        dataTestId="cdef-import-resolve-picker"
-                        items={importSearchItems}
-                        value={resolvePicks[i] ?? ''}
-                        onChange={(v) => setResolvePicks((prev) => ({ ...prev, [i]: v }))}
-                      />
-                    </label>{' '}
-                    <button
-                      type="button"
-                      data-testid="cdef-import-resolve"
-                      onClick={() => void resolveDanglingImport(i)}
-                    >
-                      ✓ {t('cdef_imports_resolve_button')}
-                    </button>{' '}
+                    {/* T-105's in-place resolve, now through the shared dialog (ADR-0054 §2): same
+                        self/cycle filter and compliance gate as adding an import. */}
                     <ResolveReferenceButton
-                      testId="cdef-import-resolve-dialog"
+                      testId="cdef-import-resolve"
                       href={imp.href}
                       backMatter={draft.backMatter}
                       targetTypes={['componentDefinition']}
+                      exclude={(r) => wouldCreateCycle(draft.uuid, r.uuid, workspaceComponentDefs)}
+                      admit={async (r) => {
+                        if (wouldCreateCycle(draft.uuid, r.uuid, workspaceComponentDefs)) return t('cdef_imports_cycle_error');
+                        return (await importGate.admit(r)) ? true : t('resolve_ref_blocked');
+                      }}
                       onBind={(bind) => {
                         // In the draft; saved with the component definition (ADR-0054 §3).
                         const next = structuredClone(draft);
                         next.importComponentDefinitions![i]!.href = bind(next);
                         update(next);
+                        setImportError(null);
                         setCdefsKey((k) => k + 1);
                       }}
                     />{' '}
@@ -465,6 +435,7 @@ export function ComponentDefinitionEditorPage() {
                     backMatter={draft.backMatter}
                     onEnsureSource={ensureSource}
                     admitSource={admitSource}
+                    onBindSource={bindSource}
                     sourceMarker={sourceGate.markerFor}
                     sourceNotice={sourceGate.notice}
                   />

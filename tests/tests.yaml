@@ -1316,7 +1316,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0014, ADR-0024, ADR-0032, ADR-0040, ADR-0054]
 
   - id: TEST-REF-04
-    title: "Resolve reference dialog: summary, BSI library Adopt, ambiguous candidates, pick existing, upload (wrong type rejected), URL load like an upload, URL recorded as a link when it cannot be loaded"
+    title: "Resolve reference dialog: summary, BSI library Adopt, ambiguous candidates, pick existing, upload (wrong type rejected), URL load like an upload, URL recorded as a link when it cannot be loaded; guards: exclude (self, cycles) and admit (refusal shown, nothing bound, a refused URL not recorded)"
     file: tests/features/resolveReferenceDialog.test.tsx
     type: component
     runner: vitest
@@ -1325,13 +1325,22 @@ suites:
     adr_refs: [ADR-0001, ADR-0012, ADR-0043, ADR-0054]
 
   - id: TEST-REF-05
-    title: "Resolve… on read pages: a profile import and an SSP import-profile are bound to the picked document and saved (document-id added, links kept, last-modified updated); no button for a resolved import"
+    title: "Resolve… on read pages: a profile import and an SSP import-profile are bound to the picked document and saved (document-id added, links kept, last-modified updated); no button for a resolved import; the profile itself and profiles importing it are not offered"
     file: tests/features/resolveReferencePages.test.tsx
     type: integration
     runner: vitest
     status: implemented
     feature: PLAT-011
     adr_refs: [ADR-0001, ADR-0032, ADR-0040, ADR-0054]
+
+  - id: TEST-REF-07
+    title: "Resolve… for a control-implementation source in the component-definition editor: bound to the picked catalog in the draft's back-matter (links kept; a source without a resource gets one) and saved; no button for a resolving source"
+    file: tests/features/controlSourceResolve.test.tsx
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-011
+    adr_refs: [ADR-0001, ADR-0024, ADR-0040, ADR-0054]
 
   - id: TEST-REF-06
     title: "E2E: a BSI-shaped profile resolves against an uploaded catalog by document-id; a dangling import is resolved by hand in the dialog and stays resolved after a reload"

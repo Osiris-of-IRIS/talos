@@ -55,8 +55,17 @@ editor), SSP `import-profile` (read page and editor), component-definition impor
 - **load a URL**: fetched and imported like an upload (PO Q1); if it cannot be downloaded, the URL is
   recorded as the reference's link instead.
 Upload, URL and adopt go through the identity import (ADR-0043), so nothing is added twice.
-*(engineering: the component-definition editor keeps its older picker next to the button;
-`control-implementation.source` keeps its source picker, no dialog)*
+
+> **Follow-up 2026-12-14 (PO: "put the new resolver into controls and component-defs"):** an
+> unresolved `control-implementation.source` in the component-definition editor offers the same
+> dialog (the source picker stays for choosing a source); the editor's older inline import
+> resolver (T-105) is replaced by the dialog. The dialog gained two guards the old pickers had:
+> `exclude` keeps documents out of the choices (the referring document itself, import cycles —
+> component-definitions and profiles), and `admit` is the last check before binding (cycle, the
+> ADR-0040 compliance gate of that input — profile imports, SSP baseline, control source,
+> component import); a refused choice shows the reason and binds nothing, also for a loaded URL
+> (never recorded as a link then). A bare-uuid source (T-142's older form) is bound as a new
+> resource, not kept as a link.
 
 ### 3. A choice is remembered in the reference (PO Q2)
 The chosen target's document-ids are added to the reference's back-matter resource, its links and

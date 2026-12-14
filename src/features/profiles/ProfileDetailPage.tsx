@@ -15,7 +15,9 @@ import {
   resolveProfileImportControls,
   resolveProfileEffectiveControls,
   unresolvedProfileImportHrefs,
+  wouldCreateProfileCycle,
 } from '@/data/profileImportResolution';
+import { useInputGate } from '@/features/shared/compliance/useInputGate';
 import { controlMatchesSearch } from '@/models/controlDisplay';
 import { uniqueCatalogControlEntries } from '@/data/catalogResolution';
 import { useI18n } from '@/shared/i18n';
@@ -35,15 +37,20 @@ interface ImportsProps {
   baseLibraryPath?: string;
   /** Resolve import `index` with `bind` and save (ADR-0054 §3). */
   onBindImport: (index: number, bind: ReferenceBinder) => Promise<void>;
+  /** Stored record uuid of this profile (cycle guard). */
+  profileUuid: string;
 }
 
-function ProfileImportsView({ profile, workspaceCatalogs, workspaceProfiles, baseLibraryPath, onBindImport }: ImportsProps) {
+function ProfileImportsView({ profile, workspaceCatalogs, workspaceProfiles, baseLibraryPath, onBindImport, profileUuid }: ImportsProps) {
+  // Same compliance gate as the editor's import picker (ADR-0040 G2).
+  const importGate = useInputGate([...workspaceCatalogs, ...workspaceProfiles], 'profile-import');
   const { t } = useI18n();
   const [filter, setFilter] = useState('');
   const imports = profile.imports;
   if (imports.length === 0) return <EmptyTab>{t('profile_imports_none')}</EmptyTab>;
   return (
     <>
+      {importGate.notice}
       <label>
         {t('control_checklist_filter_label')}
         <input
@@ -109,6 +116,13 @@ function ProfileImportsView({ profile, workspaceCatalogs, workspaceProfiles, bas
                     baseLibraryPath={baseLibraryPath}
                     targetTypes={['catalog', 'profile']}
                     onBind={(bind) => onBindImport(i, bind)}
+                    exclude={(r) => r.type === 'profile' && wouldCreateProfileCycle(profileUuid, r.uuid, workspaceProfiles)}
+                    admit={async (r) => {
+                      if (r.type === 'profile' && wouldCreateProfileCycle(profileUuid, r.uuid, workspaceProfiles)) {
+                        return t('profile_imports_cycle_error');
+                      }
+                      return (await importGate.admit(r)) ? true : t('resolve_ref_blocked');
+                    }}
                   />
                 </>
               )}
@@ -269,6 +283,7 @@ export function ProfileDetailPage() {
               workspaceProfiles={workspaceProfiles}
               baseLibraryPath={baseLibraryPath}
               onBindImport={bindImport}
+              profileUuid={record.uuid}
             />
           ),
         },
