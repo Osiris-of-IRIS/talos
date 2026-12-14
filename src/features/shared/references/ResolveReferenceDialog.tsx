@@ -3,9 +3,11 @@
 // existing document, uploading a file, or loading a URL (imported like an upload; recorded as a link
 // when it cannot be downloaded, PO Q1). The caller decides what "resolved" writes (`onResolved`,
 // `onExternal`) — usually `bindReference` / `bindExternalUrl` on the referring document.
+// Ambiguous candidates show type, version and last-modified (PO 2026-12-14).
 // Decision IDs: ADR-0054, ADR-0043, ADR-0012.
 import { useEffect, useRef, useState } from 'react';
 import { Modal } from '@/shared/Modal';
+import { formatVersionDate } from '@/models/publishedVersion';
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
 import { ArtifactRepository } from '@/data/artifactRepository';
@@ -45,7 +47,7 @@ const titleOf = (r: StoredArtifact) => (r.artifact as { metadata?: { title?: str
 
 export function ResolveReferenceDialog(props: ResolveReferenceDialogProps) {
   const { open, onClose, href, backMatter, baseLibraryPath, targetTypes, onResolved, onExternal, exclude, admit } = props;
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { showToast } = useToast();
   const { adoptEntry, dialog: adoptDialog, busy: adopting } = useLibraryAdopt();
   const { resolve: resolveIdentity, dialog: identityDialog } = useIdentityResolver();
@@ -159,6 +161,17 @@ export function ResolveReferenceDialog(props: ResolveReferenceDialogProps) {
   const ambiguous =
     resolution?.status === 'ambiguous' ? resolution.candidates.filter((c) => c.kind === 'workspace') : [];
   const typeLabel = (type: OscalArtifactType) => t(`resolve_ref_type_${type}` as 'resolve_ref_type_catalog');
+  /** Type · version · last modified — tells stored versions of one document apart (PO 2026-12-14). */
+  const candidateMeta = (record: StoredArtifact, type: OscalArtifactType) => {
+    const md = (record.artifact as { metadata?: { version?: string; lastModified?: string } }).metadata;
+    return [
+      typeLabel(type),
+      md?.version ? t('identity_line_version', { version: md.version }) : null,
+      md?.lastModified ? t('identity_line_modified', { date: formatVersionDate(md.lastModified, language) }) : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  };
   const disabled = busy || adopting;
 
   return (
@@ -220,11 +233,7 @@ export function ResolveReferenceDialog(props: ResolveReferenceDialogProps) {
                         >
                           {titleOf(m.value)}
                         </button>{' '}
-                        <small>
-                          {typeLabel(m.type)}
-                          {(m.value.artifact as { metadata?: { version?: string } }).metadata?.version &&
-                            ` · ${(m.value.artifact as { metadata: { version: string } }).metadata.version}`}
-                        </small>
+                        <small data-testid={`resolve-ref-candidate-meta-${m.value.uuid}`}>{candidateMeta(m.value, m.type)}</small>
                       </li>
                     ),
                 )}

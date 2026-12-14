@@ -47,7 +47,12 @@ function catalogDoc(uuid: string, title: string, documentId?: string) {
   };
 }
 
-async function seedCatalog(recordUuid: string, title: string, documentId?: string) {
+async function seedCatalog(
+  recordUuid: string,
+  title: string,
+  documentId?: string,
+  meta: { version?: string; lastModified?: string } = {},
+) {
   await ArtifactRepository.forType<Catalog>('catalog').create({
     uuid: recordUuid,
     type: 'catalog',
@@ -56,9 +61,9 @@ async function seedCatalog(recordUuid: string, title: string, documentId?: strin
       uuid: recordUuid,
       metadata: {
         title,
-        version: '1',
+        version: meta.version ?? '1',
         oscalVersion: '1.2.3',
-        lastModified: '2026-12-01T00:00:00Z',
+        lastModified: meta.lastModified ?? '2026-12-01T00:00:00Z',
         ...(documentId ? { documentIds: [{ scheme: RFC, identifier: documentId }] } : {}),
       },
     } as Catalog,
@@ -124,6 +129,21 @@ describe('ResolveReferenceDialog', () => {
     const stored = await ArtifactRepository.forType<Catalog>('catalog').getAll();
     expect(stored).toHaveLength(1);
     expect(onResolved.mock.calls[0]![0].uuid).toBe(stored[0]!.uuid);
+  });
+
+  it('shows each ambiguous candidate’s version and last-modified date, so versions can be told apart', async () => {
+    await act(async () => {
+      await seedCatalog('v1', 'Kernel', KERNEL_DOC_ID, { version: '2026.11', lastModified: '2026-11-03T09:00:00Z' });
+      await seedCatalog('v2', 'Kernel', KERNEL_DOC_ID, { version: '2026.12', lastModified: '2026-12-08T09:00:00Z' });
+    });
+    renderDialog();
+    const old = await screen.findByTestId('resolve-ref-candidate-meta-v1');
+    expect(old).toHaveTextContent('version 2026.11');
+    expect(old).toHaveTextContent('last modified');
+    expect(old).toHaveTextContent('2026');
+    expect(old).toHaveTextContent('3'); // day of month, whatever the date format
+    expect(screen.getByTestId('resolve-ref-candidate-meta-v2')).toHaveTextContent('version 2026.12');
+    expect(old.textContent).not.toBe(screen.getByTestId('resolve-ref-candidate-meta-v2').textContent);
   });
 
   it('lists the candidates of an ambiguous reference and resolves to the one chosen', async () => {

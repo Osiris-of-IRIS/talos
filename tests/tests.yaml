@@ -1316,7 +1316,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0014, ADR-0024, ADR-0032, ADR-0040, ADR-0054]
 
   - id: TEST-REF-04
-    title: "Resolve reference dialog: summary, BSI library Adopt, ambiguous candidates, pick existing, upload (wrong type rejected), URL load like an upload, URL recorded as a link when it cannot be loaded; guards: exclude (self, cycles) and admit (refusal shown, nothing bound, a refused URL not recorded)"
+    title: "Resolve reference dialog: summary, BSI library Adopt, ambiguous candidates (with version and last-modified), pick existing, upload (wrong type rejected), URL load like an upload, URL recorded as a link when it cannot be loaded; guards: exclude (self, cycles) and admit (refusal shown, nothing bound, a refused URL not recorded)"
     file: tests/features/resolveReferenceDialog.test.tsx
     type: component
     runner: vitest
