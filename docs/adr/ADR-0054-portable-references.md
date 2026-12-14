@@ -49,7 +49,8 @@ Wherever a reference is unresolved, library-only or ambiguous — profile import
 editor), SSP `import-profile` (read page and editor), component-definition imports (editor) — a
 "Resolve…" button opens one dialog that shows what the reference names and offers:
 - the BSI library match → **Adopt** (normal adopt flow, needs network or cache);
-- the ambiguous candidates → choose one;
+- the ambiguous candidates → choose one (each shown with type, version and last-modified, so stored
+  versions of one document can be told apart — PO 2026-12-14);
 - **pick** an existing document of an allowed type;
 - **upload** a file;
 - **load a URL**: fetched and imported like an upload (PO Q1); if it cannot be downloaded, the URL is

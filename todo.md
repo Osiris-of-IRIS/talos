@@ -16,6 +16,7 @@ Effort: S / M / L
 - **Done** (ADR-0054, v0.7.0, branch `feat/portable-references`; PO Q8 2026-11-16, helper scope and Q1–Q5 2026-12-14): one resolver for every reference (document-id, root uuid, path, title; workspace, then the bundled BSI library); a "Resolve…" dialog (adopt, choose, pick, upload, URL) that remembers the choice in the reference; portable exports; Single System imports the picked profile or a shared include-all profile per catalog. TEST-REF-01…06, TEST-BOOTSTRAP-11.
 - **Follow-up done** (v0.8.0, branch `feat/resolver-followup`): Resolve… for control-implementation sources; the component-definition editor's older import resolver replaced; cycle and compliance-gate guards in the dialog. TEST-REF-07.
 - **Baseline severities** (v0.9.0, PO 2026-12-14): a library-only SSP baseline and same-document ambiguity are warnings; ambiguity by path/title stays an error (ADR-0054 §5 amended).
+- **Candidate versions** (v0.9.1, PO 2026-12-14): the Resolve dialog shows version and last-modified for each ambiguous candidate.
 
 ### [ ] #11 Assessment layer MVP (L, split into four tickets)
 Each ticket generates from SSP + catalog or profile and adds a table editor (PO Q10). Each one consumes only compliant inputs (#3).
