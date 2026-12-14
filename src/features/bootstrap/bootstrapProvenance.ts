@@ -24,6 +24,11 @@ export function categoryCorrelationKey(categoryUuid: string): string {
   return `category:${categoryUuid}`;
 }
 
+/** Correlation key for the shared include-all profile of one catalog (Single System, ADR-0054 §6). */
+export function catalogCorrelationKey(catalogUuid: string): string {
+  return `catalog:${catalogUuid}`;
+}
+
 /** Set (replacing any existing TALOS one) the `bootstrap-source` prop. */
 export function withBootstrapSource(props: Prop[] | undefined, correlationKey: string): Prop[] {
   return withTalosProp(props, TALOS_PROP.bootstrapSource, correlationKey);

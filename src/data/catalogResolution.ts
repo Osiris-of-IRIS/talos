@@ -18,7 +18,7 @@ import type { Catalog, CatalogGroup } from '@/models/catalog';
 import type { Control, Parameter } from '@/models/control';
 import type { BackMatter } from '@/models/oscalBase';
 import { getControlAltIdentifier, getControlHeadline } from '@/models/controlDisplay';
-import { resolveBackMatterReference } from './backMatterReferenceResolution';
+import { candidateFromRecord, resolveReference, resolvedWorkspaceValue, type ReferenceCandidate } from './referenceResolution';
 
 const ALT_ID_REF_RE = /^_[0-9a-fA-F-]{36}$/;
 
@@ -93,6 +93,8 @@ export interface CatalogEntry {
   controlsById: Map<string, Control>;
   /** public/library path of the catalog, if known (for the viewer hand-off, ADR-0008). */
   libraryPath?: string;
+  /** Identity facts for reference resolution (ADR-0054); absent → uuid and title only. */
+  reference?: Omit<ReferenceCandidate<unknown>, 'value' | 'type'>;
 }
 
 /**
@@ -108,6 +110,20 @@ export interface ProfileSourceEntry {
   uuid: string;
   title: string;
   controlsById: Map<string, Control>;
+  /** Identity facts for reference resolution (ADR-0054); absent → uuid and title only. */
+  reference?: Omit<ReferenceCandidate<unknown>, 'value' | 'type'>;
+}
+
+/** Reference facts of a stored record, as source entries carry them (ADR-0054). */
+export function referenceFactsOf(record: StoredArtifact): Omit<ReferenceCandidate<unknown>, 'value' | 'type'> {
+  const c = candidateFromRecord(record);
+  return {
+    documentIds: c.documentIds,
+    uuids: c.uuids,
+    fileNames: c.fileNames,
+    title: c.title,
+    ...(c.libraryPath ? { libraryPath: c.libraryPath } : {}),
+  };
 }
 
 /** A `control-implementation.source` candidate, catalog or profile, in the shape the source-scoped
@@ -119,6 +135,7 @@ export interface SourceEntry {
   controlsById: Map<string, Control>;
   /** public/library path, catalog sources only (for the viewer hand-off, ADR-0008). */
   libraryPath?: string;
+  reference?: Omit<ReferenceCandidate<unknown>, 'value' | 'type'>;
 }
 
 export interface CatalogIndex {
@@ -136,10 +153,23 @@ export interface CatalogIndex {
 function combinedSourceEntries(index: CatalogIndex): SourceEntry[] {
   return [
     ...index.catalogs.map(
-      (c): SourceEntry => ({ kind: 'catalog', uuid: c.uuid, title: c.title, controlsById: c.controlsById, ...(c.libraryPath ? { libraryPath: c.libraryPath } : {}) }),
+      (c): SourceEntry => ({
+        kind: 'catalog',
+        uuid: c.uuid,
+        title: c.title,
+        controlsById: c.controlsById,
+        ...(c.libraryPath ? { libraryPath: c.libraryPath } : {}),
+        ...(c.reference ? { reference: c.reference } : {}),
+      }),
     ),
     ...index.profiles.map(
-      (p): SourceEntry => ({ kind: 'profile', uuid: p.uuid, title: p.title, controlsById: p.controlsById }),
+      (p): SourceEntry => ({
+        kind: 'profile',
+        uuid: p.uuid,
+        title: p.title,
+        controlsById: p.controlsById,
+        ...(p.reference ? { reference: p.reference } : {}),
+      }),
     ),
   ];
 }
@@ -150,13 +180,14 @@ export function buildCatalogIndex(catalogs: StoredArtifact<Catalog>[], profiles:
   const byControlId = new Map<string, ResolvedControl>();
   const entries: CatalogEntry[] = [];
   for (const rec of catalogs) {
-    const libraryPath = (rec as { libraryPath?: string }).libraryPath;
+    const libraryPath = rec.identity?.libraryPath ?? (rec as { libraryPath?: string }).libraryPath;
     const controlsById = indexCatalogControls(rec.artifact);
     entries.push({
       uuid: rec.uuid,
       title: rec.artifact.metadata.title,
       controlsById,
       ...(libraryPath ? { libraryPath } : {}),
+      reference: referenceFactsOf(rec),
     });
     for (const [id, control] of controlsById) {
       if (!byControlId.has(id)) {
@@ -179,30 +210,34 @@ export function sourceToRefUuid(source: string | undefined): string | undefined 
 }
 
 /**
- * Resolve a `source` href to a workspace catalog/profile uuid, preferring the OSCAL-correct
- * back-matter indirection over a direct match (item 5, ADR-0024):
- *   1. `source` → a back-matter resource (`#<resourceUuid>`); from that resource:
- *      1a. a `document-id` matching a workspace catalog/profile's uuid,
- *      1b. the resource's own uuid, in case it happens to equal one,
- *      1c. the resource's `title` matching a catalog/profile's title (weakest tier).
- *   2. No matching resource at all → legacy/direct fallback: treat the ref as a catalog/profile
- *      uuid itself (T-142's original behavior; keeps already-authored TALOS documents resolvable).
+ * Resolve a `source` href to a workspace catalog/profile through the shared reference resolver
+ * (ADR-0054; back-matter indirection per item 5/ADR-0024): document-id, uuid, path, title. A bare
+ * uuid is accepted (T-142's original form). Workspace only — a library-only source has no controls
+ * to pick from until adopted.
  */
 function resolveSourceUuid(
   source: string | undefined,
   backMatter: BackMatter | undefined,
   index: CatalogIndex,
 ): string | undefined {
-  const ref = sourceToRefUuid(source);
-  if (!ref) return undefined;
   const sources = combinedSourceEntries(index);
-  const entry = resolveBackMatterReference<SourceEntry>(ref, backMatter, [
+  const r = resolveReference<SourceEntry>(
+    { href: source, backMatter, allowBareRef: true },
     {
-      findByUuid: (uuid) => sources.find((s) => s.uuid === uuid),
-      findByTitle: (title) => sources.find((s) => s.title === title),
+      targetTypes: ['catalog', 'profile'],
+      candidates: sources.map((e) => ({
+        value: e,
+        type: e.kind,
+        documentIds: [],
+        uuids: [e.uuid],
+        fileNames: [],
+        title: e.title,
+        ...e.reference,
+      })),
+      library: [],
     },
-  ]);
-  return entry?.uuid;
+  );
+  return resolvedWorkspaceValue(r)?.uuid;
 }
 
 /**

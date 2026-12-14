@@ -36,6 +36,7 @@ import type { SearchItem } from '@/shared/useEntitySearch';
 import { ensureArtifactResource } from '@/models/backMatter';
 import { resolveProfileControlIds } from '@/data/profileImportResolution';
 import { resolveSspImportProfile } from '@/data/talosRules';
+import { ResolveReferenceButton } from '@/features/shared/references/ResolveReferenceButton';
 import { useSeedDefaultCreator } from '@/features/shared/useSeedDefaultCreator';
 import { getUserSettingsSnapshot, loadUserSettings } from '@/data/userSettingsStore';
 import { applyDefaultCreator } from '@/data/defaultCreator';
@@ -67,7 +68,8 @@ export function SspEditorPage() {
   const catalogIndex = useCatalogIndex();
   const workspaceCatalogs = useWorkspaceCatalogs();
   const workspaceComponentDefs = useWorkspaceComponentDefinitions();
-  const workspaceProfiles = useWorkspaceProfiles();
+  const [profilesKey, setProfilesKey] = useState(0);
+  const workspaceProfiles = useWorkspaceProfiles(profilesKey);
   const workspaceGroups = useWorkspaceSspGroups();
   const workspaceSsps = useWorkspaceSsps();
   const isNew = !uuid;
@@ -349,6 +351,35 @@ export function SspEditorPage() {
           {' '}
           {t('ssp_import_profile_unresolved')}
         </small>
+      )}
+      {importProfileResolution.status === 'library' && (
+        <small data-testid="ssp-import-profile-library">
+          {' '}
+          {t('ssp_import_profile_library', { title: importProfileResolution.entry.title })}
+        </small>
+      )}
+      {importProfileResolution.status === 'ambiguous' && (
+        <small data-testid="ssp-import-profile-ambiguous"> {t('ssp_import_profile_ambiguous')}</small>
+      )}
+      {(importProfileResolution.status === 'unresolved' ||
+        importProfileResolution.status === 'library' ||
+        importProfileResolution.status === 'ambiguous') && (
+        <>
+          {' '}
+          <ResolveReferenceButton
+            testId="ssp-import-profile-resolve"
+            href={draft.importProfile.href}
+            backMatter={draft.backMatter}
+            targetTypes={['profile']}
+            onBind={(bind) => {
+              // In the draft; saved with the SSP (ADR-0054 §3).
+              const next = structuredClone(draft);
+              next.importProfile = { ...next.importProfile, href: bind(next) };
+              update(next);
+              setProfilesKey((k) => k + 1);
+            }}
+          />
+        </>
       )}
     </fieldset>
   );

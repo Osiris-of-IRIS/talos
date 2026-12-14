@@ -7,7 +7,9 @@
  *    including a missing creator (ADR-0019, a TALOS-rule issue — no longer a blocker); the file is
  *    downloaded only after "Download as draft", named `…-draft.json`, content unchanged.
  * The bulk variant (ADR-0027 zip) asks once for all drafts; draft entries get the same suffix.
- * Decision IDs: ADR-0040, ADR-0019, ADR-0027, ADR-0012.
+ * Both export references portably (ADR-0054 §4): the record is rewritten first, then validated and
+ * written, so what is checked is what is downloaded; the stored record is unchanged.
+ * Decision IDs: ADR-0040, ADR-0019, ADR-0027, ADR-0054, ADR-0012.
  */
 import { useState, type ReactNode } from 'react';
 import { useToast } from '@/shared/toast';
@@ -15,6 +17,7 @@ import { useI18n } from '@/shared/i18n';
 import { formatIssue } from '@/shared/complianceMessages';
 import { defaultFilename, downloadArtifact } from '@/data/fileIo';
 import { downloadArtifactsAsZip } from '@/data/bulkExport';
+import { toPortableRecord, toPortableRecords } from '@/data/portableExport';
 import {
   isDraftExport,
   planBulkExport,
@@ -58,7 +61,8 @@ export function useExportDownload(): {
     }
   }
 
-  async function requestDownload(record: StoredArtifact) {
+  async function requestDownload(stored: StoredArtifact) {
+    const record = await toPortableRecord(stored);
     const report = await prepareExport(record);
     if (isDraftExport(report)) setDraft({ record, report });
     else download(record, report);
@@ -112,7 +116,7 @@ export function useBulkExportDownload(): {
   }
 
   async function requestBulkDownload(records: StoredArtifact[], zipFilename: string) {
-    const plan = await planBulkExport(records);
+    const plan = await planBulkExport(await toPortableRecords(records));
     if (plan.drafts.length === 0) run(plan, zipFilename);
     else setPending({ plan, zipFilename });
   }

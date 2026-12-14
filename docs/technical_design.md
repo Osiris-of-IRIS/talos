@@ -260,6 +260,14 @@ flowchart LR
   characteristics · System implementation · Control implementation). Opens on Metadata; `?tab=<id>`
   deep-links; panels mount on first open and stay mounted. Profile Groups/Modify edit `merge` and
   `modify` through the pure helpers in `src/models/profileTailoring.ts`.
+- **Cross-artifact references** `[ADR-0054]`: every reference (profile imports, SSP
+  `import-profile`, component-definition imports, `control-implementation.source`) resolves through
+  `src/data/referenceResolution.ts` — document-id → root uuid → path (relative rlink against the
+  referring document's library path, BSI raw URL, file name) → title, workspace first, then the
+  bundled library index; one match resolves, several are ambiguous. Unresolved references offer
+  `<ResolveReferenceButton>` (adopt / choose / pick / upload / URL; `src/features/shared/references/`),
+  which binds the choice into the back-matter resource (`src/models/portableReferences.ts`). Downloads
+  pass through `toPortableRecord` (`src/data/portableExport.ts`) before validation.
 - **Profile resolution applies `modify`** `[ADR-0050]`: `resolveProfileEffectiveControls` selects
   the imported controls (imported profiles already tailored), then `applyProfileModify`
   (`src/models/profileModify.ts`, pure) applies the profile's alters and then its set-parameters.

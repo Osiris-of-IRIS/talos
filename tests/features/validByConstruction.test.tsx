@@ -309,19 +309,19 @@ describe('bootstrap-generated SSPs are validated like any draft (no crash)', () 
 
   it('single-system SSP: system-ids and the this-system component seeded — nothing missing', async () => {
     const { record } = parseOscalUpload<Catalog>(JSON.stringify(catalogJson));
-    const { plans } = generateSingleSystem({
+    const { plans, profiles } = generateSingleSystem({
       asset: ASSET,
       assetType: undefined,
       source: { type: 'catalog', catalog: record.artifact },
       catalogs: [record],
       profiles: [],
     });
-    await applyBootstrapPlans(plans);
+    await applyBootstrapPlans(plans, { profiles });
     const ssp = await onlyRecord<SystemSecurityPlan>('systemSecurityPlan');
     expect(ssp.artifact.systemCharacteristics.systemIds.length).toBeGreaterThan(0);
     const report = await checkRecordCompliance(ssp);
-    // only what bootstrap cannot know yet: the import-profile (backlog #7)
-    expect(pointers(report)).toEqual(['/system-security-plan/import-profile/href import-profile-empty']);
+    // Since ADR-0054 §6 the SSP imports the catalog's shared include-all profile: nothing missing.
+    expect(pointers(report)).toEqual([]);
   });
 
   it('system-ids stay stable across a bootstrap re-run', async () => {

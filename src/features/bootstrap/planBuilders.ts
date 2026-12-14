@@ -27,12 +27,14 @@ export interface BootstrapProfilePlan {
   catalogUuid: string;
   catalogTitle: string;
   controlIds: string[];
+  /** Include all controls of the catalog instead of `controlIds` (Single System, ADR-0054 §6). */
+  includeAll?: boolean;
 }
 
 /** A generated (or to-be-updated) SSP body, correlated to its source asset / the ISMS sentinel. */
 export interface BootstrapSspPlan {
   correlationKey: string;
-  /** The SSP's `import-profile`; absent = left as it is (Single System, ADR-0053 §6). */
+  /** The SSP's `import-profile` (every methodology since ADR-0054 §6); absent = left as it is. */
   baseline?: BaselineRef;
   systemCharacteristics: SystemCharacteristics;
   controlImplementation: SspControlImplementation;

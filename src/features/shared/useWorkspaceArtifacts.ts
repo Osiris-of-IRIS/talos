@@ -5,7 +5,9 @@ import { ArtifactRepository } from '@/data/artifactRepository';
 import type { StoredArtifact } from '@/data/db';
 import type { OscalArtifactType } from '@/models/oscalBase';
 
-export function useWorkspaceArtifacts<T>(type: OscalArtifactType): StoredArtifact<T>[] {
+/** `refreshKey`: change it to load again (e.g. after a reference was resolved by adopting or
+ * uploading its target, ADR-0054). */
+export function useWorkspaceArtifacts<T>(type: OscalArtifactType, refreshKey = 0): StoredArtifact<T>[] {
   const [items, setItems] = useState<StoredArtifact<T>[]>([]);
   useEffect(() => {
     let active = true;
@@ -17,6 +19,6 @@ export function useWorkspaceArtifacts<T>(type: OscalArtifactType): StoredArtifac
     return () => {
       active = false;
     };
-  }, [type]);
+  }, [type, refreshKey]);
   return items;
 }

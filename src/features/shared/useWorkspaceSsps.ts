@@ -3,6 +3,6 @@ import { useWorkspaceArtifacts } from './useWorkspaceArtifacts';
 import type { StoredArtifact } from '@/data/db';
 import type { SystemSecurityPlan } from '@/models/ssp';
 
-export function useWorkspaceSsps(): StoredArtifact<SystemSecurityPlan>[] {
-  return useWorkspaceArtifacts<SystemSecurityPlan>('systemSecurityPlan');
+export function useWorkspaceSsps(refreshKey = 0): StoredArtifact<SystemSecurityPlan>[] {
+  return useWorkspaceArtifacts<SystemSecurityPlan>('systemSecurityPlan', refreshKey);
 }

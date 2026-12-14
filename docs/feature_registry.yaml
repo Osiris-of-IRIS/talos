@@ -156,6 +156,19 @@
   linked_adr_ids: ["ADR-0048", "ADR-0049", "ADR-0002", "ADR-0018"]
   linked_test_ids: ["TEST-CI-01", "TEST-DEPS-01", "TEST-SMOKE-E2E-01"]
 
+- id: PLAT-011
+  title: "Portable cross-artifact references"
+  user_story: "As a compliance author, I want references between OSCAL documents (profile imports, SSP baselines, component imports, control sources) to resolve inside and outside TALOS, and a way to fix the ones that do not, so BSI's own profiles work and my exports work in other tools."
+  acceptance_criteria:
+    - "One resolver finds the referenced document by document-id, root uuid, path (relative rlink, BSI raw URL, file name) and title, in the workspace first and then the bundled BSI library index; exactly one match resolves, several are ambiguous (ADR-0054 §1)."
+    - "An unresolved, library-only or ambiguous reference offers Resolve…: adopt the library match, choose a candidate, pick an existing document, upload a file, or load a URL (imported like an upload; recorded as a link if it cannot be downloaded) (§2)."
+    - "The choice is remembered in the reference (target document-ids added, links kept, last-modified updated) (§3)."
+    - "Exports name referenced workspace documents by their own document-ids plus a link (BSI raw URL or export file name); stored documents are unchanged (§4)."
+  status: "Validated"
+  scope_note: "Backlog #8, PO decisions Q8 (2026-11-16) and 2026-12-14 (helper scope; Q1–Q5 as recommended). Replaces src/data/backMatterReferenceResolution.ts (T-208) with src/data/referenceResolution.ts."
+  linked_adr_ids: ["ADR-0054", "ADR-0032", "ADR-0040", "ADR-0043", "ADR-0046", "ADR-0014", "ADR-0024"]
+  linked_test_ids: ["TEST-REF-01", "TEST-REF-02", "TEST-REF-03", "TEST-REF-04", "TEST-REF-05", "TEST-REF-06"]
+
 - id: CTRL-001
   title: "OSCAL Profiles (control tailoring)"
   user_story: "As a compliance author, I want to CRUD OSCAL profiles that select and tailor controls from catalogs."
@@ -174,7 +187,7 @@
   linked_test_ids: ["TEST-PROF-01", "TEST-PROF-02", "TEST-PROF-03", "TEST-PROF-04", "TEST-PROF-05", "TEST-PROF-06", "TEST-PROF-07", "TEST-PROF-08", "TEST-PROF-09", "TEST-PROF-10", "TEST-TAILOR-01", "TEST-TAILOR-02", "TEST-MODIFY-01", "TEST-MODIFY-02", "TEST-MODIFY-03", "TEST-MODIFY-E2E-01", "TEST-PARAM-01", "TEST-PARAM-02", "TEST-SSPPARAM-01", "TEST-SSPPARAM-02", "TEST-SSPPARAM-E2E-01"]
   # T-208 cleanup (2026-07-10): the back-matter-mediated resolvers in catalogResolution.ts,
   # componentImportResolution.ts, and profileImportResolution.ts now share one generic core
-  # (src/data/backMatterReferenceResolution.ts) instead of three hand-copied implementations;
+  # (src/data/backMatterReferenceResolution.ts; replaced by referenceResolution.ts, ADR-0054) instead of three hand-copied implementations;
   # useWorkspaceCatalogs/useWorkspaceProfiles/useWorkspaceComponentDefinitions are thin wrappers
   # over one useWorkspaceArtifacts<T>(type) hook; parseCommaList is shared (src/data/commaList.ts)
   # instead of duplicated in ProfileEditorPage/ControlImplementationsEditor/controlTags.ts;
@@ -275,7 +288,7 @@
     - "Landing-page card is disabled with a hover explanation until the workspace has at least one asset."
     - "NIST-style: the user picks a workspace profile; one SSP per asset whose mapped target-object-category has Typ='IT-Systeme', control-implementation = every control the profile resolves to, import-profile = that profile (ADR-0053)."
     - "BSI-style: the user picks a catalog; one ISMS-wide SSP (controls with no target_object_categories tag) plus one SSP per mapped asset, filtered to controls tagged with its category or an ancestor in the BSI hierarchy. One profile per category in use plus one for the ISMS is generated with exactly those controls and imported by the SSPs; an asset (or the ISMS) with no matching control gets no SSP, only a warning (ADR-0053)."
-    - "Single-System-style: the user picks exactly one asset and one baseline (a workspace catalog OR a profile); one SSP is generated for that asset holding every control the baseline resolves to, with no target-object-category filtering."
+    - "Single-System-style: the user picks exactly one asset and one baseline (a workspace catalog OR a profile); one SSP is generated for that asset holding every control the baseline resolves to, with no target-object-category filtering. The SSP imports the picked profile, or for a catalog one shared include-all profile per catalog (ADR-0054 §6)."
     - "Re-running the assistant never duplicates (SSPs and generated profiles are matched by a TALOS-namespaced bootstrap-source prop, ADR-0044). When generated SSPs exist it asks first: update (merge by control-id: statuses, remarks and parameter values kept, new controls added, untouched controls that left the baseline removed, edited ones kept) or recreate (fresh content, same uuid and document-id), or cancel; both set last-modified. Generated profiles keep the user's tailoring (ADR-0053)."
     - "Generated artifacts persist in the ssps store and are fully editable via the existing SSP editor."
     - "The asset list page supports bulk-selecting assets to delete or download as a CSV subset (ADR-0027)."
@@ -284,8 +297,8 @@
     - "NIST- and BSI-style Generate stays disabled, with a localized loading note, until the BSI target-object-category hierarchy has loaded; if it cannot be loaded the localized upstream error (ADR-0039) is shown with a retry. Single System does not wait (it uses no categories)."
   status: "Implemented"
   scope_note: "ADR-0026: asset list is a 3-file CSV trio (golden-data shaped) stored in bespoke assets/assetTypes IndexedDB stores (not OSCAL artifacts); target-object-category hierarchy is live-fetched from the BSI namespace CSV (ADR-0005 pattern) and cached with offline fallback. Baseline: superseded by ADR-0053 (NIST-style picks a profile, BSI-style generates per-category profiles; every generated SSP imports its profile). Generation is two pure functions (generateNist/generateBsi) producing SSP system-characteristics+control-implementation; system-implementation components/by-components stay a manual follow-up in the existing SSP editor. Idempotent re-run via a bootstrap-source props[] correlation key (ADR-0023 provenance-prop precedent); since ADR-0053 a re-run asks update (mergeControlImplementation, pure) or recreate. ADR-0027: assets gain the shared selection slice + removeMany (deletes only from the assets store, never assetTypes) and a CSV bulk-download (serializeAssetsCsv, the write-side inverse of parseAssetsCsv) — not a zip, since assets aren't OSCAL documents. ADR-0031: the asset list's identifier field is assetId (CSV asset-id), not uuid — it was always a human tracking code (C001, S014), never a real UUID; asset_types.csv gains an optional oscal-asset-type column aligning to NIST's asset-type enum where a clean match exists; assets.csv gains optional inventory-item prop columns (ipv4-address, mac-address, physical-location, vendor-name, ...) populated only where physically plausible per asset-type. Each per-asset plan (both NIST/BSI generators) now also builds a single inventory-item (buildAssetInventoryItem, src/features/bootstrap/planBuilders.ts) with a freshly-minted real uuid, written into system-implementation.inventoryItems on both create and re-run-update — the BSI ISMS-wide SSP gets none (not itself an asset). Assets also gain a bespoke combined-workspace JSON import/export alongside the CSV trio. ADR-0042 (#4): the PO-provided RecPlast workspace ships as a lazy chunk (src/data/examples/recplast-asset-workspace.json, dynamic import, 5.2 KB gzip) with client-pc aligned to the golden IT-Systeme mapping; mergeAssetWorkspace (src/models/assetWorkspaceMerge.ts, pure) gives merge = add missing ids, keep every existing entry incl. edits; replace = exactly the example; identity = assetId / asset-type uuid; one structured log record + getExampleLoadStats() per load. TEST-ASSET-05 pins the shipped file to the golden data and the BSI snapshot; TEST-BOOTSTRAP-04 runs BSI-style generation over it offline (verbatim GS++ excerpt @ c3f3785)."
-  linked_adr_ids: ["ADR-0006", "ADR-0004", "ADR-0003", "ADR-0005", "ADR-0012", "ADR-0017", "ADR-0023", "ADR-0026", "ADR-0027", "ADR-0031", "ADR-0039", "ADR-0042", "ADR-0053"]
-  linked_test_ids: ["TEST-ASST-02", "TEST-ASST-03", "TEST-ASSET-01", "TEST-ASSET-02", "TEST-ASSET-03", "TEST-ASSET-04", "TEST-ASSET-05", "TEST-ASSET-06", "TEST-ASSET-07", "TEST-ASSET-08", "TEST-BOOTSTRAP-04", "TEST-TOC-01", "TEST-TOC-02", "TEST-TOC-03", "TEST-TOC-04", "TEST-TOC-05", "TEST-BOOTSTRAP-01", "TEST-BOOTSTRAP-02", "TEST-BOOTSTRAP-05", "TEST-BOOTSTRAP-06", "TEST-BOOTSTRAP-07", "TEST-BOOTSTRAP-08", "TEST-BOOTSTRAP-09", "TEST-BOOTSTRAP-10"]
+  linked_adr_ids: ["ADR-0006", "ADR-0004", "ADR-0003", "ADR-0005", "ADR-0012", "ADR-0017", "ADR-0023", "ADR-0026", "ADR-0027", "ADR-0031", "ADR-0039", "ADR-0042", "ADR-0053", "ADR-0054"]
+  linked_test_ids: ["TEST-ASST-02", "TEST-ASST-03", "TEST-ASSET-01", "TEST-ASSET-02", "TEST-ASSET-03", "TEST-ASSET-04", "TEST-ASSET-05", "TEST-ASSET-06", "TEST-ASSET-07", "TEST-ASSET-08", "TEST-BOOTSTRAP-04", "TEST-TOC-01", "TEST-TOC-02", "TEST-TOC-03", "TEST-TOC-04", "TEST-TOC-05", "TEST-BOOTSTRAP-01", "TEST-BOOTSTRAP-02", "TEST-BOOTSTRAP-05", "TEST-BOOTSTRAP-06", "TEST-BOOTSTRAP-07", "TEST-BOOTSTRAP-08", "TEST-BOOTSTRAP-09", "TEST-BOOTSTRAP-10", "TEST-BOOTSTRAP-11"]
 
 - id: ASST-003
   title: "Assistant: create a single-component component-definition"

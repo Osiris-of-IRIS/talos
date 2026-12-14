@@ -26,7 +26,9 @@ it loads the RecPlast example organization (97 assets, 26 asset types) shipped w
 upload, no network. Then adopt *Grundschutz++* in the **BSI Library** and run the **SSP Bootstrap
 Assistant** (BSI-style) to generate one SSP per asset plus an ISMS-wide SSP, each importing a
 generated baseline profile for its target-object category (ADR-0053). Loading the example
-into a non-empty workspace asks whether to replace or merge (ADR-0042).
+into a non-empty workspace asks whether to replace or merge (ADR-0042). References between documents
+(also BSI's own profiles) resolve by document-id and link; anything unresolved offers **Resolve…**
+(ADR-0054).
 
 ## Scripts
 

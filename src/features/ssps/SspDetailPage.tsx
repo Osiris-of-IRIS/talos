@@ -1,6 +1,7 @@
 // SSP read page (ADR-0047): Metadata · Import profile · System characteristics · System implementation ·
 // Control implementation · Back-Matter. Decision IDs: ADR-0003, ADR-0009, ADR-0008, ADR-0016, ADR-0023,
 // ADR-0028, ADR-0047 (feature IMPL-002).
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MarkupView } from '@/shared/MarkupView';
 import { useExpandedSet } from '@/shared/useExpandedSet';
@@ -23,13 +24,38 @@ import { resolveSspImportProfile } from '@/data/talosRules';
 import { ArtifactPage, ArtifactNotFound } from '@/features/shared/artifactPage/ArtifactPage';
 import { EmptyTab } from '@/features/shared/artifactPage/ArtifactTabs';
 import { useArtifactRecord } from '@/features/shared/artifactPage/useArtifactRecord';
+import { ResolveReferenceButton } from '@/features/shared/references/ResolveReferenceButton';
+import { saveResolvedReference, type ReferenceBinder } from '@/features/shared/references/binding';
+import type { StoredArtifact } from '@/data/db';
 
-function ImportProfileView({ ssp }: { ssp: SystemSecurityPlan }) {
+/** The SSP's baseline; anything but a stored or external profile offers "Resolve…" (ADR-0054 §2). */
+function ImportProfileView({ record, onBind }: { record: StoredArtifact<SystemSecurityPlan>; onBind: (bind: ReferenceBinder) => Promise<void> }) {
   const { t } = useI18n();
-  const workspaceProfiles = useWorkspaceProfiles();
+  const [refreshKey, setRefreshKey] = useState(0);
+  const workspaceProfiles = useWorkspaceProfiles(refreshKey);
+  const ssp = record.artifact;
   const href = ssp.importProfile?.href ?? '';
-  if (!href.trim()) return <EmptyTab>{t('ssp_import_profile_unresolved')}</EmptyTab>;
   const resolution = resolveSspImportProfile(ssp.importProfile, ssp.backMatter, workspaceProfiles);
+  const resolve = resolution.status !== 'workspace' && resolution.status !== 'external' && (
+    <ResolveReferenceButton
+      testId="ssp-import-profile-resolve"
+      href={href}
+      backMatter={ssp.backMatter}
+      baseLibraryPath={record.identity?.libraryPath}
+      targetTypes={['profile']}
+      onBind={async (bind) => {
+        await onBind(bind);
+        setRefreshKey((k) => k + 1);
+      }}
+    />
+  );
+  if (!href.trim()) {
+    return (
+      <EmptyTab>
+        {t('ssp_import_profile_unresolved')} {resolve}
+      </EmptyTab>
+    );
+  }
   return (
     <section data-testid="ssp-import-profile-view">
       <p>
@@ -46,9 +72,19 @@ function ImportProfileView({ ssp }: { ssp: SystemSecurityPlan }) {
       {resolution.status === 'external' && (
         <p data-testid="ssp-import-profile-external">{t('ssp_import_profile_external')}</p>
       )}
+      {resolution.status === 'library' && (
+        <p data-testid="ssp-import-profile-library" className="artifact-warning">
+          ⚠️ {t('ssp_import_profile_library', { title: resolution.entry.title })} {resolve}
+        </p>
+      )}
+      {resolution.status === 'ambiguous' && (
+        <p data-testid="ssp-import-profile-ambiguous" className="artifact-warning">
+          ⚠️ {t('ssp_import_profile_ambiguous')} {resolve}
+        </p>
+      )}
       {resolution.status === 'unresolved' && (
         <p data-testid="ssp-import-profile-unresolved" className="artifact-warning">
-          ⚠️ {t('ssp_import_profile_unresolved')}
+          ⚠️ {t('ssp_import_profile_unresolved')} {resolve}
         </p>
       )}
     </section>
@@ -264,7 +300,7 @@ function ControlImplementationView({ ssp }: { ssp: SystemSecurityPlan }) {
 export function SspDetailPage() {
   const { uuid = '' } = useParams();
   const { t } = useI18n();
-  const { record } = useArtifactRecord<SystemSecurityPlan>('systemSecurityPlan', uuid);
+  const { record, reload } = useArtifactRecord<SystemSecurityPlan>('systemSecurityPlan', uuid);
 
   if (record === undefined) return <main>{t('common_loading')}</main>;
   if (record === null) {
@@ -292,7 +328,17 @@ export function SspDetailPage() {
         {
           id: 'import-profile',
           label: t('tab_import_profile'),
-          render: () => <ImportProfileView ssp={ssp} />,
+          render: () => (
+            <ImportProfileView
+              record={record}
+              onBind={async (bind) => {
+                await saveResolvedReference(record, (draft) => {
+                  draft.importProfile = { ...draft.importProfile, href: bind(draft) };
+                });
+                reload();
+              }}
+            />
+          ),
         },
         {
           id: 'characteristics',

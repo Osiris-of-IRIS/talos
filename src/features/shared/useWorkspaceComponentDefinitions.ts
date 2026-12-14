@@ -4,6 +4,6 @@ import { useWorkspaceArtifacts } from './useWorkspaceArtifacts';
 import type { StoredArtifact } from '@/data/db';
 import type { ComponentDefinition } from '@/models/componentDefinition';
 
-export function useWorkspaceComponentDefinitions(): StoredArtifact<ComponentDefinition>[] {
-  return useWorkspaceArtifacts<ComponentDefinition>('componentDefinition');
+export function useWorkspaceComponentDefinitions(refreshKey = 0): StoredArtifact<ComponentDefinition>[] {
+  return useWorkspaceArtifacts<ComponentDefinition>('componentDefinition', refreshKey);
 }

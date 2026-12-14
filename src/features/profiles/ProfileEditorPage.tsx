@@ -13,6 +13,8 @@ import type { SearchItem } from '@/shared/useEntitySearch';
 import { ensureArtifactResource } from '@/models/backMatter';
 import { useCatalogControlsByUuid } from '@/features/shared/useCatalogControlsByUuid';
 import { useWorkspaceCatalogs } from '@/features/shared/useWorkspaceCatalogs';
+import { ResolveReferenceButton } from '@/features/shared/references/ResolveReferenceButton';
+import type { ReferenceBinder } from '@/features/shared/references/binding';
 import { useWorkspaceProfiles } from '@/features/shared/useWorkspaceProfiles';
 import {
   resolveProfileImportSource,
@@ -53,8 +55,9 @@ export function ProfileEditorPage() {
   // earlier row's stale text after a row above it is removed (React reuses the component
   // instance for a reused index/key without resetting its local state).
   const [spKeys, setSpKeys] = useState<string[]>([]);
-  const workspaceCatalogs = useWorkspaceCatalogs();
-  const workspaceProfiles = useWorkspaceProfiles();
+  const [refreshKey, setRefreshKey] = useState(0);
+  const workspaceCatalogs = useWorkspaceCatalogs(refreshKey);
+  const workspaceProfiles = useWorkspaceProfiles(refreshKey);
   const catalogControlsByUuid = useCatalogControlsByUuid(workspaceCatalogs);
   useSeedDefaultCreator(isNew, setDraft);
   // Live OSCAL compliance of the unsaved draft, debounced (ADR-0040) — never blocks editing or saving.
@@ -232,6 +235,7 @@ export function ProfileEditorPage() {
           toSave.backMatter,
           workspaceCatalogs,
           workspaceProfiles,
+          workspaceProfiles.find((p) => p.uuid === toSave.uuid)?.identity?.libraryPath,
         ),
       );
       navigate(`/profiles/${toSave.uuid}`);
@@ -258,12 +262,25 @@ export function ProfileEditorPage() {
         badge: [p.origin, importGate.markerFor(p.uuid)].filter(Boolean).join(' · '),
       })),
   ];
+  // Library path of the stored profile (base for BSI's relative rlinks, ADR-0054).
+  const baseLibraryPath = workspaceProfiles.find((p) => p.uuid === draft.uuid)?.identity?.libraryPath;
   const unresolvedCount = unresolvedProfileImportHrefs(
     imports,
     draft.backMatter,
     workspaceCatalogs,
     workspaceProfiles,
+    baseLibraryPath,
   ).length;
+  /** Resolve import `index` in the draft (saved with the profile, ADR-0054 §3). */
+  const bindImport = (index: number, bind: ReferenceBinder) => {
+    setDraft((prev) => {
+      if (!prev) return prev;
+      const next = structuredClone(prev);
+      next.imports[index]!.href = bind(next);
+      return next;
+    });
+    setRefreshKey((k) => k + 1);
+  };
   const setParameters = draft.modify?.setParameters ?? [];
   const effective = resolveProfileEffectiveControls(draft, workspaceCatalogs, workspaceProfiles);
   const unknownTailoring = unresolvedTailoring(draft, effective.untailoredControlsById);
@@ -289,6 +306,7 @@ export function ProfileEditorPage() {
             draft.backMatter,
             workspaceCatalogs,
             workspaceProfiles,
+            baseLibraryPath,
           );
           // A profile-sourced import's checklist universe is *that* profile's own effective
           // control set, recursively resolved through its own imports (T-206, ADR-0032 §5) —
@@ -328,9 +346,19 @@ export function ProfileEditorPage() {
                   </Link>
                 </span>
               ) : (
-                <span data-testid="profile-import-unresolved" title={imp.href}>
-                  ⚠️ {t('profile_imports_unresolved')}
-                </span>
+                <>
+                  <span data-testid="profile-import-unresolved" title={imp.href}>
+                    ⚠️ {t('profile_imports_unresolved')}
+                  </span>{' '}
+                  <ResolveReferenceButton
+                    testId="profile-import-resolve"
+                    href={imp.href}
+                    backMatter={draft.backMatter}
+                    baseLibraryPath={baseLibraryPath}
+                    targetTypes={['catalog', 'profile']}
+                    onBind={(bind) => bindImport(i, bind)}
+                  />
+                </>
               )}{' '}
               <button
                 type="button"

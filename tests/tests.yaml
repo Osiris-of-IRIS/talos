@@ -59,6 +59,7 @@ adr_coverage_required:
   - ADR-0050 # profile modify (alters + set-parameters) applied at resolution
   - ADR-0051 # parameter rendering: full statements, precedence, choices, nested params, constraints
   - ADR-0053 # bootstrap baseline profiles + safe re-runs (update merge / recreate)
+  - ADR-0054 # portable references: shared resolver, Resolve dialog, portable export
 
 # Golden OSCAL fixtures under tests/data/ (ADR-0001 golden-data rule).
 #   kind: oscal-document -> full document with a single wrapper key == artifact_type;
@@ -1278,6 +1279,69 @@ suites:
     feature: ASST-002
     adr_refs: [ADR-0001, ADR-0012, ADR-0053]
 
+  - id: TEST-BOOTSTRAP-11
+    title: "Single System baseline: a catalog source gets one shared include-all profile per catalog ('<catalog> — all controls'), imported by the SSP; a profile source is imported as it is"
+    file: tests/features/bootstrapBaseline.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0053, ADR-0054]
+
+  - id: TEST-REF-01
+    title: "Shared reference resolver (pure, real BSI shapes + bundled index): tiers document-id, root uuid, path (relative rlink vs. library path, BSI raw URL, file name), title; workspace before library; ambiguity listed; media-type narrows profile/catalog sharing a document-id; external and unresolved"
+    file: tests/data/referenceResolution.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-011
+    adr_refs: [ADR-0001, ADR-0032, ADR-0043, ADR-0046, ADR-0054]
+
+  - id: TEST-REF-02
+    title: "Portable references: export rewrites TALOS-internal ids to the target's document-ids plus a link (BSI raw URL / export file name), stored record unchanged, round-trips into another workspace; binding adds the chosen target's document-ids (links kept) or records a URL"
+    file: tests/data/portableReferences.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-011
+    adr_refs: [ADR-0001, ADR-0040, ADR-0043, ADR-0046, ADR-0054]
+
+  - id: TEST-REF-03
+    title: "Every reference resolves through the shared resolver: BSI profile imports (document-id, relative rlink via the profile's library path), library-only and ambiguous reported; SSP import-profile states library/ambiguous stay non-compliant; component-definition imports and control sources by document-id"
+    file: tests/data/referenceCallers.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-011
+    adr_refs: [ADR-0001, ADR-0014, ADR-0024, ADR-0032, ADR-0040, ADR-0054]
+
+  - id: TEST-REF-04
+    title: "Resolve reference dialog: summary, BSI library Adopt, ambiguous candidates, pick existing, upload (wrong type rejected), URL load like an upload, URL recorded as a link when it cannot be loaded"
+    file: tests/features/resolveReferenceDialog.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-011
+    adr_refs: [ADR-0001, ADR-0012, ADR-0043, ADR-0054]
+
+  - id: TEST-REF-05
+    title: "Resolve… on read pages: a profile import and an SSP import-profile are bound to the picked document and saved (document-id added, links kept, last-modified updated); no button for a resolved import"
+    file: tests/features/resolveReferencePages.test.tsx
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-011
+    adr_refs: [ADR-0001, ADR-0032, ADR-0040, ADR-0054]
+
+  - id: TEST-REF-06
+    title: "E2E: a BSI-shaped profile resolves against an uploaded catalog by document-id; a dangling import is resolved by hand in the dialog and stays resolved after a reload"
+    file: tests/e2e/portableReferences.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-011
+    adr_refs: [ADR-0001, ADR-0032, ADR-0054]
+
   - id: TEST-BOOTSTRAP-10
     title: "E2E: BSI-style generates baseline profiles; a re-run with 'update' keeps a hand-entered remark and creates no duplicate profiles"
     file: tests/e2e/bootstrap.spec.ts
@@ -1421,7 +1485,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0040, ADR-0012, ADR-0019]
 
   - id: TEST-SCHEMA-06
-    title: "Valid by construction: blank factories report only human-supplied fields (incl. TALOS rules: creator, import-profile); SSP editor, component-definition assistant + editor, profile assistant + editor produce compliant artifacts with the default creator; bootstrap SSPs are flagged drafts (import-profile) with stable system-ids and the this-system component"
+    title: "Valid by construction: blank factories report only human-supplied fields (incl. TALOS rules: creator, import-profile); SSP editor, component-definition assistant + editor, profile assistant + editor produce compliant artifacts with the default creator; a Single System bootstrap SSP imports its generated profile and is compliant (ADR-0054 §6), with stable system-ids and the this-system component"
     file: tests/features/validByConstruction.test.tsx
     type: contract
     runner: vitest

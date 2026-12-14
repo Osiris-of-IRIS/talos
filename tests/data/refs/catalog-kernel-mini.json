@@ -1,0 +1,21 @@
+{
+  "catalog": {
+    "uuid": "1e9409b6-abb9-49e8-8e82-61bf0a0f298a",
+    "metadata": {
+      "title": "BSI Stand der Technik Kernel (mini)",
+      "last-modified": "2026-12-08T10:00:00Z",
+      "version": "1.0.0",
+      "oscal-version": "1.2.3",
+      "document-ids": [
+        {
+          "scheme": "https://www.ietf.org/rfc/rfc9562",
+          "identifier": "870cdae4-9c16-4e96-a357-40b02c02b34c"
+        }
+      ]
+    },
+    "controls": [
+      { "id": "ASST.2.3", "title": "Lieferanten bewerten" },
+      { "id": "BES.1.1", "title": "Beschaffung regeln" }
+    ]
+  }
+}
