@@ -725,7 +725,7 @@
   "compliance_reason_import_profile_empty": "Kein Profil importiert (TALOS-Regel). Wählen Sie ein Profil als Grundlage des SSP.",
   "compliance_reason_import_profile_unresolved": "„{href}“ verweist auf kein Profil (TALOS-Regel). Wählen Sie ein Profil aus Ihrem Workspace oder verweisen Sie mit einer absoluten URL auf das Profil.",
   "compliance_reason_import_profile_library": "„{href}“ verweist auf das BSI-Bibliotheksprofil „{title}“, das noch nicht in diesem Workspace ist (Warnung). Übernehmen Sie es, um seine Controls in TALOS zu sehen.",
-  "compliance_reason_import_profile_ambiguous": "„{href}“ passt zu {count} Profilen in diesem Workspace. Wählen Sie eines über „Auflösen…“ im Tab Quellprofil.",
+  "compliance_reason_import_profile_ambiguous": "„{href}“ passt zu {count} Profilen in diesem Workspace. Wählen Sie eines über „Auflösen…“ beim importierten Profil.",
   "compliance_badge_compliant": "✓ OSCAL-{version}-konform",
   "compliance_badge_compliant_warnings": "✓ OSCAL-{version}-konform · {count} Warnung(en)",
   "compliance_badge_non_compliant": "⚠ Nicht OSCAL-konform ({count})",
