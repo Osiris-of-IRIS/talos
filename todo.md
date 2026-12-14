@@ -9,17 +9,9 @@ Effort: S / M / L
 ---
 
 ## High Priority
-### [x] #7 Bootstrap: real baseline and safe re-runs (M)
-- **Done** (ADR-0053, v0.6.0, branch `feat/bootstrap-baseline`; PO Q6/Q7 2026-11-16, Q1–Q6 2026-12-13): BSI-style generates one profile per category in use + ISMS, NIST-style picks a profile, every generated SSP imports its baseline; a re-run asks update (merge by control-id) / recreate (in place) / cancel. TEST-BOOTSTRAP-06…10.
-
-### [x] #8 Portable references (M) — with the Single System baseline from #7
-- **Done** (ADR-0054, v0.7.0, branch `feat/portable-references`; PO Q8 2026-11-16, helper scope and Q1–Q5 2026-12-14): one resolver for every reference (document-id, root uuid, path, title; workspace, then the bundled BSI library); a "Resolve…" dialog (adopt, choose, pick, upload, URL) that remembers the choice in the reference; portable exports; Single System imports the picked profile or a shared include-all profile per catalog. TEST-REF-01…06, TEST-BOOTSTRAP-11.
-- **Follow-up done** (v0.8.0, branch `feat/resolver-followup`): Resolve… for control-implementation sources; the component-definition editor's older import resolver replaced; cycle and compliance-gate guards in the dialog. TEST-REF-07.
-- **Baseline severities** (v0.9.0, PO 2026-12-14): a library-only SSP baseline and same-document ambiguity are warnings; ambiguity by path/title stays an error (ADR-0054 §5 amended).
-- **Candidate versions** (v0.9.1, PO 2026-12-14): the Resolve dialog shows version and last-modified for each ambiguous candidate.
 
 ### [ ] #11 Assessment layer MVP (L, split into four tickets)
-Each ticket generates from SSP + catalog or profile and adds a table editor (PO Q10). Each one consumes only compliant inputs (#3).
+Each ticket generates from SSP + catalog or profile and adds a table editor (PO Q10). Each one consumes only compliant inputs (#3). Note that these should also feed the Management Dashboard which currently used mock data. For Assessment Plans we will also need an Assistant that helps with generating a plan, e.g. to scope an assessment to a single SSP, to an existing group of SSPs, a group of assets, to a catalog or profile (including or excluding controls inherited from nesting imports in profiles), one or more assessment-objectives or methods (from a profile or catalog that has them), assigned to a particular responsible-role, to all controls with one or more BSI action_words (e.g. to check all continous monitoring controls which have "überprüfen") or to all implementations of a particular component-definition. 
 - [ ] #11a Assessment Plan
 - [ ] #11b Assessment Results
 - [ ] #11c POA&M (ordering by effort and required/related links)
