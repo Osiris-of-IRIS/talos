@@ -10,6 +10,9 @@ Effort: S / M / L
 
 ## High Priority
 
+### [ ] BSI data model alignment
+BSI published its data model documentation in https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/datamodel and a json overlay schema in https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/schemas. Check the documentation for things we (1) need to update in existing features and (2) suggest possible new features / enhancements to existing features based on them. (3) We should use the overlay schema for validation when importing BSI OSCAL artifacts. Make sure we always use their latest version. 
+
 ### [ ] #11 Assessment layer MVP (L, split into four tickets)
 Each ticket generates from SSP + catalog or profile and adds a table editor (PO Q10). Each one consumes only compliant inputs (#3). Note that these should also feed the Management Dashboard which currently used mock data. For Assessment Plans we will also need an Assistant that helps with generating a plan, e.g. to scope an assessment to a single SSP, to an existing group of SSPs, a group of assets, to a catalog or profile (including or excluding controls inherited from nesting imports in profiles), one or more assessment-objectives or methods (from a profile or catalog that has them), assigned to a particular responsible-role, to all controls with one or more BSI action_words (e.g. to check all continous monitoring controls which have "überprüfen") or to all implementations of a particular component-definition. 
 - [ ] #11a Assessment Plan
