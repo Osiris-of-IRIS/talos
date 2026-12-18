@@ -10,7 +10,7 @@ Effort: S / M / L
 
 ## High Priority
 
-### [ ] BSI data model alignment
+### [ ] #10 BSI data model alignment
 BSI published its data model documentation in https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/datamodel and a json overlay schema in https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/schemas. Check the documentation for things we (1) need to update in existing features and (2) suggest possible new features / enhancements to existing features based on them. (3) We should use the overlay schema for validation when importing BSI OSCAL artifacts. Make sure we always use their latest version. 
 
 ### [ ] #11 Assessment layer MVP (L, split into four tickets)
