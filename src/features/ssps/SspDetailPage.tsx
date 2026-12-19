@@ -1,7 +1,7 @@
 // SSP read page (ADR-0047): Metadata · Import profile · System characteristics · System implementation ·
 // Control implementation · Back-Matter. Decision IDs: ADR-0003, ADR-0009, ADR-0008, ADR-0016, ADR-0023,
-// ADR-0028, ADR-0047 (feature IMPL-002).
-import { useState } from 'react';
+// ADR-0028, ADR-0047, ADR-0055 (feature IMPL-002).
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MarkupView } from '@/shared/MarkupView';
 import { useExpandedSet } from '@/shared/useExpandedSet';
@@ -16,7 +16,8 @@ import { ControlDisplay } from '@/features/shared/ControlDisplay';
 import { Statement } from '@/features/shared/Statement';
 import { ControlRef } from '@/features/shared/ControlRef';
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
-import { resolveControlScoped } from '@/data/catalogResolution';
+import { RequirementStateBadge } from '@/features/shared/RequirementStateBadge';
+import { isNotRequired, requirementStateResolver } from '@/data/requirementState';
 import { viewerHref } from '@/config';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import { useWorkspaceProfiles } from '@/features/shared/useWorkspaceProfiles';
@@ -209,6 +210,10 @@ function ImplementationView({ ssp }: { ssp: SystemSecurityPlan }) {
 function ControlImplementationView({ ssp }: { ssp: SystemSecurityPlan }) {
   const { t } = useI18n();
   const catalogIndex = useCatalogIndex();
+  // Through the SSP's import profile first, so its tailoring shows (ADR-0050 §5); a control that is
+  // withdrawn or gone stays, greyed out (ADR-0055 §3).
+  const href = ssp.importProfile?.href;
+  const stateOf = useMemo(() => requirementStateResolver(catalogIndex, href, ssp.backMatter), [catalogIndex, href, ssp.backMatter]);
   const components = ssp.systemImplementation?.components ?? [];
   const requirements = ssp.controlImplementation?.implementedRequirements ?? [];
   if (requirements.length === 0) return <EmptyTab>{t('ssp_requirements_none')}</EmptyTab>;
@@ -227,24 +232,30 @@ function ControlImplementationView({ ssp }: { ssp: SystemSecurityPlan }) {
         </thead>
         <tbody>
           {requirements.map((ir) => {
-            // Through the SSP's import profile first, so its tailoring shows (ADR-0050 §5).
-            const resolved = catalogIndex
-              ? resolveControlScoped(catalogIndex, ssp.importProfile?.href, ir.controlId, ssp.backMatter)
-              : undefined;
+            const { state, control, catalogLibraryPath } = stateOf(ir.controlId);
             return (
-              <tr key={ir.uuid} data-testid="ssp-requirement">
+              <tr
+                key={ir.uuid}
+                data-testid="ssp-requirement"
+                data-requirement-state={state}
+                className={isNotRequired(state) ? 'is-not-required' : undefined}
+              >
                 <td>
-                  {resolved ? (
+                  {control ? (
                     <ControlDisplay
-                      control={resolved.control}
+                      control={control}
                       setParameters={ir.setParameters}
-                      viewerUrl={viewerHref(resolved.catalogLibraryPath)}
+                      viewerUrl={state === 'removed' ? undefined : viewerHref(catalogLibraryPath)}
+                      removed={state === 'removed'}
                       full
                     />
                   ) : (
-                    <code data-testid="ssp-requirement-unresolved">
-                      <ControlRef reference={ir.controlId} lookedUp={!!catalogIndex} />
-                    </code>
+                    <>
+                      <code data-testid="ssp-requirement-unresolved">
+                        <ControlRef reference={ir.controlId} lookedUp={!!catalogIndex} />
+                      </code>{' '}
+                      {state === 'removed' && <RequirementStateBadge state={state} />}
+                    </>
                   )}
                 </td>
                 <td>
@@ -259,11 +270,11 @@ function ControlImplementationView({ ssp }: { ssp: SystemSecurityPlan }) {
                           {status ? <small> · {t(`implementation_status_${status}`)}</small> : null}
                           {' — '}
                           <MarkupView value={bc.description} label={t('common_description')} />
-                          {resolved && (bc.setParameters ?? []).length > 0 && (
+                          {control && (bc.setParameters ?? []).length > 0 && (
                             // This component's own values (ADR-0051 §8): by-component first, then the requirement.
                             <div data-testid="ssp-by-component-statement">
                               <Statement
-                                control={resolved.control}
+                                control={control}
                                 layers={[
                                   { source: 'by-component', setParameters: bc.setParameters },
                                   { source: 'requirement', setParameters: ir.setParameters },

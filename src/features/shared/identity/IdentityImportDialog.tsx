@@ -1,6 +1,8 @@
-// The ADR-0043 identity dialog (see useIdentityResolver.tsx). Decision IDs: ADR-0043, ADR-0012, ADR-0022.
+// The ADR-0043 identity dialog (see useIdentityResolver.tsx), with the ADR-0055 update preview.
+// Decision IDs: ADR-0043, ADR-0055, ADR-0012, ADR-0022.
 import { Modal } from '@/shared/Modal';
 import { useI18n } from '@/shared/i18n';
+import { UpdatePreview } from './UpdatePreview';
 import type { IdentityChoice, IdentityPrompt, IdentityPromptDoc } from '@/data/identityImport';
 
 export function IdentityImportDialog({
@@ -66,6 +68,7 @@ export function IdentityImportDialog({
             ⚠️ {t('identity_dialog_older')}
           </p>
         )}
+        {prompt.preview && <UpdatePreview preview={prompt.preview} />}
         <p>
           <button
             type="button"

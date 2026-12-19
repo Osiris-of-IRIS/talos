@@ -1,13 +1,15 @@
 // Management Dashboard (ADR-0034, ADR-0035, mission §C). Control Coverage + Risk Coverage are
 // live; Assessment State renders as a disabled "coming soon" placeholder until T-402 lands —
 // same treatment T-040 gave not-yet-built landing features.
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, LabelList, PieChart, Pie, Legend } from 'recharts';
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
 import { useSspsStore } from '@/features/ssps/store';
 import { useCatalogsStore } from '@/features/catalogs/store';
+import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
+import { isNotRequired, requirementStateResolver } from '@/data/requirementState';
 import { CollapsibleSection } from '@/shared/CollapsibleSection';
 import { loadThreatCatalog } from '@/data/threatCatalogLoader';
 import { upstreamErrorMessage, upstreamWarningMessage } from '@/shared/upstreamMessages';
@@ -98,6 +100,7 @@ export function DashboardPage() {
   const { showToast } = useToast();
   const { items: ssps, loading: sspsLoading, load: loadSsps } = useSspsStore();
   const { items: catalogs, load: loadCatalogs } = useCatalogsStore();
+  const catalogIndex = useCatalogIndex();
   const [threats, setThreats] = useState<ThreatCatalogEntry[]>([]);
   // Non-silent failure (ADR-0039): an empty Risk chart must say *why* it is empty.
   const [threatLoadFailed, setThreatLoadFailed] = useState(false);
@@ -125,7 +128,13 @@ export function DashboardPage() {
 
   const comingSoon = t('landing_coming_soon_title');
 
-  const coverage = computeControlCoverage(ssps);
+  // Removed and withdrawn controls are no requirements any more: not counted (ADR-0055 §5).
+  const coverage = useMemo(() => {
+    const resolvers = new Map(
+      ssps.map((s) => [s.uuid, requirementStateResolver(catalogIndex, s.artifact.importProfile?.href, s.artifact.backMatter)]),
+    );
+    return computeControlCoverage(ssps, (s, r) => !isNotRequired(resolvers.get(s.uuid)!(r.controlId).state));
+  }, [ssps, catalogIndex]);
   const totalsChartData = COVERAGE_BUCKETS.map((bucket) => ({
     bucket,
     label: t(BUCKET_LABEL_KEY[bucket]),
@@ -235,6 +244,11 @@ export function DashboardPage() {
         {!sspsLoading && ssps.length > 0 && (
           <>
             <h3>{t('dashboard_control_totals_heading')}</h3>
+            {coverage.notRequired > 0 && (
+              <p data-testid="dashboard-control-not-required">
+                <small>{t('dashboard_control_not_required', { count: coverage.notRequired })}</small>
+              </p>
+            )}
             <div
               role="img"
               aria-label={t('dashboard_chart_totals_aria')}

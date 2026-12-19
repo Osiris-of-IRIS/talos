@@ -1,6 +1,6 @@
 // Reusable control renderer: compact one-line statement (lists, pickers) or, with `full`, the whole
 // statement via <Statement> (read pages, ADR-0051 §5). Decision IDs: ADR-0016, ADR-0051, ADR-0008,
-// ADR-0009, ADR-0010, ADR-0012.
+// ADR-0009, ADR-0010, ADR-0012, ADR-0055 (withdrawn controls greyed and labelled).
 import { useMemo } from 'react';
 import { Markup } from '@/shared/Markup';
 import { useI18n } from '@/shared/i18n';
@@ -12,7 +12,9 @@ import {
 } from '@/models/controlDisplay';
 import type { Control } from '@/models/control';
 import type { ParamLayer } from '@/models/paramResolution';
+import { isWithdrawn } from '@/models/controlDiff';
 import { Statement } from './Statement';
+import { RequirementStateBadge } from './RequirementStateBadge';
 import './controlDisplay.css';
 
 interface Props {
@@ -26,11 +28,13 @@ interface Props {
   full?: boolean;
   /** Value layers above `setParameters` (e.g. an SSP by-component), highest first (ADR-0051 §1). */
   layers?: ParamLayer[];
+  /** The control is gone from the SSP's baseline; `control` is its last known content (ADR-0055). */
+  removed?: boolean;
 }
 
 const NO_LAYERS: ParamLayer[] = [];
 
-export function ControlDisplay({ control, setParameters, viewerUrl, statementMaxChars, full, layers = NO_LAYERS }: Props) {
+export function ControlDisplay({ control, setParameters, viewerUrl, statementMaxChars, full, layers = NO_LAYERS, removed = false }: Props) {
   const { t } = useI18n();
   const headline = getControlHeadline(control);
   const altId = getControlAltIdentifier(control);
@@ -43,9 +47,11 @@ export function ControlDisplay({ control, setParameters, viewerUrl, statementMax
   );
   const hasStatement = (control.parts ?? []).some((p) => p.name === 'statement');
   const Root = full ? 'div' : 'span';
+  const notRequired = removed ? 'removed' : isWithdrawn(control) ? 'withdrawn' : undefined;
+  const className = ['control-display', full && 'control-display-full', notRequired && 'is-not-required'].filter(Boolean).join(' ');
 
   return (
-    <Root className={full ? 'control-display control-display-full' : 'control-display'} data-testid="control-display" tabIndex={0}>
+    <Root className={className} data-testid="control-display" tabIndex={0}>
       {viewerUrl ? (
         <a
           className="control-headline"
@@ -61,6 +67,13 @@ export function ControlDisplay({ control, setParameters, viewerUrl, statementMax
         <span className="control-headline" data-testid="control-headline">
           {headline}
         </span>
+      )}
+
+      {notRequired && (
+        <>
+          {' '}
+          <RequirementStateBadge state={notRequired} />
+        </>
       )}
 
       {full && hasStatement ? (

@@ -10,7 +10,13 @@ Effort: S / M / L
 
 ## High Priority
 
-### [ ] #10 BSI data model alignment
+### [~] #10 BSI data model alignment
+Plan approved 2026-12-19 (PO), split into four tickets. #10a is implemented, the others are open.
+- [x] **#10a Catalog updates** (ADR-0055, v0.10.0): library index refreshed; update preview; controls matched by id only, no migration from the old readable ids; removed controls stay on the SSP as "No longer a requirement", greyed out like withdrawn ones and editable; stray Python wheels deleted.
+- [ ] **#10b Overlay validation on import.** PO 2026-12-18: findings only warn; the overlay is loaded live from BSI with a bundled copy as fallback; only files from the BSI library or with BSI properties are checked. `language`/`keywords` stay in the TALOS namespace (PO 2026-12-18); BSI told the PO on 2026-12-19 that it will relax its namespace rule.
+- [ ] **#10c Align what TALOS writes:** whole-second UTC timestamps, a document-id different from the document uuid, `label`/`alt-identifier` on profile groups.
+- [ ] **#10d Propose follow-up tickets** from the BSI documentation (e.g. `config-commands`, taxonomy and scope fields, leaving withdrawn controls out of selections).
+
 BSI published its data model documentation in https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/datamodel and a json overlay schema in https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/schemas. Check the documentation for things we (1) need to update in existing features and (2) suggest possible new features / enhancements to existing features based on them. (3) We should use the overlay schema for validation when importing BSI OSCAL artifacts. Make sure we always use their latest version. 
 
 ### [ ] #11 Assessment layer MVP (L, split into four tickets)
@@ -49,7 +55,7 @@ Each ticket generates from SSP + catalog or profile and adds a table editor (PO 
   - One entry step routes the user to the right assistant (B.1).
   - `metadata.remarks` is required where the mission statement asks for it.
 
-- [ ] Show what changed in a newer published version (M), from ADR-0046. Before "Update from the library" (or adopting a newer version), show what differs between the workspace copy and the library version: controls added, removed or retitled, and changed parameters; for profiles, changed selections. Lets the user judge the update before the ADR-0043 dialog replaces the content. Needs the library document loaded (cached, ADR-0039); compare by control id/label (ADR-0016).
+- [ ] Show what changed in a newer published version (M), from ADR-0046. **Mostly done with #10a (ADR-0055):** the version dialog previews the changes; open: a preview before choosing to load, and the old and new wording side by side. Before "Update from the library" (or adopting a newer version), show what differs between the workspace copy and the library version: controls added, removed or retitled, and changed parameters; for profiles, changed selections. Lets the user judge the update before the ADR-0043 dialog replaces the content. Needs the library document loaded (cached, ADR-0039); compare by control id/label (ADR-0016).
 - [ ] Assessment layer from OSCAL assessment objectives and methods (M, with todo #11). OSCAL controls can carry assessment-objective and assessment-method parts. An assessment-plan generator can take its test steps from them instead of free text.
 
 ### Smaller items

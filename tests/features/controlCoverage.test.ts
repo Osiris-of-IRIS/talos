@@ -115,3 +115,14 @@ describe('computeControlCoverage', () => {
     expect(Object.values(summary.workspaceTotals).reduce((a, b) => a + b, 0)).toBe(3);
   });
 });
+
+describe('computeControlCoverage — requirements that no longer apply (ADR-0055 §5)', () => {
+  it('leaves them out of every count and reports how many', () => {
+    const a = ssp('a', 'A', [requirement('C-1', [bc('implemented')]), requirement('GONE', [bc('planned')])]);
+    const summary = computeControlCoverage([a], (_record, r) => r.controlId !== 'GONE');
+    expect(summary.workspaceTotals).toMatchObject({ implemented: 1, planned: 0 });
+    expect(summary.bySsp[0]!.total).toBe(1);
+    expect(summary.notRequired).toBe(1);
+    expect(computeControlCoverage([a]).notRequired).toBe(0);
+  });
+});

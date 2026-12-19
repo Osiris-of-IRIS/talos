@@ -2,7 +2,8 @@
  * Management Dashboard — Control Coverage aggregation (ADR-0034, DASH-002). Pure, no React/
  * Recharts import — a control's native `implementation-status` lives per by-component (ADR-0023,
  * T-113, ADR-0044), so a single implemented-requirement is reduced to one bucket via a fixed,
- * least-complete-wins order; see ADR-0034 for the full rationale.
+ * least-complete-wins order; see ADR-0034 for the full rationale. Requirements whose control was
+ * removed or withdrawn are not counted (ADR-0055 §5).
  */
 import { getImplementationStatus } from '@/features/ssps/componentImport';
 import type { StoredArtifact } from '@/data/db';
@@ -30,6 +31,8 @@ export interface SspControlCoverage {
 export interface ControlCoverageSummary {
   workspaceTotals: CoverageCounts;
   bySsp: SspControlCoverage[];
+  /** Requirements left out of every count: control removed or withdrawn (ADR-0055). */
+  notRequired: number;
 }
 
 /** Worst-wins order for statuses that carry real completeness information (ADR-0034). */
@@ -63,11 +66,17 @@ export function controlBucket(requirement: SspImplementedRequirement): CoverageB
 
 /** Workspace-wide totals + one row per SSP (ADR-0034 — a totals-only view isn't enough for a
  * manager comparing systems). O(SSPs × requirements × by-components), a single linear pass. */
-export function computeControlCoverage(ssps: StoredArtifact<SystemSecurityPlan>[]): ControlCoverageSummary {
+export function computeControlCoverage(
+  ssps: StoredArtifact<SystemSecurityPlan>[],
+  isRequired: (ssp: StoredArtifact<SystemSecurityPlan>, requirement: SspImplementedRequirement) => boolean = () => true,
+): ControlCoverageSummary {
   const workspaceTotals = zeroCounts();
+  let notRequired = 0;
   const bySsp: SspControlCoverage[] = ssps.map((record) => {
     const counts = zeroCounts();
-    const requirements = record.artifact.controlImplementation?.implementedRequirements ?? [];
+    const all = record.artifact.controlImplementation?.implementedRequirements ?? [];
+    const requirements = all.filter((r) => isRequired(record, r));
+    notRequired += all.length - requirements.length;
     for (const requirement of requirements) {
       const bucket = controlBucket(requirement);
       counts[bucket] += 1;
@@ -77,5 +86,5 @@ export function computeControlCoverage(ssps: StoredArtifact<SystemSecurityPlan>[
     return { uuid: record.uuid, title: record.artifact.metadata.title, counts, total };
   });
 
-  return { workspaceTotals, bySsp };
+  return { workspaceTotals, bySsp, notRequired };
 }

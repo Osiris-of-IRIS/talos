@@ -1,0 +1,138 @@
+{
+  "system-security-plan": {
+    "uuid": "e4000000-0000-4000-8000-000000000001",
+    "metadata": {
+      "title": "Update Sample System",
+      "last-modified": "2026-12-01T10:00:00Z",
+      "version": "1.0.0",
+      "oscal-version": "1.2.3",
+      "document-ids": [
+        {
+          "scheme": "https://www.ietf.org/rfc/rfc9562",
+          "identifier": "e4000000-0000-4000-8000-0000000000d1"
+        }
+      ]
+    },
+    "import-profile": {
+      "href": "#e4000000-0000-4000-8000-0000000000aa"
+    },
+    "system-characteristics": {
+      "system-ids": [
+        {
+          "id": "upd-01"
+        }
+      ],
+      "system-name": "Update System",
+      "description": "A sample system.",
+      "system-information": {
+        "information-types": [
+          {
+            "uuid": "e4000000-0000-4000-8000-0000000000b1",
+            "title": "Data",
+            "description": "Sample data."
+          }
+        ]
+      },
+      "status": {
+        "state": "operational"
+      },
+      "authorization-boundary": {
+        "description": "The system."
+      }
+    },
+    "system-implementation": {
+      "users": [
+        {
+          "uuid": "e4000000-0000-4000-8000-0000000000b2",
+          "title": "Administrator"
+        }
+      ],
+      "components": [
+        {
+          "uuid": "e4000000-0000-4000-8000-0000000000c1",
+          "type": "this-system",
+          "title": "This system",
+          "description": "The system itself.",
+          "status": {
+            "state": "operational"
+          }
+        }
+      ]
+    },
+    "control-implementation": {
+      "description": "Sample implementation.",
+      "implemented-requirements": [
+        {
+          "uuid": "e4000001-0000-4000-8000-0000000000e1",
+          "control-id": "_b2000001-0000-4000-8000-000000000001",
+          "by-components": [
+            {
+              "component-uuid": "e4000000-0000-4000-8000-0000000000c1",
+              "uuid": "e4000001-0000-4000-8000-0000000000f1",
+              "description": "How UPD.1 is done.",
+              "implementation-status": {
+                "state": "implemented"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "e4000002-0000-4000-8000-0000000000e2",
+          "control-id": "_b2000002-0000-4000-8000-000000000002",
+          "by-components": [
+            {
+              "component-uuid": "e4000000-0000-4000-8000-0000000000c1",
+              "uuid": "e4000002-0000-4000-8000-0000000000f2",
+              "description": "How UPD.2 is done.",
+              "implementation-status": {
+                "state": "implemented"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "e4000003-0000-4000-8000-0000000000e3",
+          "control-id": "_b2000003-0000-4000-8000-000000000003",
+          "by-components": [
+            {
+              "component-uuid": "e4000000-0000-4000-8000-0000000000c1",
+              "uuid": "e4000003-0000-4000-8000-0000000000f3",
+              "description": "How UPD.3 is done.",
+              "implementation-status": {
+                "state": "implemented"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "e4000004-0000-4000-8000-0000000000e4",
+          "control-id": "_b2000004-0000-4000-8000-000000000004",
+          "by-components": [
+            {
+              "component-uuid": "e4000000-0000-4000-8000-0000000000c1",
+              "uuid": "e4000004-0000-4000-8000-0000000000f4",
+              "description": "How UPD.4 is done.",
+              "implementation-status": {
+                "state": "implemented"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "e4000000-0000-4000-8000-0000000000aa",
+          "title": "Update Sample Baseline",
+          "document-ids": [
+            {
+              "scheme": "https://www.ietf.org/rfc/rfc9562",
+              "identifier": "d4000000-0000-4000-8000-0000000000d1"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -31,7 +31,7 @@ import {
   type ReferenceMatch,
   type ReferenceTier,
 } from './referenceResolution';
-import { getLibraryManifest, type LibraryManifestEntry } from './libraryLoader';
+import { getLibraryManifest, type LibraryManifestEntry } from './libraryManifest';
 import type { StoredArtifact } from './db';
 import type { Catalog } from '@/models/catalog';
 import { paramChoiceProblem, type SetParameterList } from '@/models/sspParameters';

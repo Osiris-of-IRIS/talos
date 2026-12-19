@@ -58,6 +58,10 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
   name what only a human can supply). Model types mark OSCAL-required fields as required.
 - Never relax the CSP for validation: validators are generated at build time (`tools/oscalValidators.mjs`).
 - All entity pickers use the shared entity-search `[ADR-0013]`.
+- **Controls are matched by id only** `[ADR-0055]`: never move a reference to another control id, by
+  label or otherwise. Ask `requirementStateResolver` whether an SSP requirement still applies, create it
+  once per SSP, and show `removed`/`withdrawn` with the `is-not-required` class plus
+  `<RequirementStateBadge>`; never disable its fields.
 - **One entry per document** `[ADR-0043]`: every path that stores an *incoming* OSCAL document
   (upload, library adopt, a future zip/bulk upload) goes through `importWithIdentity`
   (`src/data/identityImport.ts`) with a resolver from `useIdentityResolver` (list pages: use

@@ -11,7 +11,7 @@ import type { BackMatter } from '@/models/oscalBase';
 import type { ComponentDefinition, ImportComponentDefinition } from '@/models/componentDefinition';
 import type { StoredArtifact } from './db';
 import { candidateFromRecord, resolveReference, resolvedWorkspaceValue, type ReferenceResolution } from './referenceResolution';
-import { getLibraryManifest } from './libraryLoader';
+import { getLibraryManifest } from './libraryManifest';
 
 type CompDef = StoredArtifact<ComponentDefinition>;
 

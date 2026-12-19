@@ -27,7 +27,7 @@ import { OSCAL_WRAPPER_KEYS } from '@/models/oscalBase';
 import { documentIdKey } from '@/models/artifactIdentity';
 import type { StoredArtifact } from './db';
 import { defaultFilename } from './fileIo';
-import { isAdoptableLibraryEntry, type LibraryManifestEntry } from './libraryLoader';
+import { isAdoptableLibraryEntry, type LibraryManifestEntry } from './libraryManifest';
 
 export const REFERENCE_DECISION_IDS = ['ADR-0054', 'ADR-0043', 'ADR-0046'];
 

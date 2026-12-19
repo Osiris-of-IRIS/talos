@@ -26,6 +26,7 @@ npm-debug.log*
 .env.local
 .env.*.local
 
-# Python bytecode
+# Python bytecode and downloaded packages
 __pycache__/
 *.pyc
+*.whl

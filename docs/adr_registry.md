@@ -15,7 +15,7 @@ the order decisions were made.
 | [ADR-0008](adr/ADR-0008-external-catalog-viewer.md) | Catalog & Control Viewing via External SdT-Viewer | Approved — amended by ADR-0047 (TALOS has its own read-only catalog page; the viewer hand-off stays) | ADR-0008 |
 | [ADR-0009](adr/ADR-0009-oscal-markdown-rendering.md) | OSCAL Markdown Rendering Strategy | Approved | ADR-0009 |
 | [ADR-0010](adr/ADR-0010-color-palette.md) | Color Palette (OSCAL layers) | Approved | ADR-0010 |
-| [ADR-0011](adr/ADR-0011-ui-symbol-conventions.md) | UI Symbol Conventions | Approved | ADR-0011 |
+| [ADR-0011](adr/ADR-0011-ui-symbol-conventions.md) | UI Symbol Conventions | Approved — amended by ADR-0055 (⊘ withdrawn / no longer a requirement) | ADR-0011 |
 | [ADR-0012](adr/ADR-0012-i18n.md) | Internationalization (de/en) | Approved — amended by ADR-0041 (language in the user settings); amended by ADR-0052 (no internal references in UI text) | ADR-0012 |
 | [ADR-0013](adr/ADR-0013-entity-search-widget.md) | Shared Entity-Search Widget | Approved | ADR-0013 |
 | [ADR-0014](adr/ADR-0014-import-component-definition.md) | Import-Component-Definition Composition | Approved | ADR-0014 |
@@ -38,8 +38,8 @@ the order decisions were made.
 | [ADR-0031](adr/ADR-0031-asset-inventory-oscal-alignment.md) | Asset Inventory Data Structure — OSCAL Alignment & Inventory-Item Generation | Approved | ADR-0031 |
 | [ADR-0032](adr/ADR-0032-profile-tailoring.md) | OSCAL Profile CRUD, Tailoring Model & the Profile Creation Assistant | Approved — §1/§5/§6 amended by ADR-0047 (merge groups and alters editable); §5 amended by ADR-0050 (modify applied at resolution) | ADR-0032 |
 | [ADR-0033](adr/ADR-0033-global-default-creator-settings.md) | Global Default Creator Identity & Settings Page | Approved — amended by ADR-0041 (stored in the versioned user settings) | ADR-0033 |
-| [ADR-0034](adr/ADR-0034-management-dashboard-control-coverage.md) | Management Dashboard — Page Shell, Charting Dependency & Control Coverage Aggregation | Approved — amended by ADR-0044 (Control Coverage reads the native `implementation-status`) | ADR-0034 |
-| [ADR-0035](adr/ADR-0035-risk-coverage.md) | Risk Coverage — Per-SSP Threat/Control Aggregation & Threat Catalog Loader | Approved | ADR-0035 |
+| [ADR-0034](adr/ADR-0034-management-dashboard-control-coverage.md) | Management Dashboard — Page Shell, Charting Dependency & Control Coverage Aggregation | Approved — amended by ADR-0044 (Control Coverage reads the native `implementation-status`); amended by ADR-0055 (removed and withdrawn controls are not counted) | ADR-0034 |
+| [ADR-0035](adr/ADR-0035-risk-coverage.md) | Risk Coverage — Per-SSP Threat/Control Aggregation & Threat Catalog Loader | Approved — amended by ADR-0055 (withdrawn controls ignored) | ADR-0035 |
 | [ADR-0036](adr/ADR-0036-component-definition-assistant.md) | Component-Definition Creation Assistant (Single Component) | Approved | ADR-0036 |
 | [ADR-0037](adr/ADR-0037-ssp-groups-apply-to-propagation.md) | SSP Groups & "Apply to..." Change Propagation | Approved — amended by ADR-0044 (namespaced `groups` prop; Apply-to copies the native status with remarks) and 2026-12-12 by the PO (skip reasons are codes, localized, naming the control by its label) | ADR-0037 |
 | [ADR-0038](adr/ADR-0038-profile-detail-control-filter.md) | Profile Detail Page Control Text Filter | Approved | ADR-0038 |
@@ -47,7 +47,7 @@ the order decisions were made.
 | [ADR-0040](adr/ADR-0040-oscal-schema-validation-compliance-gate.md) | OSCAL Schema Validation, Draft Export and the Compliance Gate for Workflow Inputs (PO Q4, `$schema`) | Approved — amends ADR-0003, ADR-0007, ADR-0018, ADR-0019; amended 2026-12-05/06 by the PO (§1a TALOS rules: SSP import-profile = error, creator = warning; drafts never blocked, `-draft` suffix; `this-system`); §1a import-profile resolution refined by ADR-0054 | ADR-0040 |
 | [ADR-0041](adr/ADR-0041-user-settings-module.md) | User Settings Module — Typed, Versioned, Validated, Downloadable (PO backlog #3b) | Approved — amends ADR-0012, ADR-0020, ADR-0033 | ADR-0041 |
 | [ADR-0042](adr/ADR-0042-shipped-example-asset-workspace.md) | Shipped Example Asset Workspace — Bundled RecPlast Data, Replace/Merge Semantics (ticket #4) | Approved — amends ADR-0026 §2 (example can be merged, uploads still replace) | ADR-0042 |
-| [ADR-0043](adr/ADR-0043-artifact-identity-and-versioning.md) | Artifact Identity and Versioning — One Entry per OSCAL Document (ticket #5) | Approved — amends ADR-0005 (adopt once per document) and the upload uuid-collision rule (ADR-0004, technical design §5) | ADR-0043 |
+| [ADR-0043](adr/ADR-0043-artifact-identity-and-versioning.md) | Artifact Identity and Versioning — One Entry per OSCAL Document (ticket #5) | Approved — amends ADR-0005 (adopt once per document) and the upload uuid-collision rule (ADR-0004, technical design §5); §3 amended by ADR-0055 (update preview, removed controls) | ADR-0043 |
 | [ADR-0044](adr/ADR-0044-native-implementation-status-and-talos-namespace.md) | Native OSCAL Implementation Status and TALOS-Namespaced Props (ticket #6) | Approved — amends ADR-0023 §2/§4, ADR-0026, ADR-0034, ADR-0037 | ADR-0044 |
 | [ADR-0045](adr/ADR-0045-document-language-and-keywords.md) | Document Language and Keywords — BSI Props Read in Any Namespace, Written in the TALOS Namespace | Approved — amends ADR-0039 (index fields), ADR-0040 (export normalization), ADR-0044 (two shared names) | ADR-0045 |
 | [ADR-0046](adr/ADR-0046-document-ids-and-published-versions.md) | Document-ids Matched by Identifier, RFC 9562 TALOS Ids, "Newer Version Published" | Approved — amends ADR-0043 §1/§3/§5, ADR-0039/ADR-0045 (index fields) | ADR-0046 |
@@ -59,6 +59,7 @@ the order decisions were made.
 | [ADR-0052](adr/ADR-0052-no-internal-references-in-ui.md) | No Decision Records or Other Internal References in User-Facing Text | Approved — implementation pending (todo.md, medium); amends ADR-0012 | ADR-0052 |
 | [ADR-0053](adr/ADR-0053-bootstrap-baseline-and-safe-reruns.md) | Bootstrap Baseline Profiles and Safe Re-runs | Approved — supersedes ADR-0026 §1, §7; amends ADR-0044 §2; §6 superseded by ADR-0054 | ADR-0053 |
 | [ADR-0054](adr/ADR-0054-portable-references.md) | Portable Cross-Artifact References (shared resolver, Resolve dialog, portable export) | Approved — supersedes ADR-0053 §6; amends ADR-0040 §1a, ADR-0032 §2, ADR-0014, ADR-0024, ADR-0039 §2 | ADR-0054 |
+| [ADR-0055](adr/ADR-0055-catalog-updates-and-removed-controls.md) | Catalog Updates — Preview, and Controls That Are No Longer a Requirement (ticket #10a) | Approved — amends ADR-0043 §3, ADR-0034, ADR-0035, ADR-0011 | ADR-0055 |
 
 ## Notes
 

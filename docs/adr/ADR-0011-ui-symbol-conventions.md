@@ -37,6 +37,7 @@ Adopt a shared symbol registry. Every interactive symbol carries `aria-label` + 
 ### Views / state / feedback
 - **🌲** tree view · **📋** list view · **👁️** preview · **▾/▸** collapse/expand ·
   **🌙/☀️** dark/light toggle · **⚠️** warning · **Δ** staleness (source changed since save) ·
+  **⊘** withdrawn / no longer a requirement (ADR-0055, always with its text) ·
   **💡** tip · **📂** empty state.
 
 ### Provenance & AI

@@ -13,7 +13,9 @@
  *
  * A document without document-ids gets a TALOS document-id whose identifier is the uuid it arrived
  * with (or the matched record's TALOS id), so it keeps its identity through export and re-import.
- * Decision IDs: ADR-0043, ADR-0004, ADR-0005, ADR-0003.
+ * Before asking about another version of a catalog or profile it works out what an update would
+ * change (ADR-0055); the update then keeps the dropped controls on the record.
+ * Decision IDs: ADR-0043, ADR-0055, ADR-0004, ADR-0005, ADR-0003.
  */
 import { ArtifactRepository } from './artifactRepository';
 import type { Origin, StoredArtifact, StoredIdentity } from './db';
@@ -26,6 +28,7 @@ import {
   type IdentityTier,
 } from '@/models/artifactIdentity';
 import { logger } from '@/shared/logger';
+import { computeUpdateImpact, hasUpdatePreview, type UpdateImpact, type UpdatePreview } from './updateImpact';
 
 export type IdentitySource = 'upload' | 'library';
 
@@ -55,6 +58,8 @@ export type IdentityPrompt =
       existing: IdentityPromptDoc;
       /** the incoming document was last modified before the stored one */
       incomingOlder: boolean;
+      /** What updating would change (ADR-0055); absent for types without controls or if it failed. */
+      preview?: UpdatePreview;
     }
   | {
       kind: 'conflict';
@@ -79,6 +84,8 @@ export interface IdentityImportResult {
   incoming: IdentityPromptDoc;
   /** The matched stored record (already-loaded / updated / kept-both next to it). */
   existing?: IdentityPromptDoc;
+  /** `updated` catalogs and profiles: how many controls the new version dropped (ADR-0055). */
+  removedControls?: number;
 }
 
 export interface IdentityImportStats {
@@ -144,6 +151,7 @@ export async function importWithIdentity<T>(
   const base = { type: req.type, incoming: promptDoc(incoming) };
 
   let result: IdentityImportResult;
+  let impact: UpdateImpact | undefined;
   switch (decision.kind) {
     case 'new':
       result = {
@@ -164,18 +172,22 @@ export async function importWithIdentity<T>(
       break;
     case 'other-version': {
       const existing = promptDoc(decision.existing.artifact, decision.existing.uuid);
+      const updated = updatedRecord(req, decision.existing);
+      impact = await previewUpdate(req.type, decision.existing, updated);
       const choice = await resolve({
         kind: 'other-version',
         ...base,
         existing,
         incomingOlder: decision.incomingOlder,
+        ...(impact ? { preview: impact.preview } : {}),
       });
       const common = { ...base, tier: decision.tier, existing };
       if (choice === 'update') {
         result = {
           ...common,
           outcome: 'updated',
-          uuid: await updateInPlace(repo, req, decision.existing),
+          uuid: await updateInPlace(repo, updated, impact),
+          ...(impact?.preview.status === 'ready' ? { removedControls: impact.preview.diff.removed.length } : {}),
         };
       } else if (choice === 'keep-both') {
         result = {
@@ -207,7 +219,8 @@ export async function importWithIdentity<T>(
   stats.byOutcome[result.outcome]++;
   stats.bySource[req.source]++;
   const log = decision.kind === 'conflict' ? logger.warn : logger.info;
-  log.call(logger, 'Artifact identity decision', IDENTITY_DECISION_IDS, {
+  const decisionIds = impact ? [...IDENTITY_DECISION_IDS, 'ADR-0055'] : IDENTITY_DECISION_IDS;
+  log.call(logger, 'Artifact identity decision', decisionIds, {
     source: req.source,
     type: req.type,
     decision: decision.kind,
@@ -217,6 +230,7 @@ export async function importWithIdentity<T>(
       decision.kind === 'conflict' ? decision.matches.length : decision.kind === 'new' ? 0 : 1,
     uuid: result.uuid,
     ...(req.libraryPath ? { libraryPath: req.libraryPath } : {}),
+    ...(impact ? previewCounts(impact.preview) : {}),
   });
   return result;
 }
@@ -263,12 +277,44 @@ async function createRecord(
   return uuid;
 }
 
-/** Update in place: the incoming content under the existing record uuid; document-ids and source uuids accumulate. */
-async function updateInPlace(
-  repo: ArtifactRepository<OscalArtifact>,
+/** The preview is an aid: if it fails, the user is still asked, without one. */
+async function previewUpdate(
+  type: OscalArtifactType,
+  existing: StoredArtifact<OscalArtifact>,
+  updated: StoredArtifact<OscalArtifact>,
+): Promise<UpdateImpact | undefined> {
+  if (!hasUpdatePreview(type)) return undefined;
+  try {
+    return await computeUpdateImpact(type, existing, updated);
+  } catch (e) {
+    logger.warn('Update preview failed', ['ADR-0055'], {
+      type,
+      uuid: existing.uuid,
+      error: e instanceof Error ? e.message : String(e),
+    });
+    return undefined;
+  }
+}
+
+function previewCounts(preview: UpdatePreview): Record<string, unknown> {
+  if (preview.status !== 'ready') return { preview: preview.status };
+  const { added, removed, withdrawn, changed } = preview.diff;
+  return {
+    preview: preview.status,
+    added: added.length,
+    removed: removed.length,
+    withdrawn: withdrawn.length,
+    changed: changed.length,
+    affectedSsps: preview.ssps.length,
+  };
+}
+
+/** The record an update in place stores: the incoming content under the existing record uuid;
+ * document-ids and source uuids accumulate. */
+function updatedRecord(
   req: IdentityImportRequest<unknown>,
   existing: StoredArtifact<OscalArtifact>,
-): Promise<string> {
+): StoredArtifact<OscalArtifact> & { identity: StoredIdentity } {
   const incoming = req.artifact as OscalArtifact;
   let documentIds = mergeDocumentIds(
     incoming.metadata.documentIds ?? [],
@@ -289,6 +335,14 @@ async function updateInPlace(
     uuid: existing.uuid,
     metadata: { ...incoming.metadata, documentIds },
   };
-  await repo.replaceContent(existing.uuid, artifact, identity);
-  return existing.uuid;
+  return { ...existing, artifact, identity };
+}
+
+async function updateInPlace(
+  repo: ArtifactRepository<OscalArtifact>,
+  updated: StoredArtifact<OscalArtifact> & { identity: StoredIdentity },
+  impact: UpdateImpact | undefined,
+): Promise<string> {
+  await repo.replaceContent(updated.uuid, updated.artifact, updated.identity, impact?.removedControls);
+  return updated.uuid;
 }

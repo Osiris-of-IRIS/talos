@@ -6,8 +6,11 @@
  * are offered from all workspace catalogs (unscoped): unlike component-definitions, an SSP has no
  * per-requirement "source" — its controls come from `import-profile`, and profiles are deferred
  * (ADR-0017), so a single unscoped picker is used instead of a source-scoped one (T-142).
- * Decision IDs: ADR-0003, ADR-0016, ADR-0017, ADR-0023.
+ * A control that was withdrawn or is no longer a requirement is greyed out; everything about it stays
+ * editable (ADR-0055 §3).
+ * Decision IDs: ADR-0003, ADR-0016, ADR-0017, ADR-0023, ADR-0055.
  */
+import { useMemo, useState } from 'react';
 import { ByComponentParams } from './ByComponentParams';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
 import type { BackMatter } from '@/models/oscalBase';
@@ -24,7 +27,9 @@ import {
   findMatchingRequirementDescription,
   IMPLEMENTATION_STATUS_VALUES,
 } from './componentImport';
-import { allControlIdOptions, resolveControlScoped, type CatalogIndex } from '@/data/catalogResolution';
+import { RequirementStateBadge } from '@/features/shared/RequirementStateBadge';
+import { isNotRequired, requirementStateResolver } from '@/data/requirementState';
+import { allControlIdOptions, type CatalogIndex } from '@/data/catalogResolution';
 import { ControlRef } from '@/features/shared/ControlRef';
 import { getControlLabel } from '@/models/controlDisplay';
 import { ApplyToControl } from './ApplyToControl';
@@ -82,6 +87,13 @@ export function SspControlImplementationEditor({
 }: Props) {
   const { t } = useI18n();
   const expanded = useExpandedSet();
+  const stateOf = useMemo(
+    () => requirementStateResolver(catalogIndex, importProfileHref, backMatter),
+    [catalogIndex, importProfileHref, backMatter],
+  );
+  // An id that nothing contains is "no longer a requirement" only if the SSP came with it — not
+  // while the user is typing one.
+  const [initialControlIds] = useState(() => new Map(value.implementedRequirements.map((ir) => [ir.uuid, ir.controlId])));
 
   function patch(mutator: (draft: SspControlImplementation) => void) {
     const draft = structuredClone(value);
@@ -141,12 +153,17 @@ export function SspControlImplementationEditor({
       <div data-testid="ci-requirements-list">
         {value.implementedRequirements.map((ir, irIdx) => {
           const isOpen = expanded.isExpanded(ir.uuid);
-          const irControl =
-            catalogIndex && ir.controlId
-              ? resolveControlScoped(catalogIndex, importProfileHref, ir.controlId, backMatter)?.control
-              : undefined;
+          const resolved = stateOf(ir.controlId);
+          const irControl = resolved.control;
+          const typedUnknown = !irControl && initialControlIds.get(ir.uuid) !== ir.controlId;
+          const state = typedUnknown ? 'unknown' : resolved.state;
           return (
-            <div key={ir.uuid} className="collapsible-section" data-testid="ir-row">
+            <div
+              key={ir.uuid}
+              className={isNotRequired(state) ? 'collapsible-section is-not-required' : 'collapsible-section'}
+              data-testid="ir-row"
+              data-requirement-state={state}
+            >
               <button
                 type="button"
                 className="collapsible-toggle"
@@ -164,11 +181,19 @@ export function SspControlImplementationEditor({
                 ) : (
                   t('ci_untitled_requirement')
                 )}{' '}
-                <small>· {t('ssp_by_components_count', { count: (ir.byComponents ?? []).length })}</small>
+                <small>· {t('ssp_by_components_count', { count: (ir.byComponents ?? []).length })}</small>{' '}
+                {(state === 'removed' || state === 'withdrawn') && <RequirementStateBadge state={state} />}
               </button>
               {isOpen && (
                 <div className="collapsible-body" data-testid="ir-body">
-                  {irControl && <ControlDisplay control={irControl} setParameters={ir.setParameters} full />}
+                  {(state === 'removed' || state === 'withdrawn') && (
+                    <p data-testid="ir-not-required-hint">
+                      {t(`requirement_state_${state}_hint`)} {t('requirement_state_still_editable')}
+                    </p>
+                  )}
+                  {irControl && (
+                    <ControlDisplay control={irControl} setParameters={ir.setParameters} removed={state === 'removed'} full />
+                  )}
                   <label>
                     {t('ci_control_id_label')}
                     <EntitySearchField

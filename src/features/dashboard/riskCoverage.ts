@@ -5,6 +5,7 @@
  * workspace-wide figure is an average across SSPs, not a raw sum or a global best-case bucket.
  */
 import { indexCatalogControls, uniqueCatalogControlEntries } from '@/data/catalogResolution';
+import { isWithdrawn } from '@/models/controlDiff';
 import { controlBucket } from './controlCoverage';
 import { parseCommaList } from '@/data/commaList';
 import type { StoredArtifact } from '@/data/db';
@@ -49,6 +50,7 @@ function buildThreatToControlsIndex(catalogs: StoredArtifact<Catalog>[]): Map<st
     const entries = uniqueCatalogControlEntries(indexCatalogControls(record.artifact));
     for (const [, control] of entries) {
       if (controlsById.has(control.id)) continue; // already recorded from another catalog
+      if (isWithdrawn(control)) continue; // asks nothing any more (ADR-0055 §5)
       const secLevel = control.props?.find((p) => p.name === 'sec_level')?.value;
       const threatsValue = control.props?.find((p) => p.name === 'threats')?.value;
       const threatIds = threatsValue ? parseCommaList(threatsValue) : [];

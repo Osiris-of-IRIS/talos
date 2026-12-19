@@ -83,6 +83,8 @@ engine, reject; different offsets for the same instant are equal; text compariso
   stored (identity never shrinks), the incoming uuid joins `identity.sourceUuids`. Profiles, SSPs and
   component-definitions that reference the record keep resolving — to the new content (controls
   removed upstream then show as unresolved where used; that is the point of updating).
+  *Amended by ADR-0055: the dialog previews the changes, and removed controls show as "no longer a
+  requirement".*
 - **Keep both:** a new record next to the old one (same identity, different version). Titles are
   not changed; list rows show a badge with each entry's version and the other entries (§6).
 - **Conflict** (fail safe): TALOS cannot tell which record to update, so it never updates. The

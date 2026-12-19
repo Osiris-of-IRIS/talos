@@ -158,3 +158,16 @@ describe('computeRiskCoverage — baseline requires at least one normal-SdT tagg
     expect(ok.bySsp[0]!.counts.baseline).toBe(0);
   });
 });
+
+describe('computeRiskCoverage — withdrawn controls (ADR-0055 §5)', () => {
+  it('are no requirement: they neither cover a threat nor leave it open', () => {
+    const withdrawn = control('C2', 'normal-SdT', 'T1, T2');
+    withdrawn.props!.push({ name: 'status', value: 'withdrawn' });
+    const summary = computeRiskCoverage(
+      [threat('T1'), threat('T2')],
+      [catalog('cat-1', [control('C1', 'normal-SdT', 'T1'), withdrawn])],
+      [ssp('ssp-a', 'SSP A', [requirement('C1', 'implemented')])],
+    );
+    expect(summary.bySsp[0]!.counts).toMatchObject({ full: 1, unmapped: 1, partial: 0 });
+  });
+});

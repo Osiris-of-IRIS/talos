@@ -2,6 +2,7 @@
  * Generic CRUD repository over the per-type artifact object stores. Views never touch
  * IndexedDB directly — they go through a repository. Decision IDs: ADR-0004.
  */
+import type { Control } from '@/models/control';
 import {
   getDb,
   type ArtifactStore,
@@ -80,12 +81,14 @@ export class ArtifactRepository<T = unknown> {
 
   /**
    * Replace a record's content and identity facts in place (ADR-0043 "update in place"): uuid,
-   * origin and createdAt stay, so every reference to the record keeps resolving.
+   * origin and createdAt stay, so every reference to the record keeps resolving. `removedControls`
+   * is the record's new list of dropped controls (ADR-0055); omitted = unchanged.
    */
   async replaceContent(
     uuid: string,
     artifact: T,
     identity: StoredIdentity,
+    removedControls?: Control[],
   ): Promise<StoredArtifact<T>> {
     const db = await getDb();
     const existing = (await db.get(this.store, uuid)) as StoredArtifact<T> | undefined;
@@ -93,6 +96,7 @@ export class ArtifactRepository<T = unknown> {
       throw new Error(`Artifact ${uuid} not found in ${this.store}.`);
     }
     const record: StoredArtifact<T> = { ...existing, artifact, identity, updatedAt: nowIso() };
+    if (removedControls) record.removedControls = removedControls;
     await db.put(this.store, record as StoredArtifact);
     return record;
   }

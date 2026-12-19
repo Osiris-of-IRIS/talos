@@ -56,8 +56,13 @@ function walkGroups(groups: CatalogGroup[] | undefined, visit: (c: Control) => v
   }
 }
 
+/** A plain control list as the same `id → Control` map (with `_{uuid}` aliases) a catalog gets. */
+export function indexControls(controls: Control[]): Map<string, Control> {
+  return indexCatalogControls({ controls });
+}
+
 /** Flatten every control (top-level, grouped, nested) of a catalog into a `id → Control` map. */
-export function indexCatalogControls(catalog: Catalog): Map<string, Control> {
+export function indexCatalogControls(catalog: Partial<Catalog>): Map<string, Control> {
   const index = new Map<string, Control>();
   const add = (c: Control) => {
     if (!index.has(c.id)) index.set(c.id, c);
@@ -95,6 +100,8 @@ export interface CatalogEntry {
   libraryPath?: string;
   /** Identity facts for reference resolution (ADR-0054); absent → uuid and title only. */
   reference?: Omit<ReferenceCandidate<unknown>, 'value' | 'type'>;
+  /** Controls this source dropped in updates, indexed like `controlsById` (ADR-0055 §4). */
+  removedControlsById?: Map<string, Control>;
 }
 
 /**
@@ -104,7 +111,7 @@ export interface CatalogEntry {
  * `profileImportResolution.ts`/the `Profile` model on purpose — that module already imports
  * *this* one (`indexCatalogControls`/`uniqueCatalogControlEntries`), so resolving a profile's
  * controls here too would be a cycle. The orchestration (fetch profiles, call
- * `resolveProfileEffectiveControls`, build this list) lives in `useCatalogIndex.ts` instead.
+ * `resolveProfileEffectiveControls`, build this list) lives in `workspaceIndex.ts` instead.
  */
 export interface ProfileSourceEntry {
   uuid: string;
@@ -112,6 +119,10 @@ export interface ProfileSourceEntry {
   controlsById: Map<string, Control>;
   /** Identity facts for reference resolution (ADR-0054); absent → uuid and title only. */
   reference?: Omit<ReferenceCandidate<unknown>, 'value' | 'type'>;
+  /** True when every import resolved, so an absent control is known to be absent (ADR-0055 §3). */
+  complete?: boolean;
+  /** Controls this source or one it builds on dropped in updates, indexed like `controlsById` (ADR-0055 §4). */
+  removedControlsById?: Map<string, Control>;
 }
 
 /** Reference facts of a stored record, as source entries carry them (ADR-0054). */
@@ -136,6 +147,9 @@ export interface SourceEntry {
   /** public/library path, catalog sources only (for the viewer hand-off, ADR-0008). */
   libraryPath?: string;
   reference?: Omit<ReferenceCandidate<unknown>, 'value' | 'type'>;
+  /** ADR-0055: see `ProfileSourceEntry`; a catalog is always complete. */
+  complete?: boolean;
+  removedControlsById?: Map<string, Control>;
 }
 
 export interface CatalogIndex {
@@ -160,6 +174,8 @@ function combinedSourceEntries(index: CatalogIndex): SourceEntry[] {
         controlsById: c.controlsById,
         ...(c.libraryPath ? { libraryPath: c.libraryPath } : {}),
         ...(c.reference ? { reference: c.reference } : {}),
+        complete: true,
+        ...(c.removedControlsById ? { removedControlsById: c.removedControlsById } : {}),
       }),
     ),
     ...index.profiles.map(
@@ -169,6 +185,8 @@ function combinedSourceEntries(index: CatalogIndex): SourceEntry[] {
         title: p.title,
         controlsById: p.controlsById,
         ...(p.reference ? { reference: p.reference } : {}),
+        complete: p.complete ?? false,
+        ...(p.removedControlsById ? { removedControlsById: p.removedControlsById } : {}),
       }),
     ),
   ];
@@ -188,6 +206,7 @@ export function buildCatalogIndex(catalogs: StoredArtifact<Catalog>[], profiles:
       controlsById,
       ...(libraryPath ? { libraryPath } : {}),
       reference: referenceFactsOf(rec),
+      ...(rec.removedControls?.length ? { removedControlsById: indexControls(rec.removedControls) } : {}),
     });
     for (const [id, control] of controlsById) {
       if (!byControlId.has(id)) {
@@ -349,7 +368,7 @@ export function resolveControlForSource(
 }
 
 /** Load all workspace catalogs and build the resolution index (catalogs only — see
- * `useCatalogIndex.ts` for the profile-aware version used by the source picker, T-205). */
+ * `workspaceIndex.ts` for the profile-aware version used by the source picker, T-205). */
 export async function loadCatalogIndex(): Promise<CatalogIndex> {
   const catalogs = await ArtifactRepository.forType<Catalog>('catalog').getAll();
   return buildCatalogIndex(catalogs);

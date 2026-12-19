@@ -66,7 +66,9 @@ TALOS keeps **one entry per OSCAL document** (ADR-0043). Adopting a library file
 file that is already in your workspace — recognized by its `document-ids`, otherwise its uuid or
 library path — adds nothing if it is the same version and tells you so. If it is another version,
 TALOS asks: **update the loaded one** (recommended — profiles, SSPs and component-definitions that
-use it stay connected), **keep both**, or cancel. Entries that are the same document (kept versions,
+use it stay connected), **keep both**, or cancel. For catalogs and profiles the question lists the
+new, removed, withdrawn and changed controls and the SSPs that use them. A removed control stays on your
+SSP, greyed out as "No longer a requirement", and what you wrote for it can still be edited (ADR-0055). Entries that are the same document (kept versions,
 or copies loaded before this rule) are marked in the lists with their versions. Artifacts created
 in TALOS carry a TALOS document-id, so an exported file re-imports as the same document.
 

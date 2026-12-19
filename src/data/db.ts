@@ -5,6 +5,7 @@
  * `uuid`; the library cache by `path`; unresolved references by a surrogate `id`; settings by a
  * fixed key. Schema changes bump DB_VERSION and add an upgrade branch.
  */
+import type { Control } from '@/models/control';
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { OscalArtifactType } from '@/models/oscalBase';
 import type { Asset, AssetType } from '@/models/asset';
@@ -48,6 +49,9 @@ export interface StoredArtifact<T = unknown> {
   /** Identity facts beyond the OSCAL content (source uuids, BSI library path) — ADR-0043. Absent on
    * records stored before ADR-0043 and on artifacts created in TALOS. No DB_VERSION bump: optional. */
   identity?: StoredIdentity;
+  /** Catalogs and profiles: controls earlier versions had and updates in place dropped, with their
+   * last known content (ADR-0055 §4). Never exported. Optional, so no DB_VERSION bump. */
+  removedControls?: Control[];
 }
 
 export interface LibraryCacheEntry {

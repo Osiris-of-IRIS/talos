@@ -1,7 +1,7 @@
 /**
  * "A newer version is published" in the UI, and the read-only document identity line
  * (todo "Keep the document-id when adopting, and detect new versions", PO 2026-12-13).
- * Uses the bundled library index (Grundschutz++ @ 685defc). Decision IDs: ADR-0001, ADR-0012,
+ * Uses the bundled library index (Grundschutz++). Decision IDs: ADR-0001, ADR-0012,
  * ADR-0043, ADR-0046. Covers TEST-PUBVER-02.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
@@ -91,7 +91,9 @@ describe('catalog list', () => {
     wrap(<CatalogsListPage />);
     const badge = await screen.findByTestId('published-version');
     expect(badge).toHaveTextContent('newer version published');
-    expect(badge).toHaveTextContent('Dec 4, 2026');
+    // From the bundled index, so an index refresh does not break the test.
+    const published = new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(new Date(gsCatalogEntry.lastModified!));
+    expect(badge).toHaveTextContent(published);
   });
 
   it('no badge when the copy is the published version', async () => {

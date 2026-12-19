@@ -19,7 +19,7 @@ import {
   type ReferenceCandidate,
   type ReferenceResolution,
 } from './referenceResolution';
-import { getLibraryManifest } from './libraryLoader';
+import { getLibraryManifest } from './libraryManifest';
 import { indexCatalogControls, uniqueCatalogControlEntries } from './catalogResolution';
 
 export type ResolvedImportSource =
@@ -119,6 +119,26 @@ export function unresolvedProfileImportHrefs(
   return (imports ?? [])
     .filter((imp) => !resolveProfileImportSource(imp, backMatter, catalogs, profiles, baseLibraryPath))
     .map((imp) => imp.href);
+}
+
+/** The stored profile and every catalog and profile it builds on, through all levels (cycle-safe). */
+export function profileSourceRecords(
+  profile: StoredArtifact<Profile>,
+  catalogs: StoredArtifact<Catalog>[],
+  profiles: StoredArtifact<Profile>[],
+): StoredArtifact<Catalog | Profile>[] {
+  const found = new Map<string, StoredArtifact<Catalog | Profile>>();
+  const walk = (p: StoredArtifact<Profile>) => {
+    if (found.has(p.uuid)) return;
+    found.set(p.uuid, p);
+    for (const imp of p.artifact.imports ?? []) {
+      const source = resolveProfileImportSource(imp, p.artifact.backMatter, catalogs, profiles, p.identity?.libraryPath);
+      if (source?.type === 'profile') walk(source.item);
+      else if (source) found.set(source.item.uuid, source.item);
+    }
+  };
+  walk(profile);
+  return [...found.values()];
 }
 
 export interface ProfileControlsResolution {

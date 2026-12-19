@@ -60,6 +60,7 @@ adr_coverage_required:
   - ADR-0051 # parameter rendering: full statements, precedence, choices, nested params, constraints
   - ADR-0053 # bootstrap baseline profiles + safe re-runs (update merge / recreate)
   - ADR-0054 # portable references: shared resolver, Resolve dialog, portable export
+  - ADR-0055 # catalog updates: preview, controls that are no longer a requirement
 
 # Golden OSCAL fixtures under tests/data/ (ADR-0001 golden-data rule).
 #   kind: oscal-document -> full document with a single wrapper key == artifact_type;
@@ -154,6 +155,18 @@ golden_data:
   - path: tests/data/identity/profile-referencing-alpha.json
     kind: oscal-document
     artifact_type: profile
+  - path: tests/data/updates/catalog-v1.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/updates/catalog-v2.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/updates/profile.json
+    kind: oscal-document
+    artifact_type: profile
+  - path: tests/data/updates/ssp.json
+    kind: oscal-document
+    artifact_type: system-security-plan
   # Deliberately schema-invalid fixtures (ADR-0040): base fields are not asserted; each ships the
   # golden compliance report TALOS must produce for it (<name>.expected.json, TEST-SCHEMA-02).
   - path: tests/data/schema/invalid/ssp-talos-draft.json
@@ -1779,3 +1792,43 @@ suites:
     status: implemented
     feature: CTRL-001
     adr_refs: [ADR-0001, ADR-0051, ADR-0047]
+
+  - id: TEST-UPDATE-01
+    title: "Comparing two versions of a control set: by id only, added / removed / withdrawn / changed; merging the list of removed controls"
+    file: tests/models/controlDiff.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-008
+    adr_refs: [ADR-0001, ADR-0055, ADR-0021]
+    golden: [tests/data/updates/catalog-v1.json, tests/data/updates/catalog-v2.json]
+
+  - id: TEST-UPDATE-02
+    title: "Updating a loaded catalog or profile: preview with affected SSPs, removed controls keep their last content, requirement states (required / withdrawn / removed / unknown), SSP never edited, counts logged"
+    file: tests/data/updateImpact.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-008
+    adr_refs: [ADR-0001, ADR-0055, ADR-0043, ADR-0054]
+    golden: [tests/data/updates/catalog-v1.json, tests/data/updates/catalog-v2.json, tests/data/updates/profile.json, tests/data/updates/ssp.json]
+
+  - id: TEST-UPDATE-03
+    title: "Update preview in the version dialog; removed and withdrawn controls greyed and labelled on the SSP read page and in the editor, where their content stays editable; dashboard note"
+    file: tests/features/removedControls.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-008
+    adr_refs: [ADR-0001, ADR-0055, ADR-0012, ADR-0043, ADR-0034]
+    golden: [tests/data/updates/catalog-v1.json, tests/data/updates/catalog-v2.json, tests/data/updates/profile.json, tests/data/updates/ssp.json]
+
+  - id: TEST-UPDATE-04
+    title: "E2E: update a catalog with the preview; the SSP shows the removed control greyed, and its text can still be edited and saved"
+    file: tests/e2e/removedControls.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-008
+    adr_refs: [ADR-0001, ADR-0055, ADR-0043]
+    golden: [tests/data/updates/catalog-v1.json, tests/data/updates/catalog-v2.json, tests/data/updates/profile.json, tests/data/updates/ssp.json]

@@ -23,10 +23,14 @@ export function identityOutcomeToast(
 ): { text: string; level: ToastLevel } | null {
   const toast = TOASTS[result.outcome];
   if (!toast) return null;
+  // ADR-0055: say that controls are gone, instead of "everything stays connected".
+  const removed = result.removedControls ?? 0;
+  const key = result.outcome === 'updated' && removed > 0 ? 'identity_toast_updated_removed' : toast.key;
   return {
-    text: t(toast.key, {
+    text: t(key, {
       title: result.incoming.title || result.existing?.title || '',
       version: result.incoming.version || t('identity_unknown'),
+      ...(removed > 0 ? { count: removed } : {}),
     }),
     level: toast.level,
   };
