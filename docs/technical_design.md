@@ -113,7 +113,7 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   (`src/models/componentTypes.ts`).
 - **Control references:** IDs resolved to titles when the catalog is cached; full viewing is
   offloaded to the external viewer `[ADR-0008]`. A control is named by its OSCAL `label` prop
-  (class-less first), else its id; inline references go through `<ControlRef>` (label, id on
+  (class-less first), else its id — the same for groups, decided only in `src/models/readableId.ts`; inline references go through `<ControlRef>` (label, id on
   hover), never the raw `control-id` — BSI's new ids are `_{uuid}` `[ADR-0016 §6, ADR-0021]`.
 - **Composition:** component-definitions compose others via `import-component-definition` —
   resolved/unresolved refs, cycle protection, read-only transitive view, back-matter reference

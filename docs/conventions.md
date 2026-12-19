@@ -92,7 +92,8 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
   yourself.
 - Show a control as `<ControlDisplay>` (full) or `<ControlRef>` (inline): never print a
   `control-id` as raw text — new BSI ids are `_{uuid}`; the label is the readable name
-  `[ADR-0016 §6]`. A source test (TEST-CTRL-04) enforces it.
+  `[ADR-0016 §6]`. Show a group as `<GroupHeading>`. Anywhere else (messages, aria text) name a control
+  or group with `getReadableId` (`src/models/readableId.ts`): label, else id; never read `label` yourself. A source test (TEST-CTRL-04) enforces it.
 
 ## User settings `[ADR-0041]`
 - Every per-user preference is a field of `UserSettings` (`src/models/userSettings.ts`) — never a

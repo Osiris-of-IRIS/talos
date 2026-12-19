@@ -4,9 +4,9 @@
 // ADR-0016, ADR-0038.
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { MarkupView } from '@/shared/MarkupView';
 import { useI18n } from '@/shared/i18n';
 import { useExpandedSet } from '@/shared/useExpandedSet';
+import { GroupHeading } from '@/features/shared/GroupHeading';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
 import { ArtifactPage, ArtifactNotFound } from '@/features/shared/artifactPage/ArtifactPage';
 import { EmptyTab } from '@/features/shared/artifactPage/ArtifactTabs';
@@ -55,7 +55,7 @@ function GroupTree({
               aria-expanded={isOpen}
               onClick={() => expanded.toggle(key)}
             >
-              {isOpen ? '▾' : '▸'} {g.id && <code>{g.id}</code>} <MarkupView value={g.title} />{' '}
+              {isOpen ? '▾' : '▸'} <GroupHeading group={g} />{' '}
               <small>
                 ·{' '}
                 {t('catalog_group_counts', {

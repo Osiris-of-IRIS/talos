@@ -10,6 +10,7 @@
  *
  * Decision IDs: ADR-0040, ADR-0012.
  */
+import { getReadableId, type Identified } from './readableId';
 import type { SchemaError } from './schemaValidator';
 
 export type ComplianceIssueCode =
@@ -119,7 +120,8 @@ function hintFor(item: unknown): string | undefined {
   if (item === null || typeof item !== 'object') return undefined;
   const o = item as Record<string, unknown>;
   for (const f of HINT_FIELDS) {
-    const v = o[f];
+    // A control or group is named by its label (ADR-0016 §1).
+    const v = f === 'id' && Array.isArray(o.props) ? getReadableId(o as Identified) : o[f];
     if (typeof v === 'string' && v.trim()) return v.length > 60 ? `${v.slice(0, 57)}…` : v;
   }
   return typeof o.uuid === 'string' && o.uuid ? o.uuid.slice(0, 8) : undefined;

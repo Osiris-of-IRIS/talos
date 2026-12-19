@@ -296,6 +296,24 @@ suites:
     adr_refs: [ADR-0001, ADR-0016, ADR-0021]
     golden: [tests/data/bsi/kernel-labelled-excerpt.json]
 
+  - id: TEST-CTRL-05
+    title: "Readable id of a control or group: label (OSCAL namespace, then BSI's), else id; used by controls and compliance issue paths"
+    file: tests/models/readableId.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0016]
+
+  - id: TEST-CTRL-06
+    title: "<GroupHeading> (label shown, id on hover) on the profile Groups tab; Modify diagnostics name controls by label; source guard against raw group ids"
+    file: tests/features/groupHeading.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0016, ADR-0047]
+
   - id: TEST-CTRL-04
     title: "<ControlRef> (label shown, id on hover, localized not-found hint) adopted in the SSP editor/detail, component-definition assistant; source guard against raw control-id JSX"
     file: tests/features/controlRef.test.tsx

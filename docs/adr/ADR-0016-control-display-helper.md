@@ -60,6 +60,24 @@ Tests: TEST-CTRL-03 (`tests/models/controlLabel.test.ts`), TEST-CTRL-04
 (`tests/features/controlRef.test.tsx`), fixture `tests/data/bsi/kernel-labelled-excerpt.json` (BSI Kernel
 excerpt in the new form).
 
+## Amendment (2026-12-19): one rule for controls and groups
+Decided by: product owner (labels are the human-readable identifier of controls **and groups**; show
+the label, else the id; one reusable helper). Mechanics: engineering.
+
+- **§1 for groups too:** `getReadableId` (`src/models/readableId.ts`) is the only place that decides
+  what a control or group is called; `getControlLabel`, `<ControlRef>`, `<ControlDisplay>` and the new
+  `<GroupHeading>` use it.
+- **BSI's namespace counts:** OSCAL 1.2.3 allows no plain `label` on a profile group, so BSI writes it
+  in its own namespace there, and the catalogs resolved from those profiles keep it. An OSCAL label
+  still wins; labels in other namespaces are ignored.
+- **§6 for groups:** `<GroupHeading>` shows the label and title, with the id on hover. Compliance issue
+  paths, parameter warnings and the profile's Modify diagnostics name controls and groups the same way.
+- **Unchanged:** input fields keep the id (PO, 2026-12-12), and labels are never used to match
+  anything (ADR-0055 §1).
+
+Tests: TEST-CTRL-05 (`tests/models/readableId.test.ts`), TEST-CTRL-06
+(`tests/features/groupHeading.test.tsx`, with a source guard).
+
 ## Consequences
 
 **Positive:** one consistent, accessible control rendering; param substitution and colouring are

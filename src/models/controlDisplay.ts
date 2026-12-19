@@ -3,6 +3,7 @@
  * (No DOM/React here — the <ControlDisplay> component consumes these.)
  */
 import type { Control, Parameter, Part } from './control';
+import { getReadableHeadline, getReadableId } from './readableId';
 
 export const STATEMENT_MAX_CHARS = 180;
 
@@ -10,22 +11,9 @@ function propValue(props: { name: string; value: string }[] | undefined, name: s
   return props?.find((p) => p.name === name)?.value;
 }
 
-/** OSCAL's own namespace; a prop without `ns` is in it too. */
-const OSCAL_NS = 'http://csrc.nist.gov/ns/oscal';
-
-/**
- * Control label (ADR-0016 §1, amended 2026-12-12): the OSCAL `label` prop — one in OSCAL's
- * namespace, non-blank, trimmed; a label without `class` wins over a classed one (NIST also ships
- * e.g. `class: sp800-53a` variants), else the first classed one — else the control id. New BSI
- * content uses `_{uuid}` ids with the positional label (`SENS.4.1.2`); older content has no label
- * and a readable id, so both show something a person can read.
- */
+/** A control's label, else its id: the shared rule of `readableId.ts` (ADR-0016 §1). */
 export function getControlLabel(control: Control): string {
-  const labels = (control.props ?? []).filter(
-    (p) => p.name === 'label' && (p.ns === undefined || p.ns === OSCAL_NS) && p.value.trim() !== '',
-  );
-  const label = labels.find((p) => !p.class) ?? labels[0];
-  return label ? label.value.trim() : control.id;
+  return getReadableId(control);
 }
 
 /** What to show for a `control-id` reference (ADR-0016 §6); rendered by `<ControlRef>`. */
@@ -46,7 +34,7 @@ export function describeControlRef(reference: string, control: Control | undefin
 
 /** Headline text: "{label} {title}". */
 export function getControlHeadline(control: Control): string {
-  return `${getControlLabel(control)} ${control.title}`.trim();
+  return getReadableHeadline(control);
 }
 
 /** The "uuid" shown in the tooltip = the alt-identifier prop (ADR-0016 §4). */

@@ -4,7 +4,7 @@
 // `insert-controls` are kept and shown, not edited. Decision IDs: ADR-0047, ADR-0032.
 import { useState } from 'react';
 import { useI18n } from '@/shared/i18n';
-import { MarkupView } from '@/shared/MarkupView';
+import { GroupHeading } from '@/features/shared/GroupHeading';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
 import { ControlRef } from '@/features/shared/ControlRef';
 import { EmptyTab } from '@/features/shared/artifactPage/ArtifactTabs';
@@ -70,7 +70,7 @@ function GroupView({
         >
           <div className="collapsible-body">
             <strong>
-              {g.id && <code>{g.id}</code>} <MarkupView value={g.title} />
+              <GroupHeading group={g} />
             </strong>
             <GroupControls ids={getGroupControlIds(g)} controlsById={controlsById} />
             {g.groups?.length ? <GroupView groups={g.groups} controlsById={controlsById} /> : null}

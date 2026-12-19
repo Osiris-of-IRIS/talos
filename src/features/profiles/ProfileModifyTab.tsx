@@ -13,8 +13,8 @@ import { logger } from '@/shared/logger';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
 import { ControlRef } from '@/features/shared/ControlRef';
 import { EmptyTab } from '@/features/shared/artifactPage/ArtifactTabs';
-import { uniqueCatalogControlEntries } from '@/data/catalogResolution';
-import { controlMatchesSearch, getControlHeadline } from '@/models/controlDisplay';
+import { uniqueCatalogControlEntries, normalizeControlIdKey } from '@/data/catalogResolution';
+import { controlMatchesSearch, getControlHeadline, describeControlRef } from '@/models/controlDisplay';
 import { contextForControl, renderProseHtml } from '@/models/paramResolution';
 import { useParamLabels } from '@/features/shared/useParamLabels';
 import type { ControlTailoring, ModifyDiagnostic } from '@/models/profileModify';
@@ -319,17 +319,19 @@ function TailoredParts({
   );
 }
 
-function diagnosticText(d: ModifyDiagnostic, t: ReturnType<typeof useI18n>['t']): string {
+function diagnosticText(d: ModifyDiagnostic, t: ReturnType<typeof useI18n>['t'], controlsById: ReadonlyMap<string, Control>): string {
+  // The control's label, or the id as written when it is not in the set (ADR-0016 §6).
+  const nameOf = (id: string) => describeControlRef(id, controlsById.get(normalizeControlIdKey(id))).text;
   switch (d.code) {
     case 'alter-remove-unmatched':
       return t('modify_diag_remove_unmatched', {
-        control: d.controlId,
+        control: nameOf(d.controlId),
         remove: describeRemove(d.remove),
       });
     case 'alter-add-target-unmatched':
-      return t('modify_diag_add_target_unmatched', { control: d.controlId, id: d.byId });
+      return t('modify_diag_add_target_unmatched', { control: nameOf(d.controlId), id: d.byId });
     case 'alter-control-unmatched':
-      return t('modify_diag_control_unmatched', { control: d.controlId });
+      return t('modify_diag_control_unmatched', { control: nameOf(d.controlId) });
     case 'set-parameter-unmatched':
       return t('modify_diag_param_unmatched', { id: d.paramId });
   }
@@ -394,7 +396,7 @@ export function ProfileModifyTab({ profile, resolution, update, setParametersEdi
           <ul>
             {shownDiagnostics.map((d, i) => (
               <li key={i} data-testid="modify-diagnostic">
-                {diagnosticText(d, t)}
+                {diagnosticText(d, t, resolution.untailoredControlsById)}
               </li>
             ))}
           </ul>

@@ -35,6 +35,8 @@ import { getLibraryManifest, type LibraryManifestEntry } from './libraryManifest
 import type { StoredArtifact } from './db';
 import type { Catalog } from '@/models/catalog';
 import { paramChoiceProblem, type SetParameterList } from '@/models/sspParameters';
+import { getReadableId } from '@/models/readableId';
+import { normalizeControlIdKey } from './catalogResolution';
 import { resolveProfileEffectiveControls } from './profileImportResolution';
 
 export type TalosRuleCode =
@@ -150,7 +152,8 @@ function sspParamFindings(root: string, ssp: Partial<SystemSecurityPlan>, contex
   const { controlsById } = resolveProfileEffectiveControls(resolution.profile.artifact, [...context.catalogs], [...profiles]);
   const findings: TalosRuleFinding[] = [];
   const check = (controlId: string, list: SetParameterList | undefined, base: string) => {
-    const params = new Map((controlsById.get(controlId)?.params ?? []).map((p) => [p.id, p]));
+    const control = controlsById.get(normalizeControlIdKey(controlId));
+    const params = new Map((control?.params ?? []).map((p) => [p.id, p]));
     (list ?? []).forEach((sp, k) => {
       const param = params.get(sp.paramId);
       const problem = param ? paramChoiceProblem(param, sp.values ?? []) : undefined;
@@ -158,7 +161,7 @@ function sspParamFindings(root: string, ssp: Partial<SystemSecurityPlan>, contex
       findings.push({
         pointer: `${base}/set-parameters/${k}/values`,
         code: problem === 'not-a-choice' ? 'param-value-not-a-choice' : 'param-too-many-values',
-        params: { paramId: sp.paramId, controlId },
+        params: { paramId: sp.paramId, controlId: control ? getReadableId(control) : controlId },
         severity: 'warning',
       });
     });
