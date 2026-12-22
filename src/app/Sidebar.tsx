@@ -8,10 +8,13 @@ import { navigationGroups, LAYER_TITLE_KEY } from './navigation';
 import { GlobalSearch } from './GlobalSearch';
 import logo from '@/assets/logo.png';
 
+/** In a window this narrow the open sidebar takes most of the page: it starts closed there. */
+const NARROW = '(max-width: 720px)';
+
 export function Sidebar() {
   const { t } = useI18n();
   const { assets, load } = useAssetsStore();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => window.matchMedia?.(NARROW).matches ?? false);
 
   useEffect(() => {
     void load();

@@ -3,7 +3,7 @@
  * with the landing page via src/app/navigation.ts), bootstrap-assistant gating (ADR-0026, ADR-0029).
  * Covers TEST-SIDEBAR-01.
  */
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -16,6 +16,41 @@ beforeEach(() => {
   globalThis.indexedDB = new IDBFactory();
   _resetDbForTests();
   useAssetsStore.setState({ assets: [], assetTypes: [], loading: false, error: null, warnings: [] });
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('Sidebar in a narrow window (ADR-0029 amendment 2026-12-22)', () => {
+  const windowWidth = (width: number) =>
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: width <= Number(/max-width: (\d+)px/.exec(query)?.[1] ?? 0),
+    }));
+
+  it.each([
+    [420, false],
+    [720, false],
+    [721, true],
+    [1440, true],
+  ])('%i px wide: open at the start = %s', (width, open) => {
+    windowWidth(width);
+    render(
+      <MemoryRouter>
+        <Sidebar />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByTestId('sidebar-nav') !== null).toBe(open);
+  });
+
+  it('can be opened there', async () => {
+    windowWidth(420);
+    render(
+      <MemoryRouter>
+        <Sidebar />
+      </MemoryRouter>,
+    );
+    await userEvent.setup().click(screen.getByTestId('sidebar-toggle'));
+    expect(screen.getByTestId('sidebar-nav')).toBeInTheDocument();
+  });
 });
 
 describe('Sidebar', () => {

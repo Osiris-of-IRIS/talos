@@ -1,6 +1,6 @@
 # ADR-0029: Sidebar Navigation, Logo Branding, Configurable Hero Background
 
-- **Status:** Approved — amended by ADR-0074 (hero images shipped as WebP, originals in `resources/`)
+- **Status:** Approved — amended by ADR-0074 (hero images shipped as WebP, originals in `resources/`) and 2026-12-22 (closed at the start in a narrow window)
 - **Date:** 2026-07-09
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0029 (references ADR-0002, ADR-0006, ADR-0010, ADR-0012, ADR-0020)
@@ -100,3 +100,8 @@ need `page.locator('main').getByRole(...)` to disambiguate (fixed in this change
   `src/app/app.css`, `src/config.ts`, `src/vite-env.d.ts`, `src/assets/*.png`. Tests:
   `tests/app/{sidebar,landingPage}.test.tsx`, e2e locator scoping fixes in
   `tests/e2e/{bootstrap,componentDefinitions,ssps}.spec.ts` (TEST-SIDEBAR-01, extended TEST-LAND-03).
+
+## Amendment 2026-12-22: closed at the start in a narrow window
+Decided by: product owner (dashboard ticket, Q7). In a window of at most 720 px the sidebar starts collapsed; open, it
+took 240 of 420 px on every page. It can be opened as before; a later change of the window's width does not move it.
+Test: TEST-SIDEBAR-01.
