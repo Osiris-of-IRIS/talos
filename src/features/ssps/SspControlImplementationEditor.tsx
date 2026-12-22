@@ -8,7 +8,7 @@
  * (ADR-0017), so a single unscoped picker is used instead of a source-scoped one (T-142).
  * A control that was withdrawn or is no longer a requirement is greyed out; everything about it stays
  * editable (ADR-0055 §3).
- * Decision IDs: ADR-0003, ADR-0016, ADR-0017, ADR-0023, ADR-0055.
+ * Decision IDs: ADR-0003, ADR-0016, ADR-0017, ADR-0023, ADR-0055, ADR-0078.
  */
 import { useMemo, useState } from 'react';
 import { ByComponentParams } from './ByComponentParams';
@@ -16,17 +16,19 @@ import { ControlDisplay } from '@/features/shared/ControlDisplay';
 import type { BackMatter } from '@/models/oscalBase';
 import { useI18n } from '@/shared/i18n';
 import { useExpandedSet } from '@/shared/useExpandedSet';
+import { StatusLabel } from '@/shared/StatusLabel';
 import { MarkupEditor } from '@/shared/MarkupEditor';
 import { EntitySearchField } from '@/shared/EntitySearchField';
 import type { SearchItem } from '@/shared/useEntitySearch';
+import { findMatchingRequirementDescription } from './componentImport';
 import {
+  controlStatus,
   getImplementationStatus,
   getImplementationStatusRemarks,
   setImplementationStatus,
   setImplementationStatusRemarks,
-  findMatchingRequirementDescription,
   IMPLEMENTATION_STATUS_VALUES,
-} from './componentImport';
+} from '@/models/implementationStatus';
 import { RequirementStateBadge } from '@/features/shared/RequirementStateBadge';
 import { isNotRequired, requirementStateResolver } from '@/data/requirementState';
 import { allControlIdOptions, type CatalogIndex } from '@/data/catalogResolution';
@@ -182,7 +184,7 @@ export function SspControlImplementationEditor({
                   t('ci_untitled_requirement')
                 )}{' '}
                 <small>· {t('ssp_by_components_count', { count: (ir.byComponents ?? []).length })}</small>{' '}
-                {(state === 'removed' || state === 'withdrawn') && <RequirementStateBadge state={state} />}
+                {state === 'removed' || state === 'withdrawn' ? <RequirementStateBadge state={state} /> : <StatusLabel status={controlStatus(ir)} />}
               </button>
               {isOpen && (
                 <div className="collapsible-body" data-testid="ir-body">

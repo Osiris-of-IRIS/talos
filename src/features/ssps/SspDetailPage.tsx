@@ -1,17 +1,14 @@
 // SSP read page (ADR-0047): Metadata · Import profile · System characteristics · System implementation ·
 // Control implementation · Back-Matter. Decision IDs: ADR-0003, ADR-0009, ADR-0008, ADR-0016, ADR-0023,
-// ADR-0028, ADR-0047, ADR-0055, ADR-0063 (feature IMPL-002).
+// ADR-0028, ADR-0047, ADR-0055, ADR-0063, ADR-0078 (feature IMPL-002).
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MarkupView } from '@/shared/MarkupView';
 import { useExpandedSet } from '@/shared/useExpandedSet';
 import { useI18n } from '@/shared/i18n';
 import { useWorkspaceComponentDefinitions } from '@/features/shared/useWorkspaceComponentDefinitions';
-import {
-  componentStaleness,
-  getImplementationStatus,
-  getImplementationStatusRemarks,
-} from './componentImport';
+import { componentStaleness } from './componentImport';
+import { getImplementationStatus, getImplementationStatusRemarks } from '@/models/implementationStatus';
 import { ComponentDefinitionReferences } from './ComponentDefinitionReferences';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
 import { Statement } from '@/features/shared/Statement';
@@ -29,7 +26,14 @@ import { useArtifactRecord } from '@/features/shared/artifactPage/useArtifactRec
 import { ResolveReferenceButton } from '@/features/shared/references/ResolveReferenceButton';
 import { useInputGate } from '@/features/shared/compliance/useInputGate';
 import { saveResolvedReference, type ReferenceBinder } from '@/features/shared/references/binding';
+import { MissingLibraryCatalogs } from '@/features/shared/references/MissingLibraryCatalogs';
+import { StatusLabel } from '@/shared/StatusLabel';
 import type { StoredArtifact } from '@/data/db';
+import { filterStatusOf } from './filterStatus';
+import { SspStatePanel } from './SspStatePanel';
+import { StatusFilter } from './StatusFilter';
+import { useSspState } from './useSspState';
+import { useStatusFilter } from './useStatusFilter';
 
 /** The SSP's baseline; anything but a stored or external profile offers "Resolve…" (ADR-0054 §2). */
 function ImportProfileView({ record, onBind }: { record: StoredArtifact<SystemSecurityPlan>; onBind: (bind: ReferenceBinder) => Promise<void> }) {
@@ -229,9 +233,10 @@ function ImplementationView({
   );
 }
 
-function ControlImplementationView({ ssp }: { ssp: SystemSecurityPlan }) {
+function ControlImplementationView({ ssp, refreshKey }: { ssp: SystemSecurityPlan; refreshKey: number }) {
   const { t } = useI18n();
-  const catalogIndex = useCatalogIndex();
+  const [selected, select] = useStatusFilter();
+  const catalogIndex = useCatalogIndex(refreshKey);
   // Through the SSP's import profile first, so its tailoring shows (ADR-0050 §5); a control that is
   // withdrawn or gone stays, greyed out (ADR-0055 §3).
   const href = ssp.importProfile?.href;
@@ -239,8 +244,19 @@ function ControlImplementationView({ ssp }: { ssp: SystemSecurityPlan }) {
   const components = ssp.systemImplementation?.components ?? [];
   const requirements = ssp.controlImplementation?.implementedRequirements ?? [];
   if (requirements.length === 0) return <EmptyTab>{t('ssp_requirements_none')}</EmptyTab>;
+  const rows = requirements.map((ir) => {
+    const resolved = stateOf(ir.controlId);
+    return { ir, resolved, status: filterStatusOf(ir, resolved.state) };
+  });
+  // Without the catalogs nobody knows what is still required: no counts and no filtered rows that would change at once.
+  const ready = catalogIndex !== null;
+  const shown = selected ? rows.filter((r) => ready && r.status === selected) : rows;
   return (
     <section data-testid="ssp-section-control-impl">
+      <div className="status-filter-place">
+        {ready && <StatusFilter statuses={rows.map((r) => r.status)} selected={selected} onSelect={select} />}
+      </div>
+      {ready && shown.length === 0 && <EmptyTab>{t('ssp_filter_none')}</EmptyTab>}
       <table className="control-requirements-table" data-testid="ssp-requirements-table">
         <colgroup>
           <col className="control-requirements-col-control" />
@@ -253,8 +269,7 @@ function ControlImplementationView({ ssp }: { ssp: SystemSecurityPlan }) {
           </tr>
         </thead>
         <tbody>
-          {requirements.map((ir) => {
-            const { state, control, catalogLibraryPath } = stateOf(ir.controlId);
+          {shown.map(({ ir, resolved: { state, control, catalogLibraryPath } }) => {
             return (
               <tr
                 key={ir.uuid}
@@ -281,16 +296,14 @@ function ControlImplementationView({ ssp }: { ssp: SystemSecurityPlan }) {
                   )}
                 </td>
                 <td>
-                  <ul data-testid="ssp-by-components">
+                  {(ir.byComponents ?? []).length === 0 && !isNotRequired(state) && <StatusLabel />}
+                  <ul className="by-components" data-testid="ssp-by-components">
                     {(ir.byComponents ?? []).map((bc) => {
                       const comp = components.find((c) => c.uuid === bc.componentUuid);
-                      const status = getImplementationStatus(bc);
                       const statusRemarks = getImplementationStatusRemarks(bc);
                       return (
                         <li key={bc.uuid} data-testid="ssp-by-component">
-                          <strong>{comp?.title ?? bc.componentUuid}</strong>
-                          {status ? <small> · {t(`implementation_status_${status}`)}</small> : null}
-                          {' — '}
+                          <strong>{comp?.title ?? bc.componentUuid}</strong> <StatusLabel status={getImplementationStatus(bc)} />{' '}
                           <MarkupView value={bc.description} label={t('common_description')} />
                           {control && (bc.setParameters ?? []).length > 0 && (
                             // This component's own values (ADR-0051 §8): by-component first, then the requirement.
@@ -340,6 +353,12 @@ export function SspDetailPage() {
   const { uuid = '' } = useParams();
   const { t } = useI18n();
   const { record, reload } = useArtifactRecord<SystemSecurityPlan>('systemSecurityPlan', uuid);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const state = useSspState(uuid, refreshKey);
+  const changed = () => {
+    reload();
+    setRefreshKey((k) => k + 1);
+  };
 
   if (record === undefined) return <main>{t('common_loading')}</main>;
   if (record === null) {
@@ -363,6 +382,8 @@ export function SspDetailPage() {
       listLabel={t('landing_feature_ssps')}
       editPath={`/ssps/${record.uuid}/edit`}
       editTestId="ssp-edit"
+      summary={<SspStatePanel state={state} />}
+      banner={<MissingLibraryCatalogs ssp={ssp} refreshKey={refreshKey} onImported={changed} />}
       tabs={[
         {
           id: 'import-profile',
@@ -374,7 +395,7 @@ export function SspDetailPage() {
                 await saveResolvedReference(record, (draft) => {
                   draft.importProfile = { ...draft.importProfile, href: bind(draft) };
                 });
-                reload();
+                changed();
               }}
             />
           ),
@@ -388,13 +409,13 @@ export function SspDetailPage() {
           id: 'implementation',
           label: t('tab_implementation'),
           count: ssp.systemImplementation?.components?.length ?? 0,
-          render: () => <ImplementationView record={record} onChanged={reload} />,
+          render: () => <ImplementationView record={record} onChanged={changed} />,
         },
         {
           id: 'control-implementation',
           label: t('tab_control_implementation'),
           count: ssp.controlImplementation?.implementedRequirements?.length ?? 0,
-          render: () => <ControlImplementationView ssp={ssp} />,
+          render: () => <ControlImplementationView ssp={ssp} refreshKey={refreshKey} />,
         },
       ]}
     />

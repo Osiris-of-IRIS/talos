@@ -14,15 +14,17 @@ import { TALOS_NS } from '@/models/talosProps';
 import {
   componentStaleness,
   getComponentProvenance,
-  getImplementationStatus,
-  getImplementationStatusRemarks,
   importComponentFromDefinition,
   refreshComponentFromSource,
+} from '@/features/ssps/componentImport';
+import {
+  controlStatus,
+  getImplementationStatus,
+  getImplementationStatusRemarks,
   setImplementationStatus,
   setImplementationStatusRemarks,
-} from '@/features/ssps/componentImport';
+} from '@/models/implementationStatus';
 import { propagateByComponentField } from '@/features/ssps/propagateChange';
-import { controlBucket } from '@/features/dashboard/controlCoverage';
 import {
   findSspByCorrelationKey,
   getBootstrapSource,
@@ -110,8 +112,8 @@ describe('native implementation-status (ADR-0023 §4 as amended by ADR-0044)', (
 
   it('Control Coverage reads the native field', () => {
     const req = (b: ByComponent) => ({ uuid: 'r', controlId: 'C-1', byComponents: [b] });
-    expect(controlBucket(req(bc({ implementationStatus: { state: 'implemented' } })))).toBe('implemented');
-    expect(controlBucket(req(bc({ props: [{ name: 'implementation-status', value: 'implemented' }] })))).toBe('unspecified');
+    expect(controlStatus(req(bc({ implementationStatus: { state: 'implemented' } })))).toBe('implemented');
+    expect(controlStatus(req(bc({ props: [{ name: 'implementation-status', value: 'implemented' }] })))).toBe('unspecified');
   });
 });
 

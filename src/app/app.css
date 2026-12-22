@@ -436,6 +436,13 @@ legend {
   border-bottom: 1px solid var(--color-border);
 }
 
+/* Ids and addresses have no place to break: without this a narrow window scrolls sideways (ADR-0078). */
+.control-requirements-table td,
+[id$='-panel-metadata'],
+[id$='-panel-back-matter'] {
+  overflow-wrap: anywhere;
+}
+
 .control-requirements-table td:first-child,
 .control-requirements-table th:first-child {
   padding-right: 1.25rem;

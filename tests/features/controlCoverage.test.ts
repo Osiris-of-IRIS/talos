@@ -5,7 +5,8 @@
  * Covers TEST-DASH-02.
  */
 import { describe, it, expect } from 'vitest';
-import { controlBucket, computeControlCoverage, COVERAGE_BUCKETS } from '@/features/dashboard/controlCoverage';
+import { computeControlCoverage } from '@/features/dashboard/controlCoverage';
+import { CONTROL_STATUSES, controlStatus } from '@/models/implementationStatus';
 import type { StoredArtifact } from '@/data/db';
 import type { SystemSecurityPlan, SspImplementedRequirement, ByComponent } from '@/models/ssp';
 
@@ -37,41 +38,41 @@ function ssp(uuid: string, title: string, requirements: SspImplementedRequiremen
   };
 }
 
-describe('controlBucket', () => {
+describe('controlStatus', () => {
   it('buckets a control with no by-components as unspecified', () => {
-    expect(controlBucket(requirement('C-1', []))).toBe('unspecified');
+    expect(controlStatus(requirement('C-1', []))).toBe('unspecified');
   });
 
   it('buckets a control whose by-components have no implementation-status as unspecified', () => {
-    expect(controlBucket(requirement('C-1', [bc(undefined), bc(undefined)]))).toBe('unspecified');
+    expect(controlStatus(requirement('C-1', [bc(undefined), bc(undefined)]))).toBe('unspecified');
   });
 
   it('buckets a control where every by-component is not-applicable as not-applicable', () => {
-    expect(controlBucket(requirement('C-1', [bc('not-applicable'), bc('not-applicable')]))).toBe('not-applicable');
+    expect(controlStatus(requirement('C-1', [bc('not-applicable'), bc('not-applicable')]))).toBe('not-applicable');
   });
 
   it('drops not-applicable entries when another real status is present', () => {
-    expect(controlBucket(requirement('C-1', [bc('not-applicable'), bc('planned')]))).toBe('planned');
+    expect(controlStatus(requirement('C-1', [bc('not-applicable'), bc('planned')]))).toBe('planned');
   });
 
   it('picks the least-complete status when statuses are mixed (implemented + partial -> partial)', () => {
-    expect(controlBucket(requirement('C-1', [bc('implemented'), bc('partial')]))).toBe('partial');
+    expect(controlStatus(requirement('C-1', [bc('implemented'), bc('partial')]))).toBe('partial');
   });
 
   it('ranks planned as worse than alternative', () => {
-    expect(controlBucket(requirement('C-1', [bc('alternative'), bc('planned')]))).toBe('planned');
+    expect(controlStatus(requirement('C-1', [bc('alternative'), bc('planned')]))).toBe('planned');
   });
 
   it('ranks alternative as worse than partial', () => {
-    expect(controlBucket(requirement('C-1', [bc('alternative'), bc('partial')]))).toBe('alternative');
+    expect(controlStatus(requirement('C-1', [bc('alternative'), bc('partial')]))).toBe('alternative');
   });
 
   it('buckets a fully-implemented control as implemented', () => {
-    expect(controlBucket(requirement('C-1', [bc('implemented'), bc('implemented')]))).toBe('implemented');
+    expect(controlStatus(requirement('C-1', [bc('implemented'), bc('implemented')]))).toBe('implemented');
   });
 
   it('treats an unrecognized status value as if it were absent', () => {
-    expect(controlBucket(requirement('C-1', [bc('bogus-status')]))).toBe('unspecified');
+    expect(controlStatus(requirement('C-1', [bc('bogus-status')]))).toBe('unspecified');
   });
 });
 
@@ -79,7 +80,7 @@ describe('computeControlCoverage', () => {
   it('returns a zeroed summary for an empty workspace', () => {
     const summary = computeControlCoverage([]);
     expect(summary.bySsp).toEqual([]);
-    for (const bucket of COVERAGE_BUCKETS) {
+    for (const bucket of CONTROL_STATUSES) {
       expect(summary.workspaceTotals[bucket]).toBe(0);
     }
   });

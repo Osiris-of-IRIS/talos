@@ -151,6 +151,7 @@ ADR-0059.
 
 The **Dashboard** opens with a ring of all SSPs: how much of each is implemented, and its open and overdue POA&M items as
 marks on the rim. With more than 24 SSPs it shows SSP groups; click one to open it. The ring can be saved as a PNG (ADR-0076).
+The page of an SSP begins with the same figures for that system; its controls can be filtered by status (ADR-0078).
 
 The Assessment State tile shows, per SSP, how many required controls were satisfied or
 not satisfied in their latest assessment within the last N months (set in ⚙️ Settings), how many are

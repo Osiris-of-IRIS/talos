@@ -37,7 +37,7 @@ const row = (uuid: string, patch: Partial<AssessmentSspRow>): AssessmentSspRow =
   currentPercent: 0,
   lastAssessed: '',
   poam: { open: 0, overdue: 0 },
-  hasPoam: false,
+  documents: { results: [], poams: [] },
   ...patch,
 });
 const assessment = (...bySsp: AssessmentSspRow[]): AssessmentState => ({
@@ -76,8 +76,8 @@ describe('One SSP', () => {
     const ssps = ['a', 'b', 'c'].map((u) => ssp(u, []));
     const states = assessment(
       row('a', { counts: failed }),
-      row('b', { counts: failed, hasPoam: true }),
-      row('c', { counts: failed, hasPoam: true, poam: { open: 3, overdue: 1 } }),
+      row('b', { counts: failed, documents: { results: ['r'], poams: ['p'] } }),
+      row('c', { counts: failed, documents: { results: ['r'], poams: ['p'] }, poam: { open: 3, overdue: 1 } }),
     );
     expect(sspPostures(ssps, computeControlCoverage(ssps), states).map((p) => [p.unplanned, p.open, p.overdue])).toEqual([[1, 0, 0], [0, 0, 0], [0, 3, 1]]);
   });

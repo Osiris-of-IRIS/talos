@@ -3,49 +3,25 @@
 import { useId, useState, type ReactNode, type Ref } from 'react';
 import { Link } from 'react-router-dom';
 import { useI18n } from '@/shared/i18n';
-import { arcPath, labelPlaces, marksOf, percentOf, pointAt, RING, segmentAngles, type Arc, type LabelPlace, type Mark } from './geometry';
+import { arcPath, labelPlaces, marksOf, percentOf, pointAt, RING, segmentAngles, type Arc, type LabelPlace } from './geometry';
+import { RingFill, RingHatch, RingMark } from './parts';
 import { shareText, shortState, spokenState, type RingSegment, type RingState } from './state';
 import './ring.css';
 
 const shorten = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text);
 
-export function RingMark({ mark, x = 0, y = 0 }: { mark: Mark; x?: number; y?: number }) {
-  const shape = { className: `ring-mark ring-mark-${mark.kind}`, 'data-mark': mark.kind };
-  const r = mark.count > 1 && mark.kind !== 'unplanned' ? 10 : 5;
-  return (
-    <>
-      {mark.kind === 'overdue' ? (
-        <path {...shape} d={`M ${x} ${y - r * 1.4} L ${x + r * 1.4} ${y} L ${x} ${y + r * 1.4} L ${x - r * 1.4} ${y} Z`} />
-      ) : (
-        <circle {...shape} cx={x} cy={y} r={r} />
-      )}
-      {r > 5 && (
-        <text className="ring-mark-count" x={x} y={y}>
-          {mark.count > 99 ? '99+' : mark.count}
-        </text>
-      )}
-    </>
-  );
-}
-
 function Segment({ segment, arc, place, hatch, onPoint }: { segment: RingSegment; arc: Arc; place: LabelPlace; hatch: string; onPoint: (on: boolean) => void }) {
   const { t } = useI18n();
-  const width = arc.end - arc.start;
   const middle = (arc.start + arc.end) / 2;
-  const share = (n: number) => (segment.total > 0 ? (n / segment.total) * width : 0);
-  const implemented = arc.start + share(segment.implemented);
-  const partly = implemented + share(segment.partly);
   const marks = marksOf(segment);
-  const step = Math.min(6, width / (marks.length + 1));
+  const step = Math.min(6, (arc.end - arc.start) / (marks.length + 1));
   const from = pointAt(marks.length > 0 ? RING.rim + 12 : RING.scale + 10, middle);
   const side = place.side === 'right' ? 1 : -1;
   const body: ReactNode = (
     <>
       <title>{segment.note ? `${segment.title} (${segment.note})` : segment.title}</title>
       <path className="ring-hit" d={arcPath((RING.radius + RING.rim) / 2, arc.start, arc.end)} />
-      <path className="ring-track" d={arcPath(RING.radius, arc.start, arc.end)} />
-      {segment.partly > 0 && <path className="ring-partly" style={{ stroke: `url(#${hatch})` }} pathLength={1} d={arcPath(RING.radius, implemented, partly)} />}
-      {segment.implemented > 0 && <path className="ring-implemented" pathLength={1} d={arcPath(RING.radius, arc.start, implemented)} />}
+      <RingFill state={segment} arc={arc} hatch={hatch} />
       {marks.map((mark, i) => (
         <RingMark key={i} mark={mark} {...pointAt(RING.rim, middle + (i - (marks.length - 1) / 2) * step)} />
       ))}
@@ -110,9 +86,7 @@ export function AstrolabeRing({ segments, overall, label, ref }: Props) {
       preserveAspectRatio="xMidYMid slice"
     >
       <defs>
-        <pattern id={hatch} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <path className="ring-hatch" d="M 1.5 0 V 6" />
-        </pattern>
+        <RingHatch id={hatch} />
       </defs>
       <circle className="ring-scale" r={RING.scale} />
       <path className="ring-scale" d={TICKS} />

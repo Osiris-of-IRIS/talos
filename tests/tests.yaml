@@ -20,6 +20,7 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0078 # state of an SSP first
   - ADR-0077 # one design for the document lists
   - ADR-0076 # dashboard ring
   - ADR-0075 # starchart
@@ -1134,6 +1135,33 @@ suites:
     status: implemented
     feature: IMPL-002
     adr_refs: [ADR-0001, ADR-0003, ADR-0017, ADR-0023, ADR-0024, ADR-0025, ADR-0028, ADR-0032, ADR-0033, ADR-0037, ADR-0044]
+
+  - id: TEST-SSPSTATE-01
+    title: "Implementation status: own symbol, colour and word for each, least complete status of a control"
+    file: tests/models/implementationStatus.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0078]
+
+  - id: TEST-SSPSTATE-02
+    title: "SSP page: figures and where they lead, loading, ids in the Metadata tab only, status labels, filter in the address, editor rows, catalog of its own baseline"
+    file: tests/features/sspState.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0078]
+
+  - id: TEST-SSPSTATE-03
+    title: "E2E: SSP state with the numbers of list and dashboard, filter, 360 px in both themes, reduced motion"
+    file: tests/e2e/sspState.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0078]
 
   - id: TEST-SSP-IMPORT-01
     title: "Component import + staleness (hash snapshot) + refresh + implementation-status props; findMatchingRequirementDescription prefill lookup"

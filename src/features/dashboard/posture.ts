@@ -75,7 +75,7 @@ export function sspPostures(
       required: a?.total ?? 0,
       open: a?.poam.open ?? 0,
       overdue: a?.poam.overdue ?? 0,
-      unplanned: failed > 0 && !a?.hasPoam ? 1 : 0,
+      unplanned: failed > 0 && a?.documents.poams.length === 0 ? 1 : 0,
     };
   });
 }

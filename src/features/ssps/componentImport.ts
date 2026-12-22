@@ -1,8 +1,7 @@
 /**
  * SSP system-implementation components are imported (copied) from workspace component-definitions
- * rather than authored from scratch, and by-components carry OSCAL's native `implementation-status`
- * field (state + optional remarks). Decision IDs: ADR-0003, ADR-0011 (Δ staleness symbol),
- * ADR-0023, ADR-0044, ADR-0063.
+ * rather than authored from scratch. Decision IDs: ADR-0003, ADR-0011 (Δ staleness symbol), ADR-0023,
+ * ADR-0044, ADR-0063.
  *
  * Provenance + a content-hash "snapshot" are stored as TALOS-namespaced `props[]` on the imported
  * SystemComponent (ADR-0044; no model-shape changes, so round-trip fidelity to real OSCAL tooling
@@ -12,7 +11,7 @@
  */
 import type { StoredArtifact } from '@/data/db';
 import type { ComponentDefinition, DefinedComponent } from '@/models/componentDefinition';
-import type { SystemComponent, SystemSecurityPlan, ByComponent } from '@/models/ssp';
+import type { SystemComponent, SystemSecurityPlan } from '@/models/ssp';
 import type { BackMatter, Prop } from '@/models/oscalBase';
 import { documentIdKey } from '@/models/artifactIdentity';
 import { TALOS_PROP, withTalosProp } from '@/models/talosProps';
@@ -26,15 +25,6 @@ import {
 export { getComponentProvenance, type ComponentProvenance } from '@/data/componentSource';
 
 export type ComponentStaleness = 'fresh' | 'stale' | 'missing' | 'not-imported';
-
-export const IMPLEMENTATION_STATUS_VALUES = [
-  'planned',
-  'implemented',
-  'partial',
-  'alternative',
-  'not-applicable',
-] as const;
-export type ImplementationStatus = (typeof IMPLEMENTATION_STATUS_VALUES)[number];
 
 function fnv1a(str: string): string {
   let hash = 0x811c9dc5;
@@ -183,40 +173,4 @@ export function findMatchingRequirementDescription(
     if (match?.description) return match.description;
   }
   return undefined;
-}
-
-/** The by-component's native `implementation-status.state` (T-113, ADR-0044). Usually one of
- * IMPLEMENTATION_STATUS_VALUES; an uploaded document may carry another value (`allow-other`). */
-export function getImplementationStatus(bc: ByComponent): string | undefined {
-  return bc.implementationStatus?.state || undefined;
-}
-
-/** The by-component's `implementation-status.remarks` (PO Q2, 2026-12-07). */
-export function getImplementationStatusRemarks(bc: ByComponent): string | undefined {
-  return bc.implementationStatus?.remarks || undefined;
-}
-
-/** Without the field (OSCAL requires `state`, so a status without one is not kept). */
-function withoutImplementationStatus(bc: ByComponent): ByComponent {
-  const rest = { ...bc };
-  delete rest.implementationStatus;
-  return rest;
-}
-
-/**
- * Set the state, keeping existing remarks; `undefined` removes the whole field, remarks included
- * (OSCAL requires `state`).
- */
-export function setImplementationStatus(bc: ByComponent, state: ImplementationStatus | undefined): ByComponent {
-  if (!state) return withoutImplementationStatus(bc);
-  return { ...bc, implementationStatus: { ...bc.implementationStatus, state } };
-}
-
-/** Set the remarks; blank removes them. Without a state nothing is stored (the UI disables the field). */
-export function setImplementationStatusRemarks(bc: ByComponent, remarks: string): ByComponent {
-  if (!bc.implementationStatus?.state) return bc;
-  const status = { ...bc.implementationStatus };
-  if (remarks.trim()) status.remarks = remarks;
-  else delete status.remarks;
-  return { ...bc, implementationStatus: status };
 }

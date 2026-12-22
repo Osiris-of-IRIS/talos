@@ -131,6 +131,16 @@ a.ring-segment {
   font-size: 14px;
 }
 
+.state-ring {
+  display: block;
+  width: 100%;
+  font-family: var(--font-sans);
+}
+
+.state-ring .ring-middle-value {
+  font-size: 76px;
+}
+
 /* The guardian: three rounds, as Talos made around Crete, then he rests at the top. */
 .ring-guard {
   fill: var(--color-accent-bronze-bright);

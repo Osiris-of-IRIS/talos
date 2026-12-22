@@ -1,40 +1,19 @@
-// Dashboard tile "Control Coverage": controls of all SSPs by implementation stage. Decision IDs: ADR-0034, ADR-0055.
+// Dashboard tile "Control Coverage": controls of all SSPs by implementation stage. Decision IDs: ADR-0034, ADR-0055, ADR-0078.
 import { useState } from 'react';
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { CollapsibleSection } from '@/shared/CollapsibleSection';
+import { CONTROL_STATUSES } from '@/models/implementationStatus';
 import { useI18n } from '@/shared/i18n';
+import { STATUS_LOOK } from '@/shared/statusLook';
 import { AXIS_TICK, TOOLTIP_NUMBER } from './chartStyle';
-import { COVERAGE_BUCKETS, type ControlCoverageSummary, type CoverageBucket } from './controlCoverage';
-
-const BUCKET_LABEL_KEY: Record<CoverageBucket, string> = {
-  unspecified: 'dashboard_status_unspecified',
-  planned: 'implementation_status_planned',
-  alternative: 'implementation_status_alternative',
-  partial: 'implementation_status_partial',
-  implemented: 'implementation_status_implemented',
-  'not-applicable': 'implementation_status_not-applicable',
-};
-
-// Reuses existing ADR-0010 tokens rather than introducing new raw colors (ADR-0034): implemented
-// = ok, partial = warning, alternative = the muted implementation-domain accent (a compensating
-// measure, not the literal control), planned = neutral bronze (acknowledged, not yet protecting),
-// not-applicable = neutral muted text (excluded, neither good nor bad), unspecified = error (a
-// real data gap worth flagging).
-const BUCKET_COLOR: Record<CoverageBucket, string> = {
-  implemented: 'var(--color-ok)',
-  partial: 'var(--color-warning)',
-  alternative: 'var(--color-impl-muted)',
-  planned: 'var(--color-accent-bronze)',
-  'not-applicable': 'var(--color-text-muted)',
-  unspecified: 'var(--color-error)',
-};
+import type { ControlCoverageSummary } from './controlCoverage';
 
 export function ControlCoverageTile({ coverage }: { coverage: ControlCoverageSummary }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const chartData = COVERAGE_BUCKETS.map((bucket) => ({
+  const chartData = CONTROL_STATUSES.map((bucket) => ({
     bucket,
-    label: t(BUCKET_LABEL_KEY[bucket]),
+    label: t(STATUS_LOOK[bucket].labelKey),
     value: coverage.workspaceTotals[bucket],
   }));
 
@@ -70,7 +49,7 @@ export function ControlCoverageTile({ coverage }: { coverage: ControlCoverageSum
                 <Tooltip {...TOOLTIP_NUMBER} />
                 <Bar dataKey="value">
                   {chartData.map((d) => (
-                    <Cell key={d.bucket} fill={BUCKET_COLOR[d.bucket]} />
+                    <Cell key={d.bucket} fill={STATUS_LOOK[d.bucket].color} />
                   ))}
                   <LabelList dataKey="value" position="right" fill="var(--color-text)" />
                 </Bar>
@@ -88,8 +67,8 @@ export function ControlCoverageTile({ coverage }: { coverage: ControlCoverageSum
               <thead>
                 <tr>
                   <th>{t('dashboard_table_col_ssp')}</th>
-                  {COVERAGE_BUCKETS.map((bucket) => (
-                    <th key={bucket}>{t(BUCKET_LABEL_KEY[bucket])}</th>
+                  {CONTROL_STATUSES.map((bucket) => (
+                    <th key={bucket}>{t(STATUS_LOOK[bucket].labelKey)}</th>
                   ))}
                   <th>{t('dashboard_table_col_total')}</th>
                 </tr>
@@ -98,7 +77,7 @@ export function ControlCoverageTile({ coverage }: { coverage: ControlCoverageSum
                 {coverage.bySsp.map((row) => (
                   <tr key={row.uuid} data-testid={`dashboard-control-row-${row.uuid}`}>
                     <td>{row.title}</td>
-                    {COVERAGE_BUCKETS.map((bucket) => (
+                    {CONTROL_STATUSES.map((bucket) => (
                       <td key={bucket}>{row.counts[bucket]}</td>
                     ))}
                     <td>{row.total}</td>

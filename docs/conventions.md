@@ -104,6 +104,7 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
   to its type. A share is a `<ProgressBar>`, rounded with `percentOf` `[ADR-0077]`.
 - **Charts and drawings:** `chartStyle.ts` (dashboard) for tooltips and axes of Recharts, `src/shared/ring/` for a share of controls,
   `<PngExportMenu>` for "Save as PNG" `[ADR-0034, ADR-0076]`.
+- **Implementation status:** shown with `<StatusLabel>`, coloured with `STATUS_LOOK`; a control as a whole has `controlStatus()` `[ADR-0078]`.
 - Colors/tokens per `[ADR-0010]`; symbols per `[ADR-0011]` (interactive symbols need
   `aria-label` + `title`). Theme via `data-theme`, never `@media (prefers-color-scheme)`.
 - **Pages are loaded on demand** `[ADR-0074]`: add a route with `page(() => import(…), 'Name')` in `src/app/App.tsx`, never with

@@ -26,6 +26,9 @@ Decision IDs: ADR-0002, ADR-0074.
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
 
+## SSP page (ADR-0078, v0.35.0, 2026-12-22)
+- **State panel** in the development build: figures about 0.85 s after a reload with 500 SSPs, 0.84 s with 6; the tabs do not wait for them.
+
 ## Document lists (ADR-0077, v0.34.0, 2026-12-22)
 - **500 SSPs** in the development build: rows after about 2.0 s, bars after 2.6 s (v0.33.0: 1.5 s, without state). The first version
   took far longer: every loading step drew all rows, each with a date formatter of its own. Rows are memoized now (TEST-LIST-02);

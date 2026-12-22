@@ -9,14 +9,16 @@ import type { SystemSecurityPlan } from '@/models/ssp';
 import { useI18n } from '@/shared/i18n';
 import { logger } from '@/shared/logger';
 import { PngExportMenu, type PngBackground } from '@/shared/PngExportMenu';
-import { AstrolabeRing, RingMark } from '@/shared/ring/AstrolabeRing';
+import { AstrolabeRing } from '@/shared/ring/AstrolabeRing';
 import { ringToPng } from '@/shared/ring/exportPng';
-import { percentOf } from '@/shared/ring/geometry';
-import { shareText, shortState, type RingSegment } from '@/shared/ring/state';
+import { RingMark } from '@/shared/ring/parts';
+import { RingFigures } from '@/shared/ring/RingFigures';
+import { shortState, type RingSegment } from '@/shared/ring/state';
 import { useToast } from '@/shared/toast';
 import type { AssessmentState } from './assessmentState';
 import type { ControlCoverageSummary } from './controlCoverage';
 import { ringView, sspPostures, UNGROUPED } from './posture';
+import { ringNumbers } from './ringNumbers';
 import './ringTile.css';
 
 interface Props {
@@ -46,18 +48,12 @@ export function RingTile({ ssps, groups, coverage, assessment }: Props) {
       ...(s.opens ? { to: `/dashboard?group=${encodeURIComponent(s.id)}` } : {}),
     };
   });
-  const ofControls = (part: number, total: number) => t('dashboard_ring_of_controls', { part, total });
-  const numbers = [
-    { id: 'implemented', value: shareText(percentOf(figures.implemented, figures.total)), detail: ofControls(figures.implemented, figures.total) },
-    { id: 'assessed', value: shareText(percentOf(figures.assessed, figures.required)), detail: ofControls(figures.assessed, figures.required) },
-    { id: 'open', value: String(figures.open), detail: t('dashboard_ring_poam_items') },
-    { id: 'overdue', value: String(figures.overdue), detail: t('dashboard_ring_past_due') },
-  ];
+  const numbers = ringNumbers(figures, t);
 
   const exportPng = async (background: PngBackground) => {
     const start = performance.now();
     try {
-      const blob = await ringToPng(ring.current!, background, numbers.map(({ id, value }) => ({ value, label: t(`ring_${id}`) })));
+      const blob = await ringToPng(ring.current!, background, numbers.map(({ value, label }) => ({ value, label })));
       downloadBlob(blob, `dashboard-${new Date().toISOString().slice(0, 10)}.png`);
       logger.info('Dashboard ring exported', ['ADR-0076'], { background, bytes: blob.size, durationMs: Math.round(performance.now() - start) });
     } catch (error) {
@@ -84,16 +80,7 @@ export function RingTile({ ssps, groups, coverage, assessment }: Props) {
       <div className="ring-tile">
         {/* Another group is another picture: it fills again. */}
         <AstrolabeRing key={scope?.id ?? ''} ref={ring} segments={drawn} overall={figures} label={t('dashboard_ring_aria', { count: drawn.length })} />
-        <dl className="ring-figures">
-          {numbers.map(({ id, value, detail }) => (
-            <div key={id} data-figure={id} data-alarm={id === 'overdue' && figures.overdue > 0}>
-              <dt>{t(`ring_${id}`)}</dt>
-              <dd data-testid={`ring-figure-${id}`}>
-                <strong>{value}</strong> <small>{detail}</small>
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <RingFigures numbers={numbers} />
       </div>
       <ul className="ring-list" data-testid="ring-list">
         {drawn.map((s) => (

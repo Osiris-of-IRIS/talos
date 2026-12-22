@@ -42,6 +42,8 @@ Adopt a shared symbol registry. Every interactive symbol carries `aria-label` + 
   **🌙/☀️** dark/light toggle · **⚠️** warning · **Δ** staleness (source changed since save) ·
   **⊘** withdrawn / no longer a requirement (ADR-0055, always with its text) ·
   **💡** tip · **📂** empty state.
+- **Implementation status** (ADR-0078, always with its word): **✓** implemented · **½** partial · **⇄** alternative ·
+  **○** planned · **–** not applicable · **?** unspecified.
 
 ### Provenance & AI
 - **imported/library** read-only badge (dashed, muted green — ADR-0010) with **≡** view-only.

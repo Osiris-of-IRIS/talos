@@ -41,8 +41,8 @@ export interface AssessmentSspRow {
   /** `YYYY-MM-DD` of the newest finding, '' when none. */
   lastAssessed: string;
   poam: { open: number; overdue: number };
-  /** The SSP has a POA&M, maybe one whose items are all closed (ADR-0076). */
-  hasPoam: boolean;
+  /** Uuids of the documents these numbers come from (ADR-0078); a POA&M maybe with closed items only. */
+  documents: { results: string[]; poams: string[] };
 }
 
 export interface AssessmentState {
@@ -79,17 +79,17 @@ export function computeAssessmentState(params: AssessmentStateParams): Assessmen
   const cutoff = monthsBefore(params.today, params.months);
 
   // Latest finding per SSP and control.
-  const documents = new Map<string, AssessmentResults[]>();
+  const documents = new Map<string, StoredArtifact<AssessmentResults>[]>();
   for (const record of params.results) {
     const plan = resultsPlan(record.artifact, params.plans);
     const ssp = plan ? resolvePlanSsp(plan.artifact, params.ssps) : undefined;
-    if (ssp) documents.set(ssp.uuid, [...(documents.get(ssp.uuid) ?? []), record.artifact]);
+    if (ssp) documents.set(ssp.uuid, [...(documents.get(ssp.uuid) ?? []), record]);
   }
-  const latest = new Map([...documents].map(([sspUuid, docs]) => [sspUuid, latestFindings(docs)]));
+  const latest = new Map([...documents].map(([sspUuid, docs]) => [sspUuid, latestFindings(docs.map((d) => d.artifact))]));
 
   // POA&M counts per SSP.
   const candidates = params.ssps.map((s) => candidateFromRecord(s));
-  const poamBySsp = new Map<string, { open: number; overdue: number }>();
+  const poamBySsp = new Map<string, { open: number; overdue: number; uuids: string[] }>();
   for (const record of params.poams) {
     const poam = record.artifact;
     if (!poam.importSsp) continue;
@@ -101,8 +101,8 @@ export function computeAssessmentState(params: AssessmentStateParams): Assessmen
     );
     if (!ssp) continue;
     const s = poamSummary(poam, params.today);
-    const acc = poamBySsp.get(ssp.uuid) ?? { open: 0, overdue: 0 };
-    poamBySsp.set(ssp.uuid, { open: acc.open + s.open, overdue: acc.overdue + s.overdue });
+    const acc = poamBySsp.get(ssp.uuid) ?? { open: 0, overdue: 0, uuids: [] };
+    poamBySsp.set(ssp.uuid, { open: acc.open + s.open, overdue: acc.overdue + s.overdue, uuids: [...acc.uuids, record.uuid] });
   }
 
   const totals = empty();
@@ -126,6 +126,7 @@ export function computeAssessmentState(params: AssessmentStateParams): Assessmen
       if (day > lastAssessed) lastAssessed = day;
     }
     const total = ASSESSMENT_BUCKETS.reduce((n, b) => n + counts[b], 0);
+    const poams = poamBySsp.get(ssp.uuid);
     const current = counts.satisfied + counts['not-satisfied'];
     return {
       uuid: ssp.uuid,
@@ -134,8 +135,8 @@ export function computeAssessmentState(params: AssessmentStateParams): Assessmen
       total,
       currentPercent: percentOf(current, total) ?? 0,
       lastAssessed,
-      poam: poamBySsp.get(ssp.uuid) ?? { open: 0, overdue: 0 },
-      hasPoam: poamBySsp.has(ssp.uuid),
+      poam: { open: poams?.open ?? 0, overdue: poams?.overdue ?? 0 },
+      documents: { results: (documents.get(ssp.uuid) ?? []).map((r) => r.uuid), poams: poams?.uuids ?? [] },
     };
   });
   return { cutoff, totals, bySsp };

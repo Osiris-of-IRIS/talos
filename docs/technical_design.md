@@ -361,6 +361,9 @@ flowchart LR
 - **Ring (ADR-0076):** `posture.ts` (pure) turns coverage and assessment into segments (SSPs, above 24 SSP groups) and figures;
   `src/shared/ring/` draws them as SVG (`geometry.ts` pure, `AstrolabeRing.tsx`, `exportPng.ts`), without Recharts, so other
   pages can use it.
+- **State of an SSP (ADR-0078):** `useSspState.ts` takes the numbers of one SSP from `useDashboardData`; `<SspStatePanel>` shows them above
+  the tabs. The implementation status is read, written and reduced in `src/models/implementationStatus.ts`; `statusLook.ts` and
+  `<StatusLabel>` (`src/shared/`) say how it looks.
 
 ---
 

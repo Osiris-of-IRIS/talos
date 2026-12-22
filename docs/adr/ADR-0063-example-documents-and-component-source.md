@@ -7,6 +7,7 @@
 - **Decided by:** product owner (§2, §3 contents, §4 rules), engineering (everything marked)
 - **Amends:** ADR-0023 §2 (how an SSP component names its source), ADR-0037 (what "the same shared
   component" is), ADR-0042 (the example also holds documents), ADR-0057 §6 (component-definition filter)
+- **Amended by:** ADR-0078 §5 (missing catalogs are also offered on the page of an SSP)
 - **Decision IDs:** ADR-0063 (references ADR-0040, ADR-0053, ADR-0054, ADR-0060)
 
 > **Amended by ADR-0072 (2026-12-22)**, §3: the example documents use autosemver.

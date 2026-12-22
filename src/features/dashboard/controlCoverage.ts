@@ -1,25 +1,13 @@
 /**
  * Management Dashboard — Control Coverage aggregation (ADR-0034, DASH-002). Pure, no React/
- * Recharts import — a control's native `implementation-status` lives per by-component (ADR-0023,
- * T-113, ADR-0044), so a single implemented-requirement is reduced to one bucket via a fixed,
- * least-complete-wins order; see ADR-0034 for the full rationale. Requirements whose control was
- * removed or withdrawn are not counted (ADR-0055 §5).
+ * Recharts import. A control counts by its least complete status (`controlStatus`). Requirements whose
+ * control was removed or withdrawn are not counted (ADR-0055 §5).
  */
-import { getImplementationStatus } from '@/features/ssps/componentImport';
 import type { StoredArtifact } from '@/data/db';
-import type { SystemSecurityPlan, SspImplementedRequirement, ByComponent } from '@/models/ssp';
+import { CONTROL_STATUSES, controlStatus, type ControlStatus } from '@/models/implementationStatus';
+import type { SystemSecurityPlan, SspImplementedRequirement } from '@/models/ssp';
 
-export const COVERAGE_BUCKETS = [
-  'unspecified',
-  'planned',
-  'alternative',
-  'partial',
-  'implemented',
-  'not-applicable',
-] as const;
-export type CoverageBucket = (typeof COVERAGE_BUCKETS)[number];
-
-export type CoverageCounts = Record<CoverageBucket, number>;
+export type CoverageCounts = Record<ControlStatus, number>;
 
 export interface SspControlCoverage {
   uuid: string;
@@ -35,35 +23,8 @@ export interface ControlCoverageSummary {
   notRequired: number;
 }
 
-/** Worst-wins order for statuses that carry real completeness information (ADR-0034). */
-const COMPLETENESS_ORDER: Partial<Record<string, number>> = {
-  planned: 0,
-  alternative: 1,
-  partial: 2,
-  implemented: 3,
-};
-
 function zeroCounts(): CoverageCounts {
-  return Object.fromEntries(COVERAGE_BUCKETS.map((b) => [b, 0])) as CoverageCounts;
-}
-
-/** Reduces one implemented-requirement's by-components to a single coverage bucket (ADR-0034). */
-export function controlBucket(requirement: SspImplementedRequirement): CoverageBucket {
-  const byComponents: ByComponent[] = requirement.byComponents ?? [];
-  const statuses = byComponents
-    .map((bc) => getImplementationStatus(bc))
-    .filter((s): s is string => s !== undefined);
-
-  if (statuses.length === 0) return 'unspecified';
-  if (statuses.every((s) => s === 'not-applicable')) return 'not-applicable';
-
-  const informative = statuses.filter((s) => s !== 'not-applicable' && s in COMPLETENESS_ORDER);
-  if (informative.length === 0) return 'unspecified';
-
-  const worst = informative.reduce((worstSoFar, s) =>
-    COMPLETENESS_ORDER[s]! < COMPLETENESS_ORDER[worstSoFar]! ? s : worstSoFar,
-  );
-  return worst as CoverageBucket;
+  return Object.fromEntries(CONTROL_STATUSES.map((b) => [b, 0])) as CoverageCounts;
 }
 
 /** What counts as implemented, wherever a share is shown (ADR-0076 §1): not applicable is left out. */
@@ -90,7 +51,7 @@ export function computeControlCoverage(
     const requirements = all.filter((r) => isRequired(record, r));
     notRequired += all.length - requirements.length;
     for (const requirement of requirements) {
-      const bucket = controlBucket(requirement);
+      const bucket = controlStatus(requirement);
       counts[bucket] += 1;
       workspaceTotals[bucket] += 1;
     }

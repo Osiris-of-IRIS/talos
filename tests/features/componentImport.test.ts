@@ -12,11 +12,13 @@ import {
   getComponentProvenance,
   componentStaleness,
   refreshComponentFromSource,
+  findMatchingRequirementDescription,
+} from '@/features/ssps/componentImport';
+import {
   getImplementationStatus,
   setImplementationStatus,
-  findMatchingRequirementDescription,
   IMPLEMENTATION_STATUS_VALUES,
-} from '@/features/ssps/componentImport';
+} from '@/models/implementationStatus';
 import type { DefinedComponent } from '@/models/componentDefinition';
 import type { ByComponent } from '@/models/ssp';
 

@@ -1052,8 +1052,6 @@
   "published_version_detail": "Version {version}, last modified {date}.",
   "published_version_note": "A newer version of this document is published in the BSI library.",
   "published_version_update": "Update from the library",
-  "identity_line_ids": "Document-id: {ids}",
-  "identity_line_no_ids": "No document-id",
   "identity_line_version": "version {version}",
   "identity_line_modified": "last modified {date}",
   "library_status_in_workspace": "✓ in your workspace",
@@ -1358,5 +1356,16 @@
   "list_origin_imported": "imported",
   "list_share_implemented": "{percent} % implemented",
   "list_share_assessed": "{percent} % assessed",
-  "list_share_closed": "{percent} % closed"
+  "list_share_closed": "{percent} % closed",
+  "mdv_origin": "Origin",
+  "mdv_origin_user": "own document",
+  "ssp_state_heading": "State of this system",
+  "ssp_state_baseline": "Baseline profile",
+  "ssp_state_baseline_open": "not found, resolve it",
+  "ssp_state_baseline_external": "external reference",
+  "ssp_state_last_assessed": "Last assessed",
+  "ssp_state_never": "never",
+  "ssp_filter_aria": "Filter controls by status",
+  "ssp_filter_all": "All",
+  "ssp_filter_none": "No control has this status."
 }

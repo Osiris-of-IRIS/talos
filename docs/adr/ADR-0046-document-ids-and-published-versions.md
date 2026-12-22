@@ -66,7 +66,8 @@ fresh as the last index regeneration (PO Q6).
 - **Library browser**: an entry with a workspace copy says "✓ in your workspace", or "⬆ newer than
   your copy" when every copy is older.
 - **Identity line** (ADR-0043 follow-up, PO Q7) on profile, component-definition and SSP detail
-  pages: document-id identifiers (schemes in the tooltip), version, last-modified date.
+  pages: document-id identifiers (schemes in the tooltip), version, last-modified date. **Amended by ADR-0078:** the
+  line has version, last change and origin; document-ids are in the Metadata tab.
 - Dates via `formatVersionDate`: UTC calendar date in the UI language; BSI's nanosecond fraction is
   dropped before parsing *(engineering)*. All text from the de/en locale files (ADR-0012).
 
