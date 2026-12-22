@@ -105,6 +105,7 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
 - **Table with many columns:** `<StackableTable>`, which fits a phone. **SSP of an assessment document:** `src/data/assessedSsp.ts` `[ADR-0079]`.
 - **Charts and drawings:** `chartStyle.ts` (dashboard) for tooltips and axes of Recharts, `src/shared/ring/` for a share of controls,
   `<PngExportMenu>` for "Save as PNG" `[ADR-0034, ADR-0076]`.
+- **Link to the starchart:** `<StarchartLink>`. **Colour of a BSI practice:** `practiceFocus()` and `--color-practice-*` `[ADR-0080]`.
 - **Implementation status:** shown with `<StatusLabel>`, coloured with `STATUS_LOOK`; a control as a whole has `controlStatus()` `[ADR-0078]`.
 - Colors/tokens per `[ADR-0010]`; symbols per `[ADR-0011]` (interactive symbols need
   `aria-label` + `title`). Theme via `data-theme`, never `@media (prefers-color-scheme)`.

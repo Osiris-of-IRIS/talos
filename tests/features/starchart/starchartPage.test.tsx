@@ -1,7 +1,7 @@
 /**
  * Starchart page (ADR-0075 §1, §5): opened from the list and from a mapping; choosing documents; finding a
  * control; its content and relationships; legend; what cannot be drawn; empty states.
- * Decision IDs: ADR-0001, ADR-0075, ADR-0052. Covers TEST-STAR-05.
+ * Decision IDs: ADR-0001, ADR-0075, ADR-0052, ADR-0080. Covers TEST-STAR-05.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
@@ -10,6 +10,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { IDBFactory } from 'fake-indexeddb';
 import { _resetDbForTests } from '@/data/db';
 import { ArtifactRepository } from '@/data/artifactRepository';
+import { CatalogDetailPage } from '@/features/catalogs/CatalogDetailPage';
 import { MappingDetailPage } from '@/features/mappings/MappingDetailPage';
 import { MappingsListPage } from '@/features/mappings/MappingsListPage';
 import { useMappingsStore } from '@/features/mappings/store';
@@ -43,6 +44,7 @@ function open(path: string) {
       <Routes>
         <Route path="/mappings" element={<MappingsListPage />} />
         <Route path="/mappings/:uuid" element={<MappingDetailPage />} />
+        <Route path="/catalogs/:uuid" element={<CatalogDetailPage />} />
         <Route path="/starchart" element={<StarchartPage />} />
       </Routes>
     </MemoryRouter>,
@@ -67,6 +69,29 @@ describe('entry points', () => {
     const user = open(`/mappings/${MAPPING}?tab=mappings`);
     await user.click(await screen.findByTestId('mapping-starchart'));
     expect(await screen.findByTestId('starchart-canvas')).toHaveAccessibleName('Star chart: 3 controls, 2 relationships');
+  });
+});
+
+describe('opened from one document (ADR-0080)', () => {
+  it('shows all its controls and its own links at once, and leads back to where one came from, also after a change', async () => {
+    await seed();
+    const user = open(`/catalogs/${CATALOG_UUID}?tab=controls`);
+    await user.click(await screen.findByTestId('starchart-link'));
+    expect(await screen.findByTestId('starchart-unrelated')).toHaveTextContent(/without/);
+    expect(within(screen.getByTestId('starchart-unrelated')).getByRole('checkbox')).toBeChecked();
+    expect(within(screen.getByTestId('starchart-kind-required')).getByRole('checkbox')).toBeChecked();
+    await user.click(screen.getByRole('button', { name: /Documents/ }));
+    await user.click(screen.getByRole('checkbox', { name: 'Other standard' }));
+    const back = screen.getByTestId('starchart-back');
+    expect(back).toHaveAttribute('href', `/catalogs/${CATALOG_UUID}?tab=controls`);
+  });
+
+  it('a chart of mappings begins as before, and an address without a past leads to the mappings', async () => {
+    await seed();
+    open(starchartPath([MAPPING]));
+    expect(within(await screen.findByTestId('starchart-unrelated')).getByRole('checkbox')).not.toBeChecked();
+    expect(within(screen.getByTestId('starchart-kind-required')).getByRole('checkbox')).not.toBeChecked();
+    expect(screen.getByTestId('starchart-back')).toHaveAttribute('href', '/mappings');
   });
 });
 

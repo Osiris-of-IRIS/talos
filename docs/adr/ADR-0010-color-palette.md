@@ -1,6 +1,6 @@
 # ADR-0010: Color Palette (OSCAL Layers)
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0080
 - **Amended by ADR-0077:** every document list has the colour of its type; mapping collections are blue.
 - **Amended by ADR-0065:** entries of the BSI library page carry the colour of their type, no dashed green and no badge.
 - **Date:** 2026-07-02

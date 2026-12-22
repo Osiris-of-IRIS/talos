@@ -43,9 +43,11 @@ export interface LibraryIndex {
   commit: string;
   license: string;
   note: string;
-  namespaces: { targetObjectCategories: string; threats: string };
+  namespaces: { targetObjectCategories: string; threats: string; practices: string };
   schemas: { overlay: string };
   taxonomies: Record<string, string>;
+  /** What each of BSI's practices is about, by uuid (ADR-0080); added by the generator. */
+  practices?: Record<string, string>;
   entries: LibraryIndexEntry[];
   skipped?: string[];
 }
@@ -54,14 +56,14 @@ export interface LibraryIndex {
 export function documentDetailsFromOscal(doc: unknown): { uuid?: string; documentTitle?: string; targetGroups?: string[]; norms?: string[] };
 export function documentRemarksFromOscal(doc: unknown): string;
 export const OSCAL_LAYERS: string[];
-export const NAMESPACE_FILES: { targetObjectCategories: string; threats: string };
+export const NAMESPACE_FILES: { targetObjectCategories: string; threats: string; practices: string };
 
 export function classifyLibraryFile(
   path: string,
 ): { artifactType: string; resolved: boolean; suffix: string } | null;
 export function titleFromPath(path: string, suffix: string): string;
 export function referencedCatalogPaths(profilePath: string, profileDoc: unknown): string[];
-export function findNamespacePaths(files: { path: string }[]): { targetObjectCategories: string; threats: string };
+export function findNamespacePaths(files: { path: string }[]): { targetObjectCategories: string; threats: string; practices: string };
 export function findSchemaPaths(files: { path: string }[]): { overlay: string };
 export function buildLibraryIndex(input: {
   files: LibraryTreeFile[];

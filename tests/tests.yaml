@@ -20,6 +20,7 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0080 # star clusters, colours of BSI's practices
   - ADR-0079 # one count, lists of one SSP, tables on phones
   - ADR-0078 # state of an SSP first
   - ADR-0077 # one design for the document lists
@@ -858,7 +859,7 @@ suites:
     runner: vitest
     status: implemented
     feature: PLAT-002
-    adr_refs: [ADR-0001, ADR-0005, ADR-0039]
+    adr_refs: [ADR-0001, ADR-0005, ADR-0039, ADR-0080]
 
   - id: TEST-LIB-08
     title: "Library index records each document's language and keywords (generator rule pinned to the app rule) and its document-id identifiers, version and last-modified (ADR-0046); bundled index carries them"
@@ -2095,6 +2096,42 @@ suites:
     feature: PLAT-009
     adr_refs: [ADR-0001, ADR-0047, ADR-0009, ADR-0012]
 
+  - id: TEST-CATSTAR-01
+    title: "BSI practices: type by uuid from the namespace CSV, unknown types left out, no match by name"
+    file: tests/data/practices.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-003
+    adr_refs: [ADR-0001, ADR-0080]
+
+  - id: TEST-CATSTAR-02
+    title: "Stars of a group: all depths, withdrawn apart, one scale, 5,000 stars < 50 ms"
+    file: tests/models/groupSize.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-003
+    adr_refs: [ADR-0001, ADR-0080]
+
+  - id: TEST-CATSTAR-03
+    title: "Catalog page: number of controls, star clusters with the type of the practice, link to the starchart"
+    file: tests/features/catalogDetail.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: CTRL-003
+    adr_refs: [ADR-0001, ADR-0080]
+
+  - id: TEST-CATSTAR-04
+    title: "E2E: colours of the practices in both themes, 360 px, starchart and back from catalog and profile"
+    file: tests/e2e/catalogStars.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: CTRL-003
+    adr_refs: [ADR-0001, ADR-0080]
+
   - id: TEST-CATDETAIL-01
     title: "Catalog read page: list links to it, Groups tree (nested groups, enhancements), flat Controls list with text filter, viewer hand-off in the header, not found"
     file: tests/features/catalogDetail.test.tsx
@@ -2640,7 +2677,7 @@ suites:
     runner: vitest
     status: implemented
     feature: CTRL-003
-    adr_refs: [ADR-0001, ADR-0075]
+    adr_refs: [ADR-0001, ADR-0075, ADR-0080]
 
   - id: TEST-STAR-04
     title: "Starchart view: hover, click, drag, wheel, keyboard, no idle drawing, slow devices, PNG export"
@@ -2658,7 +2695,7 @@ suites:
     runner: vitest
     status: implemented
     feature: CTRL-003
-    adr_refs: [ADR-0001, ADR-0075]
+    adr_refs: [ADR-0001, ADR-0075, ADR-0080]
 
   - id: TEST-STAR-06
     title: "E2E: starchart from a selected mapping, both themes, card and details, PNG export, unrelated controls"

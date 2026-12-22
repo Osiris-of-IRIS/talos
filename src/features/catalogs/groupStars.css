@@ -1,0 +1,48 @@
+/* Star clusters of a catalog's groups, in the colour of their practice (ADR-0080). */
+.group-stars {
+  --practice: var(--color-accent-bronze);
+  display: block;
+  max-width: 100%;
+}
+
+.group-stars[data-focus='methodology'] {
+  --practice: var(--color-practice-methodology);
+}
+
+.group-stars[data-focus='technical'] {
+  --practice: var(--color-practice-technical);
+}
+
+.group-stars[data-focus='organizational'] {
+  --practice: var(--color-practice-organizational);
+}
+
+.group-stars[data-focus='risk'] {
+  --practice: var(--color-practice-risk);
+}
+
+.group-star {
+  fill: var(--practice);
+}
+
+.group-star-withdrawn {
+  fill: none;
+  stroke: var(--practice);
+  stroke-width: 0.7;
+}
+
+.group-stars-place {
+  flex: none;
+}
+
+.collapsible-toggle.group-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.group-toggle > :last-child {
+  min-width: 0;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}

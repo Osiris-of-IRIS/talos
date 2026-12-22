@@ -8,14 +8,14 @@ import type { EdgeKind } from '@/features/starchart/graph';
 import { layoutStars } from '@/features/starchart/layout';
 import type { Palette } from '@/features/starchart/palette';
 import { withAlpha } from '@/features/starchart/palette';
-import { drawBase, drawHighlight, type Scene } from '@/features/starchart/render';
+import { clusterTint, coreColor, drawBase, drawHighlight, type Scene } from '@/features/starchart/render';
 import { fakeContext, installFakeCanvas } from './fakeCanvas';
 import { fakeGraph } from './fakeGraph';
 
 const kinds: Record<EdgeKind, string> = {
   equal: '#000001', subset: '#000002', superset: '#000003', intersects: '#000004', other: '#000005', related: '#000006', required: '#000007',
 };
-const palette: Palette = { dark: true, background: '#101010', glow: '#202020', text: '#eeeeee', muted: '#999999', bronze: '#aa7733', star: '#ffffff', tints: ['#111111', '#222222', '#333333', '#444444'], kinds };
+const palette: Palette = { dark: true, background: '#101010', glow: '#202020', text: '#eeeeee', muted: '#999999', bronze: '#aa7733', star: '#ffffff', tints: ['#111111', '#222222', '#333333', '#444444'], practices: { methodology: '#0000aa', risk: '#aa0000', organizational: '#aa6600', technical: '#00aa00' }, kinds };
 const size = { width: 1200, height: 800 };
 
 function scene(shown: EdgeKind[], clustered = 1): Scene {
@@ -79,6 +79,15 @@ it('drawHighlight draws every relationship of the star, also hidden ones, and na
   expect(lineColors(drawn.strokes)).toEqual([kinds.subset, kinds.required]);
   expect(drawn.texts).toEqual(expect.arrayContaining(['S0', 'S10', 'S2']));
   expect(drawn.texts).not.toContain('S1');
+});
+
+it('a practice has the colour of its type, another cluster one of the four tints (ADR-0080)', () => {
+  const graph = fakeGraph([[2, 2, 2]]);
+  graph.clusters[1]!.focus = 'risk';
+  expect([0, 1, 2].map((c) => clusterTint({ graph }, c, palette))).toEqual(['#111111', '#aa0000', '#333333']);
+  // On marble the star itself has the colour, by night its glow.
+  const light = { ...palette, dark: false };
+  expect([coreColor('#aa0000', light), coreColor('#111111', light), coreColor('#aa0000', palette)]).toEqual(['#aa0000', '#ffffff', '#ffffff']);
 });
 
 it('withAlpha keeps the colour', () => {

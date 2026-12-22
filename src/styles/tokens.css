@@ -35,6 +35,11 @@
   --color-imported-fill: rgba(34, 197, 94, 0.08);
   --color-imported-border: #15803d;
   --color-unresolved: #f59e0b;
+  /* BSI's practices by type (ADR-0080): the inner ring of BSI-Standard 300-1, figure 2. It has no red: risk is TALOS's own. */
+  --color-practice-methodology: #304c6f;
+  --color-practice-technical: #255e25;
+  --color-practice-organizational: #cc6619;
+  --color-practice-risk: #b42318;
 
   /* ---- typography / shape ---- */
   --font-sans:
@@ -65,6 +70,11 @@
   --color-impl: #4ade80;
   --color-impl-mid: #4ade80;
   --color-assessment: #fbbf24;
+  /* The light shades of the outer ring: the ones above are too dark here. */
+  --color-practice-methodology: #98b8f3;
+  --color-practice-technical: #65cc65;
+  --color-practice-organizational: #f58d33;
+  --color-practice-risk: #ff6b6b;
   --color-imported-border: #15803d;
 }
 

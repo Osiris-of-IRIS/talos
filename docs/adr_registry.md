@@ -14,7 +14,7 @@ the order decisions were made.
 | [ADR-0007](adr/ADR-0007-oscal-version-support.md) | OSCAL Version Support & Compatibility | Approved — amended 2026-11-16 by the product owner (authoring/export 1.2.3; 1.2.x imports silent; library loads use the same policy); schema validation/bundling implemented by ADR-0040 | ADR-0007 |
 | [ADR-0008](adr/ADR-0008-external-catalog-viewer.md) | Catalog & Control Viewing via External SdT-Viewer | Approved — amended by ADR-0047 (TALOS has its own read-only catalog page; the viewer hand-off stays) | ADR-0008 |
 | [ADR-0009](adr/ADR-0009-oscal-markdown-rendering.md) | OSCAL Markdown Rendering Strategy | Approved | ADR-0009 |
-| [ADR-0010](adr/ADR-0010-color-palette.md) | Color Palette (OSCAL layers) | Approved | ADR-0010 |
+| [ADR-0010](adr/ADR-0010-color-palette.md) | Color Palette (OSCAL layers) | Approved; amended by ADR-0080 (colours of the practices) | ADR-0010 |
 | [ADR-0011](adr/ADR-0011-ui-symbol-conventions.md) | UI Symbol Conventions | Approved — amended by ADR-0055 (⊘ withdrawn / no longer a requirement); amended by ADR-0078 (status symbols) | ADR-0011 |
 | [ADR-0012](adr/ADR-0012-i18n.md) | Internationalization (de/en) | Approved — amended by ADR-0041 (language in the user settings); amended by ADR-0052 (no internal references in UI text), ADR-0074 (texts loaded per language) | ADR-0012 |
 | [ADR-0013](adr/ADR-0013-entity-search-widget.md) | Shared Entity-Search Widget | Approved | ADR-0013 |
@@ -43,7 +43,7 @@ the order decisions were made.
 | [ADR-0036](adr/ADR-0036-component-definition-assistant.md) | Component-Definition Creation Assistant (Single Component) | Approved | ADR-0036 |
 | [ADR-0037](adr/ADR-0037-ssp-groups-apply-to-propagation.md) | SSP Groups & "Apply to..." Change Propagation | Approved — amended by ADR-0044 (namespaced `groups` prop; Apply-to copies the native status with remarks) and 2026-12-12 by the PO (skip reasons are codes, localized, naming the control by its label); amended by ADR-0063 | ADR-0037 |
 | [ADR-0038](adr/ADR-0038-profile-detail-control-filter.md) | Profile Detail Page Control Text Filter | Approved | ADR-0038 |
-| [ADR-0039](adr/ADR-0039-bsi-upstream-live-main-resilience.md) | BSI Upstream — Follow Live `main`, Layout-Aware Index, Non-Silent Failures (PO Q1) | Approved | ADR-0039 |
+| [ADR-0039](adr/ADR-0039-bsi-upstream-live-main-resilience.md) | BSI Upstream — Follow Live `main`, Layout-Aware Index, Non-Silent Failures (PO Q1) | Approved; amended by ADR-0080 (practices in the index) | ADR-0039 |
 | [ADR-0040](adr/ADR-0040-oscal-schema-validation-compliance-gate.md) | OSCAL Schema Validation, Draft Export and the Compliance Gate for Workflow Inputs (PO Q4, `$schema`) | Approved — amends ADR-0003, ADR-0007, ADR-0018, ADR-0019; amended 2026-12-05/06 by the PO (§1a TALOS rules: SSP import-profile = error, creator = warning; drafts never blocked, `-draft` suffix; `this-system`); §1a import-profile resolution refined by ADR-0054 | ADR-0040 |
 | [ADR-0041](adr/ADR-0041-user-settings-module.md) | User Settings Module — Typed, Versioned, Validated, Downloadable (PO backlog #3b) | Approved — amends ADR-0012, ADR-0020, ADR-0033 | ADR-0041 |
 | [ADR-0042](adr/ADR-0042-shipped-example-asset-workspace.md) | Shipped Example Asset Workspace — Bundled RecPlast Data, Replace/Merge Semantics (ticket #4) | Approved — amends ADR-0026 §2 (example can be merged, uploads still replace); amended by ADR-0063 | ADR-0042 |
@@ -51,7 +51,7 @@ the order decisions were made.
 | [ADR-0044](adr/ADR-0044-native-implementation-status-and-talos-namespace.md) | Native OSCAL Implementation Status and TALOS-Namespaced Props (ticket #6) | Approved — amends ADR-0023 §2/§4, ADR-0026, ADR-0034, ADR-0037 | ADR-0044 |
 | [ADR-0045](adr/ADR-0045-document-language-and-keywords.md) | Document Language and Keywords — BSI Props Read in Any Namespace, Written in the TALOS Namespace | Approved — amends ADR-0039 (index fields), ADR-0040 (export normalization), ADR-0044 (two shared names) | ADR-0045 |
 | [ADR-0046](adr/ADR-0046-document-ids-and-published-versions.md) | Document-ids Matched by Identifier, RFC 9562 TALOS Ids, "Newer Version Published" | Approved — amends ADR-0043 §1/§3/§5, ADR-0039/ADR-0045 (index fields); amended by ADR-0078 (identity line) | ADR-0046 |
-| [ADR-0047](adr/ADR-0047-common-artifact-page-tabs.md) | Common Artifact Page with Tabs — Read Pages and Editors, Catalog Page, Profile Groups/Modify | Approved — amends ADR-0008, ADR-0028, ADR-0032; §6 amended by ADR-0050 (alters applied); amended by ADR-0078 (header) | ADR-0047 |
+| [ADR-0047](adr/ADR-0047-common-artifact-page-tabs.md) | Common Artifact Page with Tabs — Read Pages and Editors, Catalog Page, Profile Groups/Modify | Approved — amends ADR-0008, ADR-0028, ADR-0032; §6 amended by ADR-0050 (alters applied); amended by ADR-0078 (header); amended by ADR-0080 (Groups tab) | ADR-0047 |
 | [ADR-0048](adr/ADR-0048-ci-checks-pull-requests.md) | CI Checks on Pull Requests and Branches, Shared with the Deploy Gate | Approved — amends ADR-0002 (deploy reuses the CI gate); amended by ADR-0049 (Dependabot), ADR-0074 (size check) | ADR-0048 |
 | [ADR-0049](adr/ADR-0049-toolchain-upgrade-dependency-hygiene.md) | Toolchain Upgrade (Vite 8, Vitest 5, React Router 7) and Dependency Hygiene | Approved — amends ADR-0002, ADR-0048; amended 2026-12-13 (React 19, ESLint 10 batch) | ADR-0049 |
 | [ADR-0050](adr/ADR-0050-apply-profile-modify-at-resolution.md) | Apply a Profile's Modify (Alters and Set-Parameters) at Resolution | Approved — amends ADR-0032 §5, ADR-0047 §6; §2 amended by ADR-0051 (constraints, guidelines) | ADR-0050 |
@@ -79,11 +79,12 @@ the order decisions were made.
 | [ADR-0072](adr/ADR-0072-version-strategies.md) | BSI's Version Strategies — Timestamp, Autosemver, Manual | Approved — amends ADR-0041, ADR-0062 §2, ADR-0063 §3 | ADR-0072 |
 | [ADR-0073](adr/ADR-0073-using-mapping-collections.md) | Using Mapping Collections — Related Controls, Compliance with Other Standards (ticket #15) | Approved — amends ADR-0034, ADR-0071; amended by ADR-0075 | ADR-0073 |
 | [ADR-0074](adr/ADR-0074-size-budget.md) | Size Budget of the First Load | Approved — amends ADR-0012, ADR-0029, ADR-0048 | ADR-0074 |
-| [ADR-0075](adr/ADR-0075-starchart.md) | Starchart — Catalogs, Profiles and Mappings as a Night Sky | Approved — amends ADR-0071, ADR-0073 | ADR-0075 |
+| [ADR-0075](adr/ADR-0075-starchart.md) | Starchart — Catalogs, Profiles and Mappings as a Night Sky | Approved — amends ADR-0071, ADR-0073; amended by ADR-0080 (entry points, colours of clusters) | ADR-0075 |
 | [ADR-0076](adr/ADR-0076-dashboard-ring.md) | The Guardian's Watch — a Ring of All SSPs on Top of the Dashboard | Approved — amends ADR-0034, ADR-0060 | ADR-0076 |
 | [ADR-0077](adr/ADR-0077-one-list-design.md) | One Design for All Document Lists | Approved — amends ADR-0010, ADR-0027; amended by ADR-0079 (filter by SSP) | ADR-0077 |
 | [ADR-0078](adr/ADR-0078-ssp-page-state-first.md) | SSP Page — the State First | Approved — amends ADR-0011, ADR-0046, ADR-0047, ADR-0063; amended by ADR-0079 (links to the filtered lists) | ADR-0078 |
 | [ADR-0079](adr/ADR-0079-one-count-ssp-filter-stackable-tables.md) | One Count of Applicable Controls, Lists of One SSP, Tables That Fit a Phone | Approved — amends ADR-0060, ADR-0077, ADR-0078 | ADR-0079 |
+| [ADR-0080](adr/ADR-0080-catalog-star-clusters-practices.md) | Star Clusters on the Catalog Page, and the Colours of BSI's Practices | Approved — amends ADR-0010, ADR-0039, ADR-0047, ADR-0075 | ADR-0080 |
 
 ## Notes
 

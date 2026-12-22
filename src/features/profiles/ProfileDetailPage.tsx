@@ -20,6 +20,7 @@ import {
 import { useInputGate } from '@/features/shared/compliance/useInputGate';
 import { controlMatchesSearch } from '@/models/controlDisplay';
 import { uniqueCatalogControlEntries } from '@/data/catalogResolution';
+import { StarchartLink } from '@/features/starchart/StarchartLink';
 import { useI18n } from '@/shared/i18n';
 import type { StoredArtifact } from '@/data/db';
 import type { Profile } from '@/models/profile';
@@ -254,6 +255,7 @@ export function ProfileDetailPage() {
       editPath={`/profiles/${record.uuid}/edit`}
       editTestId="profile-edit"
       onUpdated={reload}
+      actions={controlsById.size > 0 && <StarchartLink documents={[record.uuid]} from={profile.metadata.title} />}
       banner={
         unresolvedCount > 0 && (
           <p

@@ -72,6 +72,9 @@ function sprite(kind: SpriteKind, color: string, palette: Palette, pixels: numbe
   return canvas;
 }
 
+/** By night a star is bright and its glow has the colour; on marble the star of a practice has it itself (ADR-0080). */
+export const coreColor = (tint: string, palette: Palette) => (!palette.dark && Object.values(palette.practices).includes(tint) ? tint : palette.star);
+
 function paintSprite(ctx: CanvasRenderingContext2D, resolution: number, kind: SpriteKind, color: string, palette: Palette) {
   const c = resolution / 2;
   const fade = (stops: [number, string, number][]) => {
@@ -119,7 +122,7 @@ function paintSprite(ctx: CanvasRenderingContext2D, resolution: number, kind: Sp
     ctx.strokeStyle = palette.dark ? palette.star : palette.text;
     ctx.stroke();
   } else {
-    ctx.fillStyle = palette.star;
+    ctx.fillStyle = coreColor(color, palette);
     ctx.fill();
   }
 }
@@ -300,7 +303,7 @@ function drawNebulae(ctx: CanvasRenderingContext2D, scene: Scene, camera: Camera
       );
     }
   });
-  scene.layout.clusters.forEach((c, i) => cloud({ ...c, r: c.r * 1.35 }, palette.tints[i % 4]!, 0.42 * strength * scene.clustered));
+  scene.layout.clusters.forEach((c, i) => cloud({ ...c, r: c.r * 1.35 }, clusterTint(scene, i, palette), 0.42 * strength * scene.clustered));
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
 }
@@ -338,9 +341,15 @@ function drawLines(ctx: CanvasRenderingContext2D, scene: Scene, camera: Camera, 
 }
 
 /** The soft colour of a star: its cluster's, or varied where there is none. */
+/** A practice of the BSI has the colour of its type, any other cluster one of four (ADR-0080). */
+export function clusterTint({ graph }: Pick<Scene, 'graph'>, cluster: number, palette: Palette): string {
+  const focus = graph.clusters[cluster]?.focus;
+  return focus ? palette.practices[focus] : palette.tints[cluster % 4]!;
+}
+
 const tintOf = (scene: Scene, star: number, palette: Palette) => {
   const { cluster } = scene.graph.stars[star]!;
-  return palette.tints[(cluster >= 0 ? cluster : Math.floor(noise(star) * 4)) % 4]!;
+  return cluster >= 0 ? clusterTint(scene, cluster, palette) : palette.tints[Math.floor(noise(star) * 4)]!;
 };
 
 function drawStar(ctx: CanvasRenderingContext2D, scene: Scene, star: number, x: number, y: number, r: number, palette: Palette) {

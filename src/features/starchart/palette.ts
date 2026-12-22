@@ -1,4 +1,5 @@
 /** The colours of the starchart, read from the CSS tokens of starchart.css so both themes stay in one place (ADR-0010, ADR-0075 §4). */
+import type { PracticeFocus } from '@/models/practice';
 import type { EdgeKind } from './graph';
 
 export interface Palette {
@@ -13,6 +14,8 @@ export interface Palette {
   star: string;
   /** Soft colours of clusters and nebulae; no relationship colour. */
   tints: string[];
+  /** Clusters that are BSI's practices (ADR-0080). */
+  practices: Record<PracticeFocus, string>;
   kinds: Record<EdgeKind, string>;
 }
 
@@ -28,6 +31,12 @@ export function readPalette(element: Element): Palette {
     bronze: color('bronze'),
     star: color('core'),
     tints: [1, 2, 3, 4].map((n) => color(`tint-${n}`)),
+    practices: {
+      methodology: color('methodology'),
+      risk: color('risk'),
+      organizational: color('organizational'),
+      technical: color('technical'),
+    },
     kinds: {
       equal: color('equal'),
       subset: color('subset'),

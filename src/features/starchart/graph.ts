@@ -8,10 +8,12 @@ import { uniqueCatalogControlEntries, normalizeControlIdKey, type CatalogIndex }
 import type { StoredArtifact } from '@/data/db';
 import { getLibraryManifest } from '@/data/libraryManifest';
 import { controlKeys, isUuidKey, mappedTypes, resolveMappings, type MappedItem, type MappingSide } from '@/data/mappingResolution';
+import { practiceFocus } from '@/data/practices';
 import { resolveReference } from '@/data/referenceResolution';
 import type { Catalog, CatalogGroup } from '@/models/catalog';
 import type { Control } from '@/models/control';
 import type { MappingCollection, MappingResource } from '@/models/mappingCollection';
+import type { PracticeFocus } from '@/models/practice';
 import type { BackMatter } from '@/models/oscalBase';
 import { getReadableId } from '@/models/readableId';
 
@@ -43,6 +45,8 @@ export interface Cluster {
   galaxy: number;
   name: string;
   title: string;
+  /** If it is one of BSI's practices (ADR-0080). */
+  focus?: PracticeFocus;
   stars: number[];
 }
 export interface Galaxy {
@@ -129,6 +133,7 @@ interface GroupOf {
   key: string;
   name: string;
   title: string;
+  focus?: PracticeFocus;
 }
 
 /** Control id → its top-level group; a single group around everything else is skipped. First catalog wins. */
@@ -138,7 +143,7 @@ function groupsOfControls(catalogs: StarGraphInput['catalogs']): Map<string, Gro
     let top: CatalogGroup[] = artifact.groups ?? [];
     while (top.length === 1 && !top[0]!.controls?.length && top[0]!.groups?.length) top = top[0]!.groups;
     top.forEach((group, i) => {
-      const of = { key: `${uuid}/${i}`, name: getReadableId(group) ?? '', title: group.title };
+      const of = { key: `${uuid}/${i}`, name: getReadableId(group) ?? '', title: group.title, focus: practiceFocus(group) };
       const add = (controls: Control[] | undefined) =>
         controls?.forEach((c) => {
           if (!groups.has(c.id)) groups.set(c.id, of);
@@ -190,7 +195,7 @@ export function buildStarGraph({ index, catalogs, mappings, documents, unrelated
       const group = groups.get(id);
       let cluster = -1;
       if (group) {
-        cluster = clusterOf.get(group.key) ?? graph.clusters.push({ galaxy, name: group.name, title: group.title, stars: [] }) - 1;
+        cluster = clusterOf.get(group.key) ?? graph.clusters.push({ galaxy, name: group.name, title: group.title, ...(group.focus ? { focus: group.focus } : {}), stars: [] }) - 1;
         if (!clusterOf.has(group.key)) graph.galaxies[galaxy]!.clusters.push(cluster);
         clusterOf.set(group.key, cluster);
       }

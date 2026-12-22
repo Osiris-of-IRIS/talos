@@ -82,6 +82,7 @@ describe('buildLibraryIndex with document metadata', () => {
     { path: 'control_layer/X/X-resolved_catalog.json', sha: 'b', size: 1 },
     { path: 'documentation/namespaces/target_object_categories.csv', sha: 'c', size: 1 },
     { path: 'documentation/namespaces/basethreats.csv', sha: 'd', size: 1 },
+    { path: 'documentation/namespaces/practices.csv', sha: 'f', size: 1 },
     { path: 'documentation/schemas/bsi_oscal_overlay_schema.json', sha: 'e', size: 1 },
   ];
   const index = buildLibraryIndex({
