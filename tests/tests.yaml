@@ -20,6 +20,7 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0076 # dashboard ring
   - ADR-0075 # starchart
   - ADR-0074 # size budget of the first load
   - ADR-0073 # using mapping collections: related controls, coverage
@@ -1781,6 +1782,42 @@ suites:
     status: implemented
     feature: DASH-003
     adr_refs: [ADR-0001, ADR-0060, ADR-0055]
+
+  - id: TEST-DASH-08
+    title: "Dashboard ring data: implemented, partly, failed without a POA&M; one segment per SSP up to 24, else groups, no group, others; figures count an SSP once; malformed group trees; 500 SSPs < 100 ms"
+    file: tests/features/posture.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: DASH-004
+    adr_refs: [ADR-0001, ADR-0076]
+
+  - id: TEST-DASH-09
+    title: "Astrolabe ring geometry: segments, honest rounding, marks, names that never cover each other"
+    file: tests/shared/ring/geometry.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: DASH-004
+    adr_refs: [ADR-0001, ADR-0076]
+
+  - id: TEST-DASH-10
+    title: "Dashboard ring on the page: links with a spoken state, marks, figures, opening a group, names list, PNG export and its failure"
+    file: tests/features/dashboardRing.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: DASH-004
+    adr_refs: [ADR-0001, ADR-0076]
+
+  - id: TEST-DASH-11
+    title: "E2E: dashboard ring with the example environment, both themes, narrow window, PNG export, reduced motion"
+    file: tests/e2e/dashboardRing.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: DASH-004
+    adr_refs: [ADR-0001, ADR-0076]
 
   # ---- OSCAL schema compliance: validate on export, compliance gate (PLAT-007, ADR-0040) -----
   - id: TEST-SCHEMA-01

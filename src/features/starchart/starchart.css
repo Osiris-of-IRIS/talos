@@ -68,14 +68,6 @@
   outline-offset: -3px;
 }
 
-.starchart-panel {
-  background: color-mix(in srgb, var(--color-bg-elevated) 88%, transparent);
-  backdrop-filter: blur(10px);
-  border: 1px solid color-mix(in srgb, var(--color-border-strong) 55%, transparent);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 8px 30px var(--color-shadow);
-}
-
 .starchart-muted {
   color: var(--color-text-muted);
 }
@@ -111,59 +103,12 @@
   font-size: 1.5rem;
 }
 
-.starchart-popover-anchor,
 .starchart-finder {
   position: relative;
 }
 
 .starchart-finder input {
   width: 15rem;
-}
-
-.starchart-popover {
-  position: absolute;
-  top: calc(100% + 0.4rem);
-  left: 0;
-  width: min(26rem, 80vw);
-  max-height: 60vh;
-  overflow: auto;
-  margin: 0;
-  padding: 0.8rem;
-  list-style: none;
-}
-
-.starchart-popover > input {
-  width: 100%;
-}
-
-.starchart-popover fieldset {
-  margin: 0.7rem 0 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-}
-
-.starchart-popover legend {
-  padding: 0;
-}
-
-.starchart-popover label {
-  display: flex;
-  gap: 0.5rem;
-  padding: 0.2rem 0;
-  cursor: pointer;
-}
-
-.starchart-popover li button,
-.starchart-choice {
-  display: block;
-  width: 100%;
-  text-align: left;
-  border: 0;
-  box-shadow: none;
-  background: none;
-  padding: 0.35rem 0.4rem;
 }
 
 .starchart-legend {

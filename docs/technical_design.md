@@ -351,16 +351,14 @@ flowchart LR
   workspace catalogs.
 - **Shared widgets:** markup renderer `[ADR-0009]`, entity-search over IndexedDB `[ADR-0013]`,
   symbol set `[ADR-0011]`.
-- **Management Dashboard** (`/dashboard`, `[ADR-0034]`): one page, one section per tile in
-  mission-statement order (Risk Coverage, Control Coverage, Assessment State). Both Risk Coverage
-  (T-400, `[ADR-0035]`) and Control Coverage (T-401) are live: each is a pure aggregation module
-  (`riskCoverage.ts` / `controlCoverage.ts`, no React/Recharts import) + a Recharts chart + a
-  collapsed-by-default per-SSP breakdown table (`<CollapsibleSection>`). Control Coverage's chart
-  is a per-control worst-status-wins bar chart of workspace totals; Risk Coverage's is a pie
-  chart of workspace **averages** (sum-across-SSPs ÷ SSP-count per bucket) — coverage is computed
-  independently per SSP, since a threat can be fully handled by one system and unaddressed by
-  another. Assessment State still renders the disabled "coming soon" placeholder T-040
-  established for not-yet-built landing features, until T-402 lands.
+- **Management Dashboard** (`/dashboard`, `[ADR-0034]`): `useDashboardData.ts` loads everything once; the page shows
+  the ring and then one tile per file: Risk Coverage `[ADR-0035]`, Control Coverage, Assessment State `[ADR-0060]`,
+  other standards `[ADR-0073]`. Each has a pure aggregation module (no React or Recharts), a Recharts chart and a
+  collapsed table per SSP. Control Coverage counts each control by its least complete status; Risk Coverage shows
+  **averages** per SSP, since one system can handle a threat that another does not.
+- **Ring (ADR-0076):** `posture.ts` (pure) turns coverage and assessment into segments (SSPs, above 24 SSP groups) and figures;
+  `src/shared/ring/` draws them as SVG (`geometry.ts` pure, `AstrolabeRing.tsx`, `exportPng.ts`), without Recharts, so other
+  pages can use it.
 
 ---
 

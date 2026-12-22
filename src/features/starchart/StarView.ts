@@ -7,6 +7,7 @@
 import { relationsOf, type EdgeKind, type StarGraph } from './graph';
 import { nearestStar, starInDirection, type Positions, type StarLayout } from './layout';
 import { readNightPalette, readPalette, type Palette } from './palette';
+import type { PngBackground } from '@/shared/PngExportMenu';
 import { drawBase, drawHighlight, LABEL_REACH, type Camera, type Scene, type Size } from './render';
 
 export interface StarViewOptions {
@@ -195,7 +196,7 @@ export class StarView {
    * The current view as a picture, cut to the chart: on black in the night colours, or transparent in
    * the colours of the theme (light slides: use the light theme). An open star stays highlighted.
    */
-  async toPng(background: 'transparent' | 'black'): Promise<Blob> {
+  async toPng(background: PngBackground): Promise<Blob> {
     const { size, camera } = this.chartInView();
     const pixelRatio = Math.min(Math.max(this.ratio, EXPORT_WIDTH / size.width), MAX_EXPORT_HEIGHT / size.height);
     const palette = background === 'black' ? readNightPalette() : readPalette(this.canvas);

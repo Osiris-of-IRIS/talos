@@ -16,6 +16,7 @@ import type { AssessmentResults } from '@/models/assessmentResults';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import { normalizeControlIdKey } from '@/data/catalogResolution';
+import { percentOf } from '@/shared/ring/geometry';
 import { latestFindings } from '@/data/latestFindings';
 import { resultsPlan } from '@/data/assessmentResultsGeneration';
 import { resolvePlanSsp } from '@/data/assessmentTags';
@@ -35,11 +36,13 @@ export interface AssessmentSspRow {
   title: string;
   counts: Counts;
   total: number;
-  /** Share of controls with a current finding (satisfied or not), 0–100, rounded. */
+  /** Share of controls with a current finding (satisfied or not), 0–100; 100 means all, 0 none (ADR-0076). */
   currentPercent: number;
   /** `YYYY-MM-DD` of the newest finding, '' when none. */
   lastAssessed: string;
   poam: { open: number; overdue: number };
+  /** The SSP has a POA&M, maybe one whose items are all closed (ADR-0076). */
+  hasPoam: boolean;
 }
 
 export interface AssessmentState {
@@ -129,9 +132,10 @@ export function computeAssessmentState(params: AssessmentStateParams): Assessmen
       title: ssp.artifact.metadata.title,
       counts,
       total,
-      currentPercent: total === 0 ? 0 : Math.round((current / total) * 100),
+      currentPercent: percentOf(current, total) ?? 0,
       lastAssessed,
       poam: poamBySsp.get(ssp.uuid) ?? { open: 0, overdue: 0 },
+      hasPoam: poamBySsp.has(ssp.uuid),
     };
   });
   return { cutoff, totals, bySsp };

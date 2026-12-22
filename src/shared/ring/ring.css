@@ -1,0 +1,207 @@
+/* The astrolabe ring (ADR-0076). Tier 2 (ADR-0010): only existing tokens. The room for it counts, not the window: the
+   sidebar may be open. `.ring-frame` goes around the ring and its list. */
+.ring-frame {
+  container-type: inline-size;
+}
+
+.ring {
+  display: block;
+  width: 100%;
+  aspect-ratio: 810 / 430;
+  font-family: var(--font-sans);
+}
+
+.ring-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 80;
+}
+
+.ring-track,
+.ring-implemented,
+.ring-partly {
+  fill: none;
+  stroke-width: 34;
+}
+
+.ring-track {
+  stroke: color-mix(in srgb, var(--color-border) 55%, transparent);
+}
+
+.ring-implemented {
+  stroke: var(--color-ok);
+}
+
+.ring-hatch {
+  fill: none;
+  stroke: var(--color-ok);
+  stroke-width: 2;
+}
+
+.ring-segment {
+  cursor: default;
+  outline: none;
+}
+
+a.ring-segment {
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.ring-segment:hover .ring-track,
+.ring-segment:focus-visible .ring-track {
+  stroke: color-mix(in srgb, var(--color-accent-bronze-bright) 55%, transparent);
+}
+
+.ring-segment:hover .ring-title,
+.ring-segment:focus-visible .ring-title {
+  text-decoration: underline;
+}
+
+.ring-segment:focus-visible .ring-hit {
+  stroke: color-mix(in srgb, var(--color-accent-bronze-bright) 40%, transparent);
+}
+
+.ring-scale {
+  fill: none;
+  stroke: var(--color-accent-bronze);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+.ring-leader {
+  fill: none;
+  stroke: var(--color-accent-bronze);
+  stroke-width: 1;
+  opacity: 0.45;
+}
+
+.ring-mark {
+  fill: var(--color-error);
+  stroke: var(--color-bg);
+  stroke-width: 1.5;
+}
+
+.ring-mark-unplanned {
+  fill: var(--color-bg);
+  stroke: var(--color-error);
+  stroke-width: 2.5;
+}
+
+.ring-mark-count {
+  fill: var(--color-bg-elevated);
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.ring-title {
+  fill: var(--color-text);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.ring-detail {
+  fill: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.ring-middle-title,
+.ring-middle-value,
+.ring-middle-label {
+  fill: var(--color-text);
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.ring-middle-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ring-middle-value {
+  font-size: 46px;
+  font-weight: 700;
+}
+
+.ring-middle-label {
+  fill: var(--color-text-muted);
+  font-size: 14px;
+}
+
+/* The guardian: three rounds, as Talos made around Crete, then he rests at the top. */
+.ring-guard {
+  fill: var(--color-accent-bronze-bright);
+  pointer-events: none;
+  animation: ring-round 9s 1.1s 3 ease-in-out;
+}
+
+.ring-guard :first-child {
+  opacity: 0.3;
+}
+
+.ring-implemented,
+.ring-partly {
+  stroke-dasharray: 1;
+  animation: ring-fill 1s ease-out;
+}
+
+@keyframes ring-fill {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes ring-round {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-guard,
+  .ring-implemented,
+  .ring-partly {
+    animation: none;
+  }
+}
+
+.ring-list {
+  display: none;
+}
+
+/* Little room: only the middle square of the drawing is shown, the names become a list. */
+@container (max-width: 680px) {
+  .ring {
+    aspect-ratio: 1;
+    max-width: 430px;
+    margin: 0 auto;
+  }
+
+  .ring-name {
+    display: none;
+  }
+
+  .ring-list {
+    display: block;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ring-list li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 0.75rem;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .ring-list span {
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+  }
+}

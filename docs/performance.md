@@ -26,6 +26,11 @@ Decision IDs: ADR-0002, ADR-0074.
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
 
+## Dashboard ring (ADR-0076, v0.33.0, 2026-12-22)
+- **Compute:** O(SSPs × top-level groups) on top of the existing tiles, memoized; 500 SSPs with 50 groups < 100 ms (TEST-DASH-08).
+- **Bundle (gzip):** dashboard chunk 127.7 → 132.7 KB; app shell 136.0 → 136.5 KB (texts).
+- **PNG export:** 3,840 px wide in about 0.3 to 1.2 s, about 0.6 MB.
+
 ## Starchart (ADR-0075, v0.31.0, 2026-12-22)
 - **Bundle (gzip):** a lazy page chunk of 14 KB; app shell unchanged but for its texts.
 - **Grundschutz++ with both BSI mappings** (all 1,935 stars, 1,804 lines, 1360 × 845 px, *without* a GPU): main thread per frame

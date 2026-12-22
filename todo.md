@@ -14,11 +14,8 @@ Effort: S / M / L
 For all: tokens of ADR-0010/0020 in both themes, readable without colour alone, `prefers-reduced-motion`, size budget (ADR-0074). Animation only
 in the ring and the starchart; editors and long tables stay calm. Check the dark theme and narrow windows first: the ideas come from the light desktop view.
 
-- [ ] **1. Dashboard: "the guardian's watch" (M–L).** Today one scrolls through separate bar charts to learn how things stand.
-  - The astrolabe ring of the starchart as centrepiece: one segment per SSP, filled by its implemented controls, open findings as red marks on the rim.
-  - Beside it three or four large figures: implemented, assessed, open and overdue.
-  - The bar charts stay below as detail; PNG export as in the starchart.
-  - To decide: how many SSPs the ring can show, and how to combine more (e.g. by SSP group).
+- [x] **1. Dashboard: "the guardian's watch" (M–L).** **Done** (ADR-0076, v0.33.0): ring of up to 24 SSPs, above that by SSP group; four figures;
+  PNG export; readable chart tooltips in the dark theme; sidebar closed at the start in narrow windows. TEST-DASH-08…11.
 - [ ] **2. List pages: one row design (S–M).** SSP rows show only title, "(user)" and a bin; POA&M rows wrap unevenly.
   - One shared row for all lists: title, small progress bar where there is progress, status, last change; delete in a menu.
 - [ ] **3. SSP page: the state first (M).** It opens with UUIDs and version numbers; the implementation status is small grey text.

@@ -222,7 +222,7 @@ h1::before {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: -2rem -1.5rem auto -1.5rem;
+  inset: -2rem -1.25rem auto; /* not wider than the page: a narrow window would scroll sideways */
   height: 5.5rem;
   background: radial-gradient(ellipse at center, var(--color-accent-bronze) 0%, transparent 72%);
   opacity: 0.14;

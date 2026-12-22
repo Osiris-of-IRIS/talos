@@ -1,0 +1,186 @@
+// Dashboard tile "Risk Coverage": how far the elementary threats are covered, on average per SSP.
+// Decision IDs: ADR-0035, ADR-0034, ADR-0039.
+import { useEffect, useMemo, useState } from 'react';
+import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
+import type { StoredArtifact } from '@/data/db';
+import { loadThreatCatalog } from '@/data/threatCatalogLoader';
+import type { Catalog } from '@/models/catalog';
+import type { SystemSecurityPlan } from '@/models/ssp';
+import type { ThreatCatalogEntry } from '@/models/threatCatalog';
+import { CollapsibleSection } from '@/shared/CollapsibleSection';
+import { useI18n } from '@/shared/i18n';
+import { useToast } from '@/shared/toast';
+import { upstreamErrorMessage, upstreamWarningMessage } from '@/shared/upstreamMessages';
+import { TOOLTIP_STYLE } from './chartStyle';
+import { computeRiskCoverage, RISK_BUCKETS, type RiskBucket } from './riskCoverage';
+
+const RISK_BUCKET_LABEL_KEY: Record<RiskBucket, string> = {
+  unmapped: 'dashboard_risk_status_unmapped',
+  uncovered: 'dashboard_risk_status_uncovered',
+  partial: 'dashboard_risk_status_partial',
+  baseline: 'dashboard_risk_status_baseline',
+  full: 'dashboard_risk_status_full',
+};
+
+// Distinct from Control Coverage's palette on purpose (ADR-0035): uncovered is the one true
+// "risk exists, nothing addresses it" alarm signal (error/red); unmapped is a data/tooling gap
+// ("can't assess this"), not itself a security failure, so it stays neutral muted rather than
+// competing with uncovered for the same alarm color.
+const RISK_BUCKET_COLOR: Record<RiskBucket, string> = {
+  full: 'var(--color-ok)',
+  baseline: 'var(--color-catalog)',
+  partial: 'var(--color-warning)',
+  uncovered: 'var(--color-error)',
+  unmapped: 'var(--color-text-muted)',
+};
+
+/** Custom Pie label (Recharts' default `label` renderer needs an explicit fill to stay readable
+ * in the dark theme, and explicit positioning to keep the value clear of the slice itself —
+ * standard "labelled pie slice" geometry: place the text just outside outerRadius, along the
+ * slice's midpoint angle. */
+function renderPieValueLabel(props: {
+  cx?: number;
+  cy?: number;
+  midAngle?: number;
+  outerRadius?: number;
+  value?: number;
+}) {
+  const cx = props.cx ?? 0;
+  const cy = props.cy ?? 0;
+  const midAngle = props.midAngle ?? 0;
+  const outerRadius = props.outerRadius ?? 0;
+  const value = props.value ?? 0;
+  const RADIAN = Math.PI / 180;
+  const radius = outerRadius + 18;
+  const x = cx + radius * Math.cos(-midAngle * RADIAN);
+  const y = cy + radius * Math.sin(-midAngle * RADIAN);
+  return (
+    <text
+      x={x}
+      y={y}
+      fill="var(--color-text)"
+      textAnchor={x > cx ? 'start' : 'end'}
+      dominantBaseline="central"
+    >
+      {value}
+    </text>
+  );
+}
+
+interface Props {
+  ssps: StoredArtifact<SystemSecurityPlan>[];
+  catalogs: StoredArtifact<Catalog>[];
+}
+
+export function RiskCoverageTile({ ssps, catalogs }: Props) {
+  const { t } = useI18n();
+  const { showToast } = useToast();
+  const [threats, setThreats] = useState<ThreatCatalogEntry[]>([]);
+  // Non-silent failure (ADR-0039): an empty Risk chart must say *why* it is empty.
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    void loadThreatCatalog()
+      .then((loaded) => {
+        setThreats(loaded.rows);
+        const warning = upstreamWarningMessage(t, loaded);
+        if (warning) showToast(warning, 'warning');
+      })
+      .catch((e: unknown) => {
+        setLoadFailed(true);
+        showToast(upstreamErrorMessage(t, e), 'error');
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const coverage = useMemo(() => computeRiskCoverage(threats, catalogs, ssps), [threats, catalogs, ssps]);
+  const chartData = RISK_BUCKETS.map((bucket) => ({
+    bucket,
+    label: t(RISK_BUCKET_LABEL_KEY[bucket]),
+    value: Math.round(coverage.workspaceAverages[bucket] * 10) / 10,
+  }));
+
+  return (
+    <section>
+      <h2>{t('dashboard_risk_heading')}</h2>
+      <p>{t('dashboard_risk_desc')}</p>
+
+      {loadFailed && (
+        <p
+          data-testid="dashboard-risk-load-error"
+          role="alert"
+          style={{ color: 'var(--color-error)' }}
+        >
+          ⚠ {t('dashboard_risk_load_error')}
+        </p>
+      )}
+
+      {ssps.length === 0 && (
+        <p data-testid="dashboard-risk-empty-state">📂 {t('ssp_empty')}</p>
+      )}
+
+      {ssps.length > 0 && (
+        <>
+          <h3>{t('dashboard_risk_totals_heading')}</h3>
+          <div
+            role="img"
+            aria-label={t('dashboard_risk_chart_aria')}
+            style={{ width: '100%', height: 300 }}
+            data-testid="dashboard-risk-chart"
+          >
+            <ResponsiveContainer width="100%" height="100%" minWidth={240} minHeight={260}>
+              <PieChart margin={{ top: 20, bottom: 20, left: 40, right: 40 }}>
+                <Tooltip {...TOOLTIP_STYLE} />
+                <Legend />
+                <Pie
+                  data={chartData}
+                  dataKey="value"
+                  nameKey="label"
+                  outerRadius="60%"
+                  label={renderPieValueLabel}
+                  labelLine
+                  isAnimationActive={false}
+                >
+                  {chartData.map((d) => (
+                    <Cell key={d.bucket} fill={RISK_BUCKET_COLOR[d.bucket]} />
+                  ))}
+                </Pie>
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+
+          <CollapsibleSection
+            testId="dashboard-risk-by-ssp"
+            isOpen={open}
+            onToggle={() => setOpen((o) => !o)}
+            summary={t('dashboard_risk_by_ssp_heading')}
+          >
+            <table data-testid="dashboard-risk-table">
+              <thead>
+                <tr>
+                  <th>{t('dashboard_table_col_ssp')}</th>
+                  {RISK_BUCKETS.map((bucket) => (
+                    <th key={bucket}>{t(RISK_BUCKET_LABEL_KEY[bucket])}</th>
+                  ))}
+                  <th>{t('dashboard_table_col_total')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {coverage.bySsp.map((row) => (
+                  <tr key={row.uuid} data-testid={`dashboard-risk-row-${row.uuid}`}>
+                    <td>{row.title}</td>
+                    {RISK_BUCKETS.map((bucket) => (
+                      <td key={bucket}>{row.counts[bucket]}</td>
+                    ))}
+                    <td>{row.total}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </CollapsibleSection>
+        </>
+      )}
+    </section>
+  );
+}

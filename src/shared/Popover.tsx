@@ -1,5 +1,6 @@
 // A button with a panel below it. Closes on Escape and on a click elsewhere. Decision IDs: ADR-0075.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import './popover.css';
 
 interface Props {
   /** `data-testid` of the panel; the button's is `<name>-toggle`. */
@@ -27,12 +28,12 @@ export function Popover({ name, label, children }: Props) {
     button.current?.focus();
   };
   return (
-    <div ref={root} className="starchart-popover-anchor" onKeyDown={(e) => e.key === 'Escape' && open && close()}>
+    <div ref={root} className="popover-anchor" onKeyDown={(e) => e.key === 'Escape' && open && close()}>
       <button ref={button} type="button" aria-expanded={open} data-testid={`${name}-toggle`} onClick={() => setOpen(!open)}>
         {label} {open ? '▴' : '▾'}
       </button>
       {open && (
-        <div className="starchart-popover starchart-panel" data-testid={name}>
+        <div className="popover floating-panel" data-testid={name}>
           {children(close)}
         </div>
       )}

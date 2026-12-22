@@ -149,7 +149,10 @@ control that another one requires comes first, then by BSI effort (0 first, then
 Set the owner, due date and status per item; lists show open, overdue and closed counts. Details:
 ADR-0059.
 
-The **Dashboard**'s Assessment State tile shows, per SSP, how many required controls were satisfied or
+The **Dashboard** opens with a ring of all SSPs: how much of each is implemented, and its open and overdue POA&M items as
+marks on the rim. With more than 24 SSPs it shows SSP groups; click one to open it. The ring can be saved as a PNG (ADR-0076).
+
+The Assessment State tile shows, per SSP, how many required controls were satisfied or
 not satisfied in their latest assessment within the last N months (set in ⚙️ Settings), how many are
 outdated or never assessed, and the open and overdue POA&M items. Details: ADR-0060.
 
