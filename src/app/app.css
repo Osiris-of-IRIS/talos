@@ -216,13 +216,17 @@ h1 {
   background-repeat: no-repeat;
   background-position: bottom left;
   background-size: 100% 3px;
+  /* Long German words must break in a narrow window. */
+  max-width: 100%;
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 
 h1::before {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: -2rem -1.5rem auto -1.5rem;
+  inset: -2rem -1.25rem auto; /* not wider than the page: a narrow window would scroll sideways */
   height: 5.5rem;
   background: radial-gradient(ellipse at center, var(--color-accent-bronze) 0%, transparent 72%);
   opacity: 0.14;
@@ -267,6 +271,15 @@ a:focus-visible {
 a:focus-visible {
   outline: 2px solid var(--color-accent-bronze-bright);
   outline-offset: 2px;
+}
+
+/* A file field is wider than a phone, and a fieldset as wide as its content, unless told otherwise. */
+input[type='file'] {
+  max-width: 100%;
+}
+
+fieldset {
+  min-width: 0;
 }
 
 /* ----------------------------------------------------------------------------- buttons */
@@ -571,15 +584,15 @@ main > ul > li {
   box-shadow: 0 1px 2px var(--color-shadow);
 }
 
-/* Domain accents by artifact type (ADR-0010), keyed off existing data-testid hooks —
-   no component markup changes required. */
-[data-testid='compdef-item'],
-[data-testid='ssp-item'] {
-  border-left-color: var(--color-impl);
+/* A table that needs more room than a narrow window has: it scrolls, not the page. */
+.table-scroll {
+  overflow-x: auto;
 }
 
-[data-testid='catalog-item'] {
-  border-left-color: var(--color-catalog);
+/* What is wrong, in a list row or a summary (ADR-0077): the symbol beside it says so without colour. */
+.list-alarm {
+  color: var(--color-error);
+  font-weight: 600;
 }
 
 /* Generic "this links to read-only imported content" treatment (ADR-0010/0014), reused by any

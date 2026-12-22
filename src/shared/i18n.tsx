@@ -22,7 +22,7 @@ function interpolate(template: string, params?: TranslateParams): string {
   );
 }
 
-interface I18nContextValue {
+export interface I18nContextValue {
   /** The language shown. While another one loads, still the previous one. */
   language: Language;
   /** A chosen language whose texts could not be loaded. */

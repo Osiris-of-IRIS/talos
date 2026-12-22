@@ -1,6 +1,6 @@
 # ADR-0060: Dashboard Assessment State — Latest Finding per Control, Current for N Months
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0076 (a share of 100 % means all controls, 0 % none)
 - **Date:** 2026-12-21
 - **Deciders:** Product owner (2026-12-20, ticket #11 Q5: "make the assessment deadline configurable in
   settings (including their import/export) and use your default [12 months]; any number of months, a

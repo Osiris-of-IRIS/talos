@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import { useI18n } from '@/shared/i18n';
 import type { StarGraph } from './graph';
+import '@/shared/popover.css';
 
 const LIMIT = 8;
 
@@ -50,7 +51,7 @@ export function StarFinder({ graph, onShow }: { graph: StarGraph; onShow: (star:
         onChange={(e) => setQuery(e.target.value)}
       />
       {query.trim() && (
-        <ul className="starchart-popover starchart-panel">
+        <ul className="popover floating-panel">
           {found.length === 0 && (
             <li className="starchart-muted" data-testid="starchart-find-none">
               {t('starchart_find_none')} {hidden && t('starchart_find_hidden')}

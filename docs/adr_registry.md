@@ -33,7 +33,7 @@ the order decisions were made.
 | [ADR-0026](adr/ADR-0026-ssp-bootstrap-methodology.md) | SSP Bootstrap Assistant — Asset Model, Target-Object-Category Hierarchy & Generation Methodology | Approved — amended by ADR-0042 (shipped example can be merged; uploads still replace) and on 2026-12-06 (Generate waits for the category hierarchy); `bootstrap-source` namespaced by ADR-0044; §1 and §7 superseded by ADR-0053 (baseline profiles, update/recreate re-runs); §2 amended by ADR-0056 (information types) | ADR-0026 |
 | [ADR-0027](adr/ADR-0027-bulk-artifact-selection.md) | Bulk Artifact Selection — Multi-Delete & Zip/CSV Bundle Download | Approved | ADR-0027 |
 | [ADR-0028](adr/ADR-0028-detail-editor-visual-unification.md) | Detail/Editor Visual Unification — Full-Width Nested Boxes, SSP Control\|Implementation Table, By-Component Description Prefill | Approved — amended by ADR-0047 (SSP sections are tabs) | ADR-0028 |
-| [ADR-0029](adr/ADR-0029-sidebar-navigation-branding.md) | Sidebar Navigation, Logo Branding, Configurable Hero Background | Approved — amended by ADR-0074 (WebP) | ADR-0029 |
+| [ADR-0029](adr/ADR-0029-sidebar-navigation-branding.md) | Sidebar Navigation, Logo Branding, Configurable Hero Background | Approved — amended by ADR-0074 (WebP), 2026-12-22 (closed at the start in a narrow window) | ADR-0029 |
 | [ADR-0030](adr/ADR-0030-expanded-markup-rendering.md) | Expanded OSCAL Markup Rendering — Full Metaschema Subset | Approved | ADR-0030 |
 | [ADR-0031](adr/ADR-0031-asset-inventory-oscal-alignment.md) | Asset Inventory Data Structure — OSCAL Alignment & Inventory-Item Generation | Approved | ADR-0031 |
 | [ADR-0032](adr/ADR-0032-profile-tailoring.md) | OSCAL Profile CRUD, Tailoring Model & the Profile Creation Assistant | Approved — §1/§5/§6 amended by ADR-0047 (merge groups and alters editable); §5 amended by ADR-0050 (modify applied at resolution) | ADR-0032 |
@@ -80,6 +80,8 @@ the order decisions were made.
 | [ADR-0073](adr/ADR-0073-using-mapping-collections.md) | Using Mapping Collections — Related Controls, Compliance with Other Standards (ticket #15) | Approved — amends ADR-0034, ADR-0071; amended by ADR-0075 | ADR-0073 |
 | [ADR-0074](adr/ADR-0074-size-budget.md) | Size Budget of the First Load | Approved — amends ADR-0012, ADR-0029, ADR-0048 | ADR-0074 |
 | [ADR-0075](adr/ADR-0075-starchart.md) | Starchart — Catalogs, Profiles and Mappings as a Night Sky | Approved — amends ADR-0071, ADR-0073 | ADR-0075 |
+| [ADR-0076](adr/ADR-0076-dashboard-ring.md) | The Guardian's Watch — a Ring of All SSPs on Top of the Dashboard | Approved — amends ADR-0034, ADR-0060 | ADR-0076 |
+| [ADR-0077](adr/ADR-0077-one-list-design.md) | One Design for All Document Lists | Approved — amends ADR-0010, ADR-0027 | ADR-0077 |
 
 ## Notes
 

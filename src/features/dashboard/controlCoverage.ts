@@ -66,6 +66,13 @@ export function controlBucket(requirement: SspImplementedRequirement): CoverageB
   return worst as CoverageBucket;
 }
 
+/** What counts as implemented, wherever a share is shown (ADR-0076 §1): not applicable is left out. */
+export const implementationShare = ({ counts, total }: Pick<SspControlCoverage, 'counts' | 'total'>) => ({
+  implemented: counts.implemented,
+  partly: counts.partial + counts.alternative,
+  total: total - counts['not-applicable'],
+});
+
 /** Workspace-wide totals + one row per SSP (ADR-0034 — a totals-only view isn't enough for a
  * manager comparing systems). O(SSPs × requirements × by-components), a single linear pass. */
 export function computeControlCoverage(

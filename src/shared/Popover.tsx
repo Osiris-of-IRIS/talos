@@ -1,14 +1,17 @@
 // A button with a panel below it. Closes on Escape and on a click elsewhere. Decision IDs: ADR-0075.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import './popover.css';
 
 interface Props {
   /** `data-testid` of the panel; the button's is `<name>-toggle`. */
   name: string;
   label: ReactNode;
+  /** For a label that is only a symbol: spoken, and as a tooltip. It has no arrow then. */
+  spoken?: string;
   children: (close: () => void) => ReactNode;
 }
 
-export function Popover({ name, label, children }: Props) {
+export function Popover({ name, label, spoken, children }: Props) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -27,12 +30,12 @@ export function Popover({ name, label, children }: Props) {
     button.current?.focus();
   };
   return (
-    <div ref={root} className="starchart-popover-anchor" onKeyDown={(e) => e.key === 'Escape' && open && close()}>
-      <button ref={button} type="button" aria-expanded={open} data-testid={`${name}-toggle`} onClick={() => setOpen(!open)}>
-        {label} {open ? '▴' : '▾'}
+    <div ref={root} className="popover-anchor" onKeyDown={(e) => e.key === 'Escape' && open && close()}>
+      <button ref={button} type="button" aria-expanded={open} aria-label={spoken} title={spoken} data-testid={`${name}-toggle`} onClick={() => setOpen(!open)}>
+        {label}{!spoken && (open ? ' ▴' : ' ▾')}
       </button>
       {open && (
-        <div className="starchart-popover starchart-panel" data-testid={name}>
+        <div className="popover floating-panel" data-testid={name}>
           {children(close)}
         </div>
       )}

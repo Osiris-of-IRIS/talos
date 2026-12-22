@@ -89,6 +89,16 @@ export function publishedVersionOf<E extends PublishedEntryLike>(
   return { entry, state };
 }
 
+// Making one costs far more than using it, and a list has a date per row.
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
+function dateFormat(language: string): Intl.DateTimeFormat {
+  const known = dateFormats.get(language);
+  if (known) return known;
+  const format = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' });
+  dateFormats.set(language, format);
+  return format;
+}
+
 /**
  * An OSCAL timestamp as a date in the UI language (UTC, so everyone sees the publisher's day);
  * the text as written when it does not parse. The fraction is dropped before parsing: BSI writes
@@ -98,7 +108,7 @@ export function formatVersionDate(ts: string | undefined, language: string): str
   if (!ts) return '';
   const ms = Date.parse(ts.trim().replace(/\.\d+(?=Z|[+-]\d{2}:\d{2}$)/i, ''));
   if (Number.isNaN(ms)) return ts;
-  return new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' }).format(ms);
+  return dateFormat(language).format(ms);
 }
 
 /** Workspace type of a library `artifactType`, if the workspace can hold it. */

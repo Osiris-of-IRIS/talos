@@ -26,6 +26,18 @@ Decision IDs: ADR-0002, ADR-0074.
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
 
+## Document lists (ADR-0077, v0.34.0, 2026-12-22)
+- **500 SSPs** in the development build: rows after about 2.0 s, bars after 2.6 s (v0.33.0: 1.5 s, without state). The first version
+  took far longer: every loading step drew all rows, each with a date formatter of its own. Rows are memoized now (TEST-LIST-02);
+  a list page must pass the same `row` function as long as nothing changes.
+- **Known limit:** many copies of the *same* document are slow to compare (O(n²), ADR-0043): 500 SSPs, 83 of each, take about 4 s.
+- **Bundle (gzip):** the shared list chunk has 2.8 KB; app shell 136.5 → 136.7 KB.
+
+## Dashboard ring (ADR-0076, v0.33.0, 2026-12-22)
+- **Compute:** O(SSPs × top-level groups) on top of the existing tiles, memoized; 500 SSPs with 50 groups < 100 ms (TEST-DASH-08).
+- **Bundle (gzip):** dashboard chunk 127.7 → 132.7 KB; app shell 136.0 → 136.5 KB (texts).
+- **PNG export:** 3,840 px wide in about 0.3 to 1.2 s, about 0.6 MB.
+
 ## Starchart (ADR-0075, v0.31.0, 2026-12-22)
 - **Bundle (gzip):** a lazy page chunk of 14 KB; app shell unchanged but for its texts.
 - **Grundschutz++ with both BSI mappings** (all 1,935 stars, 1,804 lines, 1360 × 845 px, *without* a GPU): main thread per frame

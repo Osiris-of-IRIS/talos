@@ -2,7 +2,7 @@
 // have a current satisfied / not-satisfied finding, an outdated one or none, the newest assessment
 // date and the open/overdue POA&M items. "Current" = the setting `assessment.currentForMonths`.
 // Decision IDs: ADR-0060, ADR-0034.
-import { useEffect, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BarChart,
@@ -15,18 +15,13 @@ import {
   LabelList,
 } from 'recharts';
 import { useI18n } from '@/shared/i18n';
-import { useUserSettings } from '@/shared/useUserSettings';
 import { CollapsibleSection } from '@/shared/CollapsibleSection';
-import { useAssessmentPlansStore } from '@/features/assessmentPlans/store';
-import { useAssessmentResultsStore } from '@/features/assessmentResults/store';
-import { usePoamsStore } from '@/features/poams/store';
-import type { StoredArtifact } from '@/data/db';
-import type { SystemSecurityPlan } from '@/models/ssp';
 import {
   ASSESSMENT_BUCKETS,
-  computeAssessmentState,
   type AssessmentBucket,
+  type AssessmentState,
 } from './assessmentState';
+import { AXIS_TICK, TOOLTIP_NUMBER } from './chartStyle';
 
 const LABEL_KEY: Record<AssessmentBucket, string> = {
   satisfied: 'dashboard_assessment_satisfied',
@@ -43,29 +38,15 @@ const COLOR: Record<AssessmentBucket, string> = {
 };
 
 interface Props {
-  ssps: StoredArtifact<SystemSecurityPlan>[];
-  isRequired: (ssp: StoredArtifact<SystemSecurityPlan>, controlId: string) => boolean;
+  state: AssessmentState;
+  /** How long a finding is current, from the settings. */
+  months: number;
+  hasResults: boolean;
 }
 
-export function AssessmentStateTile({ ssps, isRequired }: Props) {
+export function AssessmentStateTile({ state, months, hasResults }: Props) {
   const { t } = useI18n();
-  const settings = useUserSettings();
-  const months = settings.assessment.currentForMonths;
-  const { items: plans, load: loadPlans } = useAssessmentPlansStore();
-  const { items: results, load: loadResults } = useAssessmentResultsStore();
-  const { items: poams, load: loadPoams } = usePoamsStore();
   const [open, setOpen] = useState(false);
-  useEffect(() => {
-    void loadPlans();
-    void loadResults();
-    void loadPoams();
-  }, [loadPlans, loadResults, loadPoams]);
-
-  const today = new Date().toISOString().slice(0, 10);
-  const state = useMemo(
-    () => computeAssessmentState({ ssps, isRequired, results, plans, poams, months, today }),
-    [ssps, isRequired, results, plans, poams, months, today],
-  );
   const chartData = ASSESSMENT_BUCKETS.map((bucket) => ({
     bucket,
     label: t(LABEL_KEY[bucket]),
@@ -82,11 +63,11 @@ export function AssessmentStateTile({ ssps, isRequired }: Props) {
           <Link to="/settings">{t('dashboard_assessment_change')}</Link>
         </small>
       </p>
-      {ssps.length === 0 ? (
+      {state.bySsp.length === 0 ? (
         <p data-testid="dashboard-assessment-empty">📂 {t('ssp_empty')}</p>
       ) : (
         <>
-          {results.length === 0 && (
+          {!hasResults && (
             <p data-testid="dashboard-assessment-no-results">
               {t('dashboard_assessment_no_results')}{' '}
               <Link to="/assessment-plans">📋 {t('landing_feature_assessment_plans')}</Link>
@@ -98,11 +79,11 @@ export function AssessmentStateTile({ ssps, isRequired }: Props) {
             style={{ width: '100%', height: 260 }}
             data-testid="dashboard-assessment-chart"
           >
-            <ResponsiveContainer width="100%" height="100%" minWidth={300} minHeight={220}>
+            <ResponsiveContainer width="100%" height="100%" minWidth={240} minHeight={220}>
               <BarChart data={chartData} margin={{ top: 20, right: 20, bottom: 20, left: 0 }}>
-                <XAxis dataKey="label" tick={{ fill: 'var(--color-text)' }} />
-                <YAxis allowDecimals={false} tick={{ fill: 'var(--color-text)' }} />
-                <Tooltip />
+                <XAxis dataKey="label" tick={AXIS_TICK} />
+                <YAxis allowDecimals={false} tick={AXIS_TICK} />
+                <Tooltip {...TOOLTIP_NUMBER} />
                 <Bar dataKey="value" isAnimationActive={false}>
                   {chartData.map((d) => (
                     <Cell key={d.bucket} fill={COLOR[d.bucket]} />

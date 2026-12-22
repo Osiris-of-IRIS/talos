@@ -212,6 +212,18 @@
   linked_adr_ids: ["ADR-0075", "ADR-0071", "ADR-0073", "ADR-0010", "ADR-0020"]
   linked_test_ids: ["TEST-STAR-01", "TEST-STAR-02", "TEST-STAR-03", "TEST-STAR-04", "TEST-STAR-05", "TEST-STAR-06", "TEST-SMOKE-E2E-01"]
 
+- id: PLAT-015
+  title: "One design for all document lists"
+  user_story: "As a user, I want to see in every list how my documents stand and not delete one by accident."
+  acceptance_criteria:
+    - "The eight lists of OSCAL documents share one row: title, status, progress, last change and a menu that is always in the same place (ADR-0077 §2)."
+    - "Progress for SSPs (same numbers as the dashboard's ring), results and POA&Ms (§3); only what needs attention or tells documents apart is named (§4)."
+    - "Deleting is in the menu and asks first; the keyboard focus stays in the list (§6)."
+    - "Bulk actions leave out what a run filter hides (§7). No list is wider than a 360 px window."
+  status: "Implemented"
+  linked_adr_ids: ["ADR-0077", "ADR-0010", "ADR-0027", "ADR-0076"]
+  linked_test_ids: ["TEST-LIST-01", "TEST-LIST-02", "TEST-LIST-03"]
+
 - id: PLAT-014
   title: "Small first load, checked in CI"
   user_story: "As a user, I want TALOS to open quickly also on a slow connection."
@@ -428,3 +440,17 @@
   scope_note: "Ticket #11d (2026-12-21, ADR-0060, v0.18.0). src/features/dashboard/assessmentState.ts, AssessmentStateTile.tsx; setting in src/models/userSettings.ts, field in src/features/settings/AssessmentMonthsField.tsx."
   linked_adr_ids: ["ADR-0006", "ADR-0011", "ADR-0060", "ADR-0041"]
   linked_test_ids: ["TEST-WORKFLOW-E2E-01", "TEST-DASH-03", "TEST-DASH-04"]
+
+- id: DASH-004
+  title: "Dashboard: the state at a glance"
+  user_story: "As a manager, I want one picture that shows how things stand and where to look first."
+  acceptance_criteria:
+    - "A ring with one segment per SSP, filled by its implemented controls; open and overdue POA&M items as marks of different shape; a hollow mark for failed controls without a POA&M (ADR-0076 §1)."
+    - "Four figures: implemented, assessed, open, overdue; every SSP counts once."
+    - "More than 24 SSPs are combined by SSP group; a click opens a group, a segment of an SSP leads to it (§2)."
+    - "Usable by keyboard and screen reader, in both themes and in a narrow window; no movement with prefers-reduced-motion (§3, §4)."
+    - "The ring can be saved as a PNG with a transparent or black background (§5)."
+  status: "Implemented"
+  linked_adr_ids: ["ADR-0076", "ADR-0034", "ADR-0037", "ADR-0060", "ADR-0010", "ADR-0020"]
+  linked_test_ids: ["TEST-DASH-08", "TEST-DASH-09", "TEST-DASH-10", "TEST-DASH-11"]
+

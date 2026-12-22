@@ -1,0 +1,25 @@
+/* A share as a small bar (ADR-0077), in the colours of the ring. */
+.progress {
+  display: block;
+}
+
+.progress small {
+  display: block;
+  white-space: nowrap;
+}
+
+.progress-bar {
+  display: flex;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-border) 70%, transparent);
+}
+
+.progress-bar [data-part='done'] {
+  background: var(--color-ok);
+}
+
+.progress-bar [data-part='partly'] {
+  background: repeating-linear-gradient(45deg, var(--color-ok) 0 2px, transparent 2px 5px);
+}

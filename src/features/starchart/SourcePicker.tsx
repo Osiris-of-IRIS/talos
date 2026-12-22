@@ -2,7 +2,7 @@
 // Decision IDs: ADR-0075 §1.
 import { useState } from 'react';
 import { useI18n } from '@/shared/i18n';
-import { Popover } from './Popover';
+import { Popover } from '@/shared/Popover';
 
 export interface SourceOption {
   uuid: string;

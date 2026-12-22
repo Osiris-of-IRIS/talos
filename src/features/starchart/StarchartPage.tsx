@@ -13,11 +13,11 @@ import type { OscalArtifact } from '@/models/oscalBase';
 import type { Profile } from '@/models/profile';
 import { useI18n } from '@/shared/i18n';
 import { logger } from '@/shared/logger';
+import { PngExportMenu, type PngBackground } from '@/shared/PngExportMenu';
 import { useToast } from '@/shared/toast';
 import { buildStarGraph, defaultDocuments, LINK_KINDS, MAPPING_KINDS, type EdgeKind } from './graph';
 import { layoutStars } from './layout';
 import { readSelection, starchartPath } from './path';
-import { Popover } from './Popover';
 import { SourcePicker, type SourceOption } from './SourcePicker';
 import { StarCanvas, type StarCanvasHandle } from './StarCanvas';
 import { StarCard, Swatch } from './StarCard';
@@ -141,7 +141,7 @@ export function StarchartPage() {
     canvas.current?.show(star);
   }, []);
 
-  const exportPng = async (background: 'transparent' | 'black') => {
+  const exportPng = async (background: PngBackground) => {
     const start = performance.now();
     try {
       const blob = await canvas.current!.toPng(background);
@@ -149,7 +149,7 @@ export function StarchartPage() {
       logger.info('Starchart exported', ['ADR-0075'], { background, bytes: blob.size, durationMs: Math.round(performance.now() - start) });
     } catch (error) {
       logger.error('Starchart could not be exported', ['ADR-0075'], { background, error: String(error) });
-      showToast(t('starchart_export_failed'), 'error');
+      showToast(t('png_export_failed'), 'error');
     }
   };
 
@@ -211,36 +211,17 @@ export function StarchartPage() {
           ]}
         />
         {graph.stars.length > 0 && <StarFinder graph={graph} onShow={show} />}
-        {graph.stars.length > 0 && (
-          <Popover name="starchart-export" label={<>⭳ {t('starchart_export')}</>}>
-            {(close) =>
-              (['transparent', 'black'] as const).map((background) => (
-                <button
-                  key={background}
-                  type="button"
-                  className="starchart-choice"
-                  data-testid={`starchart-export-${background}`}
-                  onClick={() => {
-                    close();
-                    void exportPng(background);
-                  }}
-                >
-                  {t(`starchart_export_${background}`)}
-                </button>
-              ))
-            }
-          </Popover>
-        )}
+        {graph.stars.length > 0 && <PngExportMenu name="starchart" onExport={exportPng} />}
       </header>
 
       {graph.stars.length === 0 && (
-        <p className="starchart-empty starchart-panel" data-testid="starchart-empty">
+        <p className="starchart-empty floating-panel" data-testid="starchart-empty">
           {t(nothing ? 'starchart_nothing_loaded' : mappingSet.size > 0 ? 'starchart_only_unrelated' : 'starchart_empty')}
         </p>
       )}
 
       {(graph.stars.length > 0 || mappingSet.size > 0) && (
-        <section className="starchart-legend starchart-panel" aria-label={t('starchart_legend')} data-testid="starchart-legend">
+        <section className="starchart-legend floating-panel" aria-label={t('starchart_legend')} data-testid="starchart-legend">
           {present(MAPPING_KINDS).map(kindToggle)}
           {present(LINK_KINDS).map(kindToggle)}
           {graph.clusters.length > 0 && (
@@ -287,17 +268,17 @@ export function StarchartPage() {
         )}
       </div>
       {/* Always there for the canvas' description; visible on request. */}
-      <p id={helpId} className={help ? 'starchart-help starchart-panel' : 'sr-only'}>
+      <p id={helpId} className={help ? 'starchart-help floating-panel' : 'sr-only'}>
         {t('starchart_help')}
       </p>
 
       {hover && hover.star !== pinned && (
-        <aside className="starchart-card starchart-panel" style={cardPlace(hover, frame.current)} data-testid="starchart-card">
+        <aside className="starchart-card floating-panel" style={cardPlace(hover, frame.current)} data-testid="starchart-card">
           <StarCard graph={graph} star={hover.star} />
         </aside>
       )}
       {pinned !== null && (
-        <aside className="starchart-details starchart-panel" data-testid="starchart-details" key={pinned}>
+        <aside className="starchart-details floating-panel" data-testid="starchart-details" key={pinned}>
           <button type="button" className="starchart-close" aria-label={t('starchart_close')} onClick={() => setPinned(null)}>
             ✕
           </button>

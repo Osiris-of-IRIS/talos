@@ -6,8 +6,8 @@ export function PoamSummaryLine({ summary }: { summary: PoamSummary }) {
   const { t } = useI18n();
   return (
     <small data-testid="poam-summary">
-      {t('poam_summary_open', { count: String(summary.open) })} · ⏰{' '}
-      {t('poam_summary_overdue', { count: String(summary.overdue) })} · ✓{' '}
+      {t('poam_summary_open', { count: String(summary.open) })} ·{' '}
+      <span className={summary.overdue > 0 ? 'list-alarm' : undefined}>⏰ {t('poam_summary_overdue', { count: String(summary.overdue) })}</span> · ✓{' '}
       {t('poam_summary_closed', { count: String(summary.closed) })}
     </small>
   );

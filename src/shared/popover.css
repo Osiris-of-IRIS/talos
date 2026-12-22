@@ -1,0 +1,63 @@
+/* A button with a panel below it, and the look of panels that float over a drawing (ADR-0075, ADR-0076). */
+.floating-panel {
+  background: color-mix(in srgb, var(--color-bg-elevated) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in srgb, var(--color-border-strong) 55%, transparent);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 30px var(--color-shadow);
+}
+
+.popover-anchor {
+  position: relative;
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  width: min(26rem, 80vw);
+  max-height: 60vh;
+  overflow: auto;
+  margin: 0;
+  padding: 0.8rem;
+  list-style: none;
+}
+
+.popover > input {
+  width: 100%;
+}
+
+.popover a.popover-choice {
+  text-decoration: none;
+  color: var(--color-text);
+}
+
+.popover fieldset {
+  margin: 0.7rem 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.popover legend {
+  padding: 0;
+}
+
+.popover label {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+  cursor: pointer;
+}
+
+.popover li button,
+.popover-choice {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  padding: 0.35rem 0.4rem;
+}

@@ -299,42 +299,44 @@ export function AssetsListPage() {
             testIdPrefix="assets"
           />
 
-          <table>
-            <thead>
-              <tr>
-                <th>
-                  <input
-                    type="checkbox"
-                    checked={allSelected}
-                    onChange={() => selectAll(visibleAssets.map((a) => a.assetId))}
-                    aria-label={t('bulk_select_all')}
-                    data-testid="assets-select-all"
-                  />
-                </th>
-                <th>{t('assets_table_col_name')}</th>
-                <th>{t('assets_table_col_type')}</th>
-                <th>{t('assets_table_col_sensitivity')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visibleAssets.map((a) => (
-                <tr key={a.assetId} data-testid="assets-row">
-                  <td>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>
                     <input
                       type="checkbox"
-                      checked={selected.has(a.assetId)}
-                      onChange={() => toggleSelected(a.assetId)}
-                      aria-label={t('bulk_select_item', { title: a.name })}
-                      data-testid="assets-select-item"
+                      checked={allSelected}
+                      onChange={() => selectAll(visibleAssets.map((a) => a.assetId))}
+                      aria-label={t('bulk_select_all')}
+                      data-testid="assets-select-all"
                     />
-                  </td>
-                  <td>{a.name}</td>
-                  <td>{typesByUuid.get(a.assetType)?.title ?? a.assetType}</td>
-                  <td>{a.securitySensitivityLevel}</td>
+                  </th>
+                  <th>{t('assets_table_col_name')}</th>
+                  <th>{t('assets_table_col_type')}</th>
+                  <th>{t('assets_table_col_sensitivity')}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {visibleAssets.map((a) => (
+                  <tr key={a.assetId} data-testid="assets-row">
+                    <td>
+                      <input
+                        type="checkbox"
+                        checked={selected.has(a.assetId)}
+                        onChange={() => toggleSelected(a.assetId)}
+                        aria-label={t('bulk_select_item', { title: a.name })}
+                        data-testid="assets-select-item"
+                      />
+                    </td>
+                    <td>{a.name}</td>
+                    <td>{typesByUuid.get(a.assetType)?.title ?? a.assetType}</td>
+                    <td>{a.securitySensitivityLevel}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </>
       )}
     </main>

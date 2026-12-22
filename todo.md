@@ -14,13 +14,10 @@ Effort: S / M / L
 For all: tokens of ADR-0010/0020 in both themes, readable without colour alone, `prefers-reduced-motion`, size budget (ADR-0074). Animation only
 in the ring and the starchart; editors and long tables stay calm. Check the dark theme and narrow windows first: the ideas come from the light desktop view.
 
-- [ ] **1. Dashboard: "the guardian's watch" (M–L).** Today one scrolls through separate bar charts to learn how things stand.
-  - The astrolabe ring of the starchart as centrepiece: one segment per SSP, filled by its implemented controls, open findings as red marks on the rim.
-  - Beside it three or four large figures: implemented, assessed, open and overdue.
-  - The bar charts stay below as detail; PNG export as in the starchart.
-  - To decide: how many SSPs the ring can show, and how to combine more (e.g. by SSP group).
-- [ ] **2. List pages: one row design (S–M).** SSP rows show only title, "(user)" and a bin; POA&M rows wrap unevenly.
-  - One shared row for all lists: title, small progress bar where there is progress, status, last change; delete in a menu.
+- [x] **1. Dashboard: "the guardian's watch" (M–L).** **Done** (ADR-0076, v0.33.0): ring of up to 24 SSPs, above that by SSP group; four figures;
+  PNG export; readable chart tooltips in the dark theme; sidebar closed at the start in narrow windows. TEST-DASH-08…11.
+- [x] **2. List pages: one row design (S–M).** **Done** (ADR-0077, v0.34.0): one page and row for the eight document lists, with progress, status,
+  last change and a menu; deleting asks first; no page is wider than a phone. TEST-LIST-01…03.
 - [ ] **3. SSP page: the state first (M).** It opens with UUIDs and version numbers; the implementation status is small grey text.
   - Small progress ring (shared with 1) and key facts on top, coloured status labels on the controls, technical ids in the Metadata tab.
 - [ ] **4. Catalog page (S).** The groups are identical boxes.
@@ -30,6 +27,12 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 - [ ] **6. Finishing touches (S).**
   - Labels and fields aligned with space between them (e.g. SSP groups); the browser's file buttons styled (assets page).
   - One bronze icon set instead of mixed emoji; amends ADR-0011.
+
+**Follow-ups from the dashboard ring** (ADR-0076; accepted 2026-12-22, PO):
+
+- [ ] **Similar long names in the ring (S).** SSPs whose names start alike look the same once shortened: shorten in the middle.
+- [ ] **Sidebar on phones (S).** Opened in a narrow window it still squeezes the page: lay it over the page. The logo of the closed sidebar is tiny.
+- [ ] **Keyboard focus after opening a group in the ring (S).** The ring is replaced, so the focus is probably lost (seen in the code, not tested): check, and keep it in the ring.
 
 ## Medium Priority
 - [x] **Starchart.** **Done** (ADR-0075, v0.32.0): catalogs and profiles as galaxies, mappings and links between controls, from the mapping list and a mapping's page; PNG export. TEST-STAR-01…06.

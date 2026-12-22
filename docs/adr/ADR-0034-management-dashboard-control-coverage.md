@@ -112,6 +112,10 @@ populates the tile.
 - Tests: `tests/features/controlCoverage.test.ts` (`TEST-DASH-02`), `tests/features/
   dashboardPage.test.tsx`.
 
+## Amendment 2026-12-22 (ADR-0076)
+The ring with the state at a glance is on top; the tiles follow as detail, one file each. All data is loaded once
+(`useDashboardData`), and nothing is shown before all of it is there.
+
 ## Amendment 2026-12-22 (ADR-0073)
 A fourth section, "Compliance with Other Standards", has one line per mapping collection.
 
