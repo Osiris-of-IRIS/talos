@@ -1,6 +1,6 @@
 # ADR-0027: Bulk Artifact Selection — Multi-Delete & Zip/CSV Bundle Download
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0077 (deleting one document asks first; bulk actions take only the rows that are shown)
 - **Date:** 2026-07-08
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0027 (references ADR-0004, ADR-0019, ADR-0023, ADR-0026)

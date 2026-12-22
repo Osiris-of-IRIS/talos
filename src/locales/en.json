@@ -182,7 +182,6 @@
 
   "cdef_new": "New component-definition",
   "cdef_empty": "No component-definitions yet. Upload an OSCAL file to start.",
-  "cdef_delete": "Delete {title}",
   "cdef_not_found": "Component-definition not found.",
   "cdef_field_title": "Title",
   "cdef_field_component_title": "Component title",
@@ -215,7 +214,6 @@
 
   "profile_new": "New profile",
   "profile_empty": "No profiles yet. Upload an OSCAL file, create one, or use the Profile Creation Assistant.",
-  "profile_delete": "Delete {title}",
   "profile_not_found": "Profile not found.",
   "profile_field_title": "Title",
   "profile_edit_heading": "Edit profile",
@@ -287,9 +285,7 @@
   "ci_param_choice_placeholder": "— choose —",
 
   "ssp_empty": "No system security plans yet. Upload an OSCAL file to start.",
-  "ssp_delete": "Delete {title}",
   "ap_empty": "No assessment plans yet. Start the assistant or upload an OSCAL file.",
-  "ap_delete": "Delete {title}",
   "poam_empty": "No POA&Ms yet. Create one from assessment results, or upload an OSCAL file.",
   "poam_not_found": "POA&M not found.",
   "poam_list_hint": "A POA&M is created from assessment results: one item per control that is not satisfied.",
@@ -504,7 +500,6 @@
   "catalog_upload": "Upload catalog (OSCAL JSON)",
   "catalog_empty": "No catalogs yet. Upload one, or (soon) load from the BSI library.",
   "catalog_view_in_viewer": "view in SdT-Viewer",
-  "catalog_delete": "Delete {title}",
 
   "library_attribution_intro": "BSI Stand-der-Technik-Bibliothek —",
   "library_attribution_source_link": "Source",
@@ -1243,7 +1238,6 @@
   "mapping_readonly_hint": "Mapping collections are read-only. BSI's mappings of ISO 27001 and IT-Grundschutz 2023 to Grundschutz++ are in the BSI library.",
   "mapping_upload": "Upload mapping collection (OSCAL JSON)",
   "mapping_empty": "No mappings yet. Upload one or load one from the BSI library.",
-  "mapping_delete": "Delete {title}",
   "mapping_not_found": "Mapping collection not found.",
   "tab_mappings": "Mappings",
   "tab_gaps": "Without counterpart",
@@ -1351,11 +1345,18 @@
   "ring_unplanned": "failed controls without a POA&M",
   "ring_no_controls": "no controls",
   "ring_state": "{implemented}, {open} open, {overdue} overdue",
-  "ring_share_implemented": "{percent} % implemented",
   "ring_mark_open": "open item",
   "ring_mark_overdue": "overdue item",
   "png_export": "Save as PNG",
   "png_export_transparent": "Transparent background",
   "png_export_black": "Black background",
-  "png_export_failed": "The picture could not be saved."
+  "png_export_failed": "The picture could not be saved.",
+  "list_actions": "Actions for {title}",
+  "list_delete_confirm": "Delete “{title}”? This cannot be undone.",
+  "list_last_change": "Last change",
+  "list_origin_library": "BSI library",
+  "list_origin_imported": "imported",
+  "list_share_implemented": "{percent} % implemented",
+  "list_share_assessed": "{percent} % assessed",
+  "list_share_closed": "{percent} % closed"
 }

@@ -27,6 +27,11 @@
   width: 100%;
 }
 
+.popover a.popover-choice {
+  text-decoration: none;
+  color: var(--color-text);
+}
+
 .popover fieldset {
   margin: 0.7rem 0 0;
   padding: 0;

@@ -9,7 +9,7 @@ import { getSspGroupIds } from '@/data/sspGroupMembership';
 import type { SspGroup } from '@/models/sspGroup';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import type { AssessmentState } from './assessmentState';
-import type { ControlCoverageSummary } from './controlCoverage';
+import { implementationShare, type ControlCoverageSummary } from './controlCoverage';
 
 export const MAX_SEGMENTS = 24;
 /** Id of the segment, and of the address, for SSPs without a group. */
@@ -70,9 +70,7 @@ export function sspPostures(
       uuid,
       title: artifact.metadata.title,
       groups: getSspGroupIds(artifact),
-      implemented: c?.counts.implemented ?? 0,
-      partly: (c?.counts.partial ?? 0) + (c?.counts.alternative ?? 0),
-      total: c ? c.total - c.counts['not-applicable'] : 0,
+      ...(c ? implementationShare(c) : { implemented: 0, partly: 0, total: 0 }),
       assessed: (a?.counts.satisfied ?? 0) + failed,
       required: a?.total ?? 0,
       open: a?.poam.open ?? 0,

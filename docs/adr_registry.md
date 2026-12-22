@@ -81,6 +81,7 @@ the order decisions were made.
 | [ADR-0074](adr/ADR-0074-size-budget.md) | Size Budget of the First Load | Approved — amends ADR-0012, ADR-0029, ADR-0048 | ADR-0074 |
 | [ADR-0075](adr/ADR-0075-starchart.md) | Starchart — Catalogs, Profiles and Mappings as a Night Sky | Approved — amends ADR-0071, ADR-0073 | ADR-0075 |
 | [ADR-0076](adr/ADR-0076-dashboard-ring.md) | The Guardian's Watch — a Ring of All SSPs on Top of the Dashboard | Approved — amends ADR-0034, ADR-0060 | ADR-0076 |
+| [ADR-0077](adr/ADR-0077-one-list-design.md) | One Design for All Document Lists | Approved — amends ADR-0010, ADR-0027 | ADR-0077 |
 
 ## Notes
 

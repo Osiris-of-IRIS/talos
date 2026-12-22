@@ -13,6 +13,7 @@ flowchart TB
         subgraph UI["UI layer — src/features, src/app"]
             Landing["Landing hub (ADR-0006)"]:::ui
             ArtPage["Common artifact page: header + tabs (ADR-0047)"]:::ui
+            ListPage["Common list page: rows, menu, bulk actions (ADR-0077)"]:::ui
             CtrlF["Catalogs (read) & Profiles (ADR-0003, ADR-0047)"]:::ui
             ImplF["Component-Defs & SSPs (ADR-0003, ADR-0014)"]:::ui
             AsmtF["Assessment: AP/AR/POA&M (ADR-0003)"]:::ui
@@ -20,6 +21,9 @@ flowchart TB
             DashF["Dashboard: ring + tiles (ADR-0034, ADR-0076)"]:::ui
             StarF["Starchart: graph, layout, canvas (ADR-0075)"]:::ui
             CtrlF --> ArtPage
+            CtrlF --> ListPage
+            ImplF --> ListPage
+            AsmtF --> ListPage
             CtrlF --> StarF
             ImplF --> ArtPage
         end

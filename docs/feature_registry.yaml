@@ -212,6 +212,18 @@
   linked_adr_ids: ["ADR-0075", "ADR-0071", "ADR-0073", "ADR-0010", "ADR-0020"]
   linked_test_ids: ["TEST-STAR-01", "TEST-STAR-02", "TEST-STAR-03", "TEST-STAR-04", "TEST-STAR-05", "TEST-STAR-06", "TEST-SMOKE-E2E-01"]
 
+- id: PLAT-015
+  title: "One design for all document lists"
+  user_story: "As a user, I want to see in every list how my documents stand and not delete one by accident."
+  acceptance_criteria:
+    - "The eight lists of OSCAL documents share one row: title, status, progress, last change and a menu that is always in the same place (ADR-0077 §2)."
+    - "Progress for SSPs (same numbers as the dashboard's ring), results and POA&Ms (§3); only what needs attention or tells documents apart is named (§4)."
+    - "Deleting is in the menu and asks first; the keyboard focus stays in the list (§6)."
+    - "Bulk actions leave out what a run filter hides (§7). No list is wider than a 360 px window."
+  status: "Implemented"
+  linked_adr_ids: ["ADR-0077", "ADR-0010", "ADR-0027", "ADR-0076"]
+  linked_test_ids: ["TEST-LIST-01", "TEST-LIST-02", "TEST-LIST-03"]
+
 - id: PLAT-014
   title: "Small first load, checked in CI"
   user_story: "As a user, I want TALOS to open quickly also on a slow connection."

@@ -1,0 +1,108 @@
+/* Lists of documents (ADR-0077). */
+.artifact-list {
+  container-type: inline-size;
+}
+
+.artifact-list h1:focus {
+  outline: none;
+}
+
+.artifact-list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+main > ul > li.artifact-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 8.5rem 6.5rem auto;
+  gap: 0.25rem 0.9rem;
+}
+
+.artifact-row-main > a {
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.artifact-row-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.7rem;
+  color: var(--color-text-muted);
+}
+
+.artifact-row-date {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.artifact-row [data-testid='list-menu-toggle'] {
+  padding: 0.15rem 0.6rem;
+  font-weight: 700;
+}
+
+.artifact-row .popover {
+  z-index: 5;
+  left: auto;
+  right: 0;
+  width: 14rem;
+}
+
+/* The colour of the type (ADR-0010). */
+.artifact-row[data-type='catalog'],
+.artifact-row[data-type='mappingCollection'] {
+  border-left-color: var(--color-catalog);
+}
+
+.artifact-row[data-type='profile'] {
+  border-left-color: var(--color-profile);
+}
+
+.artifact-row[data-type='componentDefinition'],
+.artifact-row[data-type='systemSecurityPlan'] {
+  border-left-color: var(--color-impl);
+}
+
+.artifact-row[data-type='assessmentPlan'],
+.artifact-row[data-type='assessmentResults'],
+.artifact-row[data-type='planOfActionAndMilestones'] {
+  border-left-color: var(--color-assessment);
+}
+
+@container (max-width: 680px) {
+  main > ul > li.artifact-row {
+    align-items: start;
+    column-gap: 0.5rem;
+    padding: 0.65rem;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'check main main menu'
+      '. progress date date';
+  }
+
+  .artifact-row > input {
+    grid-area: check;
+  }
+
+  .artifact-row-main {
+    grid-area: main;
+  }
+
+  .artifact-row-progress {
+    grid-area: progress;
+    max-width: 10rem;
+  }
+
+  .artifact-row-date {
+    grid-area: date;
+    align-self: end;
+  }
+
+  .artifact-row > .popover-anchor {
+    grid-area: menu;
+  }
+}

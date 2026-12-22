@@ -18,7 +18,8 @@ import { useUserSettings } from '@/shared/useUserSettings';
 import { computeAssessmentState } from './assessmentState';
 import { computeControlCoverage } from './controlCoverage';
 
-export function useDashboardData() {
+/** `loadSsps: false` for a page that loads the SSPs itself: twice would draw everything twice. */
+export function useDashboardData({ loadSsps: withSsps = true } = {}) {
   const { items: ssps, load: loadSsps } = useSspsStore();
   const { items: catalogs, load: loadCatalogs } = useCatalogsStore();
   const { items: plans, load: loadPlans } = useAssessmentPlansStore();
@@ -39,7 +40,7 @@ export function useDashboardData() {
     void Promise.all([
       getAllSspGroups().catch(failed('SSP groups')),
       loadWorkspaceIndex().catch(failed('catalog index')),
-      loadSsps(),
+      withSsps ? loadSsps() : undefined,
       loadCatalogs(),
       loadPlans(),
       loadResults(),
@@ -53,7 +54,7 @@ export function useDashboardData() {
     return () => {
       active = false;
     };
-  }, [loadSsps, loadCatalogs, loadPlans, loadResults, loadPoams]);
+  }, [withSsps, loadSsps, loadCatalogs, loadPlans, loadResults, loadPoams]);
 
   // Removed and withdrawn controls are no requirements any more: not counted anywhere here (ADR-0055 §5).
   const isRequired = useMemo(() => {

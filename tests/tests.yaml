@@ -20,6 +20,7 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0077 # one design for the document lists
   - ADR-0076 # dashboard ring
   - ADR-0075 # starchart
   - ADR-0074 # size budget of the first load
@@ -1818,6 +1819,33 @@ suites:
     status: implemented
     feature: DASH-004
     adr_refs: [ADR-0001, ADR-0076]
+
+  - id: TEST-LIST-01
+    title: "All eight document lists: link, origin, date, menu with download and delete, question before deleting, focus afterwards, 500 rows"
+    file: tests/features/artifactLists.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-015
+    adr_refs: [ADR-0001, ADR-0077]
+
+  - id: TEST-LIST-02
+    title: "Document lists: progress and status of SSPs, results and POA&Ms, invalid dates, viewer link, bulk actions with a run filter"
+    file: tests/features/artifactLists.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-015
+    adr_refs: [ADR-0001, ADR-0077]
+
+  - id: TEST-LIST-03
+    title: "E2E: document lists at 360 px, menu by keyboard and in one place, deleting asks, same numbers as the ring"
+    file: tests/e2e/lists.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-015
+    adr_refs: [ADR-0001, ADR-0077]
 
   # ---- OSCAL schema compliance: validate on export, compliance gate (PLAT-007, ADR-0040) -----
   - id: TEST-SCHEMA-01

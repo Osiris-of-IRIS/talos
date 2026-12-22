@@ -6,10 +6,12 @@ interface Props {
   /** `data-testid` of the panel; the button's is `<name>-toggle`. */
   name: string;
   label: ReactNode;
+  /** For a label that is only a symbol: spoken, and as a tooltip. It has no arrow then. */
+  spoken?: string;
   children: (close: () => void) => ReactNode;
 }
 
-export function Popover({ name, label, children }: Props) {
+export function Popover({ name, label, spoken, children }: Props) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -29,8 +31,8 @@ export function Popover({ name, label, children }: Props) {
   };
   return (
     <div ref={root} className="popover-anchor" onKeyDown={(e) => e.key === 'Escape' && open && close()}>
-      <button ref={button} type="button" aria-expanded={open} data-testid={`${name}-toggle`} onClick={() => setOpen(!open)}>
-        {label} {open ? '▴' : '▾'}
+      <button ref={button} type="button" aria-expanded={open} aria-label={spoken} title={spoken} data-testid={`${name}-toggle`} onClick={() => setOpen(!open)}>
+        {label}{!spoken && (open ? ' ▴' : ' ▾')}
       </button>
       {open && (
         <div className="popover floating-panel" data-testid={name}>

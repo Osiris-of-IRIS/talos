@@ -32,7 +32,7 @@ export function shortState(s: RingState, t: Translate): string {
 
 export function spokenState(s: RingSegment, t: Translate): string {
   const percent = percentOf(s.implemented, s.total);
-  const implemented = percent === null ? t('ring_no_controls') : t('ring_share_implemented', { percent });
+  const implemented = percent === null ? t('ring_no_controls') : t('list_share_implemented', { percent });
   const name = s.note ? `${s.title} (${s.note})` : s.title;
   return `${name}: ${t('ring_state', { implemented, open: s.open, overdue: s.overdue })}${s.unplanned > 0 ? `, ${t('ring_unplanned')}` : ''}`;
 }

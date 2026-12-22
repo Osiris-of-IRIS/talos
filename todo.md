@@ -16,8 +16,8 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 
 - [x] **1. Dashboard: "the guardian's watch" (M–L).** **Done** (ADR-0076, v0.33.0): ring of up to 24 SSPs, above that by SSP group; four figures;
   PNG export; readable chart tooltips in the dark theme; sidebar closed at the start in narrow windows. TEST-DASH-08…11.
-- [ ] **2. List pages: one row design (S–M).** SSP rows show only title, "(user)" and a bin; POA&M rows wrap unevenly.
-  - One shared row for all lists: title, small progress bar where there is progress, status, last change; delete in a menu.
+- [x] **2. List pages: one row design (S–M).** **Done** (ADR-0077, v0.34.0): one page and row for the eight document lists, with progress, status,
+  last change and a menu; deleting asks first; no page is wider than a phone. TEST-LIST-01…03.
 - [ ] **3. SSP page: the state first (M).** It opens with UUIDs and version numbers; the implementation status is small grey text.
   - Small progress ring (shared with 1) and key facts on top, coloured status labels on the controls, technical ids in the Metadata tab.
 - [ ] **4. Catalog page (S).** The groups are identical boxes.
