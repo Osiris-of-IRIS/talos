@@ -28,6 +28,12 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
   - Labels and fields aligned with space between them (e.g. SSP groups); the browser's file buttons styled (assets page).
   - One bronze icon set instead of mixed emoji; amends ADR-0011.
 
+**Follow-ups from the dashboard ring** (ADR-0076; accepted 2026-12-22, PO):
+
+- [ ] **Similar long names in the ring (S).** SSPs whose names start alike look the same once shortened: shorten in the middle.
+- [ ] **Sidebar on phones (S).** Opened in a narrow window it still squeezes the page: lay it over the page. The logo of the closed sidebar is tiny.
+- [ ] **Keyboard focus after opening a group in the ring (S).** The ring is replaced, so the focus is probably lost (seen in the code, not tested): check, and keep it in the ring.
+
 ## Medium Priority
 - [x] **Starchart.** **Done** (ADR-0075, v0.32.0): catalogs and profiles as galaxies, mappings and links between controls, from the mapping list and a mapping's page; PNG export. TEST-STAR-01…06.
 - [ ] automatically creating SSP groups: When using the SSP bootstrap assistant, automatically create or idempotently update fitting SSP groups:
