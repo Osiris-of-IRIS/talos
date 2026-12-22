@@ -1,0 +1,27 @@
+/* Withdrawn and removed controls look the same (ADR-0055 §3). Muted token colour rather than opacity,
+   so the text keeps its contrast in both themes (ADR-0010); form fields are left alone — the content
+   stays editable. */
+.is-not-required,
+.is-not-required .control-display,
+.is-not-required .control-headline,
+.is-not-required .control-statement,
+.is-not-required .control-param,
+.is-not-required .statement,
+.is-not-required .statement p,
+.is-not-required .collapsible-toggle {
+  color: var(--color-text-muted);
+}
+
+.is-not-required .control-headline {
+  font-weight: 400;
+}
+
+.requirement-state-badge {
+  display: inline-block;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0.05rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}

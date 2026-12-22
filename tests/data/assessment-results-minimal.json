@@ -1,0 +1,58 @@
+{
+  "assessment-results": {
+    "uuid": "88888888-0000-4000-8000-000000000001",
+    "metadata": {
+      "title": "Results — Audit 2027-Q1 — Beispiel-SSP Webserver",
+      "last-modified": "2026-12-20T10:00:00Z",
+      "version": "1.0.0",
+      "oscal-version": "1.2.3",
+      "props": [{ "name": "keywords", "value": "Audit 2027-Q1", "ns": "https://osiris-of-iris.github.io/talos/ns" }]
+    },
+    "import-ap": { "href": "#88888888-0000-4000-8000-0000000000aa" },
+    "local-definitions": {
+      "objectives-and-methods": [
+        {
+          "control-id": "IA-5",
+          "props": [{ "name": "objective-source", "value": "generated", "ns": "https://osiris-of-iris.github.io/talos/ns" }],
+          "parts": [
+            { "id": "IA-5_obj", "name": "assessment-objective", "prose": "Determine whether authenticators are managed." },
+            { "id": "IA-5_asm-examine", "name": "assessment-method", "props": [{ "name": "method", "ns": "http://csrc.nist.gov/ns/rmf", "value": "EXAMINE" }] }
+          ]
+        }
+      ]
+    },
+    "results": [
+      {
+        "uuid": "88888888-0000-4000-8000-0000000000b1",
+        "title": "Results — Audit 2027-Q1 — Beispiel-SSP Webserver",
+        "description": "",
+        "start": "2027-01-10T00:00:00Z",
+        "reviewed-controls": { "control-selections": [{ "include-controls": [{ "control-id": "IA-5" }] }] },
+        "observations": [
+          {
+            "uuid": "88888888-0000-4000-8000-0000000000c1",
+            "description": "Two shared admin passwords.",
+            "props": [{ "name": "assessed-control", "value": "IA-5", "ns": "https://osiris-of-iris.github.io/talos/ns" }],
+            "methods": ["EXAMINE"],
+            "collected": "2027-01-15T00:00:00Z"
+          }
+        ],
+        "findings": [
+          {
+            "uuid": "88888888-0000-4000-8000-0000000000d1",
+            "title": "IA-5 Authenticator management",
+            "description": "Two shared admin passwords.",
+            "props": [{ "name": "assessed-control", "value": "IA-5", "ns": "https://osiris-of-iris.github.io/talos/ns" }],
+            "target": { "type": "objective-id", "target-id": "IA-5_obj", "status": { "state": "not-satisfied" } },
+            "related-observations": [{ "observation-uuid": "88888888-0000-4000-8000-0000000000c1" }]
+          }
+        ]
+      }
+    ],
+    "back-matter": {
+      "resources": [
+        { "uuid": "88888888-0000-4000-8000-0000000000aa", "title": "Audit 2027-Q1 — Beispiel-SSP Webserver", "document-ids": [{ "identifier": "66666666-0000-4000-8000-000000000001" }] }
+      ]
+    }
+  }
+}

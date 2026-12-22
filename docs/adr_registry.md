@@ -1,0 +1,87 @@
+# ADR Registry
+
+Canonical index of Architecture Decision Records for TALOS. ADRs are numbered continuously in
+the order decisions were made.
+
+| ADR | Title | Status | Decision IDs |
+|-----|-------|--------|--------------|
+| [ADR-0001](adr/ADR-0001-tdd-methodology.md) | Test-Driven Development Methodology | Approved | ADR-0001 |
+| [ADR-0002](adr/ADR-0002-static-clientside-architecture.md) | Static Client-Side Architecture (React + Vite + TS, GitHub Pages) | Approved — toolchain versions updated by ADR-0049 | ADR-0002 |
+| [ADR-0003](adr/ADR-0003-oscal-artifact-data-model.md) | Reusable OSCAL Artifact Data Model | Approved — validation section implemented by ADR-0040 | ADR-0003 |
+| [ADR-0004](adr/ADR-0004-clientside-persistence.md) | Client-Side Persistence (IndexedDB + File I/O) | Approved — amended 2026-12-22 by the PO (notice when two tabs run different releases) | ADR-0004 |
+| [ADR-0005](adr/ADR-0005-bsi-library-integration.md) | BSI Stand-der-Technik-Bibliothek Integration | Approved — amended by ADR-0039 (layout, manifest semantics, refresh policy, errors) and ADR-0043 (adopt once per document) | ADR-0005 |
+| [ADR-0006](adr/ADR-0006-landing-page-navigation.md) | Landing Page & Feature Navigation Hub | Approved | ADR-0006 |
+| [ADR-0007](adr/ADR-0007-oscal-version-support.md) | OSCAL Version Support & Compatibility | Approved — amended 2026-11-16 by the product owner (authoring/export 1.2.3; 1.2.x imports silent; library loads use the same policy); schema validation/bundling implemented by ADR-0040 | ADR-0007 |
+| [ADR-0008](adr/ADR-0008-external-catalog-viewer.md) | Catalog & Control Viewing via External SdT-Viewer | Approved — amended by ADR-0047 (TALOS has its own read-only catalog page; the viewer hand-off stays) | ADR-0008 |
+| [ADR-0009](adr/ADR-0009-oscal-markdown-rendering.md) | OSCAL Markdown Rendering Strategy | Approved | ADR-0009 |
+| [ADR-0010](adr/ADR-0010-color-palette.md) | Color Palette (OSCAL layers) | Approved | ADR-0010 |
+| [ADR-0011](adr/ADR-0011-ui-symbol-conventions.md) | UI Symbol Conventions | Approved — amended by ADR-0055 (⊘ withdrawn / no longer a requirement) | ADR-0011 |
+| [ADR-0012](adr/ADR-0012-i18n.md) | Internationalization (de/en) | Approved — amended by ADR-0041 (language in the user settings); amended by ADR-0052 (no internal references in UI text), ADR-0074 (texts loaded per language) | ADR-0012 |
+| [ADR-0013](adr/ADR-0013-entity-search-widget.md) | Shared Entity-Search Widget | Approved | ADR-0013 |
+| [ADR-0014](adr/ADR-0014-import-component-definition.md) | Import-Component-Definition Composition | Approved | ADR-0014 |
+| [ADR-0015](adr/ADR-0015-back-matter-resources.md) | Back-Matter Resource Management & Embedded-File Limits | Approved | ADR-0015 |
+| [ADR-0016](adr/ADR-0016-control-display-helper.md) | Reusable Control-Display Helper | Approved — amended 2026-12-12 by the PO (label rule: class-less OSCAL `label` first; `<ControlRef>` shows the label, id on hover) and 2026-12-19 (one rule for controls and groups, BSI-namespace labels); §2/§3 amended by ADR-0051 (full statements, param precedence) | ADR-0016 |
+| [ADR-0017](adr/ADR-0017-authoring-scope-phase1.md) | Authoring Scope & Cross-Artifact Reference-Picking (Phase 1) | Approved | ADR-0017 |
+| [ADR-0018](adr/ADR-0018-test-harness-scope.md) | Test-Harness Scope (Python contract & traceability checker) | Approved — amended by ADR-0040 (schema-snapshot check, invalid golden fixtures) | ADR-0018 |
+| [ADR-0019](adr/ADR-0019-mandatory-creator-identity.md) | Mandatory Creator Identity (name + email), enforced at export | Approved — amended by ADR-0040 and by the PO on 2026-12-05/06 (a missing creator is a warning: listed, never non-compliant, never blocks an input or a download) | ADR-0019 |
+| [ADR-0020](adr/ADR-0020-visual-theme-cretan-bronze.md) | Visual Theme — "Ancient Guardian" (Cretan Bronze Motif) | Approved — amended by ADR-0041 (theme in the user settings, not localStorage) | ADR-0020 |
+| [ADR-0021](adr/ADR-0021-control-id-resolution.md) | Control-ID Resolution (Literal ID vs. Alt-Identifier UUID Reference) | Approved — amended 2026-12-12 by the PO (typeahead offers each control once, by its id) | ADR-0021 |
+| [ADR-0022](adr/ADR-0022-markup-truncate-expand.md) | Markup Truncate-and-Expand Display Helper | Approved | ADR-0022 |
+| [ADR-0023](adr/ADR-0023-ssp-component-import-staleness.md) | SSP Component Import, Staleness Tracking & Implementation-Status Convention | Approved — §1 amended 2026-12-05 by the PO (seeded `this-system` component, setting from ADR-0041); §2/§4 amended by ADR-0044 (namespaced provenance props, native `implementation-status`); amended by ADR-0063 | ADR-0023 |
+| [ADR-0024](adr/ADR-0024-editor-ux-polish.md) | Editor UX Polish — Markup Editor, Datalist Focus Fix, Back-Matter Source Resolution, Control-ID Typeahead | Approved | ADR-0024 |
+| [ADR-0025](adr/ADR-0025-universal-markup-editor-adoption.md) | Universal `<MarkupEditor>` Adoption for OSCAL `markup-multiline` Fields | Approved | ADR-0025 |
+| [ADR-0026](adr/ADR-0026-ssp-bootstrap-methodology.md) | SSP Bootstrap Assistant — Asset Model, Target-Object-Category Hierarchy & Generation Methodology | Approved — amended by ADR-0042 (shipped example can be merged; uploads still replace) and on 2026-12-06 (Generate waits for the category hierarchy); `bootstrap-source` namespaced by ADR-0044; §1 and §7 superseded by ADR-0053 (baseline profiles, update/recreate re-runs); §2 amended by ADR-0056 (information types) | ADR-0026 |
+| [ADR-0027](adr/ADR-0027-bulk-artifact-selection.md) | Bulk Artifact Selection — Multi-Delete & Zip/CSV Bundle Download | Approved | ADR-0027 |
+| [ADR-0028](adr/ADR-0028-detail-editor-visual-unification.md) | Detail/Editor Visual Unification — Full-Width Nested Boxes, SSP Control\|Implementation Table, By-Component Description Prefill | Approved — amended by ADR-0047 (SSP sections are tabs) | ADR-0028 |
+| [ADR-0029](adr/ADR-0029-sidebar-navigation-branding.md) | Sidebar Navigation, Logo Branding, Configurable Hero Background | Approved — amended by ADR-0074 (WebP) | ADR-0029 |
+| [ADR-0030](adr/ADR-0030-expanded-markup-rendering.md) | Expanded OSCAL Markup Rendering — Full Metaschema Subset | Approved | ADR-0030 |
+| [ADR-0031](adr/ADR-0031-asset-inventory-oscal-alignment.md) | Asset Inventory Data Structure — OSCAL Alignment & Inventory-Item Generation | Approved | ADR-0031 |
+| [ADR-0032](adr/ADR-0032-profile-tailoring.md) | OSCAL Profile CRUD, Tailoring Model & the Profile Creation Assistant | Approved — §1/§5/§6 amended by ADR-0047 (merge groups and alters editable); §5 amended by ADR-0050 (modify applied at resolution) | ADR-0032 |
+| [ADR-0033](adr/ADR-0033-global-default-creator-settings.md) | Global Default Creator Identity & Settings Page | Approved — amended by ADR-0041 (stored in the versioned user settings) | ADR-0033 |
+| [ADR-0034](adr/ADR-0034-management-dashboard-control-coverage.md) | Management Dashboard — Page Shell, Charting Dependency & Control Coverage Aggregation | Approved — amended by ADR-0044 (Control Coverage reads the native `implementation-status`); amended by ADR-0055 (removed and withdrawn controls are not counted) | ADR-0034 |
+| [ADR-0035](adr/ADR-0035-risk-coverage.md) | Risk Coverage — Per-SSP Threat/Control Aggregation & Threat Catalog Loader | Approved — amended by ADR-0055 (withdrawn controls ignored) | ADR-0035 |
+| [ADR-0036](adr/ADR-0036-component-definition-assistant.md) | Component-Definition Creation Assistant (Single Component) | Approved | ADR-0036 |
+| [ADR-0037](adr/ADR-0037-ssp-groups-apply-to-propagation.md) | SSP Groups & "Apply to..." Change Propagation | Approved — amended by ADR-0044 (namespaced `groups` prop; Apply-to copies the native status with remarks) and 2026-12-12 by the PO (skip reasons are codes, localized, naming the control by its label); amended by ADR-0063 | ADR-0037 |
+| [ADR-0038](adr/ADR-0038-profile-detail-control-filter.md) | Profile Detail Page Control Text Filter | Approved | ADR-0038 |
+| [ADR-0039](adr/ADR-0039-bsi-upstream-live-main-resilience.md) | BSI Upstream — Follow Live `main`, Layout-Aware Index, Non-Silent Failures (PO Q1) | Approved | ADR-0039 |
+| [ADR-0040](adr/ADR-0040-oscal-schema-validation-compliance-gate.md) | OSCAL Schema Validation, Draft Export and the Compliance Gate for Workflow Inputs (PO Q4, `$schema`) | Approved — amends ADR-0003, ADR-0007, ADR-0018, ADR-0019; amended 2026-12-05/06 by the PO (§1a TALOS rules: SSP import-profile = error, creator = warning; drafts never blocked, `-draft` suffix; `this-system`); §1a import-profile resolution refined by ADR-0054 | ADR-0040 |
+| [ADR-0041](adr/ADR-0041-user-settings-module.md) | User Settings Module — Typed, Versioned, Validated, Downloadable (PO backlog #3b) | Approved — amends ADR-0012, ADR-0020, ADR-0033 | ADR-0041 |
+| [ADR-0042](adr/ADR-0042-shipped-example-asset-workspace.md) | Shipped Example Asset Workspace — Bundled RecPlast Data, Replace/Merge Semantics (ticket #4) | Approved — amends ADR-0026 §2 (example can be merged, uploads still replace); amended by ADR-0063 | ADR-0042 |
+| [ADR-0043](adr/ADR-0043-artifact-identity-and-versioning.md) | Artifact Identity and Versioning — One Entry per OSCAL Document (ticket #5) | Approved — amends ADR-0005 (adopt once per document) and the upload uuid-collision rule (ADR-0004, technical design §5); §3 amended by ADR-0055 (update preview, removed controls) | ADR-0043 |
+| [ADR-0044](adr/ADR-0044-native-implementation-status-and-talos-namespace.md) | Native OSCAL Implementation Status and TALOS-Namespaced Props (ticket #6) | Approved — amends ADR-0023 §2/§4, ADR-0026, ADR-0034, ADR-0037 | ADR-0044 |
+| [ADR-0045](adr/ADR-0045-document-language-and-keywords.md) | Document Language and Keywords — BSI Props Read in Any Namespace, Written in the TALOS Namespace | Approved — amends ADR-0039 (index fields), ADR-0040 (export normalization), ADR-0044 (two shared names) | ADR-0045 |
+| [ADR-0046](adr/ADR-0046-document-ids-and-published-versions.md) | Document-ids Matched by Identifier, RFC 9562 TALOS Ids, "Newer Version Published" | Approved — amends ADR-0043 §1/§3/§5, ADR-0039/ADR-0045 (index fields) | ADR-0046 |
+| [ADR-0047](adr/ADR-0047-common-artifact-page-tabs.md) | Common Artifact Page with Tabs — Read Pages and Editors, Catalog Page, Profile Groups/Modify | Approved — amends ADR-0008, ADR-0028, ADR-0032; §6 amended by ADR-0050 (alters applied) | ADR-0047 |
+| [ADR-0048](adr/ADR-0048-ci-checks-pull-requests.md) | CI Checks on Pull Requests and Branches, Shared with the Deploy Gate | Approved — amends ADR-0002 (deploy reuses the CI gate); amended by ADR-0049 (Dependabot), ADR-0074 (size check) | ADR-0048 |
+| [ADR-0049](adr/ADR-0049-toolchain-upgrade-dependency-hygiene.md) | Toolchain Upgrade (Vite 8, Vitest 5, React Router 7) and Dependency Hygiene | Approved — amends ADR-0002, ADR-0048; amended 2026-12-13 (React 19, ESLint 10 batch) | ADR-0049 |
+| [ADR-0050](adr/ADR-0050-apply-profile-modify-at-resolution.md) | Apply a Profile's Modify (Alters and Set-Parameters) at Resolution | Approved — amends ADR-0032 §5, ADR-0047 §6; §2 amended by ADR-0051 (constraints, guidelines) | ADR-0050 |
+| [ADR-0051](adr/ADR-0051-parameter-rendering.md) | Parameter Rendering — Full Statements, Value Precedence, Choices, Nested Params, Constraints | Approved — amends ADR-0016 §2/§3, ADR-0050 §2 | ADR-0051 |
+| [ADR-0052](adr/ADR-0052-no-internal-references-in-ui.md) | No Decision Records or Other Internal References in User-Facing Text | Approved — implementation pending (todo.md, medium); amends ADR-0012 | ADR-0052 |
+| [ADR-0053](adr/ADR-0053-bootstrap-baseline-and-safe-reruns.md) | Bootstrap Baseline Profiles and Safe Re-runs | Approved — supersedes ADR-0026 §1, §7; amends ADR-0044 §2; §6 superseded by ADR-0054 | ADR-0053 |
+| [ADR-0054](adr/ADR-0054-portable-references.md) | Portable Cross-Artifact References (shared resolver, Resolve dialog, portable export) | Superseded by ADR-0067 (except §6) | ADR-0054 |
+| [ADR-0055](adr/ADR-0055-catalog-updates-and-removed-controls.md) | Catalog Updates — Preview, and Controls That Are No Longer a Requirement (ticket #10a) | Approved — amends ADR-0043 §3, ADR-0034, ADR-0035, ADR-0011 | ADR-0055 |
+| [ADR-0056](adr/ADR-0056-bootstrap-information-types.md) | Information Types of Bootstrapped SSPs — Own, by Location, Default; ISMS Gets All | Approved — amends ADR-0026 §2 | ADR-0056 |
+| [ADR-0057](adr/ADR-0057-assessment-plans.md) | Assessment Plans — One per SSP, Tagged Runs, Objectives by Precedence, Generated Objectives | Approved — amends ADR-0040 §6 (G9, AP schema), ADR-0044 (two props), ADR-0053 (generated objectives in bootstrap profiles); amended by ADR-0063 | ADR-0057 |
+| [ADR-0058](adr/ADR-0058-assessment-results.md) | Assessment Results — One per Plan, Outcome per Control as Observation and Finding | Approved — amends ADR-0040 §6 (G10, AR schema), ADR-0044 (one prop) | ADR-0058 |
+| [ADR-0059](adr/ADR-0059-poam.md) | POA&M — One per Results Document, Items in Order of Work, Owner as Responsible Role | Approved — amends ADR-0040 §6 (G11, POA&M schema) | ADR-0059 |
+| [ADR-0060](adr/ADR-0060-dashboard-assessment-state.md) | Dashboard Assessment State — Latest Finding per Control, Current for N Months | Approved — amends ADR-0034 (third tile), ADR-0041 (settings section) | ADR-0060 |
+| [ADR-0061](adr/ADR-0061-bsi-rules-on-import.md) | BSI's Own Rules for OSCAL Files, Checked on Import (ticket #10b) | Approved — amends ADR-0039, ADR-0047 | ADR-0061 |
+| [ADR-0062](adr/ADR-0062-document-versions-and-what-talos-writes.md) | Document Versions and What TALOS Writes — Root UUID, Document-id, Timestamps, Group Labels (ticket #10c) | Approved — amends ADR-0043 §3/§5, ADR-0046 §2, ADR-0047 §6, ADR-0054 §4, ADR-0058, ADR-0059 | ADR-0062 |
+| [ADR-0063](adr/ADR-0063-example-documents-and-component-source.md) | Example SSPs and Assessments, and a Portable Component Source | Approved — amends ADR-0023 §2, ADR-0037, ADR-0042, ADR-0057 §6 | ADR-0063 |
+| [ADR-0064](adr/ADR-0064-reference-resolution-order-and-picker.md) | Reference Resolution — Order, Picker and Open References Everywhere | Superseded by ADR-0067 | ADR-0064 |
+| [ADR-0065](adr/ADR-0065-library-search-filters-ranking.md) | BSI Library — Search, Filters and Ranking | Approved — amends ADR-0005, ADR-0039 §2, ADR-0010, ADR-0045 | ADR-0065 |
+| [ADR-0066](adr/ADR-0066-oscal-expert-option.md) | OSCAL Expert Option | Approved — amends ADR-0040 §5, ADR-0041, ADR-0061 §5 | ADR-0066 |
+| [ADR-0067](adr/ADR-0067-reference-requirements-and-resolution.md) | References Between Documents — Requirements and Resolution | Approved — supersedes ADR-0054 (except §6), ADR-0064; amends ADR-0040 §1a | ADR-0067 |
+| [ADR-0068](adr/ADR-0068-assessment-information.md) | Assessment Information — One Editor for Plans and Profiles, Own Objectives, Tasks and Terms | Approved — amends ADR-0057 §2/§4, ADR-0047 §6 | ADR-0068 |
+| [ADR-0069](adr/ADR-0069-bsi-scope-and-review-status.md) | Scope and Review Status of a Document (ticket #10d) | Approved | ADR-0069 |
+| [ADR-0070](adr/ADR-0070-bsi-taxonomy.md) | BSI's Taxonomy on Catalogs and Groups (ticket #10d) | Approved — amends ADR-0039, ADR-0047 §5 | ADR-0070 |
+| [ADR-0071](adr/ADR-0071-mapping-collections.md) | Mapping Collections — Read-Only (ticket #12) | Approved — amends ADR-0004, ADR-0039 §2, ADR-0067 §3; amended by ADR-0075 | ADR-0071 |
+| [ADR-0072](adr/ADR-0072-version-strategies.md) | BSI's Version Strategies — Timestamp, Autosemver, Manual | Approved — amends ADR-0041, ADR-0062 §2, ADR-0063 §3 | ADR-0072 |
+| [ADR-0073](adr/ADR-0073-using-mapping-collections.md) | Using Mapping Collections — Related Controls, Compliance with Other Standards (ticket #15) | Approved — amends ADR-0034, ADR-0071; amended by ADR-0075 | ADR-0073 |
+| [ADR-0074](adr/ADR-0074-size-budget.md) | Size Budget of the First Load | Approved — amends ADR-0012, ADR-0029, ADR-0048 | ADR-0074 |
+| [ADR-0075](adr/ADR-0075-starchart.md) | Starchart — Catalogs, Profiles and Mappings as a Night Sky | Approved — amends ADR-0071, ADR-0073 | ADR-0075 |
+
+## Notes
+
+- New ADRs take the next free number in sequence.
+- Every ADR with runtime behavior must have ≥1 linked test (ADR-0001).

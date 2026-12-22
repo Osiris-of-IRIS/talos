@@ -1,0 +1,928 @@
+/**
+ * TALOS app shell & page chrome — Tier 2/3 (ADR-0010 tier architecture, ADR-0020 motif).
+ * Reads only the Tier 1 tokens from src/styles/tokens.css; introduces no new raw colors for
+ * ADR-0010 domain accents (those tokens are reused as-is).
+ */
+
+/* ---------------------------------------------------------------- app shell / sidebar / top bar */
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.app-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-sidebar {
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  width: 240px;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-elevated);
+  border-right: 1px solid var(--color-border);
+  box-shadow: 1px 0 0 var(--color-border-strong);
+  transition: width 0.15s ease;
+}
+
+.app-sidebar[data-collapsed='true'] {
+  width: 4.5rem;
+}
+
+.app-sidebar-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.app-sidebar-logo {
+  display: block;
+  min-width: 0;
+  border-radius: var(--radius);
+}
+
+.app-sidebar-logo:hover,
+.app-sidebar-logo:focus-visible {
+  background: rgba(193, 125, 63, 0.16);
+}
+
+.app-sidebar-logo img {
+  display: block;
+  width: 100%;
+  max-width: 140px;
+  height: auto;
+}
+
+.app-sidebar[data-collapsed='true'] .app-sidebar-logo img {
+  max-width: 2.25rem;
+}
+
+.app-sidebar-toggle {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  font-size: 1rem;
+  line-height: 1;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  cursor: pointer;
+  box-shadow: 0 1px 2px var(--color-shadow);
+}
+
+.app-sidebar-toggle:hover,
+.app-sidebar-toggle:focus-visible {
+  box-shadow: 0 0 0 3px rgba(193, 125, 63, 0.35), 0 1px 2px var(--color-shadow);
+}
+
+.app-sidebar-body {
+  padding: 0.85rem;
+  overflow-y: auto;
+}
+
+.app-sidebar-group + .app-sidebar-group {
+  margin-top: 1.35rem;
+}
+
+.app-sidebar-group h3 {
+  margin: 0 0 0.4rem;
+  padding-left: 0;
+  border-left: none;
+  font-size: 0.72rem;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+}
+
+.app-sidebar-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.app-sidebar-group a {
+  display: block;
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--color-text);
+}
+
+.app-sidebar-group a:hover,
+.app-sidebar-group a:focus-visible {
+  background: rgba(193, 125, 63, 0.16);
+}
+
+.app-sidebar-group a.active {
+  background: var(--color-accent-bronze);
+  color: var(--color-bg-elevated);
+  font-weight: 700;
+}
+
+.app-sidebar-group span[aria-disabled='true'] {
+  display: block;
+  padding: 0.4rem 0.6rem;
+  color: var(--color-text-muted);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.app-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1.25rem;
+  background: linear-gradient(180deg, var(--color-bg-elevated), var(--color-bg));
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: 0 2px 0 var(--color-border-strong);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1.1rem;
+  line-height: 1;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  cursor: pointer;
+  box-shadow: 0 1px 2px var(--color-shadow);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus-visible {
+  box-shadow: 0 0 0 3px rgba(193, 125, 63, 0.35), 0 1px 2px var(--color-shadow);
+  transform: translateY(-1px);
+}
+
+.language-switcher select {
+  height: 2.25rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+/* -------------------------------------------------------------------------- page body */
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem 4rem;
+  width: 100%;
+}
+
+/* Monumental heading + "guardian's ring" bronze glow (decorative only, never reduces contrast). */
+h1 {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  font-size: 1.7rem;
+  margin: 0.5rem 0 1rem;
+  padding-bottom: 0.4rem;
+  background-image: linear-gradient(90deg, var(--color-accent-bronze-bright), transparent 85%);
+  background-repeat: no-repeat;
+  background-position: bottom left;
+  background-size: 100% 3px;
+}
+
+h1::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -2rem -1.5rem auto -1.5rem;
+  height: 5.5rem;
+  background: radial-gradient(ellipse at center, var(--color-accent-bronze) 0%, transparent 72%);
+  opacity: 0.14;
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+h2,
+h3 {
+  color: var(--color-text);
+  border-left: 4px solid var(--color-border-strong);
+  padding-left: 0.6rem;
+  margin-top: 2rem;
+}
+
+h3 {
+  border-left-width: 3px;
+  opacity: 0.92;
+}
+
+p {
+  color: var(--color-text);
+}
+
+small {
+  color: var(--color-text-muted);
+}
+
+/* ------------------------------------------------------------------------------- links */
+a {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  border-radius: 4px;
+}
+
+a:hover,
+a:focus-visible {
+  background: rgba(193, 125, 63, 0.16);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--color-accent-bronze-bright);
+  outline-offset: 2px;
+}
+
+/* ----------------------------------------------------------------------------- buttons */
+button {
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--color-text);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 2px var(--color-shadow);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+button:hover:not(:disabled) {
+  box-shadow: 0 0 0 3px rgba(193, 125, 63, 0.3), 0 1px 2px var(--color-shadow);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--color-accent-bronze-bright);
+  outline-offset: 2px;
+}
+
+/* A link that leads to another view of the same data, shown as a button. */
+.button-link {
+  display: inline-block;
+  color: var(--color-text);
+  text-decoration: none;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  padding: 0.45rem 0.9rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 2px var(--color-shadow);
+}
+
+.button-link:hover {
+  box-shadow: 0 0 0 3px rgba(193, 125, 63, 0.3), 0 1px 2px var(--color-shadow);
+}
+
+/* ------------------------------------------------------------------------------- forms */
+fieldset {
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem 1.25rem 1rem;
+  margin: 0 0 1.5rem;
+  background: var(--color-bg-elevated);
+  box-shadow: 0 1px 3px var(--color-shadow);
+}
+
+fieldset fieldset {
+  border-style: dashed;
+  box-shadow: none;
+  background: transparent;
+}
+
+legend {
+  padding: 0 0.6rem;
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  color: var(--color-accent-bronze);
+}
+
+/* ---------------------------------------------------------- expandable / nesting boxes (UI feedback items 1+4) */
+/* A full-width bordered box for any collapsible/expandable "object" — sections, components,
+   control-implementations, requirements, by-components — so a stack of them reads as one
+   cohesive table instead of disparate floating pieces. Used both by <CollapsibleSection> and by
+   the bespoke expand/collapse rows in editors and read-only detail pages, so the same visual
+   language applies everywhere regardless of underlying markup (form vs. read view). Nesting one
+   inside another (e.g. a component's control-implementations inside the component's own box)
+   gets the same dashed/no-shadow demotion `fieldset fieldset` already uses, so hierarchy reads
+   from the border alone, without extra markup. */
+.collapsible-section {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated);
+  box-shadow: 0 1px 3px var(--color-shadow);
+  margin: 0 0 0.85rem;
+}
+
+.collapsible-section .collapsible-section {
+  border-style: dashed;
+  box-shadow: none;
+  background: transparent;
+  margin: 0.75rem 0;
+}
+
+.collapsible-toggle {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.85rem 1.1rem;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-lg);
+}
+
+.collapsible-toggle:hover,
+.collapsible-toggle:focus-visible {
+  background: var(--color-shadow);
+}
+
+.collapsible-body {
+  padding: 0 1.1rem 1rem;
+}
+
+/* ------------------------------------------------------- control | detail table (40%/60%, UI feedback item 2) */
+/* Shared by component-definitions' implemented-requirements (detail page) and SSPs'
+   control-implementation (detail page): resolved control info on the left, the implementing
+   detail (description/set-parameters/remarks, or by-components/remarks) on the right. */
+.control-requirements-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0 1.25rem;
+}
+
+.control-requirements-col-control {
+  width: 40%;
+}
+
+.control-requirements-col-detail {
+  width: 60%;
+}
+
+.control-requirements-table th {
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  padding: 0.3rem 0.75rem 0.3rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.control-requirements-table td {
+  vertical-align: top;
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.control-requirements-table td:first-child,
+.control-requirements-table th:first-child {
+  padding-right: 1.25rem;
+}
+
+/* A requirement row whose control carries params (T-511, Component-Definition Assistant) gets a
+   left accent bar — not a full box border, which would compete visually with the table's own row
+   dividers — so an author notices it needs attention without the table looking noisy. */
+.control-requirements-table tr.has-param-warning td:first-child {
+  border-left: 3px solid var(--color-warning);
+  padding-left: 0.5rem;
+}
+
+label {
+  color: var(--color-text);
+}
+
+/* ------------------------------------------------- metadata field rows (UI feedback item 2) */
+/* A bare <label> is inline by default, so title/version/remarks used to flow side-by-side and
+   wrap unpredictably. Each metadata field now owns its own row; the title gets real width
+   instead of the browser's ~20-character default input size. */
+.md-field {
+  display: block;
+  margin: 0 0 0.85rem;
+}
+
+/* Version, its strategy and what happens on a save, on one line (ADR-0072). */
+.md-version-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+}
+
+.md-field--title input {
+  width: 100%;
+  max-width: 32rem;
+}
+
+input:not([type='checkbox']):not([type='radio']):not([type='file']),
+select,
+textarea {
+  font-family: inherit;
+  font-size: 0.95rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-accent-bronze-bright);
+  outline-offset: 1px;
+}
+
+/* --------------------------------------------- expanded markup rendering (ADR-0030, feedback item 1) */
+/* Block elements produced by the expanded oscalMarkdown renderer — headings/lists/code/blockquote/
+   table now appear wherever any markup-multiline field is displayed or previewed
+   (<Markup>/<MarkupView>/the <MarkupEditor> preview toggle). */
+.markup-view h1,
+.markup-view h2,
+.markup-view h3,
+.markup-view h4,
+.markup-view h5,
+.markup-view h6,
+.markup-editor-preview h1,
+.markup-editor-preview h2,
+.markup-editor-preview h3,
+.markup-editor-preview h4,
+.markup-editor-preview h5,
+.markup-editor-preview h6 {
+  margin: 0.6rem 0 0.3rem;
+  line-height: 1.25;
+}
+
+.markup-view pre,
+.markup-editor-preview pre {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.8rem;
+  overflow-x: auto;
+}
+
+.markup-view blockquote,
+.markup-editor-preview blockquote {
+  margin: 0.5rem 0;
+  padding: 0.2rem 0.9rem;
+  border-left: 3px solid var(--color-border-strong);
+  color: var(--color-text-muted);
+}
+
+.markup-view table,
+.markup-editor-preview table {
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+}
+
+.markup-view th,
+.markup-view td,
+.markup-editor-preview th,
+.markup-editor-preview td {
+  border: 1px solid var(--color-border);
+  padding: 0.3rem 0.6rem;
+  text-align: left;
+}
+
+.markup-view ul,
+.markup-view ol,
+.markup-editor-preview ul,
+.markup-editor-preview ol {
+  margin: 0.3rem 0;
+  padding-left: 1.4rem;
+}
+
+/* Unresolved `{{ insert: param, id }}` placeholder (ADR-0030): no params context outside a
+   resolved control statement (ADR-0016 keeps its own resolved-value rendering, unaffected). */
+.markup-param-insert {
+  color: var(--color-param);
+  font-weight: 600;
+}
+
+/* -------------------------------------------------------------------------------- lists */
+main > ul {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+main > ul > li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  padding: 0.65rem 0.9rem;
+  box-shadow: 0 1px 2px var(--color-shadow);
+}
+
+/* Domain accents by artifact type (ADR-0010), keyed off existing data-testid hooks —
+   no component markup changes required. */
+[data-testid='compdef-item'],
+[data-testid='ssp-item'] {
+  border-left-color: var(--color-impl);
+}
+
+[data-testid='catalog-item'] {
+  border-left-color: var(--color-catalog);
+}
+
+/* Generic "this links to read-only imported content" treatment (ADR-0010/0014), reused by any
+   feature displaying a resolved reference to another artifact. */
+.imported-badge {
+  border: 1px dashed var(--color-imported-border);
+  border-radius: 999px;
+  padding: 0.05rem 0.5rem;
+  font-size: 0.8rem;
+}
+
+/* -------------------------------------------------------------------------- empty state */
+[data-testid$='-empty'] {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--color-text-muted);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated);
+}
+
+/* ------------------------------------------------------------------------ status/alerts */
+p[role='alert'] {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+p[role='status'] {
+  font-weight: 600;
+}
+
+/* -------------------------------------------------------------------------- landing hub */
+/* Configurable hero background (ADR-0029, src/config.ts HERO_BACKGROUND) — a dark gradient
+   scrim keeps the title/tagline readable over any photo, in both themes. */
+.landing-hero {
+  position: relative;
+  text-align: center;
+  padding: 3.5rem 1.25rem;
+  margin: -1.75rem -1.25rem 1.75rem;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+}
+
+.landing-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 8, 4, 0.72) 0%, rgba(10, 8, 4, 0.55) 55%, rgba(10, 8, 4, 0.8) 100%);
+}
+
+.landing-hero h1,
+.landing-hero .landing-tagline {
+  position: relative;
+  z-index: 1;
+}
+
+.landing-hero h1 {
+  font-size: 2.1rem;
+  color: #fdf6e6;
+}
+
+.landing-hero h1::before {
+  opacity: 0.28;
+}
+
+.landing-tagline {
+  color: #e7ddc4;
+  margin-top: -0.5rem;
+}
+
+section + section {
+  margin-top: 2rem;
+}
+
+.feature-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0.9rem;
+  margin-top: 0.75rem;
+  list-style: none;
+  padding-left: 0;
+}
+
+.feature-cards .feature-card {
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  background: var(--color-bg-elevated);
+  box-shadow: 0 1px 2px var(--color-shadow);
+  transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+}
+
+.feature-cards .feature-card.priority {
+  border-left-width: 6px;
+}
+
+.feature-cards .feature-card a {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  text-decoration: none;
+  color: var(--color-text);
+}
+
+.feature-cards .feature-card:hover,
+.feature-cards .feature-card:focus-within {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 1px var(--color-accent-bronze-bright), 0 3px 10px var(--color-shadow);
+}
+
+.feature-cards .feature-card a:focus-visible {
+  outline: 2px solid var(--color-accent-bronze-bright);
+  outline-offset: 2px;
+}
+
+.feature-card-symbol {
+  font-size: 1.4rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.feature-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.feature-card-title {
+  font-weight: 700;
+}
+
+.feature-card a:hover .feature-card-title,
+.feature-card a:focus-visible .feature-card-title {
+  text-decoration: underline;
+}
+
+.feature-card.priority .feature-card-title {
+  font-weight: 800;
+}
+
+.feature-card-desc {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.feature-card-count {
+  font-size: 0.78rem;
+  color: var(--color-accent-bronze);
+  font-weight: 600;
+  margin-top: 0.15rem;
+}
+
+.feature-card-hint {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  font-style: italic;
+  font-weight: 400;
+  margin-top: 0.15rem;
+}
+
+.priority-badge {
+  color: var(--color-accent-bronze);
+}
+
+section[data-layer='Control'] .feature-card {
+  border-left-color: var(--color-catalog);
+}
+
+section[data-layer='Implementation'] .feature-card {
+  border-left-color: var(--color-impl);
+}
+
+section[data-layer='Assessment'] .feature-card {
+  border-left-color: var(--color-assessment);
+}
+
+section[data-layer='Data'] .feature-card {
+  border-left-color: var(--color-accent-bronze);
+}
+
+section[data-layer='Assistants'] .feature-card {
+  border-left-color: var(--color-impl);
+}
+
+/* Dashboard has no single ADR-0010 domain color of its own (it aggregates across layers) —
+   reuses the neutral bronze accent, same treatment as the Data layer, until T-400/401/402
+   settle whether it needs a dedicated one. */
+section[data-layer='Dashboard'] .feature-card {
+  border-left-color: var(--color-accent-bronze);
+}
+
+.feature-cards .feature-card--disabled {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.feature-cards .feature-card--disabled span {
+  pointer-events: none;
+}
+
+/* -------------------------------------------------------------------------- toast (T-035) */
+.toast-container {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: min(24rem, calc(100vw - 2rem));
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 4px 12px var(--color-shadow);
+  color: var(--color-text);
+}
+
+/* Long unbroken tokens (e.g. the URL in a BSI upstream error, ADR-0039) must wrap inside the
+ * toast instead of pushing it past the viewport edge. */
+.toast > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.toast--success {
+  border-left: 4px solid var(--color-ok);
+}
+
+.toast--warning {
+  border-left: 4px solid var(--color-warning);
+}
+
+.toast--error {
+  border-left: 4px solid var(--color-error);
+}
+
+.toast--info {
+  border-left: 4px solid var(--color-accent-bronze);
+}
+
+.toast-dismiss {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  line-height: 1;
+  padding: 0;
+}
+
+/* ------------------------------------------------------------- OSCAL compliance (ADR-0040) */
+.compliance-badge {
+  border-radius: 999px;
+  padding: 0.05rem 0.6rem;
+  font-size: 0.8rem;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.compliance-badge--compliant {
+  border-color: var(--color-ok);
+  color: var(--color-ok);
+}
+
+.compliance-badge--non-compliant {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+  cursor: pointer;
+}
+
+.compliance-badge:disabled {
+  opacity: 1;
+}
+
+/* Compliant with warnings (missing creator, PO 2026-12-06): still green, but clickable. */
+.compliance-badge--compliant:not(:disabled) {
+  cursor: pointer;
+}
+
+.compliance-issue--warning {
+  color: var(--color-text-muted);
+}
+
+.compliance-issue-list {
+  max-height: 22rem;
+  overflow-y: auto;
+  padding-left: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.input-blocked-notice {
+  border: 1px solid var(--color-error);
+  border-left-width: 4px;
+  border-radius: var(--radius-lg);
+  padding: 0.5rem 0.75rem;
+  margin: 0.5rem 0;
+  background: var(--color-bg-elevated);
+}
+
+/* Assessment plan controls table (ADR-0057). */
+.ap-controls { width: 100%; border-collapse: collapse; }
+.ap-controls th, .ap-controls td { border-bottom: 1px solid var(--color-border, #ccc); padding: 0.4rem; text-align: left; vertical-align: top; }
+.ap-controls textarea { width: 100%; min-width: 18rem; }
+.ap-method { display: block; white-space: nowrap; }
+.ap-task { padding: 0.75rem; margin-bottom: 0.75rem; }
+.ap-task-choice { margin-right: 0.75rem; white-space: nowrap; }
+.ap-methods { list-style: none; margin: 0; padding: 0; }
+.modify-assessment > textarea { width: 100%; }
+.ap-source { border-radius: 0.6rem; padding: 0 0.5rem; font-size: 0.85em; border: 1px solid var(--color-assessment); }
+.ap-source--generated { border-style: dashed; opacity: 0.85; }
+.ap-source--manual, .ap-source--own { background: var(--color-assessment); color: var(--color-bg, #fff); }
+.keyword-chip { border: 1px solid var(--color-assessment); border-radius: 0.6rem; padding: 0 0.4rem; margin-right: 0.25rem; }
+/* Assessment results outcome (ADR-0058). */
+.ar-state { border-radius: 0.6rem; padding: 0 0.5rem; font-size: 0.85em; border: 1px solid var(--color-border, #999); }
+.ar-state--satisfied { border-color: var(--color-impl); }
+.ar-state--not-satisfied { border-color: var(--color-error, #b91c1c); font-weight: 600; }
+.ar-state--not-assessed { border-style: dashed; opacity: 0.8; }
+/* POA&M status (ADR-0059). */
+.poam-status--closed { border-color: var(--color-impl); }
+.poam-status--open { border-color: var(--color-error, #b91c1c); }
+.poam-status--remediating, .poam-status--investigating { border-color: var(--color-assessment); }
+/* Mapping collections (ADR-0071) */
+.mapping-table { width: 100%; border-collapse: collapse; }
+.mapping-table th, .mapping-table td { text-align: left; vertical-align: top; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--color-border); }
+.mapping-table th:nth-child(2), .mapping-table td:nth-child(2) { white-space: nowrap; }
+/* App update with two open tabs (ADR-0004) */
+.update-notice { position: sticky; top: 0; z-index: 900; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: center; padding: 0.6rem 1rem; background: var(--color-bg-elevated, var(--color-bg)); color: var(--color-text); border-bottom: 3px solid var(--color-warning, #a15c00); }
+.update-notice p { margin: 0; }

@@ -1,0 +1,8 @@
+{
+  "assessment-results": {
+    "uuid": "88888888-0000-4000-8000-000000000002",
+    "metadata": { "title": "Results without a result", "last-modified": "2026-12-20T10:00:00Z", "version": "1.0.0", "oscal-version": "1.2.3" },
+    "import-ap": { "href": "#88888888-0000-4000-8000-0000000000aa" },
+    "results": []
+  }
+}

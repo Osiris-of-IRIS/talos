@@ -1,0 +1,74 @@
+{
+  "component-definition": {
+    "uuid": "b51b51b5-0000-4000-8000-000000000001",
+    "metadata": {
+      "title": "BSI rules: component-definition with findings",
+      "last-modified": "2026-12-18T06:14:13.296103+00:00",
+      "version": "1.0.0",
+      "oscal-version": "1.2.3",
+      "props": [
+        {
+          "name": "scope",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces",
+          "value": "Server"
+        },
+        {
+          "name": "made-up-name",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces",
+          "value": "x"
+        },
+        {
+          "name": "language",
+          "ns": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "de"
+        },
+        {
+          "name": "sec_level",
+          "value": "normal-SdT"
+        }
+      ]
+    },
+    "components": [
+      {
+        "uuid": "b51b51b5-0000-4000-8000-000000000002",
+        "type": "software",
+        "title": "No implementation",
+        "description": "x"
+      },
+      {
+        "uuid": "b51b51b5-0000-4000-8000-000000000003",
+        "type": "software",
+        "title": "Wrong places",
+        "description": "x",
+        "props": [
+          {
+            "name": "config-commands",
+            "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces",
+            "value": "ls"
+          }
+        ],
+        "control-implementations": [
+          {
+            "uuid": "b51b51b5-0000-4000-8000-000000000004",
+            "source": "https://example.org/catalog.json",
+            "description": "x",
+            "props": [
+              {
+                "name": "scope",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces",
+                "value": "y"
+              }
+            ],
+            "implemented-requirements": [
+              {
+                "uuid": "b51b51b5-0000-4000-8000-000000000005",
+                "control-id": "SYS.1",
+                "description": " "
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

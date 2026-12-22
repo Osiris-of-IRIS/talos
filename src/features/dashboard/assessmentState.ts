@@ -1,0 +1,138 @@
+/**
+ * Dashboard Assessment State (ADR-0060; ticket #11d; PO Q5 2026-12-20). Pure.
+ *
+ * Per SSP, each still-required control (ADR-0055) falls in one bucket by its **latest finding** across
+ * every results document of that SSP (results → plan → SSP, ADR-0058):
+ *   satisfied / not-satisfied — that finding is at most `months` old (the setting, default 12);
+ *   outdated — it is older; never — the control has none.
+ * Which finding is the latest: `latestFindings`. Plus the SSP's open and overdue POA&M items (`import-ssp`, ADR-0059). "N months back" is a calendar rule clamped to the end
+ * of the month. O(SSPs + requirements + findings + items),
+ * plus one lookup of the plan and SSP per results document.
+ * Decision IDs: ADR-0060, ADR-0034, ADR-0055, ADR-0058, ADR-0059.
+ */
+import type { StoredArtifact } from '@/data/db';
+import type { AssessmentPlan } from '@/models/assessmentPlan';
+import type { AssessmentResults } from '@/models/assessmentResults';
+import type { PlanOfActionAndMilestones } from '@/models/poam';
+import type { SystemSecurityPlan } from '@/models/ssp';
+import { normalizeControlIdKey } from '@/data/catalogResolution';
+import { latestFindings } from '@/data/latestFindings';
+import { resultsPlan } from '@/data/assessmentResultsGeneration';
+import { resolvePlanSsp } from '@/data/assessmentTags';
+import { poamSummary } from '@/data/poamGeneration';
+import {
+  candidateFromRecord,
+  resolveReference,
+  resolvedWorkspaceValue,
+} from '@/data/referenceResolution';
+
+export const ASSESSMENT_BUCKETS = ['satisfied', 'not-satisfied', 'outdated', 'never'] as const;
+export type AssessmentBucket = (typeof ASSESSMENT_BUCKETS)[number];
+type Counts = Record<AssessmentBucket, number>;
+
+export interface AssessmentSspRow {
+  uuid: string;
+  title: string;
+  counts: Counts;
+  total: number;
+  /** Share of controls with a current finding (satisfied or not), 0–100, rounded. */
+  currentPercent: number;
+  /** `YYYY-MM-DD` of the newest finding, '' when none. */
+  lastAssessed: string;
+  poam: { open: number; overdue: number };
+}
+
+export interface AssessmentState {
+  cutoff: string;
+  totals: Counts;
+  bySsp: AssessmentSspRow[];
+}
+
+export interface AssessmentStateParams {
+  ssps: readonly StoredArtifact<SystemSecurityPlan>[];
+  isRequired: (ssp: StoredArtifact<SystemSecurityPlan>, controlId: string) => boolean;
+  results: readonly StoredArtifact<AssessmentResults>[];
+  plans: readonly StoredArtifact<AssessmentPlan>[];
+  poams: readonly StoredArtifact<PlanOfActionAndMilestones>[];
+  months: number;
+  /** `YYYY-MM-DD`. */
+  today: string;
+}
+
+/** `today` minus `months` calendar months, the day clamped to the target month's length. */
+export function monthsBefore(today: string, months: number): string {
+  const [y, m, d] = today.split('-').map(Number) as [number, number, number];
+  const total = y * 12 + (m - 1) - months;
+  const year = Math.floor(total / 12);
+  const month = total - year * 12; // 0-based
+  const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${year}-${pad(month + 1)}-${pad(Math.min(d, days))}`;
+}
+
+const empty = (): Counts => ({ satisfied: 0, 'not-satisfied': 0, outdated: 0, never: 0 });
+
+export function computeAssessmentState(params: AssessmentStateParams): AssessmentState {
+  const cutoff = monthsBefore(params.today, params.months);
+
+  // Latest finding per SSP and control.
+  const documents = new Map<string, AssessmentResults[]>();
+  for (const record of params.results) {
+    const plan = resultsPlan(record.artifact, params.plans);
+    const ssp = plan ? resolvePlanSsp(plan.artifact, params.ssps) : undefined;
+    if (ssp) documents.set(ssp.uuid, [...(documents.get(ssp.uuid) ?? []), record.artifact]);
+  }
+  const latest = new Map([...documents].map(([sspUuid, docs]) => [sspUuid, latestFindings(docs)]));
+
+  // POA&M counts per SSP.
+  const candidates = params.ssps.map((s) => candidateFromRecord(s));
+  const poamBySsp = new Map<string, { open: number; overdue: number }>();
+  for (const record of params.poams) {
+    const poam = record.artifact;
+    if (!poam.importSsp) continue;
+    const ssp = resolvedWorkspaceValue(
+      resolveReference(
+        { href: poam.importSsp.href, backMatter: poam.backMatter },
+        { targetTypes: ['systemSecurityPlan'], candidates, library: [] },
+      ),
+    );
+    if (!ssp) continue;
+    const s = poamSummary(poam, params.today);
+    const acc = poamBySsp.get(ssp.uuid) ?? { open: 0, overdue: 0 };
+    poamBySsp.set(ssp.uuid, { open: acc.open + s.open, overdue: acc.overdue + s.overdue });
+  }
+
+  const totals = empty();
+  const bySsp: AssessmentSspRow[] = params.ssps.map((ssp) => {
+    const counts = empty();
+    const perSsp = latest.get(ssp.uuid);
+    let lastAssessed = '';
+    for (const r of ssp.artifact.controlImplementation?.implementedRequirements ?? []) {
+      if (!params.isRequired(ssp, r.controlId)) continue;
+      const finding = perSsp?.get(normalizeControlIdKey(r.controlId));
+      const bucket: AssessmentBucket = !finding
+        ? 'never'
+        : finding.date.slice(0, 10) < cutoff
+          ? 'outdated'
+          : finding.finding.target.status.state === 'satisfied'
+            ? 'satisfied'
+            : 'not-satisfied';
+      counts[bucket]++;
+      totals[bucket]++;
+      const day = finding?.date.slice(0, 10) ?? '';
+      if (day > lastAssessed) lastAssessed = day;
+    }
+    const total = ASSESSMENT_BUCKETS.reduce((n, b) => n + counts[b], 0);
+    const current = counts.satisfied + counts['not-satisfied'];
+    return {
+      uuid: ssp.uuid,
+      title: ssp.artifact.metadata.title,
+      counts,
+      total,
+      currentPercent: total === 0 ? 0 : Math.round((current / total) * 100),
+      lastAssessed,
+      poam: poamBySsp.get(ssp.uuid) ?? { open: 0, overdue: 0 },
+    };
+  });
+  return { cutoff, totals, bySsp };
+}

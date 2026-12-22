@@ -1,0 +1,24 @@
+{
+  "profile": {
+    "uuid": "b51b51b5-0000-4000-8000-000000000030",
+    "metadata": {
+      "title": "BSI rules: profile timestamp",
+      "last-modified": "2026-12-18T06:14:13.296103+00:00",
+      "version": "1.0.0",
+      "oscal-version": "1.2.3",
+      "props": [
+        {
+          "name": "language",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces",
+          "value": "de"
+        }
+      ]
+    },
+    "imports": [
+      {
+        "href": "https://example.org/catalog.json",
+        "include-all": {}
+      }
+    ]
+  }
+}

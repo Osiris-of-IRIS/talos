@@ -1,0 +1,315 @@
+/* Starchart (ADR-0075): a night sky in the dark theme, a bronze star atlas on marble in the light one.
+   Tier 2 tokens (ADR-0010); palette.ts reads the --star-* ones for the canvas. */
+.starchart {
+  --star-background: #f7edd6;
+  --star-glow: #fffaf0;
+  --star-text: var(--color-text);
+  --star-muted: var(--color-text-muted);
+  --star-bronze: var(--color-accent-bronze);
+  --star-core: #3b2612;
+  --star-tint-1: #c98a45;
+  --star-tint-2: #6f8fc4;
+  --star-tint-3: #4f9d97;
+  --star-tint-4: #b3687f;
+  --star-equal: #15803d;
+  --star-subset: #a8622a;
+  --star-superset: #9333ea;
+  --star-intersects: #d08700;
+  --star-other: #6b5842;
+  --star-related: var(--color-catalog);
+  --star-required: var(--color-threat);
+
+  position: relative;
+  max-width: none;
+  height: calc(100vh - 56px);
+  min-height: 480px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--star-background);
+}
+
+[data-theme='dark'] .starchart {
+  --star-background: #060914;
+  --star-glow: #14203c;
+  --star-core: #fff6e0;
+  --star-tint-1: #e0a868;
+  --star-tint-2: #4f7fe0;
+  --star-tint-3: #3fb8ac;
+  --star-tint-4: #c0608c;
+  --star-equal: #4ade80;
+  --star-subset: #e0a868;
+  --star-superset: #c084fc;
+  --star-intersects: #facc15;
+  --star-other: #a9a08a;
+  --star-required: #ff5a5a;
+}
+
+.starchart:fullscreen {
+  height: 100vh;
+}
+
+.starchart-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+.starchart-canvas:active {
+  cursor: grabbing;
+}
+
+.starchart-canvas:focus-visible {
+  outline: 2px solid var(--color-accent-bronze-bright);
+  outline-offset: -3px;
+}
+
+.starchart-panel {
+  background: color-mix(in srgb, var(--color-bg-elevated) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in srgb, var(--color-border-strong) 55%, transparent);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 30px var(--color-shadow);
+}
+
+.starchart-muted {
+  color: var(--color-text-muted);
+}
+
+.starchart-bar {
+  position: absolute;
+  z-index: 5; /* its menus open over the details */
+  top: 0.9rem;
+  left: 1.1rem;
+  right: 1.1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+
+.starchart-bar > * {
+  pointer-events: auto;
+}
+
+.starchart-heading {
+  margin-right: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.starchart-heading a {
+  display: block;
+}
+
+.starchart-heading h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.starchart-popover-anchor,
+.starchart-finder {
+  position: relative;
+}
+
+.starchart-finder input {
+  width: 15rem;
+}
+
+.starchart-popover {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  width: min(26rem, 80vw);
+  max-height: 60vh;
+  overflow: auto;
+  margin: 0;
+  padding: 0.8rem;
+  list-style: none;
+}
+
+.starchart-popover > input {
+  width: 100%;
+}
+
+.starchart-popover fieldset {
+  margin: 0.7rem 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.starchart-popover legend {
+  padding: 0;
+}
+
+.starchart-popover label {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+  cursor: pointer;
+}
+
+.starchart-popover li button,
+.starchart-choice {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  padding: 0.35rem 0.4rem;
+}
+
+.starchart-legend {
+  position: absolute;
+  z-index: 2;
+  left: 1.1rem;
+  bottom: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  max-width: 17rem;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.85rem;
+}
+
+.starchart-legend label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+}
+
+.starchart-swatch {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1.5rem;
+  border-top: 3px solid var(--star-swatch);
+  vertical-align: middle;
+}
+
+.starchart-swatch[data-dashed='true'] {
+  border-top-style: dashed;
+}
+
+.starchart-swatch[data-kind='equal'] { --star-swatch: var(--star-equal); }
+.starchart-swatch[data-kind='subset'] { --star-swatch: var(--star-subset); }
+.starchart-swatch[data-kind='superset'] { --star-swatch: var(--star-superset); }
+.starchart-swatch[data-kind='intersects'] { --star-swatch: var(--star-intersects); }
+.starchart-swatch[data-kind='other'] { --star-swatch: var(--star-other); }
+.starchart-swatch[data-kind='related'] { --star-swatch: var(--star-related); }
+.starchart-swatch[data-kind='required'] { --star-swatch: var(--star-required); }
+
+.starchart-zoom {
+  position: absolute;
+  z-index: 2;
+  right: 1.1rem;
+  bottom: 1.1rem;
+  display: flex;
+  gap: 0.35rem;
+}
+
+.starchart-zoom button {
+  width: 2.3rem;
+  height: 2.3rem;
+  padding: 0;
+  font-size: 1.1rem;
+}
+
+.starchart-help {
+  position: absolute;
+  z-index: 2;
+  right: 1.1rem;
+  bottom: 4rem;
+  max-width: 24rem;
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.85rem;
+}
+
+.starchart-empty {
+  position: absolute;
+  z-index: 1;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 1.2rem 1.6rem;
+}
+
+.starchart-card,
+.starchart-details {
+  z-index: 4;
+  position: absolute;
+  width: min(25rem, 42vw);
+  padding: 0.9rem 1.1rem;
+  font-size: 0.9rem;
+}
+
+.starchart-card {
+  overflow: hidden;
+  pointer-events: none;
+  animation: starchart-appear 0.16s ease-out;
+}
+
+.starchart-details {
+  z-index: 3;
+  top: 4.6rem;
+  right: 1.1rem;
+  bottom: 7rem;
+  height: fit-content;
+  max-height: calc(100% - 11.6rem);
+  overflow: auto;
+  animation: starchart-appear 0.2s ease-out;
+}
+
+.starchart-close {
+  float: right;
+  padding: 0.1rem 0.5rem;
+}
+
+.starchart-card-galaxy {
+  margin: 0 0 0.35rem;
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  color: var(--color-accent-bronze);
+}
+
+.starchart-relations {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0.6rem 0 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.starchart-relations button {
+  margin: 0.1rem 0.2rem 0.1rem 0;
+  padding: 0.05rem 0.45rem;
+  font-size: 0.82rem;
+}
+
+@keyframes starchart-appear {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .starchart-card,
+  .starchart-details {
+    animation: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .starchart-card,
+  .starchart-details {
+    width: min(20rem, 80vw);
+  }
+}

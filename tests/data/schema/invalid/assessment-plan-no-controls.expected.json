@@ -1,0 +1,5 @@
+{
+  "note": "An assessment plan must review at least one control selection (OSCAL 1.2.3 assessment-plan schema). Decision IDs: ADR-0040, ADR-0057.",
+  "status": "non-compliant",
+  "issues": [{ "pointer": "/assessment-plan/reviewed-controls/control-selections", "code": "required" }]
+}

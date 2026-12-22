@@ -1,0 +1,65 @@
+{
+  "profile": {
+    "uuid": "7a1f0c2e-5b3d-4e6f-8a9b-0c1d2e3f4a5b",
+    "metadata": {
+      "title": "Tailored Kernel Profile",
+      "last-modified": "2026-12-13T10:00:00Z",
+      "version": "1.0.0",
+      "oscal-version": "1.2.3"
+    },
+    "imports": [
+      {
+        "href": "#9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c60",
+        "include-controls": [
+          {
+            "with-ids": [
+              "ASST.1.1.2"
+            ]
+          }
+        ]
+      }
+    ],
+    "merge": {
+      "as-is": true
+    },
+    "modify": {
+      "set-parameters": [
+        {
+          "param-id": "asst.1.1.2-prm1",
+          "values": [
+            "der Informationssicherheitsbeauftragten"
+          ]
+        }
+      ],
+      "alters": [
+        {
+          "control-id": "ASST.1.1.2",
+          "adds": [
+            {
+              "position": "ending",
+              "parts": [
+                {
+                  "name": "guidance",
+                  "prose": "Zusatzhinweis aus dem Profil."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c60",
+          "title": "BSI Kernel (excerpt)",
+          "document-ids": [
+            {
+              "identifier": "cccccccc-0000-4000-8000-000000000001"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

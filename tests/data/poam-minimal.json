@@ -1,0 +1,56 @@
+{
+  "plan-of-action-and-milestones": {
+    "uuid": "99999999-0000-4000-8000-000000000001",
+    "metadata": {
+      "title": "POA&M — Beispiel-SSP Webserver",
+      "last-modified": "2026-12-21T10:00:00Z",
+      "version": "1.0.0",
+      "oscal-version": "1.2.3",
+      "props": [{ "name": "keywords", "value": "Audit 2027-Q1", "ns": "https://osiris-of-iris.github.io/talos/ns" }],
+      "roles": [{ "id": "poam-item-owner", "title": "POA&M item owner" }],
+      "parties": [{ "uuid": "99999999-0000-4000-8000-0000000000f1", "type": "person", "name": "Erika Mustermann" }]
+    },
+    "import-ssp": { "href": "#99999999-0000-4000-8000-0000000000aa" },
+    "risks": [
+      {
+        "uuid": "99999999-0000-4000-8000-0000000000e1",
+        "title": "IA-5 Authenticator management",
+        "description": "Two shared admin passwords.",
+        "statement": "Two shared admin passwords.",
+        "props": [{ "name": "assessed-control", "value": "IA-5", "ns": "https://osiris-of-iris.github.io/talos/ns" }],
+        "status": "remediating",
+        "deadline": "2027-03-31T23:59:59Z",
+        "remediations": [
+          {
+            "uuid": "99999999-0000-4000-8000-0000000000e2",
+            "lifecycle": "planned",
+            "title": "Remediation: IA-5 Authenticator management",
+            "description": "",
+            "tasks": [
+              {
+                "uuid": "99999999-0000-4000-8000-0000000000e3",
+                "type": "action",
+                "title": "Remediate: IA-5 Authenticator management",
+                "responsible-roles": [{ "role-id": "poam-item-owner", "party-uuids": ["99999999-0000-4000-8000-0000000000f1"] }]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "poam-items": [
+      {
+        "uuid": "99999999-0000-4000-8000-0000000000d1",
+        "title": "IA-5 Authenticator management",
+        "description": "Two shared admin passwords.",
+        "props": [{ "name": "assessed-control", "value": "IA-5", "ns": "https://osiris-of-iris.github.io/talos/ns" }],
+        "related-risks": [{ "risk-uuid": "99999999-0000-4000-8000-0000000000e1" }]
+      }
+    ],
+    "back-matter": {
+      "resources": [
+        { "uuid": "99999999-0000-4000-8000-0000000000aa", "title": "Beispiel-SSP Webserver", "document-ids": [{ "identifier": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" }] }
+      ]
+    }
+  }
+}

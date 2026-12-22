@@ -1,0 +1,402 @@
+// SSP read page (ADR-0047): Metadata · Import profile · System characteristics · System implementation ·
+// Control implementation · Back-Matter. Decision IDs: ADR-0003, ADR-0009, ADR-0008, ADR-0016, ADR-0023,
+// ADR-0028, ADR-0047, ADR-0055, ADR-0063 (feature IMPL-002).
+import { useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { MarkupView } from '@/shared/MarkupView';
+import { useExpandedSet } from '@/shared/useExpandedSet';
+import { useI18n } from '@/shared/i18n';
+import { useWorkspaceComponentDefinitions } from '@/features/shared/useWorkspaceComponentDefinitions';
+import {
+  componentStaleness,
+  getImplementationStatus,
+  getImplementationStatusRemarks,
+} from './componentImport';
+import { ComponentDefinitionReferences } from './ComponentDefinitionReferences';
+import { ControlDisplay } from '@/features/shared/ControlDisplay';
+import { Statement } from '@/features/shared/Statement';
+import { ControlRef } from '@/features/shared/ControlRef';
+import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
+import { RequirementStateBadge } from '@/features/shared/RequirementStateBadge';
+import { isNotRequired, requirementStateResolver } from '@/data/requirementState';
+import { viewerHref } from '@/config';
+import type { SystemSecurityPlan } from '@/models/ssp';
+import { useWorkspaceProfiles } from '@/features/shared/useWorkspaceProfiles';
+import { resolveSspImportProfile } from '@/data/talosRules';
+import { ArtifactPage, ArtifactNotFound } from '@/features/shared/artifactPage/ArtifactPage';
+import { EmptyTab } from '@/features/shared/artifactPage/ArtifactTabs';
+import { useArtifactRecord } from '@/features/shared/artifactPage/useArtifactRecord';
+import { ResolveReferenceButton } from '@/features/shared/references/ResolveReferenceButton';
+import { useInputGate } from '@/features/shared/compliance/useInputGate';
+import { saveResolvedReference, type ReferenceBinder } from '@/features/shared/references/binding';
+import type { StoredArtifact } from '@/data/db';
+
+/** The SSP's baseline; anything but a stored or external profile offers "Resolve…" (ADR-0054 §2). */
+function ImportProfileView({ record, onBind }: { record: StoredArtifact<SystemSecurityPlan>; onBind: (bind: ReferenceBinder) => Promise<void> }) {
+  const { t } = useI18n();
+  const [refreshKey, setRefreshKey] = useState(0);
+  const workspaceProfiles = useWorkspaceProfiles(refreshKey);
+  // Same compliance gate as the editor's baseline picker (ADR-0040).
+  const profileGate = useInputGate(workspaceProfiles, 'ssp-import-profile');
+  const ssp = record.artifact;
+  const href = ssp.importProfile?.href ?? '';
+  const resolution = resolveSspImportProfile(ssp.importProfile, ssp.backMatter, workspaceProfiles);
+  const resolve = resolution.status !== 'workspace' && resolution.status !== 'external' && (
+    <ResolveReferenceButton
+      testId="ssp-import-profile-resolve"
+      href={href}
+      backMatter={ssp.backMatter}
+      baseLibraryPath={record.identity?.libraryPath}
+      targetTypes={['profile']}
+      admit={async (r) => ((await profileGate.admit(r)) ? true : t('resolve_ref_blocked'))}
+      onBind={async (bind) => {
+        await onBind(bind);
+        setRefreshKey((k) => k + 1);
+      }}
+    />
+  );
+  if (!href.trim()) {
+    return (
+      <EmptyTab>
+        {t('ssp_import_profile_unresolved')} {resolve}
+        {profileGate.notice}
+      </EmptyTab>
+    );
+  }
+  return (
+    <section data-testid="ssp-import-profile-view">
+      {profileGate.notice}
+      <p>
+        {t('ssp_imports_profile')} <code>{href}</code>
+      </p>
+      {resolution.status === 'workspace' && (
+        <p data-testid="ssp-import-profile-resolved">
+          ✓ 📑{' '}
+          <Link to={`/profiles/${resolution.profile.uuid}`}>
+            {resolution.profile.artifact.metadata.title}
+          </Link>
+        </p>
+      )}
+      {resolution.status === 'external' && (
+        <p data-testid="ssp-import-profile-external">{t('ssp_import_profile_external')}</p>
+      )}
+      {resolution.status === 'library' && (
+        <p data-testid="ssp-import-profile-library" className="artifact-warning">
+          ⚠️ {t('ssp_import_profile_library', { title: resolution.entry.title })} {resolve}
+        </p>
+      )}
+      {resolution.status === 'ambiguous' && (
+        <p data-testid="ssp-import-profile-ambiguous" className="artifact-warning">
+          ⚠️ {t('ssp_import_profile_ambiguous')} {resolve}
+        </p>
+      )}
+      {resolution.status === 'unresolved' && (
+        <p data-testid="ssp-import-profile-unresolved" className="artifact-warning">
+          ⚠️ {t('ssp_import_profile_unresolved')} {resolve}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function CharacteristicsView({ ssp }: { ssp: SystemSecurityPlan }) {
+  const { t } = useI18n();
+  return (
+    <section data-testid="ssp-section-characteristics">
+      <p data-testid="ssp-system-name">
+        <strong>{ssp.systemCharacteristics?.systemName}</strong>
+      </p>
+      <MarkupView
+        value={ssp.systemCharacteristics?.description}
+        multiline
+        label={t('common_description')}
+      />
+      <p>
+        <small>
+          {t('ssp_imports_profile')} <code>{ssp.importProfile?.href}</code>
+        </small>
+      </p>
+    </section>
+  );
+}
+
+function ImplementationView({
+  record,
+  onChanged,
+}: {
+  record: StoredArtifact<SystemSecurityPlan>;
+  onChanged: () => void;
+}) {
+  const { t } = useI18n();
+  const ssp = record.artifact;
+  const [refreshKey, setRefreshKey] = useState(0);
+  const workspaceComponentDefs = useWorkspaceComponentDefinitions(refreshKey);
+  // Same compliance gate as the editor's component import (ADR-0040, G2).
+  const cdGate = useInputGate(workspaceComponentDefs, 'ssp-component-import');
+  // Components start collapsed (supervisor note: SSPs can be large).
+  const componentsExpanded = useExpandedSet();
+  const components = ssp.systemImplementation?.components ?? [];
+  const inventoryItems = ssp.systemImplementation?.inventoryItems ?? [];
+  if (components.length === 0 && inventoryItems.length === 0)
+    return <EmptyTab>{t('ssp_implementation_none')}</EmptyTab>;
+  return (
+    <section data-testid="ssp-section-implementation">
+      {cdGate.notice}
+      <ComponentDefinitionReferences
+        ssp={ssp}
+        componentDefinitions={workspaceComponentDefs}
+        onImported={() => setRefreshKey((k) => k + 1)}
+        admit={async (r) => ((await cdGate.admit(r)) ? true : t('resolve_ref_blocked'))}
+        onBind={async (mutate) => {
+          await saveResolvedReference(record, mutate);
+          onChanged();
+        }}
+      />
+      {components.map((c) => {
+        const isOpen = componentsExpanded.isExpanded(c.uuid);
+        const staleness = componentStaleness(c, workspaceComponentDefs, ssp.backMatter);
+        return (
+          <div key={c.uuid} className="collapsible-section" data-testid="ssp-component">
+            <button
+              type="button"
+              className="collapsible-toggle"
+              data-testid="ssp-component-summary"
+              aria-expanded={isOpen}
+              onClick={() => componentsExpanded.toggle(c.uuid)}
+            >
+              {isOpen ? '▾' : '▸'} {c.title} <small>[{c.type}]</small>
+              {staleness === 'stale' && (
+                <span data-testid="ssp-component-stale-badge" title={t('si_stale_title')}>
+                  Δ {t('si_stale_label')}
+                </span>
+              )}
+              {staleness === 'missing' && (
+                <span data-testid="ssp-component-stale-badge" title={t('si_missing_title')}>
+                  Δ {t('si_missing_label')}
+                </span>
+              )}
+            </button>
+            {isOpen && (
+              <div className="collapsible-body" data-testid="ssp-component-body">
+                <MarkupView value={c.description} multiline label={t('common_description')} />
+                <p>
+                  <small>
+                    {t('sc_status_label')}: {c.status.state}
+                  </small>
+                </p>
+              </div>
+            )}
+          </div>
+        );
+      })}
+      {inventoryItems.length > 0 && (
+        <section data-testid="ssp-section-inventory">
+          <h3>{t('ssp_inventory_items_heading', { count: inventoryItems.length })}</h3>
+          <ul data-testid="ssp-inventory-items">
+            {inventoryItems.map((item) => {
+              const assetId = item.props?.find((p) => p.name === 'asset-id')?.value;
+              const assetType = item.props?.find((p) => p.name === 'asset-type')?.value;
+              return (
+                <li key={item.uuid} data-testid="ssp-inventory-item">
+                  <MarkupView value={item.description} label={t('common_description')} />
+                  {assetId && (
+                    <>
+                      {' — '}
+                      <small>
+                        {t('ssp_inventory_item_asset_id_label')}:{' '}
+                        <Link
+                          to={`/assets?asset=${encodeURIComponent(assetId)}`}
+                          data-testid="ssp-inventory-item-asset-link"
+                        >
+                          {assetId}
+                        </Link>
+                        {assetType && (
+                          <>
+                            {' · '}
+                            {t('ssp_inventory_item_asset_type_label')}: {assetType}
+                          </>
+                        )}
+                      </small>
+                    </>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+    </section>
+  );
+}
+
+function ControlImplementationView({ ssp }: { ssp: SystemSecurityPlan }) {
+  const { t } = useI18n();
+  const catalogIndex = useCatalogIndex();
+  // Through the SSP's import profile first, so its tailoring shows (ADR-0050 §5); a control that is
+  // withdrawn or gone stays, greyed out (ADR-0055 §3).
+  const href = ssp.importProfile?.href;
+  const stateOf = useMemo(() => requirementStateResolver(catalogIndex, href, ssp.backMatter), [catalogIndex, href, ssp.backMatter]);
+  const components = ssp.systemImplementation?.components ?? [];
+  const requirements = ssp.controlImplementation?.implementedRequirements ?? [];
+  if (requirements.length === 0) return <EmptyTab>{t('ssp_requirements_none')}</EmptyTab>;
+  return (
+    <section data-testid="ssp-section-control-impl">
+      <table className="control-requirements-table" data-testid="ssp-requirements-table">
+        <colgroup>
+          <col className="control-requirements-col-control" />
+          <col className="control-requirements-col-detail" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>{t('cdef_requirements_col_control')}</th>
+            <th>{t('ssp_requirements_col_implementation')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {requirements.map((ir) => {
+            const { state, control, catalogLibraryPath } = stateOf(ir.controlId);
+            return (
+              <tr
+                key={ir.uuid}
+                data-testid="ssp-requirement"
+                data-requirement-state={state}
+                className={isNotRequired(state) ? 'is-not-required' : undefined}
+              >
+                <td>
+                  {control ? (
+                    <ControlDisplay
+                      control={control}
+                      setParameters={ir.setParameters}
+                      viewerUrl={state === 'removed' ? undefined : viewerHref(catalogLibraryPath)}
+                      removed={state === 'removed'}
+                      full
+                    />
+                  ) : (
+                    <>
+                      <code data-testid="ssp-requirement-unresolved">
+                        <ControlRef reference={ir.controlId} lookedUp={!!catalogIndex} />
+                      </code>{' '}
+                      {state === 'removed' && <RequirementStateBadge state={state} />}
+                    </>
+                  )}
+                </td>
+                <td>
+                  <ul data-testid="ssp-by-components">
+                    {(ir.byComponents ?? []).map((bc) => {
+                      const comp = components.find((c) => c.uuid === bc.componentUuid);
+                      const status = getImplementationStatus(bc);
+                      const statusRemarks = getImplementationStatusRemarks(bc);
+                      return (
+                        <li key={bc.uuid} data-testid="ssp-by-component">
+                          <strong>{comp?.title ?? bc.componentUuid}</strong>
+                          {status ? <small> · {t(`implementation_status_${status}`)}</small> : null}
+                          {' — '}
+                          <MarkupView value={bc.description} label={t('common_description')} />
+                          {control && (bc.setParameters ?? []).length > 0 && (
+                            // This component's own values (ADR-0051 §8): by-component first, then the requirement.
+                            <div data-testid="ssp-by-component-statement">
+                              <Statement
+                                control={control}
+                                layers={[
+                                  { source: 'by-component', setParameters: bc.setParameters },
+                                  { source: 'requirement', setParameters: ir.setParameters },
+                                ]}
+                              />
+                            </div>
+                          )}
+                          {statusRemarks ? (
+                            <div data-testid="ssp-by-component-status-remarks">
+                              <small>
+                                📝{' '}
+                                <MarkupView
+                                  value={statusRemarks}
+                                  label={t('bc_status_remarks_label')}
+                                />
+                              </small>
+                            </div>
+                          ) : null}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  {ir.remarks ? (
+                    <div data-testid="ssp-requirement-remarks">
+                      <small>
+                        📝 <MarkupView value={ir.remarks} label={t('md_remarks_label')} />
+                      </small>
+                    </div>
+                  ) : null}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+export function SspDetailPage() {
+  const { uuid = '' } = useParams();
+  const { t } = useI18n();
+  const { record, reload } = useArtifactRecord<SystemSecurityPlan>('systemSecurityPlan', uuid);
+
+  if (record === undefined) return <main>{t('common_loading')}</main>;
+  if (record === null) {
+    return (
+      <ArtifactNotFound
+        listPath="/ssps"
+        listLabel={t('landing_feature_ssps')}
+        message={t('ssp_not_found')}
+        testId="ssp-not-found"
+      />
+    );
+  }
+  const ssp = record.artifact;
+  return (
+    <ArtifactPage
+      type="systemSecurityPlan"
+      record={record}
+      testId="ssp-detail"
+      symbol="🖥️"
+      listPath="/ssps"
+      listLabel={t('landing_feature_ssps')}
+      editPath={`/ssps/${record.uuid}/edit`}
+      editTestId="ssp-edit"
+      tabs={[
+        {
+          id: 'import-profile',
+          label: t('tab_import_profile'),
+          render: () => (
+            <ImportProfileView
+              record={record}
+              onBind={async (bind) => {
+                await saveResolvedReference(record, (draft) => {
+                  draft.importProfile = { ...draft.importProfile, href: bind(draft) };
+                });
+                reload();
+              }}
+            />
+          ),
+        },
+        {
+          id: 'characteristics',
+          label: t('tab_characteristics'),
+          render: () => <CharacteristicsView ssp={ssp} />,
+        },
+        {
+          id: 'implementation',
+          label: t('tab_implementation'),
+          count: ssp.systemImplementation?.components?.length ?? 0,
+          render: () => <ImplementationView record={record} onChanged={reload} />,
+        },
+        {
+          id: 'control-implementation',
+          label: t('tab_control_implementation'),
+          count: ssp.controlImplementation?.implementedRequirements?.length ?? 0,
+          render: () => <ControlImplementationView ssp={ssp} />,
+        },
+      ]}
+    />
+  );
+}

@@ -1,0 +1,27 @@
+{
+  "source": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek",
+  "commit": "6d4a2b8b9cd9764ae8d7ddb94986758ed3cfaca5",
+  "retrieved": "2026-12-21",
+  "license": "CC-BY-SA-4.0, © Bundesamt für Sicherheit in der Informationstechnik (BSI)",
+  "note": "Verbatim copies, used when the live file cannot be loaded (ADR-0061, ADR-0070). Do not edit; verified by sha256 in the test harness (schema-snapshot check).",
+  "schemas": {
+    "overlay": {
+      "file": "bsi_oscal_overlay_schema.json",
+      "path": "documentation/schemas/bsi_oscal_overlay_schema.json",
+      "sha256": "d4bdd2fe7c58f26c803b81314a45113689ecc7864d3dfffc4dee3e5c93d663b5",
+      "id": "urn:bsi:sdt:oscal-overlay:1.5.0"
+    }
+  },
+  "taxonomies": {
+    "870cdae4-9c16-4e96-a357-40b02c02b34c": {
+      "file": "taxonomy/870cdae4-9c16-4e96-a357-40b02c02b34c.taxonomy.json",
+      "path": "documentation/taxonomy_mappings/870cdae4-9c16-4e96-a357-40b02c02b34c.taxonomy.json",
+      "sha256": "602a8f209bf42938740ac30c099204431999b90100858b2e5e129dfc801c7191"
+    },
+    "ebe77c16-3ddc-42ce-8d53-eff5b6e23334": {
+      "file": "taxonomy/ebe77c16-3ddc-42ce-8d53-eff5b6e23334.taxonomy.json",
+      "path": "documentation/taxonomy_mappings/ebe77c16-3ddc-42ce-8d53-eff5b6e23334.taxonomy.json",
+      "sha256": "1f234725de775d78430419da90adbd2d77d6dfa4f4b7a349293639f633542b86"
+    }
+  }
+}

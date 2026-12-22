@@ -1,0 +1,180 @@
+/**
+ * The RecPlast example documents shipped with the app (ADR-0063 §3): six SSPs with their profiles, and
+ * plan, results and POA&M for three of them. Every one is OSCAL-valid, every reference resolves, the
+ * BSI Passwortrichtlinie is an open reference until imported, and each dashboard tile shows what the
+ * content says. Numbers are counted by hand from tools/recplast-example/content.ts.
+ * Decision IDs: ADR-0001, ADR-0063, ADR-0040, ADR-0060, ADR-0054. Covers TEST-EXDOC-01.
+ */
+import { describe, it, expect, beforeAll } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { IDBFactory } from 'fake-indexeddb';
+import { _resetDbForTests, type StoredArtifact } from '@/data/db';
+import { ArtifactRepository } from '@/data/artifactRepository';
+import { importWithIdentity } from '@/data/identityImport';
+import { parseOscalUpload, serializeArtifact } from '@/data/fileIo';
+import { checkRecordCompliance } from '@/data/complianceCheck';
+import { componentDefinitionReferences } from '@/data/componentSource';
+import { componentStaleness, findMatchingRequirementDescription } from '@/features/ssps/componentImport';
+import { resolveSspImportProfile } from '@/data/talosRules';
+import { buildWorkspaceIndex } from '@/data/workspaceIndex';
+import { isNotRequired, requirementStateResolver } from '@/data/requirementState';
+import { computeControlCoverage } from '@/features/dashboard/controlCoverage';
+import { computeRiskCoverage } from '@/features/dashboard/riskCoverage';
+import { computeAssessmentState } from '@/features/dashboard/assessmentState';
+import { resultsPlan } from '@/data/assessmentResultsGeneration';
+import { resolvePlanSsp } from '@/data/assessmentTags';
+import { poamResults } from '@/data/poamGeneration';
+import { loadExampleDocuments, storeExampleDocuments } from '@/data/exampleDocuments';
+import type { Catalog } from '@/models/catalog';
+import type { ComponentDefinition } from '@/models/componentDefinition';
+import type { Profile } from '@/models/profile';
+import type { SystemSecurityPlan } from '@/models/ssp';
+import type { AssessmentPlan } from '@/models/assessmentPlan';
+import type { AssessmentResults } from '@/models/assessmentResults';
+import type { PlanOfActionAndMilestones } from '@/models/poam';
+import type { OscalArtifactType } from '@/models/oscalBase';
+import { buildExampleDocuments } from '../../tools/recplast-example/build';
+import shipped from '@/data/examples/recplast-documents.json';
+import assetWorkspace from '@/data/examples/recplast-asset-workspace.json';
+
+const TODAY = '2030-03-31';
+const all = <T,>(type: OscalArtifactType) => ArtifactRepository.forType<T>(type).getAll();
+const read = (name: string) => readFileSync(join(__dirname, 'bsi', name), 'utf-8');
+
+let ssps: StoredArtifact<SystemSecurityPlan>[];
+let profiles: StoredArtifact<Profile>[];
+let plans: StoredArtifact<AssessmentPlan>[];
+let results: StoredArtifact<AssessmentResults>[];
+let poams: StoredArtifact<PlanOfActionAndMilestones>[];
+const catalog = parseOscalUpload<Catalog>(read('grundschutz-plusplus-recplast-excerpt.json')).record;
+const ssp = (title: string) => ssps.find((s) => s.artifact.metadata.title === title)!;
+const STAFF = 'Mitarbeitende (alle Standorte)';
+
+beforeAll(async () => {
+  globalThis.indexedDB = new IDBFactory();
+  _resetDbForTests();
+  await storeExampleDocuments(await loadExampleDocuments(TODAY), 'merge');
+  ssps = await all('systemSecurityPlan');
+  profiles = await all('profile');
+  plans = await all('assessmentPlan');
+  results = await all('assessmentResults');
+  poams = await all('planOfActionAndMilestones');
+});
+
+describe('content', () => {
+  it('is what the generator makes of the authored content (no drift)', () => {
+    expect(shipped).toEqual(JSON.parse(JSON.stringify(buildExampleDocuments())));
+  });
+
+  it('holds six SSPs with a profile each, and plan, results and POA&M for three', () => {
+    expect(ssps.map((s) => s.artifact.metadata.title).sort()).toEqual([
+      'Domänen-Controller', 'Finanzbuchhaltung', 'ISMS', 'Internes Netz', STAFF, 'Serverraum Bad Godesberg',
+    ]);
+    expect([profiles, plans, results, poams].map((x) => x.length)).toEqual([6, 3, 3, 3]);
+  });
+
+  it('is OSCAL-valid; TALOS only notes that the BSI catalog of the profiles is still to be imported', async () => {
+    for (const record of [...profiles, ...ssps, ...plans, ...results, ...poams] as StoredArtifact[]) {
+      const report = await checkRecordCompliance(record);
+      expect(report, (record.artifact as { metadata: { title: string } }).metadata.title).toMatchObject({ status: 'compliant' });
+      expect(report.issues.map((i) => [i.code, i.severity])).toEqual(record.type === 'profile' ? [['reference-library', 'warning']] : []);
+    }
+  });
+
+  it('describes assets of the example workspace', () => {
+    const ids = new Set(assetWorkspace.assets.map((a) => a.assetId));
+    const used = ssps.flatMap((s) => s.artifact.systemImplementation.inventoryItems ?? []).map((i) => i.props!.find((p) => p.name === 'asset-id')!.value);
+    expect(used.sort()).toEqual(['A008', 'N901', 'R002', 'S001', 'U001']);
+    expect(used.every((id) => ids.has(id))).toBe(true);
+  });
+
+  it('exports and imports again unchanged', () => {
+    for (const record of [...ssps, ...results] as StoredArtifact[]) {
+      expect(parseOscalUpload(serializeArtifact(record)).record.artifact).toEqual(record.artifact);
+    }
+  });
+});
+
+describe('references', () => {
+  it('profiles name the BSI catalog; every SSP control is one its profile selects', () => {
+    const index = buildWorkspaceIndex([catalog], profiles);
+    for (const s of ssps) {
+      expect(resolveSspImportProfile(s.artifact.importProfile, s.artifact.backMatter, profiles).status).toBe('workspace');
+      const stateOf = requirementStateResolver(index, s.artifact.importProfile.href, s.artifact.backMatter);
+      for (const r of s.artifact.controlImplementation.implementedRequirements) expect(stateOf(r.controlId).state).toBe('required');
+    }
+  });
+
+  it('results → plan → SSP and POA&M → results', () => {
+    for (const ar of results) expect(resolvePlanSsp(resultsPlan(ar.artifact, plans)!.artifact, ssps)).toBeDefined();
+    for (const p of poams) expect(poamResults(p.artifact, results)).toBeDefined();
+  });
+
+  it('the Passwortrichtlinie is open until it is imported from the BSI library, then up to date', async () => {
+    const staff = ssp(STAFF);
+    const [open, ...more] = componentDefinitionReferences(staff.artifact, []);
+    expect(more).toEqual([]);
+    expect(open!.components).toHaveLength(4);
+    expect(open!.resolution.status === 'library' && open!.resolution.entry.title).toBe('Passwortrichtlinie');
+    expect(ssps.filter((s) => s !== staff).flatMap((s) => componentDefinitionReferences(s.artifact, []))).toEqual([]);
+
+    const upload = parseOscalUpload<ComponentDefinition>(read('passwortrichtlinie-component_definition.json'));
+    await importWithIdentity({ type: 'componentDefinition', artifact: upload.record.artifact, origin: 'user', source: 'library' });
+    const cds = await all<ComponentDefinition>('componentDefinition');
+    const [found] = componentDefinitionReferences(staff.artifact, cds);
+    expect(found!.resolution.status).toBe('workspace');
+    for (const c of found!.components) expect(componentStaleness(c, cds, staff.artifact.backMatter)).toBe('fresh');
+    // Each by-component of a BSI component is for a control that component really covers.
+    for (const r of staff.artifact.controlImplementation.implementedRequirements) {
+      const c = found!.components.find((x) => x.uuid === r.byComponents![0]!.componentUuid);
+      if (c) expect(findMatchingRequirementDescription(c, r.controlId, cds, staff.artifact.backMatter), r.controlId).toBeTruthy();
+    }
+  });
+});
+
+describe('management dashboard', () => {
+  const required = (catalogs: StoredArtifact<Catalog>[]) => {
+    const index = buildWorkspaceIndex(catalogs, profiles);
+    return (s: StoredArtifact<SystemSecurityPlan>, id: string) =>
+      !isNotRequired(requirementStateResolver(index, s.artifact.importProfile.href, s.artifact.backMatter)(id).state);
+  };
+
+  it.each([['with', [catalog]], ['without', []]])('Control Coverage and Assessment State, %s the catalog', (_n, catalogs) => {
+    const isRequired = required(catalogs as StoredArtifact<Catalog>[]);
+    const coverage = computeControlCoverage(ssps, (s, r) => isRequired(s, r.controlId));
+    expect(coverage.workspaceTotals).toEqual({
+      unspecified: 0, planned: 9, alternative: 3, partial: 18, implemented: 65, 'not-applicable': 3,
+    });
+
+    const state = computeAssessmentState({ ssps, isRequired, results, plans, poams, months: 12, today: TODAY });
+    const row = (title: string) => {
+      const { counts, poam } = state.bySsp.find((r) => r.title === title)!;
+      return [counts.satisfied, counts['not-satisfied'], counts.outdated, counts.never, poam.open, poam.overdue];
+    };
+    expect(row('Domänen-Controller')).toEqual([8, 4, 3, 3, 4, 1]);
+    expect(row('Finanzbuchhaltung')).toEqual([8, 3, 2, 3, 3, 1]);
+    expect(row(STAFF)).toEqual([7, 5, 2, 4, 5, 1]);
+    for (const [title, n] of [['ISMS', 18], ['Internes Netz', 14], ['Serverraum Bad Godesberg', 14]] as const)
+      expect(row(title)).toEqual([0, 0, 0, n, 0, 0]);
+  });
+
+  it('Risk Coverage: threats are addressed once the catalog is there, all unmapped before', () => {
+    const threats = ['G 0.14', 'G 0.18', 'G 0.30', 'G 0.36'].map((id) => ({ id, title: id }) as never);
+    expect(computeRiskCoverage(threats, [], ssps).bySsp.every((r) => r.counts.unmapped === 4)).toBe(true);
+    const mapped = computeRiskCoverage(threats, [catalog], ssps);
+    expect(mapped.bySsp.every((r) => r.counts.unmapped === 0)).toBe(true);
+    expect(mapped.bySsp.some((r) => r.counts.partial > 0)).toBe(true);
+  });
+
+  it('tells one story: a failed control is partial or planned, a passed one implemented or alternative', () => {
+    for (const ar of results) {
+      const s = resolvePlanSsp(resultsPlan(ar.artifact, plans)!.artifact, ssps)!;
+      const statusOf = new Map(s.artifact.controlImplementation.implementedRequirements.map((r) => [r.controlId, r.byComponents![0]!.implementationStatus!.state]));
+      for (const f of ar.artifact.results.flatMap((r) => r.findings ?? [])) {
+        const status = statusOf.get(f.props!.find((p) => p.name === 'assessed-control')!.value);
+        expect(f.target.status.state === 'satisfied' ? ['implemented', 'alternative'] : ['partial', 'planned'], f.title).toContain(status);
+      }
+    }
+  });
+});

@@ -1,0 +1,407 @@
+{
+  "mapping-collection": {
+    "uuid": "01785bf6-e937-448c-9ddf-f35148627cce",
+    "metadata": {
+      "title": "ISO/IEC 27001:2022 Annex A to GS++ Mapping (Auszug)",
+      "published": "2026-05-05T00:00:00+02:00",
+      "last-modified": "2026-12-11T10:45:43Z",
+      "version": "1.0.1-qa",
+      "oscal-version": "1.2.2",
+      "document-ids": [
+        {
+          "identifier": "66d43e94-2266-4dd2-8c4f-3f54ded3e6b6",
+          "scheme": "https://www.ietf.org/rfc/rfc9562"
+        }
+      ],
+      "remarks": "Semantic control mapping from ISO/IEC 27001:2022 Annex A to the local BSI OSCAL catalogs 'BSI Methodik Grundschutz++' and 'BSI Stand der Technik Kernel'. The mapping was reviewed against the local ISO/IEC 27002:2022 editions to use the additional purpose and implementation guidance for more precise control alignment. The mapping is authored for machine-readable reuse and does not restate the full target control content. QA review on 2026-05-27 adjusted four overly broad target assignments, added five more precise target controls, and weakened two relationship classifications where the target coverage is partial."
+    },
+    "provenance": {
+      "method": "human",
+      "matching-rationale": "semantic",
+      "status": "complete",
+      "mapping-description": "Human-authored semantic mapping of all 93 Annex A controls to the provided BSI OSCAL catalogs. Governance, compliance, review and ISMS-process controls are primarily mapped to the Methodik catalog. Operational, technical, personnel, physical and lifecycle-oriented controls are primarily mapped to the Kernel catalog. Where a single BSI requirement was too narrow, multiple target controls were grouped into one mapping entry.",
+      "qa-reviewed": "2026-05-27",
+      "qa-note": "Formal consistency checked against JSON and Excel outputs; semantic review used ISO/IEC 27002:2022 interpretation material and BSI target statements/guidance."
+    },
+    "mappings": [
+      {
+        "uuid": "32058e27-e0f2-5733-ae8e-6ecf170e8280",
+        "method": "human",
+        "matching-rationale": "semantic",
+        "status": "complete",
+        "source-resource": {
+          "type": "catalog",
+          "href": "ISO27001-AnnexA-catalog.json"
+        },
+        "target-resource": {
+          "type": "catalog",
+          "href": "BSI-Methodik-Grundschutz++-catalog.json"
+        },
+        "maps": [
+          {
+            "uuid": "38a78c41-70e2-55c4-a2dc-ff3635504015",
+            "relationship": "subset-of",
+            "sources": [
+              {
+                "type": "control",
+                "id-ref": "5.2"
+              }
+            ],
+            "targets": [
+              {
+                "type": "control",
+                "id-ref": "_5cc59bb1-af0d-457f-a548-03373447fec7",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "5cc59bb1-af0d-457f-a548-03373447fec7"
+                  }
+                ]
+              },
+              {
+                "type": "control",
+                "id-ref": "_56907e29-773a-4339-8166-785b68f9c065",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "56907e29-773a-4339-8166-785b68f9c065"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "1d7a8c33-9caf-57b5-8883-cfa53775bf18",
+            "relationship": "subset-of",
+            "sources": [
+              {
+                "type": "control",
+                "id-ref": "5.7"
+              }
+            ],
+            "targets": [
+              {
+                "type": "control",
+                "id-ref": "PERF.1.1.1",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "7797cd44-8cc3-4b75-a4b8-9faefe2c16d7"
+                  }
+                ]
+              },
+              {
+                "type": "control",
+                "id-ref": "PERF.6.1.3",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "4599c41b-8c08-46cc-a88d-3a2ab141994c"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "dcfdb974-e5f9-599f-ba27-3f1fd4ae7eae",
+            "relationship": "subset-of",
+            "sources": [
+              {
+                "type": "control",
+                "id-ref": "5.37"
+              }
+            ],
+            "targets": [
+              {
+                "type": "control",
+                "id-ref": "GC.10.1",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "4b2b03f6-103d-4435-9edc-27cd961e2361"
+                  }
+                ]
+              },
+              {
+                "type": "control",
+                "id-ref": "_d6d44aa6-9010-40f0-9c3b-cc568b951410",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "d6d44aa6-9010-40f0-9c3b-cc568b951410"
+                  }
+                ]
+              },
+              {
+                "type": "control",
+                "id-ref": "_9cc14941-253d-4bfa-89f6-8902370cc509",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "9cc14941-253d-4bfa-89f6-8902370cc509"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "uuid": "28ecb3df-4b51-55fc-b6e0-96d5991aa337",
+        "method": "human",
+        "matching-rationale": "semantic",
+        "status": "complete",
+        "source-resource": {
+          "type": "catalog",
+          "href": "ISO27001-AnnexA-catalog.json"
+        },
+        "target-resource": {
+          "type": "catalog",
+          "href": "BSI-Stand-der-Technik-Kernel-catalog.json"
+        },
+        "maps": [
+          {
+            "uuid": "77ae6d31-fff2-51b2-b0c6-5f70c03c706d",
+            "relationship": "subset-of",
+            "sources": [
+              {
+                "type": "control",
+                "id-ref": "5.7"
+              }
+            ],
+            "targets": [
+              {
+                "type": "control",
+                "id-ref": "DET.5.8",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "2134a13a-50a6-44b7-8df1-3ce041ef376a"
+                  }
+                ]
+              },
+              {
+                "type": "control",
+                "id-ref": "DET.5.8.1",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "42bf3e91-d270-4a79-8ae9-a22918f94ad7"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "743011f4-9f54-546c-b55e-7e99444e2832",
+            "relationship": "subset-of",
+            "sources": [
+              {
+                "type": "control",
+                "id-ref": "5.11"
+              }
+            ],
+            "targets": [
+              {
+                "type": "control",
+                "id-ref": "PERS.6.1",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "3ad14c05-a8e1-45de-99bf-c3eecd11f3ae"
+                  }
+                ]
+              },
+              {
+                "type": "control",
+                "id-ref": "SENS.8.6",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "857f189a-5ede-47d6-89d5-faff63d736d2"
+                  }
+                ]
+              },
+              {
+                "type": "control",
+                "id-ref": "BES.6.6",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "005f0ce7-9372-49b6-b78b-c09a5e2f56f0"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "c66e25da-e084-5d8f-85bf-caf8f2535cf1",
+            "relationship": "subset-of",
+            "sources": [
+              {
+                "type": "control",
+                "id-ref": "5.15"
+              }
+            ],
+            "targets": [
+              {
+                "type": "control",
+                "id-ref": "BER.5.1",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "0e1f4190-44ad-48f0-9504-781aef585ba0"
+                  }
+                ]
+              },
+              {
+                "type": "control",
+                "id-ref": "BER.5.3",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "4123f246-95b2-4785-9714-17a5e68462c5"
+                  }
+                ]
+              },
+              {
+                "type": "control",
+                "id-ref": "ARCH.4.1",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "9ec9762e-c115-4e56-8b45-b88a872f47ce"
+                  }
+                ]
+              },
+              {
+                "type": "control",
+                "id-ref": "GEB.3.3",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "5ac8362d-3e6b-4922-8e12-66a80d8d883b"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "bef6c7d7-193a-54a5-b752-124eb83f000a",
+            "relationship": "subset-of",
+            "sources": [
+              {
+                "type": "control",
+                "id-ref": "5.17"
+              }
+            ],
+            "targets": [
+              {
+                "type": "control",
+                "id-ref": "SENS.4.1",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "fbdb73ce-38c5-466f-84a3-218a7d73eda9"
+                  }
+                ]
+              },
+              {
+                "type": "control",
+                "id-ref": "SENS.4.1.4",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "7734048a-d797-49f0-87e6-f9c08ce5f5e7"
+                  }
+                ]
+              },
+              {
+                "type": "control",
+                "id-ref": "SENS.4.1.6",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "b25f3f5e-0738-4794-b130-cc9a1e29084f"
+                  }
+                ]
+              },
+              {
+                "type": "control",
+                "id-ref": "BER.6.1",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "c1cfa733-340c-497d-a3b6-8480d78e1278"
+                  }
+                ]
+              },
+              {
+                "type": "control",
+                "id-ref": "BER.6.8",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "af5ba77a-8d77-4a4f-8842-23ba9dedb829"
+                  }
+                ]
+              },
+              {
+                "type": "control",
+                "id-ref": "BER.3.19",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "13d83a70-bce9-4027-8d4b-d16ee051cfd5"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "ea1b96ba-7e76-5a97-9a93-9478c0b3322e",
+            "relationship": "subset-of",
+            "sources": [
+              {
+                "type": "control",
+                "id-ref": "6.2"
+              }
+            ],
+            "targets": [
+              {
+                "type": "control",
+                "id-ref": "PERS.3.1",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "6d824928-418e-4e14-bbfc-e2f60d14d816"
+                  }
+                ]
+              },
+              {
+                "type": "control",
+                "id-ref": "PERS.3.2",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "2bd3c14a-de1c-436e-9400-3ae619ab9b9a"
+                  }
+                ]
+              },
+              {
+                "type": "control",
+                "id-ref": "PERS.3.3",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "6f72a6a1-b8fc-42e4-b0aa-479b2ad48f40"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

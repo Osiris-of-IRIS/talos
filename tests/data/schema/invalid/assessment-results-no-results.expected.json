@@ -1,0 +1,5 @@
+{
+  "note": "Assessment results must hold at least one result (OSCAL 1.2.3 assessment-results schema). Decision IDs: ADR-0040, ADR-0058.",
+  "status": "non-compliant",
+  "issues": [{ "pointer": "/assessment-results/results", "code": "required" }]
+}

@@ -1,0 +1,37 @@
+{
+  "catalog": {
+    "uuid": "b51b51b5-0000-4000-8000-000000000010",
+    "metadata": {
+      "title": "BSI rules: clean catalog",
+      "last-modified": "2026-12-18T06:14:13Z",
+      "version": "1.0.0",
+      "oscal-version": "1.2.3"
+    },
+    "groups": [
+      {
+        "id": "g1",
+        "title": "G",
+        "props": [
+          {
+            "name": "label",
+            "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces",
+            "value": "G.1"
+          }
+        ],
+        "controls": [
+          {
+            "id": "c1",
+            "title": "C",
+            "props": [
+              {
+                "name": "sec_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                "value": "normal-SdT"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "note": "A POA&M must hold at least one item (OSCAL 1.2.3 POA&M schema). Decision IDs: ADR-0040, ADR-0059.",
+  "status": "non-compliant",
+  "issues": [{ "pointer": "/plan-of-action-and-milestones/poam-items", "code": "required" }]
+}

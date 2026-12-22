@@ -1,0 +1,31 @@
+{
+  "catalog": {
+    "uuid": "c1000000-0000-4000-8000-000000000001",
+    "metadata": {
+      "title": "Identity Alpha and Beta",
+      "last-modified": "2026-12-02T10:00:00Z",
+      "version": "3.0.0",
+      "oscal-version": "1.2.3",
+      "document-ids": [
+        {
+          "scheme": "https://example.org/oscal/document-ids",
+          "identifier": "alpha"
+        },
+        {
+          "scheme": "https://example.org/oscal/document-ids",
+          "identifier": "beta"
+        }
+      ]
+    },
+    "controls": [
+      {
+        "id": "al-1",
+        "title": "Control al-1"
+      },
+      {
+        "id": "be-1",
+        "title": "Control be-1"
+      }
+    ]
+  }
+}

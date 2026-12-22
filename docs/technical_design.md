@@ -1,0 +1,561 @@
+# TALOS — Technical Design
+
+> **TALOS** — Trust and Assessment Lifecycle for Organizational Security.
+> A **static, client-side** web app (GitHub Pages) for the OSCAL-based compliance workflow.
+> This document is the technical anchor; every decision here traces to an ADR
+> (`decision_ids`). See `docs/adr_registry.md`.
+
+**Status:** Draft (pending principal-engineer review, T-017) · **Date:** 2026-07-02
+
+---
+
+## 1. Purpose & scope
+
+TALOS lets users create, edit, and run compliance workflows over OSCAL artifacts entirely in
+the browser. Priority capabilities: **component-definitions** and **SSPs**, reachable from a
+**landing page**, using OSCAL sources that are either **uploaded** by the user or drawn from the
+**BSI Stand-der-Technik-Bibliothek** (read at startup).
+
+**In scope (v1):** landing page; component-definition and SSP CRUD + OSCAL round-trip; profile
+CRUD (control tailoring); BSI library browse/adopt; upload/download + workspace export/import;
+management dashboard; two assistants. **Deferred:** milestones, deviations and risk
+characterization in the POA&M editor (ADR-0059); PWA/offline; multi-version OSCAL
+conversion; File System Access API.
+
+---
+
+## 2. Architecture overview `[ADR-0002]`
+
+Single-page **React + TypeScript** app built by **Vite** to static assets, deployed to
+**GitHub Pages** via GitHub Actions. No backend, no database. Only external network call:
+read-only fetch of the BSI library `[ADR-0005]`. User data stays on-device in **IndexedDB**
+`[ADR-0004]`.
+
+```mermaid
+flowchart TB
+  subgraph Browser
+    UI[React UI / HashRouter]
+    Shared[Shared: markup render, entity-search, i18n, theme]
+    Models[OSCAL models + schema compliance\nbuild-time Ajv validators]
+    Store[Persistence service]
+    IDB[(IndexedDB)]
+    UI --> Shared --> Models
+    UI --> Store --> IDB
+    Models <--> Store
+  end
+  BSI[(BSI library\nraw.githubusercontent)] -->|fetch read-only| Store
+  UI -->|open new tab| Viewer[Stand-der-Technik-Viewer]
+  UI -->|upload/download| Files[(OSCAL JSON files)]
+```
+
+**Layered structure**
+
+| Layer | Modules | Responsibility |
+|---|---|---|
+| **UI** | `src/features/*`, `src/app/` (shell, router, landing) | Views, editors, navigation `[ADR-0002,0006]` |
+| **Shared** | `src/shared/*` | markup render `[ADR-0009]`, entity-search `[ADR-0013]`, i18n `[ADR-0012]` (texts loaded per language: `locales.ts`, `[ADR-0074]`), theme/tokens `[ADR-0010]`, symbols `[ADR-0011]`, logging, `useUserSettings` `[ADR-0041]` |
+| **User settings** | `src/models/userSettings.ts` (schema, defaults, validation, migration, file format), `src/data/userSettingsStore.ts` (load/persist/live updates, import/export, logs, metrics), `src/shared/useUserSettings.ts` | every per-user preference: language, theme, default creator, SSP `this-system` default, OSCAL expert option `[ADR-0066]`, version strategy `[ADR-0072]` `[ADR-0041]` (§11a) |
+| **Domain** | `src/models/*` | OSCAL base + per-type models, codecs, export document, compliance model + lazily loaded schema validators `[ADR-0003,0007,0040]` |
+| **Data** | `src/data/*` | IndexedDB repositories, file I/O, library loader `[ADR-0004,0005]` |
+| **State** | `src/stores/*` (Zustand) | UI/workspace state synced to repositories |
+
+---
+
+## 3. Technology stack & dependencies
+
+| Concern | Choice | Notes |
+|---|---|---|
+| Language | TypeScript | Strict mode |
+| UI | React 18 | Function components + hooks |
+| Build | Vite 8 | `base: '/talos/'` for Pages; Node ≥ 20.19 `[ADR-0049]` |
+| UI runtime | React 19 | `[ADR-0049]` |
+| Routing | React Router 7 **HashRouter** (declarative mode) | Static-host deep links `[ADR-0002, ADR-0049]` |
+| State | **Zustand** | Light stores, IndexedDB-synced (Q5) |
+| Schema validation | **Ajv 8 standalone code**, generated at build time (`tools/oscalValidators.mjs`, Vite/Vitest plugin, `virtual:oscal-validator/<type>`) — no runtime compilation (CSP) | Vendored NIST OSCAL v1.2.3 JSON schemas (draft-07), `schemas/oscal/1.2.3/` + `MANIFEST.json` (sha256) `[ADR-0040]` |
+| Persistence | **IndexedDB** (`idb` wrapper) | `[ADR-0004]` |
+| Zip (workspace bundle) | a small zip lib (e.g. `fflate`) | export/import-all (Q8) |
+| Markdown | dependency-free renderer (optionally `marked`+`DOMPurify`, constrained) | `[ADR-0009]` |
+| Charts (Management Dashboard) | **Recharts** | SVG-based, composes with ADR-0010 CSS tokens directly `[ADR-0034]` |
+| Tests | Vitest 5 + React Testing Library; Playwright (E2E); `runner.py` (YAML/golden) | `[ADR-0001, ADR-0049]` |
+
+Dependency manifest lives in `package.json` (T-023); Python-side harness deps in
+`tests/test_harness/requirements.txt`.
+
+---
+
+## 4. OSCAL data model `[ADR-0003, ADR-0007]`
+
+Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per type:
+`Profile`, `ComponentDefinition`, `SystemSecurityPlan`, `AssessmentPlan`, `AssessmentResults`,
+`PlanOfActionAndMilestones`. See ADR-0003 for the type sketch.
+
+- **Envelope codec:** maps the single-key OSCAL wrapper (`{"component-definition": …}`) ⇄ typed
+  model in one place.
+- **Shared sub-models & editors:** metadata (roles/parties/props/links/revisions/document-ids),
+  back-matter (resources/rlinks/citations), props/links helpers, document-ids (bare-uuid scheme).
+- **Validation (ADR-0040):** one notion of "valid" — an artifact is *compliant* when its export
+  document (`buildExportDocument`: oscal-version normalized, empty arrays dropped, `"$schema"`
+  first) validates against the vendored NIST 1.2.3 JSON schema of its model (catalog, profile,
+  component-definition, SSP, assessment plan, results, POA&M). `src/models/compliance.ts` turns Ajv
+  errors into issues (JSON pointer, OSCAL path with numbered items + hints, reason code + params),
+  `src/data/complianceCheck.ts` runs and memoizes checks, adds the **TALOS rules** on top of the
+  schema (`src/data/talosRules.ts`: every import must name a document that can be found — an error, ADR-0067 §3; creator for every
+  model — a *warning* that never affects compliance or the gate; ADR-0040 §1a, PO 2026-12-05/06;
+  issues tagged `source: schema|talos` and `severity`), logs and counts them; the UI
+  (`src/features/shared/compliance/`) renders badges, issue lists, the draft-export dialog and the
+  blocked-input notice, all localized (`src/shared/complianceMessages.ts`). Uploads/adoptions are
+  validated but never rejected for schema reasons (flagged instead).
+  Authoring/export = **v1.2.3** (`OSCAL_AUTHORING_VERSION`, single source); import accepts any
+  1.x without auto-conversion: other 1.2.x patches silently (info log), 1.0/1.1/other minors and a
+  missing version with a localized warning, non-1.x rejected. Upload and library adopt share one
+  policy helper (`src/data/importVersionPolicy.ts`, outcome counters) `[ADR-0007 amended 2026-11-16]`.
+  Component-type suggestions follow the NIST 1.2.3 list (15 values) with localized descriptions
+  (`src/models/componentTypes.ts`).
+- **Control references:** IDs resolved to titles when the catalog is cached; full viewing is
+  offloaded to the external viewer `[ADR-0008]`. A control is named by its OSCAL `label` prop
+  (class-less first), else its id — the same for groups, decided only in `src/models/readableId.ts`; inline references go through `<ControlRef>` (label, id on
+  hover), never the raw `control-id` — BSI's new ids are `_{uuid}` `[ADR-0016 §6, ADR-0021]`.
+- **Composition:** component-definitions compose others via `import-component-definition` —
+  resolved/unresolved refs, cycle protection, read-only transitive view, back-matter reference
+  export `[ADR-0014]`; a core part of the priority component-definition feature (IMPL-001).
+- **Identity & versioning (ADR-0043):** a document is identified per artifact type by
+  `metadata.document-ids` (any shared scheme+identifier), else its uuid (incl. the uuids a record was
+  loaded from, `StoredArtifact.identity.sourceUuids`), else its BSI library path; publisher
+  document-ids are authoritative. A version = `metadata.version` + the `last-modified` instant.
+  `src/models/artifactIdentity.ts` (pure, reused by #8), `src/data/identityImport.ts` (the one
+  import path for upload and adopt). TALOS writes a document-id (scheme
+  `https://www.ietf.org/rfc/rfc9562` as BSI, identifier = a uuid; older records keep the former TALOS
+  scheme) on everything it creates and on every upload/adopt without one. Document-ids match by
+  identifier, whatever the scheme `[ADR-0046]`.
+- **Newer version published (ADR-0046):** library index entries carry document-ids, `version` and
+  `last-modified`; `src/models/publishedVersion.ts` pairs a workspace record with its entry (same
+  type; document-id, else library path) and marks it when the entry is newer. Shown as a list badge,
+  a detail-page note with "Update from the library" (normal adopt, ADR-0043 dialog) and a status on
+  library entries. No network request: as fresh as the bundled index.
+- **Versions (ADR-0062):** the record's `uuid` is its key and never changes; `versionUuid` is the root uuid
+  exports carry, new with every saved change. References between documents go by document-id. The same save
+  (`ArtifactRepository.update`) sets `last-modified` and `metadata.version` by the version's own spelling:
+  timestamp, autosemver or manual (`src/models/documentVersion.ts`) `[ADR-0072]`.
+- **Updating a catalog or profile (ADR-0055):** the version dialog shows a preview
+  (`src/data/updateImpact.ts`, comparison in `src/models/controlDiff.ts`, by control id only). An
+  update keeps the controls it drops on the record (`StoredArtifact.removedControls`, never exported).
+  `requirementStateResolver` (`src/data/requirementState.ts`) tells `required`, `withdrawn`, `removed`
+  ("no longer a requirement": greyed out, still editable, not counted on the dashboard) and `unknown`
+  apart, for SSPs (by import-profile) and component-definitions (by `source`); it resolves the baseline once and is the only place that decides this.
+  `src/data/workspaceIndex.ts` builds the index it reads. `saveProfile` records controls deselected in
+  TALOS the same way.
+- **TALOS props & native fields (ADR-0044):** TALOS uses OSCAL's own field where one exists — a
+  by-component's status is `implementation-status` (`{state, remarks?}`), which drives Control
+  Coverage and "Apply to…". Data OSCAL has no field for is a prop with `ns` =
+  `https://osiris-of-iris.github.io/talos/ns`: `source-component-definition-uuid`,
+  `source-component-uuid`, `source-snapshot` (imported SSP component), `bootstrap-source`
+  (`system-characteristics`; generated profile `metadata`, ADR-0053), `groups` (SSP `metadata`).
+  `src/models/talosProps.ts` is the only
+  module that names them; readers ignore same-named props without that `ns` and keep them. NIST- and
+  BSI-defined props keep no `ns`.
+- **Library page (ADR-0065):** `src/features/library/librarySearch.ts` (pure) searches, filters and orders the
+  index entries. Rank and use count come from `tools/libraryRank.ts` when the index is generated; remarks are
+  a lazy file (`library-remarks.json`).
+- **References (ADR-0067):** `src/data/referenceResolution.ts` finds what a reference names by earlier
+  choice, document-id, root uuid, path, file name, title — workspace, then BSI library index.
+  `src/data/artifactReferences.ts` lists every reference per type and which are open; `<OpenReferences>`
+  shows them on read pages and in the assessment editors, `<ReferencePicker>` offers the fitting documents (`src/data/referencePicker.ts`).
+  The compliance rule reads the same states; `src/data/workspaceDocuments.ts` reads the workspace once per change.
+- **Starchart (ADR-0075):** `src/features/starchart/`: `graph.ts` (documents, groups, controls and relationships as galaxies,
+  clusters, stars and edges) → `layout.ts` (positions, computed) → `render.ts` (canvas) ← `StarView.ts` (camera, input,
+  animation) ← `StarchartPage.tsx`. The first two are pure; mapped controls go through `resolveMappings`.
+- **Component source (ADR-0063):** an SSP component imported from a component-definition carries the OSCAL
+  link `imported-from` to a back-matter resource with its document-ids; `src/data/componentSource.ts`
+  resolves it (workspace, then BSI library). `<ComponentDefinitionReferences>` shows open ones with a
+  one-click import.
+- **Language & keywords (ADR-0045):** BSI writes them as metadata props (`language`, `keywords`);
+  `src/models/documentProps.ts` reads them in any namespace and writes them in the TALOS namespace
+  (editor and every export document, `buildExportDocument`). `<LanguageNote>` marks a document whose
+  primary language differs from the UI's; library index entries carry both fields, and the library
+  browser filters by keyword (ADR-0065).
+- **Assessment plans (ADR-0057):** one plan per SSP (`import-ssp` via a back-matter resource), runs
+  tagged by a keyword (`src/data/assessmentTags.ts`: filter, run zip). `src/data/assessmentPlanGeneration.ts`
+  (pure) selects the SSP's still-required controls through the scope filters and copies each one's
+  objective and method into `local-definitions/objectives-and-methods` by precedence manual → profile →
+  catalog → generated (`objective-source` prop); `src/models/assessmentObjectives.ts` reads and generates
+  the parts (method from the BSI action-word type, bundled `src/data/bsiActionWordTypes.json`) and
+  merges generated ones into bootstrap profiles (`generated-by` prop). Pages in
+  `src/features/assessmentPlans/` (list, assistant, read page, editor). SSPs are gate G9.
+- **Assessment information (ADR-0068):** `src/models/assessmentParts.ts` edits objective and method parts,
+  `src/features/shared/assessment/AssessmentFields.tsx` shows them — in plans, results and a profile's Modify tab
+  (`<ProfileAssessment>`, stored as an alter). `src/models/assessmentTasks.ts`: a plan's tasks and terms;
+  `src/models/assessmentSubjects.ts`: what a task looks at, and the plan's scope with it.
+- **Assessment results (ADR-0058):** one document per plan (`import-ap`), copying the plan's objectives,
+  reviewed controls and keyword; per control an outcome (`src/data/assessmentResultsGeneration.ts`):
+  one observation (evidence, link, methods, date) and one finding (objective or statement target,
+  satisfied / not-satisfied), tied by the `assessed-control` prop; `resultSummary` counts them. Pages in
+  `src/features/assessmentResults/`; plans are gate G10.
+- **POA&M (ADR-0059):** one per results document, one item per control whose latest finding is not satisfied (`src/data/latestFindings.ts`, shared with the dashboard; copied finding
+  and observation, one risk with status and `deadline`, a remediation task whose responsible role
+  `poam-item-owner` names the owner party). `src/data/poamGeneration.ts` orders items by BSI
+  prerequisites (`rel=required`) first, then effort 0, 1–5, none (Kahn), from the live catalog
+  (`controlFacts`); `poamSummary` counts open, overdue, closed. Pages in `src/features/poams/`; results are gate G11.
+- **Dashboard Assessment State (ADR-0060):** `src/features/dashboard/assessmentState.ts` (pure) takes the
+  latest finding per SSP and still-required control across all results (results → plan → SSP) and
+  buckets it: satisfied / not satisfied within `assessment.currentForMonths` (user setting, ADR-0041),
+  outdated, never; plus open/overdue POA&M items per SSP.
+- **BSI scope and taxonomy (ADR-0069, ADR-0070):** `src/models/scopeProps.ts` reads and writes a document's scope
+  properties. `src/data/taxonomyLoader.ts` loads BSI's mapping of a catalog by document-id (live, else
+  `schemas/bsi/taxonomy/`), `src/models/taxonomy.ts` matches it to groups; shown on the catalog's Groups tab.
+- **Withdrawn controls (ADR-0055):** left out of every new selection (`activeControlEntries`); generators pass
+  them as `withdrawnControlIds`, so a bootstrap re-run keeps those already there.
+- **Fidelity:** unknown-but-spec-allowed fields (props/links/remarks) preserved on round-trip;
+  unresolved cross-artifact refs kept verbatim, never dropped `[ADR-0014]`.
+
+---
+
+## 5. Persistence & data flow `[ADR-0004]`
+
+**IndexedDB `talos`** — object stores: `mappingCollections` (v7, ADR-0071), `profiles`, `componentDefinitions`, `ssps`,
+`assessmentPlans`, `assessmentResults`, `poams`, `libraryCache`, `unresolvedReferences`,
+`settings`, `assets`, `assetTypes`, `targetObjectCategoryCache` (ADR-0026),
+`threatCatalogCache` (ADR-0035). Each artifact record carries `origin`
+(`user` | `imported` | `library`), `createdAt`, `updatedAt`.
+
+**Flows**
+- *Create/edit* → Zustand store → repository `put` → IndexedDB (draft-friendly; validation is
+  non-blocking, run on demand + before export, Q6).
+- *Upload* → envelope codec → identity decision (ADR-0043): new → store as `origin: imported`
+  (uuid held by another document → new uuid); same document + version → nothing stored, "already
+  loaded"; another version → dialog: update in place (record uuid kept) / keep both / cancel;
+  several matches → keep both / cancel only → schema check; non-compliant → warning toast, badge, blocked as workflow input `[ADR-0040]`.
+- *Download* → export document (`$schema`, normalized version, no empty arrays) → compliance check
+  (schema + TALOS rules; the ADR-0019 creator is a warning): compliant downloads at once (with a
+  warning toast if it has warnings), anything else
+  only as a draft after a dialog naming every non-compliant field — **nothing blocks a download**
+  (PO 2026-12-05); filename `<type>-<title-slug>-<uuid8>.json`, drafts `…-draft.json` (same content).
+- *Use as input* (profile → SSP, catalog/profile → profile/assistants/bootstrap/component-definition
+  source, component-definition → SSP/component-definition) → **compliance gate**: only compliant
+  artifacts; consumption points G1–G8 in ADR-0040 §6.
+- *Export/Import all* → **zip + `manifest.json`**, each entry standalone OSCAL (Q8).
+- *Library* → loader fetches BSI content, caches in `libraryCache` (read-only) `[ADR-0005]`; adopt
+  goes through the same identity decision as an upload (fresh record uuid, library path recorded)
+  `[ADR-0043]`.
+- *User settings* → one row (`settings`/`app`) holding the versioned `UserSettings`; validated and
+  migrated on load, changed through `updateUserSettings`, downloadable/uploadable as
+  `talos-settings-<date>.json` `[ADR-0041]` (§11a).
+- *Asset list* → CSV-trio or workspace-JSON upload **replaces** `assets` + `assetTypes` in one
+  transaction `[ADR-0026, ADR-0031]`. *Load example environment* (`#/assets`) lazy-loads the
+  shipped RecPlast workspace (`src/data/examples/`, own chunk, no network) and, on a non-empty
+  workspace, asks: **merge** (add missing `assetId` / asset-type `uuid`, keep every existing
+  entry incl. edits) or **replace** (exactly the example); never duplicates `[ADR-0042]`. The example's profiles, SSPs and assessments come with it
+  (`src/data/exampleDocuments.ts`, dates relative to today; built by `tools/gen-recplast-example.mjs` from
+  `tools/recplast-example/content.ts`) `[ADR-0063]`.
+- *Bootstrap information types* → an asset's comma-separated `information-types`, else those of
+  the assets at its location, else the assistant's default; the ISMS-wide SSP gets the union, so
+  every SSP can pass the compliance gate `[ADR-0056]`.
+
+**Durability:** request `navigator.storage.persist()`; surface quota via `storage.estimate()`;
+on quota error, warn + guide to export, never drop data.
+
+---
+
+## 6. BSI library integration `[ADR-0005, ADR-0008, ADR-0039]`
+
+- **BSI's own rules (ADR-0061):** after an import of a BSI file, `src/data/bsiRules.ts` checks the file as
+  received against BSI's live rule schema (bundled fallback: `schemas/bsi/`); `src/models/bsiFindings.ts`
+  turns errors into findings, kept as `StoredArtifact.bsiCheck` and shown by `<FindingsPanel>`
+  (`src/features/shared/bsiRules/`) in a dialog and a read-page tab. They only inform.
+
+- **Source:** BSI's **live `main`** branch via `raw.githubusercontent.com` (PO decision Q1,
+  ADR-0039); paths percent-encoded per segment (`libraryRawUrl`).
+- **Manifest** (read through `src/data/libraryManifest.ts`): bundled `src/data/library-index.json`, generated by `tools/gen-library-index.mjs`
+  (`--clone <dir>` from a local clone, or the GitHub Trees API) using the layout rules in
+  `tools/libraryLayout.mjs`. Records `{ref, commit, namespaces, entries[{path, artifactType, title,
+  category, sha, size, language?, keywords?}]}` (ADR-0045); `commit`/`sha` are the generating upstream state (informational, cache
+  keys), not a content pin.
+- **Upstream layout → categories (ADR-0039 §2):** `control_layer/**-resolved_catalog.json` and
+  standalone catalogs → **Anwenderkatalog**; catalogs imported by a BSI profile → **Quellkatalog**;
+  `-profile.json` → **Profil**; `implementation_layer/**-component_definition.json` →
+  **Komponente**; `-mapping_collection.json` → **Mapping** (read-only since ADR-0071);
+  assessment-layer suffixes → **Assessment** (anticipated). Default view: Anwenderkataloge +
+  Komponenten; everything else through the type filter (ADR-0065). Adoptable kinds: catalog, profile,
+  component-definition.
+- **Namespaces:** `target_object_categories.csv` (ADR-0026) and `basethreats.csv` (ADR-0035) are
+  located by file name at generation time and stored in the manifest's `namespaces`;
+  `src/config.ts` derives their URLs and validates them at boot.
+- **Startup:** load the *index* at start; fetch artifact bodies lazily on adopt; cache by
+  `path`+`sha` (`libraryCache`).
+- **Failure handling:** shared `src/data/upstreamFetch.ts` (see §8); a failure is a structured
+  `UpstreamProblem`, logged with `decision_ids` and shown as a localized toast
+  (`src/shared/upstreamMessages.ts`).
+- **Drift check:** `npm run check:library` (network, opt-in, not CI) verifies every indexed path
+  and namespace URL still returns 200 on `main`; on failure regenerate the index and redeploy.
+- **Provenance:** `origin: library`, read-only, muted-green dashed badge `[ADR-0010]`; **adopt**
+  copies into the workspace as `origin: user` with a new `uuid` for tailoring — once per document
+  (ADR-0043: same version → "already loaded", other version → update in place / keep both). A root `"$schema"`
+  key in a BSI file is ignored on parse.
+- **Catalog viewing:** read-only catalog page in TALOS (`#/catalogs/:uuid`, group tree + filterable
+  control list) `[ADR-0047]`; the Stand-der-Technik-Viewer hand-off stays in its header `[ADR-0008]`.
+- **Attribution:** CC-BY-SA-4.0 surfaced in the library browser + README.
+
+```mermaid
+flowchart LR
+  subgraph Upstream["BSI Stand-der-Technik-Bibliothek @ main"]
+    CL[control_layer/] --- IL[implementation_layer/] --- NS[documentation/namespaces/*.csv]
+  end
+  GEN["tools/gen-library-index.mjs<br/>(libraryLayout.mjs)"] -->|maintainer| IDX[src/data/library-index.json]
+  Upstream -.->|clone or Trees API| GEN
+  CHK["npm run check:library"] -.->|HEAD every path| Upstream
+  IDX --> CFG[config.ts namespace URLs]
+  IDX --> LIB[Library page / libraryLoader]
+  LIB -->|fetchUpstream| Upstream
+  CFG -->|fetchUpstream| Upstream
+  LIB & CFG -->|UpstreamProblem| UI[toast + logger decision_ids]
+```
+
+---
+
+## 7. UI & navigation `[ADR-0006, ADR-0010, ADR-0011, ADR-0012]`
+
+- **Shell:** HashRouter, top nav, theme toggle (`data-theme`, no media queries), i18n provider
+  (**default German**, en available — Q9), toast/error surface.
+- **Landing page** `[ADR-0006]`: cards for every feature grouped by OSCAL layer
+  (control=blue, implementation=green **[priority: component-defs, SSPs]**, assessment=amber),
+  assistants (✦), dashboard, and data (library/upload/export). Cards show per-type artifact
+  counts + empty-state guidance.
+- **Editors:** hand-built bespoke editors for priority artifacts (Q4), reusing the shared
+  metadata/back-matter panels; no generic schema-form dependency.
+- **Common artifact page** `[ADR-0047]`: every read page and editor is `<ArtifactPage>` /
+  `<ArtifactTabs>` (`src/features/shared/artifactPage/`) — shared header, then tabs: Metadata first,
+  Back-Matter last, the type's own between (catalog: Groups · Controls; profile: Imports · Groups ·
+  Modify; component-definition: Imports · Components · Capabilities; SSP: Import profile · System
+  characteristics · System implementation · Control implementation). Opens on Metadata; `?tab=<id>`
+  deep-links; panels mount on first open and stay mounted. Profile Groups/Modify edit `merge` and
+  `modify` through the pure helpers in `src/models/profileTailoring.ts`.
+- **Cross-artifact references** `[ADR-0067]`: found by `src/data/referenceResolution.ts` (§ above). Open ones offer
+  `<ResolveReferenceButton>` (adopt / choose / pick / upload / URL, with `exclude`/`admit` guards for cycles and the
+  compliance gate; `src/features/shared/references/`), which binds the choice into the back-matter resource
+  (`src/models/portableReferences.ts`). Downloads pass through `toPortableRecord` (`src/data/portableExport.ts`)
+  before validation.
+- **Profile resolution applies `modify`** `[ADR-0050]`: `resolveProfileEffectiveControls` selects
+  the imported controls (imported profiles already tailored), then `applyProfileModify`
+  (`src/models/profileModify.ts`, pure) applies the profile's alters and then its set-parameters.
+  It returns the tailored set, the untailored selection (edited by the Modify tab) and diagnostics
+  for unmatched entries. SSP views resolve a control through the import profile first
+  (`resolveControlScoped`), component-definition views through the `source`.
+- **Parameters and statements** `[ADR-0051]`: `src/models/paramResolution.ts` resolves an
+  inserted param — by-component set-parameter → requirement set-parameter → the param's values
+  (catalog/profile) → its choices (nested params resolved, depth ≤ 5) → its label → its id — and
+  builds the statement tree as safe HTML. `<ControlDisplay full>` / `<Statement>` render it on read
+  pages, the Modify tab and SSP requirements; lists and pickers keep the one-line form.
+- **SSP parameter values** `[ADR-0051 §6–§8]`: each by-component sets the params its control leaves
+  open (`<ByComponentParams>`, helpers in `src/models/sspParameters.ts`); values with a profile or
+  catalog value are read-only. TALOS rule `param-value-not-a-choice` / `param-too-many-values`
+  (warning) checks SSP values against the choices — the SSP compliance context now also reads the
+  workspace catalogs.
+- **Shared widgets:** markup renderer `[ADR-0009]`, entity-search over IndexedDB `[ADR-0013]`,
+  symbol set `[ADR-0011]`.
+- **Management Dashboard** (`/dashboard`, `[ADR-0034]`): one page, one section per tile in
+  mission-statement order (Risk Coverage, Control Coverage, Assessment State). Both Risk Coverage
+  (T-400, `[ADR-0035]`) and Control Coverage (T-401) are live: each is a pure aggregation module
+  (`riskCoverage.ts` / `controlCoverage.ts`, no React/Recharts import) + a Recharts chart + a
+  collapsed-by-default per-SSP breakdown table (`<CollapsibleSection>`). Control Coverage's chart
+  is a per-control worst-status-wins bar chart of workspace totals; Risk Coverage's is a pie
+  chart of workspace **averages** (sum-across-SSPs ÷ SSP-count per bucket) — coverage is computed
+  independently per SSP, since a threat can be fully handled by one system and unaddressed by
+  another. Assessment State still renders the disabled "coming soon" placeholder T-040
+  established for not-yet-built landing features, until T-402 lands.
+
+---
+
+## 8. Error handling, retry & observability `[ADR-0002]`
+
+- **Config validation at startup:** a typed config schema is validated; invalid config fails
+  fast with a clear **red** error (T-025).
+- **BSI upstream fetch** (library artifacts + both namespace CSVs, `src/data/upstreamFetch.ts`):
+  timeout + retry with backoff for network errors/5xx/408/429; other 4xx (a moved file → 404)
+  fail immediately; degrade to cache with a **yellow** warning that says whether the file moved
+  or the network failed; with no cache, raise `UpstreamLoadError` → **red** toast naming the
+  resource and URL. Logged with `decision_ids [ADR-0039, ADR-0005]` and counted
+  (`getUpstreamStats()`) `[ADR-0005, ADR-0039]`. Every live-fetch call site has a `.catch`; an
+  `unhandledrejection` logger in `main.tsx` is the safety net.
+- **Logging:** structured (JSON-shaped) log records via a logging util, each including
+  `decision_ids` (ADR IDs), with an in-app ring buffer for diagnostics; **warnings yellow,
+  errors red** in console + toasts.
+- **Validation errors (ADR-0040):** non-blocking compliance badge + issue list per artifact (list
+  rows, detail pages, editors — drafts debounced); at export the draft dialog is the explicit
+  override path; nothing blocks a download (the SSP import-profile rule is a TALOS-rule error, the
+  ADR-0019 creator a warning, ADR-0040 §1a); workflow inputs are gated (fail closed; warnings never
+  block). Logged with `decision_ids: ["ADR-0040"]`, counted by `getComplianceStats()`.
+- **Artifact identity (ADR-0043):** one `info` record `Artifact identity decision` per upload/adopt
+  (`warn` for a conflict) with `source`, `type`, `decision`, `tier`, `outcome`, `matches`, `uuid`,
+  `libraryPath`; counted by `getIdentityImportStats()` (by outcome and source).
+- **Example asset workspace (ADR-0042):** one `info` record per load (`mode`, added/updated/
+  skipped/removed/keptUserEdits per entity, totals, `durationMs`), `error` on failure; counted by
+  `getExampleLoadStats()` (by mode only).
+
+---
+
+## 9. Security `[ADR-0002, ADR-0009, ADR-0030]`
+
+- **XSS:** all OSCAL markup rendered through the single sanitizing renderer (HTML-escape →
+  subset → link-URL allowlist); no raw HTML, no images `[ADR-0009]`. The subset now covers the
+  full metaschema markup-line/markup-multiline set — headings, nested lists, code blocks,
+  blockquotes, tables, specialized-character escaping, parameter-insertion placeholders — images
+  stay excluded on the same XSS grounds `[ADR-0030]`.
+- **Safe parsing:** uploaded JSON parsed defensively + schema-validated before use.
+- **External links / hand-off:** `rel="noopener"` new-tab; viewer receives only public URLs.
+- **Privacy:** no telemetry, no third-party calls except the read-only BSI fetch; all user data
+  on-device.
+- Full security notes in `docs/security.md` (T-016); security review T-502.
+
+---
+
+## 10. Performance budgets `[ADR-0002]`
+
+| Metric | Budget (initial target) |
+|---|---|
+| App shell JS (gzip) | ≤ 250 KB |
+| Time-to-interactive (landing, mid device) | ≤ 2.5 s |
+| Open a large catalog/component-def render | ≤ 500 ms after fetch |
+| IndexedDB list query (typical workspace) | ≤ 50 ms |
+
+Techniques: route-level code splitting (the dashboard route and the per-model schema validators
+are lazy chunks, ADR-0040; so is the shipped example asset workspace, ADR-0042), virtualized long lists, memoized markup rendering, incremental search
+index. Tracked in `docs/performance.md` (T-016; ADR-0040 bundle/validation figures), verified T-503.
+
+---
+
+## 11. Configuration schema `[ADR-0002, ADR-0004]`
+
+Runtime config, validated at startup — **built (T-025)**, `src/config.ts`:
+
+```ts
+interface TalosConfig {
+  basePath: string;                 // Vite base, e.g. "/talos/" — a plain constant, not
+                                     // import.meta.env.BASE_URL, since e2e specs import this
+                                     // module directly under Node (no Vite env replacement there)
+  library: {
+    rawBase: string;                // raw.githubusercontent base, live `main` (ADR-0039)
+    namespaces: {                   // repo-relative CSV paths, from library-index.json (ADR-0039)
+      targetObjectCategories: string;
+      threats: string;
+    };
+  };
+  viewerUrl: string;                // Stand-der-Technik-Viewer base
+  defaultLanguage: 'de' | 'en';     // 'de'
+  oscalVersion: string;             // must equal OSCAL_AUTHORING_VERSION ('1.2.3')
+  backMatter: {
+    maxEmbeddedFileBytes: number;   // hard limit for base64-embedded files (default 5 MiB, ADR-0015)
+  };
+}
+```
+
+`validateConfig(config)` returns every violation found (not just the first); `main.tsx` calls it
+against the single `TALOS_CONFIG` instance before mounting React. On failure it logs a structured
+error (`src/shared/logger.ts`) and renders a plain-DOM fail-fast error screen
+(`src/app/bootError.ts`) instead of the app — **fail fast, red error, halt boot**. The original
+draft's `library.manifestUrl`/`liveRefresh`/`includeSourceCatalogs` fields were dropped from the
+schema: nothing reads them yet (the library manifest is a bundled JSON import, and the
+live-refresh/advanced-toggle defaults are still local component state) — adding validated-but-unused
+config knobs would be premature; they can return if/when the library feature is refactored to
+consume `TalosConfig`.
+
+**Structured logging** (`src/shared/logger.ts`): `createLogger(version)` returns a logger whose
+every record is `{ timestamp, level, message, decisionIds, version, context? }` — JSON-shaped,
+carrying ADR references and the running app version (injected at build time from `package.json`
+via `define: { __APP_VERSION__ }` in `vite.config.ts`/`vitest.config.ts`). Console output routes
+to `console.info`/`warn`/`error` styled amber/red per ADR-0010's tokens; a capped 200-record
+in-memory ring buffer stands in for a rotating file handler (there is no filesystem in a static,
+client-side app) and is available for a future in-app diagnostics view. The app-wide singleton is
+`src/shared/logger.ts`'s exported `logger`. BSI upstream failures (library + namespaces) log through it since ADR-0039; other pre-existing
+warn/error paths (e.g. `fileIo`'s import warnings) are not yet retrofitted — follow-up work.
+
+### 11a. User settings schema `[ADR-0041]`
+
+Per-user preferences are **not** part of `TalosConfig` (build-time deployment config); they are
+the versioned `UserSettings` record of the user-settings module:
+
+```ts
+interface UserSettings {            // src/models/userSettings.ts, USER_SETTINGS_VERSION = 1
+  version: 1;
+  language: 'de' | 'en';            // default DEFAULT_LANGUAGE ('de')                 (ADR-0012)
+  theme: 'light' | 'dark';          // default: prefers-color-scheme, read once in JS  (ADR-0020)
+  creator: {                        // default creator, '' = unset                      (ADR-0033)
+    name: string;                   //   ≤ 500 chars, trimmed
+    email: string;                  //   ≤ 500 chars, trimmed, no format check (ADR-0033 §5)
+    uuid: string;                   //   '' or an OSCAL uuid (RFC 4122 v4/v5)
+  };
+  ssp: { seedThisSystemComponent: boolean }; // default true (PO 2026-12-05, ADR-0023 amendment)
+}
+```
+
+- **Storage:** IndexedDB `settings` store, row `app` (`{ key: 'app', ...UserSettings }`); no
+  `DB_VERSION` bump. Legacy: v0 = the flat pre-ADR-0041 row (`creatorName`…) plus
+  `localStorage['talos.theme']` — migrated on load, persisted once, legacy key removed.
+- **Validation on boot:** `main.tsx` waits ≤ 1.5 s for `loadUserSettings()`; an invalid or
+  unreadable record never halts boot — defaults are used, a `warn`/`error` with
+  `decision_ids: ["ADR-0041"]` is logged and counted. (Contrast: an invalid *build* config halts
+  boot, §11.)
+- **File format** (download/upload): `{ "format": "talos-user-settings", "version": 1,
+  "exportedAt", …UserSettings fields }`, ≤ 64 KiB; upload is all-or-nothing; unknown keys ignored
+  with a warning; missing keys → defaults; newer version → refused. Problems are structured
+  (`code`, dotted `path`, `params`) and localized (`settings_problem_*`, `settings_field_*`).
+- **Live:** consumers use `useUserSettings()` (`useSyncExternalStore`); creation paths call
+  `loadUserSettings()` at creation time. Metrics: `getUserSettingsStats()`.
+
+---
+
+## 12. Testing strategy `[ADR-0001]`
+
+- **Unit/component** (Vitest + RTL): codecs, validators, renderer, search, editors.
+- **Golden round-trip:** `import(json) → model → export(json)` deep-equals, per artifact type,
+  fixtures in `tests/data/` (incl. sanitized BSI samples with attribution).
+- **User settings (ADR-0041):** golden settings files in `tests/data/settings/` (valid, unknown
+  keys, older version, invalid + `.expected.json`, newer version, malformed) — Vitest
+  (TEST-USET-01) and the harness golden kind `talos-settings` (format marker, version vs.
+  `USER_SETTINGS_VERSION`).
+- **Contract/schema (ADR-0040):** golden fixtures validated with the production validators
+  (TEST-SCHEMA-02: valid fixtures + deliberately invalid ones with golden `.expected.json`
+  compliance reports); valid-by-construction contract for every factory/assistant/editor path
+  (TEST-SCHEMA-06); harness `schema-snapshot` checks the vendored schemas' sha256 and `$id`.
+- **E2E** (Playwright): landing → adopt-from-library → edit component-def/SSP → download.
+- **YAML harness** (`tests/test_harness/runner.py`): executes `tests/tests.yaml`, validates
+  golden/schema, emits JSON logs + JUnit XML.
+- **CI gate:** `ci.yml` runs the full suite on every pull request and branch push; `deploy.yml`
+  reuses it, so a failure blocks the Pages deploy `[ADR-0002, ADR-0048]`.
+
+---
+
+## 13. Deployment `[ADR-0002]`
+
+GitHub Actions `[ADR-0048]`: `ci.yml` (pull requests, non-main branches, reusable) runs parallel jobs
+— static (lint, typecheck, harness), unit (Vitest), e2e (Playwright), build, and a report-only
+`npm audit`. `deploy.yml` on `main` calls `ci.yml` (which uploads the Pages artifact) and then deploys
+`/dist` (`actions/deploy-pages`). `404.html` = `index.html` copy for non-hash fallback.
+
+**Mapping collections (ADR-0071):** `src/models/mappingCollection.ts`, `src/data/mappingResolution.ts` (rows with the
+controls they name; the only place that matches a control by label), `src/features/mappings/` (list, read page).
+**Using them (ADR-0073):** `src/data/mappingRelations.ts` (controls of other standards per catalog control, shown on the
+catalog page), `src/features/mappings/mappingCoverage.ts` (pure: SSP status → level per source control), shown by
+`CoverageTab.tsx` and the dashboard's `StandardsTile.tsx`.
+
+---
+
+## 14. Open design uncertainties
+
+1. ~~**Threat/risk dashboard field**~~ — **Resolved (ADR-0035, T-400):** `controls > props >
+   name:"threats"` is live — 899/998 Grundschutz++ controls carry it, comma-separated threat IDs
+   referencing `basethreats.csv` in the BSI namespace folder, exactly as anticipated. Loader
+   mirrors the target-object-category namespace CSV loader (item 4 below).
+2. **External viewer deep-linking** — no per-control URL API today; revisit if the viewer adds
+   one `[ADR-0008]`. Less pressing since TALOS has its own catalog page `[ADR-0047]`.
+3. **Multi-version OSCAL conversion** — deferred; revisit if BSI/user files diverge from 1.2.3
+   materially `[ADR-0007]`.
+4. ~~**Assistant SSP-bootstrap input format**~~ — **Resolved (ADR-0026, T-301):** 3-file CSV asset
+   list matching the golden `recplast` shape; target-object-category hierarchy live-fetched from
+   the BSI namespace CSV.
+
+---
+
+## 15. Traceability
+
+Every section maps to ADRs (bracketed `decision_ids`) and to `todo.md` tickets; features are
+tracked in `docs/feature_registry.yaml` with linked test IDs. Principal-engineer review of this
+design + all ADRs is **T-017** (gate before implementation).

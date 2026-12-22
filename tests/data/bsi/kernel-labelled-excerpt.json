@@ -1,0 +1,246 @@
+{
+  "catalog": {
+    "uuid": "eeeeeeee-0000-4000-8000-00000000c0de",
+    "metadata": {
+      "title": "BSI Stand der Technik Kernel (excerpt, test fixture)",
+      "last-modified": "2026-12-10T20:15:54Z",
+      "version": "2026-12-10T20:15:54Z",
+      "oscal-version": "1.2.3",
+      "props": [
+        {
+          "name": "export-tool",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces",
+          "value": "astra"
+        },
+        {
+          "name": "language",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces",
+          "value": "de"
+        },
+        {
+          "name": "label-normalization",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces",
+          "value": "true"
+        },
+        {
+          "name": "review-status",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces",
+          "value": "draft"
+        }
+      ]
+    },
+    "groups": [
+      {
+        "id": "_837e1609-48f5-504d-866d-92db27b1d18a",
+        "title": "Grundlagen",
+        "props": [
+          {
+            "name": "label",
+            "value": "ASST.1"
+          },
+          {
+            "name": "alt-identifier",
+            "value": "837e1609-48f5-504d-866d-92db27b1d18a"
+          }
+        ],
+        "controls": [
+          {
+            "id": "_b3a2e5a0-380a-4770-86e6-ea1d8d586ad7",
+            "class": "BSI-Stand-der-Technik-Kernel",
+            "title": "Verfahren und Regelungen",
+            "props": [
+              {
+                "name": "label",
+                "value": "ASST.1.1"
+              },
+              {
+                "name": "alt-identifier",
+                "value": "b3a2e5a0-380a-4770-86e6-ea1d8d586ad7"
+              },
+              {
+                "name": "sec_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                "value": "normal-SdT"
+              },
+              {
+                "name": "effort_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                "value": "0"
+              },
+              {
+                "name": "confidentiality",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "2"
+              },
+              {
+                "name": "integrity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "availability",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "authenticity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "0"
+              },
+              {
+                "name": "threats",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+                "value": "G 0.18, G 0.19"
+              }
+            ],
+            "parts": [
+              {
+                "id": "_b3a2e5a0-380a-4770-86e6-ea1d8d586ad7_smt",
+                "name": "statement",
+                "props": [
+                  {
+                    "name": "documentation",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                    "value": "IT-Betriebskonzept"
+                  },
+                  {
+                    "name": "practice",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+                    "value": "Informationen und Assets"
+                  },
+                  {
+                    "name": "modal_verb",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                    "value": "MUSS"
+                  },
+                  {
+                    "name": "result",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "Verfahren und Regelungen zum Management von Informationen und damit verbundener Assets"
+                  },
+                  {
+                    "name": "action_word",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                    "value": "verankern"
+                  }
+                ],
+                "prose": "Informationen und Assets MUSS Verfahren und Regelungen zum Management von Informationen und damit verbundener Assets verankern."
+              },
+              {
+                "id": "_b3a2e5a0-380a-4770-86e6-ea1d8d586ad7_gdn",
+                "name": "guidance",
+                "prose": "Informationsmanagement ist der systematische Umgang mit Informationen während ihres gesamten Lebenszyklus, einschließlich von Regelungen, Prozessen und technischen Verfahren zur Erhebung, Verarbeitung, Speicherung, sowie Löschung und Vernichtung. Dazu gehören z.B. Schutzbedarf, Verarbeitung in den Geschäftsprozessen, Aufbewahrungs- und Löschfristen. Die bei der Festlegung des Verfahrens im Einzelnen zu berücksichtigenden Inhalte ergeben sich aus den Anforderungen dieser Praktik."
+              }
+            ]
+          },
+          {
+            "id": "_28b3c126-8ba5-4fcc-8cb1-84b79f1bff4d",
+            "class": "BSI-Stand-der-Technik-Kernel",
+            "title": "Regelmäßige Überprüfung",
+            "props": [
+              {
+                "name": "label",
+                "value": "ASST.1.2"
+              },
+              {
+                "name": "alt-identifier",
+                "value": "28b3c126-8ba5-4fcc-8cb1-84b79f1bff4d"
+              },
+              {
+                "name": "sec_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                "value": "normal-SdT"
+              },
+              {
+                "name": "effort_level",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                "value": "0"
+              },
+              {
+                "name": "confidentiality",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "integrity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "availability",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "1"
+              },
+              {
+                "name": "authenticity",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                "value": "0"
+              },
+              {
+                "name": "threats",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+                "value": "G 0.18"
+              }
+            ],
+            "params": [
+              {
+                "id": "_fa32fecb-9308-4e0f-ae3a-1b99aebd3f3b",
+                "props": [
+                  {
+                    "name": "alt-identifier",
+                    "value": "fa32fecb-9308-4e0f-ae3a-1b99aebd3f3b"
+                  }
+                ],
+                "label": "regelmäßig"
+              }
+            ],
+            "parts": [
+              {
+                "id": "_28b3c126-8ba5-4fcc-8cb1-84b79f1bff4d_smt",
+                "name": "statement",
+                "props": [
+                  {
+                    "name": "documentation",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                    "value": "Übungs- und Prüfplan"
+                  },
+                  {
+                    "name": "practice",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+                    "value": "Informationen und Assets"
+                  },
+                  {
+                    "name": "modal_verb",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                    "value": "MUSS"
+                  },
+                  {
+                    "name": "result",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "die Verfahren und Regelungen"
+                  },
+                  {
+                    "name": "result_specification",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                    "value": "{{regelmäßig}} und anlassbezogen auf Aktualität"
+                  },
+                  {
+                    "name": "action_word",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                    "value": "überprüfen"
+                  }
+                ],
+                "prose": "Informationen und Assets MUSS die Verfahren und Regelungen {{ insert: param, _fa32fecb-9308-4e0f-ae3a-1b99aebd3f3b }} und anlassbezogen auf Aktualität überprüfen."
+              },
+              {
+                "id": "_28b3c126-8ba5-4fcc-8cb1-84b79f1bff4d_gdn",
+                "name": "guidance",
+                "prose": "Eine geplante Überprüfung der etablierten Verfahren und Regelungen dient dazu festzustellen, ob diese noch wirksam, effizient und an die aktuellen Gegebenheiten angepasst sind. Eine anlassbezogene Überprüfung wird durch spezifische Ereignisse ausgelöst, wie etwa einen schwerwiegenden Sicherheitsvorfall, eine strategische Neuausrichtung der IT oder neue gesetzliche Anforderungen. Der Zweck dieser Anforderung ist es, die kontinuierliche Verbesserung und Anpassungsfähigkeit des Prozesses sicherzustellen, da veraltete Regelungen neuen technologischen Entwicklungen oder Bedrohungen nicht mehr gerecht werden könnten; ein vor Jahren für monolithische Anwendungen konzipierter Prozess ist beispielsweise für agile Entwicklungsmethoden oder Microservice-Architekturen ungeeignet. Die regelmäßige Überprüfung kann die Effektivität des Sicherheitsmanagements langfristig aufrechterhalten und die Resilienz der Institution stärken."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

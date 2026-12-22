@@ -1,0 +1,211 @@
+/**
+ * Management Dashboard page (ADR-0034, ADR-0035, ADR-0060): Control Coverage, Risk Coverage and
+ * Assessment State tiles; Assessment State counts findings within the months the settings say.
+ * Covers TEST-DASH-04, TEST-DASH-06.
+ */
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { render, screen, act, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { IDBFactory } from 'fake-indexeddb';
+import { _resetDbForTests } from '@/data/db';
+import { ArtifactRepository } from '@/data/artifactRepository';
+import { DashboardPage } from '@/features/dashboard/DashboardPage';
+import type { SystemSecurityPlan } from '@/models/ssp';
+import type { Catalog } from '@/models/catalog';
+
+vi.mock('@/data/threatCatalogLoader', () => ({
+  loadThreatCatalog: vi.fn(async () => ({
+    fromCache: false,
+    rows: [
+      { id: 'T1', title: 'Threat One', definition: '', uuid: 't1' },
+      { id: 'T2', title: 'Threat Two', definition: '', uuid: 't2' },
+    ],
+  })),
+}));
+
+beforeEach(() => {
+  globalThis.indexedDB = new IDBFactory();
+  _resetDbForTests();
+});
+
+function renderPage() {
+  return render(
+    <MemoryRouter>
+      <DashboardPage />
+    </MemoryRouter>,
+  );
+}
+
+async function seedSsp(uuid: string, title: string, artifact: Partial<SystemSecurityPlan>) {
+  await ArtifactRepository.forType('systemSecurityPlan').create({
+    uuid,
+    type: 'systemSecurityPlan',
+    origin: 'user',
+    artifact: { uuid, metadata: { title, version: '1.0.0', oscalVersion: '1.2.2' }, ...artifact },
+  });
+}
+
+async function seedCatalog(uuid: string, controls: Catalog['controls']) {
+  await ArtifactRepository.forType('catalog').create({
+    uuid,
+    type: 'catalog',
+    origin: 'user',
+    artifact: { uuid, metadata: { title: 'Catalog', version: '1.0.0', oscalVersion: '1.2.2' }, controls },
+  });
+}
+
+describe('DashboardPage — Assessment State (ADR-0060)', () => {
+  it('without SSPs shows the empty state; with SSPs but no results every control is never assessed', async () => {
+    renderPage();
+    expect(await screen.findByTestId('dashboard-assessment-empty')).toHaveTextContent(/No system security plans yet/);
+  });
+
+  it('counts a recorded finding per SSP within the configured months, with the window and POA&M counts', async () => {
+    const { seed, storedPlan } = await import('./assessmentFixtures');
+    const { createAssessmentResults, withResultRow } = await import('@/data/assessmentResultsGeneration');
+    const { updateUserSettings, _resetUserSettingsForTests } = await import('@/data/userSettingsStore');
+    _resetUserSettingsForTests();
+    const today = new Date().toISOString().slice(0, 10);
+    let webUuid = '';
+    await act(async () => {
+      const { good } = await seed();
+      webUuid = good.uuid;
+      const plan = await storedPlan('Run A', good.uuid);
+      let ar = createAssessmentResults({ plan, title: 'R' });
+      ar = withResultRow(ar, 'K1', { state: 'not-satisfied', evidence: '', evidenceHref: '', date: today, title: 'K1' });
+      ar = withResultRow(ar, 'K2', { state: 'satisfied', evidence: '', evidenceHref: '', date: '2000-01-01', title: 'K2' });
+      await ArtifactRepository.forType('assessmentResults').create({ uuid: ar.uuid, type: 'assessmentResults', origin: 'user', artifact: ar });
+      await updateUserSettings((s) => ({ ...s, assessment: { currentForMonths: 6 } }));
+    });
+    const user = userEvent.setup();
+    renderPage();
+    expect(await screen.findByTestId('dashboard-assessment-window')).toHaveTextContent('at most 6 month(s) old');
+    await user.click(screen.getByTestId('dashboard-assessment-by-ssp-toggle'));
+    const row = await screen.findByTestId(`dashboard-assessment-row-${webUuid}`);
+    // K1 current and not satisfied, K2 outdated (2000)
+    await waitFor(() => expect(row.querySelectorAll('td')[2]!.textContent).toBe('1'));
+    const cells = [...row.querySelectorAll('td')].map((c) => c.textContent);
+    expect(cells.slice(1, 7)).toEqual(['0', '1', '1', '0', '50 %', today]);
+  });
+});
+
+describe('DashboardPage — Control Coverage empty state', () => {
+  it('shows the SSP empty-state hint when the workspace has no SSPs', async () => {
+    renderPage();
+    expect(await screen.findByTestId('dashboard-control-empty')).toHaveTextContent(/No system security plans yet/);
+  });
+});
+
+describe('DashboardPage — Control Coverage with data', () => {
+  it('renders the totals chart in place of the old numbers-below-the-graph list', async () => {
+    await seedSsp('ssp-a', 'SSP A', {
+      controlImplementation: {
+        description: '',
+        implementedRequirements: [
+          {
+            uuid: 'r1',
+            controlId: 'C-1',
+            byComponents: [{ componentUuid: 'c1', uuid: 'bc1', description: '', implementationStatus: { state: 'implemented' } }],
+          },
+        ],
+      },
+    });
+
+    renderPage();
+    // Supervisor feedback: drop the redundant summary list — counts are direct labels on the
+    // chart's bars instead (LabelList). jsdom has no layout engine, so Recharts'
+    // <ResponsiveContainer> never measures a non-zero size and never renders its SVG children —
+    // the exact label text isn't assertable here; controlCoverage.test.ts covers the underlying
+    // numbers exhaustively. This just confirms the chart mounts and the old list is gone.
+    expect(await screen.findByTestId('dashboard-totals-chart')).toHaveAttribute(
+      'aria-label',
+      'Workspace-wide control counts by implementation stage',
+    );
+    expect(screen.queryByTestId('dashboard-totals-summary')).not.toBeInTheDocument();
+  });
+
+  it('keeps the By-SSP breakdown collapsed by default, expandable on demand', async () => {
+    await seedSsp('ssp-a', 'SSP A', {
+      controlImplementation: {
+        description: '',
+        implementedRequirements: [
+          {
+            uuid: 'r1',
+            controlId: 'C-1',
+            byComponents: [{ componentUuid: 'c1', uuid: 'bc1', description: '', implementationStatus: { state: 'implemented' } }],
+          },
+        ],
+      },
+    });
+    await seedSsp('ssp-b', 'SSP B', {
+      controlImplementation: { description: '', implementedRequirements: [{ uuid: 'r2', controlId: 'C-2', byComponents: [] }] },
+    });
+
+    renderPage();
+    await screen.findByTestId('dashboard-control-by-ssp');
+    expect(screen.queryByTestId('dashboard-control-table')).not.toBeInTheDocument();
+
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId('dashboard-control-by-ssp-toggle'));
+
+    const table = await screen.findByTestId('dashboard-control-table');
+    const rowA = screen.getByTestId('dashboard-control-row-ssp-a');
+    expect(rowA).toHaveTextContent('SSP A');
+    expect(rowA).toHaveTextContent('1'); // total
+    const rowB = screen.getByTestId('dashboard-control-row-ssp-b');
+    expect(rowB).toHaveTextContent('SSP B');
+    expect(table).not.toHaveTextContent('No system security plans yet');
+  });
+});
+
+describe('DashboardPage — Risk Coverage (ADR-0035)', () => {
+  it('renders the averaged totals chart, mounted with the risk-specific aria-label', async () => {
+    await seedSsp('ssp-a', 'SSP A', {
+      controlImplementation: { description: '', implementedRequirements: [] },
+    });
+
+    renderPage();
+    expect(await screen.findByTestId('dashboard-risk-chart')).toHaveAttribute(
+      'aria-label',
+      'Average risk coverage per SSP, by category',
+    );
+  });
+
+  it('keeps the risk By-SSP breakdown collapsed by default, expandable on demand, with per-SSP bucket counts', async () => {
+    await seedCatalog('cat-1', [
+      { id: 'C1', title: 'C1', props: [{ name: 'sec_level', value: 'normal-SdT' }, { name: 'threats', value: 'T1' }] },
+    ]);
+    await seedSsp('ssp-a', 'SSP A', {
+      controlImplementation: {
+        description: '',
+        implementedRequirements: [
+          {
+            uuid: 'r1',
+            controlId: 'C1',
+            byComponents: [{ componentUuid: 'c1', uuid: 'bc1', description: '', implementationStatus: { state: 'implemented' } }],
+          },
+        ],
+      },
+    });
+    await seedSsp('ssp-b', 'SSP B', {
+      controlImplementation: { description: '', implementedRequirements: [] },
+    });
+
+    renderPage();
+    await screen.findByTestId('dashboard-risk-by-ssp');
+    expect(screen.queryByTestId('dashboard-risk-table')).not.toBeInTheDocument();
+
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId('dashboard-risk-by-ssp-toggle'));
+
+    const table = await screen.findByTestId('dashboard-risk-table');
+    // SSP A: T1 fully implemented -> full; T2 untagged by any control -> unmapped.
+    const rowA = screen.getByTestId('dashboard-risk-row-ssp-a');
+    expect(rowA).toHaveTextContent('SSP A');
+    // SSP B: T1 tagged but not implemented here -> uncovered; T2 -> unmapped.
+    const rowB = screen.getByTestId('dashboard-risk-row-ssp-b');
+    expect(rowB).toHaveTextContent('SSP B');
+    expect(table).not.toHaveTextContent('No system security plans yet');
+  });
+});

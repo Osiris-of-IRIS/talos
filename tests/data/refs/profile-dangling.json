@@ -1,0 +1,21 @@
+{
+  "profile": {
+    "uuid": "0f0f0f0f-1111-4111-8111-111111111111",
+    "metadata": {
+      "title": "Profile with a dangling import",
+      "last-modified": "2026-12-08T10:00:00Z",
+      "version": "1.0.0",
+      "oscal-version": "1.2.3"
+    },
+    "imports": [{ "href": "#2a2a2a2a-1111-4111-8111-111111111111", "include-all": {} }],
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "2a2a2a2a-1111-4111-8111-111111111111",
+          "title": "A catalog from elsewhere",
+          "rlinks": [{ "href": "catalogs/elsewhere.json" }]
+        }
+      ]
+    }
+  }
+}

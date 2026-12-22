@@ -1,0 +1,13 @@
+{
+  "assessment-plan": {
+    "uuid": "66666666-0000-4000-8000-000000000002",
+    "metadata": {
+      "title": "Plan without reviewed controls",
+      "last-modified": "2026-12-20T10:00:00Z",
+      "version": "1.0.0",
+      "oscal-version": "1.2.3"
+    },
+    "import-ssp": { "href": "#66666666-0000-4000-8000-0000000000aa" },
+    "reviewed-controls": { "control-selections": [] }
+  }
+}

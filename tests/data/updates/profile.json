@@ -1,0 +1,40 @@
+{
+  "profile": {
+    "uuid": "d4000000-0000-4000-8000-000000000001",
+    "metadata": {
+      "title": "Update Sample Baseline",
+      "last-modified": "2026-12-01T10:00:00Z",
+      "version": "1.0.0",
+      "oscal-version": "1.2.3",
+      "document-ids": [
+        {
+          "scheme": "https://www.ietf.org/rfc/rfc9562",
+          "identifier": "d4000000-0000-4000-8000-0000000000d1"
+        }
+      ]
+    },
+    "imports": [
+      {
+        "href": "#d4000000-0000-4000-8000-0000000000aa",
+        "include-all": {}
+      }
+    ],
+    "merge": {
+      "as-is": true
+    },
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "d4000000-0000-4000-8000-0000000000aa",
+          "title": "Update Sample",
+          "document-ids": [
+            {
+              "scheme": "https://www.ietf.org/rfc/rfc9562",
+              "identifier": "c4000000-0000-4000-8000-000000000001"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "plan-of-action-and-milestones": {
+    "uuid": "99999999-0000-4000-8000-000000000002",
+    "metadata": { "title": "POA&M without items", "last-modified": "2026-12-21T10:00:00Z", "version": "1.0.0", "oscal-version": "1.2.3" },
+    "poam-items": []
+  }
+}

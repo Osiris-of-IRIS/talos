@@ -1,0 +1,8 @@
+{
+  "note": "BSI's ISO 27001 mapping has two provenance fields OSCAL does not know. Decision IDs: ADR-0040, ADR-0071.",
+  "status": "non-compliant",
+  "issues": [
+    { "pointer": "/mapping-collection/provenance/qa-reviewed", "code": "unknown-field" },
+    { "pointer": "/mapping-collection/provenance/qa-note", "code": "unknown-field" }
+  ]
+}

@@ -1,0 +1,295 @@
+/**
+ * Builds the shipped RecPlast example documents (ADR-0063 §3) from `content.ts`: profiles, SSPs, and
+ * for the assessed systems plan, results and POA&M — with the app's own generators, so they are what
+ * TALOS itself would write. Reads the golden BSI excerpts (offline). Deterministic: uuids come from a
+ * seeded generator, dates are relative to REFERENCE_DATE (the app moves them to the day of loading).
+ * Run: `node tools/gen-recplast-example.mjs`.
+ */
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { buildExportDocument } from '@/models/exportDocument';
+import { parseOscalUpload } from '@/data/fileIo';
+import { buildWorkspaceIndex } from '@/data/workspaceIndex';
+import { generateAssessmentPlan } from '@/data/assessmentPlanGeneration';
+import { createAssessmentResults, withResultRow } from '@/data/assessmentResultsGeneration';
+import { controlFacts, createPoam, withPoamRow } from '@/data/poamGeneration';
+import { applyDefaultCreator } from '@/data/defaultCreator';
+import { libraryRawUrl } from '@/config';
+import { getLibraryManifest } from '@/data/libraryManifest';
+import { createBlankProfile } from '@/features/profiles/blank';
+import { createBlankSsp } from '@/features/ssps/blank';
+import { createThisSystemComponent } from '@/features/ssps/thisSystem';
+import { withComponentFromDefinition } from '@/features/ssps/componentImport';
+import { buildAssetInventoryItem } from '@/features/bootstrap/planBuilders';
+import { ISMS_CORRELATION_KEY, assetCorrelationKey, withBootstrapSource } from '@/features/bootstrap/bootstrapProvenance';
+import { applyInclusion, type Profile } from '@/models/profile';
+import { ensureArtifactResource } from '@/models/backMatter';
+import { withDocumentKeywords } from '@/models/documentProps';
+import { uuidSystemId, type SystemSecurityPlan } from '@/models/ssp';
+import type { StoredArtifact } from '@/data/db';
+import type { Catalog } from '@/models/catalog';
+import type { ComponentDefinition } from '@/models/componentDefinition';
+import type { Control } from '@/models/control';
+import type { Metadata, OscalArtifact, OscalArtifactType } from '@/models/oscalBase';
+import type { Asset, AssetType } from '@/models/asset';
+import { ROLES, SYSTEMS, type SystemContent } from './content';
+
+export const REFERENCE_DATE = '2026-12-21';
+const CATALOG_PATH = 'control_layer/Grundschutz++/Grundschutz++-resolved_catalog.json';
+const PASSWORD_PATH = 'implementation_layer/Passwortrichtlinie/Passwortrichtlinie-component_definition.json';
+const RUN = 'Internes Audit RECPLAST';
+const CREATOR = { name: 'RECPLAST GmbH, Informationssicherheit', email: 'isb@recplast.example', uuid: '' };
+const LICENSE_NOTE =
+  'Beispieldaten für TALOS. Die Texte der Anforderungen stammen aus dem Grundschutz++ des BSI (© Bundesamt für Sicherheit in der Informationstechnik, CC-BY-SA-4.0).';
+
+const json = (path: string) => readFileSync(path, 'utf-8');
+const daysFrom = (days: number): string => {
+  const d = new Date(`${REFERENCE_DATE}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+};
+const at = (days: number, time = '09:00:00') => `${daysFrom(days)}T${time}Z`;
+
+/** RFC 4122 v4-shaped uuids, the same on every run. */
+function seedUuids(seed: string): void {
+  let n = 0;
+  const next = () => {
+    const h = createHash('sha256').update(`${seed}:${n++}`).digest('hex');
+    return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
+  };
+  Object.defineProperty(globalThis.crypto, 'randomUUID', { value: next, configurable: true });
+}
+
+function record<T extends OscalArtifact>(type: OscalArtifactType, artifact: T): StoredArtifact<T> {
+  return { uuid: artifact.uuid, type, origin: 'user', createdAt: at(0), updatedAt: at(0), artifact };
+}
+
+const labelOf = (c: Control) => c.props?.find((p) => p.name === 'label')?.value;
+
+export function buildExampleDocuments(): { referenceDate: string; documents: unknown[] } {
+  const original = Object.getOwnPropertyDescriptor(globalThis.crypto, 'randomUUID');
+  try {
+    return build();
+  } finally {
+    if (original) Object.defineProperty(globalThis.crypto, 'randomUUID', original);
+    else delete (globalThis.crypto as { randomUUID?: unknown }).randomUUID; // back to the prototype's
+  }
+}
+
+function build(): { referenceDate: string; documents: unknown[] } {
+  const catalog = parseOscalUpload<Catalog>(json('tests/data/bsi/grundschutz-plusplus-recplast-excerpt.json')).record;
+  const policy = parseOscalUpload<ComponentDefinition>(json('tests/data/bsi/passwortrichtlinie-component_definition.json')).record;
+  policy.identity = { libraryPath: PASSWORD_PATH };
+  const { assets, assetTypes } = JSON.parse(json('src/data/examples/recplast-asset-workspace.json')) as { assets: Asset[]; assetTypes: AssetType[] };
+  const catalogTitle = catalog.artifact.metadata.title.replace(' (Auszug)', '');
+
+  const controls = new Map<string, Control>();
+  const walk = (node: { groups?: object[]; controls?: Control[] }): void => {
+    for (const c of node.controls ?? []) controls.set(labelOf(c)!, c);
+    for (const g of (node.groups ?? []) as (typeof node)[]) walk(g);
+  };
+  walk(catalog.artifact);
+  const control = (label: string): Control => {
+    const c = controls.get(label);
+    if (!c) throw new Error(`Control ${label} is not in the golden excerpt.`);
+    return c;
+  };
+
+  const metadata = (m: Metadata, title: string, days: number, remarks: string): Metadata => ({ ...m, title, version: 'autosemver-1.0.0', lastModified: at(days), remarks });
+
+  function profileFor(s: SystemContent): Profile {
+    const p = applyDefaultCreator(createBlankProfile(), CREATOR);
+    p.metadata = metadata(p.metadata, `RECPLAST Anforderungen: ${s.title}`, -150, `Ausgewählte Anforderungen aus dem Grundschutz++ für das Sicherheitskonzept „${s.title}“. ${LICENSE_NOTE}`);
+    p.metadata.props = withDocumentKeywords(undefined, ['RECPLAST']);
+    const resource = {
+      uuid: globalThis.crypto.randomUUID(),
+      title: catalogTitle,
+      documentIds: catalog.artifact.metadata.documentIds,
+      rlinks: [{ href: libraryRawUrl(CATALOG_PATH), mediaType: 'application/oscal.catalog+json' }],
+    };
+    p.backMatter = { resources: [resource] };
+    const imp = { href: `#${resource.uuid}` };
+    applyInclusion(imp, { mode: 'byId', ids: s.controls.map(([label]) => control(label).id) });
+    p.imports = [imp];
+    // The values RecPlast sets for the controls' open parameters.
+    const setParameters = s.controls.flatMap(([label, , , , , value]) => {
+      const param = control(label).params?.[0];
+      if (value && !param) throw new Error(`Control ${label} has no parameter.`);
+      return value ? [{ paramId: param!.id, values: [value] }] : [];
+    });
+    if (setParameters.length > 0) p.modify = { setParameters };
+    return p;
+  }
+
+  function sspFor(s: SystemContent, profile: Profile): SystemSecurityPlan {
+    let ssp = applyDefaultCreator(createBlankSsp(), CREATOR);
+    const orgUuid = globalThis.crypto.randomUUID();
+    const roleParties = ROLES.map(([id, title]) => ({ id, title, uuid: globalThis.crypto.randomUUID() }));
+    ssp.metadata = metadata(ssp.metadata, s.title, -45, `${s.remarks} ${LICENSE_NOTE}`);
+    ssp.metadata.props = withDocumentKeywords(undefined, ['RECPLAST']);
+    ssp.metadata.roles = [...(ssp.metadata.roles ?? []), ...roleParties.map(({ id, title }) => ({ id, title }))];
+    ssp.metadata.parties = [
+      ...(ssp.metadata.parties ?? []),
+      { uuid: orgUuid, type: 'organization', name: 'RECPLAST GmbH', emailAddresses: ['info@recplast.example'] },
+      ...roleParties.map((r) => ({ uuid: r.uuid, type: 'organization' as const, name: `RECPLAST GmbH, ${r.title}`, memberOfOrganizations: [orgUuid] })),
+    ];
+    ssp.metadata.responsibleParties = [
+      ...(ssp.metadata.responsibleParties ?? []),
+      ...roleParties.map((r) => ({ roleId: r.id, partyUuids: [r.uuid] })),
+    ];
+    ssp.importProfile = { href: `#${ensureArtifactResource(ssp, profile.uuid, profile.metadata.title)}` };
+
+    const asset = assets.find((a) => a.assetId === s.assetId);
+    if (s.assetId && !asset) throw new Error(`Asset ${s.assetId} is not in the example workspace.`);
+    ssp.systemCharacteristics = {
+      systemIds: [uuidSystemId(ssp.uuid)],
+      systemName: s.title,
+      systemNameShort: s.shortName,
+      description: s.description,
+      // Found again by a later bootstrap run, which then updates it instead of adding a second one.
+      props: withBootstrapSource(undefined, asset ? assetCorrelationKey(asset.assetId) : ISMS_CORRELATION_KEY),
+      ...(s.authorizedDaysAgo ? { dateAuthorized: daysFrom(-s.authorizedDaysAgo) } : {}),
+      securitySensitivityLevel: s.sensitivity,
+      systemInformation: {
+        informationTypes: s.informationTypes.map(([title, description]) => ({ uuid: globalThis.crypto.randomUUID(), title, description })),
+      },
+      securityImpactLevel: {
+        securityObjectiveConfidentiality: s.impact[0],
+        securityObjectiveIntegrity: s.impact[1],
+        securityObjectiveAvailability: s.impact[2],
+      },
+      status: { state: 'operational' },
+      authorizationBoundary: { description: s.boundary },
+      remarks: s.remarks,
+    };
+
+    ssp.systemImplementation = {
+      users: s.users.map(([title, shortName, description, role]) => ({ uuid: globalThis.crypto.randomUUID(), title, shortName, description, roleIds: [role] })),
+      components: [{ ...createThisSystemComponent(), description: s.thisSystem }],
+    };
+    const componentUuids = new Map([['this-system', ssp.systemImplementation.components[0]!.uuid]]);
+    for (const c of s.components) {
+      if (c.fromPasswortrichtlinie) {
+        const source = policy.artifact.components!.find((x) => x.title === c.fromPasswortrichtlinie);
+        if (!source) throw new Error(`No component "${c.fromPasswortrichtlinie}" in the Passwortrichtlinie.`);
+        ssp = withComponentFromDefinition(ssp, policy, source);
+      } else {
+        ssp.systemImplementation.components.push({
+          uuid: globalThis.crypto.randomUUID(),
+          type: c.type!,
+          title: c.title!,
+          description: c.description!,
+          status: { state: 'operational' },
+        });
+      }
+      const added = ssp.systemImplementation.components.at(-1)!;
+      if (c.role) added.responsibleRoles = [{ roleId: c.role }];
+      componentUuids.set(c.key, added.uuid);
+    }
+    if (asset) {
+      ssp.systemImplementation.inventoryItems = [
+        {
+          ...buildAssetInventoryItem(asset, assetTypes.find((t) => t.uuid === asset.assetType)),
+          implementedComponents: [...componentUuids.values()].map((componentUuid) => ({ componentUuid })),
+        },
+      ];
+    }
+
+    ssp.controlImplementation = {
+      description: `Umsetzung der ausgewählten Anforderungen des Grundschutz++ für „${s.title}“.`,
+      implementedRequirements: s.controls.map(([label, component, state, description, remarks]) => {
+        const componentUuid = componentUuids.get(component);
+        if (!componentUuid) throw new Error(`${s.key} ${label}: unknown component ${component}.`);
+        const role = s.components.find((c) => c.key === component)?.role;
+        return {
+          uuid: globalThis.crypto.randomUUID(),
+          controlId: control(label).id,
+          byComponents: [
+            {
+              componentUuid,
+              uuid: globalThis.crypto.randomUUID(),
+              description,
+              implementationStatus: { state, ...(remarks ? { remarks } : {}) },
+              ...(role ? { responsibleRoles: [{ roleId: role }] } : {}),
+            },
+          ],
+        };
+      }),
+    };
+    return ssp;
+  }
+
+  const documents: unknown[] = [];
+  const add = (type: OscalArtifactType, artifact: OscalArtifact) => documents.push(buildExportDocument(type, artifact));
+
+  for (const s of SYSTEMS) {
+    seedUuids(`talos-recplast-example:${s.key}`);
+    const profile = profileFor(s);
+    const ssp = sspFor(s, profile);
+    add('profile', profile);
+    add('systemSecurityPlan', ssp);
+    if (!s.assessment) continue;
+    const { findings, previous, poam: poamContent } = s.assessment;
+
+    const profileRecord = record('profile', profile);
+    const sspRecord = record('systemSecurityPlan', ssp);
+    const { plan, skipped } = generateAssessmentPlan({
+      ssp: sspRecord,
+      index: buildWorkspaceIndex([catalog], [profileRecord]),
+      catalogs: [catalog],
+      profiles: [profileRecord],
+      filters: {},
+      keyword: RUN,
+      title: RUN,
+      creator: CREATOR,
+    });
+    if (skipped.length > 0) throw new Error(`${s.key}: controls skipped by the plan generator.`);
+    const lastDay = Math.min(...findings.map((f) => f[2]));
+    const firstDay = Math.max(...findings.map((f) => f[2]));
+    plan.metadata = metadata(plan.metadata, plan.metadata.title, -firstDay - 14, `Prüfplan des internen Audits für „${s.title}“. ${LICENSE_NOTE}`);
+    add('assessmentPlan', plan);
+
+    const recordAll = (list: typeof findings) => {
+      let ar = createAssessmentResults({ plan: record('assessmentPlan', plan), title: `Ergebnisse — ${plan.metadata.title}`, creator: CREATOR, start: at(-Math.max(...list.map((f) => f[2])), '08:00:00') });
+      for (const [label, state, daysAgo, evidence, evidenceHref] of list) {
+        ar = withResultRow(ar, control(label).id, { state, evidence, evidenceHref: evidenceHref ?? '', date: daysFrom(-daysAgo), title: `${label} ${control(label).title}` });
+      }
+      const result = ar.results[0]!;
+      result.end = at(-Math.min(...list.map((f) => f[2])), '16:00:00');
+      return ar;
+    };
+    const results = recordAll(findings);
+    results.metadata = metadata(results.metadata, results.metadata.title, -lastDay, `Ergebnisse des internen Audits für „${s.title}“. Der zweite Eintrag enthält das vorherige Audit. ${LICENSE_NOTE}`);
+    results.results[0]!.description = `Internes Audit durch die Informationssicherheit: Einsicht in Dokumente, Gespräche und technische Stichproben. Anforderungen ohne Ergebnis folgen im nächsten Termin.`;
+    const before = recordAll(previous).results[0]!;
+    results.results.push({ ...before, title: `Vorheriges Audit — ${s.title}`, description: 'Ergebnisse des vorherigen internen Audits, zum Vergleich übernommen.' });
+    add('assessmentResults', results);
+
+    let { poam } = createPoam({
+      results: record('assessmentResults', results),
+      sspUuid: ssp.uuid,
+      sspTitle: ssp.metadata.title,
+      title: `Maßnahmenplan — ${ssp.metadata.title}`,
+      factsOf: (id) => {
+        const c = [...controls.values()].find((x) => x.id === id);
+        return c && controlFacts(c);
+      },
+      creator: CREATOR,
+    });
+    for (const [label, status, due, owner, remediation] of poamContent) {
+      const id = control(label).id;
+      poam = withPoamRow(poam, id, { status, due: daysFrom(due), owner });
+      const item = poam.poamItems.find((i) => i.title.startsWith(`${label} `));
+      const risk = poam.risks!.find((r) => r.uuid === item?.relatedRisks?.[0]?.riskUuid);
+      if (!risk) throw new Error(`${s.key} ${label}: no POA&M item for it.`);
+      risk.remediations![0]!.title = `Maßnahme: ${control(label).title}`;
+      risk.remediations![0]!.description = remediation;
+      risk.remediations![0]!.tasks![0]!.title = remediation;
+    }
+    if (poam.poamItems.length !== poamContent.length) throw new Error(`${s.key}: POA&M content does not cover every failed control.`);
+    poam.metadata = metadata(poam.metadata, poam.metadata.title, -7, `Maßnahmen zu den nicht erfüllten Anforderungen aus dem internen Audit für „${s.title}“.`);
+    add('planOfActionAndMilestones', poam);
+  }
+  if (!getLibraryManifest().entries.some((e) => e.path === CATALOG_PATH)) throw new Error('The catalog is not in the library index.');
+  return { referenceDate: REFERENCE_DATE, documents };
+}

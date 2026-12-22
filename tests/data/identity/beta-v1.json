@@ -1,0 +1,23 @@
+{
+  "catalog": {
+    "uuid": "b1000000-0000-4000-8000-000000000001",
+    "metadata": {
+      "title": "Identity Beta",
+      "last-modified": "2026-11-01T10:00:00Z",
+      "version": "1.0.0",
+      "oscal-version": "1.2.3",
+      "document-ids": [
+        {
+          "scheme": "https://example.org/oscal/document-ids",
+          "identifier": "beta"
+        }
+      ]
+    },
+    "controls": [
+      {
+        "id": "be-1",
+        "title": "Control be-1"
+      }
+    ]
+  }
+}

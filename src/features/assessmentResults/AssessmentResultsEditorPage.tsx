@@ -1,0 +1,156 @@
+// Assessment Results editor (ADR-0047 tabs): metadata, the period, the results table (outcome,
+// evidence, link, date per control), back-matter. Decision IDs: ADR-0058, ADR-0047, ADR-0040.
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useI18n } from '@/shared/i18n';
+import { ArtifactRepository } from '@/data/artifactRepository';
+import type { AssessmentResults } from '@/models/assessmentResults';
+import { MetadataEditor } from '@/features/shared/MetadataEditor';
+import { BackMatterEditor } from '@/features/shared/BackMatterEditor';
+import { DraftOpenReferences } from '@/features/shared/references/DraftOpenReferences';
+import { ArtifactTabs } from '@/features/shared/artifactPage/ArtifactTabs';
+import { ArtifactNotFound } from '@/features/shared/artifactPage/ArtifactPage';
+import { useArtifactRecord } from '@/features/shared/artifactPage/useArtifactRecord';
+import { useDraftCompliance } from '@/features/shared/compliance/useCompliance';
+import { DraftCompliancePanel } from '@/features/shared/compliance/DraftCompliancePanel';
+import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
+import { resultRowsOf, resultSummary, withResultRow } from '@/data/assessmentResultsGeneration';
+import { ResultsTable } from './ResultsTable';
+import { ResultSummaryLine } from './ResultSummaryLine';
+import { ImportApView } from './AssessmentResultsDetailPage';
+
+const toInstant = (date: string) => (date ? `${date}T00:00:00Z` : undefined);
+
+export function AssessmentResultsEditorPage() {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  const { uuid = '' } = useParams();
+  const { record } = useArtifactRecord<AssessmentResults>('assessmentResults', uuid);
+  const [draft, setDraft] = useState<AssessmentResults | null>(null);
+  const [saving, setSaving] = useState(false);
+  const index = useCatalogIndex();
+  const draftCompliance = useDraftCompliance('assessmentResults', draft);
+  const rows = useMemo(() => (draft ? resultRowsOf(draft) : []), [draft]);
+
+  useEffect(() => {
+    if (record) setDraft(structuredClone(record.artifact));
+  }, [record]);
+
+  if (record === undefined || (record && !draft)) return <p>{t('common_loading')}</p>;
+  if (record === null || !draft) {
+    return (
+      <ArtifactNotFound
+        listPath="/assessment-results"
+        listLabel={t('landing_feature_assessment_results')}
+        message={t('ar_not_found')}
+        testId="ar-not-found"
+      />
+    );
+  }
+  const result = draft.results[0];
+
+  function setPeriod(field: 'start' | 'end', date: string) {
+    setDraft((d) => {
+      if (!d) return d;
+      const next = structuredClone(d);
+      const r = next.results[0]!;
+      const instant = toInstant(date);
+      if (field === 'start') r.start = instant ?? r.start;
+      else if (instant) r.end = instant;
+      else delete r.end;
+      return next;
+    });
+  }
+
+  async function save() {
+    if (!draft || !draft.metadata.title.trim()) return;
+    setSaving(true);
+    try {
+      const toSave = structuredClone(draft);
+      await ArtifactRepository.forType<AssessmentResults>('assessmentResults').update(
+        toSave.uuid,
+        toSave,
+      );
+      navigate(`/assessment-results/${toSave.uuid}`);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <main data-testid="ar-editor">
+      <p>
+        <Link to={`/assessment-results/${draft.uuid}`}>
+          ← {draft.metadata.title || t('landing_feature_assessment_results')}
+        </Link>
+      </p>
+      <h1>✎ {t('ar_edit_heading')}</h1>
+      <DraftOpenReferences record={record} draft={draft} setDraft={setDraft} />
+      <ArtifactTabs
+        type="assessmentResults"
+        metadata={() => <MetadataEditor artifact={draft} onChange={setDraft} />}
+        backMatter={() => <BackMatterEditor artifact={draft} onChange={setDraft} />}
+        backMatterCount={draft.backMatter?.resources?.length ?? 0}
+        tabs={[
+          {
+            id: 'plan',
+            label: t('tab_assessment_plan'),
+            render: () => (
+              <>
+                <ImportApView results={draft} />
+                {result && (
+                  <p>
+                    <label>
+                      {t('ar_start_label')}{' '}
+                      <input
+                        type="date"
+                        value={result.start.slice(0, 10)}
+                        onChange={(e) => setPeriod('start', e.target.value)}
+                        data-testid="ar-start"
+                      />
+                    </label>{' '}
+                    <label>
+                      {t('ar_end_label')}{' '}
+                      <input
+                        type="date"
+                        value={result.end?.slice(0, 10) ?? ''}
+                        onChange={(e) => setPeriod('end', e.target.value)}
+                        data-testid="ar-end"
+                      />
+                    </label>
+                  </p>
+                )}
+              </>
+            ),
+          },
+          {
+            id: 'results',
+            label: t('tab_results'),
+            count: rows.length,
+            render: () => (
+              <>
+                <p>
+                  <ResultSummaryLine summary={resultSummary(draft)} />{' '}
+                  <small>{t('ar_editor_hint')}</small>
+                </p>
+                <ResultsTable
+                  rows={rows}
+                  index={index}
+                  onRecord={(controlId, rec) =>
+                    setDraft((d) => (d ? withResultRow(d, controlId, rec) : d))
+                  }
+                />
+              </>
+            ),
+          },
+        ]}
+      />
+      <div>
+        <button type="button" data-testid="save-ar" onClick={() => void save()} disabled={saving}>
+          💾 {t('common_save')}
+        </button>
+        <DraftCompliancePanel report={draftCompliance} title={draft.metadata.title} />
+      </div>
+    </main>
+  );
+}

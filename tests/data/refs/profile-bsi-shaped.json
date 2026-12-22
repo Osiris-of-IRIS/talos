@@ -1,0 +1,37 @@
+{
+  "profile": {
+    "uuid": "a25d6015-82ae-41ea-8ec5-2dc9fbcf13d8",
+    "metadata": {
+      "title": "Lieferkettensicherheit (BSI-shaped)",
+      "last-modified": "2026-12-08T10:00:00Z",
+      "version": "1.0.0",
+      "oscal-version": "1.2.3"
+    },
+    "imports": [
+      {
+        "href": "#410dc27a-eec8-4b6e-96a4-fd6d0e93f48e",
+        "include-controls": [{ "with-ids": ["ASST.2.3"] }]
+      }
+    ],
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "410dc27a-eec8-4b6e-96a4-fd6d0e93f48e",
+          "title": "BSI Stand der Technik Kernel",
+          "rlinks": [
+            {
+              "href": "../../../Kernel/BSI-Stand-der-Technik-Kernel-catalog.json",
+              "media-type": "application/oscal.catalog+json"
+            }
+          ],
+          "document-ids": [
+            {
+              "identifier": "870cdae4-9c16-4e96-a357-40b02c02b34c",
+              "scheme": "https://www.ietf.org/rfc/rfc9562"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

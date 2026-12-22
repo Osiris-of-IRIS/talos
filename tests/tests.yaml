@@ -1,0 +1,2567 @@
+# TALOS declarative test catalog (T-020). Decision IDs: ADR-0001, ADR-0018.
+#
+# Single source of truth mapping every test to its feature (docs/feature_registry.yaml)
+# and its ADRs. Consumed by tests/test_harness/runner.py, which enforces the ADR-0001
+# traceability chain (ADR <-> feature <-> test) and validates the golden OSCAL fixtures.
+# The JS tests themselves are executed by Vitest (`npm test`) and Playwright
+# (`npm run test:e2e`); the harness is an independent contract/traceability gate
+# (see ADR-0018).
+#
+# Conventions:
+#   - Every `status: implemented` suite MUST have a `file` that exists and that
+#     references its `id` in a `Covers TEST-...` header (see docs/testing.md).
+#   - `status: planned` suites describe not-yet-built tests (feature still Draft);
+#     they need no file yet and are recorded here so the catalog mirrors
+#     feature_registry implementation status.
+
+version: 1
+
+# ADRs whose runtime behaviour is already implemented and MUST keep >=1 implemented
+# test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
+# its feature lands, so the harness guards it against regression.
+adr_coverage_required:
+  - ADR-0075 # starchart
+  - ADR-0074 # size budget of the first load
+  - ADR-0073 # using mapping collections: related controls, coverage
+  - ADR-0072 # version strategies
+  - ADR-0071 # mapping collections, read-only
+  - ADR-0070 # BSI taxonomy on catalogs and groups
+  - ADR-0069 # BSI scope fields and review status
+  - ADR-0068 # assessment information: shared editing, own objectives, tasks, terms
+  - ADR-0067 # references: requirements and resolution
+  - ADR-0063 # example documents, portable component source
+  - ADR-0062 # document versions: root uuid, document-id, timestamps, group labels
+  - ADR-0061 # BSI's own rules, checked on import
+  - ADR-0060 # dashboard assessment state
+  - ADR-0059 # POA&M
+  - ADR-0058 # assessment results
+  - ADR-0057 # assessment plans: objectives, generation, assistant
+  - ADR-0056 # bootstrap information types
+  - ADR-0001 # TDD methodology (every suite references it)
+  - ADR-0002 # static client-side architecture: runtime config validation + structured logging
+  - ADR-0003 # OSCAL artifact data model / envelope codec
+  - ADR-0004 # client-side persistence + file I/O
+  - ADR-0005 # BSI library loader (lazy fetch, cache, offline fallback, adopt)
+  - ADR-0007 # import version policy (accept 1.x with warning, reject non-1.x)
+  - ADR-0008 # external catalog viewer hand-off
+  - ADR-0009 # OSCAL markdown rendering (XSS-safe)
+  - ADR-0015 # back-matter resources + embedded-file limits
+  - ADR-0016 # reusable control-display helper
+  - ADR-0019 # mandatory creator identity (name + email), enforced at export
+  - ADR-0022 # markup truncate-and-expand display helper
+  - ADR-0012 # i18n (de/en, t() with English fallback, language stored in settings)
+  - ADR-0021 # control-id resolution: literal id vs. _{uuid} alt-identifier reference
+  - ADR-0023 # SSP component import, staleness tracking, implementation-status convention
+  - ADR-0024 # editor UX polish: markup editor, datalist focus fix, back-matter source resolution, control-id typeahead
+  - ADR-0025 # universal <MarkupEditor> adoption policy for markup-multiline fields
+  - ADR-0026 # SSP bootstrap assistant: asset model, target-object-category hierarchy, generation methodology
+  - ADR-0027 # bulk artifact selection: shared selection slice, multi-delete, zip/CSV bundle download
+  - ADR-0028 # detail/editor visual unification: nested boxes, SSP control|implementation table, by-component prefill
+  - ADR-0029 # sidebar navigation, logo branding, configurable hero background
+  - ADR-0030 # expanded OSCAL markup rendering: headings/lists/code/blockquote/table, char escaping, param insertion
+  - ADR-0031 # asset inventory OSCAL alignment: asset-id/uuid split, NIST asset-type alignment, inventory-item generation
+  - ADR-0032 # profile CRUD, tailoring model (imports/merge/modify), Profile Creation Assistant
+  - ADR-0034 # management dashboard page shell, Recharts, control coverage per-control aggregation
+  - ADR-0035 # risk coverage: threat catalog loader, per-SSP bucket reduction, workspace averages
+  - ADR-0039 # BSI upstream: follow live main, layout-aware index, non-silent upstream errors
+  - ADR-0040 # OSCAL schema validation (build-time validators), draft export, compliance gate
+  - ADR-0041 # user settings module: typed schema, versioned + migrated, validated upload/download, live
+  - ADR-0042 # shipped example asset workspace: lazy-loaded RecPlast data, replace/merge semantics
+  - ADR-0043 # artifact identity + versioning: one entry per document on upload/adopt, update in place
+  - ADR-0045 # document language + keywords: any-ns reading, TALOS-ns export, language note, library keyword filter
+  - ADR-0046 # document-ids by identifier, RFC 9562 TALOS ids, newer-version-published detection
+  - ADR-0047 # common artifact page with tabs: read pages + editors, catalog page, profile groups/modify
+  - ADR-0048 # CI checks on pull requests and branches, deploy reuses the gate
+  - ADR-0049 # toolchain upgrade (vite 8, vitest 5, react-router 7), Dependabot
+  - ADR-0050 # profile modify (alters + set-parameters) applied at resolution
+  - ADR-0051 # parameter rendering: full statements, precedence, choices, nested params, constraints
+  - ADR-0053 # bootstrap baseline profiles + safe re-runs (update merge / recreate)
+  - ADR-0054 # portable references: shared resolver, Resolve dialog, portable export
+  - ADR-0055 # catalog updates: preview, controls that are no longer a requirement
+  - ADR-0064 # reference resolution order, picker, open references
+  - ADR-0065 # library search, filters, ranking
+  - ADR-0066 # OSCAL expert option
+
+# Golden OSCAL fixtures under tests/data/ (ADR-0001 golden-data rule).
+#   kind: oscal-document -> full document with a single wrapper key == artifact_type;
+#                           base fields + oscal-version == OSCAL_AUTHORING_VERSION (read by the
+#                           harness from src/models/oscalBase.ts, currently 1.2.3) are asserted
+#                           (ADR-0003/0007). Fixtures that deliberately test older-version import
+#                           (e.g. component-definition-v1_1.json, 1.1.2) are not registered here.
+#   kind: fragment       -> a bare sub-object (not a full document); only `id_field` asserted.
+golden_data:
+  - path: tests/data/component-definition-minimal.json
+    kind: oscal-document
+    artifact_type: component-definition
+  - path: tests/data/component-definition-referencing.json
+    kind: oscal-document
+    artifact_type: component-definition
+  - path: tests/data/mapping-collection-minimal.json
+    kind: oscal-document
+    artifact_type: mapping-collection
+  - path: tests/data/schema/invalid/mapping-collection-foreign-fields.json
+    kind: oscal-document
+    artifact_type: mapping-collection
+    schema_verdict: invalid
+  - path: tests/data/catalog-minimal.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/ssp-minimal.json
+    kind: oscal-document
+    artifact_type: system-security-plan
+  - path: tests/data/control-sample.json
+    kind: fragment
+    id_field: id
+  - path: tests/data/bsi/grundschutz-plusplus-recplast-excerpt.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/bsi/kernel-labelled-excerpt.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/catalog-target-object-categories.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/component-definition-with-creator.json
+    kind: oscal-document
+    artifact_type: component-definition
+  # User-settings files (ADR-0041): kind talos-settings -> format marker + version checked against
+  # USER_SETTINGS_VERSION (src/models/userSettings.ts); verdict valid | older | invalid (+ .expected.json).
+  - path: tests/data/settings/user-settings-v1-valid.json
+    kind: talos-settings
+    verdict: valid
+  - path: tests/data/settings/user-settings-v1-unknown-keys.json
+    kind: talos-settings
+    verdict: valid
+  - path: tests/data/settings/user-settings-v0-legacy.json
+    kind: talos-settings
+    verdict: older
+  - path: tests/data/settings/user-settings-invalid.json
+    kind: talos-settings
+    verdict: invalid
+  - path: tests/data/settings/user-settings-newer-version.json
+    kind: talos-settings
+    verdict: invalid
+  - path: tests/data/component-definition-with-import.json
+    kind: oscal-document
+    artifact_type: component-definition
+  - path: tests/data/profile-minimal.json
+    kind: oscal-document
+    artifact_type: profile
+  - path: tests/data/oscal-1.2.3-component-types.json
+    kind: fragment
+    id_field: values
+  # Artifact identity cases (ADR-0043): same document same/new version, look-alike title, no
+  # document-id, conflicting matches; expected decisions in tests/data/identity/scenarios.json.
+  - path: tests/data/identity/alpha-v1.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/identity/alpha-v1-reexport.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/identity/alpha-v2.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/identity/alpha-v2-other-scheme.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/identity/alpha-v2-no-scheme.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/identity/alpha-lookalike.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/identity/beta-v1.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/identity/conflicting.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/identity/no-document-id.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/identity/no-document-id-v2.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/identity/profile-referencing-alpha.json
+    kind: oscal-document
+    artifact_type: profile
+  - path: tests/data/updates/catalog-v1.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/updates/catalog-v2.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/updates/profile.json
+    kind: oscal-document
+    artifact_type: profile
+  - path: tests/data/updates/ssp.json
+    kind: oscal-document
+    artifact_type: system-security-plan
+  # Deliberately schema-invalid fixtures (ADR-0040): base fields are not asserted; each ships the
+  # golden compliance report TALOS must produce for it (<name>.expected.json, TEST-SCHEMA-02).
+  - path: tests/data/schema/invalid/ssp-talos-draft.json
+    kind: oscal-document
+    artifact_type: system-security-plan
+    schema_verdict: invalid
+  - path: tests/data/schema/invalid/component-definition-links-not-array.json
+    kind: oscal-document
+    artifact_type: component-definition
+    schema_verdict: invalid
+  - path: tests/data/schema/invalid/profile-no-imports.json
+    kind: oscal-document
+    artifact_type: profile
+    schema_verdict: invalid
+  - path: tests/data/schema/invalid/catalog-bad-ids.json
+    kind: oscal-document
+    artifact_type: catalog
+    schema_verdict: invalid
+  - path: tests/data/schema/invalid/assessment-plan-no-controls.json
+    kind: oscal-document
+    artifact_type: assessment-plan
+    schema_verdict: invalid
+  - path: tests/data/assessment-plan-minimal.json
+    kind: oscal-document
+    artifact_type: assessment-plan
+  - path: tests/data/schema/invalid/assessment-results-no-results.json
+    kind: oscal-document
+    artifact_type: assessment-results
+    schema_verdict: invalid
+  - path: tests/data/assessment-results-minimal.json
+    kind: oscal-document
+    artifact_type: assessment-results
+  - path: tests/data/schema/invalid/poam-no-items.json
+    kind: oscal-document
+    artifact_type: plan-of-action-and-milestones
+    schema_verdict: invalid
+  - path: tests/data/bsi-rules/component-definition-findings.json
+    kind: oscal-document
+    artifact_type: component-definition
+  - path: tests/data/bsi-rules/profile-timestamp.json
+    kind: oscal-document
+    artifact_type: profile
+  - path: tests/data/bsi-rules/catalog-clean.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/bsi-rules/catalog-invented-namespace.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/poam-minimal.json
+    kind: oscal-document
+    artifact_type: plan-of-action-and-milestones
+
+suites:
+  # ---- Shared platform (PLAT-004) -------------------------------------------------
+  - id: TEST-MODEL-01
+    title: OSCAL envelope codec + lossless round-trip across every implemented shape
+    file: tests/models/envelope.test.ts
+    type: golden-roundtrip
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0003, ADR-0014, ADR-0032, ADR-0039]
+    golden:
+      - tests/data/component-definition-minimal.json
+      - tests/data/component-definition-referencing.json
+      - tests/data/component-definition-with-import.json
+      - tests/data/catalog-minimal.json
+      - tests/data/ssp-minimal.json
+      - tests/data/profile-minimal.json
+
+  - id: TEST-MD-01
+    title: "OSCAL markdown renderer (inline/multiline/strip, XSS-safe, full metaschema block subset)"
+    file: tests/shared/oscalMarkdown.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0009, ADR-0030]
+
+  - id: TEST-MDV-01
+    title: "<MarkupView> truncate/expand helper (budget heuristic, expand modal)"
+    file: tests/shared/markupView.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0009, ADR-0022]
+
+  - id: TEST-COLLAPSE-01
+    title: useExpandedSet — shared Set<id>-backed collapse/expand state
+    file: tests/shared/useExpandedSet.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0011, ADR-0023]
+
+  - id: TEST-COLLAPSE-02
+    title: "<CollapsibleSection> — shared summary/body toggle wrapper, full-width nested-box CSS classes (ADR-0028)"
+    file: tests/shared/CollapsibleSection.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0011, ADR-0023, ADR-0028]
+
+  - id: TEST-MDEDIT-01
+    title: "<MarkupEditor> — toolbar (bold/italic/code/link) + preview toggle"
+    file: tests/shared/MarkupEditor.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0009, ADR-0024, ADR-0025]
+
+  - id: TEST-DLINPUT-01
+    title: "<DatalistInput> — clear-on-focus native datalist wrapper"
+    file: tests/shared/DatalistInput.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0024]
+
+  - id: TEST-BM-01
+    title: Back-matter resource helpers (externalize/embed/dedupe/size limits, catalog-source resource)
+    file: tests/models/backMatter.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0015, ADR-0024]
+
+  - id: TEST-CTRL-01
+    title: Control-display pure helpers (headline, statement, param insertion, truncation)
+    file: tests/models/controlDisplay.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0016]
+    golden: [tests/data/control-sample.json]
+
+  - id: TEST-CTRL-02
+    title: <ControlDisplay> component (param colouring, tooltip, viewer link)
+    file: tests/features/controlDisplay.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0016]
+
+  - id: TEST-CTRL-03
+    title: "Control label rule (class-less, non-foreign-ns, non-empty label prop, else id) and control-reference description; new BSI `_{uuid}` + label form"
+    file: tests/models/controlLabel.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0016, ADR-0021]
+    golden: [tests/data/bsi/kernel-labelled-excerpt.json]
+
+  - id: TEST-CTRL-05
+    title: "Readable id of a control or group: label (OSCAL namespace, then BSI's), else id; used by controls and compliance issue paths"
+    file: tests/models/readableId.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0016]
+
+  - id: TEST-CTRL-06
+    title: "<GroupHeading> (label shown, id on hover) on the profile Groups tab; Modify diagnostics name controls by label; source guard against raw group ids"
+    file: tests/features/groupHeading.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0016, ADR-0047]
+
+  - id: TEST-CTRL-07
+    title: "<ParamRef> and getParamName (label, id on hover); compliance messages name requirements by the control's label from the catalogs"
+    file: tests/features/readableNames.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0016, ADR-0040]
+
+  - id: TEST-CTRL-04
+    title: "<ControlRef> (label shown, id on hover, localized not-found hint) adopted in the SSP editor/detail, component-definition assistant; source guard against raw control-id JSX"
+    file: tests/features/controlRef.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0012, ADR-0016, ADR-0021]
+    golden: [tests/data/bsi/kernel-labelled-excerpt.json]
+
+  - id: TEST-DOCPROPS-01
+    title: "Document language/keywords: read in any namespace (TALOS first for language), keywords split/trimmed/de-duplicated, primary-subtag comparison, written in the TALOS namespace (editor and export document)"
+    file: tests/models/documentProps.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0040, ADR-0044, ADR-0045]
+    golden: [tests/data/bsi/kernel-labelled-excerpt.json]
+
+  - id: TEST-DOCPROPS-02
+    title: "<LanguageNote> (localized, primary subtag), metadata-editor language/keywords fields (TALOS namespace), library keyword filter (any match) + language note"
+    file: tests/features/languageKeywords.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0012, ADR-0045]
+
+  - id: TEST-PUBVER-01
+    title: "Pairing a workspace record with its library entry (document-id identifier per type, library-path fallback, publisher veto) and its published state (current / newer / older / differs); version date formatting"
+    file: tests/models/publishedVersion.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-002
+    adr_refs: [ADR-0001, ADR-0043, ADR-0046]
+
+  - id: TEST-PUBVER-02
+    title: "'Newer version published' badge (lists), note + update-from-library button (detail pages), workspace status on library entries, read-only document identity line"
+    file: tests/features/publishedVersionUi.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-002
+    adr_refs: [ADR-0001, ADR-0012, ADR-0043, ADR-0046]
+
+  - id: TEST-CATRES-01
+    title: "Catalog resolution index + source→catalog/control/param pickers (T-142); back-matter-mediated source resolution + control-id typeahead richness (items 5, 7); source-scoped control resolution for the CD editor's 40/60 display (T-160 item 3)"
+    file: tests/data/catalogResolution.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0013, ADR-0016, ADR-0024, ADR-0028]
+    golden: [tests/data/catalog-minimal.json]
+
+  - id: TEST-CATRES-02
+    title: E2E resolved control renders headline/statement/param + viewer link
+    file: tests/e2e/catalogResolution.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0008, ADR-0016]
+
+  - id: TEST-CATRES-03
+    title: "control-implementation.source over a profile (T-205, ADR-0032 §8): CatalogIndex.profiles, findSourceEntry/sourceOptions/findSourceEntryByUuid resolve a profile exactly like a catalog (incl. back-matter-mediation), control-id/param resolution from a profile's own (pre-resolved) effective control set"
+    file: tests/data/catalogResolution.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: IMPL-001
+    adr_refs: [ADR-0001, ADR-0016, ADR-0024, ADR-0032]
+    golden: [tests/data/catalog-minimal.json]
+
+  - id: TEST-CAT-01
+    title: "Catalogs list page: upload/list; bulk selection (checkboxes, download-zip with creator warning toast, delete-with-confirm)"
+    file: tests/features/catalogsListPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0008, ADR-0027]
+    golden: [tests/data/catalog-minimal.json]
+
+  - id: TEST-PROF-01
+    title: "Profile imports[].href resolution: catalog/profile back-matter-mediated lookup, cycle detection, unresolved-href collection; resolveProfileControlIds effective control-id set (include-all/by-id, excludes, recursive profile-of-profile via T-206); resolveProfileImportControls per-import resolution (source-vs-effective control maps, catalog and profile sources, dangling href) backing the profile detail page's control filter (T-513)"
+    file: tests/data/profileImportResolution.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0014, ADR-0032, ADR-0038]
+
+  - id: TEST-PROF-02
+    title: "Profiles list page: upload/list, bulk selection, delete-with-confirm"
+    file: tests/features/profilesListPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0027, ADR-0032]
+    golden: [tests/data/profile-minimal.json]
+
+  - id: TEST-PROF-03
+    title: "Profile editor: create, import source picker (catalog/profile), include-all/by-id/exclude modes, control checklist filtering, set-parameters, cycle rejection, global default-creator auto-seed"
+    file: tests/features/profileEditor.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0003, ADR-0013, ADR-0016, ADR-0032, ADR-0033]
+
+  - id: TEST-PROF-04
+    title: "Profile detail page: resolved import source, included/excluded control display, set-parameters; control text filter (id/alt-id/title/statement-prose) narrows include/exclude/effective lists, empty-state message; includeAll imports now list every resolved control (previously nothing shown); a profile-sourced import now resolves controls too (previously catalog-only)"
+    file: tests/features/profileDetail.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0016, ADR-0032, ADR-0038]
+
+  - id: TEST-PROF-05
+    title: "Control tags prop parsing (BSI comma-separated `tags` prop, verified against the live catalog)"
+    file: tests/models/controlTags.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0032]
+
+  - id: TEST-PROF-07
+    title: "Target-object subtree color ramp (7 pixel-sampled root hex values, depth-lightened)"
+    file: tests/features/targetObjectColors.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0010, ADR-0026, ADR-0032]
+
+  - id: TEST-PROF-06
+    title: "Profile Creation Assistant: metadata/source gating, by-id mode, target-object mode (ancestor-inclusive matching, product-spec filter, deselect), global default-creator auto-seed"
+    file: tests/features/profileCreationAssistant.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0013, ADR-0016, ADR-0026, ADR-0032, ADR-0033]
+
+  - id: TEST-PROF-08
+    title: "E2E profile major flows: upload -> list -> detail; create via editor (catalog import, by-id mode); Profile Creation Assistant target-object picker; landing link"
+    file: tests/e2e/profiles.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0032]
+
+  - id: TEST-PROF-09
+    title: "<TargetObjectPicker> warns (toast) when a root category's title has no color mapping, instead of silently rendering gray (T-208e)"
+    file: tests/features/targetObjectPicker.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0010, ADR-0026, ADR-0032]
+
+  - id: TEST-PROF-10
+    title: "Recursive profile-of-profile control resolution (T-206, ADR-0032 §5): resolveProfileEffectiveControls returns id->Control two levels deep with per-level include/exclude applied, cycle-guarded (visited set) without infinite-looping; ProfileEditorPage/ProfileCreationAssistantPage render the real checklist/target-object picker for a profile source instead of the plain-text fallback, with a hint when a nested reference is unresolved"
+    file: tests/data/profileImportResolution.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0016, ADR-0032]
+
+  - id: TEST-SELECT-01
+    title: Shared bulk-selection zustand slice (toggle/select-all/clear), composed into every list store
+    file: tests/features/selectionSlice.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0027]
+
+  - id: TEST-BULK-03
+    title: Shared bulk-actions bar (count/download/delete), renders nothing when nothing is selected
+    file: tests/shared/BulkActionsBar.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0027]
+
+  - id: TEST-SEARCH-01
+    title: "useEntitySearch core hook (T-036, ADR-0013): types-mode (IndexedDB, ranked/debounced, origin badges, scope predicate, limit) and items-mode (fixed list, for nested data like controls/params)"
+    file: tests/shared/useEntitySearch.test.tsx
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0013]
+
+  - id: TEST-SEARCH-02
+    title: "EntitySearchField (T-036, ADR-0013): controlled value/onChange drop-in replacement for DatalistInput, backed by useEntitySearch; now wired into every top-level-artifact and nested-data picker across component-definitions and SSPs"
+    file: tests/shared/EntitySearchField.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0013, ADR-0024]
+
+  - id: TEST-SEARCH-03
+    title: "GlobalSearch sidebar widget: app-wide search-and-navigate across catalogs, component-definitions and SSPs; picking a result routes to its detail page (or the list page for catalogs, which have no per-item route)"
+    file: tests/app/globalSearch.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0013]
+
+  - id: TEST-TOAST-01
+    title: "Shared toast notification system (T-035): success/info auto-dismiss, warning/error persist until manually dismissed, safe no-op default context"
+    file: tests/shared/toast.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0002, ADR-0010, ADR-0012]
+
+  - id: TEST-I18N-01
+    title: "i18n: de/en key parity, interpolation, fallback chain, provider default + persistence (language from the user settings, ADR-0041)"
+    file: tests/shared/i18n.test.tsx
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0012, ADR-0041]
+
+  - id: TEST-CTRLID-01
+    title: "Control-id resolution: literal id vs. \"_{uuid}\" alt-identifier reference"
+    file: tests/data/catalogResolution.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0021, ADR-0016]
+    golden: [tests/data/catalog-minimal.json]
+
+  - id: TEST-VER-01
+    title: "Import OSCAL-version policy: authoring 1.2.3; other 1.2.x silent (info level); 1.0/1.1/other 1.x minors warn; missing warns; non-1.x/unparseable throw a structured OscalVersionError (ADR-0007 amendment 2026-11-16)"
+    file: tests/models/oscalBase.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0007]
+
+  - id: TEST-VER-02
+    title: "OSCAL_AUTHORING_VERSION is the single source of truth: blank SSP/profile/component-definition factories + runtime config use it; no OSCAL version literal elsewhere in src/ or tools/"
+    file: tests/models/oscalVersionSource.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0007, ADR-0002]
+
+  - id: TEST-IMPORTMSG-01
+    title: "Localized (de/en) OSCAL import version warnings and version errors from structured codes; upstream errors delegated, other errors passed through"
+    file: tests/shared/importMessages.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0007, ADR-0012]
+
+  - id: TEST-META-01
+    title: "Shared MetadataEditor roles/parties/responsible-parties + referential integrity + party depth; title/version/remarks field layout (T-160 item 2)"
+    file: tests/features/metadataEditor.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0003, ADR-0017, ADR-0019]
+
+  - id: TEST-CREATOR-01
+    title: Mandatory creator identity (name + email) validation
+    file: tests/models/creator.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0019]
+
+  # ---- Platform config & logging (PLAT-005) ---------------------------------------
+  - id: TEST-CONFIG-01
+    title: Runtime config schema validation (fail-fast on invalid config, T-025)
+    file: tests/config.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-005
+    adr_refs: [ADR-0001, ADR-0002, ADR-0039]
+
+  - id: TEST-LOG-01
+    title: Structured logger (decision_ids, app version, console styling, ring buffer)
+    file: tests/shared/logger.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-005
+    adr_refs: [ADR-0001, ADR-0002]
+
+  - id: TEST-BOOT-01
+    title: Fail-fast boot error screen renders config violations without mounting the app
+    file: tests/app/bootError.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-005
+    adr_refs: [ADR-0001, ADR-0002]
+
+  # ---- Global app settings / default creator (PLAT-006, ADR-0033) -----------------
+  - id: TEST-SETTINGS-01
+    title: "applyDefaultCreator: seeds a person party + creator responsible-party only when both name and email are configured, uses a configured uuid or mints a real one, never overwrites an already-assigned creator"
+    file: tests/data/defaultCreator.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-006
+    adr_refs: [ADR-0001, ADR-0019, ADR-0033, ADR-0041]
+
+  - id: TEST-SETTINGS-02
+    title: "Settings page: loads/saves the default creator identity, auto-generates + persists a stable uuid on first save (reused, not re-minted, on later saves), respects a valid user-supplied uuid, refuses a malformed one with a localized error, clear button"
+    file: tests/features/settingsPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-006
+    adr_refs: [ADR-0001, ADR-0004, ADR-0033, ADR-0041, ADR-0060]
+
+  # ---- User settings module (PLAT-006, ADR-0041) -------------------------------------
+  - id: TEST-USET-01
+    title: "User-settings schema: defaults, validation with structured problems (type/enum/uuid/too-long/format/version), unknown keys ignored with warnings, v0 → v1 migration, newer version refused, malformed JSON, file round-trip — golden files"
+    file: tests/models/userSettings.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-006
+    adr_refs: [ADR-0001, ADR-0041, ADR-0033, ADR-0012, ADR-0020, ADR-0060]
+    golden:
+      - tests/data/settings/user-settings-v1-valid.json
+      - tests/data/settings/user-settings-v1-unknown-keys.json
+      - tests/data/settings/user-settings-v0-legacy.json
+      - tests/data/settings/user-settings-invalid.json
+      - tests/data/settings/user-settings-newer-version.json
+
+  - id: TEST-USET-02
+    title: "User-settings store: load defaults / stored / legacy v0 row + localStorage theme migration / invalid stored record / unreadable IndexedDB (never throws), live subscriber updates, refused invalid change, all-or-nothing file import, export; structured logs with decision_ids + metrics"
+    file: tests/data/userSettingsStore.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-006
+    adr_refs: [ADR-0001, ADR-0041, ADR-0004, ADR-0020, ADR-0033]
+
+  - id: TEST-USET-03
+    title: "Settings in the app: language/theme/this-system apply without reload and stay in sync with the topbar; download → clear site data → upload restores every setting; invalid, malformed, newer-version and non-settings files refused with localized errors (de/en); unknown keys warned"
+    file: tests/features/userSettingsPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-006
+    adr_refs: [ADR-0001, ADR-0041, ADR-0012, ADR-0020, ADR-0033]
+
+  - id: TEST-THISSYS-01
+    title: "this-system default component: seeded by the SSP editor and bootstrap when the setting is on, absent when off, never added to existing SSPs or twice, marked in the editor; seeded component + by-component reference are schema-valid"
+    file: tests/features/thisSystemComponent.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0023, ADR-0040, ADR-0041, ADR-0044]
+
+  # ---- Persistence & file I/O (PLAT-003) ------------------------------------------
+  - id: TEST-PERS-01
+    title: ArtifactRepository CRUD (create/get/update/put/delete/count, timestamps)
+    file: tests/data/artifactRepository.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-003
+    adr_refs: [ADR-0001, ADR-0004]
+
+  - id: TEST-PERS-02
+    title: Repository store isolation + duplicate/missing guards
+    file: tests/data/artifactRepository.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-003
+    adr_refs: [ADR-0001, ADR-0004]
+
+  - id: TEST-FILE-01
+    title: "File I/O upload parse/validate/store + serialize round-trip + filename (draft: -draft suffix, PO 2026-12-05) + export never blocked (empty title/version are compliance issues, a missing creator a warning, ADR-0040)"
+    file: tests/data/fileIo.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-003
+    adr_refs: [ADR-0001, ADR-0003, ADR-0004, ADR-0007, ADR-0019, ADR-0040]
+    golden: [tests/data/component-definition-minimal.json]
+
+  - id: TEST-BULK-01
+    title: CSV write-side stringify helper (RFC4180 quoting), round-trips through csvParse
+    file: tests/data/csvStringify.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-003
+    adr_refs: [ADR-0001, ADR-0027]
+
+  - id: TEST-BULK-02
+    title: "Bulk zip-bundle export — zips every record (no creator-based skipping since PO 2026-12-05), draft entries get the -draft suffix with unchanged content, null zip for an empty batch"
+    file: tests/data/bulkExport.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-003
+    adr_refs: [ADR-0001, ADR-0004, ADR-0019, ADR-0027, ADR-0040]
+    golden: [tests/data/component-definition-minimal.json, tests/data/component-definition-referencing.json]
+
+  # ---- BSI library (PLAT-002) -----------------------------------------------------
+  - id: TEST-LIB-01
+    title: Library manifest read at startup; bodies fetched lazily, validated and cached by sha
+    file: tests/data/libraryLoader.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-002
+    adr_refs: [ADR-0001, ADR-0005, ADR-0004, ADR-0039]
+
+  - id: TEST-LIB-02
+    title: Library items read-only; adopt copies with new uuid (origin user)
+    file: tests/features/library.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-002
+    adr_refs: [ADR-0001, ADR-0005, ADR-0010, ADR-0039]
+
+  - id: TEST-LIB-03
+    title: Graceful offline fallback to cached copy with warning; retry on transient failure
+    file: tests/data/libraryLoader.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-002
+    adr_refs: [ADR-0001, ADR-0005]
+
+  - id: TEST-LIB-04
+    title: "BSI library layout classifier (control_layer/implementation_layer suffixes, profile-referenced catalogs = Quellkatalog, mapping collections) + bundled index integrity (real shas, new-layout paths, namespace CSV paths)"
+    file: tests/tools/libraryLayout.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-002
+    adr_refs: [ADR-0001, ADR-0005, ADR-0039]
+
+  - id: TEST-LIB-08
+    title: "Library index records each document's language and keywords (generator rule pinned to the app rule) and its document-id identifiers, version and last-modified (ADR-0046); bundled index carries them"
+    file: tests/tools/libraryDocumentMeta.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-002
+    adr_refs: [ADR-0001, ADR-0039, ADR-0045, ADR-0046]
+    golden: [tests/data/bsi/kernel-labelled-excerpt.json]
+
+  - id: TEST-LIB-05
+    title: "Upstream resilience: shared fetch (404 not retried), structured UpstreamLoadError, decision_ids logging + counters, stale-cache reason; namespace URLs on the new layout"
+    file: tests/data/upstreamFetch.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-002
+    adr_refs: [ADR-0001, ADR-0005, ADR-0035, ADR-0039]
+
+  - id: TEST-LIB-06
+    title: "Library page on the new layout: profiles/mapping collections behind the type filter, unsupported kinds marked and not adoptable, localized actionable 404 toast on adopt"
+    file: tests/features/library.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-002
+    adr_refs: [ADR-0001, ADR-0005, ADR-0012, ADR-0039]
+
+  - id: TEST-LIB-07
+    title: "ADR-0007 version policy on library loads/adopt (same as upload): 1.0/1.1 library files flagged with a localized warning toast (fetch and cache-hit paths), 1.2.x silent with an info log, non-1.x rejected as a version error (not an upstream outage)"
+    file: tests/data/libraryLoader.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-002
+    adr_refs: [ADR-0001, ADR-0005, ADR-0007, ADR-0012]
+
+  - id: TEST-LIB-09
+    title: "Library ranking: reference graph through the shared resolver (each target once, shared document-id shares the vote, other ambiguity none), PageRank, use counts; target groups and norms in one spelling, older BSI names; bundled result"
+    file: tests/tools/libraryRank.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-002
+    adr_refs: [ADR-0001, ADR-0045, ADR-0064, ADR-0065]
+
+  - id: TEST-LIB-10
+    title: "Library search (every word, all fields and remarks), filters (or within, and between), hidden-type count, order (Grundschutz++ catalog, rank, category, title), remarks excerpt"
+    file: tests/features/librarySearch.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-002
+    adr_refs: [ADR-0001, ADR-0065]
+
+  - id: TEST-LIB-11
+    title: "Library page: Grundschutz++ first, search with excerpt and official title, hint about other types, target-group and norm filters, use count"
+    file: tests/features/library.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-002
+    adr_refs: [ADR-0001, ADR-0010, ADR-0065]
+
+  - id: TEST-LIB-12
+    title: "E2E: search the BSI library, show hidden types, filter by type; adopt buttons aligned right"
+    file: tests/e2e/library.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-002
+    adr_refs: [ADR-0001, ADR-0065]
+
+  - id: TEST-USET-05
+    title: "OSCAL expert option in the settings model: off by default and for files without it, wrong types rejected, unknown keys reported"
+    file: tests/models/userSettings.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-006
+    adr_refs: [ADR-0001, ADR-0041, ADR-0066]
+
+  - id: TEST-EXPERT-01
+    title: "With the OSCAL expert option off: only the not-compliant badge shows, no BSI rules tab or dialog, findings stored all the same; on: everything shows"
+    file: tests/features/oscalExpert.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-006
+    adr_refs: [ADR-0001, ADR-0040, ADR-0061, ADR-0066]
+
+  - id: TEST-EXPERT-02
+    title: "E2E: compliance badges appear after switching the OSCAL expert option on and survive a reload"
+    file: tests/e2e/oscalExpert.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-006
+    adr_refs: [ADR-0001, ADR-0066]
+
+  # ---- Landing page (PLAT-001) ----------------------------------------------------
+  - id: TEST-LAND-01
+    title: Landing page links every feature with symbol, layer colours + counts
+    file: tests/app/landingPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-001
+    adr_refs: [ADR-0001, ADR-0006, ADR-0010, ADR-0011]
+
+  - id: TEST-LAND-02
+    title: Landing empty-state guidance per feature
+    file: tests/app/landingPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-001
+    adr_refs: [ADR-0001, ADR-0006, ADR-0012]
+
+  - id: TEST-LAND-04
+    title: "Assessment layer (Assessment Plans/Results/POA&M) and Management Dashboard render as disabled \"coming soon\" placeholders, not dead links, until T-210/220/230/400/401/402 land"
+    file: tests/app/landingPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-001
+    adr_refs: [ADR-0001, ADR-0006, ADR-0011]
+
+  - id: TEST-LAND-03
+    title: "Bootstrap-assistant card disabled (with hover explanation) until an asset exists; configured hero background image (ADR-0029)"
+    file: tests/app/landingPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-001
+    adr_refs: [ADR-0001, ADR-0006, ADR-0026, ADR-0029]
+
+  - id: TEST-SIDEBAR-01
+    title: "Sidebar: logo->home link, primary nav (shared with landing page), collapse/expand toggle, active-route highlight, bootstrap-assistant gating"
+    file: tests/app/sidebar.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-001
+    adr_refs: [ADR-0001, ADR-0006, ADR-0026, ADR-0029]
+
+  # ---- Component-definitions (IMPL-001) -------------------------------------------
+  - id: TEST-CDEF-01
+    title: "Component-definition store + list/detail pages (localized off-version warning, no warning for 1.2.x; a missing creator is a download warning, not a gate); bulk selection (checkboxes, select-all, download-zip with creator warning toast, delete-with-confirm)"
+    file: tests/features/componentDefinitions.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-001
+    adr_refs: [ADR-0001, ADR-0004, ADR-0007, ADR-0012, ADR-0019, ADR-0027, ADR-0028]
+
+  - id: TEST-COMPTYPE-01
+    title: "Component type suggestions = NIST OSCAL 1.2.3 allowed values (15, metaschema order, incl. region/zone/resource-container/network); descriptions are de/en locale keys, English = NIST wording"
+    file: tests/models/componentTypes.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: IMPL-001
+    adr_refs: [ADR-0001, ADR-0003, ADR-0007, ADR-0012]
+    golden: [tests/data/oscal-1.2.3-component-types.json]
+
+  - id: TEST-CDEF-02
+    title: E2E upload component-definition -> list -> detail + landing link
+    file: tests/e2e/componentDefinitions.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: IMPL-001
+    adr_refs: [ADR-0001, ADR-0004]
+
+  - id: TEST-CDEF-03
+    title: "E2E bulk selection: select-all, download as zip (the item without a creator is compliant: no dialog, no -draft, one warning toast), delete-with-confirm, cancel leaves selection untouched"
+    file: tests/e2e/bulkSelection.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: IMPL-001
+    adr_refs: [ADR-0001, ADR-0019, ADR-0027, ADR-0040]
+    golden: [tests/data/component-definition-minimal.json, tests/data/component-definition-with-creator.json]
+
+  - id: TEST-CDEF-EDIT-01
+    title: "Component-definition editor (create/edit, type picker, control-implementations, source/param pickers incl. a profile source (T-205), no-catalogs guidance, component list collapse/expand, markup editor, back-matter source resolution, import-component-definition add/remove/cycle-rejection + unresolved-ref recording, inline resolve-in-place for a dangling import + unresolved-count banner, T-105; global default-creator auto-seed)"
+    file: tests/features/componentDefinitionEditor.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-001
+    adr_refs: [ADR-0001, ADR-0003, ADR-0013, ADR-0014, ADR-0015, ADR-0016, ADR-0024, ADR-0025, ADR-0028, ADR-0032, ADR-0033]
+
+  - id: TEST-CDEF-EDIT-02
+    title: E2E create a component-definition end to end (full body flow)
+    file: tests/e2e/componentDefinitionEditor.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: IMPL-001
+    adr_refs: [ADR-0001, ADR-0003, ADR-0015]
+
+  - id: TEST-CDEF-RES-01
+    title: "Component-def detail: resolved controls via <ControlDisplay>, collapsed-by-default components, control|description table"
+    file: tests/features/componentDefinitionResolve.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-001
+    adr_refs: [ADR-0001, ADR-0016, ADR-0028]
+
+  - id: TEST-CDEF-IMP-01
+    title: "import-component-definition resolution: back-matter-mediated href resolution (mirrors control-implementation.source, T-142), cycle/self-import protection, unresolved-href listing"
+    file: tests/data/componentImportResolution.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: IMPL-001
+    adr_refs: [ADR-0001, ADR-0014, ADR-0017, ADR-0024]
+
+  - id: TEST-CDEF-IMP-02
+    title: "Component-def detail: read-only transitive Imported Definitions tree, resolved/unresolved nodes, cycle-flagged leaf (not re-expanded); unresolved-count summary banner with an edit link (user-origin only), T-105"
+    file: tests/features/componentDefinitionImportedTree.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-001
+    adr_refs: [ADR-0001, ADR-0010, ADR-0014]
+
+  - id: TEST-CDEF-IMP-03
+    title: "Unresolved cross-artifact reference persistence — never silently dropped, re-sync replaces the prior set per refKind"
+    file: tests/data/unresolvedReferences.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: IMPL-001
+    adr_refs: [ADR-0001, ADR-0004, ADR-0014]
+
+  - id: TEST-CDEF-EDIT-03
+    title: "ControlImplementationsEditor: resolved-control 40/60 display in the requirement editor (with unresolved hint), choice-constrained set-parameters (single-select + multi-select checkboxes vs. free text) (T-160 items 3, 4)"
+    file: tests/features/controlImplementationsEditor.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-001
+    adr_refs: [ADR-0001, ADR-0003, ADR-0016, ADR-0028]
+
+  # ---- SSPs (IMPL-002) ------------------------------------------------------------
+  - id: TEST-SSP-01
+    title: "SSP store + list/detail pages: default-collapsed sections/rows, staleness badge, edit link, by-component status; bulk selection (checkboxes, download-zip: draft dialog incl. the creator warning, delete-with-confirm)"
+    file: tests/features/ssps.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0004, ADR-0023, ADR-0027, ADR-0028, ADR-0044]
+    golden: [tests/data/ssp-minimal.json]
+
+  - id: TEST-SSP-02
+    title: E2E upload SSP -> list -> detail + landing link
+    file: tests/e2e/ssps.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0004]
+
+  - id: TEST-SSP-03
+    title: "SSP editor core authoring, system-implementation import, control-implementation + by-components + status, markup editor, control-id typeahead richness; by-component description prefill from the source component's matching requirement; import-profile picker resolution + apply-time add-all-controls offer (accept/decline/no-op/dedupe-against-existing); global default-creator auto-seed; group-membership checkboxes + resolved asset-type readout; end-to-end Apply-to propagation (by-component field + component import) to another SSP in the same group (ADR-0037)"
+    file: tests/features/sspEditor.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0003, ADR-0017, ADR-0023, ADR-0024, ADR-0025, ADR-0028, ADR-0032, ADR-0033, ADR-0037, ADR-0044]
+
+  - id: TEST-SSP-IMPORT-01
+    title: "Component import + staleness (hash snapshot) + refresh + implementation-status props; findMatchingRequirementDescription prefill lookup"
+    file: tests/features/componentImport.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0023, ADR-0028, ADR-0044]
+
+  - id: TEST-SSP-RES-01
+    title: "SSP detail: resolved controls via <ControlDisplay> in a control|implementation table (ADR-0028), unresolved fallback"
+    file: tests/features/sspDetailControlResolve.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0016, ADR-0028]
+    golden: [tests/data/catalog-minimal.json]
+
+  - id: TEST-SSP-INV-01
+    title: "SSP detail: Inventory Items section (description/asset-id/asset-type), asset-id links to the filtered asset list"
+    file: tests/features/sspDetailInventory.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0031]
+
+  - id: TEST-SGRP-01
+    title: "SSP Groups (T-512): tree helpers (descendantChain incl. cycle guard, groupDepth), metadata.props[name=groups] membership get/set, CRUD repository (create/list-sorted/rename/reparent, delete-cascades-children-to-grandparent), CRUD page (empty state, add, rename-on-blur, reparent excludes self+descendants, delete)"
+    file: tests/data/sspGroupRepository.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0004, ADR-0037]
+
+  - id: TEST-SGRP-02
+    title: "Apply-to propagation engine (T-512): scope resolution (own asset-type + own groups, dangling-group-safe), descendant-inclusive group target matching, by-component status+description propagation matched by controlId+shared-component-origin (skips missing control/unwired component/unimported source with reasons), component-import propagation (skips already-present, matched by origin not title)"
+    file: tests/features/propagateChange.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0023, ADR-0031, ADR-0037, ADR-0044]
+
+  - id: TEST-SGRP-03
+    title: "Apply-to result toast: skip reasons are codes, localized (de/en) and naming the control by its label"
+    file: tests/features/applyToSkipMessages.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-003
+    adr_refs: [ADR-0001, ADR-0012, ADR-0016, ADR-0037]
+
+  # ---- Assessment layer (ASMT-00x) -----------------------------------------------
+  - id: TEST-AP-01
+    title: "Assessment objectives and methods of a control: authored vs generated (TALOS prop), legacy 'objective', BSI action-word type → method (policy EXAMINE, process-procedure EXAMINE+INTERVIEW, software TEST, hardware TEST+EXAMINE, else EXAMINE), bootstrap alters merge (idempotent, keeps the user's alters)"
+    file: tests/models/assessmentObjectives.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASMT-001
+    adr_refs: [ADR-0001, ADR-0057, ADR-0044]
+
+  - id: TEST-AP-02
+    title: "Assessment-plan generation: precedence profile → catalog → generated with source recorded, removed/withdrawn left out, scope filters (control source with/without nested imports, method, objective, role, action word, component-definition; AND across, OR within), keyword, subjects, schema-valid by construction"
+    file: tests/data/assessmentPlanGeneration.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASMT-001
+    adr_refs: [ADR-0001, ADR-0057, ADR-0040, ADR-0055]
+
+  - id: TEST-AP-03
+    title: "Bootstrap baseline profiles carry generated assessment objectives for controls without own ones; a re-run replaces only those and keeps the user's alters"
+    file: tests/features/bootstrapAssessmentObjectives.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: ASMT-001
+    adr_refs: [ADR-0001, ADR-0057, ADR-0053]
+
+  - id: TEST-AP-04
+    title: "Assessment Plan pages: assistant plans an SSP group with subgroups, only compliant SSPs (gate G9), action-word filter, run keyword; list filters by run and zips the run; editor marks an edited row manual and saves"
+    file: tests/features/assessmentPlans.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: ASMT-001
+    adr_refs: [ADR-0001, ADR-0057, ADR-0040]
+
+  - id: TEST-AP-05
+    title: "E2E: upload catalog, profile and SSP; assistant plans the SSP; Controls tab; own objective in the profile; edit a row; a task; list run filter and run zip"
+    file: tests/e2e/assessmentPlans.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: ASMT-001
+    adr_refs: [ADR-0001, ADR-0057, ADR-0068]
+
+  - id: TEST-AP-06
+    title: "Editing assessment parts: an edit changes only what it names (instructions, objects, sub-objectives kept); objective and methods each from the first source; own parts of a profile win over an imported profile and the catalog, unique ids, replace generated ones, survive a bootstrap re-run"
+    file: tests/models/assessmentParts.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASMT-001
+    adr_refs: [ADR-0001, ADR-0068, ADR-0057]
+
+  - id: TEST-AP-07
+    title: "Shared assessment fields: profile Modify tab (source, edit, reset, read page) up to a new plan; plan table read-only and editing; only the edited row changes"
+    file: tests/features/profileAssessment.test.tsx
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: ASMT-001
+    adr_refs: [ADR-0001, ADR-0068, ADR-0057, ADR-0047]
+
+  - id: TEST-AP-08
+    title: "Plan content: controls of the SSP added back by precedence (not removed or withdrawn ones); task timing, dependencies without circles, roles; terms; schema-valid at every step"
+    file: tests/data/assessmentPlanContent.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: ASMT-001
+    adr_refs: [ADR-0001, ADR-0068, ADR-0057, ADR-0040, ADR-0055]
+
+  - id: TEST-AP-09
+    title: "Plan editor: add controls, Tasks and Terms tabs, saved and shown on the read page"
+    file: tests/features/assessmentPlanEditing.test.tsx
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: ASMT-001
+    adr_refs: [ADR-0001, ADR-0068, ADR-0047]
+
+  - id: TEST-AP-10
+    title: "Subjects of a task: all or single components and inventory items, names, plan scope grows and never shrinks, exclusions and other types kept; schema-valid at every step"
+    file: tests/models/assessmentSubjects.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASMT-001
+    adr_refs: [ADR-0001, ADR-0068, ADR-0040]
+
+  - id: TEST-AR-01
+    title: "Assessment results from a plan: import-ap, objectives, reviewed controls, keyword; outcome → observation (evidence, link, methods or UNKNOWN, date) + finding (objective or statement target); clearing removes both; summary; schema-valid at every step"
+    file: tests/data/assessmentResultsGeneration.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASMT-002
+    adr_refs: [ADR-0001, ADR-0058, ADR-0040]
+
+  - id: TEST-AR-02
+    title: "Assessment Results pages: Record results from a plan (editor opens), gate G10 for a non-compliant plan, Record results for a run only for plans without results, editor saves outcome/evidence/link/date, list counts and run filter"
+    file: tests/features/assessmentResults.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: ASMT-002
+    adr_refs: [ADR-0001, ADR-0058, ADR-0040]
+
+  - id: TEST-AR-03
+    title: "E2E: plan an SSP, Record results, record a control as not satisfied with evidence, read page and list show the counts"
+    file: tests/e2e/assessmentResults.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: ASMT-002
+    adr_refs: [ADR-0001, ADR-0058]
+
+  - id: TEST-POAM-01
+    title: "POA&M from results: one item per not-satisfied finding (finding, observation, open risk, remediation), keyword, import-ssp, results link; order prerequisites first then effort 0, 1–5, none, cycles reported; owner (party + responsible role, orphan removed), due date, status; patches on the stored state; schema-valid at every step"
+    file: tests/data/poamGeneration.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASMT-003
+    adr_refs: [ADR-0001, ADR-0059, ADR-0040]
+
+  - id: TEST-POAM-04
+    title: "Latest finding per control (POA&M and dashboard): by observation date, else result start; same instant: later audit, but no failure hidden within one audit; a failure passed later is no POA&M item, one failed twice is one"
+    file: tests/data/latestFindings.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASMT-003
+    adr_refs: [ADR-0001, ADR-0059, ADR-0060]
+
+  - id: TEST-POAM-02
+    title: "POA&M pages: Create POA&M from results opens the editor in order (required control first); owner/due/status saved; gate G11 and results with nothing open get none; run creation skips results with a POA&M; list counts"
+    file: tests/features/poams.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: ASMT-003
+    adr_refs: [ADR-0001, ADR-0059, ADR-0040]
+
+  - id: TEST-POAM-03
+    title: "E2E: plan, record a control as not satisfied, Create POA&M, set owner, due date and status, read page, source tab and list"
+    file: tests/e2e/poams.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: ASMT-003
+    adr_refs: [ADR-0001, ADR-0059]
+
+  # ---- Assistants (ASST-00x) ------------------------------------------------------
+  - id: TEST-ASST-01
+    title: Tailored-solution assistant (profile + component-definition, base fields)
+    type: component
+    runner: vitest
+    status: planned
+    feature: ASST-001
+    adr_refs: [ADR-0001, ADR-0006]
+
+  - id: TEST-ASST-02
+    title: Bootstrap-assistant wizard — prerequisite gating, catalog+methodology selection (incl. Single System), generation, idempotent re-run
+    file: tests/features/bootstrapAssistantPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0006, ADR-0026]
+
+  - id: TEST-CDA-01
+    title: "Component-Definition Creation Assistant: metadata/source gating, generated title/description templates, one requirement per unique control (alt-identifier dedup), source-change reset, has-param warning marker + reused set-parameter widget"
+    file: tests/features/componentDefinitionAssistant.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: ASST-003
+    adr_refs: [ADR-0001, ADR-0003, ADR-0011, ADR-0013, ADR-0016, ADR-0021, ADR-0024, ADR-0033, ADR-0036]
+
+  - id: TEST-ASSET-01
+    title: "Asset / asset-type / mapping CSV+JSON parsing, validation, cross-check; asset-id rename, NIST asset-type alignment, optional inventory-prop columns (ADR-0031)"
+    file: tests/models/asset.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0026, ADR-0031]
+    golden: [tests/data/golden/recplast/asset_types.csv, tests/data/golden/recplast/assets.csv, tests/data/golden/recplast/mappings.csv]
+
+  - id: TEST-ASSET-02
+    title: CSV parser (RFC4180-ish quoting/escaping)
+    file: tests/data/csvParse.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0026]
+
+  - id: TEST-ASSET-03
+    title: "Assets workspace store (CSV-trio or workspace-JSON upload replaces the whole asset list); bulk selection + removeMany (assets only, asset types untouched)"
+    file: tests/features/assetsStore.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0004, ADR-0026, ADR-0027, ADR-0031]
+
+  - id: TEST-ASSET-04
+    title: "Assets upload/list page (empty state, table, clear, JSON upload/download); bulk selection (checkboxes, select-all, CSV download, delete-with-confirm); ?asset= cross-page filter"
+    file: tests/features/assetsListPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0012, ADR-0026, ADR-0027, ADR-0031]
+
+  - id: TEST-ASSET-05
+    title: "Shipped example asset workspace (RecPlast, 26 types / 97 assets) is field-for-field identical to the golden data, references only upstream target-object categories (snapshot @ 685defc); desktop PCs -> IT-Systeme; N901/N902/U001 fully modeled"
+    file: tests/data/exampleAssetWorkspace.test.ts
+    type: contract
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0026, ADR-0031, ADR-0039, ADR-0042]
+    golden: [tests/data/bsi/target_object_categories.csv, tests/data/golden/recplast/mappings.csv, tests/data/golden/recplast/asset_types.csv, tests/data/golden/recplast/assets.csv]
+
+  - id: TEST-ASSET-06
+    title: "Asset-workspace replace/merge semantics (pure): merge adds missing ids and keeps the user's entries (incl. edited ones), replace = exactly the incoming workspace; idempotent, never duplicates; added/updated/skipped/removed/keptUserEdits counts"
+    file: tests/models/assetWorkspaceMerge.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0026, ADR-0031, ADR-0042]
+
+  - id: TEST-ASSET-07
+    title: "Load example environment on #/assets: lazy-loaded shipped data, direct load on an empty workspace, localized replace/merge/cancel dialog otherwise, no duplicates on reload, structured log with decision_ids + per-mode metric"
+    file: tests/features/assetsExampleLoad.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0002, ADR-0012, ADR-0026, ADR-0042, ADR-0063]
+
+  - id: TEST-ASSET-08
+    title: "E2E: load the example environment on an empty workspace (97 assets / 26 types), load again with merge -> no duplicates"
+    file: tests/e2e/exampleEnvironment.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0042]
+
+  - id: TEST-TOC-01
+    title: BSI target-object-category namespace CSV model (Zielobjekt/ChildOfUUID parsing)
+    file: tests/models/targetObjectCategory.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0026]
+
+  - id: TEST-TOC-02
+    title: Target-object-category loader — live fetch, cache, offline fallback (mirrors ADR-0005)
+    file: tests/data/targetObjectCategoryLoader.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0005, ADR-0026]
+
+  - id: TEST-TOC-03
+    title: Ancestor-chain matching between a control's target_object_categories tag and the BSI hierarchy
+    file: tests/data/targetObjectHierarchy.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0016, ADR-0026]
+    golden: [tests/data/catalog-target-object-categories.json]
+
+  - id: TEST-TOC-04
+    title: "Category-tag robustness: comma-joined multi-category tags, whitespace/NFC normalization, unknown (renamed) category titles reported as a bootstrap warning"
+    file: tests/data/targetObjectHierarchy.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0026, ADR-0039]
+
+  - id: TEST-TOC-05
+    title: "Golden recplast mappings reference only upstream target-object categories (snapshot @ 685defc); desktop PCs not mapped to Mobile Endgeräte; networks/staff mapped to Interne Netzsegmente / Externe Netzanschlüsse / Mitarbeitende"
+    file: tests/data/goldenTargetObjectMappings.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0026, ADR-0039, ADR-0042]
+    golden: [tests/data/bsi/target_object_categories.csv, tests/data/golden/recplast/mappings.csv]
+
+  - id: TEST-BOOTSTRAP-01
+    title: "NIST-style and BSI-style SSP generation (pure) against target-object-category-tagged fixtures; per-asset inventory-item generation with NIST asset-type alignment (ADR-0031)"
+    file: tests/features/bootstrapGenerate.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0003, ADR-0026, ADR-0031, ADR-0039]
+    golden: [tests/data/catalog-target-object-categories.json]
+
+  - id: TEST-BOOTSTRAP-02
+    title: "Applying bootstrap plans — create-then-update idempotency, preserves hand-edited fields; inventory-items written/regenerated (ADR-0031); global default-creator seeded on create only, never resurrected on update (ADR-0033)"
+    file: tests/features/bootstrapApplyPlans.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0004, ADR-0023, ADR-0026, ADR-0031, ADR-0033]
+
+  - id: TEST-BOOTSTRAP-03
+    title: "Single-System-style SSP generation (pure) — one picked asset + one catalog-or-profile baseline, all its controls, no target-object-category filtering; profile-of-profile include-all reports a warning instead of guessing (T-206)"
+    file: tests/features/bootstrapGenerateSingleSystem.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0003, ADR-0026, ADR-0031, ADR-0032]
+
+  - id: TEST-BOOTSTRAP-04
+    title: "BSI-style modeling of the shipped example (offline: BSI hierarchy snapshot + verbatim GS++ excerpt @ 685defc): an SSP for every asset the excerpt covers + ISMS, a warning for each other asset (ADR-0053 §5), N901/N902/U001 get their categories' controls incl. ancestors, desktop PCs no Mobile Endgeräte controls"
+    file: tests/features/bootstrapExampleBsiModeling.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0026, ADR-0039, ADR-0042, ADR-0053]
+    golden: [tests/data/bsi/target_object_categories.csv, tests/data/bsi/grundschutz-plusplus-excerpt.json]
+
+  - id: TEST-BOOTSTRAP-05
+    title: "Generate waits for the BSI target-object-category hierarchy: NIST/BSI-style Generate disabled with a localized loading note until it loads (an early click creates nothing), localized upstream error + retry on failure, Single System never waits"
+    file: tests/features/bootstrapCategoryLoading.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0026, ADR-0039]
+
+  - id: TEST-BOOTSTRAP-06
+    title: "Re-run merge by control-id (pure): stored requirements kept unchanged (status, remarks, params), new baseline controls added in order, orphans removed unless hand-edited (then kept and reported), stored description/set-params kept, duplicates, no input mutation"
+    file: tests/features/bootstrapMerge.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0053]
+
+  - id: TEST-BOOTSTRAP-07
+    title: "Bootstrap baseline generation (pure): BSI-style plans one profile per category in use + ISMS (shared, same controls as the SSPs), SSP plans name their profile, empty sets skipped with a warning, no decision ids in generated text; NIST-style takes a picked profile's controls and names it as baseline"
+    file: tests/features/bootstrapBaseline.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0026, ADR-0032, ADR-0052, ADR-0053]
+    golden: [tests/data/catalog-target-object-categories.json]
+
+  - id: TEST-BOOTSTRAP-08
+    title: "Applying bootstrap results with a baseline: generated profiles created (TALOS bootstrap-source, catalog via back-matter) and updated in place keeping tailoring; SSP import-profile resolves; re-run 'update' merges and sets last-modified, 'recreate' resets in place keeping uuid/document-ids/system ids; structured log per run"
+    file: tests/features/bootstrapRerun.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0002, ADR-0026, ADR-0043, ADR-0044, ADR-0053]
+
+  - id: TEST-BOOTSTRAP-09
+    title: "Bootstrap page: NIST-style profile picker (no-profiles hint), BSI-style reports generated profiles, re-run dialog only when SSPs exist — update / recreate / cancel (cancel writes nothing)"
+    file: tests/features/bootstrapAssistantPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0012, ADR-0053]
+
+  - id: TEST-BOOTSTRAP-11
+    title: "Single System baseline: a catalog source gets one shared include-all profile per catalog ('<catalog> — all controls'), imported by the SSP; a profile source is imported as it is"
+    file: tests/features/bootstrapBaseline.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0053, ADR-0054]
+
+  - id: TEST-REF-01
+    title: "Shared reference resolver (pure, real BSI shapes + bundled index): tiers document-id, root uuid, path (relative rlink vs. library path, BSI raw URL, file name), title; workspace before library; ambiguity listed; media-type narrows profile/catalog sharing a document-id; external and unresolved"
+    file: tests/data/referenceResolution.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-011
+    adr_refs: [ADR-0001, ADR-0032, ADR-0043, ADR-0046, ADR-0054]
+
+  - id: TEST-REF-02
+    title: "Portable references: export rewrites TALOS-internal ids to the target's document-ids plus a link (BSI raw URL / export file name), stored record unchanged, round-trips into another workspace; binding adds the chosen target's document-ids (links kept) or records a URL"
+    file: tests/data/portableReferences.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-011
+    adr_refs: [ADR-0001, ADR-0040, ADR-0043, ADR-0046, ADR-0054]
+
+  - id: TEST-REF-03
+    title: "Every reference resolves through the shared resolver: BSI profile imports (document-id, relative rlink via the profile's library path), library-only and ambiguous reported; SSP import-profile: library-only and same-document ambiguity are warnings (an SSP stays compliant), ambiguity by path/title an error; component-definition imports and control sources by document-id"
+    file: tests/data/referenceCallers.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-011
+    adr_refs: [ADR-0001, ADR-0014, ADR-0024, ADR-0032, ADR-0040, ADR-0054]
+
+  - id: TEST-REF-04
+    title: "Resolve reference dialog: summary, BSI library Adopt, ambiguous candidates (with version and last-modified), pick existing, upload (wrong type rejected), URL load like an upload, URL recorded as a link when it cannot be loaded; guards: exclude (self, cycles) and admit (refusal shown, nothing bound, a refused URL not recorded)"
+    file: tests/features/resolveReferenceDialog.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-011
+    adr_refs: [ADR-0001, ADR-0012, ADR-0043, ADR-0054]
+
+  - id: TEST-REF-05
+    title: "Resolve… on read pages: a profile import and an SSP import-profile are bound to the picked document and saved (document-id added, links kept, last-modified updated); no button for a resolved import; the profile itself and profiles importing it are not offered"
+    file: tests/features/resolveReferencePages.test.tsx
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-011
+    adr_refs: [ADR-0001, ADR-0032, ADR-0040, ADR-0054]
+
+  - id: TEST-REF-07
+    title: "Resolve… for a control-implementation source in the component-definition editor: bound to the picked catalog in the draft's back-matter (links kept; a source without a resource gets one) and saved; no button for a resolving source"
+    file: tests/features/controlSourceResolve.test.tsx
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-011
+    adr_refs: [ADR-0001, ADR-0024, ADR-0040, ADR-0054]
+
+  - id: TEST-REF-06
+    title: "E2E: a BSI-shaped profile resolves against an uploaded catalog by document-id; a dangling import is resolved by hand in the dialog and stays resolved after a reload"
+    file: tests/e2e/portableReferences.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-011
+    adr_refs: [ADR-0001, ADR-0032, ADR-0054]
+
+  - id: TEST-REF-08
+    title: "Resolution order (ADR-0064): choice, document-id, root uuid, path, file name (attachment: links too), title (BSI's official title too); workspace before library; a choice between stored versions sticks and is dropped on export; assessment links never by title"
+    file: tests/data/referenceOrder.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-011
+    adr_refs: [ADR-0001, ADR-0054, ADR-0064]
+
+  - id: TEST-REF-09
+    title: "Every reference of every document type in one list; open ones derived (unresolved, ambiguous, library-only); picker items workspace first, then library documents not loaded yet; search over title, root uuid, document-id, keywords"
+    file: tests/data/artifactReferences.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-011
+    adr_refs: [ADR-0001, ADR-0054, ADR-0064]
+
+  - id: TEST-REF-10
+    title: "Reference picker: origin shown, search field, a library document is imported and then resolved to"
+    file: tests/features/openReferences.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-011
+    adr_refs: [ADR-0001, ADR-0013, ADR-0064]
+
+  - id: TEST-REF-11
+    title: "Open references on the read pages of assessment plans, results, POA&Ms and component-definitions: resolved by hand or imported with one click, saved in the document; a title match between assessment documents is only a suggestion"
+    file: tests/features/openReferences.test.tsx
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-011
+    adr_refs: [ADR-0001, ADR-0057, ADR-0058, ADR-0059, ADR-0064]
+
+  - id: TEST-REF-12
+    title: "What is required of a reference, the same for every import of every model: found, external, library-only, several versions, possibly different documents, empty, not found; a POA&M's results link only warns; one read of the workspace per change"
+    file: tests/data/referenceRequirements.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-011
+    adr_refs: [ADR-0001, ADR-0067, ADR-0040]
+
+  - id: TEST-BOOTSTRAP-10
+    title: "E2E: BSI-style generates baseline profiles; a re-run with 'update' keeps a hand-entered remark and creates no duplicate profiles"
+    file: tests/e2e/bootstrap.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0053]
+
+  - id: TEST-BOOTSTRAP-12
+    title: "Information types of bootstrapped SSPs: own comma-separated list, else same location, else the assistant's default, else one warning; the ISMS SSP gets the union; every SSP of the shipped example has one"
+    file: tests/features/bootstrapInformationTypes.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0056, ADR-0026]
+
+  - id: TEST-ASST-03
+    title: "E2E: landing gating, asset+catalog+profile upload, generate SSPs (NIST-style, picked profile), idempotent re-run via the re-run dialog"
+    file: tests/e2e/bootstrap.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0026, ADR-0053]
+
+  # ---- Dashboard (DASH-00x) -------------------------------------------------------
+  - id: TEST-DASH-01
+    title: "Dashboard Risk Coverage: threat->control reverse index, per-SSP bucket reduction (unmapped/uncovered/partial/baseline/full), workspace averages"
+    file: tests/features/riskCoverage.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: DASH-001
+    adr_refs: [ADR-0001, ADR-0006, ADR-0011, ADR-0021, ADR-0034, ADR-0035]
+
+  - id: TEST-DASH-05
+    title: Threat catalog (basethreats.csv) namespace loader — live fetch, cache, offline fallback
+    file: tests/data/threatCatalogLoader.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: DASH-001
+    adr_refs: [ADR-0001, ADR-0005, ADR-0035]
+
+  - id: TEST-DASH-06
+    title: Dashboard page — Risk Coverage tile renders averaged pie chart + collapsed By-SSP bucket table
+    file: tests/features/dashboardPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: DASH-001
+    adr_refs: [ADR-0001, ADR-0006, ADR-0011, ADR-0035]
+
+  - id: TEST-DASH-07
+    title: "Dashboard Risk Coverage when the threat catalog fails to load: handled rejection, error toast + inline Risk-tile note"
+    file: tests/features/dashboardThreatLoadError.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: DASH-001
+    adr_refs: [ADR-0001, ADR-0035, ADR-0039]
+
+  - id: TEST-DASH-02
+    title: Dashboard Control Coverage (per-control worst-status-wins reduction, workspace + per-SSP totals)
+    file: tests/features/controlCoverage.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: DASH-002
+    adr_refs: [ADR-0001, ADR-0006, ADR-0010, ADR-0023, ADR-0034, ADR-0044]
+
+  - id: TEST-DASH-04
+    title: "Dashboard page — Control Coverage tile renders totals/breakdown; Assessment State tile shows its empty state and counts findings within the configured months (ADR-0060)"
+    file: tests/features/dashboardPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: DASH-002
+    adr_refs: [ADR-0001, ADR-0006, ADR-0011, ADR-0034, ADR-0060]
+
+  - id: TEST-DASH-03
+    title: "Dashboard Assessment State: latest finding per required control → satisfied / not satisfied (within N months) / outdated / never; month-end rule; results without plan or SSP ignored; open and overdue POA&M items per SSP"
+    file: tests/features/assessmentState.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: DASH-003
+    adr_refs: [ADR-0001, ADR-0060, ADR-0055]
+
+  # ---- OSCAL schema compliance: validate on export, compliance gate (PLAT-007, ADR-0040) -----
+  - id: TEST-SCHEMA-01
+    title: "Vendored NIST OSCAL 1.2.3 schemas (sha256/$id per MANIFEST) + build-time standalone validator generation is CSP-safe (no eval/new Function/require)"
+    file: tests/tools/oscalValidators.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-007
+    adr_refs: [ADR-0001, ADR-0040, ADR-0007, ADR-0002]
+
+  - id: TEST-SCHEMA-02
+    title: "Schema contract: every valid golden fixture validates (as-is and through import → export); every invalid fixture yields exactly its golden .expected.json report; 1000-control catalog within budget"
+    file: tests/data/schemaContract.test.ts
+    type: contract
+    runner: vitest
+    status: implemented
+    feature: PLAT-007
+    adr_refs: [ADR-0001, ADR-0040, ADR-0007, ADR-0018]
+    golden:
+      - tests/data/catalog-minimal.json
+      - tests/data/catalog-target-object-categories.json
+      - tests/data/component-definition-minimal.json
+      - tests/data/component-definition-referencing.json
+      - tests/data/component-definition-with-creator.json
+      - tests/data/component-definition-with-import.json
+      - tests/data/component-definition-v1_1.json
+      - tests/data/profile-minimal.json
+      - tests/data/ssp-minimal.json
+      - tests/data/schema/invalid/ssp-talos-draft.json
+      - tests/data/schema/invalid/component-definition-links-not-array.json
+      - tests/data/schema/invalid/profile-no-imports.json
+      - tests/data/schema/invalid/catalog-bad-ids.json
+      - tests/data/schema/invalid/assessment-plan-no-controls.json
+      - tests/data/assessment-plan-minimal.json
+      - tests/data/schema/invalid/assessment-results-no-results.json
+      - tests/data/assessment-results-minimal.json
+      - tests/data/schema/invalid/poam-no-items.json
+      - tests/data/poam-minimal.json
+
+  - id: TEST-SCHEMA-03
+    title: "Compliance model: Ajv errors → issues (required pointer, datatype/empty, anyOf collapse, hints, dedupe) and the fail-closed compliance-gate decision"
+    file: tests/models/compliance.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-007
+    adr_refs: [ADR-0001, ADR-0040]
+
+  - id: TEST-SCHEMA-04
+    title: "Export document: \"$schema\" (NIST 1.2.3 $id) first, empty arrays dropped, oscal-version normalized, lossless re-import"
+    file: tests/models/exportDocument.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-007
+    adr_refs: [ADR-0001, ADR-0040, ADR-0007, ADR-0003]
+    golden: [tests/data/ssp-minimal.json]
+
+  - id: TEST-SCHEMA-05
+    title: "Localized compliance wording (de/en): field paths, reasons per datatype/format, creator problems, TALOS-rule reasons (creator, import-profile)"
+    file: tests/shared/complianceMessages.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-007
+    adr_refs: [ADR-0001, ADR-0040, ADR-0012, ADR-0019]
+
+  - id: TEST-SCHEMA-06
+    title: "Valid by construction: blank factories report only human-supplied fields (incl. TALOS rules: creator, import-profile); SSP editor, component-definition assistant + editor, profile assistant + editor produce compliant artifacts with the default creator; a Single System bootstrap SSP imports its generated profile and is compliant (ADR-0054 §6), with stable system-ids and the this-system component"
+    file: tests/features/validByConstruction.test.tsx
+    type: contract
+    runner: vitest
+    status: implemented
+    feature: PLAT-007
+    adr_refs: [ADR-0001, ADR-0040, ADR-0026, ADR-0036, ADR-0032, ADR-0017]
+    golden: [tests/data/catalog-minimal.json, tests/data/component-definition-minimal.json]
+
+  - id: TEST-SCHEMA-07
+    title: "Validate on export: compliant downloads directly; non-compliant opens the draft dialog naming every field (de/en) incl. TALOS-rule issues; a missing creator never blocks and is a warning (PO 2026-12-05/06): creator-only artifacts download normally with a warning toast; draft files named -draft.json with unchanged content; bulk zip asks once; files carry $schema"
+    file: tests/features/exportCompliance.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-007
+    adr_refs: [ADR-0001, ADR-0040, ADR-0019, ADR-0027, ADR-0012]
+    golden: [tests/data/ssp-minimal.json]
+
+  - id: TEST-SCHEMA-08
+    title: "Compliance gate at every workflow-input consumption point (G1–G8): non-compliant inputs (schema or TALOS error rule) marked, refused, explained with the fields to fix; compliant inputs accepted, including a catalog without a creator (warning only, PO 2026-12-06)"
+    file: tests/features/complianceGate.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-007
+    adr_refs: [ADR-0001, ADR-0040, ADR-0032, ADR-0036, ADR-0026, ADR-0014, ADR-0023]
+
+  - id: TEST-SCHEMA-09
+    title: "E2E under the real CSP: draft download dialog (incl. the TALOS import-profile issue) + $schema and -draft filename; non-compliant profile refused as SSP baseline with explanation"
+    file: tests/e2e/compliance.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-007
+    adr_refs: [ADR-0001, ADR-0040, ADR-0019]
+    golden: [tests/data/schema/invalid/ssp-talos-draft.json, tests/data/schema/invalid/profile-no-imports.json]
+
+
+  # ---- TALOS rules on top of the schema (PLAT-007, ADR-0040 §1a, PO 2026-12-05) -------
+  - id: TEST-TALOSRULE-01
+    title: "TALOS rules (pure): creator rule as a warning finding for every model with pointers to the failing field; SSP import-profile empty / resolved via workspace profile (uuid, document-id, title) / external absolute URI / unresolved (deleted profile, unknown fragment, resource without absolute rlink, relative path)"
+    file: tests/data/talosRules.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-007
+    adr_refs: [ADR-0001, ADR-0040, ADR-0019]
+
+  - id: TEST-TALOSRULE-02
+    title: "TALOS rules in the compliance service: source schema/talos, schema issues first, error findings make the artifact non-compliant and blocked by the gate, creator findings are warnings (catalog/SSP without creator compliant and usable), workspace changes (deleted profile) noticed without a new revision; counted and logged"
+    file: tests/data/talosRuleCompliance.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-007
+    adr_refs: [ADR-0001, ADR-0040, ADR-0019]
+
+  - id: TEST-USET-04
+    title: "E2E settings: language/theme/this-system/creator change live; download → clear site data → upload restores everything and survives reload; malformed file refused with a localized error; new SSPs get this-system only while the setting is on"
+    file: tests/e2e/settings.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-006
+    adr_refs: [ADR-0001, ADR-0041, ADR-0033, ADR-0023]
+
+  # ---- Artifact identity and versioning (PLAT-008, ADR-0043) -------------------------
+  - id: TEST-IDENT-01
+    title: "Identity decisions (pure) over the golden scenarios: document-id (scheme+identifier, any shared one) → document uuid (+ source uuids) → library path; publisher document-ids authoritative; same version = version + last-modified instant (BSI nanoseconds); older flag; conflict; TALOS document-id scheme; duplicate groups"
+    file: tests/models/artifactIdentity.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-008
+    adr_refs: [ADR-0001, ADR-0043, ADR-0003, ADR-0046]
+    golden: [tests/data/identity/scenarios.json, tests/data/identity/alpha-v1.json, tests/data/identity/alpha-v2.json, tests/data/identity/conflicting.json, tests/data/identity/no-document-id.json]
+
+  - id: TEST-IDENT-02
+    title: "Identity-aware upload and adopt against IndexedDB: same file twice / adopt twice / upload after adopt → one record; update in place keeps the record uuid and a referencing profile resolves; keep both; cancel and no resolver write nothing; conflicts never update; TALOS document-id added, schema-valid, survives export/re-import; identity per type (GS++ catalog + profile share a document-id); library-path fallback; logs with decision_ids + per-outcome counters"
+    file: tests/data/identityImport.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-008
+    adr_refs: [ADR-0001, ADR-0043, ADR-0004, ADR-0005, ADR-0040, ADR-0046]
+    golden: [tests/data/identity/alpha-v1.json, tests/data/identity/alpha-v2.json, tests/data/identity/profile-referencing-alpha.json]
+
+  - id: TEST-IDENT-03
+    title: "Identity UI: list-page upload toasts (already loaded / updated / kept both / cancelled / conflict, by message), the localized dialog (update focused and recommended, older warning, keep both, close = cancel, conflict without update), version badges for kept versions and pre-existing duplicates, library adopt twice, blank factories write a TALOS document-id, exported TALOS profile re-imports as the same document"
+    file: tests/features/artifactIdentityUi.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-008
+    adr_refs: [ADR-0001, ADR-0043, ADR-0012, ADR-0040]
+
+  - id: TEST-IDENT-04
+    title: "E2E: adopt Grundschutz++ twice → one catalog; upload the same file twice → one; upload a new version → dialog → update in place keeps the id and a referencing profile still resolves (to the new controls)"
+    file: tests/e2e/artifactIdentity.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-008
+    adr_refs: [ADR-0001, ADR-0043, ADR-0005]
+
+  - id: TEST-NS-01
+    title: "TALOS namespace helpers: TALOS props carry ns, readers ignore same-named props without/with another ns; source guard — no TALOS prop name or old implementation-status prop outside talosProps.ts"
+    file: tests/models/talosProps.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0044]
+
+  - id: TEST-NS-02
+    title: "Native by-component implementation-status (+ remarks) and namespaced TALOS props across component import, bootstrap correlation, SSP groups, Apply-to propagation, Control Coverage; export document validates against NIST 1.2.3"
+    file: tests/features/nativeImplementationStatus.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0044, ADR-0023, ADR-0026, ADR-0034, ADR-0037, ADR-0040]
+
+  - id: TEST-TABS-01
+    title: "Generic <Tabs>: WAI-ARIA roles/aria-selected/aria-controls, roving tabIndex, arrow/Home/End keys, ?tab= deep link and back button, unknown id falls back to the default with a warning log, lazy mount then kept mounted"
+    file: tests/shared/Tabs.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-009
+    adr_refs: [ADR-0001, ADR-0047, ADR-0012]
+
+  - id: TEST-ARTPAGE-01
+    title: "Common artifact page: Metadata first and Back-Matter last on every read page and editor (profile, component-definition, SSP), per-type tab sets, default Metadata tab, deep link, full metadata and back-matter views, empty-state notes, list counts, save visible on every editor tab"
+    file: tests/features/artifactPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-009
+    adr_refs: [ADR-0001, ADR-0047, ADR-0009, ADR-0012]
+
+  - id: TEST-CATDETAIL-01
+    title: "Catalog read page: list links to it, Groups tree (nested groups, enhancements), flat Controls list with text filter, viewer hand-off in the header, not found"
+    file: tests/features/catalogDetail.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-009
+    adr_refs: [ADR-0001, ADR-0047, ADR-0008, ADR-0016, ADR-0038]
+
+  - id: TEST-TAILOR-01
+    title: "Profile tailoring helpers (pure, immutable): merge structure choice (combine kept, never set), custom groups (add/rename/nest/remove, put controls), set a param value (create/update/clear), alters (remove by id/name/class, add part at position), unknown entries kept; results validate against the NIST 1.2.3 profile schema"
+    file: tests/models/profileTailoring.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0032, ADR-0047, ADR-0040]
+
+  - id: TEST-TAILOR-02
+    title: "Profile Groups and Modify tabs (read page and editor): merge strategy and custom groups editing, resolved controls with params and alters, param value from select choices, unknown set-parameters/alters listed, save round-trips"
+    file: tests/features/profileTailoringTabs.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0032, ADR-0047]
+
+  - id: TEST-TABS-E2E-01
+    title: "E2E: upload a catalog, open its read page from the list, switch tabs, deep link into Controls, back button returns to Metadata"
+    file: tests/e2e/artifactTabs.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-009
+    adr_refs: [ADR-0001, ADR-0047, ADR-0008]
+
+  - id: TEST-CI-01
+    title: "CI workflow contract: ci.yml triggers (pull_request, non-main push, workflow_call), every gate command in its job, read-only permissions, cancel superseded runs, job timeouts, report-only audit, uploaded reports, Pages artifact on request; deploy.yml reuses ci.yml and repeats no gate step"
+    file: tests/tools/ciWorkflow.test.ts
+    type: contract
+    runner: vitest
+    status: implemented
+    feature: PLAT-010
+    adr_refs: [ADR-0001, ADR-0048, ADR-0002, ADR-0018]
+
+  - id: TEST-DEPS-01
+    title: "Toolchain contract: vite 8 / vitest 5 / @vitejs/plugin-react 6 / react-router-dom >=7.18.7 declared and locked, engines.node >=20.19, Dependabot weekly grouped updates for npm and GitHub Actions"
+    file: tests/tools/toolchain.test.ts
+    type: contract
+    runner: vitest
+    status: implemented
+    feature: PLAT-010
+    adr_refs: [ADR-0001, ADR-0049, ADR-0048]
+
+  - id: TEST-MODIFY-01
+    title: "applyProfileModify: set-parameters merge (replace values/label/usage/select/class/remarks, append props/links), removes by id/name/class/ns/item-name (all criteria), adds starting/ending/before/after with and without by-id, title replace, alters before set-parameters, diagnostics for unmatched entries, no input mutation, dual keys share one tailored object, schema-valid result"
+    file: tests/models/profileModify.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0050, ADR-0021, ADR-0032]
+
+  - id: TEST-MODIFY-02
+    title: "Resolution applies modify: a profile's own modify tailors its selection; an imported profile is tailored first and the importing profile wins; untailored selection and own diagnostics returned; stored catalog not mutated; resolveControlScoped resolves through the source first, then any catalog"
+    file: tests/data/profileModifyResolution.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0050, ADR-0032, ADR-0016]
+
+  - id: TEST-MODIFY-03
+    title: "Tailored controls in the UI: profile Modify tab (read page and editor) shows the tailored statement and parts, marks added parts, lists removed items, warns about unmatched alters and logs once; SSP and component-definition views show the profile's value through their import profile / source"
+    file: tests/features/tailoredControls.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0050, ADR-0047, ADR-0016]
+
+  - id: TEST-MODIFY-E2E-01
+    title: "E2E: upload catalog, a tailored profile (set-parameter + alter) and an SSP on it; the SSP control text shows the profile value; the profile Modify tab marks the added part"
+    file: tests/e2e/tailoredControls.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0050, ADR-0047]
+
+  - id: TEST-MAP-01
+    title: "Mapping collections: a control is found by id, alt-identifier, then label, only in the named catalog; else label, else id; missing catalogs are warnings; new store in an existing database"
+    file: tests/data/mappingResolution.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: CTRL-002
+    adr_refs: [ADR-0001, ADR-0071, ADR-0067, ADR-0004]
+
+  - id: TEST-MAP-02
+    title: "Mapping pages: upload, list, read page with search, relationship filter, label-only marker, controls without counterpart, provenance; 1,185 rows within budget"
+    file: tests/features/mappings.test.tsx
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: CTRL-002
+    adr_refs: [ADR-0001, ADR-0071, ADR-0047]
+
+  - id: TEST-MAP-03
+    title: "E2E: BSI's ISO 27001 mapping from the library, one-click import of the catalog it names, controls by name, search, draft download"
+    file: tests/e2e/mappings.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: CTRL-002
+    adr_refs: [ADR-0001, ADR-0071, ADR-0039, ADR-0067]
+
+  - id: TEST-MAPUSE-01
+    title: "Related controls: by alt-identifier in any catalog, by a plain id only in the named one, never by label; both sides; names of two versions"
+    file: tests/data/mappingRelations.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-002
+    adr_refs: [ADR-0001, ADR-0073, ADR-0071]
+
+  - id: TEST-MAPUSE-02
+    title: "Catalog page: related controls on both tabs, the link opens the mapping at the control"
+    file: tests/features/relatedControls.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: CTRL-002
+    adr_refs: [ADR-0001, ADR-0073, ADR-0047]
+
+  - id: TEST-MAPUSE-03
+    title: "Coverage: level per relationship and status; several targets, SSPs and entries; withdrawn and missing controls; BSI-sized input within a second"
+    file: tests/features/mappingCoverage.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-002
+    adr_refs: [ADR-0001, ADR-0073, ADR-0034, ADR-0055]
+
+  - id: TEST-MAPUSE-04
+    title: "Coverage tab: totals, SSP and group scope, filter, SSPs behind a result; dashboard line per mapping"
+    file: tests/features/mappingCoverageUi.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: CTRL-002
+    adr_refs: [ADR-0001, ADR-0073, ADR-0034, ADR-0037]
+
+  - id: TEST-MAPUSE-05
+    title: "E2E: example SSPs and BSI's ISO 27001 mapping with only the Grundschutz++ catalog: catalog page, Coverage tab, dashboard"
+    file: tests/e2e/mappingCoverage.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: CTRL-002
+    adr_refs: [ADR-0001, ADR-0073, ADR-0063, ADR-0071]
+
+  - id: TEST-DBUPDATE-01
+    title: "App update with an older tab open: the new tab waits, says so and goes on; the older one learns of it and can still save; old cached app; deleting is no update; notice texts"
+    file: tests/data/databaseUpdate.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-003
+    adr_refs: [ADR-0001, ADR-0004]
+
+  - id: TEST-DBUPDATE-02
+    title: "E2E: two tabs with different database versions: notice, goes on after closing or reloading"
+    file: tests/e2e/appUpdate.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-003
+    adr_refs: [ADR-0001, ADR-0004]
+
+  - id: TEST-WORKFLOW-E2E-01
+    title: "E2E: the whole workflow on its own output: Grundschutz++ from the BSI library, example assets, BSI-style bootstrap, status and description in a new SSP, audit plan, results, POA&M; the dashboard moves by exactly the recorded control and findings"
+    file: tests/e2e/complianceWorkflow.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: DASH-003
+    adr_refs: [ADR-0001, ADR-0039, ADR-0053, ADR-0057, ADR-0058, ADR-0059, ADR-0060, ADR-0063]
+
+  - id: TEST-SMOKE-E2E-01
+    title: "Runtime smoke: with catalog, profile, component-definition and SSP uploaded, every static route, every read page and editor and every tab renders without a console error or uncaught page error (guards dependency upgrades)"
+    file: tests/e2e/runtimeSmoke.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-010
+    adr_refs: [ADR-0001, ADR-0049, ADR-0047, ADR-0002]
+
+  - id: TEST-PARAM-01
+    title: "Parameter resolution and statement HTML: precedence by-component > requirement > param values > choices > label > id with source, empty layers ignored, one / one-or-more choices, nested params in choices with cycle and depth-5 guard, markup kept around inserts, values escaped (XSS), placeholder labels as inline markup, tooltip text (label, usage, choices, constraints, guidelines), statement item tree with labels, constraints/guidelines appended by set-parameters"
+    file: tests/models/paramResolution.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0051, ADR-0050, ADR-0009, ADR-0016]
+
+  - id: TEST-PARAM-02
+    title: "Full statements in the UI: <ControlDisplay full> with labelled items, placeholder, choices and param tooltip; requirement set-parameters fill values; compact form unchanged; catalog Controls tab, SSP requirement (incl. its own set-parameters) and component-definition requirement render the full statement"
+    file: tests/features/statementRendering.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0051, ADR-0016, ADR-0047]
+
+  - id: TEST-SSPPARAM-01
+    title: "SSP parameter helpers and rule: immutable by-component set-parameters (no empty arrays), param edit state (fixed / one choice / several / text), choice problems, TALOS warning for requirement and by-component values outside the choices or too many for how-many one (resolved through the import profile; silent without the workspace)"
+    file: tests/models/sspParameters.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0051, ADR-0040, ADR-0050]
+
+  - id: TEST-SSPPARAM-02
+    title: "SSP editor by-component parameters: profile value read-only, dropdown / checkboxes / text by param, requirement value as placeholder, values saved to the by-component and previewed in its statement, clearing removes the entry, out-of-range imported value kept and marked; read page shows the by-component statement with by-component and requirement values"
+    file: tests/features/sspParameterEditing.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0051, ADR-0050, ADR-0047]
+
+  - id: TEST-SSPPARAM-E2E-01
+    title: "E2E: an SSP by-component fills a param the profile leaves open; after saving, the read page shows the value in the by-component statement"
+    file: tests/e2e/sspParameters.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0051, ADR-0047]
+
+  - id: TEST-UPDATE-01
+    title: "Comparing two versions of a control set: by id only, added / removed / withdrawn / changed; merging the list of removed controls"
+    file: tests/models/controlDiff.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-008
+    adr_refs: [ADR-0001, ADR-0055, ADR-0021]
+    golden: [tests/data/updates/catalog-v1.json, tests/data/updates/catalog-v2.json]
+
+  - id: TEST-UPDATE-02
+    title: "Updating a loaded catalog or profile: preview with affected SSPs, removed controls keep their last content, requirement states (required / withdrawn / removed / unknown), SSP never edited, counts logged"
+    file: tests/data/updateImpact.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-008
+    adr_refs: [ADR-0001, ADR-0055, ADR-0043, ADR-0054]
+    golden: [tests/data/updates/catalog-v1.json, tests/data/updates/catalog-v2.json, tests/data/updates/profile.json, tests/data/updates/ssp.json]
+
+  - id: TEST-UPDATE-03
+    title: "Update preview in the version dialog; removed and withdrawn controls greyed and labelled on the SSP read page and in the editor, where their content stays editable; dashboard note"
+    file: tests/features/removedControls.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-008
+    adr_refs: [ADR-0001, ADR-0055, ADR-0012, ADR-0043, ADR-0034]
+    golden: [tests/data/updates/catalog-v1.json, tests/data/updates/catalog-v2.json, tests/data/updates/profile.json, tests/data/updates/ssp.json]
+
+  - id: TEST-UPDATE-04
+    title: "E2E: update a catalog with the preview; the SSP shows the removed control greyed, and its text can still be edited and saved"
+    file: tests/e2e/removedControls.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-008
+    adr_refs: [ADR-0001, ADR-0055, ADR-0043]
+    golden: [tests/data/updates/catalog-v1.json, tests/data/updates/catalog-v2.json, tests/data/updates/profile.json, tests/data/updates/ssp.json]
+
+  - id: TEST-UPDATE-05
+    title: "Saving a profile records dropped controls: deselected ones are no longer a requirement, extra ones stay, reselecting restores; bootstrap re-run; nothing recorded when a source is missing"
+    file: tests/data/profileDeselection.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-008
+    adr_refs: [ADR-0001, ADR-0055, ADR-0032, ADR-0053]
+    golden: [tests/data/updates/catalog-v1.json, tests/data/updates/profile.json, tests/data/updates/ssp.json]
+
+  - id: TEST-UPDATE-06
+    title: "Component-definition read page and editor: removed and withdrawn controls greyed and labelled, content editable"
+    file: tests/features/readableNames.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-008
+    adr_refs: [ADR-0001, ADR-0055]
+    golden: [tests/data/updates/catalog-v1.json, tests/data/updates/catalog-v2.json]
+
+  - id: TEST-BSIRULES-01
+    title: "BSI rules: which files are checked; findings once per field with BSI's own message, kind and value; same verdict and places as Ajv; 5,000 findings within budget"
+    file: tests/data/bsiRules.test.ts
+    type: contract
+    runner: vitest
+    status: implemented
+    feature: PLAT-012
+    adr_refs: [ADR-0001, ADR-0061]
+    golden: [tests/data/bsi-rules/component-definition-findings.json, tests/data/bsi-rules/profile-timestamp.json, tests/data/bsi-rules/catalog-clean.json, tests/data/bsi-rules/catalog-invented-namespace.json]
+
+  - id: TEST-BSIRULES-02
+    title: "BSI rules: live file once per session, bundled copy when unreachable or unusable; stored on the record as imported, kept on edit, replaced with a new version; the import never waits or fails"
+    file: tests/data/bsiRules.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-012
+    adr_refs: [ADR-0001, ADR-0061, ADR-0039]
+
+  - id: TEST-BSIRULES-03
+    title: "BSI rule findings UI: coloured cards, search, kind and section filters, steps; dialog after an import, tab on the read page; messages untranslated"
+    file: tests/features/bsiFindingsUi.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-012
+    adr_refs: [ADR-0001, ADR-0061, ADR-0012]
+
+  - id: TEST-BSIRULES-04
+    title: "E2E: live BSI rules under the real CSP, findings after the upload, filters, tab; bundled copy without the live file"
+    file: tests/e2e/bsiRules.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-012
+    adr_refs: [ADR-0001, ADR-0061, ADR-0002]
+
+  - id: TEST-DOCVER-01
+    title: "Document versions: own document-id, new root uuid per changed version, unchanged imports keep theirs, whole-second timestamps; plan, results and POA&M find each other after export into another workspace"
+    file: tests/data/documentVersions.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-008
+    adr_refs: [ADR-0001, ADR-0062, ADR-0043, ADR-0054]
+
+  - id: TEST-DOCVER-02
+    title: "Version strategies: recognized by spelling, switching, what increases autosemver per document type, saving sets date and version, new documents follow the setting"
+    file: tests/data/versionStrategies.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-008
+    adr_refs: [ADR-0001, ADR-0072, ADR-0062]
+
+  - id: TEST-DOCVER-03
+    title: "Version field: strategy dropdown, typed in only when manual, going back restores; settings page"
+    file: tests/features/versionField.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-008
+    adr_refs: [ADR-0001, ADR-0072, ADR-0041]
+
+  - id: TEST-DOCVER-E2E-01
+    title: "E2E: timestamp by default, autosemver grows per save, setting for new documents"
+    file: tests/e2e/versionStrategies.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-008
+    adr_refs: [ADR-0001, ADR-0072]
+
+  - id: TEST-CDSRC-01
+    title: "SSP component source: imported-from link by document-id, found after a new adoption, library entry when absent, older SSPs by provenance, chosen version remembered"
+    file: tests/data/componentSource.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0063, ADR-0023, ADR-0054]
+
+  - id: TEST-CDSRC-02
+    title: "Open component-definitions on SSP read page and editor: one-click import from the BSI library, stays open offline, Resolve remembered"
+    file: tests/features/componentDefinitionReferences.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0063, ADR-0054, ADR-0012]
+
+  - id: TEST-EXDOC-01
+    title: "Shipped RecPlast documents: OSCAL-valid without findings, references resolve, Passwortrichtlinie open until imported, exact dashboard numbers, no drift from the generator"
+    file: tests/data/exampleDocuments.test.ts
+    type: contract
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0063, ADR-0040, ADR-0060, ADR-0054]
+
+  - id: TEST-EXDOC-02
+    title: "Loading the example documents: dates relative to today, no duplicates, edits kept on merge, replace resets only the example, bootstrap re-run updates them"
+    file: tests/data/exampleDocumentsLoad.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0063, ADR-0042, ADR-0053]
+
+  - id: TEST-EXDOC-03
+    title: "E2E: example environment offline → dashboard findings; catalog and Passwortrichtlinie imported from the BSI library with one click each"
+    file: tests/e2e/exampleDocuments.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0063, ADR-0060, ADR-0054]
+
+  - id: TEST-SCOPE-01
+    title: "BSI scope properties and review status: every BSI spelling read, today's written in place, foreign namespaces untouched; same names as the index generator"
+    file: tests/models/scopeProps.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-013
+    adr_refs: [ADR-0001, ADR-0069, ADR-0065]
+
+  - id: TEST-SCOPE-02
+    title: "Scope fields in the metadata editor (written when left, unchanged stays), review status read-only, read page"
+    file: tests/features/scopeFields.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-013
+    adr_refs: [ADR-0001, ADR-0069]
+
+  - id: TEST-WITHDRAWN-01
+    title: "Withdrawn controls: not in pickers, target-object selection or generated profiles and SSPs; bootstrap re-run keeps existing ones"
+    file: tests/data/withdrawnSelection.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-013
+    adr_refs: [ADR-0001, ADR-0055, ADR-0053]
+
+  - id: TEST-WITHDRAWN-02
+    title: "Withdrawn controls: checklist, component-definition assistant and adding a profile's controls to an SSP leave them out and say how many"
+    file: tests/features/withdrawnSelection.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-013
+    adr_refs: [ADR-0001, ADR-0055]
+
+  - id: TEST-TAX-01
+    title: "BSI taxonomy: file format, group matching, three-level filter, live file with bundled fallback, no request without a mapping"
+    file: tests/data/taxonomy.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-013
+    adr_refs: [ADR-0001, ADR-0070, ADR-0039]
+
+  - id: TEST-TAX-02
+    title: "Catalog Groups tab: taxonomy of catalog and groups, filter, groups without a mapping"
+    file: tests/features/catalogTaxonomy.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-013
+    adr_refs: [ADR-0001, ADR-0070, ADR-0047]
+
+  - id: TEST-TAX-03
+    title: "E2E: taxonomy filter under the real CSP, scope fields saved on a profile, withdrawn control not offered"
+    file: tests/e2e/bsiDataModel.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-013
+    adr_refs: [ADR-0001, ADR-0070, ADR-0069, ADR-0055]
+
+  - id: TEST-SIZE-01
+    title: "Texts per language: loaded once, switch waits, failure keeps the old language, start falls back"
+    file: tests/shared/languageLoading.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-014
+    adr_refs: [ADR-0001, ADR-0074, ADR-0012]
+
+  - id: TEST-SIZE-02
+    title: "A page that cannot be fetched offers a reload; other errors pass"
+    file: tests/app/pageLoadError.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-014
+    adr_refs: [ADR-0001, ADR-0074]
+
+  - id: TEST-SIZE-03
+    title: "Size check: shell with the larger language, image limit, missing files"
+    file: tests/tools/checkSize.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-014
+    adr_refs: [ADR-0001, ADR-0074]
+
+  - id: TEST-SIZE-04
+    title: "E2E: first load has one language, no page code, WebP; previous page gone while loading; failed files"
+    file: tests/e2e/firstLoad.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-014
+    adr_refs: [ADR-0001, ADR-0074]
+
+  - id: TEST-STAR-01
+    title: "Starchart data: galaxies, clusters, links, mapped controls, missing documents, first selection"
+    file: tests/features/starchart/graph.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-003
+    adr_refs: [ADR-0001, ADR-0075]
+
+  - id: TEST-STAR-02
+    title: "Starchart layout: repeatable, no overlaps, placement, 4,000 stars in 100 ms, star at a point"
+    file: tests/features/starchart/layout.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-003
+    adr_refs: [ADR-0001, ADR-0075]
+
+  - id: TEST-STAR-03
+    title: "Starchart drawing: shown and hidden relationships, names by zoom, highlight"
+    file: tests/features/starchart/render.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-003
+    adr_refs: [ADR-0001, ADR-0075]
+
+  - id: TEST-STAR-04
+    title: "Starchart view: hover, click, drag, wheel, keyboard, no idle drawing, slow devices, PNG export"
+    file: tests/features/starchart/starView.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-003
+    adr_refs: [ADR-0001, ADR-0075]
+
+  - id: TEST-STAR-05
+    title: "Starchart page: entry points, picker, search, control and relationships, legend, unrelated controls, PNG export, empty states"
+    file: tests/features/starchart/starchartPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: CTRL-003
+    adr_refs: [ADR-0001, ADR-0075]
+
+  - id: TEST-STAR-06
+    title: "E2E: starchart from a selected mapping, both themes, card and details, PNG export, unrelated controls"
+    file: tests/e2e/starchart.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: CTRL-003
+    adr_refs: [ADR-0001, ADR-0075]

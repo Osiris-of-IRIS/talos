@@ -1,0 +1,112 @@
+{
+  "catalog": {
+    "uuid": "c4000000-0000-4000-8000-0000000000a2",
+    "metadata": {
+      "title": "Update Sample",
+      "last-modified": "2026-12-18T10:00:00Z",
+      "version": "2.0.0",
+      "oscal-version": "1.2.3",
+      "document-ids": [
+        {
+          "scheme": "https://www.ietf.org/rfc/rfc9562",
+          "identifier": "c4000000-0000-4000-8000-000000000001"
+        }
+      ]
+    },
+    "groups": [
+      {
+        "id": "_b4000001-0000-4000-8000-000000000001",
+        "title": "Sample group",
+        "controls": [
+          {
+            "id": "_b2000001-0000-4000-8000-000000000001",
+            "title": "Keep an inventory",
+            "props": [
+              {
+                "name": "label",
+                "value": "UPD.1"
+              },
+              {
+                "name": "alt-identifier",
+                "value": "b2000001-0000-4000-8000-000000000001"
+              }
+            ],
+            "parts": [
+              {
+                "id": "_b2000001-0000-4000-8000-000000000001_smt",
+                "name": "statement",
+                "prose": "The organisation MUST keep an inventory."
+              }
+            ]
+          },
+          {
+            "id": "_b2000005-0000-4000-8000-000000000005",
+            "title": "Review suppliers",
+            "props": [
+              {
+                "name": "label",
+                "value": "UPD.2"
+              },
+              {
+                "name": "alt-identifier",
+                "value": "b2000005-0000-4000-8000-000000000005"
+              }
+            ],
+            "parts": [
+              {
+                "id": "_b2000005-0000-4000-8000-000000000005_smt",
+                "name": "statement",
+                "prose": "The organisation MUST review suppliers."
+              }
+            ]
+          },
+          {
+            "id": "_b2000003-0000-4000-8000-000000000003",
+            "title": "Rotate cryptographic keys",
+            "params": [
+              {
+                "id": "_b3000003-0000-4000-8000-000000000003",
+                "label": "within a set period"
+              }
+            ],
+            "props": [
+              {
+                "name": "label",
+                "value": "UPD.3"
+              },
+              {
+                "name": "alt-identifier",
+                "value": "b2000003-0000-4000-8000-000000000003"
+              }
+            ],
+            "parts": [
+              {
+                "id": "_b2000003-0000-4000-8000-000000000003_smt",
+                "name": "statement",
+                "prose": "The organisation MUST rotate keys {{ insert: param, _b3000003-0000-4000-8000-000000000003 }}."
+              }
+            ]
+          },
+          {
+            "id": "_b2000004-0000-4000-8000-000000000004",
+            "title": "Log access",
+            "props": [
+              {
+                "name": "label",
+                "value": "UPD.4"
+              },
+              {
+                "name": "alt-identifier",
+                "value": "b2000004-0000-4000-8000-000000000004"
+              },
+              {
+                "name": "status",
+                "value": "withdrawn"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

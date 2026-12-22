@@ -1,0 +1,21 @@
+/* BSI taxonomy on the catalog page (ADR-0070). Tokens only. */
+.catalog-taxonomy {
+  margin-bottom: 1rem;
+}
+
+.taxonomy-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.taxonomy-filter select {
+  max-width: 100%;
+}
+
+.taxonomy-paths {
+  margin: 0.25rem 0 0.75rem;
+  color: var(--color-text-muted);
+}

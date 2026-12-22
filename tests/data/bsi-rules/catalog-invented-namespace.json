@@ -1,0 +1,29 @@
+{
+  "catalog": {
+    "uuid": "b51b51b5-0000-4000-8000-000000000020",
+    "metadata": {
+      "title": "BSI rules: invented OSCAL namespace",
+      "last-modified": "2026-12-18T06:14:13Z",
+      "version": "1.0.0",
+      "oscal-version": "1.2.3",
+      "props": [
+        {
+          "name": "keywords",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces",
+          "value": "a"
+        },
+        {
+          "name": "topic",
+          "ns": "http://csrc.nist.gov/ns/oscal/1.0",
+          "value": "b"
+        }
+      ]
+    },
+    "controls": [
+      {
+        "id": "c1",
+        "title": "C"
+      }
+    ]
+  }
+}
