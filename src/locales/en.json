@@ -1367,5 +1367,8 @@
   "ssp_state_never": "never",
   "ssp_filter_aria": "Filter controls by status",
   "ssp_filter_all": "All",
-  "ssp_filter_none": "No control has this status."
+  "ssp_filter_none": "No control has this status.",
+  "list_only_ssp": "Only documents about “{title}”.",
+  "list_show_all": "Show all",
+  "list_filter_none": "There are no documents about this system here."
 }

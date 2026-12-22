@@ -9,8 +9,9 @@ import { StateRing } from '@/shared/ring/StateRing';
 import type { SspState } from './useSspState';
 import './sspState.css';
 
-/** The document if there is one, the list if there are several. */
-const placeOf = (list: string, uuids: readonly string[]) => (uuids.length === 0 ? undefined : uuids.length === 1 ? `${list}/${uuids[0]}` : list);
+/** The document if there is one, the list of this SSP's documents if there are several. */
+const placeOf = (list: string, uuids: readonly string[], ssp: string) =>
+  uuids.length === 0 ? undefined : uuids.length === 1 ? `${list}/${uuids[0]}` : `${list}?ssp=${ssp}`;
 
 function Baseline({ baseline }: { baseline: SspState['baseline'] }) {
   const { t } = useI18n();
@@ -31,9 +32,9 @@ export function SspStatePanel({ state }: { state: SspState | null }) {
   const places: Record<string, string | undefined> = state
     ? {
         implemented: '?tab=control-implementation',
-        assessed: placeOf('/assessment-results', state.documents.results),
-        open: state.posture.open > 0 ? placeOf('/poams', state.documents.poams) : undefined,
-        overdue: state.posture.overdue > 0 ? placeOf('/poams', state.documents.poams) : undefined,
+        assessed: placeOf('/assessment-results', state.documents.results, state.posture.uuid),
+        open: state.posture.open > 0 ? placeOf('/poams', state.documents.poams, state.posture.uuid) : undefined,
+        overdue: state.posture.overdue > 0 ? placeOf('/poams', state.documents.poams, state.posture.uuid) : undefined,
       }
     : {};
   return (

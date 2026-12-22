@@ -1,6 +1,6 @@
 # ADR-0077: One Design for All Document Lists
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0079
 - **Date:** 2026-12-22
 - **Deciders:** Product owner (ticket "Beautification 2", answers Q1–Q6), engineering (marked)
 - **Amends:** ADR-0027 §5 (deleting one document asks first), ADR-0010 (every type has its colour in its list)

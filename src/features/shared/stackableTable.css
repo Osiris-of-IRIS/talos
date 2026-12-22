@@ -1,0 +1,77 @@
+/* Tables of assessment documents; blocks instead of rows where there is little room (ADR-0079). */
+.stackable-frame {
+  container-type: inline-size;
+}
+
+.stackable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.stackable th,
+.stackable td {
+  border-bottom: 1px solid var(--color-border);
+  padding: 0.4rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+/* Fields share the room there is instead of claiming their own. */
+.stackable td :is(textarea, select, input:not([type='checkbox'])) {
+  width: 100%;
+  min-width: 7.5rem;
+}
+
+.stackable td input[list] {
+  min-width: 10rem;
+}
+
+.stackable td {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+/* The widest table, the editor of POA&Ms, needs just under 900 px. */
+@container (max-width: 900px) {
+  .stackable,
+  .stackable tbody,
+  .stackable tr,
+  .stackable td {
+    display: block;
+  }
+
+  /* Out of sight, not gone: the column names are still read out. */
+  .stackable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .stackable tr {
+    padding: 0.6rem 0;
+    border-bottom: 2px solid var(--color-border-strong);
+  }
+
+  .stackable td {
+    padding: 0.2rem 0;
+    border-bottom: 0;
+  }
+
+  .stackable td:empty {
+    display: none;
+  }
+
+  .stackable td[data-label]::before {
+    content: attr(data-label);
+    content: attr(data-label) / '';
+    display: block;
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+  }
+
+  .stackable td :is(select, input:not([type='checkbox'])) {
+    max-width: 22rem;
+  }
+}

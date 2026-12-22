@@ -1,6 +1,6 @@
 # ADR-0078: SSP Page — the State First
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0079
 - **Date:** 2026-12-22
 - **Deciders:** Product owner (ticket "Beautification 3", answers Q1–Q7), engineering (marked)
 - **Amends:** ADR-0011 (status symbols), ADR-0046 §5 (identity line), ADR-0047 §1/§4 (header, Metadata tab), ADR-0063 §4 (missing

@@ -1,10 +1,11 @@
 // The POA&M items table (ADR-0059): in order (prerequisites first, then BSI effort 0, 1–5, none),
 // with effort, prerequisites, related controls, owner, due date and status. Read-only on the
-// detail page; with `onEdit` it is the POA&M's table editor (PO Q10). Decision IDs: ADR-0059, ADR-0016.
+// detail page; with `onEdit` it is the POA&M's table editor (PO Q10). Decision IDs: ADR-0059, ADR-0016, ADR-0079.
 import { useEffect, useState } from 'react';
 import { useI18n } from '@/shared/i18n';
 import { MarkupView } from '@/shared/MarkupView';
 import { ControlRef } from '@/features/shared/ControlRef';
+import { StackableTable, StackCell, StackRow } from '@/features/shared/StackableTable';
 import { resolveControl, type CatalogIndex } from '@/data/catalogResolution';
 import { getReadableId } from '@/models/readableId';
 import type { PoamRow, PoamRowEdit } from '@/data/poamGeneration';
@@ -76,104 +77,90 @@ export function PoamTable({ rows, index, owners = [], onEdit }: Props) {
           <option key={o} value={o} />
         ))}
       </datalist>
-      <table className="ap-controls" data-testid="poam-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>{t('ap_col_control')}</th>
-            <th>{t('poam_col_finding')}</th>
-            <th>{t('poam_col_effort')}</th>
-            <th>{t('poam_col_prerequisites')}</th>
-            <th>{t('poam_col_owner')}</th>
-            <th>{t('poam_col_due')}</th>
-            <th>{t('poam_col_status')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {visible.map((r) => {
-            const control = index ? resolveControl(index, r.controlId)?.control : undefined;
-            const name = control ? getReadableId(control) : r.controlId;
-            const edit = (patch: Partial<PoamRowEdit>) => onEdit?.(r.key, patch);
-            return (
-              <tr
-                key={r.controlId}
-                data-testid="poam-row"
-                data-control-id={r.controlId}
-                data-status={r.status}
-              >
-                <td>{rows.indexOf(r) + 1}</td>
-                <td>{ref(r.controlId)}</td>
-                <td>
-                  <strong>{r.title}</strong>
-                  <MarkupView value={r.evidence} label={t('poam_col_finding')} />
-                </td>
-                <td data-testid="poam-effort">{r.effort ?? '—'}</td>
-                <td>
-                  {r.prerequisites.length > 0 && (
-                    <span data-testid="poam-prerequisites">
-                      {t('poam_after')} {r.prerequisites.map(ref)}
-                    </span>
-                  )}
-                  {r.cyclic && <small title={t('poam_cyclic_hint')}> ⚠️ {t('poam_cyclic')}</small>}
-                  {r.related.length > 0 && (
-                    <small data-testid="poam-related">
-                      <br />
-                      {t('poam_related')} {r.related.map(ref)}
-                    </small>
-                  )}
-                </td>
-                <td>
-                  {onEdit ? (
-                    <OwnerInput
-                      label={t('poam_owner_aria', { control: name })}
-                      value={r.owner}
-                      onCommit={(owner) => edit({ owner })}
-                    />
-                  ) : (
-                    r.owner || '—'
-                  )}
-                </td>
-                <td>
-                  {onEdit ? (
-                    <input
-                      type="date"
-                      aria-label={t('poam_due_aria', { control: name })}
-                      value={r.due}
-                      onChange={(e) => edit({ due: e.target.value })}
-                      data-testid="poam-due"
-                    />
-                  ) : (
-                    r.due || '—'
-                  )}
-                </td>
-                <td>
-                  {onEdit ? (
-                    <select
-                      aria-label={t('poam_status_aria', { control: name })}
-                      value={r.status}
-                      onChange={(e) => edit({ status: e.target.value })}
-                      data-testid="poam-status"
-                    >
-                      {POAM_STATUSES.map((s) => (
-                        <option key={s} value={s}>
-                          {t(statusKey(s))}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <span
-                      className={`ar-state poam-status--${r.status}`}
-                      data-testid="poam-status-view"
-                    >
-                      {t(statusKey(r.status))}
-                    </span>
-                  )}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <StackableTable testId="poam-table" columns={['#', t('ap_col_control'), t('poam_col_finding'), t('poam_col_effort'), t('poam_col_prerequisites'), t('poam_col_owner'), t('poam_col_due'), t('poam_col_status')]}>
+        {visible.map((r) => {
+          const control = index ? resolveControl(index, r.controlId)?.control : undefined;
+          const name = control ? getReadableId(control) : r.controlId;
+          const edit = (patch: Partial<PoamRowEdit>) => onEdit?.(r.key, patch);
+          return (
+            <StackRow
+              key={r.controlId}
+              data-testid="poam-row"
+              data-control-id={r.controlId}
+              data-status={r.status}
+            >
+              <StackCell label="#">{rows.indexOf(r) + 1}</StackCell>
+              <StackCell label={t('ap_col_control')}>{ref(r.controlId)}</StackCell>
+              <StackCell label={t('poam_col_finding')}>
+                <strong>{r.title}</strong>
+                <MarkupView value={r.evidence} label={t('poam_col_finding')} />
+              </StackCell>
+              <StackCell label={t('poam_col_effort')} data-testid="poam-effort">{r.effort ?? '—'}</StackCell>
+              <StackCell label={t('poam_col_prerequisites')}>
+                {r.prerequisites.length > 0 && (
+                  <span data-testid="poam-prerequisites">
+                    {t('poam_after')} {r.prerequisites.map(ref)}
+                  </span>
+                )}
+                {r.cyclic && <small title={t('poam_cyclic_hint')}> ⚠️ {t('poam_cyclic')}</small>}
+                {r.related.length > 0 && (
+                  <small data-testid="poam-related">
+                    <br />
+                    {t('poam_related')} {r.related.map(ref)}
+                  </small>
+                )}
+              </StackCell>
+              <StackCell label={t('poam_col_owner')}>
+                {onEdit ? (
+                  <OwnerInput
+                    label={t('poam_owner_aria', { control: name })}
+                    value={r.owner}
+                    onCommit={(owner) => edit({ owner })}
+                  />
+                ) : (
+                  r.owner || '—'
+                )}
+              </StackCell>
+              <StackCell label={t('poam_col_due')}>
+                {onEdit ? (
+                  <input
+                    type="date"
+                    aria-label={t('poam_due_aria', { control: name })}
+                    value={r.due}
+                    onChange={(e) => edit({ due: e.target.value })}
+                    data-testid="poam-due"
+                  />
+                ) : (
+                  r.due || '—'
+                )}
+              </StackCell>
+              <StackCell label={t('poam_col_status')}>
+                {onEdit ? (
+                  <select
+                    aria-label={t('poam_status_aria', { control: name })}
+                    value={r.status}
+                    onChange={(e) => edit({ status: e.target.value })}
+                    data-testid="poam-status"
+                  >
+                    {POAM_STATUSES.map((s) => (
+                      <option key={s} value={s}>
+                        {t(statusKey(s))}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <span
+                    className={`ar-state poam-status--${r.status}`}
+                    data-testid="poam-status-view"
+                  >
+                    {t(statusKey(r.status))}
+                  </span>
+                )}
+              </StackCell>
+            </StackRow>
+          );
+        })}
+      </StackableTable>
     </div>
   );
 }

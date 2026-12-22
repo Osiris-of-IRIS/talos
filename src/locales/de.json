@@ -1367,5 +1367,8 @@
   "ssp_state_never": "noch nie",
   "ssp_filter_aria": "Kontrollen nach Status filtern",
   "ssp_filter_all": "Alle",
-  "ssp_filter_none": "Keine Kontrolle hat diesen Status."
+  "ssp_filter_none": "Keine Kontrolle hat diesen Status.",
+  "list_only_ssp": "Nur Dokumente zu „{title}“.",
+  "list_show_all": "Alle zeigen",
+  "list_filter_none": "Zu diesem System gibt es hier keine Dokumente."
 }

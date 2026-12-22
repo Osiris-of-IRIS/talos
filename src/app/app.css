@@ -918,9 +918,6 @@ section[data-layer='Dashboard'] .feature-card {
 }
 
 /* Assessment plan controls table (ADR-0057). */
-.ap-controls { width: 100%; border-collapse: collapse; }
-.ap-controls th, .ap-controls td { border-bottom: 1px solid var(--color-border, #ccc); padding: 0.4rem; text-align: left; vertical-align: top; }
-.ap-controls textarea { width: 100%; min-width: 18rem; }
 .ap-method { display: block; white-space: nowrap; }
 .ap-task { padding: 0.75rem; margin-bottom: 0.75rem; }
 .ap-task-choice { margin-right: 0.75rem; white-space: nowrap; }

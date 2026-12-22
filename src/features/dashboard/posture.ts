@@ -23,7 +23,7 @@ interface Numbers {
   total: number;
   /** Controls with a current finding, satisfied or not … */
   assessed: number;
-  /** … of these: like the Assessment State table, with the ones that are not applicable. */
+  /** … of these: like `total`, plus controls called not applicable that currently fail (ADR-0079 §1). */
   required: number;
   open: number;
   /** Among the open ones. */

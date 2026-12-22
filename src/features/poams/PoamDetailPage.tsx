@@ -11,11 +11,7 @@ import { useArtifactRecord } from '@/features/shared/artifactPage/useArtifactRec
 import { useWorkspaceArtifacts } from '@/features/shared/useWorkspaceArtifacts';
 import { useWorkspaceSsps } from '@/features/shared/useWorkspaceSsps';
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
-import {
-  candidateFromRecord,
-  resolveReference,
-  resolvedWorkspaceValue,
-} from '@/data/referenceResolution';
+import { sspOfPoam } from '@/data/assessedSsp';
 import { poamResults, poamRowsOf, poamSummary } from '@/data/poamGeneration';
 import { PoamTable } from './PoamTable';
 import { PoamSummaryLine } from './PoamSummaryLine';
@@ -25,18 +21,7 @@ export function PoamSourceView({ poam }: { poam: PlanOfActionAndMilestones }) {
   const { t } = useI18n();
   const ssps = useWorkspaceSsps();
   const results = useWorkspaceArtifacts<AssessmentResults>('assessmentResults');
-  const ssp = poam.importSsp
-    ? resolvedWorkspaceValue(
-        resolveReference(
-          { href: poam.importSsp.href, backMatter: poam.backMatter },
-          {
-            targetTypes: ['systemSecurityPlan'],
-            candidates: ssps.map((s) => candidateFromRecord(s)),
-            library: [],
-          },
-        ),
-      )
-    : undefined;
+  const ssp = sspOfPoam(poam, ssps);
   const source = poamResults(poam, results);
   return (
     <div data-testid="poam-source">

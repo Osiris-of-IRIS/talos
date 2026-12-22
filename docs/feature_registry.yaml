@@ -220,9 +220,10 @@
     - "Progress for SSPs (same numbers as the dashboard's ring), results and POA&Ms (§3); only what needs attention or tells documents apart is named (§4)."
     - "Deleting is in the menu and asks first; the keyboard focus stays in the list (§6)."
     - "Bulk actions leave out what a run filter hides (§7). No list is wider than a 360 px window."
+    - "Lists of results and POA&Ms can be limited to one SSP (?ssp=); the tables of plans, results and POA&Ms fit a phone (ADR-0079)."
   status: "Implemented"
-  linked_adr_ids: ["ADR-0077", "ADR-0010", "ADR-0027", "ADR-0076"]
-  linked_test_ids: ["TEST-LIST-01", "TEST-LIST-02", "TEST-LIST-03"]
+  linked_adr_ids: ["ADR-0077", "ADR-0010", "ADR-0027", "ADR-0076", "ADR-0079"]
+  linked_test_ids: ["TEST-LIST-01", "TEST-LIST-02", "TEST-LIST-03", "TEST-TABLE-01"]
 
 - id: PLAT-014
   title: "Small first load, checked in CI"

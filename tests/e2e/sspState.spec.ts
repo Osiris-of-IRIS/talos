@@ -4,6 +4,7 @@
  * Decision IDs: ADR-0001, ADR-0078. Covers TEST-SSPSTATE-03.
  */
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { useEnglishUi } from './i18nHelpers';
 
 test.beforeEach(async ({ page }) => {
@@ -34,6 +35,24 @@ test('the state first, with the numbers of list and dashboard, and where they le
 
   await page.getByTestId('ring-figure-overdue').getByRole('link').click();
   await expect(page).toHaveURL(/#\/poams\/./);
+});
+
+test('imports the catalog its baseline lacks: controls get their names, the figures stay', async ({ page }) => {
+  await useEnglishUi(page);
+  const body = readFileSync(new URL('../data/bsi/grundschutz-plusplus-recplast-excerpt.json', import.meta.url), 'utf8');
+  await page.route(
+    (url) => decodeURIComponent(url.pathname).endsWith('/Grundschutz++-resolved_catalog.json'),
+    (route) => route.fulfill({ body, contentType: 'application/json' }),
+  );
+  await expect(page.getByTestId('ring-figure-implemented')).toContainText('12 of 17 controls');
+  await expect(page.getByTestId('ring-figure-assessed')).toContainText('12 of 17 controls');
+  await page.getByTestId('tab-control-implementation').click();
+  await expect(page.getByTestId('ssp-requirement-unresolved').first()).toBeVisible();
+  await page.getByTestId('missing-library-catalog-import').click();
+  await expect(page.getByTestId('missing-library-catalogs')).toHaveCount(0);
+  await expect(page.getByTestId('ssp-requirement-unresolved')).toHaveCount(0);
+  await expect(page.getByTestId('ssp-requirement').filter({ hasText: 'DET.3.2 Protokollierung in IT-Systemen' })).toHaveCount(1);
+  await expect(page.getByTestId('ring-figure-implemented')).toContainText('12 of 17 controls');
 });
 
 test('a phone, both themes: not wider than the window; reduced motion: nothing moves', async ({ page }) => {

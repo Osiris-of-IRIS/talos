@@ -64,7 +64,7 @@ the order decisions were made.
 | [ADR-0057](adr/ADR-0057-assessment-plans.md) | Assessment Plans — One per SSP, Tagged Runs, Objectives by Precedence, Generated Objectives | Approved — amends ADR-0040 §6 (G9, AP schema), ADR-0044 (two props), ADR-0053 (generated objectives in bootstrap profiles); amended by ADR-0063 | ADR-0057 |
 | [ADR-0058](adr/ADR-0058-assessment-results.md) | Assessment Results — One per Plan, Outcome per Control as Observation and Finding | Approved — amends ADR-0040 §6 (G10, AR schema), ADR-0044 (one prop) | ADR-0058 |
 | [ADR-0059](adr/ADR-0059-poam.md) | POA&M — One per Results Document, Items in Order of Work, Owner as Responsible Role | Approved — amends ADR-0040 §6 (G11, POA&M schema) | ADR-0059 |
-| [ADR-0060](adr/ADR-0060-dashboard-assessment-state.md) | Dashboard Assessment State — Latest Finding per Control, Current for N Months | Approved — amends ADR-0034 (third tile), ADR-0041 (settings section) | ADR-0060 |
+| [ADR-0060](adr/ADR-0060-dashboard-assessment-state.md) | Dashboard Assessment State — Latest Finding per Control, Current for N Months | Approved — amends ADR-0034 (third tile), ADR-0041 (settings section); amended by ADR-0079 (not applicable left out) | ADR-0060 |
 | [ADR-0061](adr/ADR-0061-bsi-rules-on-import.md) | BSI's Own Rules for OSCAL Files, Checked on Import (ticket #10b) | Approved — amends ADR-0039, ADR-0047 | ADR-0061 |
 | [ADR-0062](adr/ADR-0062-document-versions-and-what-talos-writes.md) | Document Versions and What TALOS Writes — Root UUID, Document-id, Timestamps, Group Labels (ticket #10c) | Approved — amends ADR-0043 §3/§5, ADR-0046 §2, ADR-0047 §6, ADR-0054 §4, ADR-0058, ADR-0059 | ADR-0062 |
 | [ADR-0063](adr/ADR-0063-example-documents-and-component-source.md) | Example SSPs and Assessments, and a Portable Component Source | Approved — amends ADR-0023 §2, ADR-0037, ADR-0042, ADR-0057 §6; amended by ADR-0078 (missing catalogs on the SSP page) | ADR-0063 |
@@ -81,8 +81,9 @@ the order decisions were made.
 | [ADR-0074](adr/ADR-0074-size-budget.md) | Size Budget of the First Load | Approved — amends ADR-0012, ADR-0029, ADR-0048 | ADR-0074 |
 | [ADR-0075](adr/ADR-0075-starchart.md) | Starchart — Catalogs, Profiles and Mappings as a Night Sky | Approved — amends ADR-0071, ADR-0073 | ADR-0075 |
 | [ADR-0076](adr/ADR-0076-dashboard-ring.md) | The Guardian's Watch — a Ring of All SSPs on Top of the Dashboard | Approved — amends ADR-0034, ADR-0060 | ADR-0076 |
-| [ADR-0077](adr/ADR-0077-one-list-design.md) | One Design for All Document Lists | Approved — amends ADR-0010, ADR-0027 | ADR-0077 |
-| [ADR-0078](adr/ADR-0078-ssp-page-state-first.md) | SSP Page — the State First | Approved — amends ADR-0011, ADR-0046, ADR-0047, ADR-0063 | ADR-0078 |
+| [ADR-0077](adr/ADR-0077-one-list-design.md) | One Design for All Document Lists | Approved — amends ADR-0010, ADR-0027; amended by ADR-0079 (filter by SSP) | ADR-0077 |
+| [ADR-0078](adr/ADR-0078-ssp-page-state-first.md) | SSP Page — the State First | Approved — amends ADR-0011, ADR-0046, ADR-0047, ADR-0063; amended by ADR-0079 (links to the filtered lists) | ADR-0078 |
+| [ADR-0079](adr/ADR-0079-one-count-ssp-filter-stackable-tables.md) | One Count of Applicable Controls, Lists of One SSP, Tables That Fit a Phone | Approved — amends ADR-0060, ADR-0077, ADR-0078 | ADR-0079 |
 
 ## Notes
 

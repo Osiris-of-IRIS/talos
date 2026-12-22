@@ -20,7 +20,7 @@ export function runZipFilename(keyword: string): string {
 export function useRunFilter<T extends OscalArtifact>(
   items: StoredArtifact<T>[],
   testIdPrefix: string,
-  extra?: (keyword: string) => ReactNode,
+  extra?: (keyword: string, records: StoredArtifact<T>[]) => ReactNode,
 ) {
   const { t } = useI18n();
   const [keyword, setKeyword] = useState('');
@@ -59,7 +59,7 @@ export function useRunFilter<T extends OscalArtifact>(
             >
               ⭳ {t('ap_run_download', { keyword })}
             </button>{' '}
-            {extra?.(keyword)}
+            {extra?.(keyword, visible)}
           </>
         )}
         {dialog}

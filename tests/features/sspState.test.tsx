@@ -115,7 +115,7 @@ describe('state panel (TEST-SSPSTATE-02)', () => {
 
     await create('planOfActionAndMilestones', poam('p2'));
     open();
-    expect(within(await figure('open', '2')).getByRole('link')).toHaveAttribute('href', '/poams');
+    expect(within(await figure('open', '2')).getByRole('link')).toHaveAttribute('href', `/poams?ssp=${ssp.uuid}`);
   });
 
   it('says "…" while it loads, and "—" without controls: never a zero that is not true', async () => {
