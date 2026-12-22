@@ -46,7 +46,7 @@ test.beforeEach(async ({ page }) => {
 test('state at a glance, export, and the way to an SSP', async ({ page }) => {
   await openDashboard(page);
   await expect(page.getByTestId('ring-figure-implemented')).toContainText('68 %');
-  await expect(page.getByTestId('ring-figure-assessed')).toContainText('36 %');
+  await expect(page.getByTestId('ring-figure-assessed')).toContainText('37 %');
   await expect(page.getByTestId('ring-figure-open')).toContainText('12');
   await expect(page.getByTestId('ring-figure-overdue')).toContainText('3');
   await expect(page.getByTestId('ring').locator('[data-mark="overdue"]')).toHaveCount(3);

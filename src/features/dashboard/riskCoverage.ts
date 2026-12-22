@@ -6,7 +6,7 @@
  */
 import { indexCatalogControls, uniqueCatalogControlEntries } from '@/data/catalogResolution';
 import { isWithdrawn } from '@/models/controlDiff';
-import { controlBucket } from './controlCoverage';
+import { controlStatus } from '@/models/implementationStatus';
 import { parseCommaList } from '@/data/commaList';
 import type { StoredArtifact } from '@/data/db';
 import type { Catalog } from '@/models/catalog';
@@ -72,7 +72,7 @@ function buildThreatToControlsIndex(
 }
 
 /** True if this control-id's implemented-requirement in one SSP reduces (ADR-0034's
- * controlBucket) to "implemented" or "alternative" — the OSCAL statuses that mean a real,
+ * controlStatus) to "implemented" or "alternative" — the OSCAL statuses that mean a real,
  * concrete mitigation is in place, not just planned or partially done. */
 function isOkInSsp(
   controlId: string,
@@ -80,7 +80,7 @@ function isOkInSsp(
 ): boolean {
   const requirement = requirementsByControlId.get(controlId);
   if (!requirement) return false;
-  const bucket = controlBucket(requirement);
+  const bucket = controlStatus(requirement);
   return bucket === 'implemented' || bucket === 'alternative';
 }
 

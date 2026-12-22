@@ -1,0 +1,107 @@
+/* State of an SSP above its tabs, and the filter by status (ADR-0078). The room counts, not the window. */
+.ssp-state-frame {
+  container-type: inline-size;
+  margin: 1rem 0 1.25rem;
+}
+
+.ssp-state {
+  display: grid;
+  grid-template-columns: 9.5rem auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem 2rem;
+}
+
+.ssp-state .ring-figures {
+  grid-template-columns: repeat(2, minmax(8rem, auto));
+  gap: 0.8rem 1.25rem;
+}
+
+.ssp-state .ring-figures strong {
+  font-size: 1.5rem;
+}
+
+.ssp-state-facts dl,
+.ssp-state-facts p {
+  margin: 0;
+}
+
+.ssp-state-facts dt {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.ssp-state-facts dd {
+  margin: 0 0 0.45rem;
+  overflow-wrap: anywhere;
+}
+
+.ssp-state-alarm {
+  color: var(--color-error);
+}
+
+@container (max-width: 720px) {
+  .ssp-state {
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .ssp-state-facts {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (max-width: 420px) {
+  .ssp-state {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .state-ring {
+    max-width: 9rem;
+    margin: 0 auto;
+  }
+
+  .ssp-state .ring-figures {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.status-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.status-filter-place {
+  min-height: 2.2rem;
+  margin: 0.75rem 0;
+}
+
+.status-filter button {
+  --status-color: var(--color-text-muted);
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.status-filter button[aria-pressed='true'] {
+  border-color: var(--status-color);
+  background: color-mix(in srgb, var(--status-color) 18%, transparent);
+  box-shadow: inset 0 0 0 1px var(--status-color);
+  font-weight: 600;
+}
+
+.status-filter button > span {
+  color: var(--status-color);
+  font-weight: 700;
+}
+
+.by-components {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.by-components > li + li {
+  margin-top: 0.75rem;
+}

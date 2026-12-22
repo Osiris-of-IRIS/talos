@@ -20,6 +20,8 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0079 # one count, lists of one SSP, tables on phones
+  - ADR-0078 # state of an SSP first
   - ADR-0077 # one design for the document lists
   - ADR-0076 # dashboard ring
   - ADR-0075 # starchart
@@ -1135,6 +1137,33 @@ suites:
     feature: IMPL-002
     adr_refs: [ADR-0001, ADR-0003, ADR-0017, ADR-0023, ADR-0024, ADR-0025, ADR-0028, ADR-0032, ADR-0033, ADR-0037, ADR-0044]
 
+  - id: TEST-SSPSTATE-01
+    title: "Implementation status: own symbol, colour and word for each, least complete status of a control"
+    file: tests/models/implementationStatus.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0078]
+
+  - id: TEST-SSPSTATE-02
+    title: "SSP page: figures and where they lead, loading, ids in the Metadata tab only, status labels, filter in the address, editor rows, catalog of its own baseline"
+    file: tests/features/sspState.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0078, ADR-0079]
+
+  - id: TEST-SSPSTATE-03
+    title: "E2E: SSP state with the numbers of list and dashboard, filter, 360 px in both themes, reduced motion"
+    file: tests/e2e/sspState.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0078, ADR-0079]
+
   - id: TEST-SSP-IMPORT-01
     title: "Component import + staleness (hash snapshot) + refresh + implementation-status props; findMatchingRequirementDescription prefill lookup"
     file: tests/features/componentImport.test.ts
@@ -1782,7 +1811,7 @@ suites:
     runner: vitest
     status: implemented
     feature: DASH-003
-    adr_refs: [ADR-0001, ADR-0060, ADR-0055]
+    adr_refs: [ADR-0001, ADR-0060, ADR-0055, ADR-0079]
 
   - id: TEST-DASH-08
     title: "Dashboard ring data: implemented, partly, failed without a POA&M; one segment per SSP up to 24, else groups, no group, others; figures count an SSP once; malformed group trees; 500 SSPs < 100 ms"
@@ -1836,7 +1865,7 @@ suites:
     runner: vitest
     status: implemented
     feature: PLAT-015
-    adr_refs: [ADR-0001, ADR-0077]
+    adr_refs: [ADR-0001, ADR-0077, ADR-0079]
 
   - id: TEST-LIST-03
     title: "E2E: document lists at 360 px, menu by keyboard and in one place, deleting asks, same numbers as the ring"
@@ -1845,7 +1874,16 @@ suites:
     runner: playwright
     status: implemented
     feature: PLAT-015
-    adr_refs: [ADR-0001, ADR-0077]
+    adr_refs: [ADR-0001, ADR-0077, ADR-0079]
+
+  - id: TEST-TABLE-01
+    title: "Stackable table: explicit roles, every cell names its column"
+    file: tests/features/stackableTable.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-015
+    adr_refs: [ADR-0001, ADR-0079]
 
   # ---- OSCAL schema compliance: validate on export, compliance gate (PLAT-007, ADR-0040) -----
   - id: TEST-SCHEMA-01

@@ -38,7 +38,7 @@ test('example environment: dashboard, open references, import from the BSI libra
   await page.goto('/#/dashboard');
   await page.getByTestId('dashboard-assessment-by-ssp').getByRole('button').click();
   const row = page.getByTestId('dashboard-assessment').getByRole('row').filter({ hasText: STAFF });
-  await expect(row).toContainText(/7\s*5\s*2\s*4/);
+  await expect(row).toContainText(/7\s*5\s*2\s*3/);
 
   // The catalog: one click on the assets page, then the controls have names.
   online = true;

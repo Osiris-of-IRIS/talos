@@ -18,8 +18,9 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
   PNG export; readable chart tooltips in the dark theme; sidebar closed at the start in narrow windows. TEST-DASH-08…11.
 - [x] **2. List pages: one row design (S–M).** **Done** (ADR-0077, v0.34.0): one page and row for the eight document lists, with progress, status,
   last change and a menu; deleting asks first; no page is wider than a phone. TEST-LIST-01…03.
-- [ ] **3. SSP page: the state first (M).** It opens with UUIDs and version numbers; the implementation status is small grey text.
-  - Small progress ring (shared with 1) and key facts on top, coloured status labels on the controls, technical ids in the Metadata tab.
+- [x] **3. SSP page: the state first (M).** **Done** (ADR-0078, v0.35.0): ring, figures and key facts on top, status labels, filter by status;
+  technical ids of all document types in the Metadata tab. TEST-SSPSTATE-01…03. Follow-ups done in v0.36.0 (ADR-0079): one count of
+  applicable controls, lists of one SSP, tables that fit a phone, E2E of the catalog import.
 - [ ] **4. Catalog page (S).** The groups are identical boxes.
   - A small star cluster per group shows its size; a button opens the catalog in the starchart. The button on profile pages too.
 - [ ] **5. Landing page (S).** A large image and many equal cards, whatever the workspace holds.

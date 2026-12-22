@@ -16,7 +16,7 @@ import {
   type MappingSide,
 } from '@/data/mappingResolution';
 import { isNotRequired, requirementStateResolver } from '@/data/requirementState';
-import { controlBucket, type CoverageBucket } from '@/features/dashboard/controlCoverage';
+import { controlStatus, type ControlStatus } from '@/models/implementationStatus';
 import { isWithdrawn } from '@/models/controlDiff';
 import type { MappingCollection } from '@/models/mappingCollection';
 import type { SystemSecurityPlan } from '@/models/ssp';
@@ -36,10 +36,10 @@ export type CoverageLevel = (typeof COVERAGE_LEVELS)[number];
 export interface SspStatus {
   uuid: string;
   title: string;
-  bucket: CoverageBucket;
+  bucket: ControlStatus;
 }
 /** `gone`: withdrawn, or no longer in the catalog the mapping names. */
-export type TargetStatus = CoverageBucket | 'not-in-ssp' | 'gone';
+export type TargetStatus = ControlStatus | 'not-in-ssp' | 'gone';
 
 export interface CoverageTarget extends MappedItem {
   status: TargetStatus;
@@ -76,7 +76,7 @@ export function controlStatuses(
     for (const requirement of artifact.controlImplementation?.implementedRequirements ?? []) {
       const { state, control } = stateOf(requirement.controlId);
       if (isNotRequired(state)) continue;
-      const status = { uuid, title: artifact.metadata.title, bucket: controlBucket(requirement) };
+      const status = { uuid, title: artifact.metadata.title, bucket: controlStatus(requirement) };
       const keys = new Set([
         normalizeControlIdKey(requirement.controlId),
         ...(control ? controlKeys(control) : []),
@@ -92,7 +92,7 @@ export function controlStatuses(
 }
 
 /** Least complete first. */
-const COMPLETENESS: readonly CoverageBucket[] = [
+const COMPLETENESS: readonly ControlStatus[] = [
   'unspecified',
   'planned',
   'alternative',

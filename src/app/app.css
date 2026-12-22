@@ -436,6 +436,13 @@ legend {
   border-bottom: 1px solid var(--color-border);
 }
 
+/* Ids and addresses have no place to break: without this a narrow window scrolls sideways (ADR-0078). */
+.control-requirements-table td,
+[id$='-panel-metadata'],
+[id$='-panel-back-matter'] {
+  overflow-wrap: anywhere;
+}
+
 .control-requirements-table td:first-child,
 .control-requirements-table th:first-child {
   padding-right: 1.25rem;
@@ -911,9 +918,6 @@ section[data-layer='Dashboard'] .feature-card {
 }
 
 /* Assessment plan controls table (ADR-0057). */
-.ap-controls { width: 100%; border-collapse: collapse; }
-.ap-controls th, .ap-controls td { border-bottom: 1px solid var(--color-border, #ccc); padding: 0.4rem; text-align: left; vertical-align: top; }
-.ap-controls textarea { width: 100%; min-width: 18rem; }
 .ap-method { display: block; white-space: nowrap; }
 .ap-task { padding: 0.75rem; margin-bottom: 0.75rem; }
 .ap-task-choice { margin-right: 0.75rem; white-space: nowrap; }

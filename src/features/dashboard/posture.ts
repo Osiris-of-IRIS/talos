@@ -23,7 +23,7 @@ interface Numbers {
   total: number;
   /** Controls with a current finding, satisfied or not … */
   assessed: number;
-  /** … of these: like the Assessment State table, with the ones that are not applicable. */
+  /** … of these: like `total`, plus controls called not applicable that currently fail (ADR-0079 §1). */
   required: number;
   open: number;
   /** Among the open ones. */
@@ -75,7 +75,7 @@ export function sspPostures(
       required: a?.total ?? 0,
       open: a?.poam.open ?? 0,
       overdue: a?.poam.overdue ?? 0,
-      unplanned: failed > 0 && !a?.hasPoam ? 1 : 0,
+      unplanned: failed > 0 && a?.documents.poams.length === 0 ? 1 : 0,
     };
   });
 }

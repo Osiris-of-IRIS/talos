@@ -1,5 +1,5 @@
 // Common read page of an OSCAL artifact (ADR-0047 §1): shared header + <ArtifactTabs> with the
-// read-only Metadata and Back-Matter views. Decision IDs: ADR-0047, ADR-0040, ADR-0043, ADR-0045, ADR-0046, ADR-0061, ADR-0064, ADR-0066.
+// read-only Metadata and Back-Matter views. Decision IDs: ADR-0047, ADR-0040, ADR-0043, ADR-0045, ADR-0046, ADR-0061, ADR-0064, ADR-0066, ADR-0078.
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { MarkupView } from '@/shared/MarkupView';
@@ -46,6 +46,8 @@ interface Props<T extends OscalArtifact> {
   editTestId?: string;
   /** Extra header actions (e.g. the catalog's viewer hand-off). */
   actions?: ReactNode;
+  /** How the document stands, above warnings and tabs (ADR-0078). */
+  summary?: ReactNode;
   /** Warnings shown above the tabs (e.g. unresolved references). */
   banner?: ReactNode;
   tabs: TabItem[];
@@ -62,6 +64,7 @@ export function ArtifactPage<T extends OscalArtifact>({
   editPath,
   editTestId,
   actions,
+  summary,
   banner,
   tabs,
   onUpdated,
@@ -84,11 +87,7 @@ export function ArtifactPage<T extends OscalArtifact>({
       <h1>
         {symbol} <MarkupView value={md.title} label={t('md_title_label')} />
       </h1>
-      <p>
-        <small>
-          uuid {record.versionUuid ?? record.uuid} · v{md.version} · OSCAL {md.oscalVersion} · {record.origin}
-        </small>
-      </p>
+      <DocumentIdentity artifact={artifact} origin={record.origin} />
       <p className="artifact-actions">
         {editable && (
           <>
@@ -108,18 +107,18 @@ export function ArtifactPage<T extends OscalArtifact>({
         <ComplianceBadge report={compliance} title={md.title} />
       </p>
       <LanguageNote language={getDocumentLanguage(md.props)} />
-      <DocumentIdentity artifact={artifact} />
       {PUBLISHED_TYPES.includes(type) && (
         <PublishedVersionNote type={type} record={record} onUpdated={onUpdated} />
       )}
       {dialog}
+      {summary}
       {banner}
       {OPEN_REFERENCE_TYPES.includes(type) && record.origin !== 'library' && (
         <OpenReferences record={record} onChanged={() => onUpdated?.()} />
       )}
       <ArtifactTabs
         type={type}
-        metadata={() => <MetadataView metadata={md} />}
+        metadata={() => <MetadataView metadata={md} uuid={record.versionUuid ?? record.uuid} origin={record.origin} />}
         tabs={
           bsiCheck
             ? [

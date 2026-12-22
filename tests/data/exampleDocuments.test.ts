@@ -152,10 +152,10 @@ describe('management dashboard', () => {
       const { counts, poam } = state.bySsp.find((r) => r.title === title)!;
       return [counts.satisfied, counts['not-satisfied'], counts.outdated, counts.never, poam.open, poam.overdue];
     };
-    expect(row('Domänen-Controller')).toEqual([8, 4, 3, 3, 4, 1]);
+    expect(row('Domänen-Controller')).toEqual([8, 4, 3, 2, 4, 1]);
     expect(row('Finanzbuchhaltung')).toEqual([8, 3, 2, 3, 3, 1]);
-    expect(row(STAFF)).toEqual([7, 5, 2, 4, 5, 1]);
-    for (const [title, n] of [['ISMS', 18], ['Internes Netz', 14], ['Serverraum Bad Godesberg', 14]] as const)
+    expect(row(STAFF)).toEqual([7, 5, 2, 3, 5, 1]);
+    for (const [title, n] of [['ISMS', 18], ['Internes Netz', 14], ['Serverraum Bad Godesberg', 13]] as const)
       expect(row(title)).toEqual([0, 0, 0, n, 0, 0]);
   });
 

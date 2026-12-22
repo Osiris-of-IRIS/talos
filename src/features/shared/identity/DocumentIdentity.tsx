@@ -1,21 +1,21 @@
-// Read-only identity line on detail pages: document-id(s), version, last modified — explains why
-// two entries are "the same document" (ADR-0043 follow-up, PO 2026-12-13). Decision IDs: ADR-0043, ADR-0046, ADR-0012.
+// The short line below a document's title: version, last change and, for documents of others, where it comes from. The ids that
+// make two entries "the same document" are in the Metadata tab. Decision IDs: ADR-0078, ADR-0046, ADR-0012.
+import type { Origin } from '@/data/db';
 import type { OscalArtifact } from '@/models/oscalBase';
 import { formatVersionDate } from '@/models/publishedVersion';
 import { useI18n } from '@/shared/i18n';
 
-export function DocumentIdentity({ artifact }: { artifact: OscalArtifact }) {
+export function DocumentIdentity({ artifact, origin }: { artifact: OscalArtifact; origin: Origin }) {
   const { t, language } = useI18n();
-  const md = artifact.metadata;
-  const ids = md.documentIds ?? [];
+  const { version, lastModified } = artifact.metadata;
   const parts = [
-    ids.length > 0 ? t('identity_line_ids', { ids: ids.map((d) => d.identifier).join(', ') }) : t('identity_line_no_ids'),
-    md.version ? t('identity_line_version', { version: md.version }) : null,
-    md.lastModified ? t('identity_line_modified', { date: formatVersionDate(md.lastModified, language) }) : null,
+    version && t('identity_line_version', { version }),
+    lastModified && t('identity_line_modified', { date: formatVersionDate(lastModified, language) }),
+    origin !== 'user' && t(`list_origin_${origin}`),
   ].filter(Boolean);
   return (
     <p data-testid="document-identity" style={{ color: 'var(--color-text-muted)' }}>
-      <small title={ids.map((d) => `${d.scheme ?? '—'}: ${d.identifier}`).join('\n') || undefined}>{parts.join(' · ')}</small>
+      <small>{parts.join(' · ')}</small>
     </p>
   );
 }

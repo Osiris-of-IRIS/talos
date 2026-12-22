@@ -28,6 +28,29 @@ test('a phone: no page is wider than the window, in German, the longer language'
   }
 });
 
+test('tables of plans, results and POA&Ms fit a phone and a desktop, read page and editor', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.reload();
+  for (const [path, item, tab] of [['assessment-plans', 'ap', 'controls'], ['assessment-results', 'ar', 'results'], ['poams', 'poam', 'items']] as const) {
+    await page.goto(`/#/${path}`);
+    await page.getByTestId(`${item}-item-link`).first().click();
+    await expect(page.getByRole('tablist')).toBeVisible();
+    const address = page.url().split('?')[0]!;
+    for (const suffix of ['', '/edit']) {
+      await page.goto(`${address}${suffix}?tab=${tab}`);
+      await expect(page.locator('.stackable tbody tr').first()).toBeVisible();
+      // The sidebar stays closed, as the page began narrow.
+      for (const width of [360, 1000, 1280]) {
+        await page.setViewportSize({ width, height: 780 });
+        await expect
+          .poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), { message: `${path}${suffix} ${width}` })
+          .toBeLessThanOrEqual(0);
+      }
+      await page.setViewportSize({ width: 360, height: 780 });
+    }
+  }
+});
+
 test('same numbers as the ring; the menu by keyboard; deleting asks', async ({ page }) => {
   await useEnglishUi(page);
   const row = page.getByTestId('ssp-item').filter({ hasText: 'Finanzbuchhaltung' });

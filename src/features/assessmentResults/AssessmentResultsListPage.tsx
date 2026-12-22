@@ -1,12 +1,17 @@
 // Assessment Results list: outcome counts, and POA&Ms for a whole run. Results are created from a plan (its page, or a
-// whole run on the plans list). Decision IDs: ADR-0077, ADR-0058, ADR-0057, ADR-0059.
+// whole run on the plans list). Decision IDs: ADR-0077, ADR-0058, ADR-0057, ADR-0059, ADR-0079.
 import { Link, useNavigate } from 'react-router-dom';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { resultSummary } from '@/data/assessmentResultsGeneration';
-import { withKeyword } from '@/data/assessmentTags';
+import { sspOfResults } from '@/data/assessedSsp';
+import type { StoredArtifact } from '@/data/db';
 import { poamResults } from '@/data/poamGeneration';
 import { useCreatePoams } from '@/features/poams/useCreatePoams';
 import { ArtifactListPage } from '@/features/shared/artifactList/ArtifactListPage';
+import { useSspFilter } from '@/features/shared/assessment/useSspFilter';
+import type { AssessmentPlan } from '@/models/assessmentPlan';
+import type { AssessmentResults } from '@/models/assessmentResults';
+import type { SystemSecurityPlan } from '@/models/ssp';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
 import { useI18n } from '@/shared/i18n';
 import { ProgressBar } from '@/shared/ProgressBar';
@@ -14,14 +19,16 @@ import { percentOf } from '@/shared/ring/geometry';
 import { ResultSummaryLine } from './ResultSummaryLine';
 import { useAssessmentResultsStore } from './store';
 
+type Workspace = { ssps: StoredArtifact<SystemSecurityPlan>[]; plans: StoredArtifact<AssessmentPlan>[] };
+const sspOf = (results: AssessmentResults, { ssps, plans }: Workspace) => sspOfResults(results, plans, ssps);
+
 export function AssessmentResultsListPage() {
   const { t } = useI18n();
-  const items = useAssessmentResultsStore((s) => s.items);
+  const filter = useSspFilter(sspOf);
   const navigate = useNavigate();
   const { create, creating } = useCreatePoams();
   // "Create POA&Ms for this run" (ADR-0059 §1): one per results document of the run that has none yet.
-  async function createRunPoams(keyword: string) {
-    const run = withKeyword(items, keyword);
+  async function createRunPoams(run: StoredArtifact<AssessmentResults>[]) {
     const existing = await ArtifactRepository.forType<PlanOfActionAndMilestones>(
       'planOfActionAndMilestones',
     ).getAll();
@@ -44,11 +51,12 @@ export function AssessmentResultsListPage() {
           <small>{t('ar_list_hint')}</small> <Link to="/assessment-plans">📋 {t('landing_feature_assessment_plans')}</Link>
         </>
       }
-      runActions={(keyword) => (
+      filter={filter}
+      runActions={(_keyword, run) => (
         <button
           type="button"
           disabled={creating}
-          onClick={() => void createRunPoams(keyword)}
+          onClick={() => void createRunPoams(run)}
           data-testid="ar-run-create-poams"
         >
           🛠️ {t('poam_run_create')}

@@ -1,6 +1,6 @@
 // Read-only view of an OSCAL `metadata` block — the first tab of every artifact page (ADR-0047 §4).
 // Markup fields go through <MarkupView> (XSS-safe, ADR-0009). Decision IDs: ADR-0047, ADR-0009,
-// ADR-0012, ADR-0045, ADR-0046, ADR-0069.
+// ADR-0012, ADR-0045, ADR-0046, ADR-0069, ADR-0078.
 import { Fragment } from 'react';
 import { MarkupView } from '@/shared/MarkupView';
 import { useI18n } from '@/shared/i18n';
@@ -8,6 +8,7 @@ import { formatVersionDate } from '@/models/publishedVersion';
 import { getDocumentKeywords, getDocumentLanguage } from '@/models/documentProps';
 import { SCOPE_FIELDS, getReviewStatus, getScope } from '@/models/scopeProps';
 import { ReviewStatus } from '@/features/shared/ScopeFields';
+import type { Origin } from '@/data/db';
 import type { Link, Metadata, Prop } from '@/models/oscalBase';
 
 export function PropsTable({ props, testId }: { props: Prop[]; testId?: string }) {
@@ -54,7 +55,8 @@ export function LinkList({ links, testId }: { links: Link[]; testId?: string }) 
   );
 }
 
-export function MetadataView({ metadata }: { metadata: Metadata }) {
+/** `uuid`, `origin`: of the document, for its own page. */
+export function MetadataView({ metadata, uuid, origin }: { metadata: Metadata; uuid?: string; origin?: Origin }) {
   const { t, language } = useI18n();
   const docLanguage = getDocumentLanguage(metadata.props);
   const keywords = getDocumentKeywords(metadata.props);
@@ -82,6 +84,14 @@ export function MetadataView({ metadata }: { metadata: Metadata }) {
         <dd data-testid="metadata-published">{date(metadata.published)}</dd>
         <dt>{t('mdv_last_modified')}</dt>
         <dd data-testid="metadata-last-modified">{date(metadata.lastModified)}</dd>
+        {uuid && (
+          <>
+            <dt>UUID</dt>
+            <dd data-testid="metadata-uuid">
+              <code>{uuid}</code>
+            </dd>
+          </>
+        )}
         <dt>{t('mdv_document_ids')}</dt>
         <dd data-testid="metadata-document-ids">
           {(metadata.documentIds ?? []).length === 0
@@ -92,6 +102,12 @@ export function MetadataView({ metadata }: { metadata: Metadata }) {
                 </div>
               ))}
         </dd>
+        {origin && (
+          <>
+            <dt>{t('mdv_origin')}</dt>
+            <dd data-testid="metadata-origin">{t(origin === 'user' ? 'mdv_origin_user' : `list_origin_${origin}`)}</dd>
+          </>
+        )}
         <dt>{t('mdv_language')}</dt>
         <dd data-testid="metadata-language">{docLanguage ?? '—'}</dd>
         <dt>{t('mdv_keywords')}</dt>

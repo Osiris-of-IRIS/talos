@@ -26,6 +26,7 @@ flowchart TB
             AsmtF --> ListPage
             CtrlF --> StarF
             ImplF --> ArtPage
+            ImplF -->|state of an SSP, ADR-0078| DashF
         end
 
         subgraph Shared["Shared — src/shared"]

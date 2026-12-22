@@ -102,8 +102,10 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
 - **Canvas colours** come from CSS tokens (`readPalette` in `src/features/starchart/palette.ts`), never from code `[ADR-0075]`.
 - **A list of OSCAL documents** is an `<ArtifactListPage>` (`src/features/shared/artifactList/`); the page passes only what is special
   to its type. A share is a `<ProgressBar>`, rounded with `percentOf` `[ADR-0077]`.
+- **Table with many columns:** `<StackableTable>`, which fits a phone. **SSP of an assessment document:** `src/data/assessedSsp.ts` `[ADR-0079]`.
 - **Charts and drawings:** `chartStyle.ts` (dashboard) for tooltips and axes of Recharts, `src/shared/ring/` for a share of controls,
   `<PngExportMenu>` for "Save as PNG" `[ADR-0034, ADR-0076]`.
+- **Implementation status:** shown with `<StatusLabel>`, coloured with `STATUS_LOOK`; a control as a whole has `controlStatus()` `[ADR-0078]`.
 - Colors/tokens per `[ADR-0010]`; symbols per `[ADR-0011]` (interactive symbols need
   `aria-label` + `title`). Theme via `data-theme`, never `@media (prefers-color-scheme)`.
 - **Pages are loaded on demand** `[ADR-0074]`: add a route with `page(() => import(…), 'Name')` in `src/app/App.tsx`, never with

@@ -1,6 +1,6 @@
 // The table of an assessment plan's controls: objective, methods and where they came from
 // (ADR-0057). Read-only on the detail page; with `onEdit`/`onRemove` it is the plan's table editor
-// (PO Q10, 2026-11-16). Decision IDs: ADR-0057, ADR-0068, ADR-0016, ADR-0012.
+// (PO Q10, 2026-11-16). Decision IDs: ADR-0057, ADR-0068, ADR-0016, ADR-0012, ADR-0079.
 import { memo, useState } from 'react';
 import { useI18n } from '@/shared/i18n';
 import {
@@ -9,6 +9,7 @@ import {
   AssessmentSourceBadge,
 } from '@/features/shared/assessment/AssessmentFields';
 import { ControlRef } from '@/features/shared/ControlRef';
+import { StackableTable, StackCell, StackRow } from '@/features/shared/StackableTable';
 import { resolveControl, type CatalogIndex } from '@/data/catalogResolution';
 import type { Part } from '@/models/control';
 import type { AssessmentRow } from '@/data/assessmentPlanGeneration';
@@ -42,31 +43,20 @@ export function AssessmentControlsTable({ rows, index, onEdit, onRemove }: Props
           data-testid="ap-controls-filter"
         />
       </label>
-      <table className="ap-controls" data-testid="ap-controls-table">
-        <thead>
-          <tr>
-            <th>{t('ap_col_control')}</th>
-            <th>{t('ap_col_objective')}</th>
-            <th>{t('ap_col_methods')}</th>
-            <th>{t('ap_col_source')}</th>
-            {onRemove && <th aria-label={t('ap_col_actions')} />}
-          </tr>
-        </thead>
-        <tbody>
-          {visible.map((r) => (
-            <ControlRow
-              key={r.controlId}
-              controlId={r.controlId}
-              parts={r.parts}
-              source={r.source}
-              index={index}
-              last={rows.length <= 1}
-              onEdit={onEdit}
-              onRemove={onRemove}
-            />
-          ))}
-        </tbody>
-      </table>
+      <StackableTable testId="ap-controls-table" columns={[t('ap_col_control'), t('ap_col_objective'), t('ap_col_methods'), t('ap_col_source'), ...(onRemove ? [{ spoken: t('ap_col_actions') }] : [])]}>
+        {visible.map((r) => (
+          <ControlRow
+            key={r.controlId}
+            controlId={r.controlId}
+            parts={r.parts}
+            source={r.source}
+            index={index}
+            last={rows.length <= 1}
+            onEdit={onEdit}
+            onRemove={onRemove}
+          />
+        ))}
+      </StackableTable>
     </div>
   );
 }
@@ -82,21 +72,21 @@ const ControlRow = memo(function ControlRow({ controlId, parts, source, index, l
   const name = control ? getReadableId(control) : controlId;
   const field = { controlId, name, parts, onChange: onEdit && ((next: Part[]) => onEdit(controlId, next)) };
   return (
-    <tr data-testid="ap-control-row" data-control-id={controlId}>
-      <td>
+    <StackRow data-testid="ap-control-row" data-control-id={controlId}>
+      <StackCell label={t('ap_col_control')}>
         <ControlRef reference={controlId} control={control} lookedUp={!!index} />
-      </td>
-      <td>
+      </StackCell>
+      <StackCell label={t('ap_col_objective')}>
         <AssessmentObjectiveField {...field} />
-      </td>
-      <td>
+      </StackCell>
+      <StackCell label={t('ap_col_methods')}>
         <AssessmentMethodsField {...field} />
-      </td>
-      <td>
+      </StackCell>
+      <StackCell label={t('ap_col_source')}>
         <AssessmentSourceBadge source={source} />
-      </td>
+      </StackCell>
       {onRemove && (
-        <td>
+        <StackCell>
           <button
             type="button"
             data-testid="ap-remove-control"
@@ -107,8 +97,8 @@ const ControlRow = memo(function ControlRow({ controlId, parts, source, index, l
           >
             🗑️
           </button>
-        </td>
+        </StackCell>
       )}
-    </tr>
+    </StackRow>
   );
 });

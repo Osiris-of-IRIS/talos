@@ -123,11 +123,12 @@ describe('profile detail page', () => {
     expect(adoptEntry).toHaveBeenCalledWith(gsProfileEntry);
   });
 
-  it('shows the document identity line (document-id, version, last modified)', async () => {
+  it('shows version and last change below the title, the document-id in the Metadata tab (ADR-0078)', async () => {
     const uuid = await seedProfile();
     renderDetail(uuid);
     const line = await screen.findByTestId('document-identity');
-    expect(line).toHaveTextContent(`Document-id: ${GS_ID}`);
+    expect(line).not.toHaveTextContent(GS_ID);
+    expect(screen.getByTestId('metadata-document-ids')).toHaveTextContent(GS_ID);
     expect(line).toHaveTextContent('version 2026-11-19T08:31:48.012242+00:00');
     expect(line).toHaveTextContent('last modified Nov 19, 2026');
   });

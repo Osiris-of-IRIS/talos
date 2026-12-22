@@ -2,7 +2,7 @@
  * The eight document lists share one design (ADR-0077): a row menu with download and delete, deleting asks first and keeps
  * the focus in the list, bulk actions leave out what a filter hides, no origin for the user's own documents; progress,
  * status and last change per type.
- * Covers TEST-LIST-01, TEST-LIST-02.
+ * Covers TEST-LIST-01, TEST-LIST-02. Decision IDs: ADR-0077, ADR-0079.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import type { ComponentType } from 'react';
@@ -191,6 +191,63 @@ describe('What a row says (TEST-LIST-02)', () => {
     expect(screen.getByTestId('ap-selected-count')).toHaveTextContent('1 selected');
     await user.click(screen.getByTestId('ap-delete-selected'));
     await waitFor(async () => expect(await ArtifactRepository.forType('assessmentPlan').getAll()).toHaveLength(1));
+  });
+
+  it('POA&Ms and results of one SSP only; bulk actions and run actions keep to it; an unknown SSP shows all', async () => {
+    const { seed, storedPlan } = await import('./assessmentFixtures');
+    const { createAssessmentResults, withResultRow } = await import('@/data/assessmentResultsGeneration');
+    const { createPoam } = await import('@/data/poamGeneration');
+    const { good, other } = await seed();
+    const poamRepo = ArtifactRepository.forType('planOfActionAndMilestones');
+    let ofOther: unknown;
+    for (const s of [good, other]) {
+      const results = withResultRow(createAssessmentResults({ plan: await storedPlan('Run A', s.uuid), title: `Results ${s.metadata.title}` }), 'K1', {
+        state: 'not-satisfied', evidence: '', evidenceHref: '', date: '2026-12-01', title: 'K1',
+      });
+      ofOther = await ArtifactRepository.forType('assessmentResults').create({ uuid: results.uuid, type: 'assessmentResults', origin: 'user', artifact: results });
+    }
+    const user = userEvent.setup();
+    const openFor = (Page: ComponentType, path: string, ssp: string) =>
+      render(
+        <MemoryRouter initialEntries={[`${path}?ssp=${ssp}`]}>
+          <Page />
+        </MemoryRouter>,
+      );
+    const results = openFor(AssessmentResultsListPage, '/assessment-results', good.uuid);
+    expect(await screen.findByRole('link', { name: 'Results Web 1' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Results Mail' })).toBeNull();
+    await user.selectOptions(screen.getByTestId('ar-run-filter'), 'Run A');
+    await user.click(screen.getByTestId('ar-run-create-poams'));
+    await waitFor(async () => expect(await poamRepo.getAll()).toHaveLength(1));
+    results.unmount();
+    const { poam } = createPoam({ results: ofOther as never, sspUuid: other.uuid, sspTitle: other.metadata.title, title: 'Other', factsOf: () => undefined });
+    await poamRepo.create({ uuid: poam.uuid, type: 'planOfActionAndMilestones', origin: 'user', artifact: poam });
+
+    const poams = openFor(PoamsListPage, '/poams', good.uuid);
+    await waitFor(() => expect(screen.getByTestId('list-filter')).toHaveTextContent('Web 1'));
+    await waitFor(() => expect(screen.getAllByTestId('poam-item')).toHaveLength(1));
+    await user.click(screen.getByTestId('poam-select-all'));
+    expect(screen.getByTestId('poam-selected-count')).toHaveTextContent('1 selected');
+    await user.click(screen.getByRole('link', { name: 'Show all' }));
+    await waitFor(() => expect(screen.getAllByTestId('poam-item')).toHaveLength(2));
+    expect(screen.queryByTestId('list-filter')).toBeNull();
+    poams.unmount();
+
+    openFor(PoamsListPage, '/poams', 'nobody');
+    await waitFor(() => expect(screen.getAllByTestId('poam-item')).toHaveLength(2));
+  });
+
+  it('says so when the SSP has none', async () => {
+    const { seed } = await import('./assessmentFixtures');
+    const { good } = await seed();
+    await store('planOfActionAndMilestones', 'p1', 'Foreign');
+    render(
+      <MemoryRouter initialEntries={[`/poams?ssp=${good.uuid}`]}>
+        <PoamsListPage />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByTestId('poam-filter-none')).toBeInTheDocument();
+    expect(screen.queryByTestId('poam-item')).toBeNull();
   });
 
   it('a change of one row draws only that row again; dates share one formatter', async () => {

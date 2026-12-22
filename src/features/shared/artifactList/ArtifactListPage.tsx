@@ -1,6 +1,6 @@
 // The list page of every OSCAL document type (ADR-0077): upload, run filter, selection with bulk actions, and rows of one
-// design. A list page passes what is special to its type. Decision IDs: ADR-0077, ADR-0004, ADR-0027, ADR-0040, ADR-0043, ADR-0057.
-import { useCallback, useEffect, useRef, type ReactNode } from 'react';
+// design. A list page passes what is special to its type. Decision IDs: ADR-0077, ADR-0004, ADR-0027, ADR-0040, ADR-0043, ADR-0057, ADR-0079.
+import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { StoreApi, UseBoundStore } from 'zustand';
 import type { StoredArtifact } from '@/data/db';
@@ -9,6 +9,7 @@ import { useI18n } from '@/shared/i18n';
 import { formatImportWarnings } from '@/shared/importMessages';
 import { useToast } from '@/shared/toast';
 import { useRunFilter } from '../assessment/useRunFilter';
+import type { ListFilter } from '../assessment/useSspFilter';
 import { BulkActionsBar } from '../BulkActionsBar';
 import { useRecordsCompliance } from '../compliance/useCompliance';
 import { useBulkExportDownload, useExportDownload } from '../compliance/useExportDownload';
@@ -33,14 +34,16 @@ interface Props<T extends OscalArtifact> {
   actions?: ReactNode;
   uploadLabel?: string;
   /** Lists of assessments have a filter by audit run; what can be done with the chosen run. */
-  runActions?: (keyword: string) => ReactNode;
+  runActions?: (keyword: string, records: StoredArtifact<T>[]) => ReactNode;
+  /** Limits the list from outside, e.g. to one SSP (ADR-0079). */
+  filter?: ListFilter<T>;
   bulkActions?: (uuids: string[]) => ReactNode;
   /** What is special to a row of this type. The same function as long as it says the same: a new one draws all rows again. */
   row?: (record: StoredArtifact<T>) => RowContent;
 }
 
 export function ArtifactListPage<T extends OscalArtifact>(props: Props<T>) {
-  const { useStore, type, name, path, heading, empty, hint, actions, uploadLabel, runActions, bulkActions, row } = props;
+  const { useStore, type, name, path, heading, empty, hint, actions, uploadLabel, runActions, filter, bulkActions, row } = props;
   const { t } = useI18n();
   // Read through a ref so a re-created `t` never re-fires the import-warning toast effect.
   const tRef = useRef(t);
@@ -49,8 +52,9 @@ export function ArtifactListPage<T extends OscalArtifact>(props: Props<T>) {
   const { items, loading, error, warnings, selected, load, importFromText, remove, toggleSelected, selectAll, removeMany } = useStore();
   const fileInput = useRef<HTMLInputElement>(null);
   const page = useRef<HTMLElement>(null);
-  const runs = useRunFilter(items, name, runActions);
-  const visible = runActions ? runs.visible : items;
+  const inFilter = useMemo(() => (filter ? items.filter((r) => filter.matches?.(r)) : items), [items, filter]);
+  const runs = useRunFilter(inFilter, name, runActions);
+  const visible = runActions ? runs.visible : inFilter;
   const complianceByUuid = useRecordsCompliance(items);
   const { requestDownload, dialog: exportDialog } = useExportDownload();
   const { requestBulkDownload, dialog: bulkExportDialog } = useBulkExportDownload();
@@ -113,7 +117,13 @@ export function ArtifactListPage<T extends OscalArtifact>(props: Props<T>) {
         </button>
         <input ref={fileInput} type="file" accept="application/json,.json" onChange={onFileChange} data-testid={`${name}-upload-input`} hidden />
       </div>
+      {filter && (
+        <p data-testid="list-filter">
+          {t('list_only_ssp', { title: filter.title })} <Link to={`/${path}`}>{t('list_show_all')}</Link>
+        </p>
+      )}
       {runActions && runs.bar}
+      {filter?.matches && items.length > 0 && inFilter.length === 0 && <p data-testid={`${name}-filter-none`}>📂 {t('list_filter_none')}</p>}
       {loading && items.length === 0 && <p>{t('common_loading')}</p>}
       {!loading && items.length === 0 && <p data-testid={`${name}-empty`}>📂 {empty}</p>}
       {visible.length > 0 && (

@@ -1,16 +1,24 @@
 // POA&M list: open, overdue and closed items, and the run filter. POA&Ms are created from assessment results.
-// Decision IDs: ADR-0077, ADR-0059, ADR-0057.
+// Decision IDs: ADR-0077, ADR-0059, ADR-0057, ADR-0079.
 import { Link } from 'react-router-dom';
+import { sspOfPoam } from '@/data/assessedSsp';
+import type { StoredArtifact } from '@/data/db';
 import { poamSummary } from '@/data/poamGeneration';
 import { ArtifactListPage } from '@/features/shared/artifactList/ArtifactListPage';
+import { useSspFilter } from '@/features/shared/assessment/useSspFilter';
+import type { PlanOfActionAndMilestones } from '@/models/poam';
+import type { SystemSecurityPlan } from '@/models/ssp';
 import { useI18n } from '@/shared/i18n';
 import { ProgressBar } from '@/shared/ProgressBar';
 import { percentOf } from '@/shared/ring/geometry';
 import { PoamSummaryLine } from './PoamSummaryLine';
 import { usePoamsStore } from './store';
 
+const sspOf = (poam: PlanOfActionAndMilestones, { ssps }: { ssps: StoredArtifact<SystemSecurityPlan>[] }) => sspOfPoam(poam, ssps);
+
 export function PoamsListPage() {
   const { t } = useI18n();
+  const filter = useSspFilter(sspOf);
   return (
     <ArtifactListPage
       useStore={usePoamsStore}
@@ -24,6 +32,7 @@ export function PoamsListPage() {
           <small>{t('poam_list_hint')}</small> <Link to="/assessment-results">✅ {t('landing_feature_assessment_results')}</Link>
         </>
       }
+      filter={filter}
       runActions={() => null}
       row={({ artifact }) => {
         const summary = poamSummary(artifact);
