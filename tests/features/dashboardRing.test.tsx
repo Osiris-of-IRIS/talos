@@ -1,10 +1,11 @@
 /**
  * The ring on top of the dashboard (ADR-0076): segments are links with a spoken name, hatched part, marks of different
  * shape, figures, opening a group and going back, names list, export menu, nothing without SSPs, and no figures before all is loaded.
+ * Opening a group by keyboard keeps the focus in the ring; long names are shortened in the middle.
  * Covers TEST-DASH-10.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { IDBFactory } from 'fake-indexeddb';
@@ -143,6 +144,49 @@ describe('Dashboard ring', () => {
     await user.click(screen.getByTestId('ring-all'));
     expect(screen.getByTestId('address')).toHaveTextContent(/^\/dashboard$/);
     expect(within(screen.getByTestId('ring')).getAllByRole('link')).toHaveLength(2);
+  });
+
+  describe('focus after opening a group (ADR-0076 §6)', () => {
+    const link = (name: RegExp) => within(screen.getByTestId('ring')).getByRole('link', { name });
+    /** user-event presses no links in an SVG; the browser sends this click for the Enter key (TEST-DASH-11 presses it). */
+    const press = (element: Element) => {
+      act(() => (element as HTMLElement).focus());
+      fireEvent.click(element, { detail: 0 });
+    };
+    beforeEach(async () => {
+      await createSspGroup({ uuid: 'g0', title: 'Archive' }); // first, so that "Servers" is not
+      await createSspGroup({ uuid: 'g1', title: 'Servers' });
+      await createSspGroup({ uuid: 'g2', title: 'Mail', parentGroupUuid: 'g1' });
+      await createSspGroup({ uuid: 'g3', title: 'Web', parentGroupUuid: 'g1' });
+      for (let i = 0; i < 31; i++) await seedSsp(`s${i}`, `System ${i}`, ['planned'], i === 30 ? ['g0'] : [i < 5 ? 'g2' : 'g3']);
+      renderPage();
+      await screen.findByTestId('ring');
+    });
+
+    it('by keyboard: to the first segment; on the way back to the one it came from, also from two groups deep', () => {
+      press(link(/^Servers/));
+      expect(link(/^Mail/)).toHaveFocus();
+      press(link(/^Mail/));
+      expect(link(/^System 0:/)).toHaveFocus();
+      press(screen.getByTestId('ring-all'));
+      expect(link(/^Servers/)).toHaveFocus();
+    });
+
+    it('by mouse: the middle keeps the figures of all', async () => {
+      const user = userEvent.setup();
+      await user.click(link(/^Servers/));
+      expect(document.body).toHaveFocus();
+      await user.click(screen.getByTestId('ring-all'));
+      expect(document.body).toHaveFocus();
+    });
+  });
+
+  it('names that start alike stay apart: they are shortened in the middle', async () => {
+    await seedSsp('a', 'Webserver Produktion Nr. 1', ['planned']);
+    await seedSsp('b', 'Webserver Produktion Nr. 2', ['planned']);
+    renderPage();
+    const names = [...(await screen.findByTestId('ring')).querySelectorAll('.ring-title')].map((e) => e.textContent);
+    expect(names).toEqual(['Webserver…ion Nr. 1', 'Webserver…ion Nr. 2']);
   });
 
   it('the ones that do not fit are one segment that is no link', async () => {

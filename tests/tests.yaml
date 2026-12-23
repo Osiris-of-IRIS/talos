@@ -1926,7 +1926,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0076]
 
   - id: TEST-DASH-10
-    title: "Dashboard ring on the page: links with a spoken state, marks, figures, opening a group, names list, PNG export and its failure"
+    title: "Dashboard ring on the page: links with a spoken state, marks, figures, opening a group, focus by keyboard, names list, PNG export and its failure"
     file: tests/features/dashboardRing.test.tsx
     type: component
     runner: vitest
@@ -1934,8 +1934,17 @@ suites:
     feature: DASH-004
     adr_refs: [ADR-0001, ADR-0076]
 
+  - id: TEST-SHORTEN-01
+    title: "Names shortened in the middle, whole emoji, never longer than asked"
+    file: tests/shared/shortenMiddle.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: DASH-004
+    adr_refs: [ADR-0001, ADR-0076]
+
   - id: TEST-DASH-11
-    title: "E2E: dashboard ring with the example environment, both themes, narrow window, PNG export, reduced motion"
+    title: "E2E: dashboard ring with the example environment, focus after opening a group, both themes, narrow window, PNG export, reduced motion"
     file: tests/e2e/dashboardRing.spec.ts
     type: e2e
     runner: playwright
@@ -1962,16 +1971,16 @@ suites:
     adr_refs: [ADR-0001, ADR-0077, ADR-0079]
 
   - id: TEST-LIST-03
-    title: "E2E: document lists at 360 px, menu by keyboard and in one place, deleting asks, same numbers as the ring"
+    title: "E2E: document lists, tabs and assets at 360 px, menu by keyboard and in one place, deleting asks, same numbers as the ring"
     file: tests/e2e/lists.spec.ts
     type: e2e
     runner: playwright
     status: implemented
     feature: PLAT-015
-    adr_refs: [ADR-0001, ADR-0077, ADR-0079]
+    adr_refs: [ADR-0001, ADR-0047, ADR-0077, ADR-0079]
 
   - id: TEST-TABLE-01
-    title: "Stackable table: explicit roles, every cell names its column"
+    title: "Stackable table: explicit roles, every cell names its column, header controls above the blocks"
     file: tests/features/stackableTable.test.tsx
     type: component
     runner: vitest
@@ -2172,7 +2181,7 @@ suites:
     adr_refs: [ADR-0044, ADR-0023, ADR-0026, ADR-0034, ADR-0037, ADR-0040]
 
   - id: TEST-TABS-01
-    title: "Generic <Tabs>: WAI-ARIA roles/aria-selected/aria-controls, roving tabIndex, arrow/Home/End keys, ?tab= deep link and back button, unknown id falls back to the default with a warning log, lazy mount then kept mounted"
+    title: "Generic <Tabs>: WAI-ARIA roles/aria-selected/aria-controls, roving tabIndex, arrow/Home/End keys, ?tab= deep link and back button, unknown id falls back to the default with a warning log, lazy mount then kept mounted, one row on a phone with the open tab in view"
     file: tests/shared/Tabs.test.tsx
     type: component
     runner: vitest

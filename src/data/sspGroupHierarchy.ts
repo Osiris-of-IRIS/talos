@@ -26,6 +26,14 @@ export function descendantChain(groupUuid: string, groups: SspGroup[]): string[]
   return chain;
 }
 
+/** The groups above a group, the nearest first. A malformed cycle ends the walk. */
+export function ancestorGroups(groupUuid: string, groups: readonly SspGroup[]): string[] {
+  const parents = new Map(groups.map((g) => [g.uuid, g.parentGroupUuid]));
+  const chain = new Set<string>();
+  for (let up = parents.get(groupUuid); up && up !== groupUuid && !chain.has(up); up = parents.get(up)) chain.add(up);
+  return [...chain];
+}
+
 /** Depth of a group in its tree (root = 0) — for indented display in the groups CRUD page. */
 export function groupDepth(groupUuid: string, byUuid: Map<string, SspGroup>): number {
   let depth = 0;

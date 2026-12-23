@@ -33,6 +33,9 @@ would remain, its content is shown instead.
 - **SVG**, not the canvas of the starchart: with at most 24 segments every one can be a real link with a spoken name, and
   the colours are the CSS tokens. No chart library, so other pages can use `src/shared/ring/` without loading Recharts.
 - **Names** stand in two columns beside the ring. Where there is little room they are a list below it.
+  A long name is shortened in the middle (PO, 2026-12-23), as names that start alike differ at the end. Names that differ only
+  in the middle can still look the same; the whole name is said, and shown as tooltip. The starchart keeps shortening at the
+  end: its long names are sentences.
 
 ### 4. Movement (PO: fills once, then one light circles it)
 *(engineering)* The light makes three rounds, as Talos did around Crete, and rests: movement that never ends would need a
@@ -42,6 +45,11 @@ switch to stop it (WCAG 2.2.2). With `prefers-reduced-motion` nothing moves.
 As in the starchart (ADR-0075 §6): 3,840 px wide, transparent in the colours of the theme or on black in the night colours;
 always with names and figures.
 
+### 6. Focus after opening a group (PO, 2026-12-23)
+The ring is replaced, and the focus went to the top of the page. Opened by keyboard, the focus now goes to the first segment; on the
+way back to the group one came from, or the one around it. *(engineering)* Only by keyboard: a segment in focus shows its own
+figure in the middle, and after a click with the mouse that should stay the figure of all. "Back" of the browser is not covered.
+
 ## Consequences
 
 **Positive:** one look answers how things stand and where to look first; each segment leads there.
@@ -49,5 +57,5 @@ always with names and figures.
 With groups, segments overlap: they do not add up to the figures.
 
 ## Tests
-TEST-DASH-08 (segments, groups, figures, speed), TEST-DASH-09 (geometry), TEST-DASH-10 (ring and figures on the page),
+TEST-DASH-08 (segments, groups, figures, speed), TEST-DASH-09 (geometry), TEST-SHORTEN-01 (names), TEST-DASH-10 (ring and figures on the page, focus),
 TEST-DASH-11 (E2E: both themes, narrow window, export, reduced motion).

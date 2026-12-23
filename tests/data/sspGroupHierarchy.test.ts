@@ -2,7 +2,7 @@
  * SSP-group tree walking (T-512, ADR-0037). Covers TEST-SGRP-01.
  */
 import { describe, it, expect } from 'vitest';
-import { descendantChain, groupDepth } from '@/data/sspGroupHierarchy';
+import { ancestorGroups, descendantChain, groupDepth } from '@/data/sspGroupHierarchy';
 import type { SspGroup } from '@/models/sspGroup';
 
 const groups: SspGroup[] = [
@@ -45,5 +45,17 @@ describe('groupDepth', () => {
   it('increments per level of nesting', () => {
     expect(groupDepth('child-a', byUuid)).toBe(1);
     expect(groupDepth('grandchild', byUuid)).toBe(2);
+  });
+});
+
+describe('ancestorGroups', () => {
+  it('names the groups above, the nearest first, without the group itself', () => {
+    expect(ancestorGroups('grandchild', groups).at(-1)).toBe('root');
+    expect(ancestorGroups('grandchild', groups)).toHaveLength(2);
+    expect(ancestorGroups('root', groups)).toEqual([]);
+  });
+  it('ends on a malformed cycle', () => {
+    const circle = [{ uuid: 'a', title: 'A', parentGroupUuid: 'b' }, { uuid: 'b', title: 'B', parentGroupUuid: 'c' }, { uuid: 'c', title: 'C', parentGroupUuid: 'b' }];
+    expect(ancestorGroups('a', circle)).toEqual(['b', 'c']);
   });
 });

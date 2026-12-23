@@ -1,7 +1,7 @@
 /**
  * E2E: the ring on the dashboard (ADR-0076) with the example environment — names, marks and figures in a real browser,
- * a segment leads to its SSP, nothing is wider than a narrow window, PNG export under the real CSP in both kinds, and
- * no movement with `prefers-reduced-motion`.
+ * a segment leads to its SSP, a group opened by keyboard keeps the focus, nothing is wider than a narrow window, PNG export
+ * under the real CSP in both kinds, and no movement with `prefers-reduced-motion`.
  * Decision IDs: ADR-0001, ADR-0076. Covers TEST-DASH-11.
  */
 import { test, expect, type Page } from '@playwright/test';
@@ -62,6 +62,45 @@ test('state at a glance, export, and the way to an SSP', async ({ page }) => {
   await expect(page.getByTestId('ring-middle')).toContainText('ISMS');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('ISMS');
+});
+
+test('the Enter key opens a group and the focus stays in the ring, there and back', async ({ page }) => {
+  await openDashboard(page);
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const open = indexedDB.open('talos');
+      open.onsuccess = () => resolve(open.result);
+    });
+    const [ssp] = await new Promise<{ uuid: string; artifact: { uuid: string; metadata: { title: string; props?: object[] } } }[]>((resolve) => {
+      const all = db.transaction('ssps').objectStore('ssps').getAll();
+      all.onsuccess = () => resolve(all.result);
+    });
+    const tx = db.transaction(['ssps', 'sspGroups'], 'readwrite');
+    const group = crypto.randomUUID();
+    tx.objectStore('sspGroups').put({ uuid: group, title: 'Webserver' });
+    for (let i = 10; i < 34; i++) {
+      const copy = structuredClone(ssp!);
+      copy.uuid = copy.artifact.uuid = crypto.randomUUID();
+      copy.artifact.metadata.title = `Webserver Produktion Nr. ${i}`;
+      copy.artifact.metadata.props = [{ name: 'groups', ns: 'https://osiris-of-iris.github.io/talos/ns', value: group }];
+      tx.objectStore('ssps').put(copy);
+    }
+    await new Promise((resolve) => (tx.oncomplete = resolve));
+    db.close();
+  });
+  await page.reload();
+  const ring = page.getByTestId('ring');
+  await ring.getByRole('link', { name: /^Webserver \(24/ }).focus();
+  await page.keyboard.press('Enter');
+  await expect(ring.getByRole('link')).toHaveCount(24);
+  await expect(ring.getByRole('link').first()).toBeFocused();
+  // The segment itself is marked; a frame around its bounding box would cross the ring.
+  await expect(ring.getByRole('link').first()).toHaveCSS('outline-style', 'none');
+  const names = await ring.locator('.ring-title').allTextContents();
+  expect(new Set(names).size).toBe(24);
+  await page.getByTestId('ring-all').focus();
+  await page.keyboard.press('Enter');
+  await expect(ring.getByRole('link', { name: /^Webserver \(24/ })).toBeFocused();
 });
 
 test('a narrow window, in both themes, without movement', async ({ page }) => {
