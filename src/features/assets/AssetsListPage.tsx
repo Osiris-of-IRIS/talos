@@ -9,6 +9,8 @@ import { BulkActionsBar } from '@/features/shared/BulkActionsBar';
 import { Modal } from '@/shared/Modal';
 import { MissingLibraryCatalogs } from '@/features/shared/references/MissingLibraryCatalogs';
 import type { WorkspaceLoadMode } from '@/models/assetWorkspaceMerge';
+import { FileField } from '@/shared/form/FileField';
+import { Icon } from '@/shared/icon/Icon';
 import { EnvironmentStatus } from './EnvironmentStatus';
 import { useEnvironmentStore } from './environmentStore';
 import { useEnvironmentActions } from './useEnvironmentActions';
@@ -31,10 +33,8 @@ export function AssetsListPage() {
     selectAll,
     removeMany,
   } = useAssetsStore();
-  const typesInput = useRef<HTMLInputElement>(null);
-  const assetsInput = useRef<HTMLInputElement>(null);
-  const mappingsInput = useRef<HTMLInputElement>(null);
-  const jsonInput = useRef<HTMLInputElement>(null);
+  const [files, setFiles] = useState<Record<'types' | 'assets' | 'mappings' | 'json', File | null>>({ types: null, assets: null, mappings: null, json: null });
+  const choose = (name: keyof typeof files) => (file: File | null) => setFiles((f) => ({ ...f, [name]: file }));
   const [searchParams, setSearchParams] = useSearchParams();
   // Replace/merge choice for the example environment (ADR-0042); only asked when there is
   // something to replace or merge with.
@@ -63,9 +63,7 @@ export function AssetsListPage() {
   }, [warnings, showToast]);
 
   async function onUpload() {
-    const typesFile = typesInput.current?.files?.[0];
-    const assetsFile = assetsInput.current?.files?.[0];
-    const mappingsFile = mappingsInput.current?.files?.[0];
+    const { types: typesFile, assets: assetsFile, mappings: mappingsFile } = files;
     if (!typesFile || !assetsFile || !mappingsFile) {
       showToast(t('assets_upload_missing_files'), 'error');
       return;
@@ -80,14 +78,12 @@ export function AssetsListPage() {
     } catch (err) {
       showToast(err instanceof Error ? err.message : String(err), 'error');
     } finally {
-      if (typesInput.current) typesInput.current.value = '';
-      if (assetsInput.current) assetsInput.current.value = '';
-      if (mappingsInput.current) mappingsInput.current.value = '';
+      setFiles((f) => ({ ...f, types: null, assets: null, mappings: null }));
     }
   }
 
   async function onUploadJson() {
-    const file = jsonInput.current?.files?.[0];
+    const file = files.json;
     if (!file) {
       showToast(t('assets_upload_missing_files'), 'error');
       return;
@@ -97,7 +93,7 @@ export function AssetsListPage() {
     } catch (err) {
       showToast(err instanceof Error ? err.message : String(err), 'error');
     } finally {
-      if (jsonInput.current) jsonInput.current.value = '';
+      choose('json')(null);
     }
   }
 
@@ -153,7 +149,7 @@ export function AssetsListPage() {
       <p>
         <Link to="/">← {t('app_title')}</Link>
       </p>
-      <h1>🗃️ {t('assets_page_heading')}</h1>
+      <h1><Icon name="assets" /> {t('assets_page_heading')}</h1>
       <p>
         <small>{t('assets_upload_hint')}</small>
       </p>
@@ -165,7 +161,7 @@ export function AssetsListPage() {
           disabled={environment.busy || loading}
           data-testid="assets-load-example"
         >
-          ⭱ {t('assets_example_button')}
+          <Icon name="upload" /> {t('assets_example_button')}
         </button>{' '}
         <small>{t('assets_example_hint')}</small>
       </p>
@@ -207,10 +203,10 @@ export function AssetsListPage() {
           <small>{t('environment_hint')}</small>
         </p>
         <button type="button" data-testid="environment-save" disabled={environment.busy} onClick={() => void environment.save()}>
-          ⭳ {t('environment_save')}
+          <Icon name="download" /> {t('environment_save')}
         </button>{' '}
         <button type="button" data-testid="environment-load" disabled={environment.busy} onClick={() => environmentInput.current?.click()}>
-          ⭱ {t('environment_load')}
+          <Icon name="upload" /> {t('environment_load')}
         </button>
         <input
           ref={environmentInput}
@@ -228,26 +224,11 @@ export function AssetsListPage() {
 
       <fieldset>
         <legend>{t('assets_upload_button')}</legend>
-        <p>
-          <label>
-            {t('assets_upload_types_label')}
-            <input ref={typesInput} type="file" accept=".csv,text/csv" data-testid="assets-upload-types" />
-          </label>
-        </p>
-        <p>
-          <label>
-            {t('assets_upload_assets_label')}
-            <input ref={assetsInput} type="file" accept=".csv,text/csv" data-testid="assets-upload-assets" />
-          </label>
-        </p>
-        <p>
-          <label>
-            {t('assets_upload_mappings_label')}
-            <input ref={mappingsInput} type="file" accept=".csv,text/csv" data-testid="assets-upload-mappings" />
-          </label>
-        </p>
+        <FileField label={t('assets_upload_types_label')} accept=".csv,text/csv" file={files.types} onFile={choose('types')} disabled={environment.busy} dataTestId="assets-upload-types" />
+        <FileField label={t('assets_upload_assets_label')} accept=".csv,text/csv" file={files.assets} onFile={choose('assets')} disabled={environment.busy} dataTestId="assets-upload-assets" />
+        <FileField label={t('assets_upload_mappings_label')} accept=".csv,text/csv" file={files.mappings} onFile={choose('mappings')} disabled={environment.busy} dataTestId="assets-upload-mappings" />
         <button type="button" onClick={() => void onUpload()} data-testid="assets-upload-submit">
-          ⭱ {t('assets_upload_button')}
+          <Icon name="upload" /> {t('assets_upload_button')}
         </button>
       </fieldset>
 
@@ -256,36 +237,33 @@ export function AssetsListPage() {
         <p>
           <small>{t('assets_upload_json_hint')}</small>
         </p>
-        <p>
-          <label>
-            {t('assets_upload_json_label')}
-            <input ref={jsonInput} type="file" accept=".json,application/json" data-testid="assets-upload-json" />
-          </label>
-        </p>
+        <FileField label={t('assets_upload_json_label')} accept=".json,application/json" file={files.json} onFile={choose('json')} disabled={environment.busy} dataTestId="assets-upload-json" />
         <button type="button" onClick={() => void onUploadJson()} data-testid="assets-upload-json-submit">
-          ⭱ {t('assets_upload_json_button')}
+          <Icon name="upload" /> {t('assets_upload_json_button')}
         </button>
       </fieldset>
 
       {loading && <p>{t('common_loading')}</p>}
 
-      {!loading && assets.length === 0 && <p data-testid="assets-empty">📂 {t('assets_empty')}</p>}
+      {!loading && assets.length === 0 && <p data-testid="assets-empty"><Icon name="empty" /> {t('assets_empty')}</p>}
 
       {assets.length > 0 && (
         <>
           <p data-testid="assets-count">
             {t('assets_count', { count: String(assets.length), typeCount: String(assetTypes.length) })}
           </p>
+          <div className="button-row">
           <button type="button" onClick={onClear} data-testid="assets-clear">
-            🗑️ {t('assets_clear_button')}
-          </button>{' '}
-          <button type="button" onClick={onDownloadJson} data-testid="assets-download-json">
-            ⭳ {t('assets_download_json_button')}
+            <Icon name="delete" /> {t('assets_clear_button')}
           </button>
+          <button type="button" onClick={onDownloadJson} data-testid="assets-download-json">
+            <Icon name="download" /> {t('assets_download_json_button')}
+          </button>
+          </div>
 
           {assetFilter && (
             <p role="status" data-testid="assets-filter-banner">
-              🔍 {t('assets_filter_showing', { assetId: assetFilter })}{' '}
+              <Icon name="search" /> {t('assets_filter_showing', { assetId: assetFilter })}{' '}
               <button type="button" onClick={showAllAssets} data-testid="assets-filter-clear">
                 {t('assets_filter_show_all')}
               </button>

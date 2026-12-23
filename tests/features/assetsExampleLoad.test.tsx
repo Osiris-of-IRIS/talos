@@ -29,8 +29,7 @@ import { AssetsListPage } from '@/features/assets/AssetsListPage';
 import { ToastProvider } from '@/shared/toast';
 import { I18nProvider } from '@/shared/i18n';
 import { logger } from '@/shared/logger';
-import de from '@/locales/de.json';
-import en from '@/locales/en.json';
+import { de, en } from '../resolvedTexts';
 
 const EXAMPLE_ASSETS = 97;
 const EXAMPLE_TYPES = 26;

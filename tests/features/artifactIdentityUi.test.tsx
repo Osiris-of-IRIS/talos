@@ -31,7 +31,7 @@ import { createBlankProfile } from '@/features/profiles/blank';
 import { createBlankComponentDefinition } from '@/features/componentDefinitions/blank';
 import { createBlankSsp } from '@/features/ssps/blank';
 import { ToastProvider } from '@/shared/toast';
-import en from '@/locales/en.json';
+import { en } from '../resolvedTexts';
 
 const DIR = join(__dirname, '../data/identity');
 const read = (name: string) => readFileSync(join(DIR, name), 'utf8');

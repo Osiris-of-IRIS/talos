@@ -41,6 +41,8 @@ import { viewerHref } from '@/config';
 import { useI18n } from '@/shared/i18n';
 import { activeControlEntries } from '@/models/controlDiff';
 import type { ComponentDefinition, DefinedComponent, ImplementedRequirement } from '@/models/componentDefinition';
+import { Icon } from '@/shared/icon/Icon';
+import { Field } from '@/shared/form/Field';
 
 
 const repo = () => ArtifactRepository.forType<ComponentDefinition>('componentDefinition');
@@ -155,24 +157,23 @@ export function ComponentDefinitionAssistantPage() {
       <p>
         <Link to="/component-definitions">← {t('landing_feature_component_definitions')}</Link>
       </p>
-      <h1>✦ {t('cdefa_heading')}</h1>
+      <h1><Icon name="componentDefinitionAssistant" /> {t('cdefa_heading')}</h1>
       <p>
         <small>{t('cdefa_intro')}</small>
       </p>
 
       <fieldset>
         <legend>{t('cdefa_step_component')}</legend>
-        <label>
-          {t('cdef_field_component_title')}
+        <div className="fields">
+        <Field label={t('cdef_field_component_title')}>
           <input
             aria-label={t('cdef_field_component_title')}
             data-testid="cdefa-component-title"
             value={componentTitle}
             onChange={(e) => setComponentTitle(e.target.value)}
           />
-        </label>
-        <label>
-          {t('cdef_component_type_label')}
+        </Field>
+        <Field label={t('cdef_component_type_label')} hint={t('cdef_component_type_hint')}>
           <DatalistInput
             ariaLabel={t('cdef_component_type_aria')}
             dataTestId="cdefa-component-type"
@@ -181,9 +182,9 @@ export function ComponentDefinitionAssistantPage() {
             value={componentType}
             onChange={setComponentType}
           />
-        </label>
-        <label>
-          {t('common_description')}
+        </Field>
+        </div>
+        <Field label={t('common_description')} composite wide>
           <MarkupEditor
             dataTestId="cdefa-component-description"
             ariaLabel={t('cdef_field_component_description')}
@@ -191,13 +192,12 @@ export function ComponentDefinitionAssistantPage() {
             value={componentDescription}
             onChange={setComponentDescription}
           />
-        </label>
+        </Field>
       </fieldset>
 
       <fieldset>
         <legend>{t('cdefa_step_source')}</legend>
-        <label>
-          {t('cdefa_source_label')}
+        <Field label={t('cdefa_source_label')} hint={t('cdefa_source_hint')}>
           <EntitySearchField
             ariaLabel={t('cdefa_source_label')}
             dataTestId="cdefa-source-picker"
@@ -205,7 +205,7 @@ export function ComponentDefinitionAssistantPage() {
             value={sourceUuid}
             onChange={setSourceUuid}
           />
-        </label>
+        </Field>
         {sourceGate.pending && <small> {t('gate_checking')}</small>}
         {sourceGate.notice}
         {catalogIndex && catalogIndex.catalogCount === 0 && (
@@ -289,7 +289,7 @@ export function ComponentDefinitionAssistantPage() {
                                   })
                                 }
                               >
-                                ➕ {t('ci_add_set_parameter')}
+                                <Icon name="add" /> {t('ci_add_set_parameter')}
                               </button>
                             </div>
                           )}
@@ -297,8 +297,7 @@ export function ComponentDefinitionAssistantPage() {
                       )}
                     </td>
                     <td>
-                      <label>
-                        {t('common_description')}
+                      <Field label={t('common_description')} composite wide>
                         <MarkupEditor
                           dataTestId="cdefa-requirement-description"
                           ariaLabel={t('common_description')}
@@ -310,7 +309,7 @@ export function ComponentDefinitionAssistantPage() {
                             })
                           }
                         />
-                      </label>
+                      </Field>
                     </td>
                   </tr>
                 );
@@ -321,7 +320,7 @@ export function ComponentDefinitionAssistantPage() {
       )}
 
       <button type="button" disabled={!canCreate || saving} onClick={() => void onCreate()} data-testid="cdefa-create">
-        ✅ {t('cdefa_create_button')}
+        <Icon name="confirm" /> {t('cdefa_create_button')}
       </button>
     </main>
   );

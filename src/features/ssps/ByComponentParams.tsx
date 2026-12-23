@@ -17,6 +17,7 @@ import {
   type SetParameterList,
 } from '@/models/sspParameters';
 import type { Control, Parameter } from '@/models/control';
+import { Icon } from '@/shared/icon/Icon';
 
 type SetParameters = { paramId: string; values?: string[] }[] | undefined;
 
@@ -97,7 +98,7 @@ export function ByComponentParams({ control, requirementSetParameters, value, on
     const marker = outOfRange && (
       <small className="artifact-warning" data-testid="bc-param-not-a-choice">
         {' '}
-        ⚠️ {t('bc_param_not_a_choice')}
+        <Icon name="warning" /> {t('bc_param_not_a_choice')}
       </small>
     );
     switch (state.mode) {

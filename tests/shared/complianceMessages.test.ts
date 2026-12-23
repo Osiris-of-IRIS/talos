@@ -7,8 +7,7 @@
  * Covers TEST-SCHEMA-05.
  */
 import { describe, it, expect } from 'vitest';
-import en from '@/locales/en.json';
-import de from '@/locales/de.json';
+import { de, en } from '../resolvedTexts';
 import {
   formatIssuePath,
   formatIssueReason,
@@ -60,7 +59,7 @@ describe('formatIssuePath', () => {
       'Control implementation › Implemented requirements #3 (ac-1) › By-components #1 › Description',
     );
     expect(formatIssuePath(tDe, byComponentDescription)).toBe(
-      'Kontrollumsetzung › Umgesetzte Anforderungen #3 (ac-1) › Komponentenbeiträge #1 › Beschreibung',
+      'Umsetzung der Anforderungen › Umgesetzte Anforderungen #3 (ac-1) › Komponentenbeiträge #1 › Beschreibung',
     );
   });
 
@@ -137,13 +136,13 @@ describe('TALOS-rule reasons (import-profile: compliance issue, PO 2026-12-05; c
   it.each([
     [
       { code: 'creator-missing', params: {} },
-      "No creator assigned (warning, ADR-0019). Assign a responsible party to the 'creator' role.",
-      'Kein Ersteller zugewiesen (Warnung, ADR-0019). Weisen Sie der Rolle „creator“ eine verantwortliche Partei zu.',
+      "No creator assigned. Assign a responsible party to the 'creator' role. (TALOS rule, warning)",
+      'Kein Ersteller zugewiesen. Weisen Sie der Rolle „creator“ eine verantwortliche Partei zu. (TALOS-Regel, Warnung)',
     ],
     [
       { code: 'creator-party-no-email', params: { label: 'Jane' } },
-      'The creator party (Jane) is missing an email address (warning, ADR-0019).',
-      'Der Ersteller-Partei (Jane) fehlt eine E-Mail-Adresse (Warnung, ADR-0019).',
+      'The creator party (Jane) is missing an email address. (TALOS rule, warning)',
+      'Der Ersteller-Partei (Jane) fehlt eine E-Mail-Adresse. (TALOS-Regel, Warnung)',
     ],
     [
       { code: 'reference-empty', params: {} },

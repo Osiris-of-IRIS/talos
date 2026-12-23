@@ -27,6 +27,7 @@ import { useTaxonomy } from './useTaxonomy';
 import { viewerHref } from '@/config';
 import type { Catalog, CatalogGroup } from '@/models/catalog';
 import type { Control } from '@/models/control';
+import { Field } from '@/shared/form/Field';
 
 function ControlTree({ controls, relations }: { controls: Control[] | undefined; relations?: CatalogRelations }) {
   if (!controls?.length) return null;
@@ -146,8 +147,7 @@ function ControlsTab({ entries, relations }: { entries: [string, Control][]; rel
   const rows = entries.filter(([id, c]) => controlMatchesSearch(id, c, filter));
   return (
     <>
-      <label>
-        {t('control_checklist_filter_label')}{' '}
+      <Field label={t('control_checklist_filter_label')}>
         <input
           type="search"
           aria-label={t('control_checklist_filter_aria')}
@@ -155,7 +155,7 @@ function ControlsTab({ entries, relations }: { entries: [string, Control][]; rel
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         />
-      </label>
+      </Field>
       <ul>
         {rows.map(([id, c]) => (
           <li key={id} data-testid="catalog-control">
@@ -201,7 +201,6 @@ export function CatalogDetailPage() {
       type="catalog"
       record={record}
       testId="catalog-detail"
-      symbol="📘"
       listPath="/catalogs"
       listLabel={t('landing_feature_catalogs')}
       onUpdated={reload}

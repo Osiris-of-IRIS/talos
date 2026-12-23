@@ -1,7 +1,8 @@
 /**
  * The texts of the app, one file per language, loaded on demand: a user downloads only the language they
  * read (ADR-0074 §2). `main.tsx` loads it before the first render, `<I18nProvider>` when it is changed.
- * Decision IDs: ADR-0074, ADR-0012.
+ * Terms are written once, in the `term_*` entries, and other texts refer to them (ADR-0083).
+ * Decision IDs: ADR-0074, ADR-0012, ADR-0083.
  */
 import { logger } from './logger';
 
@@ -9,6 +10,33 @@ export type Language = 'de' | 'en';
 export const SUPPORTED_LANGUAGES: Language[] = ['de', 'en'];
 export type Texts = Record<string, string>;
 type Loaders = Record<Language, () => Promise<Texts>>;
+
+/**
+ * Replaces the references in the texts of a language, as Android's `@string/…` does. `"@key"`: the text of another entry.
+ * `{@name}` within a text: the term `term_name`, else the entry `name`; `{@^name}`: with a capital letter. Throws on a
+ * reference to nothing and on a circle: both are mistakes in the file.
+ */
+export function resolveTexts(raw: Texts): Texts {
+  const done = new Map<string, string>();
+  const open = new Set<string>();
+  const textOf = (key: string, from: string): string => {
+    const known = done.get(key);
+    if (known !== undefined) return known;
+    const text = raw[key];
+    if (text === undefined || open.has(key)) throw new Error(`Text "${from}" refers to "${key}", which ${text === undefined ? 'does not exist' : 'refers back to it'}.`);
+    open.add(key);
+    const resolved = /^@[\w-]+$/.test(text)
+      ? textOf(text.slice(1), key)
+      : text.replace(/\{@(\^?)([\w-]+)\}/g, (_, capital: string, name: string) => {
+          const value = textOf(`term_${name}` in raw ? `term_${name}` : name, key);
+          return capital ? value.charAt(0).toUpperCase() + value.slice(1) : value;
+        });
+    open.delete(key);
+    done.set(key, resolved);
+    return resolved;
+  };
+  return Object.fromEntries(Object.keys(raw).map((key) => [key, textOf(key, key)]));
+}
 
 const LOADERS: Loaders = {
   de: () => import('@/locales/de.json').then((m) => m.default),
@@ -27,7 +55,7 @@ export function loadLanguage(language: Language): Promise<void> {
   const started = performance.now();
   return (pending[language] ??= loaders[language]()
     .then((loaded) => {
-      texts[language] = loaded;
+      texts[language] = resolveTexts(loaded);
     })
     .catch((error: unknown) => {
       logger.error('Texts of a language could not be loaded', ['ADR-0074'], {
@@ -66,7 +94,7 @@ export const translate = (language: Language, key: string): string =>
 
 /** Tests: which languages count as loaded, and how to load others. */
 export function _setLocalesForTests(loaded: Partial<Record<Language, Texts>>, load: Loaders = LOADERS): void {
-  texts = { ...loaded };
+  texts = Object.fromEntries(Object.entries(loaded).map(([language, raw]) => [language, resolveTexts(raw)]));
   pending = {};
   loaders = load;
 }

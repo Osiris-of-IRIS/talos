@@ -5,6 +5,7 @@ import { useId, useState } from 'react';
 import { useI18n } from '@/shared/i18n';
 import { SCOPE_FIELDS, TARGET_AUDIENCES, getReviewStatus, getScope, type ScopeField } from '@/models/scopeProps';
 import type { Prop } from '@/models/oscalBase';
+import { Field } from '@/shared/form/Field';
 
 const KNOWN_STATUS = ['draft', 'in_review', 'approved'];
 
@@ -19,8 +20,7 @@ function ScopeInput({ field, value, onChange }: { field: ScopeField; value: stri
   const listId = useId();
   const suggests = field === 'targetAudience';
   return (
-    <label className="md-field">
-      {t(`md_scope_${field}_label`)}
+    <Field label={t(`md_scope_${field}_label`)} hint={field === 'product' ? undefined : t(`md_scope_${field}_hint`)}>
       <input
         data-testid={`md-scope-${field}`}
         list={suggests ? listId : undefined}
@@ -38,7 +38,7 @@ function ScopeInput({ field, value, onChange }: { field: ScopeField; value: stri
           ))}
         </datalist>
       )}
-    </label>
+    </Field>
   );
 }
 

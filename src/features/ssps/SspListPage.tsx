@@ -8,6 +8,7 @@ import type { RowContent } from '@/features/shared/artifactList/ArtifactRow';
 import { useI18n } from '@/shared/i18n';
 import { ProgressBar } from '@/shared/ProgressBar';
 import { percentOf } from '@/shared/ring/geometry';
+import { Icon } from '@/shared/icon/Icon';
 import { useSspsStore } from './store';
 
 export function SspListPage() {
@@ -35,7 +36,7 @@ export function SspListPage() {
                 {p.overdue > 0 && (
                   <>
                     {' '}
-                    · <span className="list-alarm">⏰ {t('poam_summary_overdue', { count: p.overdue })}</span>
+                    · <span className="list-alarm"><Icon name="overdue" /> {t('poam_summary_overdue', { count: p.overdue })}</span>
                   </>
                 )}
               </small>
@@ -53,11 +54,11 @@ export function SspListPage() {
       type="systemSecurityPlan"
       name="ssp"
       path="ssps"
-      heading={`🖥️ ${t('landing_feature_ssps')}`}
+      heading={t('landing_feature_ssps')}
       empty={t('ssp_empty')}
       actions={
         <Link to="/ssps/new" data-testid="ssp-new">
-          ➕ {t('ssp_new')}
+          <Icon name="add" /> {t('ssp_new')}
         </Link>
       }
       row={row}

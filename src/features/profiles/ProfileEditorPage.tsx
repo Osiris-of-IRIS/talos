@@ -37,6 +37,8 @@ import { unresolvedTailoring } from '@/models/profileTailoring';
 import { ProfileGroupsTab } from './ProfileGroupsTab';
 import { ProfileModifyTab } from './ProfileModifyTab';
 import { stampNew } from '@/models/documentVersion';
+import { Icon } from '@/shared/icon/Icon';
+import { Field } from '@/shared/form/Field';
 
 const repo = () => ArtifactRepository.forType<Profile>('profile');
 
@@ -298,7 +300,7 @@ export function ProfileEditorPage() {
           data-testid="profile-imports-unresolved-banner"
           style={{ color: 'var(--color-warning, #a15c00)' }}
         >
-          ⚠️ {t('profile_imports_unresolved_banner', { count: unresolvedCount })}
+          <Icon name="warning" /> {t('profile_imports_unresolved_banner', { count: unresolvedCount })}
         </p>
       )}
       <ul data-testid="profile-imports-list">
@@ -336,7 +338,7 @@ export function ProfileEditorPage() {
             >
               {resolved ? (
                 <span data-testid="profile-import-source">
-                  {resolved.type === 'catalog' ? '📘' : '📑'}{' '}
+                  <Icon name={resolved.type === 'catalog' ? 'catalog' : 'profile'} />{' '}
                   <Link
                     to={
                       resolved.type === 'catalog'
@@ -350,7 +352,7 @@ export function ProfileEditorPage() {
               ) : (
                 <>
                   <span data-testid="profile-import-unresolved" title={imp.href}>
-                    ⚠️ {t('profile_imports_unresolved')}
+                    <Icon name="warning" /> {t('profile_imports_unresolved')}
                   </span>{' '}
                   <ResolveReferenceButton
                     testId="profile-import-resolve"
@@ -377,7 +379,7 @@ export function ProfileEditorPage() {
                 data-testid="profile-import-remove"
                 onClick={() => removeImport(i)}
               >
-                🗑️ {t('profile_imports_remove_button')}
+                <Icon name="delete" /> {t('profile_imports_remove_button')}
               </button>
               <div className="collapsible-body">
                 <label>
@@ -402,7 +404,7 @@ export function ProfileEditorPage() {
                 </label>
                 {nestedResolution?.hasUnresolved && (
                   <p data-testid="profile-import-nested-unresolved-hint">
-                    <small>⚠️ {t('profile_imports_nested_unresolved_hint')}</small>
+                    <small><Icon name="warning" /> {t('profile_imports_nested_unresolved_hint')}</small>
                   </p>
                 )}
                 {mode === 'byId' &&
@@ -414,14 +416,13 @@ export function ProfileEditorPage() {
                       dataTestId="profile-import-include-checklist"
                     />
                   ) : (
-                    <label>
-                      {t('profile_imports_ids_text_label')}
+                    <Field label={t('profile_imports_ids_text_label')} hint={t('profile_imports_ids_text_hint')}>
                       <input
                         data-testid="profile-import-include-text"
                         value={(imp.includeControls?.[0]?.withIds ?? []).join(', ')}
                         onChange={(e) => setIncludeIdsText(i, e.target.value)}
                       />
-                    </label>
+                    </Field>
                   ))}
                 <p>
                   <label>
@@ -444,22 +445,21 @@ export function ProfileEditorPage() {
                       offerWithdrawn
                     />
                   ) : (
-                    <label>
-                      {t('profile_imports_ids_text_label')}
+                    <Field label={t('profile_imports_ids_text_label')} hint={t('profile_imports_ids_text_hint')}>
                       <input
                         data-testid="profile-import-exclude-text"
                         value={(imp.excludeControls[0]?.withIds ?? []).join(', ')}
                         onChange={(e) => setExcludeIdsText(i, e.target.value)}
                       />
-                    </label>
+                    </Field>
                   ))}
               </div>
             </li>
           );
         })}
       </ul>
-      <label>
-        {t('profile_imports_add_label')}
+        <div className="fields fields--bar">
+      <Field label={t('profile_imports_add_label')}>
         <EntitySearchField
           ariaLabel={t('profile_imports_add_aria')}
           dataTestId="profile-import-picker"
@@ -467,13 +467,14 @@ export function ProfileEditorPage() {
           value={importPick}
           onChange={setImportPick}
         />
-      </label>{' '}
+      </Field>
       <button type="button" data-testid="profile-import-add" onClick={() => void addImport()}>
-        ➕ {t('profile_imports_add_label')}
+        <Icon name="add" /> {t('profile_imports_add_label')}
       </button>
+        </div>
       {importError && (
         <p role="alert" data-testid="profile-import-error">
-          ⚠️ {importError}
+          <Icon name="warning" /> {importError}
         </p>
       )}
       {importGate.notice}
@@ -502,7 +503,7 @@ export function ProfileEditorPage() {
             />{' '}
             {unknownTailoring.setParameterIds.includes(sp.paramId) && sp.paramId && (
               <small data-testid="profile-sp-unresolved" title={t('modify_sp_unresolved_title')}>
-                ⚠️ {t('modify_sp_unresolved')}
+                <Icon name="warning" /> {t('modify_sp_unresolved')}
               </small>
             )}{' '}
             <button
@@ -510,13 +511,13 @@ export function ProfileEditorPage() {
               data-testid="profile-sp-remove"
               onClick={() => removeSetParameter(i)}
             >
-              🗑️ {t('ci_remove_set_parameter')}
+              <Icon name="delete" /> {t('ci_remove_set_parameter')}
             </button>
           </li>
         ))}
       </ul>
       <button type="button" data-testid="profile-sp-add" onClick={addSetParameter}>
-        ➕ {t('profile_set_parameters_add')}
+        <Icon name="add" /> {t('profile_set_parameters_add')}
       </button>
     </fieldset>
   );
@@ -526,7 +527,9 @@ export function ProfileEditorPage() {
       <p>
         <Link to="/profiles">← {t('landing_feature_profiles')}</Link>
       </p>
-      <h1>{isNew ? `➕ ${t('profile_new')}` : `✎ ${t('profile_edit_heading')}`}</h1>
+      <h1>
+        <Icon name={isNew ? 'add' : 'edit'} /> {t(isNew ? 'profile_new' : 'profile_edit_heading')}
+      </h1>
 
       <ArtifactTabs
         type="profile"
@@ -570,7 +573,7 @@ export function ProfileEditorPage() {
           onClick={() => void save()}
           disabled={saving}
         >
-          💾 {t('common_save')}
+          <Icon name="save" /> {t('common_save')}
         </button>{' '}
         {!draft.metadata.title.trim() && <small>{t('profile_title_required')}</small>}
         <DraftCompliancePanel report={draftCompliance} title={draft.metadata.title} />

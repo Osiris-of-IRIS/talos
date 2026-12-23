@@ -15,6 +15,9 @@ import { withScope } from '@/models/scopeProps';
 import { ScopeFields } from './ScopeFields';
 import { VersionField } from './VersionField';
 import type { OscalArtifact, Party } from '@/models/oscalBase';
+import { Icon } from '@/shared/icon/Icon';
+import { IconButton } from '@/shared/icon/IconButton';
+import { Field } from '@/shared/form/Field';
 
 interface Props<T extends OscalArtifact> {
   artifact: T;
@@ -190,28 +193,26 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
     <fieldset data-testid="metadata-editor">
       <legend>{t('md_legend')}</legend>
 
-      <label className="md-field md-field--title">
-        {t('md_title_label')}
+      <div className="fields">
+      <Field label={t('md_title_label')} wide>
         <input
           data-testid="md-title"
           value={md.title}
           onChange={(e) => patch((d) => (d.metadata.title = e.target.value))}
         />
-      </label>
+      </Field>
 
       <VersionField version={md.version} onChange={(version) => patch((d) => (d.metadata.version = version))} />
 
-      <label className="md-field md-field--language">
-        {t('md_language_label')}
+      <Field label={t('md_language_label')} hint={t('md_language_hint')}>
         <input
           data-testid="md-language"
           value={getDocumentLanguage(md.props) ?? ''}
           onChange={(e) => patch((d) => (d.metadata.props = withDocumentLanguage(d.metadata.props, e.target.value)))}
         />
-      </label>
+      </Field>
 
-      <label className="md-field md-field--keywords">
-        {t('md_keywords_label')}
+      <Field label={t('md_keywords_label')} hint={t('md_keywords_hint')}>
         <input
           data-testid="md-keywords"
           value={keywordsDraft ?? getDocumentKeywords(md.props).join(', ')}
@@ -225,7 +226,7 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
             setKeywordsDraft(null);
           }}
         />
-      </label>
+      </Field>
 
       {scopeFields && (
         <ScopeFields
@@ -233,9 +234,9 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
           onChange={(field, value) => patch((d) => (d.metadata.props = withScope(d.metadata.props, field, value)))}
         />
       )}
+      </div>
 
-      <label className="md-field md-field--remarks">
-        {t('md_remarks_label')}
+      <Field label={t('md_remarks_label')} composite wide>
         <MarkupEditor
           dataTestId="md-remarks"
           ariaLabel={t('md_remarks_label')}
@@ -243,96 +244,98 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
           value={md.remarks ?? ''}
           onChange={(v) => patch((d) => (d.metadata.remarks = v || undefined))}
         />
-      </label>
+      </Field>
 
       <div data-testid="md-roles">
         <strong>{t('md_roles_heading')}</strong> <small>{t('md_roles_hint')}</small>
-        <ul>
+        <ul className="icon-list">
           {roles.map((r) => (
             <li key={r.id} data-testid="md-role">
-              🧑‍💼 <strong>{r.title}</strong> <small>({r.id})</small>{' '}
-              <button
-                type="button"
-                aria-label={t('md_remove_role', { id: r.id })}
-                onClick={() => removeRole(r.id)}
-              >
-                ✕
-              </button>
+              <Icon name="role" /> <strong>{r.title}</strong> <small>({r.id})</small>{' '}
+              <IconButton icon="close" label={t('md_remove_role', { id: r.id })} onClick={() => removeRole(r.id)} />
             </li>
           ))}
         </ul>
+        <div className="fields fields--bar">
+        <Field label={t('md_role_id_label')}>
         <input
           data-testid="md-role-id"
           placeholder={t('md_role_id_placeholder')}
           value={roleId}
           onChange={(e) => setRoleId(e.target.value)}
         />
+        </Field>
+        <Field label={t('md_role_title_placeholder')}>
         <input
           data-testid="md-role-title"
-          placeholder={t('md_role_title_placeholder')}
           value={roleTitle}
           onChange={(e) => setRoleTitle(e.target.value)}
         />
+        </Field>
         <button type="button" data-testid="md-add-role" onClick={addRole}>
-          ➕ {t('md_add_role')}
+          <Icon name="add" /> {t('md_add_role')}
         </button>
+        </div>
         {roleError && (
           <p role="alert" data-testid="md-role-error">
-            ⚠️ {roleError}
+            <Icon name="warning" /> {roleError}
           </p>
         )}
       </div>
 
       <div data-testid="md-parties">
         <strong>{t('md_parties_heading')}</strong> <small>{t('md_parties_hint')}</small>
-        <ul>
+        <ul className="icon-list">
           {parties.map((p) => (
             <li key={p.uuid} data-testid="md-party">
-              {p.type === 'person' ? '👤' : '🏢'} <strong>{p.name}</strong>{' '}
-              <small>{p.emailAddresses?.[0] ? `✉️ ${p.emailAddresses[0]}` : ''}</small>{' '}
-              <button
-                type="button"
-                aria-label={t('md_remove_party', { name: p.name ?? '' })}
-                onClick={() => removeParty(p.uuid)}
-              >
-                ✕
-              </button>
+              <Icon name={p.type === 'person' ? 'person' : 'organization'} /> <strong>{p.name}</strong>{' '}
+              {p.emailAddresses?.[0] && (
+                <small>
+                  <Icon name="email" /> {p.emailAddresses[0]}
+                </small>
+              )}{' '}
+              <IconButton icon="close" label={t('md_remove_party', { name: p.name ?? '' })} onClick={() => removeParty(p.uuid)} />
               <details data-testid={`md-party-details-${p.uuid}`}>
                 <summary>{t('md_party_details_summary')}</summary>
-                <label>
-                  {t('md_email_label')}
+                <Field label={t('md_email_label')}>
                   <input
                     aria-label={t('md_email_for', { name: p.name ?? '' })}
                     value={p.emailAddresses?.[0] ?? ''}
                     onChange={(e) => setPartyEmailValue(p.uuid, e.target.value)}
                   />
-                </label>
+                </Field>
                 <fieldset>
                   <legend>{t('md_address_legend')}</legend>
+                  <div className="fields">
+                  <Field label={t('md_address_line_placeholder')}>
                   <input
                     aria-label={t('md_address_line_for', { name: p.name ?? '' })}
-                    placeholder={t('md_address_line_placeholder')}
                     value={p.addresses?.[0]?.addrLines?.[0] ?? ''}
                     onChange={(e) => setAddressField(p.uuid, 'line', e.target.value)}
                   />
+                  </Field>
+                  <Field label={t('md_city_placeholder')}>
                   <input
                     aria-label={t('md_city_for', { name: p.name ?? '' })}
-                    placeholder={t('md_city_placeholder')}
                     value={p.addresses?.[0]?.city ?? ''}
                     onChange={(e) => setAddressField(p.uuid, 'city', e.target.value)}
                   />
+                  </Field>
+                  <Field label={t('md_postal_code_placeholder')}>
                   <input
                     aria-label={t('md_postal_code_for', { name: p.name ?? '' })}
-                    placeholder={t('md_postal_code_placeholder')}
                     value={p.addresses?.[0]?.postalCode ?? ''}
                     onChange={(e) => setAddressField(p.uuid, 'postalCode', e.target.value)}
                   />
+                  </Field>
+                  <Field label={t('md_country_placeholder')}>
                   <input
                     aria-label={t('md_country_for', { name: p.name ?? '' })}
-                    placeholder={t('md_country_placeholder')}
                     value={p.addresses?.[0]?.country ?? ''}
                     onChange={(e) => setAddressField(p.uuid, 'country', e.target.value)}
                   />
+                  </Field>
+                  </div>
                 </fieldset>
                 {organizations.some((o) => o.uuid !== p.uuid) && (
                   <fieldset>
@@ -355,6 +358,8 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
             </li>
           ))}
         </ul>
+        <div className="fields fields--bar">
+        <Field label={t('md_party_type')}>
         <select
           data-testid="md-party-type"
           value={partyType}
@@ -363,52 +368,50 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
           <option value="organization">{t('md_party_type_organization')}</option>
           <option value="person">{t('md_party_type_person')}</option>
         </select>
+        </Field>
+        <Field label={t('md_party_name_placeholder')}>
         <input
           data-testid="md-party-name"
-          placeholder={t('md_party_name_placeholder')}
           value={partyName}
           onChange={(e) => setPartyName(e.target.value)}
         />
+        </Field>
+        <Field label={t('md_party_email_label')} hint={t('md_party_email_hint')}>
         <input
           data-testid="md-party-email"
-          placeholder={t('md_party_email_placeholder')}
           value={partyEmail}
           onChange={(e) => setPartyEmail(e.target.value)}
         />
+        </Field>
         <button type="button" data-testid="md-add-party" onClick={addParty}>
-          ➕ {t('md_add_party')}
+          <Icon name="add" /> {t('md_add_party')}
         </button>
+        </div>
       </div>
 
       <div data-testid="md-responsible-parties">
         <strong>{t('md_responsible_parties_heading')}</strong> <small>{t('md_responsible_parties_hint')}</small>
         {creatorProblems.length > 0 ? (
           <p role="status" data-testid="md-creator-status" style={{ color: 'var(--color-warning, #a15c00)' }}>
-            ⚠️ {t('md_creator_required', { problems: creatorProblems.join(' ') })}
+            <Icon name="warning" /> {t('md_creator_required', { problems: creatorProblems.join(' ') })}
           </p>
         ) : (
           <p data-testid="md-creator-status" style={{ color: 'var(--color-ok, #1a7f37)' }}>
             ✓ {t('md_creator_set')}
           </p>
         )}
-        <ul>
+        <ul className="icon-list">
           {responsibleParties.map((rp) => (
             <li key={rp.roleId} data-testid="md-rp">
               <strong>{roleTitleById(rp.roleId)}</strong>: {rp.partyUuids.map(partyNameByUuid).join(', ')}{' '}
-              <button
-                type="button"
-                aria-label={t('md_remove_responsible_party', { roleId: rp.roleId })}
-                onClick={() =>
+              <IconButton icon="close" label={t('md_remove_responsible_party', { roleId: rp.roleId })} onClick={() =>
                   patch(
                     (d) =>
                       (d.metadata.responsibleParties = (d.metadata.responsibleParties ?? []).filter(
                         (x) => x.roleId !== rp.roleId,
                       )),
                   )
-                }
-              >
-                ✕
-              </button>
+                } />
             </li>
           ))}
         </ul>
@@ -445,7 +448,7 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
               disabled={!rpRoleId || rpPartyUuids.size === 0}
               onClick={addResponsibleParty}
             >
-              ➕ {t('md_assign_responsible_party')}
+              <Icon name="add" /> {t('md_assign_responsible_party')}
             </button>
           </div>
         ) : (
@@ -461,35 +464,34 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
 
       <div>
         <strong>{t('md_links_heading')}</strong> <small>{t('md_links_hint')}</small>
-        <ul>
+        <ul className="icon-list">
           {links.map((l, i) => (
             <li key={`${l.href}-${i}`} data-testid="md-link">
-              🔗 {l.text ?? l.href} <small>({l.href})</small>{' '}
-              <button
-                type="button"
-                aria-label={t('md_remove_link', { text: l.text ?? l.href })}
-                onClick={() => patch((d) => d.metadata.links?.splice(i, 1))}
-              >
-                ✕
-              </button>
+              <Icon name="link" /> {l.text ?? l.href} <small>({l.href})</small>{' '}
+              <IconButton icon="close" label={t('md_remove_link', { text: l.text ?? l.href })} onClick={() => patch((d) => d.metadata.links?.splice(i, 1))} />
             </li>
           ))}
         </ul>
+        <div className="fields fields--bar">
+        <Field label={t('md_link_href_label')}>
         <input
           data-testid="md-link-href"
           placeholder={t('md_link_href_placeholder')}
           value={linkHref}
           onChange={(e) => setLinkHref(e.target.value)}
         />
+        </Field>
+        <Field label={t('md_link_text_placeholder')}>
         <input
           data-testid="md-link-text"
-          placeholder={t('md_link_text_placeholder')}
           value={linkText}
           onChange={(e) => setLinkText(e.target.value)}
         />
+        </Field>
         <button type="button" data-testid="md-add-link" onClick={addLink}>
-          ➕ {t('md_add_link')}
+          <Icon name="add" /> {t('md_add_link')}
         </button>
+        </div>
         {isExternalUrl(linkHref) && <small> {t('md_link_backmatter_hint')}</small>}
       </div>
     </fieldset>

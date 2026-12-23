@@ -1,7 +1,6 @@
 # ADR-0052: No Decision Records or Other Internal References in User-Facing Text
 
-- **Status:** Approved — implementation tracked in `todo.md` (medium priority, "Cull ADR mentions
-  from the frontend")
+- **Status:** Approved — implemented with ADR-0083 (TEST-TERMS-01)
 - **Date:** 2026-12-13
 - **Deciders:** Product owner (2026-12-13: "ADRs are backend decisions; users should only see the
   actual explanations"), engineering (scope of "internal reference", enforcement)

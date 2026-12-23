@@ -1,5 +1,6 @@
 // How far the BSI library documents of an environment are, and which are missing. Decision IDs: ADR-0081.
 import { useI18n } from '@/shared/i18n';
+import { Icon } from '@/shared/icon/Icon';
 import { useEnvironmentStore } from './environmentStore';
 import './environment.css';
 
@@ -21,7 +22,7 @@ export function EnvironmentStatus() {
       {phase === 'idle' && failed.length > 0 && (
         <>
           <span>
-            ⚠️ {t('environment_library_failed')} <strong>{failed.map((r) => r.ref.title).join(', ')}</strong>
+            <Icon name="warning" /> {t('environment_library_failed')} <strong>{failed.map((r) => r.ref.title).join(', ')}</strong>
           </span>
           <button type="button" data-testid="environment-retry" onClick={() => void retry()}>
             {t('environment_retry')}

@@ -10,6 +10,7 @@ import { useI18n } from '@/shared/i18n';
 import type { Part } from '@/models/control';
 import { ASSESSMENT_METHODS, objectiveProse } from '@/models/assessmentObjectives';
 import { methodEntries, withMethod, withMethodText, withObjectiveText, type MethodEntry } from '@/models/assessmentParts';
+import { Icon } from '@/shared/icon/Icon';
 
 interface FieldProps {
   controlId: string;
@@ -82,7 +83,7 @@ export function AssessmentMethodsField({ controlId, name, parts, onChange }: Fie
           onClick={() => setOpen((o) => !o)}
         >
           {open ? '▾' : '▸'} {t('ap_method_details')}
-          {written && ' ✎'}
+          {written && <Icon name="edit" />}
         </button>
       )}
       {open &&

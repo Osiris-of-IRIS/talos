@@ -13,6 +13,7 @@ import { useInputGate } from '@/features/shared/compliance/useInputGate';
 import type { ComponentDefinition } from '@/models/componentDefinition';
 import type { OscalArtifact, OscalArtifactType } from '@/models/oscalBase';
 import { useI18n } from '@/shared/i18n';
+import { Icon } from '@/shared/icon/Icon';
 import { saveResolvedReference } from './binding';
 import { ResolveReferenceButton } from './ResolveReferenceButton';
 
@@ -106,10 +107,10 @@ function OpenReferenceLine({ open, record, pool, importing, onImport, onEdit, on
     reference.kind === 'component-import' && wouldCreateCycle(record.uuid, r.uuid, [...pool, r] as StoredArtifact<ComponentDefinition>[]);
   return (
     <li data-testid="open-reference" data-status={status}>
-      ⚠️ {t(`open_reference_kind_${reference.kind}`)}: <strong>{title || '—'}</strong> — {t(`open_reference_${status}`)}{' '}
+      <Icon name="warning" /> {t(`open_reference_kind_${reference.kind}`)}: <strong>{title || '—'}</strong> — {t(`open_reference_${status}`)}{' '}
       {status === 'library' && (
         <button type="button" data-testid="open-reference-import" disabled={importing} onClick={onImport}>
-          📚 {t('ssp_cd_reference_import')}
+          <Icon name="library" /> {t('ssp_cd_reference_import')}
         </button>
       )}{' '}
       <ResolveReferenceButton

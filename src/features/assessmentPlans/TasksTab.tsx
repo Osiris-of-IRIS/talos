@@ -20,6 +20,9 @@ import type { Role } from '@/models/oscalBase';
 import { MarkupEditor } from '@/shared/MarkupEditor';
 import { MarkupView } from '@/shared/MarkupView';
 import { useI18n } from '@/shared/i18n';
+import { Icon } from '@/shared/icon/Icon';
+import { IconButton } from '@/shared/icon/IconButton';
+import { Field } from '@/shared/form/Field';
 import { SubjectList, TaskSubjectFields } from './TaskSubjects';
 import { useSubjectOptions } from './useSubjectOptions';
 
@@ -67,7 +70,7 @@ export function TasksTab({ plan, update }: { plan: AssessmentPlan; update?: Upda
           data-testid="ap-task-add"
           onClick={() => update((p) => withTask(p, newTask(t('ap_task_default_title', { n: String((p.tasks ?? []).length + 1) }))))}
         >
-          ➕ {t('ap_task_add')}
+          <Icon name="add" /> {t('ap_task_add')}
         </button>
       )}
     </div>
@@ -132,13 +135,11 @@ function TaskEditor({ task, tasks, roles, options, update }: TaskProps & { updat
   const hasRole = (id: string) => (task.responsibleRoles ?? []).some((r) => r.roleId === id);
   return (
     <section className="collapsible-section ap-task" data-testid="ap-task">
-      <p>
-        <label>
-          {t('ap_task_title')}{' '}
+      <div className="fields fields--bar">
+        <Field label={t('ap_task_title')}>
           <input data-testid="ap-task-title" value={task.title} onChange={(e) => change({ title: e.target.value })} />
-        </label>{' '}
-        <label>
-          {t('ap_task_type')}{' '}
+        </Field>
+        <Field label={t('ap_task_type')}>
           <select data-testid="ap-task-type" value={task.type} onChange={(e) => change({ type: e.target.value })}>
             {types.map((x) => (
               <option key={x} value={x}>
@@ -146,19 +147,12 @@ function TaskEditor({ task, tasks, roles, options, update }: TaskProps & { updat
               </option>
             ))}
           </select>
-        </label>{' '}
-        <button
-          type="button"
-          data-testid="ap-task-remove"
-          aria-label={t('ap_task_remove_aria', { title: task.title })}
-          onClick={() => update((p) => withoutTask(p, task.uuid))}
-        >
-          🗑️
-        </button>
-      </p>
-      <p>
-        <label>
-          {t('ap_task_timing')}{' '}
+        </Field>
+        <IconButton icon="delete" label={t('ap_task_remove_aria', { title: task.title })} data-testid="ap-task-remove"
+          onClick={() => update((p) => withoutTask(p, task.uuid))} />
+      </div>
+      <div className="fields fields--bar">
+        <Field label={t('ap_task_timing')}>
           <select
             data-testid="ap-task-timing"
             value={timing.kind}
@@ -170,12 +164,12 @@ function TaskEditor({ task, tasks, roles, options, update }: TaskProps & { updat
               </option>
             ))}
           </select>
-        </label>{' '}
+        </Field>
         <TimingFields timing={timing} onChange={changeTiming} />
-      </p>
+      </div>
       {choices.length > 0 && (
-        <p>
-          {t('ap_task_after')}{' '}
+        <div className="choices">
+          <strong>{t('ap_task_after')}</strong>
           {choices.map((c) => (
             <label key={c.uuid} className="ap-task-choice">
               <input
@@ -193,10 +187,10 @@ function TaskEditor({ task, tasks, roles, options, update }: TaskProps & { updat
               {c.title}
             </label>
           ))}
-        </p>
+        </div>
       )}
-      <p>
-        {t('ap_task_roles')}{' '}
+      <div className="choices">
+        <strong>{t('ap_task_roles')}</strong>
         {roles.map((r) => (
           <label key={r.id} className="ap-task-choice">
             <input
@@ -215,7 +209,7 @@ function TaskEditor({ task, tasks, roles, options, update }: TaskProps & { updat
           </label>
         ))}{' '}
         <small>{t('ap_task_roles_hint')}</small>
-      </p>
+      </div>
       <TaskSubjectFields
         title={task.title}
         subjects={task.subjects}
@@ -247,7 +241,7 @@ function TimingFields({ timing, onChange }: { timing: TaskTiming; onChange: (t: 
         <>
           {date(t('ap_task_start'), 'ap-task-start', timing.start, (start) => onChange({ ...timing, start }))} –{' '}
           {date(t('ap_task_end'), 'ap-task-end', timing.end, (end) => onChange({ ...timing, end }))}
-          {timing.start && timing.end && timing.start > timing.end && <span role="alert"> ⚠️ {t('ap_task_range_error')}</span>}
+          {timing.start && timing.end && timing.start > timing.end && <span role="alert"> <Icon name="warning" /> {t('ap_task_range_error')}</span>}
         </>
       );
     case 'frequency':

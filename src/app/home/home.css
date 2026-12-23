@@ -473,7 +473,7 @@ main.home > .landing-hero + .home-doors {
 }
 
 .home-actions a::before {
-  content: '+';
+  content: '+' / ''; /* for the eye only */
   position: absolute;
   left: 0.75rem;
   color: var(--color-text-muted);
@@ -485,7 +485,7 @@ main.home > .landing-hero + .home-doors {
   color: var(--color-text-muted);
 }
 
-.home-action-disabled small {
+.home-actions small {
   display: block;
   font-weight: 400;
 }

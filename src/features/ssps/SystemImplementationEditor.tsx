@@ -30,6 +30,8 @@ import type { StoredArtifact } from '@/data/db';
 import type { ComponentDefinition, DefinedComponent } from '@/models/componentDefinition';
 import type { BackMatter } from '@/models/oscalBase';
 import type { SystemComponent, SystemImplementation, SystemSecurityPlan } from '@/models/ssp';
+import { Icon } from '@/shared/icon/Icon';
+import { Field } from '@/shared/form/Field';
 
 const STATUS_OPTIONS = SYSTEM_STATUS_STATES.map((s) => ({ value: s.value, label: s.description }));
 
@@ -175,7 +177,7 @@ export function SystemImplementationEditor({
               disabled={!selectedCdUuid || !selectedComponentUuid || !cdGate.usable}
               onClick={doImport}
             >
-              ⭳ {t('si_import_button')}
+              <Icon name="download" /> {t('si_import_button')}
             </button>
             {cdGate.pending && <small> {t('gate_checking')}</small>}
             {cdGate.notice}
@@ -224,8 +226,7 @@ export function SystemImplementationEditor({
               </button>
               {isOpen && (
                 <div className="collapsible-body" data-testid="si-component-body">
-                  <label>
-                    {t('common_description')}
+                  <Field label={t('common_description')} composite wide>
                     <MarkupEditor
                       dataTestId="si-component-description"
                       ariaLabel={t('common_description')}
@@ -233,9 +234,8 @@ export function SystemImplementationEditor({
                       value={c.description}
                       onChange={(v) => patchComponent(idx, (cc) => (cc.description = v))}
                     />
-                  </label>
-                  <label>
-                    {t('sc_status_label')}
+                  </Field>
+                  <Field label={t('sc_status_label')}>
                     <DatalistInput
                       dataTestId="si-component-status"
                       listId={`system-component-status-options-${c.uuid}`}
@@ -243,7 +243,7 @@ export function SystemImplementationEditor({
                       value={c.status.state}
                       onChange={(v) => patchComponent(idx, (cc) => (cc.status.state = v))}
                     />
-                  </label>
+                  </Field>
                   {staleness === 'stale' && (
                     <button type="button" data-testid="si-refresh-component" onClick={() => void refreshComponent(idx)}>
                       {t('si_refresh_button')}
@@ -266,7 +266,7 @@ export function SystemImplementationEditor({
                     aria-label={t('si_remove_component_aria', { title: c.title })}
                     onClick={() => removeComponent(c.uuid)}
                   >
-                    🗑️ {t('si_remove_component_button')}
+                    <Icon name="delete" /> {t('si_remove_component_button')}
                   </button>
                 </div>
               )}

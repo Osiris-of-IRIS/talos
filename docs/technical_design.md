@@ -53,7 +53,7 @@ flowchart TB
 | Layer | Modules | Responsibility |
 |---|---|---|
 | **UI** | `src/features/*`, `src/app/` (shell, router, landing) | Views, editors, navigation `[ADR-0002,0006]` |
-| **Shared** | `src/shared/*` | markup render `[ADR-0009]`, entity-search `[ADR-0013]`, i18n `[ADR-0012]` (texts loaded per language: `locales.ts`, `[ADR-0074]`), theme/tokens `[ADR-0010]`, symbols `[ADR-0011]`, logging, `useUserSettings` `[ADR-0041]` |
+| **Shared** | `src/shared/*` | markup render `[ADR-0009]`, entity-search `[ADR-0013]`, i18n `[ADR-0012]` (texts loaded per language, references to terms resolved: `locales.ts`, `[ADR-0074, ADR-0083]`), theme/tokens `[ADR-0010]`, icons `[ADR-0011]` (`src/shared/icon/`), form fields (`src/shared/form/`), logging, `useUserSettings` `[ADR-0041]` |
 | **User settings** | `src/models/userSettings.ts` (schema, defaults, validation, migration, file format), `src/data/userSettingsStore.ts` (load/persist/live updates, import/export, logs, metrics), `src/shared/useUserSettings.ts` | every per-user preference: language, theme, default creator, SSP `this-system` default, OSCAL expert option `[ADR-0066]`, version strategy `[ADR-0072]`, homepage `[ADR-0081]` `[ADR-0041]` (§11a) |
 | **Domain** | `src/models/*` | OSCAL base + per-type models, codecs, export document, compliance model + lazily loaded schema validators `[ADR-0003,0007,0040]` |
 | **Data** | `src/data/*` | IndexedDB repositories, file I/O, library loader `[ADR-0004,0005]` |
@@ -320,6 +320,7 @@ flowchart LR
   counts (`countWorkspace`); ring, next step and last documents are lazy chunks that read the documents.
 - **Environment** `[ADR-0081]`: `src/data/libraryDocuments.ts` loads the BSI documents an environment names, `src/data/environment.ts`
   writes and reads the zip (lazy); `src/features/assets/environmentStore.ts` runs both and keeps the progress across pages.
+- **Sidebar** `[ADR-0082]`: open, a rail of icons, or in a narrow window a menu over the page (`src/app/Sidebar.tsx`).
 - **Editors:** hand-built bespoke editors for priority artifacts (Q4), reusing the shared
   metadata/back-matter panels; no generic schema-form dependency.
 - **Common artifact page** `[ADR-0047]`: every read page and editor is `<ArtifactPage>` /
@@ -350,8 +351,7 @@ flowchart LR
   catalog value are read-only. TALOS rule `param-value-not-a-choice` / `param-too-many-values`
   (warning) checks SSP values against the choices — the SSP compliance context now also reads the
   workspace catalogs.
-- **Shared widgets:** markup renderer `[ADR-0009]`, entity-search over IndexedDB `[ADR-0013]`,
-  symbol set `[ADR-0011]`.
+- **Shared widgets:** markup renderer `[ADR-0009]`, entity-search over IndexedDB `[ADR-0013]`.
 - **Management Dashboard** (`/dashboard`, `[ADR-0034]`): `useDashboardData.ts` loads everything once; the page shows
   the ring and then one tile per file: Risk Coverage `[ADR-0035]`, Control Coverage, Assessment State `[ADR-0060]`,
   other standards `[ADR-0073]`. Each has a pure aggregation module (no React or Recharts), a Recharts chart and a

@@ -1,5 +1,5 @@
 /**
- * SSP Bootstrap Assistant wizard page (ADR-0026): prerequisite gating, catalog + methodology
+ * SSP bootstrap assistant wizard page (ADR-0026): prerequisite gating, catalog + methodology
  * selection, generation, idempotent re-run.
  * Covers TEST-ASST-02, TEST-BOOTSTRAP-02, TEST-BOOTSTRAP-03 (Single System variant), TEST-BOOTSTRAP-09
  * (baseline profile picker and re-run dialog, ADR-0053), TEST-BOOTSTRAP-12 (default information types, ADR-0056).

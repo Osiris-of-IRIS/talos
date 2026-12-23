@@ -51,7 +51,7 @@ test('select multiple component-definitions, download as a zip (the one without 
   const names = Object.keys(unzipSync(new Uint8Array(readFileSync((await download.path())!))));
   expect(names).toHaveLength(2);
   expect(names.filter((n) => n.endsWith('-draft.json'))).toHaveLength(0);
-  const warning = page.getByTestId('toast').filter({ hasText: 'No creator assigned (warning, ADR-0019)' });
+  const warning = page.getByTestId('toast').filter({ hasText: 'No creator assigned' });
   await expect(warning).toBeVisible();
   await expect(warning).toContainText('Passwortrichtlinie');
 

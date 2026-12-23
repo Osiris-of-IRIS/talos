@@ -35,6 +35,8 @@ import type { Profile } from '@/models/profile';
 import type { ComponentDefinition } from '@/models/componentDefinition';
 import type { StoredArtifact } from '@/data/db';
 import type { SystemSecurityPlan } from '@/models/ssp';
+import { Icon } from '@/shared/icon/Icon';
+import { Field } from '@/shared/form/Field';
 
 type ScopeMode = 'ssp' | 'group' | 'asset-type' | 'all';
 
@@ -195,33 +197,32 @@ export function AssessmentPlanAssistantPage() {
       <p>
         <Link to="/assessment-plans">← {t('landing_feature_assessment_plans')}</Link>
       </p>
-      <h1>✦ {t('ap_assistant_heading')}</h1>
+      <h1><Icon name="planAssistant" /> {t('ap_assistant_heading')}</h1>
       <p>{t('ap_assistant_intro')}</p>
       <fieldset>
         <legend>{t('ap_step_run')}</legend>
-        <label>
-          {t('ap_run_title_label')}{' '}
+        <div className="fields">
+        <Field label={t('ap_run_title_label')}>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={t('ap_run_title_placeholder')}
             data-testid="ap-run-title"
           />
-        </label>{' '}
-        <label>
-          {t('ap_run_keyword_label')}{' '}
+        </Field>
+        <Field label={t('ap_run_keyword_label')} hint={t('ap_run_keyword_hint')}>
           <input
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
             placeholder={title || t('ap_run_keyword_placeholder')}
             data-testid="ap-run-keyword"
           />
-        </label>
-        <br />
-        <small>{t('ap_run_keyword_hint')}</small>
+        </Field>
+        </div>
       </fieldset>
       <fieldset>
         <legend>{t('ap_step_scope')}</legend>
+        <div className="choices">
         {(['ssp', 'group', 'asset-type', 'all'] as const).map((m) => (
           <label key={m}>
             <input
@@ -234,6 +235,7 @@ export function AssessmentPlanAssistantPage() {
             {t(`ap_scope_${m.replace('-', '_')}`)}{' '}
           </label>
         ))}
+        </div>
         <div>
           {mode === 'ssp' && (
             <select
@@ -288,9 +290,8 @@ export function AssessmentPlanAssistantPage() {
         <p>
           <small>{t('ap_filters_hint')}</small>
         </p>
-        <p>
-          <label>
-            {t('ap_filter_source')}{' '}
+        <div className="fields fields--bar">
+          <Field label={t('ap_filter_source')}>
             <select
               value={sourceUuid}
               onChange={(e) => setSourceUuid(e.target.value)}
@@ -312,7 +313,7 @@ export function AssessmentPlanAssistantPage() {
                 ))}
               </optgroup>
             </select>
-          </label>{' '}
+          </Field>
           {profiles.some((p) => p.uuid === sourceUuid) && (
             <label>
               <input
@@ -324,9 +325,9 @@ export function AssessmentPlanAssistantPage() {
               {t('ap_filter_nested')}
             </label>
           )}
-        </p>
-        <p>
-          {t('ap_filter_methods')}{' '}
+        </div>
+        <div className="choices">
+          <strong>{t('ap_filter_methods')}</strong>
           {ASSESSMENT_METHODS.map((m) => (
             <label key={m}>
               <input
@@ -338,21 +339,20 @@ export function AssessmentPlanAssistantPage() {
               {t(`ap_method_${m.toLowerCase()}`)}{' '}
             </label>
           ))}
-        </p>
-        <p>
-          <label>
-            {t('ap_filter_objectives')}{' '}
+        </div>
+        <div className="fields">
+          <Field label={t('ap_filter_objectives')}>
             <input
               value={objectiveIds}
               onChange={(e) => setObjectiveIds(e.target.value)}
               placeholder={t('ap_filter_objectives_placeholder')}
               data-testid="ap-filter-objectives"
             />
-          </label>
-        </p>
+          </Field>
+        </div>
         {roles.length > 0 && (
-          <p>
-            {t('ap_filter_roles')}{' '}
+          <div className="choices">
+            <strong>{t('ap_filter_roles')}</strong>
             {roles.map(([id, label]) => (
               <label key={id}>
                 <input
@@ -364,11 +364,11 @@ export function AssessmentPlanAssistantPage() {
                 {label}{' '}
               </label>
             ))}
-          </p>
+          </div>
         )}
         {knownActionWords.length > 0 && (
-          <p>
-            {t('ap_filter_action_words')}{' '}
+          <div className="choices">
+            <strong>{t('ap_filter_action_words')}</strong>
             {knownActionWords.map((w) => (
               <label key={w}>
                 <input
@@ -381,7 +381,7 @@ export function AssessmentPlanAssistantPage() {
                 {w}{' '}
               </label>
             ))}
-          </p>
+          </div>
         )}
         {componentDefinitions.length > 0 && (
           <p>
@@ -417,7 +417,7 @@ export function AssessmentPlanAssistantPage() {
                   t('ap_preview_checking')
                 ) : (
                   <>
-                    ⚠️ {t('ap_preview_blocked')}{' '}
+                    <Icon name="warning" /> {t('ap_preview_blocked')}{' '}
                     <ComplianceBadge report={decision.report} title={ssp.artifact.metadata.title} />
                   </>
                 )

@@ -12,6 +12,7 @@ import { uniqueCatalogControlEntries } from '@/data/catalogResolution';
 import { isWithdrawn } from '@/models/controlDiff';
 import { useI18n } from '@/shared/i18n';
 import type { Control } from '@/models/control';
+import { Field } from '@/shared/form/Field';
 import './controlSelectionChecklist.css';
 
 interface Props {
@@ -47,8 +48,7 @@ export function ControlSelectionChecklist({ controlsById, selectedIds, onChange,
 
   return (
     <div data-testid={dataTestId ?? 'control-selection-checklist'}>
-      <label>
-        {t('control_checklist_filter_label')}
+      <Field label={t('control_checklist_filter_label')}>
         <input
           type="search"
           aria-label={t('control_checklist_filter_aria')}
@@ -56,7 +56,7 @@ export function ControlSelectionChecklist({ controlsById, selectedIds, onChange,
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         />
-      </label>
+      </Field>
       <p data-testid="control-checklist-count">
         {t('control_checklist_selected_count', { count: selectedIds.size })}
       </p>

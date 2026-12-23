@@ -9,6 +9,7 @@ import { OSCAL_AUTHORING_VERSION } from '@/models/oscalBase';
 import { isBlockingIssue, type ComplianceReport } from '@/models/compliance';
 import type { StoredArtifact } from '@/data/db';
 import { documentPath } from '../documentPath';
+import { Icon } from '@/shared/icon/Icon';
 import { ComplianceIssueList } from './ComplianceIssueList';
 
 const NOTICE_ISSUE_LIMIT = 10;
@@ -27,7 +28,7 @@ export function BlockedInputNotice({ record, report, onDismiss }: Props) {
   return (
     <div role="alert" className="input-blocked-notice" data-testid="input-blocked-notice">
       <p>
-        <strong>⛔ {t('gate_blocked_title', { title, version: OSCAL_AUTHORING_VERSION })}</strong>
+        <strong><Icon name="blocked" /> {t('gate_blocked_title', { title, version: OSCAL_AUTHORING_VERSION })}</strong>
       </p>
       {report.status === 'unchecked' ? (
         <p>{t('gate_blocked_unchecked')}</p>

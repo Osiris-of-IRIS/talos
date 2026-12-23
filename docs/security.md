@@ -19,7 +19,7 @@ hand-offs** (library fetch, external viewer).
   third-party analytics.
 - **Data privacy:** all user artifacts stay in the browser (IndexedDB); users are advised to
   export backups; no cloud sync `[ADR-0004]`.
-- **Supply chain:** pinned lockfile; `npm audit` in CI; minimal dependencies (prefer the
+- **Supply chain:** icons are copied as path data, checked in `[ADR-0082]`; pinned lockfile; `npm audit` in CI; minimal dependencies (prefer the
   dependency-free markup renderer); review before adding libraries.
 - **Subresource integrity / CSP:** ship a restrictive `<meta http-equiv="Content-Security-Policy">`
   (self + the BSI raw origin for fetch); no inline event handlers. `script-src 'self'` without

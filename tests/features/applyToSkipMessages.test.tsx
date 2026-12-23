@@ -48,7 +48,7 @@ describe('Apply-to skip reasons', () => {
 
   it('de: German texts', async () => {
     const text = await applyAndReadToast('de');
-    expect(text).toContain('SSP A (Control ASST.1.1 nicht vorhanden)');
-    expect(text).toContain('SSP B (Komponente nicht mit Control ASST.1.1 verknüpft)');
+    expect(text).toContain('SSP A (Anforderung ASST.1.1 nicht vorhanden)');
+    expect(text).toContain('SSP B (Komponente nicht mit Anforderung ASST.1.1 verknüpft)');
   });
 });

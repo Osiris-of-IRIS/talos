@@ -60,7 +60,7 @@ test('bootstrap assistant is gated on the landing page until an asset list is up
   await useEnglishUi(page);
   // Scoped to <main>: the persistent sidebar (ADR-0029) also links here once assets exist.
   await expect(
-    page.locator('main').getByRole('link', { name: 'Set up many systems' }),
+    page.locator('main').getByRole('link', { name: /^Set up many systems/ }),
   ).toBeVisible();
 });
 

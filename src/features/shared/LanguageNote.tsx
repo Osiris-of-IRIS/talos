@@ -1,6 +1,7 @@
 // Note shown when a document is written in another language than the UI. Decision IDs: ADR-0045, ADR-0012.
 import { useI18n } from '@/shared/i18n';
 import { languageDiffers, primaryLanguage } from '@/models/documentProps';
+import { Icon } from '@/shared/icon/Icon';
 
 interface Props {
   /** the document's language tag (`getDocumentLanguage`), if it has one */
@@ -28,14 +29,14 @@ export function LanguageNote({ language, compact }: Props) {
   if (compact) {
     return (
       <small data-testid="language-note" title={text}>
-        🌐 {language}
+        <Icon name="language" /> {language}
         <span className="sr-only"> {text}</span>
       </small>
     );
   }
   return (
     <p data-testid="language-note" role="note">
-      🌐 {text}
+      <Icon name="language" /> {text}
     </p>
   );
 }

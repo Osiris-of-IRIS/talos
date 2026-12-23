@@ -21,6 +21,8 @@ import {
   type ApplyResult,
 } from './applyPlans';
 import { useGatedSelection } from '@/features/shared/compliance/useInputGate';
+import { Icon } from '@/shared/icon/Icon';
+import { Field } from '@/shared/form/Field';
 
 const ISMS_SYSTEM_NAME = 'ISMS';
 
@@ -202,7 +204,7 @@ export function BootstrapAssistantPage() {
       <p>
         <Link to="/">← {t('app_title')}</Link>
       </p>
-      <h1>🧭 {t('bootstrap_page_heading')}</h1>
+      <h1><Icon name="bootstrap" /> {t('bootstrap_page_heading')}</h1>
       <p>
         <small>{t('bootstrap_intro')}</small>
       </p>
@@ -211,7 +213,7 @@ export function BootstrapAssistantPage() {
 
       {!loading && !hasAssets && (
         <p data-testid="bootstrap-no-assets" role="alert">
-          ⚠️ {t('bootstrap_no_assets_hint_pre')}{' '}
+          <Icon name="warning" /> {t('bootstrap_no_assets_hint_pre')}{' '}
           <Link to="/assets">{t('landing_feature_assets')}</Link>
           {t('bootstrap_no_assets_hint_mid')}
         </p>
@@ -219,7 +221,7 @@ export function BootstrapAssistantPage() {
 
       {!loading && hasAssets && !hasCatalogs && (
         <p data-testid="bootstrap-no-catalogs" role="alert">
-          ⚠️ {t('bootstrap_no_catalogs_hint_pre')}{' '}
+          <Icon name="warning" /> {t('bootstrap_no_catalogs_hint_pre')}{' '}
           <Link to="/catalogs">{t('landing_feature_catalogs')}</Link>
           {t('bootstrap_no_catalogs_hint_mid')}{' '}
           <Link to="/library">{t('landing_feature_library')}</Link>.
@@ -277,8 +279,7 @@ export function BootstrapAssistantPage() {
           {methodology === 'single-system' ? (
             <fieldset>
               <legend>{t('bootstrap_step_single_heading')}</legend>
-              <label>
-                {t('bootstrap_single_asset_label')}
+              <Field label={t('bootstrap_single_asset_label')}>
                 <select
                   data-testid="bootstrap-single-asset-select"
                   value={singleAssetId}
@@ -291,9 +292,8 @@ export function BootstrapAssistantPage() {
                     </option>
                   ))}
                 </select>
-              </label>
-              <label>
-                {t('bootstrap_single_source_label')}
+              </Field>
+              <Field label={t('bootstrap_single_source_label')}>
                 <select
                   data-testid="bootstrap-single-source-select"
                   value={singleSourceUuid}
@@ -319,20 +319,19 @@ export function BootstrapAssistantPage() {
                     ))}
                   </optgroup>
                 </select>
-              </label>
+              </Field>
             </fieldset>
           ) : methodology === 'nist' ? (
             <fieldset>
               <legend>{t('bootstrap_step_profile_heading')}</legend>
               {profiles.length === 0 ? (
                 <p data-testid="bootstrap-no-profiles" role="alert">
-                  ⚠️ {t('bootstrap_no_profiles_hint_pre')}{' '}
+                  <Icon name="warning" /> {t('bootstrap_no_profiles_hint_pre')}{' '}
                   <Link to="/profiles">{t('landing_feature_profiles')}</Link>
                   {t('bootstrap_no_profiles_hint_mid')}
                 </p>
               ) : (
-                <label>
-                  {t('bootstrap_profile_label')}
+                <Field label={t('bootstrap_profile_label')}>
                   <select
                     data-testid="bootstrap-profile-select"
                     value={profileUuid}
@@ -346,14 +345,13 @@ export function BootstrapAssistantPage() {
                       </option>
                     ))}
                   </select>
-                </label>
+                </Field>
               )}
             </fieldset>
           ) : (
             <fieldset>
               <legend>{t('bootstrap_step_catalog_heading')}</legend>
-              <label>
-                {t('bootstrap_catalog_label')}
+              <Field label={t('bootstrap_catalog_label')}>
                 <select
                   data-testid="bootstrap-catalog-select"
                   value={catalogUuid}
@@ -367,7 +365,7 @@ export function BootstrapAssistantPage() {
                     </option>
                   ))}
                 </select>
-              </label>
+              </Field>
               <p>
                 <small>{t('bootstrap_profile_note')}</small>
               </p>
@@ -388,7 +386,7 @@ export function BootstrapAssistantPage() {
           )}
           {needsCategories && categoryState.status === 'error' && (
             <p data-testid="bootstrap-categories-error" role="alert">
-              ⚠️ {upstreamErrorMessage(t, categoryState.error)}{' '}
+              <Icon name="warning" /> {upstreamErrorMessage(t, categoryState.error)}{' '}
               <button
                 type="button"
                 onClick={loadCategories}
@@ -399,9 +397,7 @@ export function BootstrapAssistantPage() {
             </p>
           )}
 
-          <p>
-            <label>
-              {t('bootstrap_default_information_types_label')}{' '}
+          <Field label={t('bootstrap_default_information_types_label')} hint={t('bootstrap_default_information_types_hint')}>
               <input
                 type="text"
                 value={defaultInformationTypes}
@@ -409,10 +405,7 @@ export function BootstrapAssistantPage() {
                 placeholder={t('bootstrap_default_information_types_placeholder')}
                 data-testid="bootstrap-default-information-types"
               />
-            </label>
-            <br />
-            <small>{t('bootstrap_default_information_types_hint')}</small>
-          </p>
+          </Field>
 
           <button
             type="button"
@@ -428,7 +421,7 @@ export function BootstrapAssistantPage() {
               <strong>{t('bootstrap_warnings_heading')}</strong>
               <ul>
                 {warnings.map((w) => (
-                  <li key={w}>⚠️ {w}</li>
+                  <li key={w}><Icon name="warning" /> {w}</li>
                 ))}
               </ul>
             </div>
@@ -475,7 +468,7 @@ export function BootstrapAssistantPage() {
 
           {result && (
             <p data-testid="bootstrap-result">
-              ✅{' '}
+              <Icon name="confirm" />{' '}
               {t('bootstrap_result_summary', {
                 created: String(result.created),
                 updated: String(result.updated),

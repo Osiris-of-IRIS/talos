@@ -284,7 +284,7 @@ describe('detail page', () => {
     await user.click(screen.getByRole('button', { name: /Download OSCAL/ }));
     const toast = await screen.findByTestId('toast');
     expect(toast).toHaveAttribute('data-level', 'warning');
-    expect(toast).toHaveTextContent('No creator assigned (warning, ADR-0019)');
+    expect(toast).toHaveTextContent('No creator assigned');
     expect(screen.queryByTestId('export-dialog')).not.toBeInTheDocument();
   });
 });

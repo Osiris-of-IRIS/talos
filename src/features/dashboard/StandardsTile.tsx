@@ -10,6 +10,7 @@ import { computeCoverage, controlStatuses, COVERAGE_LEVELS } from '@/features/ma
 import { useMappingsStore } from '@/features/mappings/store';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import { useI18n } from '@/shared/i18n';
+import { Icon } from '@/shared/icon/Icon';
 
 interface Props {
   ssps: StoredArtifact<SystemSecurityPlan>[];
@@ -39,7 +40,7 @@ export function StandardsTile({ ssps, index }: Props) {
       <p>{t('coverage_intro')}</p>
       {mappings.length === 0 && (
         <p data-testid="dashboard-standards-empty">
-          📂 {t('mapping_empty')} <Link to="/mappings">🔀 {t('landing_feature_mappings')}</Link>
+          <Icon name="empty" /> {t('mapping_empty')} <Link to="/mappings"><Icon name="mapping" /> {t('landing_feature_mappings')}</Link>
         </p>
       )}
       {rows.length > 0 && (

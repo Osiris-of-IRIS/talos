@@ -13,6 +13,7 @@ import { useLibraryAdopt } from '@/features/library/useLibraryAdopt';
 import type { Catalog } from '@/models/catalog';
 import type { Profile } from '@/models/profile';
 import type { SystemSecurityPlan } from '@/models/ssp';
+import { Icon } from '@/shared/icon/Icon';
 
 interface Props {
   /** Change it when profiles were added elsewhere on the page. */
@@ -54,7 +55,7 @@ export function MissingLibraryCatalogs({ refreshKey, ssp, onImported }: Props) {
         <section data-testid="missing-library-catalogs" className="artifact-warning">
           {missing.map((entry) => (
             <p key={entry.path}>
-              📚 {t('missing_library_catalog', { title: entry.title })}{' '}
+              <Icon name="library" /> {t('missing_library_catalog', { title: entry.title })}{' '}
               <button
                 type="button"
                 data-testid="missing-library-catalog-import"

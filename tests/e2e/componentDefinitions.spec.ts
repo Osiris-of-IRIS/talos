@@ -39,9 +39,9 @@ test('landing page links to component-definitions', async ({ page }) => {
   await page.goto('/');
   await useEnglishUi(page);
   // Scoped to <main>: the persistent sidebar (ADR-0029) also links here, by the same text.
-  await page.locator('main').getByRole('link', { name: /Component-Definitions/ }).click();
+  await page.locator('main').getByRole('link', { name: /Component-definitions/ }).click();
   await expect(page).toHaveURL(/#\/component-definitions/);
-  await expect(page.getByRole('heading', { name: /Component-Definitions/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Component-definitions/ })).toBeVisible();
 });
 
 test.afterEach(async ({ page }) => {

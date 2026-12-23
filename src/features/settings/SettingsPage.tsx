@@ -27,6 +27,8 @@ import { useToast } from '@/shared/toast';
 import { useUserSettingsState } from '@/shared/useUserSettings';
 import { formatSettingsProblem } from '@/shared/settingsMessages';
 import { VersionStrategySelect } from '@/features/shared/VersionStrategySelect';
+import { Icon } from '@/shared/icon/Icon';
+import { Field } from '@/shared/form/Field';
 import { AssessmentMonthsField } from './AssessmentMonthsField';
 
 const LANGUAGE_LABEL: Record<SettingsLanguage, string> = { en: 'English', de: 'Deutsch' };
@@ -154,8 +156,8 @@ export function SettingsPage() {
     <>
       <fieldset>
         <legend>{t('settings_appearance_legend')}</legend>
-        <label className="md-field">
-          {t('settings_language_label')}
+        <div className="fields">
+        <Field label={t('settings_language_label')}>
           <select
             data-testid="settings-language"
             value={settings.language}
@@ -167,9 +169,8 @@ export function SettingsPage() {
               </option>
             ))}
           </select>
-        </label>
-        <label className="md-field">
-          {t('settings_theme_label')}
+        </Field>
+        <Field label={t('settings_theme_label')}>
           <select
             data-testid="settings-theme"
             value={settings.theme}
@@ -181,7 +182,8 @@ export function SettingsPage() {
               </option>
             ))}
           </select>
-        </label>
+        </Field>
+        </div>
         <p>
           <small>{t('settings_applies_immediately')}</small>
         </p>
@@ -192,34 +194,30 @@ export function SettingsPage() {
         <p>
           <small>{t('settings_creator_hint')}</small>
         </p>
-        <label className="md-field">
-          {t('settings_creator_name_label')}
+        <div className="fields">
+        <Field label={t('settings_creator_name_label')}>
           <input
             data-testid="settings-creator-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-        </label>
-        <label className="md-field">
-          {t('settings_creator_email_label')}
+        </Field>
+        <Field label={t('settings_creator_email_label')}>
           <input
             data-testid="settings-creator-email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
-        </label>
-        <label className="md-field">
-          {t('settings_creator_uuid_label')}
+        </Field>
+        <Field label={t('settings_creator_uuid_label')} hint={t('settings_creator_uuid_hint')} wide>
           <input
             data-testid="settings-creator-uuid"
             placeholder={t('settings_creator_uuid_placeholder')}
             value={uuid}
             onChange={(e) => setUuid(e.target.value)}
           />
-        </label>
-        <p>
-          <small>{t('settings_creator_uuid_hint')}</small>
-        </p>
+        </Field>
+        </div>
         {creatorErrors.length > 0 && (
           <ul role="alert" data-testid="settings-creator-errors">
             {creatorErrors.map((p) => (
@@ -237,7 +235,7 @@ export function SettingsPage() {
           </p>
         )}
         <button type="button" data-testid="settings-save" disabled={saving} onClick={onSave}>
-          💾 {t('common_save')}
+          <Icon name="save" /> {t('common_save')}
         </button>{' '}
         <button
           type="button"
@@ -245,24 +243,20 @@ export function SettingsPage() {
           disabled={saving || isEmpty}
           onClick={onClear}
         >
-          🗑️ {t('settings_clear_button')}
+          <Icon name="delete" /> {t('settings_clear_button')}
         </button>
       </fieldset>
 
       <fieldset>
         <legend>{t('settings_documents_legend')}</legend>
-        <label>
-          {t('settings_versioning_label')}{' '}
+        <Field label={t('settings_versioning_label')} hint={t('settings_versioning_hint')}>
           <VersionStrategySelect
             testId="settings-versioning"
             value={settings.documents.versioning}
             disabled={saving}
             onChange={(versioning) => void change((s) => ({ ...s, documents: { ...s.documents, versioning } }))}
           />
-        </label>
-        <p>
-          <small>{t('settings_versioning_hint')}</small>
-        </p>
+        </Field>
       </fieldset>
 
       <fieldset>
@@ -305,14 +299,14 @@ export function SettingsPage() {
           <small>{t('settings_file_hint')}</small>
         </p>
         <button type="button" data-testid="settings-download" onClick={onDownload}>
-          ⭳ {t('settings_download_button')}
+          <Icon name="download" /> {t('settings_download_button')}
         </button>{' '}
         <button
           type="button"
           data-testid="settings-upload"
           onClick={() => fileInput.current?.click()}
         >
-          ⭱ {t('settings_upload_button')}
+          <Icon name="upload" /> {t('settings_upload_button')}
         </button>
         <input
           ref={fileInput}
@@ -385,7 +379,7 @@ export function SettingsPage() {
       <p>
         <Link to="/">← {t('app_title')}</Link>
       </p>
-      <h1>⚙️ {t('settings_page_heading')}</h1>
+      <h1><Icon name="settings" /> {t('settings_page_heading')}</h1>
       <p>
         <small>{t('settings_intro')}</small>
       </p>

@@ -78,9 +78,9 @@ describe('the workflow (TEST-LAND-01)', () => {
     await waitFor(() => expect(within(stages[0]!).getByRole('link', { name: /^Profiles/ })).toHaveTextContent('2'));
     const hrefs = screen.getAllByRole('link').map((l) => l.getAttribute('href'));
     for (const group of navigationGroups(true)) for (const { path } of [...group.features, ...group.actions]) expect(hrefs).toContain(path);
-    expect(screen.getByRole('link', { name: 'Pick and tailor controls for a system or solution' })).toHaveAttribute('href', '/profiles/assistant');
-    expect(screen.getByRole('link', { name: 'Make a solution template' })).toHaveAttribute('href', '/component-definitions/assistant');
-    expect(screen.getByRole('link', { name: 'Set up many systems' })).toHaveAttribute('href', '/bootstrap');
+    expect(screen.getByRole('link', { name: 'Pick and tailor controls for a system or solution Profile' })).toHaveAttribute('href', '/profiles/assistant');
+    expect(screen.getByRole('link', { name: 'Make a solution template Component-definition' })).toHaveAttribute('href', '/component-definitions/assistant');
+    expect(screen.getByRole('link', { name: 'Set up many systems SSP' })).toHaveAttribute('href', '/bootstrap');
   });
 
   it('ticks the first steps that are done and points to the next', async () => {
@@ -109,7 +109,7 @@ describe('setting up many systems needs assets (TEST-LAND-03)', () => {
     await store('catalog', 'c1');
     open();
     const action = await screen.findByTestId('home-action-disabled');
-    expect(action).toHaveTextContent('Set up many systems');
+    expect(action).toHaveTextContent('Set up many systems SSP');
     expect(action).toHaveTextContent('Upload an asset list first');
     expect(screen.queryByRole('link', { name: /Set up many systems/ })).not.toBeInTheDocument();
   });

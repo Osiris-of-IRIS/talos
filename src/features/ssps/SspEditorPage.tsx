@@ -51,6 +51,8 @@ import { useToast } from '@/shared/toast';
 import type { ImplementationStatusField, SystemSecurityPlan, SystemComponent } from '@/models/ssp';
 import type { DefinedComponent } from '@/models/componentDefinition';
 import { stampNew } from '@/models/documentVersion';
+import { Icon } from '@/shared/icon/Icon';
+import { Field } from '@/shared/form/Field';
 
 const repo = () => ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan');
 
@@ -293,7 +295,7 @@ export function SspEditorPage() {
     <>
       <MetadataEditor artifact={draft} onChange={update} />
       <fieldset data-testid="ssp-groups-fieldset">
-        <legend>🗂️ {t('ssp_groups_heading')}</legend>
+        <legend>{t('ssp_groups_heading')}</legend>
         {sspAssetType && (
           <p data-testid="ssp-asset-type-readout">
             <small>{t('ssp_asset_type_readout', { assetType: sspAssetType })}</small>
@@ -332,8 +334,7 @@ export function SspEditorPage() {
   const renderImportProfile = () => (
     <fieldset>
       <legend>{t('ssp_import_profile_heading')}</legend>
-      <label>
-        {t('ssp_import_profile_label')}
+      <Field label={t('ssp_import_profile_label')} hint={t('ssp_import_profile_hint')}>
         <EntitySearchField
           dataTestId="ssp-import-profile"
           value={draft.importProfile.href}
@@ -341,7 +342,7 @@ export function SspEditorPage() {
           items={importProfileSearchItems}
           onChange={(v) => void setImportProfile(v)}
         />
-      </label>
+      </Field>
       {profileGate.notice}
       {importProfileResolution.status === 'workspace' && (
         <small data-testid="ssp-import-profile-resolved">
@@ -443,7 +444,9 @@ export function SspEditorPage() {
       <p>
         <Link to="/ssps">← {t('landing_feature_ssps')}</Link>
       </p>
-      <h1>{isNew ? `➕ ${t('ssp_new')}` : `✎ ${t('ssp_edit_heading')}`}</h1>
+      <h1>
+        <Icon name={isNew ? 'add' : 'edit'} /> {t(isNew ? 'ssp_new' : 'ssp_edit_heading')}
+      </h1>
 
       <ArtifactTabs
         type="systemSecurityPlan"
@@ -470,7 +473,7 @@ export function SspEditorPage() {
 
       <div>
         <button type="button" data-testid="save-ssp" onClick={() => void save()} disabled={saving}>
-          💾 {t('common_save')}
+          <Icon name="save" /> {t('common_save')}
         </button>{' '}
         {!draft.metadata.title.trim() && <small>{t('cdef_title_required')}</small>}
         <DraftCompliancePanel report={draftCompliance} title={draft.metadata.title} />
