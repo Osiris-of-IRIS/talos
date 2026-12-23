@@ -145,7 +145,8 @@
       "securitySensitivityLevel": "hoch",
       "informationTypes": "Identitätsdaten",
       "vendorName": "Microsoft",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "S001"
     },
     {
       "assetId": "A009",
@@ -155,7 +156,8 @@
       "securitySensitivityLevel": "hoch",
       "informationTypes": "Kundendaten",
       "vendorName": "SAP",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "S005"
     },
     {
       "assetId": "S012",
@@ -171,7 +173,9 @@
       "serialNumber": "SN-S012",
       "physicalLocation": "Serverraum Bad Godesberg",
       "vendorName": "Supermicro",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R002",
+      "connectedTo": "N003"
     },
     {
       "assetId": "A018",
@@ -181,7 +185,8 @@
       "securitySensitivityLevel": "hoch",
       "informationTypes": "Backup-Daten",
       "vendorName": "Microsoft",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "S012"
     },
     {
       "assetId": "R012",
@@ -190,7 +195,8 @@
       "description": "Büros der Entwicklungsabteilung",
       "securitySensitivityLevel": "normal",
       "informationTypes": "Bürodokumente, Druckaufträge, E-Mail-Kommunikation, Entwicklungsdaten, Konstruktionsdaten, Quellcode, Technische Daten",
-      "physicalLocation": "Büros Entwicklungsabteilung, Beuel"
+      "physicalLocation": "Büros Entwicklungsabteilung, Beuel",
+      "locatedIn": "GB002"
     },
     {
       "assetId": "R011",
@@ -199,7 +205,8 @@
       "description": "Büros für Fertigung und Lager",
       "securitySensitivityLevel": "normal",
       "informationTypes": "Bürodokumente, Druckaufträge, E-Mail-Kommunikation, Einkaufsdaten, Produktionsdaten",
-      "physicalLocation": "Büros Fertigung/Lager, Beuel"
+      "physicalLocation": "Büros Fertigung/Lager, Beuel",
+      "locatedIn": "GB002"
     },
     {
       "assetId": "R003",
@@ -208,7 +215,8 @@
       "description": "Büros der IT-Abteilung",
       "securitySensitivityLevel": "normal",
       "informationTypes": "Bürodokumente, Dokumentation, Druckaufträge, E-Mail-Kommunikation, Identitäts- und Zugriffsdaten, Sicherheitsregeln, Support-Tickets, Systemdaten",
-      "physicalLocation": "Büros IT-Abteilung, Bad Godesberg"
+      "physicalLocation": "Büros IT-Abteilung, Bad Godesberg",
+      "locatedIn": "GB001"
     },
     {
       "assetId": "A032",
@@ -218,7 +226,8 @@
       "securitySensitivityLevel": "erhöht",
       "informationTypes": "Konstruktionsdaten",
       "vendorName": "SAP",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "C006, C007"
     },
     {
       "assetId": "A025",
@@ -228,7 +237,9 @@
       "securitySensitivityLevel": "normal",
       "informationTypes": "Chat-Nachrichten",
       "vendorName": "SAP",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "S004",
+      "usedBy": "U001"
     },
     {
       "assetId": "C008",
@@ -242,7 +253,9 @@
       "macAddress": "02:00:00:00:00:07",
       "physicalLocation": "Bad Godesberg",
       "vendorName": "Lenovo",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "GB001",
+      "connectedTo": "N003"
     },
     {
       "assetId": "C007",
@@ -256,7 +269,9 @@
       "macAddress": "02:00:00:00:00:06",
       "physicalLocation": "Bad Godesberg",
       "vendorName": "Dell",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R012",
+      "connectedTo": "N003"
     },
     {
       "assetId": "C006",
@@ -270,7 +285,9 @@
       "macAddress": "02:00:00:00:00:05",
       "physicalLocation": "Bad Godesberg",
       "vendorName": "HP",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R011",
+      "connectedTo": "N003"
     },
     {
       "assetId": "C001",
@@ -284,7 +301,9 @@
       "macAddress": "02:00:00:00:00:00",
       "physicalLocation": "Bad Godesberg",
       "vendorName": "Dell",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "GB001",
+      "connectedTo": "N003"
     },
     {
       "assetId": "C002",
@@ -298,7 +317,9 @@
       "macAddress": "02:00:00:00:00:01",
       "physicalLocation": "Bad Godesberg",
       "vendorName": "Lenovo",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "GB001",
+      "connectedTo": "N003"
     },
     {
       "assetId": "C004",
@@ -312,7 +333,9 @@
       "macAddress": "02:00:00:00:00:03",
       "physicalLocation": "Bad Godesberg",
       "vendorName": "Dell",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R003",
+      "connectedTo": "N003"
     },
     {
       "assetId": "C003",
@@ -326,7 +349,9 @@
       "macAddress": "02:00:00:00:00:02",
       "physicalLocation": "Bad Godesberg",
       "vendorName": "HP",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "GB001",
+      "connectedTo": "N003"
     },
     {
       "assetId": "C005",
@@ -340,7 +365,9 @@
       "macAddress": "02:00:00:00:00:04",
       "physicalLocation": "Bad Godesberg",
       "vendorName": "Lenovo",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "GB001",
+      "connectedTo": "N003"
     },
     {
       "assetId": "C009",
@@ -354,7 +381,9 @@
       "macAddress": "02:00:00:00:00:08",
       "physicalLocation": "Bad Godesberg",
       "vendorName": "HP",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R014",
+      "connectedTo": "N006"
     },
     {
       "assetId": "A030",
@@ -385,7 +414,8 @@
       "informationTypes": "Web-Inhalte",
       "vendorName": "Apache",
       "uri": "https://intranet.community-institute.internal/",
-      "isScanned": "no"
+      "isScanned": "no",
+      "locatedIn": "D003"
     },
     {
       "assetId": "S002",
@@ -401,7 +431,8 @@
       "serialNumber": "SN-S002",
       "physicalLocation": "Serverraum Bad Godesberg",
       "vendorName": "HPE ProLiant",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "runsOn": "S007"
     },
     {
       "assetId": "A020",
@@ -411,7 +442,8 @@
       "securitySensitivityLevel": "erhöht",
       "informationTypes": "Datenbank-Daten",
       "vendorName": "Oracle",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "S005, S006, S015"
     },
     {
       "assetId": "R019",
@@ -420,7 +452,8 @@
       "description": "Datenträgerarchiv",
       "securitySensitivityLevel": "erhöht",
       "informationTypes": "Backup-Daten, Dokumentation, Entwicklungsdaten, Finanzdaten, Geschäftsdokumente, Konstruktionsdaten, Kundendaten, Personaldaten, Strategische Informationen",
-      "physicalLocation": "Datenträgerarchiv, Bad Godesberg"
+      "physicalLocation": "Datenträgerarchiv, Bad Godesberg",
+      "locatedIn": "GB001"
     },
     {
       "assetId": "S006",
@@ -436,7 +469,9 @@
       "serialNumber": "SN-S006",
       "physicalLocation": "Serverraum Bad Godesberg",
       "vendorName": "Supermicro",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R002",
+      "connectedTo": "N003"
     },
     {
       "assetId": "S005",
@@ -452,7 +487,9 @@
       "serialNumber": "SN-S005",
       "physicalLocation": "Serverraum Bad Godesberg",
       "vendorName": "HPE ProLiant",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R002",
+      "connectedTo": "N003"
     },
     {
       "assetId": "S015",
@@ -468,7 +505,9 @@
       "serialNumber": "SN-S015",
       "physicalLocation": "Serverraum Bad Godesberg",
       "vendorName": "Supermicro",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R002",
+      "connectedTo": "N003"
     },
     {
       "assetId": "D001",
@@ -492,7 +531,8 @@
       "serialNumber": "SN-S001",
       "physicalLocation": "Serverraum Bad Godesberg",
       "vendorName": "Dell PowerEdge",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "runsOn": "S007"
     },
     {
       "assetId": "S003",
@@ -508,7 +548,8 @@
       "serialNumber": "SN-S003",
       "physicalLocation": "Serverraum Bad Godesberg",
       "vendorName": "Supermicro",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "runsOn": "S007"
     },
     {
       "assetId": "A013",
@@ -518,7 +559,8 @@
       "securitySensitivityLevel": "normal",
       "informationTypes": "Druckaufträge",
       "vendorName": "Microsoft",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "S003"
     },
     {
       "assetId": "A014",
@@ -528,7 +570,8 @@
       "securitySensitivityLevel": "normal",
       "informationTypes": "Druckaufträge",
       "vendorName": "Microsoft",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "S003"
     },
     {
       "assetId": "A002",
@@ -538,7 +581,9 @@
       "securitySensitivityLevel": "erhöht",
       "informationTypes": "E-Mail-Kommunikation",
       "vendorName": "Microsoft",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "C001, C002, C003, C004, C005, C006, C007, C008, C009, L001, L002, L003, L004, L005, L006, L007, L008, L009",
+      "usedBy": "U001"
     },
     {
       "assetId": "A005",
@@ -548,7 +593,8 @@
       "securitySensitivityLevel": "normal",
       "informationTypes": "Quellcode",
       "vendorName": "SAP",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "C007, L007"
     },
     {
       "assetId": "T002",
@@ -559,7 +605,8 @@
       "informationTypes": "Fax-Kommunikation",
       "physicalLocation": "Bad Godesberg",
       "vendorName": "Brother",
-      "isScanned": "no"
+      "isScanned": "no",
+      "locatedIn": "GB001"
     },
     {
       "assetId": "A008",
@@ -569,7 +616,8 @@
       "securitySensitivityLevel": "hoch",
       "informationTypes": "Finanzdaten",
       "vendorName": "SAP",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "S006"
     },
     {
       "assetId": "A015",
@@ -579,7 +627,8 @@
       "securitySensitivityLevel": "hoch",
       "informationTypes": "Sicherheitsregeln",
       "vendorName": "Microsoft",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "N002"
     },
     {
       "assetId": "N002",
@@ -593,7 +642,8 @@
       "serialNumber": "SN-N002",
       "physicalLocation": "Technikraum Bad Godesberg",
       "vendorName": "Ubiquiti",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R001"
     },
     {
       "assetId": "D002",
@@ -617,7 +667,8 @@
       "assetType": "service-provider",
       "description": "Industrie-Dienstleister",
       "securitySensitivityLevel": "normal",
-      "informationTypes": "Produktionsdaten, Produktionssteuerung"
+      "informationTypes": "Produktionsdaten, Produktionssteuerung",
+      "connectedTo": "S008"
     },
     {
       "assetId": "A021",
@@ -627,7 +678,9 @@
       "securitySensitivityLevel": "normal",
       "informationTypes": "Support-Tickets",
       "vendorName": "SAP",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "S011",
+      "usedBy": "U001"
     },
     {
       "assetId": "A022",
@@ -637,7 +690,9 @@
       "securitySensitivityLevel": "normal",
       "informationTypes": "Dokumentation",
       "vendorName": "SAP",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "S009",
+      "usedBy": "U001"
     },
     {
       "assetId": "S004",
@@ -653,7 +708,9 @@
       "serialNumber": "SN-S004",
       "physicalLocation": "Serverraum Bad Godesberg",
       "vendorName": "Dell PowerEdge",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R002",
+      "connectedTo": "N003"
     },
     {
       "assetId": "L008",
@@ -667,7 +724,9 @@
       "macAddress": "02:00:00:00:00:10",
       "physicalLocation": "Bad Godesberg",
       "vendorName": "Lenovo",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "GB001",
+      "connectedTo": "N008"
     },
     {
       "assetId": "L007",
@@ -681,7 +740,9 @@
       "macAddress": "02:00:00:00:00:0F",
       "physicalLocation": "Bad Godesberg",
       "vendorName": "Dell",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R012",
+      "connectedTo": "N008"
     },
     {
       "assetId": "L001",
@@ -695,7 +756,9 @@
       "macAddress": "02:00:00:00:00:09",
       "physicalLocation": "Bad Godesberg",
       "vendorName": "Dell",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "GB001",
+      "connectedTo": "N008"
     },
     {
       "assetId": "L002",
@@ -709,7 +772,9 @@
       "macAddress": "02:00:00:00:00:0A",
       "physicalLocation": "Bad Godesberg",
       "vendorName": "Lenovo",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "GB001",
+      "connectedTo": "N008"
     },
     {
       "assetId": "L004",
@@ -723,7 +788,9 @@
       "macAddress": "02:00:00:00:00:0C",
       "physicalLocation": "Bad Godesberg",
       "vendorName": "Dell",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R003",
+      "connectedTo": "N008"
     },
     {
       "assetId": "L003",
@@ -737,7 +804,9 @@
       "macAddress": "02:00:00:00:00:0B",
       "physicalLocation": "Bad Godesberg",
       "vendorName": "HP",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "GB001",
+      "connectedTo": "N008"
     },
     {
       "assetId": "L009",
@@ -751,7 +820,9 @@
       "macAddress": "02:00:00:00:00:11",
       "physicalLocation": "Bad Godesberg",
       "vendorName": "HP",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R014",
+      "connectedTo": "N006"
     },
     {
       "assetId": "L005",
@@ -765,7 +836,9 @@
       "macAddress": "02:00:00:00:00:0D",
       "physicalLocation": "Bad Godesberg",
       "vendorName": "Lenovo",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "GB001",
+      "connectedTo": "N008"
     },
     {
       "assetId": "L006",
@@ -779,7 +852,9 @@
       "macAddress": "02:00:00:00:00:0E",
       "physicalLocation": "Bad Godesberg",
       "vendorName": "HP",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R011",
+      "connectedTo": "N008"
     },
     {
       "assetId": "S014",
@@ -795,7 +870,8 @@
       "serialNumber": "SN-S014",
       "physicalLocation": "Serverraum Bad Godesberg",
       "vendorName": "HPE ProLiant",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "runsOn": "S010"
     },
     {
       "assetId": "A026",
@@ -805,7 +881,8 @@
       "securitySensitivityLevel": "erhöht",
       "informationTypes": "Geräteverwaltung",
       "vendorName": "Microsoft",
-      "isScanned": "no"
+      "isScanned": "no",
+      "locatedIn": "D002"
     },
     {
       "assetId": "A006",
@@ -815,7 +892,8 @@
       "securitySensitivityLevel": "hoch",
       "informationTypes": "Personaldaten",
       "vendorName": "SAP",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "S006"
     },
     {
       "assetId": "GB002",
@@ -833,7 +911,8 @@
       "description": "Produktionshalle",
       "securitySensitivityLevel": "normal",
       "informationTypes": "Konstruktionsdaten, Produktionsdaten, Produktionssteuerung",
-      "physicalLocation": "Produktionshalle, Beuel"
+      "physicalLocation": "Produktionshalle, Beuel",
+      "locatedIn": "GB002"
     },
     {
       "assetId": "A004",
@@ -843,7 +922,8 @@
       "securitySensitivityLevel": "erhöht",
       "informationTypes": "Produktionssteuerung",
       "vendorName": "SAP",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "S008"
     },
     {
       "assetId": "A027",
@@ -853,7 +933,9 @@
       "securitySensitivityLevel": "normal",
       "informationTypes": "ReCoBS-Daten",
       "vendorName": "SAP",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "N005",
+      "usedBy": "U001"
     },
     {
       "assetId": "N005",
@@ -867,7 +949,9 @@
       "serialNumber": "SN-N005",
       "physicalLocation": "Technikraum Bad Godesberg",
       "vendorName": "Fortinet",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R001",
+      "connectedTo": "N002"
     },
     {
       "assetId": "A007",
@@ -877,7 +961,9 @@
       "securitySensitivityLevel": "normal",
       "informationTypes": "Reisekosten",
       "vendorName": "SAP",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "S006",
+      "usedBy": "U001"
     },
     {
       "assetId": "N001",
@@ -891,7 +977,9 @@
       "serialNumber": "SN-N001",
       "physicalLocation": "Technikraum Bad Godesberg",
       "vendorName": "Fortinet",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R001",
+      "connectedTo": "N902, N002"
     },
     {
       "assetId": "N007",
@@ -905,7 +993,9 @@
       "serialNumber": "SN-N007",
       "physicalLocation": "Technikraum Bad Godesberg",
       "vendorName": "Juniper",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R018",
+      "connectedTo": "N902"
     },
     {
       "assetId": "N004",
@@ -919,7 +1009,9 @@
       "serialNumber": "SN-N004",
       "physicalLocation": "Technikraum Bad Godesberg",
       "vendorName": "Cisco",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R001",
+      "connectedTo": "N003"
     },
     {
       "assetId": "S008",
@@ -935,7 +1027,9 @@
       "serialNumber": "SN-S008",
       "physicalLocation": "Serverraum Beuel",
       "vendorName": "HPE ProLiant",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R009",
+      "connectedTo": "N003"
     },
     {
       "assetId": "R002",
@@ -944,7 +1038,8 @@
       "description": "Serverraum Bad Godesberg",
       "securitySensitivityLevel": "erhöht",
       "informationTypes": "Backup-Daten, Dokumentation, Druckaufträge, Finanzdaten, Geschäftsdaten, Identitäts- und Zugriffsdaten, Kommunikationsdaten, Kundendaten, Software-Updates, Support-Tickets, Systemdaten, Virtuelle Maschinen",
-      "physicalLocation": "Serverraum, Bad Godesberg"
+      "physicalLocation": "Serverraum, Bad Godesberg",
+      "locatedIn": "GB001"
     },
     {
       "assetId": "R009",
@@ -953,7 +1048,8 @@
       "description": "Serverraum Beuel",
       "securitySensitivityLevel": "erhöht",
       "informationTypes": "Backup-Daten, Produktionsdaten, Systemdaten",
-      "physicalLocation": "Serverraum, Beuel"
+      "physicalLocation": "Serverraum, Beuel",
+      "locatedIn": "GB002"
     },
     {
       "assetId": "A016",
@@ -963,7 +1059,8 @@
       "securitySensitivityLevel": "erhöht",
       "informationTypes": "Produktionsdaten",
       "vendorName": "SAP",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "S008"
     },
     {
       "assetId": "N006",
@@ -977,7 +1074,9 @@
       "serialNumber": "SN-N006",
       "physicalLocation": "Technikraum Bad Godesberg",
       "vendorName": "Ubiquiti",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R018",
+      "connectedTo": "N007"
     },
     {
       "assetId": "A011",
@@ -987,7 +1086,8 @@
       "securitySensitivityLevel": "erhöht",
       "informationTypes": "Systemdaten",
       "vendorName": "Microsoft",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "S015"
     },
     {
       "assetId": "R001",
@@ -996,7 +1096,8 @@
       "description": "Technikraum Bad Godesberg",
       "securitySensitivityLevel": "normal",
       "informationTypes": "Netzwerk-Verkehr, ReCoBS-Daten, Sicherheitsregeln, WLAN-Verkehr",
-      "physicalLocation": "Technikraum, Bad Godesberg"
+      "physicalLocation": "Technikraum, Bad Godesberg",
+      "locatedIn": "GB001"
     },
     {
       "assetId": "R010",
@@ -1005,7 +1106,8 @@
       "description": "Technikraum Beuel",
       "securitySensitivityLevel": "normal",
       "informationTypes": "Netzwerk-Verkehr, Telefonie, WLAN-Verkehr",
-      "physicalLocation": "Technikraum, Beuel"
+      "physicalLocation": "Technikraum, Beuel",
+      "locatedIn": "GB002"
     },
     {
       "assetId": "R018",
@@ -1014,7 +1116,8 @@
       "description": "Technikraum in Vertriebsbüros",
       "securitySensitivityLevel": "normal",
       "informationTypes": "Netzwerk-Verkehr, Telefonie",
-      "physicalLocation": "Technikraum Vertriebsbüros, Bad Godesberg"
+      "physicalLocation": "Technikraum Vertriebsbüros, Bad Godesberg",
+      "locatedIn": "R014"
     },
     {
       "assetId": "T001",
@@ -1025,7 +1128,9 @@
       "informationTypes": "Telefonie",
       "physicalLocation": "Bad Godesberg",
       "vendorName": "Avaya",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "GB001",
+      "connectedTo": "D004"
     },
     {
       "assetId": "D004",
@@ -1043,7 +1148,9 @@
       "securitySensitivityLevel": "normal",
       "informationTypes": "Bürodokumente",
       "vendorName": "Microsoft",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "C001, C002, C003, C004, C005, C006, C007, C008, C009, L001, L002, L003, L004, L005, L006, L007, L008, L009",
+      "usedBy": "U001"
     },
     {
       "assetId": "S011",
@@ -1059,7 +1166,8 @@
       "serialNumber": "SN-S011",
       "physicalLocation": "Serverraum Bad Godesberg",
       "vendorName": "HPE ProLiant",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "runsOn": "S010"
     },
     {
       "assetId": "A029",
@@ -1069,7 +1177,8 @@
       "securitySensitivityLevel": "normal",
       "informationTypes": "Software-Updates",
       "vendorName": "Microsoft",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "S014"
     },
     {
       "assetId": "A028",
@@ -1079,7 +1188,8 @@
       "securitySensitivityLevel": "normal",
       "informationTypes": "Software-Updates",
       "vendorName": "Microsoft",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "S013"
     },
     {
       "assetId": "R014",
@@ -1113,7 +1223,9 @@
       "serialNumber": "SN-S007",
       "physicalLocation": "Serverraum Bad Godesberg",
       "vendorName": "Dell PowerEdge",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R002",
+      "connectedTo": "N003"
     },
     {
       "assetId": "S010",
@@ -1129,7 +1241,9 @@
       "serialNumber": "SN-S010",
       "physicalLocation": "Serverraum Bad Godesberg",
       "vendorName": "Dell PowerEdge",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R002",
+      "connectedTo": "N003"
     },
     {
       "assetId": "A023",
@@ -1139,7 +1253,8 @@
       "securitySensitivityLevel": "erhöht",
       "informationTypes": "Virtuelle Maschinen",
       "vendorName": "VMware",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "S007, S010"
     },
     {
       "assetId": "A024",
@@ -1149,7 +1264,9 @@
       "securitySensitivityLevel": "normal",
       "informationTypes": "Sprachkommunikation",
       "vendorName": "Microsoft",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "S004",
+      "usedBy": "U001"
     },
     {
       "assetId": "D006",
@@ -1157,7 +1274,8 @@
       "assetType": "service-provider",
       "description": "VPN-Dienstleister",
       "securitySensitivityLevel": "erhöht",
-      "informationTypes": "Netzwerk-Verkehr"
+      "informationTypes": "Netzwerk-Verkehr",
+      "connectedTo": "N002"
     },
     {
       "assetId": "A003",
@@ -1167,7 +1285,9 @@
       "securitySensitivityLevel": "normal",
       "informationTypes": "Web-Zugriff",
       "vendorName": "Microsoft",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "C001, C002, C003, C004, C005, C006, C007, C008, C009, L001, L002, L003, L004, L005, L006, L007, L008, L009",
+      "usedBy": "U001"
     },
     {
       "assetId": "A019",
@@ -1178,7 +1298,8 @@
       "informationTypes": "Web-Inhalte",
       "vendorName": "Apache",
       "uri": "https://intranet.community-institute.internal/",
-      "isScanned": "no"
+      "isScanned": "no",
+      "locatedIn": "D003"
     },
     {
       "assetId": "S009",
@@ -1194,7 +1315,8 @@
       "serialNumber": "SN-S009",
       "physicalLocation": "Serverraum Bad Godesberg",
       "vendorName": "Supermicro",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "runsOn": "S010"
     },
     {
       "assetId": "S013",
@@ -1210,7 +1332,8 @@
       "serialNumber": "SN-S013",
       "physicalLocation": "Serverraum Bad Godesberg",
       "vendorName": "Dell PowerEdge",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "runsOn": "S010"
     },
     {
       "assetId": "N008",
@@ -1224,7 +1347,9 @@
       "serialNumber": "SN-N008",
       "physicalLocation": "Technikraum Bad Godesberg",
       "vendorName": "Cisco",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R001",
+      "connectedTo": "N003"
     },
     {
       "assetId": "A012",
@@ -1234,7 +1359,8 @@
       "securitySensitivityLevel": "erhöht",
       "informationTypes": "Geschäftsdokumente",
       "vendorName": "Microsoft",
-      "isScanned": "no"
+      "isScanned": "no",
+      "runsOn": "S002"
     },
     {
       "assetId": "N003",
@@ -1248,7 +1374,9 @@
       "serialNumber": "SN-N003",
       "physicalLocation": "Technikraum Bad Godesberg",
       "vendorName": "Juniper",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "locatedIn": "R001",
+      "connectedTo": "N002"
     },
     {
       "assetId": "N901",
@@ -1258,7 +1386,8 @@
       "securitySensitivityLevel": "hoch",
       "informationTypes": "Netzwerk-Verkehr",
       "physicalLocation": "Bad Godesberg und Beuel",
-      "isScanned": "yes"
+      "isScanned": "yes",
+      "connectedTo": "N003"
     },
     {
       "assetId": "N902",
@@ -1270,7 +1399,8 @@
       "ipv4Address": "203.0.113.10",
       "physicalLocation": "Technikraum Bad Godesberg",
       "vendorName": "Telfcom",
-      "isScanned": "no"
+      "isScanned": "no",
+      "connectedTo": "D004"
     },
     {
       "assetId": "U001",

@@ -1,6 +1,7 @@
 # ADR-0011: Symbols — the Icons and Signs TALOS Uses
 
 - **Status:** Approved
+  — amended by ADR-0091 (kinds of assets)
 - **Date:** 2026-07-02, rewritten 2026-12-23 as the one ADR about symbols (PO)
 - **Deciders:** Product owner (icon style "A", one ADR for all symbols), engineering (marked)
 - **Decision IDs:** ADR-0011 (references ADR-0010, ADR-0012, ADR-0052, ADR-0074)
@@ -18,6 +19,7 @@ Thin line icons, drawn with `<Icon name>`. The name says what it means in TALOS,
 | Icon | Lucide | Stands for |
 |---|---|---|
 | `dashboard` | `gauge` | Management dashboard |
+| `architecture` | `landmark` | Architecture |
 | `library` | `library` | BSI library |
 | `catalog` | `book-marked` | Catalog |
 | `profile` | `sliders-horizontal` | Profile |
@@ -31,6 +33,12 @@ Thin line icons, drawn with `<Icon name>`. The name says what it means in TALOS,
 | `results` | `clipboard-check` | Assessment results |
 | `poam` | `hammer` | POA&M |
 | `settings` | `settings` | Settings |
+| `room` | `door-open` | Asset: place |
+| `application` | `app-window` | Asset: application |
+| `network` | `network` | Asset: network |
+| `people` | `users` | Asset: people |
+| `service` | `handshake` | Asset: service provider |
+| `information` | `database` | Asset: data |
 | `profileAssistant` | `list-checks` | Assistant: profile |
 | `componentDefinitionAssistant` | `package-plus` | Assistant: component-definition |
 | `bootstrap` | `layers` | Assistant: SSP bootstrap |

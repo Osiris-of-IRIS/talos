@@ -15,7 +15,8 @@ hand-offs** (library fetch, external viewer).
   use; malformed/oversized files are rejected with a clear error `[ADR-0003, ADR-0004]`.
 - **External links & hand-off:** new tabs use `rel="noopener noreferrer"`; the external viewer
   receives only public URLs; no user data is sent off-device `[ADR-0008]`.
-- **Network egress:** only the read-only BSI fetches over HTTPS `[ADR-0005, ADR-0061, ADR-0070]`; no telemetry, no
+- **Notifications (ADR-0090):** opt-in; they name no weakness, as others may see the screen.
+- **Network egress:** only TALOS's own `version.json` and the read-only BSI fetches over HTTPS `[ADR-0005, ADR-0061, ADR-0070]`; no telemetry, no
   third-party analytics.
 - **Data privacy:** all user artifacts stay in the browser (IndexedDB); users are advised to
   export backups; no cloud sync `[ADR-0004]`.

@@ -35,6 +35,7 @@ describe('defaults', () => {
       expert: { showOscalDetails: false },
       documents: { versioning: 'timestamp' },
       views: { homepage: 'auto' },
+      notifications: { appUpdates: false, overdue: false },
     });
   });
 
@@ -61,6 +62,7 @@ describe('golden settings files', () => {
         expert: { showOscalDetails: true },
         documents: { versioning: 'autosemver' },
         views: { homepage: 'path' },
+        notifications: { appUpdates: false, overdue: false },
       },
     });
   });
@@ -95,6 +97,7 @@ describe('golden settings files', () => {
       expert: { showOscalDetails: false },
       documents: { versioning: 'timestamp' },
       views: { homepage: 'auto' },
+      notifications: { appUpdates: false, overdue: false },
     });
   });
 
@@ -271,6 +274,20 @@ describe('what the homepage shows (ADR-0081)', () => {
   });
   it.each([[{ homepage: 'circle' }, 'enum views.homepage'], ['x', 'type views']] as const)('%o is refused', (views, problem) => {
     const r = load(views);
+    expect(!r.ok && r.errors.map((e) => `${e.code} ${e.path}`)).toEqual([problem]);
+  });
+});
+
+describe('notifications (ADR-0090)', () => {
+  const load = (notifications: unknown) => validateUserSettings({ format: 'talos-user-settings', version: 1, notifications }, { source: 'file' });
+  it('are off unless the file says otherwise', () => {
+    for (const [given, expected] of [[undefined, [false, false]], [{}, [false, false]], [{ overdue: true }, [false, true]]] as const) {
+      const r = load(given);
+      expect(r.ok && [r.settings.notifications.appUpdates, r.settings.notifications.overdue]).toEqual(expected);
+    }
+  });
+  it.each([['on', 'type notifications'], [{ overdue: 'yes' }, 'type notifications.overdue']] as const)('%o is refused', (given, problem) => {
+    const r = load(given);
     expect(!r.ok && r.errors.map((e) => `${e.code} ${e.path}`)).toEqual([problem]);
   });
 });

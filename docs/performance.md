@@ -26,6 +26,10 @@ Decision IDs: ADR-0002, ADR-0074.
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
 
+## Release 0.44.0 (ADR-0090, ADR-0091, 2026-12-23)
+- Architecture page and the watch for news are lazy chunks. Tree and dependents of 5,000 assets < 0.4 s (TEST-ARCH-01); the lines are
+  measured once per layout, linear in assets and connections.
+
 ## Release 0.42.0 (ADR-0085–0087, 2026-12-23)
 - **App shell** 152.9 → **153.0 KB** gzip. SSP groups of a run: one SHA-1 per group and one transaction; linear in the SSPs.
 

@@ -23,6 +23,9 @@ This directory contains asset data for the example organization "Community Insti
      there's no asset-to-host mapping in this data; a service provider gets none of these, being
      an external party): `ipv4-address`, `ipv6-address`, `fqdn`, `netbios-name`, `mac-address`,
      `serial-number`, `physical-location`, `vendor-name`, `uri`, `is-scanned`.
+   - Relations (ADR-0091): `located-in`, `runs-on`, `connected-to`, `used-by`. From BSI's description: rooms, virtual servers and
+     their hosts, database servers, staff using applications. Plausible additions: connections of the network components and
+     clients, departments' devices in their offices, what the providers host.
    - Includes:
      - 18 Desktop PCs (C001-C009, organized by department)
      - 18 Laptops (L001-L009, organized by department)

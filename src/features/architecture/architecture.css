@@ -1,0 +1,435 @@
+/* The drawing of the organization (ADR-0091). Buildings are temples: a pediment, columns at the sides, steps below. */
+.architecture {
+  --arch-done: var(--color-ok);
+  max-width: none;
+}
+
+/* Not the spacing of the sections of a text. */
+.arch-stage section {
+  margin: 0;
+}
+
+.arch-stage {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.arch-drawing {
+  position: relative;
+  min-width: 0;
+}
+
+.arch-lines {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.arch-line {
+  fill: none;
+  stroke: var(--color-accent-bronze);
+  stroke-width: 1.2;
+  opacity: 0.22;
+}
+
+.arch-stage--chosen .arch-line {
+  opacity: 0.07;
+}
+
+.arch-stage--chosen .arch-line--bright {
+  stroke: var(--color-catalog);
+  stroke-width: 2.4;
+  stroke-dasharray: 7 6;
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arch-line--bright {
+    animation: arch-flow 1.2s linear infinite;
+    animation-iteration-count: 5;
+  }
+
+  .arch-asset,
+  .arch-room {
+    transition: opacity 0.25s;
+  }
+}
+
+@keyframes arch-flow {
+  to {
+    stroke-dashoffset: -26;
+  }
+}
+
+.arch-elsewhere,
+.arch-rooms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.arch-elsewhere {
+  margin-bottom: 2rem;
+}
+
+/* Small rooms fill the gaps beside a large one. */
+.arch-rooms {
+  grid-auto-flow: dense;
+}
+
+.arch-elsewhere h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.arch-sites {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.arch-site {
+  padding: 0 1.4rem 1.2rem;
+  border: solid var(--color-border-strong);
+  border-width: 0 0.55rem 0.4rem;
+  border-image: repeating-linear-gradient(90deg, var(--color-border-strong) 0 0.12rem, var(--color-border) 0.12rem 0.24rem) 9;
+  background: var(--color-bg-elevated);
+  box-shadow: 0 0.5rem 0 -0.1rem var(--color-border), 0 10px 26px var(--color-shadow);
+}
+
+.arch-site > .arch-heading {
+  margin: 0 -1.95rem 1.2rem;
+  padding: 2.6rem 1rem 0.7rem;
+  background: var(--color-bg);
+  border-bottom: 3px solid var(--color-border-strong);
+  text-align: center;
+  position: relative;
+}
+
+/* The pediment. */
+.arch-site > .arch-heading::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1.95rem;
+  background: linear-gradient(var(--color-accent-bronze-bright), var(--color-border-strong));
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.arch-heading h2,
+.arch-heading h3 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.1rem;
+}
+
+.arch-heading h3 {
+  font-size: 0.95rem;
+}
+
+.arch-heading p {
+  margin: 0.15rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+}
+
+.arch-place {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted var(--color-border-strong);
+  text-underline-offset: 0.25em;
+}
+
+.arch-place[data-state='chosen'],
+.arch-place[data-state='found'],
+.arch-place[data-state='dependent'] {
+  text-decoration: underline 2px var(--color-catalog);
+}
+
+.arch-room {
+  min-width: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+}
+
+.arch-room--open {
+  border-style: dashed;
+  background: none;
+}
+
+.arch-room .arch-room {
+  margin-top: 0.7rem;
+}
+
+.arch-tiles {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.arch-heading + .arch-tiles {
+  margin-top: 0.6rem;
+}
+
+/* Rooms with much in them get the whole width, so the building stays low. */
+.arch-room:has(> .arch-tiles > :nth-child(7)) {
+  grid-column: 1 / -1;
+}
+
+.arch-room:has(> .arch-tiles > :nth-child(7)) > .arch-tiles {
+  display: block;
+  columns: 15rem;
+  column-gap: 0.6rem;
+}
+
+.arch-room:has(> .arch-tiles > :nth-child(7)) > .arch-tiles > .arch-tile {
+  margin-bottom: 0.6rem;
+  break-inside: avoid;
+}
+
+.arch-tile {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg-elevated);
+}
+
+.arch-asset,
+.arch-place {
+  scroll-margin-top: 7rem;
+}
+
+.arch-asset {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  box-shadow: none;
+  color: var(--color-text);
+  font-size: 0.86rem;
+  text-align: left;
+}
+
+.arch-asset .icon {
+  flex: none;
+  color: var(--color-accent-bronze);
+}
+
+.arch-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.arch-value {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.arch-asset[data-overdue='true'] :is(.arch-value, .arch-value .icon) {
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+.arch-inside {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0 0.4rem 0.4rem;
+  padding: 0.3rem 0 0 0.5rem;
+  border-left: 2px solid var(--color-border);
+}
+
+.arch-inside > .arch-tile {
+  flex: 1 1 100%;
+}
+
+/* Applications are small and stand side by side. */
+.arch-inside > .arch-asset {
+  width: auto;
+  max-width: 100%;
+  padding: 0.08rem 0.4rem;
+  border-color: var(--color-border);
+  gap: 0.3rem;
+  font-size: 0.78rem;
+}
+
+.arch-inside > .arch-asset .arch-share-none,
+.arch-inside > .arch-asset .arch-share:has(.arch-share-none) {
+  display: none;
+}
+
+.arch-inside > .arch-asset[data-state='dependent'] {
+  border-color: var(--color-assessment);
+}
+
+.arch-inside > .arch-asset:is([data-state='found'], [data-state='connected']) {
+  border-color: var(--color-catalog);
+}
+
+.arch-inside > .arch-asset[data-state='chosen'] {
+  border-color: var(--color-accent-bronze);
+}
+
+.arch-more {
+  justify-self: start;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.78rem;
+}
+
+.arch-share {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  transform: rotate(-90deg);
+}
+
+.arch-share circle {
+  fill: none;
+  stroke-width: 7;
+}
+
+.arch-share-rest {
+  stroke: var(--color-border);
+}
+
+.arch-share-none {
+  stroke: var(--color-border-strong);
+  stroke-width: 2;
+  stroke-dasharray: 5 7;
+}
+
+.arch-share-done {
+  stroke: var(--arch-done);
+}
+
+.arch-asset[data-state='dim'] {
+  opacity: 0.38;
+}
+
+.arch-asset[data-state='chosen'] {
+  border-color: var(--color-accent-bronze);
+  background: var(--color-accent-bronze);
+  color: var(--color-bg-elevated);
+  font-weight: 600;
+}
+
+.arch-asset[data-state='chosen'][data-overdue] :is(.icon, .arch-value, .arch-value .icon) {
+  color: inherit;
+}
+
+.arch-asset[data-state='dependent'] {
+  border-color: var(--color-assessment);
+  background: color-mix(in srgb, var(--color-assessment) 16%, transparent);
+}
+
+.arch-asset[data-state='connected'] {
+  border: 1px dashed var(--color-catalog);
+}
+
+.arch-asset[data-state='found'] {
+  border-color: var(--color-catalog);
+  background: color-mix(in srgb, var(--color-catalog) 14%, transparent);
+}
+
+.arch-panel {
+  position: sticky;
+  top: 5rem;
+  max-height: calc(100vh - 6rem);
+  overflow: auto;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-bg-elevated);
+  box-shadow: 0 8px 24px var(--color-shadow);
+}
+
+.arch-panel header {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+  align-items: start;
+}
+
+.arch-panel h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.15rem;
+}
+
+.arch-panel h3 {
+  margin: 0.8rem 0 0.3rem;
+  font-size: 0.9rem;
+}
+
+.arch-figures {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.2rem 0.9rem;
+}
+
+.arch-figures dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.arch-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arch-ways button {
+  padding: 0.2rem 0.55rem;
+  font-size: 0.83rem;
+  text-align: left;
+}
+
+@media (min-width: 1000px) {
+  .arch-stage--chosen {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+}
+
+/* No room beside the drawing: a sheet from below, so the drawing stays where it is. */
+@media (max-width: 999px) {
+  .arch-panel {
+    position: fixed;
+    z-index: 5;
+    inset: auto 0 0;
+    max-height: 55vh;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  .arch-stage--chosen {
+    padding-bottom: 55vh;
+  }
+
+  .arch-site {
+    padding-inline: 0.7rem;
+  }
+
+  .arch-site > .arch-heading {
+    margin-inline: -1.25rem;
+  }
+}

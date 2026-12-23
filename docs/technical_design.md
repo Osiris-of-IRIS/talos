@@ -364,6 +364,10 @@ flowchart LR
 - **Ring (ADR-0076):** `posture.ts` (pure) turns coverage and assessment into segments (SSPs, above 24 SSP groups) and figures;
   `src/shared/ring/` draws them as SVG (`geometry.ts` pure, `AstrolabeRing.tsx`, `exportPng.ts`), without Recharts, so other
   pages can use it.
+- **Architecture (ADR-0091):** `src/features/architecture/`: `model.ts` (pure: assets → tree of places and hosts, connections, dependents, state)
+  → `Drawing.tsx` (elements), `Connections.tsx` (SVG lines, measured), `AssetPanel.tsx` (facts, relations and their editor). Kinds: `src/data/assetKinds.ts`.
+- **Notifications (ADR-0090):** `src/features/notifications/watch.ts` looks for a newer `version.json` and overdue POA&M items while TALOS is open;
+  `src/data/notificationLog.ts` remembers what was told.
 - **Star clusters (ADR-0080):** `groupStars.ts` counts, `src/shared/starCluster.ts` draws for catalog page and starchart; `src/data/practices.ts`
   says which of BSI's practices a group is; `<StarchartLink>` opens the starchart from a page and remembers the way back.
 - **State of an SSP (ADR-0078):** `useSspState.ts` takes the numbers of one SSP from `useDashboardData`; `<SspStatePanel>` shows them above
@@ -495,6 +499,7 @@ interface UserSettings {            // src/models/userSettings.ts, USER_SETTINGS
   expert: { showOscalDetails: boolean };     // default false                        (ADR-0066)
   documents: { versioning: 'timestamp' | 'autosemver' | 'manual' };               // (ADR-0072)
   views: { homepage: 'auto' | 'path' | 'state' }; // default 'auto'                  (ADR-0081)
+  notifications: { appUpdates: boolean; overdue: boolean }; // default false         (ADR-0090)
 }
 ```
 

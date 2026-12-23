@@ -20,6 +20,8 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0091 # architecture view
+  - ADR-0090 # browser notifications
   - ADR-0089 # capabilities and all alters
   - ADR-0088 # BSI's data model
   - ADR-0087 # SSP groups made by the bootstrap assistant
@@ -1767,6 +1769,51 @@ suites:
     status: implemented
     feature: IMPL-001
     adr_refs: [ADR-0001, ADR-0088, ADR-0089]
+
+  - id: TEST-NOTIFY-01
+    title: "Notifications: off by default, permission, a newer release, overdue POA&M items, each told once also with two tabs, no weakness named"
+    file: tests/features/notifications.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0004, ADR-0041, ADR-0090]
+
+  - id: TEST-NOTIFY-E2E-01
+    title: "E2E: switch on, the server tells its version, a new release is told once and shown"
+    file: tests/e2e/notifications.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0090]
+
+  - id: TEST-ARCH-01
+    title: "Architecture: tree of places and hosts without losing an asset, dependents, state by SSP, relations edited and in CSV, example, speed"
+    file: tests/features/architecture/model.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0031, ADR-0091]
+
+  - id: TEST-ARCH-02
+    title: "Architecture page: example, chosen asset and what depends on it, network, data search, three views, relations stored"
+    file: tests/features/architecture/architecturePage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0091]
+
+  - id: TEST-ARCH-E2E-01
+    title: "E2E: from the example to a server, its dependents and its SSP; fits a phone"
+    file: tests/e2e/architecture.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0091]
 
   - id: TEST-REF-01
     title: "Shared reference resolver (pure, real BSI shapes + bundled index): tiers document-id, root uuid, path (relative rlink vs. library path, BSI raw URL, file name), title; workspace before library; ambiguity listed; media-type narrows profile/catalog sharing a document-id; external and unresolved"

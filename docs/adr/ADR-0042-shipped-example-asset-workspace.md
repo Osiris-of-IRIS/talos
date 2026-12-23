@@ -2,6 +2,7 @@
 
 - **Status:** Approved — amended by ADR-0081 (the example fetches documents from the BSI library)
   — amended on 2026-12-23 by the PO (the example organization is called Community Institute Auckland; RECPLAST is the name of BSI's own example)
+  — amended by ADR-0091 (the example has relations)
 - **Date:** 2026-12-05
 - **Deciders:** Product owner (ticket #4: button, shipped file, "ask replace or merge", no
   duplicates, align with the golden mapping), engineering (merge semantics, packaging,

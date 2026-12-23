@@ -9,6 +9,7 @@ import { ToastProvider } from '@/shared/toast';
 import { BsiFindingsProvider } from '@/features/shared/bsiRules/BsiFindingsProvider';
 import { PageLoadBoundary } from './PageLoadBoundary';
 import { UpdateNotice } from './UpdateNotice';
+import { NotificationWatch } from '@/features/notifications/NotificationWatch';
 import { Sidebar } from './Sidebar';
 import { SettingsLink } from './SettingsLink';
 import { LandingPage } from './LandingPage';
@@ -50,6 +51,7 @@ const PoamEditorPage = page(() => import('@/features/poams/PoamEditorPage'), 'Po
 const MappingsListPage = page(() => import('@/features/mappings/MappingsListPage'), 'MappingsListPage');
 const MappingDetailPage = page(() => import('@/features/mappings/MappingDetailPage'), 'MappingDetailPage');
 const StarchartPage = page(() => import('@/features/starchart/StarchartPage'), 'StarchartPage');
+const ArchitecturePage = page(() => import('@/features/architecture/ArchitecturePage'), 'ArchitecturePage');
 const DashboardPage = page(() => import('@/features/dashboard/DashboardPage'), 'DashboardPage');
 
 export function App() {
@@ -58,6 +60,7 @@ export function App() {
   return (
     <I18nProvider>
       <UpdateNotice />
+      <NotificationWatch />
       <ToastProvider>
         <BsiFindingsProvider>
           {/* No transitions: while a page loads, the previous one must not stay clickable (ADR-0074 §3). */}
@@ -108,6 +111,7 @@ export function App() {
                       <Route path="/assets" element={<AssetsListPage />} />
                       <Route path="/bootstrap" element={<BootstrapAssistantPage />} />
                       <Route path="/settings" element={<SettingsPage />} />
+                      <Route path="/architecture" element={<ArchitecturePage />} />
                       <Route path="/dashboard" element={<DashboardPage />} />
                     </Routes>
                   </Suspense>

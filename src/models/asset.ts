@@ -6,6 +6,7 @@
  * (`tests/data/golden/community-institute`), which is itself the canonical three-file CSV format:
  * `asset_types.csv`, `assets.csv`, `mappings.csv` — plus a bespoke combined-JSON alternative.
  */
+import { parseCommaList } from '@/data/commaList';
 import { parseCsv } from '@/data/csvParse';
 import { stringifyCsv } from '@/data/csvStringify';
 
@@ -26,6 +27,10 @@ const ASSETS_CSV_HEADER = [
   'vendor-name',
   'uri',
   'is-scanned',
+  'located-in',
+  'runs-on',
+  'connected-to',
+  'used-by',
 ];
 
 export interface AssetType {
@@ -67,7 +72,17 @@ export interface Asset {
   uri?: string;
   /** `'yes'` | `'no'` — matches the `is-scanned` prop's allowed values. */
   isScanned?: string;
+  /** Relations to other assets (ADR-0091), each a comma-separated list of `assetId`s like `informationTypes`. `locatedIn` is one:
+   * the room or building, or the provider who hosts it. */
+  locatedIn?: string;
+  runsOn?: string;
+  /** Goes both ways; said at one of the two. */
+  connectedTo?: string;
+  usedBy?: string;
 }
+
+export const ASSET_RELATIONS = ['locatedIn', 'runsOn', 'connectedTo', 'usedBy'] as const;
+export type AssetRelation = (typeof ASSET_RELATIONS)[number];
 
 export interface AssetWorkspace {
   assetTypes: AssetType[];
@@ -126,6 +141,10 @@ export function parseAssetsCsv(text: string): Asset[] {
       vendorName: optionalField(row, 'vendor-name'),
       uri: optionalField(row, 'uri'),
       isScanned: optionalField(row, 'is-scanned'),
+      locatedIn: optionalField(row, 'located-in'),
+      runsOn: optionalField(row, 'runs-on'),
+      connectedTo: optionalField(row, 'connected-to'),
+      usedBy: optionalField(row, 'used-by'),
     };
   });
 }
@@ -151,6 +170,10 @@ export function serializeAssetsCsv(assets: Asset[]): string {
       'vendor-name': a.vendorName ?? '',
       uri: a.uri ?? '',
       'is-scanned': a.isScanned ?? '',
+      'located-in': a.locatedIn ?? '',
+      'runs-on': a.runsOn ?? '',
+      'connected-to': a.connectedTo ?? '',
+      'used-by': a.usedBy ?? '',
     })),
   );
 }
@@ -175,12 +198,21 @@ export function applyAssetTypeMappings(types: AssetType[], mappings: Map<string,
   });
 }
 
-/** Cross-check every asset references a known asset type; returns human-readable problem strings. */
+/** The ids an asset names for a relation. */
+export const relatedIds = (asset: Asset, relation: AssetRelation): string[] => parseCommaList(asset[relation] ?? '');
+
+/** Cross-check every asset references a known asset type and known assets; returns human-readable problem strings. */
 export function crossCheckAssets(assets: Asset[], types: AssetType[]): string[] {
   const known = new Set(types.map((t) => t.uuid));
-  return assets
+  const ids = new Set(assets.map((a) => a.assetId));
+  const relations = assets.flatMap((a) => {
+    const unknown = ASSET_RELATIONS.flatMap((r) => relatedIds(a, r)).filter((id) => !ids.has(id));
+    return unknown.length > 0 ? [`Asset "${a.assetId}" (${a.name}) is related to unknown assets: ${unknown.join(', ')}.`] : [];
+  });
+  const unknownTypes = assets
     .filter((a) => !known.has(a.assetType))
     .map((a) => `Asset "${a.assetId}" (${a.name}) references unknown asset type "${a.assetType}".`);
+  return [...unknownTypes, ...relations];
 }
 
 /**

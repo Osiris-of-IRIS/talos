@@ -55,10 +55,8 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 - [x] **Example organization renamed (S).** **Done** (ADR-0042, v0.42.0; PO 2026-12-23): RECPLAST is the name of BSI's own example; ours is the Community Institute Auckland.
 - [x] **Automatic SSP groups (M).** **Done** (ADR-0087, v0.42.0): BSI-style by top category, NIST-style by profile, asset types within; re-runs keep what the user changed; the example has them too. TEST-BOOTSTRAP-13.
 - [x] **Profile assistant (S).** **Done** (ADR-0086, v0.42.0): aligned fields, scope in one group, "(optional)", the button names what is missing. TEST-PROF-06.
-- [ ] Organisational Architecture visualization (L): We save information about rooms, the systems in them, the applications on them, the network between them, the personel groups and the data. The goal is to create a beautiful visualization that users can use to explore their organizations architecture and their security stance (from SSP implementations and assessment results).   
-- [ ] use browser notification system to notify on
-  (1) app updates
-  (2) on overdue artifacts (only notify once)
+- [x] **Architecture view (L).** **Done** (ADR-0091, v0.44.0): relations of assets, buildings with what is in them, state of the SSPs, what depends on an asset, where data is. TEST-ARCH-01/02.
+- [x] **Browser notifications (S–M).** **Done** (ADR-0090, v0.44.0): new release and overdue POA&M items, each once, opt-in. TEST-NOTIFY-01.
 - [ ] LLM integration: The goal is to integrate LLM use into the app. User should be able to use Claude, Codex or local Ollama to
       (1) search and find existing artifacts and their data, including assets
       (2) CRUD and update artifacts content
@@ -78,7 +76,7 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
   `informationTypes.ts`): make them codes with parameters, so that the rules of ADR-0085 cover the texts. Part of the localization sweep below.
 
 **Order and answers** (PO, 2026-12-23): v0.43.0 (done) BSI data model (without changing the TALOS namespace of ADR-0045: BSI will relax its rule), duplicate ids and
-`oscal-version` (rest of "validator's rules"), capability editor, OSCAL alters · v0.44.0 notifications (opt-in, POA&M deadlines, only while TALOS is open),
+`oscal-version` (rest of "validator's rules"), capability editor, OSCAL alters · v0.44.0 (done) notifications (opt-in, POA&M deadlines, only while TALOS is open),
 architecture view (relations of assets by import and small editor; older environment zips need not load) · v0.45.0 AI and assessment tools: prototype and threat model
 first, then a new approval (Claude Code and Codex through a local companion, Ollama directly; proposals only; one documented format).
 

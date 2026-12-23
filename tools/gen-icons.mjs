@@ -10,6 +10,7 @@ import { join } from 'node:path';
 const ICONS = {
   // features
   dashboard: 'gauge',
+  architecture: 'landmark',
   library: 'library',
   catalog: 'book-marked',
   profile: 'sliders-horizontal',
@@ -23,6 +24,13 @@ const ICONS = {
   results: 'clipboard-check',
   poam: 'hammer',
   settings: 'settings',
+  // kinds of assets
+  room: 'door-open',
+  application: 'app-window',
+  network: 'network',
+  people: 'users',
+  service: 'handshake',
+  information: 'database',
   // assistants
   profileAssistant: 'list-checks',
   componentDefinitionAssistant: 'package-plus',

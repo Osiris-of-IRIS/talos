@@ -367,6 +367,15 @@ export function poamResults(
   return findReferencedById({ href, backMatter: poam.backMatter }, results);
 }
 
+/** Items that are not closed although their deadline has passed. */
+export function overdueItems(poam: PlanOfActionAndMilestones, today: string): { key: string; due: string }[] {
+  return poam.poamItems.flatMap((item, i) => {
+    const risk = riskOf(poam, item);
+    const due = risk?.deadline?.slice(0, 10);
+    return risk && risk.status !== 'closed' && due && due < today ? [{ key: item.uuid ?? itemKey(item, i), due }] : [];
+  });
+}
+
 export interface PoamSummary {
   total: number;
   closed: number;
@@ -382,9 +391,7 @@ export function poamSummary(
 ): PoamSummary {
   const risks = poam.poamItems.map((item) => riskOf(poam, item));
   const closed = risks.filter((r) => r?.status === 'closed').length;
-  const overdue = risks.filter(
-    (r) => r && r.status !== 'closed' && r.deadline && r.deadline.slice(0, 10) < today,
-  ).length;
+  const overdue = overdueItems(poam, today).length;
   return { total: poam.poamItems.length, closed, open: poam.poamItems.length - closed, overdue };
 }
 

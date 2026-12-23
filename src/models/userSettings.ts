@@ -2,7 +2,7 @@
  * User settings (ADR-0041): the one typed schema for every per-user preference TALOS keeps —
  * language (ADR-0012), theme (ADR-0020), the default creator identity (ADR-0033, ADR-0019) and the
  * SSP `this-system` default component (ADR-0023 amendment) and how many months an assessment counts as
- * current (ADR-0060), the OSCAL expert option (ADR-0066) the version strategy (ADR-0072) and what the homepage shows (ADR-0081). Pure: defaults, migration of older
+ * current (ADR-0060), the OSCAL expert option (ADR-0066) the version strategy (ADR-0072), what the homepage shows (ADR-0081) and browser notifications (ADR-0090). Pure: defaults, migration of older
  * versions, validation with structured problems (localized by src/shared/settingsMessages.ts) and
  * the downloadable/uploadable JSON file format. Persistence, caching, logging and metrics live in
  * src/data/userSettingsStore.ts.
@@ -73,6 +73,13 @@ export interface ViewSettings {
   homepage: HomepageView;
 }
 
+/** Browser notifications (ADR-0090), off until the user agrees. */
+export interface NotificationSettings {
+  appUpdates: boolean;
+  /** POA&M items past their deadline. */
+  overdue: boolean;
+}
+
 export interface UserSettings {
   version: typeof USER_SETTINGS_VERSION;
   language: SettingsLanguage;
@@ -83,6 +90,7 @@ export interface UserSettings {
   expert: ExpertSettings;
   documents: DocumentSettings;
   views: ViewSettings;
+  notifications: NotificationSettings;
 }
 
 export interface SettingsDefaultsEnv {
@@ -103,6 +111,7 @@ export function defaultUserSettings(env: SettingsDefaultsEnv = {}): UserSettings
     expert: { showOscalDetails: false },
     documents: { versioning: 'timestamp' },
     views: { homepage: 'auto' },
+    notifications: { appUpdates: false, overdue: false },
   };
 }
 
@@ -227,11 +236,12 @@ function unknownKeys(obj: Json, known: readonly string[], prefix: string, out: S
   }
 }
 
-const TOP_KEYS = ['key', 'format', 'version', 'exportedAt', 'language', 'theme', 'creator', 'ssp', 'assessment', 'expert', 'documents', 'views'] as const;
+const TOP_KEYS = ['key', 'format', 'version', 'exportedAt', 'language', 'theme', 'creator', 'ssp', 'assessment', 'expert', 'documents', 'views', 'notifications'] as const;
 const ASSESSMENT_KEYS = ['currentForMonths'] as const;
 const EXPERT_KEYS = ['showOscalDetails'] as const;
 const DOCUMENTS_KEYS = ['versioning'] as const;
 const VIEWS_KEYS = ['homepage'] as const;
+const NOTIFICATIONS_KEYS = ['appUpdates', 'overdue'] as const;
 const CREATOR_KEYS = ['name', 'email', 'uuid'] as const;
 const SSP_KEYS = ['seedThisSystemComponent'] as const;
 
@@ -361,8 +371,23 @@ export function validateUserSettings(input: unknown, options: ValidateOptions): 
     }
   }
 
+  const notifications = { ...defaults.notifications };
+  if ('notifications' in v1 && v1.notifications !== undefined && v1.notifications !== null) {
+    if (!isPlainObject(v1.notifications)) {
+      errors.push(problem('type', 'notifications', { expected: 'object' }));
+    } else {
+      unknownKeys(v1.notifications, NOTIFICATIONS_KEYS, 'notifications', warnings);
+      for (const key of NOTIFICATIONS_KEYS) {
+        const on = v1.notifications[key];
+        if (on === undefined || on === null) continue;
+        if (typeof on !== 'boolean') errors.push(problem('type', `notifications.${key}`, { expected: 'boolean' }));
+        else notifications[key] = on;
+      }
+    }
+  }
+
   if (errors.length > 0) return { ok: false, errors };
-  const settings: UserSettings = { version: USER_SETTINGS_VERSION, language, theme, creator, ssp, assessment, expert, documents, views };
+  const settings: UserSettings = { version: USER_SETTINGS_VERSION, language, theme, creator, ssp, assessment, expert, documents, views, notifications };
   return version < USER_SETTINGS_VERSION
     ? { ok: true, settings, warnings, migratedFrom: version }
     : { ok: true, settings, warnings };
@@ -396,6 +421,7 @@ export function serializeUserSettingsFile(settings: UserSettings, exportedAt: st
     expert: { ...settings.expert },
     documents: { ...settings.documents },
     views: { ...settings.views },
+    notifications: { ...settings.notifications },
   };
   return JSON.stringify(doc, null, 2);
 }

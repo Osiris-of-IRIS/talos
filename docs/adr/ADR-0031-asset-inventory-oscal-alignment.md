@@ -1,6 +1,7 @@
 # ADR-0031: Asset Inventory Data Structure — OSCAL Alignment & Inventory-Item Generation
 
 - **Status:** Approved
+  — amended by ADR-0091 (relations of assets)
 - **Date:** 2026-07-09
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0031 (references ADR-0003, ADR-0004, ADR-0007, ADR-0017, ADR-0023, ADR-0026, ADR-0027)

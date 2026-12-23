@@ -1,6 +1,7 @@
 # ADR-0004: Client-Side Persistence (IndexedDB + File I/O)
 
 - **Status:** Approved
+  — amended by ADR-0090 (what the user was told)
 - **Date:** 2026-07-02
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0004

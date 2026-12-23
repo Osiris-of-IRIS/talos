@@ -27,6 +27,7 @@ import { useToast } from '@/shared/toast';
 import { useUserSettingsState } from '@/shared/useUserSettings';
 import { formatSettingsProblem } from '@/shared/settingsMessages';
 import { VersionStrategySelect } from '@/features/shared/VersionStrategySelect';
+import { NotificationSettings } from '@/features/notifications/NotificationSettings';
 import { Icon } from '@/shared/icon/Icon';
 import { Field } from '@/shared/form/Field';
 import { AssessmentMonthsField } from './AssessmentMonthsField';
@@ -292,6 +293,8 @@ export function SettingsPage() {
           <small>{t('settings_assessment_months_hint')}</small>
         </p>
       </fieldset>
+
+      <NotificationSettings value={settings.notifications} onChange={(notifications) => void change((s) => ({ ...s, notifications }))} />
 
       <fieldset>
         <legend>{t('settings_file_legend')}</legend>

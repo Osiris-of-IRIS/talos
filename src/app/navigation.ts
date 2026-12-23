@@ -55,7 +55,7 @@ export function navigationGroups(hasAssets: boolean): FeatureGroup[] {
       layer: 'Overview',
       titleKey: 'home_overview',
       descriptionKey: 'home_overview_desc',
-      features: [feature('dashboard', '/dashboard', 'dashboard')],
+      features: [feature('dashboard', '/dashboard', 'dashboard'), feature('architecture', '/architecture', 'architecture')],
       actions: [],
     },
     {

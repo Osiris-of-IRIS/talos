@@ -3,6 +3,10 @@
 Decision IDs: ADR-0002 (deploy), ADR-0005 (library), ADR-0001 (CI). TALOS is a static site —
 "operations" means build/deploy, the library manifest, and client-side observability.
 
+## A new release
+The build writes `version.json` from `package.json`; open tabs compare it with their own version (ADR-0090). Raise the version with every
+release, or nobody is told.
+
 ## Build & deploy
 - **Dedicated `talos` GitHub repo**, GitHub Pages, Vite `base: '/talos/'`.
 - GitHub Actions (ADR-0048): `.github/workflows/ci.yml` checks every pull request and branch

@@ -94,6 +94,8 @@ the order decisions were made.
 | [ADR-0087](adr/ADR-0087-bootstrap-ssp-groups.md) | SSP Groups Made by the Bootstrap Assistant | Approved — amends ADR-0037, ADR-0053, ADR-0063 | ADR-0087 |
 | [ADR-0088](adr/ADR-0088-bsi-data-model.md) | BSI's Data Model — the Missing Scope Fields, Unique Ids, Released OSCAL Versions | Approved — amends ADR-0007, ADR-0040, ADR-0069 | ADR-0088 |
 | [ADR-0089](adr/ADR-0089-capabilities-and-all-alters.md) | Capabilities Are Edited, and Every OSCAL Alter | Approved — amends ADR-0047 | ADR-0089 |
+| [ADR-0090](adr/ADR-0090-browser-notifications.md) | Browser Notifications — a New Release and Overdue POA&M Items | Approved — amends ADR-0004, ADR-0041 | ADR-0090 |
+| [ADR-0091](adr/ADR-0091-architecture-view.md) | The Architecture View — the Organization as a Drawing | Approved — amends ADR-0011, ADR-0026, ADR-0031, ADR-0042, ADR-0081 | ADR-0091 |
 
 ## Notes
 

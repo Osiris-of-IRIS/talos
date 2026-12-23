@@ -1,6 +1,7 @@
 # ADR-0041: User Settings Module — Typed, Versioned, Validated, Downloadable
 
 - **Status:** Approved — amended by ADR-0081 (section `views`, tabs)
+  — amended by ADR-0090 (section `notifications`)
 - **Date:** 2026-12-05
 - **Deciders:** Product owner (backlog #3b, 2026-12-05), engineering
 - **Decided by:** product owner (settings are their own architecture module; typed schema with

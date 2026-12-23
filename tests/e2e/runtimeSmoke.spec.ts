@@ -26,6 +26,7 @@ const STATIC_ROUTES = [
   '/bootstrap',
   '/settings',
   '/dashboard',
+  '/architecture',
   '/assessment-plans',
   '/assessment-plans/assistant',
   '/assessment-results',

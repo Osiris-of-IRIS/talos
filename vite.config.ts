@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { oscalValidatorsPlugin } from './tools/oscalValidators.mjs';
+import { releaseFilePlugin } from './tools/releaseFile.mjs';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8')) as {
   version: string;
@@ -14,7 +15,7 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
-  plugins: [react(), oscalValidatorsPlugin()],
+  plugins: [react(), oscalValidatorsPlugin(), releaseFilePlugin(pkg.version)],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

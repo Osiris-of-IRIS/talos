@@ -1,98 +1,98 @@
-asset-id,name,asset-type,description,security-sensitivity-level,information-types,ipv4-address,ipv6-address,fqdn,netbios-name,mac-address,serial-number,physical-location,vendor-name,uri,is-scanned
-C001,Clients der Finanzbuchhaltung,client-pc,Desktop-PCs für Finanzbuchhaltung,erhöht,Finanzdaten,10.10.1.10,,,C001-CLIENTSDER,02:00:00:00:00:00,,Bad Godesberg,Dell,,yes
-C002,Clients der Geschäftsführung,client-pc,Desktop-PCs für Geschäftsführung,hoch,Strategische Informationen,10.10.1.11,,,C002-CLIENTSDER,02:00:00:00:00:01,,Bad Godesberg,Lenovo,,yes
-C003,Clients der Personalabteilung,client-pc,Desktop-PCs für Personalabteilung,erhöht,Personaldaten,10.10.1.12,,,C003-CLIENTSDER,02:00:00:00:00:02,,Bad Godesberg,HP,,yes
-C004,Clients der Informationstechnik,client-pc,Desktop-PCs für IT-Abteilung,normal,Technische Daten,10.10.1.13,,,C004-CLIENTSDER,02:00:00:00:00:03,,Bad Godesberg,Dell,,yes
-C005,Clients des Marketings & Vertrieb,client-pc,Desktop-PCs für Marketing und Vertrieb,normal,Marketing- und Vertriebsdaten,10.10.1.14,,,C005-CLIENTSDES,02:00:00:00:00:04,,Bad Godesberg,Lenovo,,yes
-C006,Clients der Fertigung und Lager,client-pc,Desktop-PCs für Fertigung und Lager,normal,Produktionsdaten,10.10.1.15,,,C006-CLIENTSDER,02:00:00:00:00:05,,Bad Godesberg,HP,,yes
-C007,Clients der Entwicklungsabteilung,client-pc,Desktop-PCs für Entwicklung,erhöht,Entwicklungsdaten,10.10.1.16,,,C007-CLIENTSDER,02:00:00:00:00:06,,Bad Godesberg,Dell,,yes
-C008,Clients der Einkaufsabteilung,client-pc,Desktop-PCs für Einkauf,normal,Einkaufsdaten,10.10.1.17,,,C008-CLIENTSDER,02:00:00:00:00:07,,Bad Godesberg,Lenovo,,yes
-C009,Clients in den Vertriebsbüros,client-pc,Desktop-PCs in Vertriebsbüros,normal,Vertriebsdaten,10.10.1.18,,,C009-CLIENTSIND,02:00:00:00:00:08,,Bad Godesberg,HP,,yes
-L001,Laptops der Finanzbuchhaltung,laptop,Laptops für Finanzbuchhaltung,erhöht,Finanzdaten,10.10.2.19,,,L001-LAPTOPSDER,02:00:00:00:00:09,,Bad Godesberg,Dell,,yes
-L002,Laptops der Geschäftsführung,laptop,Laptops für Geschäftsführung,hoch,Strategische Informationen,10.10.2.20,,,L002-LAPTOPSDER,02:00:00:00:00:0A,,Bad Godesberg,Lenovo,,yes
-L003,Laptops der Personalabteilung,laptop,Laptops für Personalabteilung,erhöht,Personaldaten,10.10.2.21,,,L003-LAPTOPSDER,02:00:00:00:00:0B,,Bad Godesberg,HP,,yes
-L004,Laptops der Informationstechnik,laptop,Laptops für IT-Abteilung,normal,Technische Daten,10.10.2.22,,,L004-LAPTOPSDER,02:00:00:00:00:0C,,Bad Godesberg,Dell,,yes
-L005,Laptops Marketing & Vertrieb,laptop,Laptops für Marketing und Vertrieb,normal,Marketing- und Vertriebsdaten,10.10.2.23,,,L005-LAPTOPSMAR,02:00:00:00:00:0D,,Bad Godesberg,Lenovo,,yes
-L006,Laptops von Fertigung und Lager,laptop,Laptops für Fertigung und Lager,normal,Produktionsdaten,10.10.2.24,,,L006-LAPTOPSVON,02:00:00:00:00:0E,,Bad Godesberg,HP,,yes
-L007,Laptops der Entwicklungsabteilung,laptop,Laptops für Entwicklung,erhöht,Entwicklungsdaten,10.10.2.25,,,L007-LAPTOPSDER,02:00:00:00:00:0F,,Bad Godesberg,Dell,,yes
-L008,Laptops der Einkaufsabteilung,laptop,Laptops für Einkauf,normal,Einkaufsdaten,10.10.2.26,,,L008-LAPTOPSDER,02:00:00:00:00:10,,Bad Godesberg,Lenovo,,yes
-L009,Laptops in den Vertriebsbüros,laptop,Laptops in Vertriebsbüros,normal,Vertriebsdaten,10.10.2.27,,,L009-LAPTOPSIND,02:00:00:00:00:11,,Bad Godesberg,HP,,yes
-S001,Domänen-Controller,server,Active Directory Domänen-Controller,hoch,Identitäts- und Zugriffsdaten,10.10.9.28,,s001.community-institute.internal,S001-DOMNENCONT,02:00:00:00:03:FA,SN-S001,Serverraum Bad Godesberg,Dell PowerEdge,,yes
-S002,Dateiserver,server,Zentraler Dateiserver,erhöht,Geschäftsdaten,10.10.9.29,,s002.community-institute.internal,S002-DATEISERVE,02:00:00:00:03:FB,SN-S002,Serverraum Bad Godesberg,HPE ProLiant,,yes
-S003,Druckserver,server,Zentraler Druckserver,normal,Druckaufträge,10.10.9.30,,s003.community-institute.internal,S003-DRUCKSERVE,02:00:00:00:03:FC,SN-S003,Serverraum Bad Godesberg,Supermicro,,yes
-S004,Kommunikationsserver,server,Server für E-Mail und Kommunikation,erhöht,Kommunikationsdaten,10.10.9.31,,s004.community-institute.internal,S004-KOMMUNIKAT,02:00:00:00:03:FD,SN-S004,Serverraum Bad Godesberg,Dell PowerEdge,,yes
-S005,DB-Server der Kunden- und Auftragsbearbeitung,server,Datenbankserver für Kunden und Aufträge,hoch,Kundendaten,10.10.9.32,,s005.community-institute.internal,S005-DBSERVERDE,02:00:00:00:03:FE,SN-S005,Serverraum Bad Godesberg,HPE ProLiant,,yes
-S006,DB-Server der Finanzbuchhaltung,server,Datenbankserver für Finanzbuchhaltung,hoch,Finanzdaten,10.10.9.33,,s006.community-institute.internal,S006-DBSERVERDE,02:00:00:00:03:FF,SN-S006,Serverraum Bad Godesberg,Supermicro,,yes
-S007,Virtualisierungsserver,server,Virtualisierungsserver (primär),erhöht,Virtuelle Maschinen,10.10.9.34,,s007.community-institute.internal,S007-VIRTUALISI,02:00:00:00:04:00,SN-S007,Serverraum Bad Godesberg,Dell PowerEdge,,yes
-S008,Server für Produktionssteuerung,server,Server für Produktionssteuerung,erhöht,Produktionsdaten,10.10.9.35,,s008.community-institute.internal,S008-SERVERFRPR,02:00:00:00:04:01,SN-S008,Serverraum Beuel,HPE ProLiant,,yes
-S009,Wiki-Server,server,Interner Wiki-Server,normal,Dokumentation,10.10.9.36,,s009.community-institute.internal,S009-WIKISERVER,02:00:00:00:04:02,SN-S009,Serverraum Bad Godesberg,Supermicro,,yes
-S010,Virtualisierungsserver2,server,Virtualisierungsserver (sekundär),erhöht,Virtuelle Maschinen,10.10.9.37,,s010.community-institute.internal,S010-VIRTUALISI,02:00:00:00:04:03,SN-S010,Serverraum Bad Godesberg,Dell PowerEdge,,yes
-S011,Ticketsystem,server,Internes Ticketsystem,normal,Support-Tickets,10.10.9.38,,s011.community-institute.internal,S011-TICKETSYST,02:00:00:00:04:04,SN-S011,Serverraum Bad Godesberg,HPE ProLiant,,yes
-S012,Backupserver,server,Backup-Server,hoch,Backup-Daten,10.10.9.39,,s012.community-institute.internal,S012-BACKUPSERV,02:00:00:00:04:05,SN-S012,Serverraum Bad Godesberg,Supermicro,,yes
-S013,Windows-Update-Server,server,Windows-Update-Server (WSUS),normal,Software-Updates,10.10.9.40,,s013.community-institute.internal,S013-WINDOWSUPD,02:00:00:00:04:06,SN-S013,Serverraum Bad Godesberg,Dell PowerEdge,,yes
-S014,Linux-Update-Server,server,Linux-Update-Server,normal,Software-Updates,10.10.9.41,,s014.community-institute.internal,S014-LINUXUPDAT,02:00:00:00:04:07,SN-S014,Serverraum Bad Godesberg,HPE ProLiant,,yes
-S015,DB-Server fürs Systemmanagement,server,Datenbankserver für Systemmanagement,normal,Systemdaten,10.10.9.42,,s015.community-institute.internal,S015-DBSERVERFR,02:00:00:00:04:08,SN-S015,Serverraum Bad Godesberg,Supermicro,,yes
-A001,Textverarbeitung Präsentation Tabellenkalkulation,application-office,Office-Suite (Word Excel PowerPoint),normal,Bürodokumente,,,,,,,,Microsoft,,no
-A002,E-Mail-Client,application-office,E-Mail-Client-Software,erhöht,E-Mail-Kommunikation,,,,,,,,Microsoft,,no
-A003,Web-Browser,application-office,Webbrowser,normal,Web-Zugriff,,,,,,,,Microsoft,,no
-A004,Prozessleitsystem,application-business,Prozessleitsystem für Produktion,erhöht,Produktionssteuerung,,,,,,,,SAP,,no
-A005,Entwicklungssystem,application-business,Entwicklungsumgebung,normal,Quellcode,,,,,,,,SAP,,no
-A006,Personaldatenverarbeitung,application-business,Personalverwaltungssoftware,hoch,Personaldaten,,,,,,,,SAP,,no
-A007,Reisekostenabrechnung,application-business,Reisekostenabrechnungssystem,normal,Reisekosten,,,,,,,,SAP,,no
-A008,Finanzbuchhaltung,application-business,Finanzbuchhaltungssoftware,hoch,Finanzdaten,,,,,,,,SAP,,no
-A009,Auftrags- und Kundenverwaltung,application-business,CRM- und Auftragssystem,hoch,Kundendaten,,,,,,,,SAP,,no
-A010,Active Directory,application-server,Active Directory Verzeichnisdienst,hoch,Identitätsdaten,,,,,,,,Microsoft,,no
-A011,Systemmanagement,application-server,Systemmanagement-Software,erhöht,Systemdaten,,,,,,,,Microsoft,,no
-A012,Zentrale Dokumentenverwaltung,application-server,Dokumentenmanagementsystem,erhöht,Geschäftsdokumente,,,,,,,,Microsoft,,no
-A013,Druckservice Bad Godesberg,application-server,Druckdienst Standort Bad Godesberg,normal,Druckaufträge,,,,,,,,Microsoft,,no
-A014,Druckservice Beuel,application-server,Druckdienst Standort Beuel,normal,Druckaufträge,,,,,,,,Microsoft,,no
-A015,Firewall,application-server,Firewall-Software,hoch,Sicherheitsregeln,,,,,,,,Microsoft,,no
-A016,Steuerung der Produktionsanlagen,application-business,Produktionsanlagensteuerung,erhöht,Produktionsdaten,,,,,,,,SAP,,no
-A017,Content Management System,application-web,CMS für Website,normal,Web-Inhalte,,,,,,,,Apache,https://intranet.community-institute.internal/,no
-A018,Backupsoftware,application-server,Backup-Management-Software,hoch,Backup-Daten,,,,,,,,Microsoft,,no
-A019,Webserver,application-web,Webserver-Software,normal,Web-Inhalte,,,,,,,,Apache,https://intranet.community-institute.internal/,no
-A020,Datenbanksystem,application-database,Datenbankmanagementsystem,erhöht,Datenbank-Daten,,,,,,,,Oracle,,no
-A021,Internes Ticketsystem,application-business,Ticket-Management-System,normal,Support-Tickets,,,,,,,,SAP,,no
-A022,Internes Wiki,application-business,Wiki-Software,normal,Dokumentation,,,,,,,,SAP,,no
-A023,Virtualisierungssoftware,application-virtualization,Virtualisierungsplattform,erhöht,Virtuelle Maschinen,,,,,,,,VMware,,no
-A024,Voice over IP,application-server,VoIP-Server,normal,Sprachkommunikation,,,,,,,,Microsoft,,no
-A025,Chat-Anwendung,application-business,Interne Chat-Anwendung,normal,Chat-Nachrichten,,,,,,,,SAP,,no
-A026,Mobile Device Management,application-server,MDM-System,erhöht,Geräteverwaltung,,,,,,,,Microsoft,,no
-A027,ReCoBS,application-business,ReCoBS-Anwendung,normal,ReCoBS-Daten,,,,,,,,SAP,,no
-A028,Updateverwaltung Windows,application-server,Windows-Updateverwaltung,normal,Software-Updates,,,,,,,,Microsoft,,no
-A029,Updateverwaltung Linux,application-server,Linux-Updateverwaltung,normal,Software-Updates,,,,,,,,Microsoft,,no
-A030,Cloud-APP,application-business,Cloud-Anwendung,erhöht,Cloud-Daten,,,,,,,,SAP,,no
-A031,Cloud-Umgebung,application-business,Cloud-Umgebung,erhöht,Cloud-Daten,,,,,,,,SAP,,no
-A032,CAD/CAM,application-business,CAD/CAM-Software,erhöht,Konstruktionsdaten,,,,,,,,SAP,,no
-N001,Router zum Internet,network-router,Internet-Uplink-Router,hoch,Netzwerk-Verkehr,10.10.254.75,,,,02:00:00:00:08:11,SN-N001,Technikraum Bad Godesberg,Fortinet,,yes
-N002,Firewall,network-firewall,Perimeter-Firewall,hoch,Sicherheitsregeln,10.10.254.76,,,,02:00:00:00:08:12,SN-N002,Technikraum Bad Godesberg,Ubiquiti,,yes
-N003,Zentrale Switche in Bad Godesberg und Beuel,network-switch,Core-Switches beide Standorte,erhöht,Netzwerk-Verkehr,10.10.254.77,,,,02:00:00:00:08:13,SN-N003,Technikraum Bad Godesberg,Juniper,,yes
-N004,Router zur Verbindung der Standorte BG und BE,network-router,Standortverbindungs-Router,erhöht,Netzwerk-Verkehr,10.10.254.78,,,,02:00:00:00:08:14,SN-N004,Technikraum Bad Godesberg,Cisco,,yes
-N005,ReCoBS,network-recobs,ReCoBS-Netzwerkverbindung,normal,ReCoBS-Daten,10.10.254.79,,,,02:00:00:00:08:15,SN-N005,Technikraum Bad Godesberg,Fortinet,,yes
-N006,Switche in den Vertriebsbüros,network-switch,Switches in Vertriebsbüros,normal,Netzwerk-Verkehr,10.10.254.80,,,,02:00:00:00:08:16,SN-N006,Technikraum Bad Godesberg,Ubiquiti,,yes
-N007,Router zum Internet der Vertriebsbüros,network-router,Internet-Router Vertriebsbüros,erhöht,Netzwerk-Verkehr,10.10.254.81,,,,02:00:00:00:08:17,SN-N007,Technikraum Bad Godesberg,Juniper,,yes
-N008,WLAN-Access-Points,network-wlan-ap,WLAN-Zugangspunkte,erhöht,WLAN-Verkehr,10.10.254.82,,,,02:00:00:00:08:18,SN-N008,Technikraum Bad Godesberg,Cisco,,yes
-N901,Internes Netz,network-internal,"Internes Unternehmensnetz (LAN) der Standorte Bad Godesberg und Beuel, über eine angemietete Standleitung gekoppelt; zentral administriertes Windows-Netz, Adressbereich 10.10.0.0/16",hoch,Netzwerk-Verkehr,,,,,,,Bad Godesberg und Beuel,,,yes
-N902,Internetanschluss,network-external,"DSL-Internetanschluss des Unternehmensnetzes in Bad Godesberg, abgesichert durch Router (N001) und Firewall (N002); VPN-Zugang für Vertriebsbüros und mobile Mitarbeitende",erhöht,Netzwerk-Verkehr,203.0.113.10,,,,,,Technikraum Bad Godesberg,Telfcom,,no
-T001,Telefonanlagen Bad Godesberg und Beuel,telecom-phone-system,Telefonanlagen beide Standorte,normal,Telefonie,,,,,,,Bad Godesberg,Avaya,,yes
-T002,Faxgeräte,telecom-fax,Faxgeräte,normal,Fax-Kommunikation,,,,,,,Bad Godesberg,Brother,,no
-GB001,Verwaltungsgebäude Bad Godesberg,building,Verwaltungsgebäude in Bad Godesberg,normal,"Backup-Daten, Bürodokumente, Dokumentation, Druckaufträge, E-Mail-Kommunikation, Einkaufsdaten, Entwicklungsdaten, Fax-Kommunikation, Finanzdaten, Geschäftsdaten, Geschäftsdokumente, Identitäts- und Zugriffsdaten, Kommunikationsdaten, Konstruktionsdaten, Kundendaten, Marketing- und Vertriebsdaten, Netzwerk-Verkehr, Personaldaten, Produktionsdaten, ReCoBS-Daten, Reisekosten, Sicherheitsregeln, Software-Updates, Strategische Informationen, Support-Tickets, Systemdaten, Technische Daten, Telefonie, Vertriebsdaten, Virtuelle Maschinen, WLAN-Verkehr",,,,,,,Verwaltungsgebäude Bad Godesberg,,,
-GB002,Produktionsgebäude Beuel,building,Produktionsgebäude in Beuel,normal,"Backup-Daten, Bürodokumente, Druckaufträge, E-Mail-Kommunikation, Einkaufsdaten, Entwicklungsdaten, Konstruktionsdaten, Netzwerk-Verkehr, Personaldaten, Produktionsdaten, Produktionssteuerung, Quellcode, Systemdaten, Technische Daten, Telefonie, WLAN-Verkehr",,,,,,,Produktionsgebäude Beuel,,,
-R001,Technikraum,room-technical,Technikraum Bad Godesberg,normal,"Netzwerk-Verkehr, ReCoBS-Daten, Sicherheitsregeln, WLAN-Verkehr",,,,,,,"Technikraum, Bad Godesberg",,,
-R002,Serverraum,room-server,Serverraum Bad Godesberg,erhöht,"Backup-Daten, Dokumentation, Druckaufträge, Finanzdaten, Geschäftsdaten, Identitäts- und Zugriffsdaten, Kommunikationsdaten, Kundendaten, Software-Updates, Support-Tickets, Systemdaten, Virtuelle Maschinen",,,,,,,"Serverraum, Bad Godesberg",,,
-R003,Büros IT-Abteilung,room-office,Büros der IT-Abteilung,normal,"Bürodokumente, Dokumentation, Druckaufträge, E-Mail-Kommunikation, Identitäts- und Zugriffsdaten, Sicherheitsregeln, Support-Tickets, Systemdaten",,,,,,,"Büros IT-Abteilung, Bad Godesberg",,,
-R009,Serverraum,room-server,Serverraum Beuel,erhöht,"Backup-Daten, Produktionsdaten, Systemdaten",,,,,,,"Serverraum, Beuel",,,
-R010,Technikraum,room-technical,Technikraum Beuel,normal,"Netzwerk-Verkehr, Telefonie, WLAN-Verkehr",,,,,,,"Technikraum, Beuel",,,
-R011,Büros Fertigung/Lager,room-office,Büros für Fertigung und Lager,normal,"Bürodokumente, Druckaufträge, E-Mail-Kommunikation, Einkaufsdaten, Produktionsdaten",,,,,,,"Büros Fertigung/Lager, Beuel",,,
-R012,Büros Entwicklungsabteilung,room-office,Büros der Entwicklungsabteilung,normal,"Bürodokumente, Druckaufträge, E-Mail-Kommunikation, Entwicklungsdaten, Konstruktionsdaten, Quellcode, Technische Daten",,,,,,,"Büros Entwicklungsabteilung, Beuel",,,
-R013,Produktionshalle,room-production,Produktionshalle,normal,"Konstruktionsdaten, Produktionsdaten, Produktionssteuerung",,,,,,,"Produktionshalle, Beuel",,,
-R014,Vertriebsbüros,room-office,Vertriebsbüros,normal,"Bürodokumente, Druckaufträge, E-Mail-Kommunikation, Kundendaten, Marketing- und Vertriebsdaten, Reisekosten, Vertriebsdaten",,,,,,,"Vertriebsbüros, Bad Godesberg",,,
-R018,Technikraum Vertriebsbüros,room-technical,Technikraum in Vertriebsbüros,normal,"Netzwerk-Verkehr, Telefonie",,,,,,,"Technikraum Vertriebsbüros, Bad Godesberg",,,
-R019,Datenträgerarchiv,room-archive,Datenträgerarchiv,erhöht,"Backup-Daten, Dokumentation, Entwicklungsdaten, Finanzdaten, Geschäftsdokumente, Konstruktionsdaten, Kundendaten, Personaldaten, Strategische Informationen",,,,,,,"Datenträgerarchiv, Bad Godesberg",,,
-D001,Die Putzfee AG,service-provider,Reinigungsdienstleister,normal,"Backup-Daten, Bürodokumente, Dokumentation, Druckaufträge, E-Mail-Kommunikation, Einkaufsdaten, Entwicklungsdaten, Fax-Kommunikation, Finanzdaten, Geschäftsdaten, Geschäftsdokumente, Identitäts- und Zugriffsdaten, Kommunikationsdaten, Konstruktionsdaten, Kundendaten, Marketing- und Vertriebsdaten, Netzwerk-Verkehr, Personaldaten, Produktionsdaten, Produktionssteuerung, Quellcode, ReCoBS-Daten, Reisekosten, Sicherheitsregeln, Software-Updates, Strategische Informationen, Support-Tickets, Systemdaten, Technische Daten, Telefonie, Vertriebsdaten, Virtuelle Maschinen, WLAN-Verkehr",,,,,,,,,,
-D002,GetMobileDevice GmbH,service-provider,MDM-Dienstleister,erhöht,"Geräteverwaltung, Identitäts- und Zugriffsdaten",,,,,,,,,,
-D003,Hosting Website GmbH&Co.KG,service-provider,Website-Hosting-Dienstleister,normal,Web-Inhalte,,,,,,,,,,
-D004,Telfcom,service-provider,Telekommunikationsdienstleister,normal,"Fax-Kommunikation, Sprachkommunikation, Telefonie",,,,,,,,,,
-D005,Indust GmbH & Co.KG,service-provider,Industrie-Dienstleister,normal,"Produktionsdaten, Produktionssteuerung",,,,,,,,,,
-D006,VPN Ware GmbH,service-provider,VPN-Dienstleister,erhöht,Netzwerk-Verkehr,,,,,,,,,,
-U001,Mitarbeitende (alle Standorte),users,"Rund 500 Mitarbeitende des Community Institute Auckland: 175 in der Verwaltung Bad Godesberg, 310 in Produktion und Lager Beuel, je drei in den Vertriebsbüros Berlin, München und Paderborn",normal,Personaldaten,,,,,,,"Bad Godesberg, Beuel, Vertriebsbüros Berlin/München/Paderborn",,,
+asset-id,name,asset-type,description,security-sensitivity-level,information-types,ipv4-address,ipv6-address,fqdn,netbios-name,mac-address,serial-number,physical-location,vendor-name,uri,is-scanned,located-in,runs-on,connected-to,used-by
+C001,Clients der Finanzbuchhaltung,client-pc,Desktop-PCs für Finanzbuchhaltung,erhöht,Finanzdaten,10.10.1.10,,,C001-CLIENTSDER,02:00:00:00:00:00,,Bad Godesberg,Dell,,yes,GB001,,N003,
+C002,Clients der Geschäftsführung,client-pc,Desktop-PCs für Geschäftsführung,hoch,Strategische Informationen,10.10.1.11,,,C002-CLIENTSDER,02:00:00:00:00:01,,Bad Godesberg,Lenovo,,yes,GB001,,N003,
+C003,Clients der Personalabteilung,client-pc,Desktop-PCs für Personalabteilung,erhöht,Personaldaten,10.10.1.12,,,C003-CLIENTSDER,02:00:00:00:00:02,,Bad Godesberg,HP,,yes,GB001,,N003,
+C004,Clients der Informationstechnik,client-pc,Desktop-PCs für IT-Abteilung,normal,Technische Daten,10.10.1.13,,,C004-CLIENTSDER,02:00:00:00:00:03,,Bad Godesberg,Dell,,yes,R003,,N003,
+C005,Clients des Marketings & Vertrieb,client-pc,Desktop-PCs für Marketing und Vertrieb,normal,Marketing- und Vertriebsdaten,10.10.1.14,,,C005-CLIENTSDES,02:00:00:00:00:04,,Bad Godesberg,Lenovo,,yes,GB001,,N003,
+C006,Clients der Fertigung und Lager,client-pc,Desktop-PCs für Fertigung und Lager,normal,Produktionsdaten,10.10.1.15,,,C006-CLIENTSDER,02:00:00:00:00:05,,Bad Godesberg,HP,,yes,R011,,N003,
+C007,Clients der Entwicklungsabteilung,client-pc,Desktop-PCs für Entwicklung,erhöht,Entwicklungsdaten,10.10.1.16,,,C007-CLIENTSDER,02:00:00:00:00:06,,Bad Godesberg,Dell,,yes,R012,,N003,
+C008,Clients der Einkaufsabteilung,client-pc,Desktop-PCs für Einkauf,normal,Einkaufsdaten,10.10.1.17,,,C008-CLIENTSDER,02:00:00:00:00:07,,Bad Godesberg,Lenovo,,yes,GB001,,N003,
+C009,Clients in den Vertriebsbüros,client-pc,Desktop-PCs in Vertriebsbüros,normal,Vertriebsdaten,10.10.1.18,,,C009-CLIENTSIND,02:00:00:00:00:08,,Bad Godesberg,HP,,yes,R014,,N006,
+L001,Laptops der Finanzbuchhaltung,laptop,Laptops für Finanzbuchhaltung,erhöht,Finanzdaten,10.10.2.19,,,L001-LAPTOPSDER,02:00:00:00:00:09,,Bad Godesberg,Dell,,yes,GB001,,N008,
+L002,Laptops der Geschäftsführung,laptop,Laptops für Geschäftsführung,hoch,Strategische Informationen,10.10.2.20,,,L002-LAPTOPSDER,02:00:00:00:00:0A,,Bad Godesberg,Lenovo,,yes,GB001,,N008,
+L003,Laptops der Personalabteilung,laptop,Laptops für Personalabteilung,erhöht,Personaldaten,10.10.2.21,,,L003-LAPTOPSDER,02:00:00:00:00:0B,,Bad Godesberg,HP,,yes,GB001,,N008,
+L004,Laptops der Informationstechnik,laptop,Laptops für IT-Abteilung,normal,Technische Daten,10.10.2.22,,,L004-LAPTOPSDER,02:00:00:00:00:0C,,Bad Godesberg,Dell,,yes,R003,,N008,
+L005,Laptops Marketing & Vertrieb,laptop,Laptops für Marketing und Vertrieb,normal,Marketing- und Vertriebsdaten,10.10.2.23,,,L005-LAPTOPSMAR,02:00:00:00:00:0D,,Bad Godesberg,Lenovo,,yes,GB001,,N008,
+L006,Laptops von Fertigung und Lager,laptop,Laptops für Fertigung und Lager,normal,Produktionsdaten,10.10.2.24,,,L006-LAPTOPSVON,02:00:00:00:00:0E,,Bad Godesberg,HP,,yes,R011,,N008,
+L007,Laptops der Entwicklungsabteilung,laptop,Laptops für Entwicklung,erhöht,Entwicklungsdaten,10.10.2.25,,,L007-LAPTOPSDER,02:00:00:00:00:0F,,Bad Godesberg,Dell,,yes,R012,,N008,
+L008,Laptops der Einkaufsabteilung,laptop,Laptops für Einkauf,normal,Einkaufsdaten,10.10.2.26,,,L008-LAPTOPSDER,02:00:00:00:00:10,,Bad Godesberg,Lenovo,,yes,GB001,,N008,
+L009,Laptops in den Vertriebsbüros,laptop,Laptops in Vertriebsbüros,normal,Vertriebsdaten,10.10.2.27,,,L009-LAPTOPSIND,02:00:00:00:00:11,,Bad Godesberg,HP,,yes,R014,,N006,
+S001,Domänen-Controller,server,Active Directory Domänen-Controller,hoch,Identitäts- und Zugriffsdaten,10.10.9.28,,s001.community-institute.internal,S001-DOMNENCONT,02:00:00:00:03:FA,SN-S001,Serverraum Bad Godesberg,Dell PowerEdge,,yes,,S007,,
+S002,Dateiserver,server,Zentraler Dateiserver,erhöht,Geschäftsdaten,10.10.9.29,,s002.community-institute.internal,S002-DATEISERVE,02:00:00:00:03:FB,SN-S002,Serverraum Bad Godesberg,HPE ProLiant,,yes,,S007,,
+S003,Druckserver,server,Zentraler Druckserver,normal,Druckaufträge,10.10.9.30,,s003.community-institute.internal,S003-DRUCKSERVE,02:00:00:00:03:FC,SN-S003,Serverraum Bad Godesberg,Supermicro,,yes,,S007,,
+S004,Kommunikationsserver,server,Server für E-Mail und Kommunikation,erhöht,Kommunikationsdaten,10.10.9.31,,s004.community-institute.internal,S004-KOMMUNIKAT,02:00:00:00:03:FD,SN-S004,Serverraum Bad Godesberg,Dell PowerEdge,,yes,R002,,N003,
+S005,DB-Server der Kunden- und Auftragsbearbeitung,server,Datenbankserver für Kunden und Aufträge,hoch,Kundendaten,10.10.9.32,,s005.community-institute.internal,S005-DBSERVERDE,02:00:00:00:03:FE,SN-S005,Serverraum Bad Godesberg,HPE ProLiant,,yes,R002,,N003,
+S006,DB-Server der Finanzbuchhaltung,server,Datenbankserver für Finanzbuchhaltung,hoch,Finanzdaten,10.10.9.33,,s006.community-institute.internal,S006-DBSERVERDE,02:00:00:00:03:FF,SN-S006,Serverraum Bad Godesberg,Supermicro,,yes,R002,,N003,
+S007,Virtualisierungsserver,server,Virtualisierungsserver (primär),erhöht,Virtuelle Maschinen,10.10.9.34,,s007.community-institute.internal,S007-VIRTUALISI,02:00:00:00:04:00,SN-S007,Serverraum Bad Godesberg,Dell PowerEdge,,yes,R002,,N003,
+S008,Server für Produktionssteuerung,server,Server für Produktionssteuerung,erhöht,Produktionsdaten,10.10.9.35,,s008.community-institute.internal,S008-SERVERFRPR,02:00:00:00:04:01,SN-S008,Serverraum Beuel,HPE ProLiant,,yes,R009,,N003,
+S009,Wiki-Server,server,Interner Wiki-Server,normal,Dokumentation,10.10.9.36,,s009.community-institute.internal,S009-WIKISERVER,02:00:00:00:04:02,SN-S009,Serverraum Bad Godesberg,Supermicro,,yes,,S010,,
+S010,Virtualisierungsserver2,server,Virtualisierungsserver (sekundär),erhöht,Virtuelle Maschinen,10.10.9.37,,s010.community-institute.internal,S010-VIRTUALISI,02:00:00:00:04:03,SN-S010,Serverraum Bad Godesberg,Dell PowerEdge,,yes,R002,,N003,
+S011,Ticketsystem,server,Internes Ticketsystem,normal,Support-Tickets,10.10.9.38,,s011.community-institute.internal,S011-TICKETSYST,02:00:00:00:04:04,SN-S011,Serverraum Bad Godesberg,HPE ProLiant,,yes,,S010,,
+S012,Backupserver,server,Backup-Server,hoch,Backup-Daten,10.10.9.39,,s012.community-institute.internal,S012-BACKUPSERV,02:00:00:00:04:05,SN-S012,Serverraum Bad Godesberg,Supermicro,,yes,R002,,N003,
+S013,Windows-Update-Server,server,Windows-Update-Server (WSUS),normal,Software-Updates,10.10.9.40,,s013.community-institute.internal,S013-WINDOWSUPD,02:00:00:00:04:06,SN-S013,Serverraum Bad Godesberg,Dell PowerEdge,,yes,,S010,,
+S014,Linux-Update-Server,server,Linux-Update-Server,normal,Software-Updates,10.10.9.41,,s014.community-institute.internal,S014-LINUXUPDAT,02:00:00:00:04:07,SN-S014,Serverraum Bad Godesberg,HPE ProLiant,,yes,,S010,,
+S015,DB-Server fürs Systemmanagement,server,Datenbankserver für Systemmanagement,normal,Systemdaten,10.10.9.42,,s015.community-institute.internal,S015-DBSERVERFR,02:00:00:00:04:08,SN-S015,Serverraum Bad Godesberg,Supermicro,,yes,R002,,N003,
+A001,Textverarbeitung Präsentation Tabellenkalkulation,application-office,Office-Suite (Word Excel PowerPoint),normal,Bürodokumente,,,,,,,,Microsoft,,no,,"C001, C002, C003, C004, C005, C006, C007, C008, C009, L001, L002, L003, L004, L005, L006, L007, L008, L009",,U001
+A002,E-Mail-Client,application-office,E-Mail-Client-Software,erhöht,E-Mail-Kommunikation,,,,,,,,Microsoft,,no,,"C001, C002, C003, C004, C005, C006, C007, C008, C009, L001, L002, L003, L004, L005, L006, L007, L008, L009",,U001
+A003,Web-Browser,application-office,Webbrowser,normal,Web-Zugriff,,,,,,,,Microsoft,,no,,"C001, C002, C003, C004, C005, C006, C007, C008, C009, L001, L002, L003, L004, L005, L006, L007, L008, L009",,U001
+A004,Prozessleitsystem,application-business,Prozessleitsystem für Produktion,erhöht,Produktionssteuerung,,,,,,,,SAP,,no,,S008,,
+A005,Entwicklungssystem,application-business,Entwicklungsumgebung,normal,Quellcode,,,,,,,,SAP,,no,,"C007, L007",,
+A006,Personaldatenverarbeitung,application-business,Personalverwaltungssoftware,hoch,Personaldaten,,,,,,,,SAP,,no,,S006,,
+A007,Reisekostenabrechnung,application-business,Reisekostenabrechnungssystem,normal,Reisekosten,,,,,,,,SAP,,no,,S006,,U001
+A008,Finanzbuchhaltung,application-business,Finanzbuchhaltungssoftware,hoch,Finanzdaten,,,,,,,,SAP,,no,,S006,,
+A009,Auftrags- und Kundenverwaltung,application-business,CRM- und Auftragssystem,hoch,Kundendaten,,,,,,,,SAP,,no,,S005,,
+A010,Active Directory,application-server,Active Directory Verzeichnisdienst,hoch,Identitätsdaten,,,,,,,,Microsoft,,no,,S001,,
+A011,Systemmanagement,application-server,Systemmanagement-Software,erhöht,Systemdaten,,,,,,,,Microsoft,,no,,S015,,
+A012,Zentrale Dokumentenverwaltung,application-server,Dokumentenmanagementsystem,erhöht,Geschäftsdokumente,,,,,,,,Microsoft,,no,,S002,,
+A013,Druckservice Bad Godesberg,application-server,Druckdienst Standort Bad Godesberg,normal,Druckaufträge,,,,,,,,Microsoft,,no,,S003,,
+A014,Druckservice Beuel,application-server,Druckdienst Standort Beuel,normal,Druckaufträge,,,,,,,,Microsoft,,no,,S003,,
+A015,Firewall,application-server,Firewall-Software,hoch,Sicherheitsregeln,,,,,,,,Microsoft,,no,,N002,,
+A016,Steuerung der Produktionsanlagen,application-business,Produktionsanlagensteuerung,erhöht,Produktionsdaten,,,,,,,,SAP,,no,,S008,,
+A017,Content Management System,application-web,CMS für Website,normal,Web-Inhalte,,,,,,,,Apache,https://intranet.community-institute.internal/,no,D003,,,
+A018,Backupsoftware,application-server,Backup-Management-Software,hoch,Backup-Daten,,,,,,,,Microsoft,,no,,S012,,
+A019,Webserver,application-web,Webserver-Software,normal,Web-Inhalte,,,,,,,,Apache,https://intranet.community-institute.internal/,no,D003,,,
+A020,Datenbanksystem,application-database,Datenbankmanagementsystem,erhöht,Datenbank-Daten,,,,,,,,Oracle,,no,,"S005, S006, S015",,
+A021,Internes Ticketsystem,application-business,Ticket-Management-System,normal,Support-Tickets,,,,,,,,SAP,,no,,S011,,U001
+A022,Internes Wiki,application-business,Wiki-Software,normal,Dokumentation,,,,,,,,SAP,,no,,S009,,U001
+A023,Virtualisierungssoftware,application-virtualization,Virtualisierungsplattform,erhöht,Virtuelle Maschinen,,,,,,,,VMware,,no,,"S007, S010",,
+A024,Voice over IP,application-server,VoIP-Server,normal,Sprachkommunikation,,,,,,,,Microsoft,,no,,S004,,U001
+A025,Chat-Anwendung,application-business,Interne Chat-Anwendung,normal,Chat-Nachrichten,,,,,,,,SAP,,no,,S004,,U001
+A026,Mobile Device Management,application-server,MDM-System,erhöht,Geräteverwaltung,,,,,,,,Microsoft,,no,D002,,,
+A027,ReCoBS,application-business,ReCoBS-Anwendung,normal,ReCoBS-Daten,,,,,,,,SAP,,no,,N005,,U001
+A028,Updateverwaltung Windows,application-server,Windows-Updateverwaltung,normal,Software-Updates,,,,,,,,Microsoft,,no,,S013,,
+A029,Updateverwaltung Linux,application-server,Linux-Updateverwaltung,normal,Software-Updates,,,,,,,,Microsoft,,no,,S014,,
+A030,Cloud-APP,application-business,Cloud-Anwendung,erhöht,Cloud-Daten,,,,,,,,SAP,,no,,,,
+A031,Cloud-Umgebung,application-business,Cloud-Umgebung,erhöht,Cloud-Daten,,,,,,,,SAP,,no,,,,
+A032,CAD/CAM,application-business,CAD/CAM-Software,erhöht,Konstruktionsdaten,,,,,,,,SAP,,no,,"C006, C007",,
+N001,Router zum Internet,network-router,Internet-Uplink-Router,hoch,Netzwerk-Verkehr,10.10.254.75,,,,02:00:00:00:08:11,SN-N001,Technikraum Bad Godesberg,Fortinet,,yes,R001,,"N902, N002",
+N002,Firewall,network-firewall,Perimeter-Firewall,hoch,Sicherheitsregeln,10.10.254.76,,,,02:00:00:00:08:12,SN-N002,Technikraum Bad Godesberg,Ubiquiti,,yes,R001,,,
+N003,Zentrale Switche in Bad Godesberg und Beuel,network-switch,Core-Switches beide Standorte,erhöht,Netzwerk-Verkehr,10.10.254.77,,,,02:00:00:00:08:13,SN-N003,Technikraum Bad Godesberg,Juniper,,yes,R001,,N002,
+N004,Router zur Verbindung der Standorte BG und BE,network-router,Standortverbindungs-Router,erhöht,Netzwerk-Verkehr,10.10.254.78,,,,02:00:00:00:08:14,SN-N004,Technikraum Bad Godesberg,Cisco,,yes,R001,,N003,
+N005,ReCoBS,network-recobs,ReCoBS-Netzwerkverbindung,normal,ReCoBS-Daten,10.10.254.79,,,,02:00:00:00:08:15,SN-N005,Technikraum Bad Godesberg,Fortinet,,yes,R001,,N002,
+N006,Switche in den Vertriebsbüros,network-switch,Switches in Vertriebsbüros,normal,Netzwerk-Verkehr,10.10.254.80,,,,02:00:00:00:08:16,SN-N006,Technikraum Bad Godesberg,Ubiquiti,,yes,R018,,N007,
+N007,Router zum Internet der Vertriebsbüros,network-router,Internet-Router Vertriebsbüros,erhöht,Netzwerk-Verkehr,10.10.254.81,,,,02:00:00:00:08:17,SN-N007,Technikraum Bad Godesberg,Juniper,,yes,R018,,N902,
+N008,WLAN-Access-Points,network-wlan-ap,WLAN-Zugangspunkte,erhöht,WLAN-Verkehr,10.10.254.82,,,,02:00:00:00:08:18,SN-N008,Technikraum Bad Godesberg,Cisco,,yes,R001,,N003,
+N901,Internes Netz,network-internal,"Internes Unternehmensnetz (LAN) der Standorte Bad Godesberg und Beuel, über eine angemietete Standleitung gekoppelt; zentral administriertes Windows-Netz, Adressbereich 10.10.0.0/16",hoch,Netzwerk-Verkehr,,,,,,,Bad Godesberg und Beuel,,,yes,,,N003,
+N902,Internetanschluss,network-external,"DSL-Internetanschluss des Unternehmensnetzes in Bad Godesberg, abgesichert durch Router (N001) und Firewall (N002); VPN-Zugang für Vertriebsbüros und mobile Mitarbeitende",erhöht,Netzwerk-Verkehr,203.0.113.10,,,,,,Technikraum Bad Godesberg,Telfcom,,no,,,D004,
+T001,Telefonanlagen Bad Godesberg und Beuel,telecom-phone-system,Telefonanlagen beide Standorte,normal,Telefonie,,,,,,,Bad Godesberg,Avaya,,yes,GB001,,D004,
+T002,Faxgeräte,telecom-fax,Faxgeräte,normal,Fax-Kommunikation,,,,,,,Bad Godesberg,Brother,,no,GB001,,,
+GB001,Verwaltungsgebäude Bad Godesberg,building,Verwaltungsgebäude in Bad Godesberg,normal,"Backup-Daten, Bürodokumente, Dokumentation, Druckaufträge, E-Mail-Kommunikation, Einkaufsdaten, Entwicklungsdaten, Fax-Kommunikation, Finanzdaten, Geschäftsdaten, Geschäftsdokumente, Identitäts- und Zugriffsdaten, Kommunikationsdaten, Konstruktionsdaten, Kundendaten, Marketing- und Vertriebsdaten, Netzwerk-Verkehr, Personaldaten, Produktionsdaten, ReCoBS-Daten, Reisekosten, Sicherheitsregeln, Software-Updates, Strategische Informationen, Support-Tickets, Systemdaten, Technische Daten, Telefonie, Vertriebsdaten, Virtuelle Maschinen, WLAN-Verkehr",,,,,,,Verwaltungsgebäude Bad Godesberg,,,,,,,
+GB002,Produktionsgebäude Beuel,building,Produktionsgebäude in Beuel,normal,"Backup-Daten, Bürodokumente, Druckaufträge, E-Mail-Kommunikation, Einkaufsdaten, Entwicklungsdaten, Konstruktionsdaten, Netzwerk-Verkehr, Personaldaten, Produktionsdaten, Produktionssteuerung, Quellcode, Systemdaten, Technische Daten, Telefonie, WLAN-Verkehr",,,,,,,Produktionsgebäude Beuel,,,,,,,
+R001,Technikraum,room-technical,Technikraum Bad Godesberg,normal,"Netzwerk-Verkehr, ReCoBS-Daten, Sicherheitsregeln, WLAN-Verkehr",,,,,,,"Technikraum, Bad Godesberg",,,,GB001,,,
+R002,Serverraum,room-server,Serverraum Bad Godesberg,erhöht,"Backup-Daten, Dokumentation, Druckaufträge, Finanzdaten, Geschäftsdaten, Identitäts- und Zugriffsdaten, Kommunikationsdaten, Kundendaten, Software-Updates, Support-Tickets, Systemdaten, Virtuelle Maschinen",,,,,,,"Serverraum, Bad Godesberg",,,,GB001,,,
+R003,Büros IT-Abteilung,room-office,Büros der IT-Abteilung,normal,"Bürodokumente, Dokumentation, Druckaufträge, E-Mail-Kommunikation, Identitäts- und Zugriffsdaten, Sicherheitsregeln, Support-Tickets, Systemdaten",,,,,,,"Büros IT-Abteilung, Bad Godesberg",,,,GB001,,,
+R009,Serverraum,room-server,Serverraum Beuel,erhöht,"Backup-Daten, Produktionsdaten, Systemdaten",,,,,,,"Serverraum, Beuel",,,,GB002,,,
+R010,Technikraum,room-technical,Technikraum Beuel,normal,"Netzwerk-Verkehr, Telefonie, WLAN-Verkehr",,,,,,,"Technikraum, Beuel",,,,GB002,,,
+R011,Büros Fertigung/Lager,room-office,Büros für Fertigung und Lager,normal,"Bürodokumente, Druckaufträge, E-Mail-Kommunikation, Einkaufsdaten, Produktionsdaten",,,,,,,"Büros Fertigung/Lager, Beuel",,,,GB002,,,
+R012,Büros Entwicklungsabteilung,room-office,Büros der Entwicklungsabteilung,normal,"Bürodokumente, Druckaufträge, E-Mail-Kommunikation, Entwicklungsdaten, Konstruktionsdaten, Quellcode, Technische Daten",,,,,,,"Büros Entwicklungsabteilung, Beuel",,,,GB002,,,
+R013,Produktionshalle,room-production,Produktionshalle,normal,"Konstruktionsdaten, Produktionsdaten, Produktionssteuerung",,,,,,,"Produktionshalle, Beuel",,,,GB002,,,
+R014,Vertriebsbüros,room-office,Vertriebsbüros,normal,"Bürodokumente, Druckaufträge, E-Mail-Kommunikation, Kundendaten, Marketing- und Vertriebsdaten, Reisekosten, Vertriebsdaten",,,,,,,"Vertriebsbüros, Bad Godesberg",,,,,,,
+R018,Technikraum Vertriebsbüros,room-technical,Technikraum in Vertriebsbüros,normal,"Netzwerk-Verkehr, Telefonie",,,,,,,"Technikraum Vertriebsbüros, Bad Godesberg",,,,R014,,,
+R019,Datenträgerarchiv,room-archive,Datenträgerarchiv,erhöht,"Backup-Daten, Dokumentation, Entwicklungsdaten, Finanzdaten, Geschäftsdokumente, Konstruktionsdaten, Kundendaten, Personaldaten, Strategische Informationen",,,,,,,"Datenträgerarchiv, Bad Godesberg",,,,GB001,,,
+D001,Die Putzfee AG,service-provider,Reinigungsdienstleister,normal,"Backup-Daten, Bürodokumente, Dokumentation, Druckaufträge, E-Mail-Kommunikation, Einkaufsdaten, Entwicklungsdaten, Fax-Kommunikation, Finanzdaten, Geschäftsdaten, Geschäftsdokumente, Identitäts- und Zugriffsdaten, Kommunikationsdaten, Konstruktionsdaten, Kundendaten, Marketing- und Vertriebsdaten, Netzwerk-Verkehr, Personaldaten, Produktionsdaten, Produktionssteuerung, Quellcode, ReCoBS-Daten, Reisekosten, Sicherheitsregeln, Software-Updates, Strategische Informationen, Support-Tickets, Systemdaten, Technische Daten, Telefonie, Vertriebsdaten, Virtuelle Maschinen, WLAN-Verkehr",,,,,,,,,,,,,,
+D002,GetMobileDevice GmbH,service-provider,MDM-Dienstleister,erhöht,"Geräteverwaltung, Identitäts- und Zugriffsdaten",,,,,,,,,,,,,,
+D003,Hosting Website GmbH&Co.KG,service-provider,Website-Hosting-Dienstleister,normal,Web-Inhalte,,,,,,,,,,,,,,
+D004,Telfcom,service-provider,Telekommunikationsdienstleister,normal,"Fax-Kommunikation, Sprachkommunikation, Telefonie",,,,,,,,,,,,,,
+D005,Indust GmbH & Co.KG,service-provider,Industrie-Dienstleister,normal,"Produktionsdaten, Produktionssteuerung",,,,,,,,,,,,,S008,
+D006,VPN Ware GmbH,service-provider,VPN-Dienstleister,erhöht,Netzwerk-Verkehr,,,,,,,,,,,,,N002,
+U001,Mitarbeitende (alle Standorte),users,"Rund 500 Mitarbeitende des Community Institute Auckland: 175 in der Verwaltung Bad Godesberg, 310 in Produktion und Lager Beuel, je drei in den Vertriebsbüros Berlin, München und Paderborn",normal,Personaldaten,,,,,,,"Bad Godesberg, Beuel, Vertriebsbüros Berlin/München/Paderborn",,,,,,,

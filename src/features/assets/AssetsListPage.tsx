@@ -258,6 +258,9 @@ export function AssetsListPage() {
             {t('assets_count', { count: String(assets.length), typeCount: String(assetTypes.length) })}
           </p>
           <div className="button-row">
+          <Link to="/architecture" className="button-link" data-testid="assets-architecture">
+            <Icon name="architecture" /> {t('assets_architecture')}
+          </Link>
           <button type="button" onClick={onClear} data-testid="assets-clear">
             <Icon name="delete" /> {t('assets_clear_button')}
           </button>

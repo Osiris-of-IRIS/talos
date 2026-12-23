@@ -70,6 +70,7 @@ describe('load', () => {
       expert: { showOscalDetails: false },
       documents: { versioning: 'timestamp' },
       views: { homepage: 'auto' },
+      notifications: { appUpdates: false, overdue: false },
     });
     const stored = await (await getDb()).get('settings', 'app');
     expect(stored?.version).toBe(1);
