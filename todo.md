@@ -71,6 +71,12 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
       This can go into the automation tab in the app config.
 - [x] **KERN language (M).** **Done** (ADR-0085, v0.42.0): plain German with a guard test, people without a gender; English in spirit. TEST-LANG-01.
 
+**Follow-ups from v0.42.0** (accepted 2026-12-23, PO):
+
+- [ ] **Required and optional fields in the component-definition assistant (S).** As in the profile assistant (ADR-0086): mark optional fields, name what is missing.
+- [ ] **Bootstrap warnings in the language files (S).** The generators' warnings are English only (`planBuilders.ts`, `generateBsi.ts`, `generateNist.ts`, `generateSingleSystem.ts`,
+  `informationTypes.ts`): make them codes with parameters, so that the rules of ADR-0085 cover the texts. Part of the localization sweep below.
+
 **Order and answers** (PO, 2026-12-23): v0.43.0 BSI data model (without changing the TALOS namespace of ADR-0045: BSI will relax its rule), duplicate ids and
 `oscal-version` (rest of "validator's rules"), capability editor, OSCAL alters · v0.44.0 notifications (opt-in, POA&M deadlines, only while TALOS is open),
 architecture view (relations of assets by import and small editor; older environment zips need not load) · v0.45.0 AI and assessment tools: prototype and threat model
