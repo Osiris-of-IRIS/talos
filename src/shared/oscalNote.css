@@ -1,0 +1,17 @@
+/* Background on OSCAL (ADR-0084): there for those who asked, quieter than what the page itself says. */
+.oscal-note {
+  display: block;
+  max-width: 75ch;
+  margin: 0 0 1rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.field > .oscal-note {
+  margin: 0.25rem 0 0;
+}
+
+/* A long OSCAL name breaks rather than making a phone scroll. */
+.oscal-note code {
+  overflow-wrap: anywhere;
+}

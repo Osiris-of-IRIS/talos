@@ -204,7 +204,7 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
 
       <VersionField version={md.version} onChange={(version) => patch((d) => (d.metadata.version = version))} />
 
-      <Field label={t('md_language_label')} hint={t('md_language_hint')}>
+      <Field label={t('md_language_label')} oscal="field_language" hint={t('md_language_hint')}>
         <input
           data-testid="md-language"
           value={getDocumentLanguage(md.props) ?? ''}
@@ -212,7 +212,7 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
         />
       </Field>
 
-      <Field label={t('md_keywords_label')} hint={t('md_keywords_hint')}>
+      <Field label={t('md_keywords_label')} oscal="field_keywords" hint={t('md_keywords_hint')}>
         <input
           data-testid="md-keywords"
           value={keywordsDraft ?? getDocumentKeywords(md.props).join(', ')}
@@ -473,7 +473,7 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
           ))}
         </ul>
         <div className="fields fields--bar">
-        <Field label={t('md_link_href_label')}>
+        <Field label={t('md_link_href_label')} oscal="field_link_href">
         <input
           data-testid="md-link-href"
           placeholder={t('md_link_href_placeholder')}

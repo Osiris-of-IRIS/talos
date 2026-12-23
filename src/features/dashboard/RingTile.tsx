@@ -1,9 +1,10 @@
 // Dashboard section "At a glance" (ADR-0076): the ring of all SSPs or SSP groups with four figures, and its PNG export.
 // The opened group is in the address. Decision IDs: ADR-0076, ADR-0037.
-import { useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef, type MouseEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { downloadBlob } from '@/data/fileIo';
 import type { StoredArtifact } from '@/data/db';
+import { ancestorGroups } from '@/data/sspGroupHierarchy';
 import type { SspGroup } from '@/models/sspGroup';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import { useI18n } from '@/shared/i18n';
@@ -40,6 +41,22 @@ export function RingTile({ ssps, groups, coverage, assessment }: Props) {
   const drawn = ringSegments(segments, t);
   const numbers = ringNumbers(figures, t);
 
+  // Another group is another ring: without help a keyboard would start again at the top of the page (ADR-0076 §6).
+  const comingFrom = useRef<readonly string[] | null>(null);
+  const noteKeyboard = (event: MouseEvent) => {
+    const link = (event.target as Element).closest('a');
+    // A click without a count comes from the keyboard or a screen reader. A new tab leaves this ring as it is.
+    if (!link || event.detail > 0 || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    comingFrom.current = scope && link.dataset.testid === 'ring-all' ? [scope.id, ...ancestorGroups(scope.id, groups)] : [];
+  };
+  useLayoutEffect(() => {
+    if (!comingFrom.current) return;
+    const links = [...(ring.current?.querySelectorAll<SVGAElement>('a[data-segment]') ?? [])];
+    const left = links.find((l) => comingFrom.current!.includes(l.dataset.segment!));
+    comingFrom.current = null;
+    (left ?? links[0])?.focus();
+  }, [scope?.id]);
+
   const exportPng = async (background: PngBackground) => {
     const start = performance.now();
     try {
@@ -53,7 +70,7 @@ export function RingTile({ ssps, groups, coverage, assessment }: Props) {
   };
 
   return (
-    <section className="ring-frame" data-testid="dashboard-ring">
+    <section className="ring-frame" data-testid="dashboard-ring" onClick={noteKeyboard}>
       <h2>{t('dashboard_ring_heading')}</h2>
       <p>{t(segments.some((s) => s.kind === 'group') ? 'dashboard_ring_desc_groups' : 'dashboard_ring_desc')}</p>
       <div className="ring-bar">

@@ -488,11 +488,6 @@ main > ul > li {
   box-shadow: 0 1px 2px var(--color-shadow);
 }
 
-/* A table that needs more room than a narrow window has: it scrolls, not the page. */
-.table-scroll {
-  overflow-x: auto;
-}
-
 /* What is wrong, in a list row or a summary (ADR-0077): the symbol beside it says so without colour. */
 .list-alarm {
   color: var(--color-error);

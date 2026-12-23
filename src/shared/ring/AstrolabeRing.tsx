@@ -5,10 +5,9 @@ import { Link } from 'react-router-dom';
 import { useI18n } from '@/shared/i18n';
 import { arcPath, labelPlaces, marksOf, percentOf, pointAt, RING, segmentAngles, type Arc, type LabelPlace } from './geometry';
 import { RingFill, RingHatch, RingMark } from './parts';
+import { shortenMiddle } from '../shortenMiddle';
 import { shareText, shortState, spokenState, type RingSegment, type RingState } from './state';
 import './ring.css';
-
-const shorten = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text);
 
 function Segment({ segment, arc, place, hatch, onPoint }: { segment: RingSegment; arc: Arc; place: LabelPlace; hatch: string; onPoint: (on: boolean) => void }) {
   const { t } = useI18n();
@@ -28,7 +27,7 @@ function Segment({ segment, arc, place, hatch, onPoint }: { segment: RingSegment
       <g className="ring-name">
         <path className="ring-leader" d={`M ${from.x} ${from.y} L ${side * (RING.names - 5)} ${place.y}`} />
         <text className="ring-title" x={side * RING.names} y={place.y - 4} textAnchor={place.side === 'right' ? 'start' : 'end'}>
-          {shorten(segment.title, 20)}
+          {shortenMiddle(segment.title, 20)}
         </text>
         <text className="ring-detail" x={side * RING.names} y={place.y + 10} textAnchor={place.side === 'right' ? 'start' : 'end'}>
           {shortState(segment, t)}
@@ -38,6 +37,7 @@ function Segment({ segment, arc, place, hatch, onPoint }: { segment: RingSegment
   );
   const shared = {
     className: 'ring-segment',
+    'data-segment': segment.id,
     'aria-label': spokenState(segment, t),
     onPointerEnter: () => onPoint(true),
     onPointerLeave: () => onPoint(false),
@@ -112,7 +112,7 @@ export function AstrolabeRing({ segments, overall, label, guard = true, ref }: P
       <g data-testid="ring-middle" aria-hidden="true">
         {shown && (
           <text className="ring-middle-title" y="-42">
-            {shorten(shown.title, 24)}
+            {shortenMiddle(shown.title, 24)}
           </text>
         )}
         <text className="ring-middle-value" y="0">

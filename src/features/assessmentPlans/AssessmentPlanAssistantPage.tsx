@@ -6,6 +6,7 @@
 // Decision IDs: ADR-0057, ADR-0040, ADR-0037, ADR-0045.
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { OscalNote } from '@/shared/OscalNote';
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
 import { useWorkspaceSsps } from '@/features/shared/useWorkspaceSsps';
@@ -199,6 +200,7 @@ export function AssessmentPlanAssistantPage() {
       </p>
       <h1><Icon name="planAssistant" /> {t('ap_assistant_heading')}</h1>
       <p>{t('ap_assistant_intro')}</p>
+      <OscalNote about="assistant_assessment_plan" />
       <fieldset>
         <legend>{t('ap_step_run')}</legend>
         <div className="fields">

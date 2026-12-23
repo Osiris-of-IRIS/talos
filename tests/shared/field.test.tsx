@@ -8,9 +8,38 @@ import { createEvent, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Field } from '@/shared/form/Field';
 import { FileField } from '@/shared/form/FileField';
+import { DatalistInput } from '@/shared/DatalistInput';
+import { EntitySearchField } from '@/shared/EntitySearchField';
 import { MarkupEditor } from '@/shared/MarkupEditor';
+import { VersionStrategySelect } from '@/features/shared/VersionStrategySelect';
 
 describe('Field', () => {
+  it.each([
+    ['a list of suggestions', <DatalistInput value="" onChange={vi.fn()} options={[]} listId="l" />],
+    ['a search', <EntitySearchField value="" onChange={vi.fn()} items={[]} />],
+    ['the text editor', <MarkupEditor value="" onChange={vi.fn()} />],
+    ['a dropdown', <VersionStrategySelect value="manual" onChange={vi.fn()} testId="v" />],
+  ])('describes our own controls too: %s', (_, control) => {
+    render(
+      <Field label="Label" hint="The hint" composite>
+        {control}
+      </Field>,
+    );
+    expect(document.querySelector('input, textarea, select')).toHaveAccessibleDescription('The hint');
+  });
+
+  it('describes the control when something else stands behind it', () => {
+    render(
+      <Field label="Source" hint="The hint">
+        <input />
+        {false}
+        <small>found</small>
+      </Field>,
+    );
+    expect(screen.getByRole('textbox')).toHaveAccessibleDescription('The hint');
+    expect(screen.getByText('found')).not.toHaveAttribute('aria-describedby');
+  });
+
   it('names its control and describes it with the hint', () => {
     render(
       <Field label="Language" hint="e.g. de, en">

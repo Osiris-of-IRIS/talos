@@ -40,6 +40,10 @@
 
 .ring-segment {
   cursor: default;
+}
+
+/* The segment is marked itself (below): the outline of links would frame its bounding box, across the ring. */
+a.ring-segment:focus-visible {
   outline: none;
 }
 

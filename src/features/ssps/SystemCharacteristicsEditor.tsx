@@ -62,7 +62,7 @@ export function SystemCharacteristicsEditor({ value, onChange }: Props) {
         <legend>{t('sc_system_ids_heading')}</legend>
         {(value.systemIds ?? []).map((sid, i) => (
           <div key={i} className="fields fields--bar" data-testid="sc-system-id-row">
-            <Field label={t('sc_system_id_type_label')}>
+            <Field label={t('sc_system_id_type_label')} oscal="field_system_id_type">
               <DatalistInput
                 dataTestId="sc-system-id-type"
                 listId={`system-id-type-options-${i}`}
@@ -139,7 +139,7 @@ export function SystemCharacteristicsEditor({ value, onChange }: Props) {
           <Icon name="add" /> {t('sc_add_information_type')}
         </button>
       </fieldset>
-      <Field label={t('sc_authorization_boundary_label')} composite wide>
+      <Field label={t('sc_authorization_boundary_label')} oscal="field_authorization_boundary" composite wide>
         <MarkupEditor
           dataTestId="sc-authorization-boundary"
           ariaLabel={t('sc_authorization_boundary_label')}

@@ -1,6 +1,6 @@
 /**
  * A table whose rows become blocks where there is little room (ADR-0079): it stays a table for screen readers, and every cell
- * knows the name of its column. Covers TEST-TABLE-01. Decision IDs: ADR-0079.
+ * knows the name of its column. A control in a header has a labelled twin above the blocks. Covers TEST-TABLE-01. Decision IDs: ADR-0079.
  */
 import { it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
@@ -20,4 +20,18 @@ it('keeps its roles whatever the layout, and names the column in each cell (TEST
   for (const role of ['row', 'columnheader', 'cell']) for (const e of screen.getAllByRole(role)) expect(e).toHaveAttribute('role', role);
   expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Control', 'Owner']);
   expect(screen.getByRole('cell', { name: 'Ada' })).toHaveAttribute('data-label', 'Owner');
+});
+
+it('compact: a control in the header moves above the blocks, where the header is out of sight (TEST-TABLE-01)', () => {
+  render(
+    <StackableTable testId="t" compact columns={[{ spoken: 'Selection', control: <input type="checkbox" aria-label="Select all" /> }, 'Name']} whenStacked={<button>All</button>}>
+      <StackRow>
+        <StackCell />
+        <StackCell label="Name">Ada</StackCell>
+      </StackRow>
+    </StackableTable>,
+  );
+  expect(screen.getByTestId('t').closest('.stackable-frame')).toHaveClass('stackable-frame--compact');
+  expect(screen.getAllByRole('columnheader')[0]).toContainElement(screen.getByLabelText('Select all'));
+  expect(screen.getByRole('button', { name: 'All' }).closest('.stackable-when-stacked')).not.toBeNull();
 });

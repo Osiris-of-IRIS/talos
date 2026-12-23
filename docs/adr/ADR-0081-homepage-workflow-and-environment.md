@@ -1,6 +1,6 @@
 # ADR-0081: The Homepage — the Workflow, the State, and an Environment That Loads as a Whole
 
-- **Status:** Approved — amended by ADR-0082, ADR-0083 (icons of the features)
+- **Status:** Approved — amended by ADR-0082, ADR-0083 (icons of the features), ADR-0084 (OSCAL explained beyond the homepage)
 - **Date:** 2026-12-23
 - **Deciders:** Product owner (ticket "Beautification 5", part of #14, answers Q1–Q8 and the choice among three drawn options),
   engineering (marked)

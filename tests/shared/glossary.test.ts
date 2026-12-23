@@ -16,7 +16,8 @@ const languages: Language[] = ['en', 'de'];
 const isTerm = (key: string) => key.startsWith('term_');
 /** Nothing but a reference. */
 const isReference = (text: string) => /^(@\w[\w-]*|\{@\^?[\w-]+\})$/.test(text);
-const plain = (text: string) => text.replace(/\{[^}]*\}/g, '\u0000');
+/** Without placeholders, and without `names` of OSCAL (ADR-0084), which are no words of a language. */
+const plain = (text: string) => text.replace(/\{[^}]*\}|`[^`]*`/g, '\u0000');
 
 /** Texts that need another word than the glossary, and why. */
 const OTHER_WORD: Record<string, string> = {

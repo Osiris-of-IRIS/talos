@@ -38,6 +38,7 @@ import { getControlLabel } from '@/models/controlDisplay';
 import { SetParameterRow } from './ControlImplementationsEditor';
 import { createBlankComponentDefinition } from './blank';
 import { viewerHref } from '@/config';
+import { OscalNote } from '@/shared/OscalNote';
 import { useI18n } from '@/shared/i18n';
 import { activeControlEntries } from '@/models/controlDiff';
 import type { ComponentDefinition, DefinedComponent, ImplementedRequirement } from '@/models/componentDefinition';
@@ -161,6 +162,7 @@ export function ComponentDefinitionAssistantPage() {
       <p>
         <small>{t('cdefa_intro')}</small>
       </p>
+      <OscalNote about="assistant_component_definition" />
 
       <fieldset>
         <legend>{t('cdefa_step_component')}</legend>

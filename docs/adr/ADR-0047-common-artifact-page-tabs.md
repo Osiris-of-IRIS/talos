@@ -9,7 +9,7 @@
 - **Amends:** ADR-0008 (TALOS now has its own read-only catalog page), ADR-0032 §1/§5/§6
   (`merge` structures and `modify.alters` become editable), ADR-0028 (sections of a detail page
   become tabs instead of collapsible boxes)
-- **Amended by:** ADR-0078 (UUID, OSCAL version and origin moved from the header to the Metadata tab; an SSP shows its state above the tabs), ADR-0080 (star clusters on the Groups tab)
+- **Amended by:** ADR-0078 (UUID, OSCAL version and origin moved from the header to the Metadata tab; an SSP shows its state above the tabs), ADR-0080 (star clusters on the Groups tab), ADR-0084 (what a document and its tabs are in OSCAL)
 - **Decision IDs:** ADR-0047 (references ADR-0008, ADR-0010, ADR-0011, ADR-0012, ADR-0020,
   ADR-0028, ADR-0032, ADR-0038)
 
@@ -93,6 +93,11 @@ editor yet).
 The tab bar uses tokens only (ADR-0010 tiers): the selected tab is underlined in the artifact's
 domain color (`--color-catalog`, `--color-profile`, `--color-impl`), hover/focus uses the bronze
 chrome (ADR-0020), symbols per ADR-0011. All labels come from the de/en files (ADR-0012).
+
+### 9. Tabs on a phone (PO, 2026-12-23)
+In a window of at most 720 px the tabs are one row that can be swiped; the six tabs of an SSP took five lines. The open tab is
+always brought into view, also from a link, and the row fades on the side where there is more. *(engineering)* Only the row moves,
+never the page (`useTabStrip`). A finger gets no scrollbar, a mouse does. Wider windows keep wrapping: nothing is hidden there.
 
 ## Consequences
 

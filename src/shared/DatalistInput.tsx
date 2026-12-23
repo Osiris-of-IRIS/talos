@@ -17,9 +17,11 @@ interface DatalistInputProps {
   dataTestId?: string;
   ariaLabel?: string;
   placeholder?: string;
+  /** Set by `<Field>`: its hint. */
+  'aria-describedby'?: string;
 }
 
-export function DatalistInput({ value, onChange, options, listId, dataTestId, ariaLabel, placeholder }: DatalistInputProps) {
+export function DatalistInput({ value, onChange, options, listId, dataTestId, ariaLabel, placeholder, 'aria-describedby': describedBy }: DatalistInputProps) {
   const [focused, setFocused] = useState(false);
   const [draft, setDraft] = useState(value);
 
@@ -32,6 +34,7 @@ export function DatalistInput({ value, onChange, options, listId, dataTestId, ar
       <input
         data-testid={dataTestId}
         aria-label={ariaLabel}
+        aria-describedby={describedBy}
         placeholder={placeholder}
         list={listId}
         value={draft}

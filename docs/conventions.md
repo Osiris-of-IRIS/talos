@@ -59,6 +59,8 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
 - **Show OSCAL internals to experts only** `[ADR-0066]`: compliance goes through `<ComplianceBadge>` or
   `<DraftCompliancePanel>`; anything else that only makes sense to someone who knows OSCAL asks
   `useUserSettings().expert.showOscalDetails`. What blocks a user is always shown.
+- **Explain OSCAL with `<OscalNote>`** `[ADR-0084]`: a new tab or assistant gets a note in `src/shared/oscalNotes.ts`, a field only
+  if its term is not obvious (`<Field oscal>`). OSCAL's own names stand in backticks and must exist in the NIST schemas.
 - Never relax the CSP for validation: validators are generated at build time (`tools/oscalValidators.mjs`).
 - **A reference to another document resolves through `resolveReference`** `[ADR-0067]`, never by comparing
   ids or titles in a feature. A new kind of reference is added to `referencesOf`
@@ -104,13 +106,13 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
 - **Canvas colours** come from CSS tokens (`readPalette` in `src/features/starchart/palette.ts`), never from code `[ADR-0075]`.
 - **A list of OSCAL documents** is an `<ArtifactListPage>` (`src/features/shared/artifactList/`); the page passes only what is special
   to its type. A share is a `<ProgressBar>`, rounded with `percentOf` `[ADR-0077]`.
-- **Table with many columns:** `<StackableTable>`, which fits a phone. **SSP of an assessment document:** `src/data/assessedSsp.ts` `[ADR-0079]`.
+- **Table with many columns:** `<StackableTable>`, which fits a phone; `compact` for few short ones. **SSP of an assessment document:** `src/data/assessedSsp.ts` `[ADR-0079]`.
 - **Charts and drawings:** `chartStyle.ts` (dashboard) for tooltips and axes of Recharts, `src/shared/ring/` for a share of controls,
   `<PngExportMenu>` for "Save as PNG" `[ADR-0034, ADR-0076]`.
 - **Link to the starchart:** `<StarchartLink>`. **Colour of a BSI practice:** `practiceFocus()` and `--color-practice-*` `[ADR-0080]`.
 - **Implementation status:** shown with `<StatusLabel>`, coloured with `STATUS_LOOK`; a control as a whole has `controlStatus()` `[ADR-0078]`.
 - **Icons:** `<Icon name>`, alone on a button `<IconButton icon label>`; never an emoji. Which one, and how to add one from Lucide: `[ADR-0011]`.
-- **Form fields:** `<Field label hint>` (`composite` around a `<MarkupEditor>`), files `<FileField>`; `fields` puts them side by side,
+- **Form fields:** `<Field label hint>` (`composite` around a `<MarkupEditor>`), files `<FileField>`; a control of our own passes `aria-describedby` on; `fields` puts them side by side,
   `fields fields--bar` is a row with its button `[ADR-0082]`.
 - Colors/tokens per `[ADR-0010]`; status signs and arrows are text `[ADR-0078]`. Theme via `data-theme`, never `@media (prefers-color-scheme)`.
 - **Pages are loaded on demand** `[ADR-0074]`: add a route with `page(() => import(…), 'Name')` in `src/app/App.tsx`, never with

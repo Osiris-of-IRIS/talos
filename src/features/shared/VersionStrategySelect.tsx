@@ -9,14 +9,17 @@ interface Props {
   disabled?: boolean;
   /** For a dropdown without a visible label of its own. */
   ariaLabel?: string;
+  /** Set by `<Field>`: its hint. */
+  'aria-describedby'?: string;
 }
 
-export function VersionStrategySelect({ value, onChange, testId, disabled, ariaLabel }: Props) {
+export function VersionStrategySelect({ value, onChange, testId, disabled, ariaLabel, 'aria-describedby': describedBy }: Props) {
   const { t } = useI18n();
   return (
     <select
       data-testid={testId}
       aria-label={ariaLabel}
+      aria-describedby={describedBy}
       disabled={disabled}
       value={value}
       onChange={(e) => onChange(e.target.value as VersionStrategy)}

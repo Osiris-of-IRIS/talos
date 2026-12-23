@@ -92,14 +92,14 @@
     - "Settings are their own module: a typed schema with defaults, validation and a version field with migration (ADR-0041); every per-user preference (language, theme, default creator, SSP this-system) lives there — no ad-hoc localStorage/IndexedDB fields."
     - "A /settings page shows and changes every setting; language, theme and the SSP toggle apply without reload and stay in sync with the topbar controls."
     - "The default creator: name, email and an optional party uuid (auto-generated and persisted if left blank, validated as an OSCAL uuid); every newly-created artifact (editor, assistants, bootstrap) gets it as creator; never retroactive, never overwrites an existing creator (ADR-0033)."
-    - "The OSCAL expert option (default off) shows compliance badges, BSI rule findings and, on the homepage, the OSCAL layers and what each feature is for; a document that is not compliant is always marked (ADR-0066, ADR-0081)."
+    - "The OSCAL expert option (default off) shows compliance badges, BSI rule findings and, on the homepage, the OSCAL layers and what each feature is for; it explains each document, tab, assistant and unclear field in OSCAL's terms; a document that is not compliant is always marked (ADR-0066, ADR-0081, ADR-0084)."
     - "The tab Views holds the homepage (automatic, workflow, state) and the OSCAL option (ADR-0081)."
     - "All settings download as one JSON file (format marker + version) and upload from it; an upload is validated all-or-nothing with localized errors, unknown keys are ignored with a warning, older versions are migrated, newer ones refused; nothing ever crashes."
     - "Invalid or unreadable stored settings fall back to defaults without blocking boot; every outcome is logged with decision_ids and counted (getUserSettingsStats)."
   status: "Validated"
   scope_note: "ADR-0033 (creator identity, page, stable uuid) → ADR-0041 (backlog #3b, 2026-12-05): src/models/userSettings.ts (schema v1, v0 = the pre-ADR-0041 flat row + localStorage theme), src/data/userSettingsStore.ts (load/migrate/persist, live subscribe, import/export, logs, metrics), src/shared/useUserSettings.ts; settingsRepository.ts removed; i18n and theme read the store; applyDefaultCreator takes CreatorSettings. Golden settings files in tests/data/settings/ (harness kind talos-settings). Not settings (deliberately): build-time config in src/config.ts, the library page's advanced toggle, sidebar collapse."
-  linked_adr_ids: ["ADR-0004", "ADR-0012", "ADR-0019", "ADR-0020", "ADR-0026", "ADR-0033", "ADR-0041", "ADR-0066", "ADR-0081"]
-  linked_test_ids: ["TEST-SETTINGS-01", "TEST-SETTINGS-02", "TEST-SETTINGS-03", "TEST-USET-01", "TEST-USET-02", "TEST-USET-03", "TEST-USET-04", "TEST-USET-05", "TEST-EXPERT-01", "TEST-EXPERT-02"]
+  linked_adr_ids: ["ADR-0004", "ADR-0012", "ADR-0019", "ADR-0020", "ADR-0026", "ADR-0033", "ADR-0041", "ADR-0066", "ADR-0081", "ADR-0084"]
+  linked_test_ids: ["TEST-SETTINGS-01", "TEST-SETTINGS-02", "TEST-SETTINGS-03", "TEST-USET-01", "TEST-USET-02", "TEST-USET-03", "TEST-USET-04", "TEST-USET-05", "TEST-EXPERT-01", "TEST-EXPERT-02", "TEST-EXPERT-03"]
 
 - id: PLAT-007
   title: "OSCAL schema compliance: validate on export, compliance gate for workflow inputs, valid by construction"
@@ -462,5 +462,5 @@
     - "The ring can be saved as a PNG with a transparent or black background (§5)."
   status: "Implemented"
   linked_adr_ids: ["ADR-0076", "ADR-0034", "ADR-0037", "ADR-0060", "ADR-0010", "ADR-0020"]
-  linked_test_ids: ["TEST-DASH-08", "TEST-DASH-09", "TEST-DASH-10", "TEST-DASH-11"]
+  linked_test_ids: ["TEST-DASH-08", "TEST-DASH-09", "TEST-SHORTEN-01", "TEST-DASH-10", "TEST-DASH-11"]
 
