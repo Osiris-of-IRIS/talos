@@ -1,8 +1,8 @@
 /**
- * The authored content of the shipped RecPlast example documents (ADR-0063 §3): what a RecPlast
+ * The authored content of the shipped Community Institute Auckland example documents (ADR-0063 §3): what a Community Institute Auckland
  * security officer would have written. `build.ts` turns it into OSCAL. Controls are named by their
  * Grundschutz++ label; the texts are TALOS's own, based on BSI's description of the example company
- * (tests/data/golden/recplast/Beschreibung_Recplast.txt). No absolute dates in texts: dates move with
+ * (tests/data/golden/community-institute/Beschreibung_Recplast.txt). No absolute dates in texts: dates move with
  * the day the example is loaded.
  */
 export type Status = 'implemented' | 'partial' | 'planned' | 'alternative' | 'not-applicable';
@@ -67,9 +67,9 @@ export const SYSTEMS: SystemContent[] = [
     title: 'ISMS',
     shortName: 'ISMS',
     description:
-      'Informationssicherheits-Managementsystem der RECPLAST GmbH: Leitlinie, Organisation, Risikomanagement, Audits und Verbesserung für beide Standorte in Bonn und die Vertriebsbüros.',
+      'Informationssicherheits-Managementsystem des Community Institute Auckland: Leitlinie, Organisation, Risikomanagement, Audits und Verbesserung für beide Standorte in Bonn und die Vertriebsbüros.',
     boundary:
-      'Der gesamte Informationsverbund der RECPLAST GmbH: Verwaltung Bad Godesberg, Produktion und Lager Beuel sowie die Vertriebsbüros Berlin, München und Paderborn.',
+      'Der gesamte Informationsverbund des Community Institute Auckland: Verwaltung Bad Godesberg, Produktion und Lager Beuel sowie die Vertriebsbüros Berlin, München und Paderborn.',
     remarks:
       'Übergreifende Anforderungen ohne Zielobjekt. Anforderungen an einzelne Systeme stehen in den Sicherheitskonzepten der jeweiligen Zielobjekte.',
     sensitivity: 'hoch',
@@ -80,7 +80,7 @@ export const SYSTEMS: SystemContent[] = [
       ['Sicherheitsregeln', 'Leitlinie, Richtlinien und Verfahrensanweisungen des ISMS.'],
       ['Dokumentation', 'Auditberichte, Protokolle und Nachweise.'],
     ],
-    thisSystem: 'Das ISMS der RECPLAST GmbH als Ganzes.',
+    thisSystem: 'Das ISMS des Community Institute Auckland als Ganzes.',
     components: [
       { key: 'leitlinie', type: 'policy', title: 'Leitlinie zur Informationssicherheit', description: 'Von der Geschäftsführung unterzeichnete Leitlinie mit Zielen, Geltungsbereich und Verantwortung. Im internen Wiki für alle Mitarbeitenden veröffentlicht.', role: 'management' },
       { key: 'team', type: 'process-procedure', title: 'IS-Management-Team', description: 'Monatliche Runde aus ISB, ICS-ISB, Datenschutz, kaufmännischem Bereich und IT-Leitung. Bereitet Entscheidungen der Geschäftsführung vor.', role: 'isb' },
@@ -118,7 +118,7 @@ export const SYSTEMS: SystemContent[] = [
     title: 'Domänen-Controller',
     shortName: 'DC',
     description:
-      'Physischer Server mit Windows Server und Active Directory. Er authentifiziert alle Mitarbeitenden und Dienste der RECPLAST GmbH und verteilt die Gruppenrichtlinien.',
+      'Physischer Server mit Windows Server und Active Directory. Er authentifiziert alle Mitarbeitenden und Dienste des Community Institute Auckland und verteilt die Gruppenrichtlinien.',
     boundary:
       'Server S001 im Serverraum Bad Godesberg mit Betriebssystem, Active Directory und Agenten für Sicherung und Virenschutz. Nicht enthalten sind das Netz und der Serverraum selbst.',
     remarks: 'Hoher Schutzbedarf nach dem Maximumprinzip: Von der Anmeldung hängen alle zentralen Anwendungen ab.',
@@ -161,14 +161,14 @@ export const SYSTEMS: SystemContent[] = [
     ],
     assessment: {
       findings: [
-        ['BER.3.10', 'satisfied', 21, 'Mit einem Testkonto geprüft: Sperre nach fünf Fehlversuchen, Entsperrung nach 15 Minuten.', 'https://wiki.recplast.example/audits/s001/kontosperre'],
+        ['BER.3.10', 'satisfied', 21, 'Mit einem Testkonto geprüft: Sperre nach fünf Fehlversuchen, Entsperrung nach 15 Minuten.', 'https://wiki.community-institute.example/audits/s001/kontosperre'],
         ['BER.5.6', 'satisfied', 21, 'Vorinstalliertes Konto ist deaktiviert, die Fernwartungskarte lehnt das Werkskennwort ab.'],
-        ['DET.3.2', 'not-satisfied', 21, 'Das älteste Sicherheitsereignis ist 31 Tage alt. Gefordert sind 90 Tage.', 'https://wiki.recplast.example/audits/s001/protokolle'],
+        ['DET.3.2', 'not-satisfied', 21, 'Das älteste Sicherheitsereignis ist 31 Tage alt. Gefordert sind 90 Tage.', 'https://wiki.community-institute.example/audits/s001/protokolle'],
         ['DET.3.2.1', 'satisfied', 21, 'Stichprobe von zehn Anmeldungen, davon drei fehlgeschlagen: alle im Protokoll gefunden.'],
         ['DET.5.11', 'satisfied', 20, 'Bericht der Updateverwaltung vom Prüftag eingesehen, keine kritischen Updates offen.'],
         ['KONF.2.1', 'satisfied', 20, 'Betriebshandbuch und wirksame Gruppenrichtlinien stimmen in 40 von 40 geprüften Einstellungen überein.'],
         ['KONF.2.3', 'satisfied', 20, 'Abgezeichnete Checkliste zur Inbetriebnahme eingesehen.'],
-        ['KONF.2.4', 'not-satisfied', 20, 'SMBv1 und der Druckwarteschlangendienst sind aktiv, eine Begründung liegt nicht vor.', 'https://wiki.recplast.example/audits/s001/dienste'],
+        ['KONF.2.4', 'not-satisfied', 20, 'SMBv1 und der Druckwarteschlangendienst sind aktiv, eine Begründung liegt nicht vor.', 'https://wiki.community-institute.example/audits/s001/dienste'],
         ['KONF.2.5', 'not-satisfied', 20, 'Es gibt keinen regelmäßigen Abgleich. Die letzte manuelle Prüfung ist nicht dokumentiert.'],
         ['KONF.7.1', 'satisfied', 20, 'Testdatei (EICAR) wurde beim Speichern sofort blockiert und gemeldet.'],
         ['KONF.7.15', 'satisfied', 20, 'Portscan aus dem Client-Netz: nur die dokumentierten Ports antworten.'],
@@ -237,14 +237,14 @@ export const SYSTEMS: SystemContent[] = [
       findings: [
         ['BER.3.7', 'satisfied', 33, 'Anmeldung mit deaktiviertem Verzeichniskonto wird abgelehnt.'],
         ['BER.3.11', 'satisfied', 33, 'Kontosperre über die Anmeldemaske der Anwendung ausgelöst und bestätigt.'],
-        ['BER.3.13', 'not-satisfied', 33, 'Die Sperre griff im Test erst nach 60 Minuten.', 'https://wiki.recplast.example/audits/a008/sperre'],
+        ['BER.3.13', 'not-satisfied', 33, 'Die Sperre griff im Test erst nach 60 Minuten.', 'https://wiki.community-institute.example/audits/a008/sperre'],
         ['BER.5.7', 'satisfied', 33, 'Das Herstellerkonto ist deaktiviert, die letzte Freischaltung ist im Ticketsystem begründet.'],
         ['DET.3.1', 'satisfied', 32, 'Stichprobe von fünf Zahlungsfreigaben: alle mit Konto und Zeitpunkt protokolliert.'],
         ['DET.3.1.2', 'not-satisfied', 32, 'Ein testweise direkt in der Datenbank geänderter Datensatz erscheint in keinem Protokoll.'],
         ['KONF.6.6', 'satisfied', 32, 'Mit einem Testkonto der Buchhaltung war kein Zugriff auf den zweiten Mandanten möglich.'],
-        ['KONF.6.7', 'satisfied', 32, 'Rollenmatrix geprüft: Zahlungsfreigabe und Rollenpflege sind nie in einer Hand.', 'https://wiki.recplast.example/audits/a008/rollen'],
+        ['KONF.6.7', 'satisfied', 32, 'Rollenmatrix geprüft: Zahlungsfreigabe und Rollenpflege sind nie in einer Hand.', 'https://wiki.community-institute.example/audits/a008/rollen'],
         ['KONF.8.2', 'satisfied', 32, 'Updateprotokolle der letzten sechs Monate geprüft. Kritische Updates kamen nach höchstens drei Tagen.'],
-        ['KONF.14.1', 'not-satisfied', 31, 'Mitschnitt zwischen Anwendungsdienst und Datenbank zeigt Klartext.', 'https://wiki.recplast.example/audits/a008/transport'],
+        ['KONF.14.1', 'not-satisfied', 31, 'Mitschnitt zwischen Anwendungsdienst und Datenbank zeigt Klartext.', 'https://wiki.community-institute.example/audits/a008/transport'],
         ['NOT.4.3', 'satisfied', 31, 'Protokoll der letzten Wiederherstellung eingesehen, Dauer 70 Minuten.'],
       ],
       previous: [
@@ -302,7 +302,7 @@ export const SYSTEMS: SystemContent[] = [
     title: 'Mitarbeitende (alle Standorte)',
     shortName: 'Mitarbeitende',
     description:
-      'Rund 500 Mitarbeitende der RECPLAST GmbH in Verwaltung, Produktion und Vertrieb. Das Konzept beschreibt Schulung, Verhalten am Arbeitsplatz und den Umgang mit Passwörtern.',
+      'Rund 500 Mitarbeitende des Community Institute Auckland in Verwaltung, Produktion und Vertrieb. Das Konzept beschreibt Schulung, Verhalten am Arbeitsplatz und den Umgang mit Passwörtern.',
     boundary:
       'Alle Personen mit Arbeitsvertrag an den Standorten Bad Godesberg und Beuel sowie in den Vertriebsbüros. Externe Dienstleister sind nicht enthalten.',
     remarks:
@@ -311,7 +311,7 @@ export const SYSTEMS: SystemContent[] = [
     impact: ['normal', 'normal', 'normal'],
     authorizedDaysAgo: 60,
     informationTypes: [['Personaldaten', 'Schulungsnachweise, Verpflichtungserklärungen und Vertragsdaten.']],
-    thisSystem: 'Die Gruppe aller Mitarbeitenden der RECPLAST GmbH.',
+    thisSystem: 'Die Gruppe aller Mitarbeitenden des Community Institute Auckland.',
     components: [
       { key: 'pw-richtlinie', fromPasswortrichtlinie: 'Passwortrichtlinie', role: 'isb' },
       { key: 'pw-manager', fromPasswortrichtlinie: 'Bereitgestellter Passwortmanager', role: 'it-operations' },
@@ -347,16 +347,16 @@ export const SYSTEMS: SystemContent[] = [
     assessment: {
       findings: [
         ['PERS.3.3', 'satisfied', 14, 'Zwanzig zufällig gewählte Personalakten enthalten die unterschriebene Verpflichtung.'],
-        ['PERS.4.2', 'not-satisfied', 14, 'Teilnahmequote 97 Prozent in der Verwaltung, 60 Prozent in der Produktion.', 'https://wiki.recplast.example/audits/u001/schulungsquote'],
+        ['PERS.4.2', 'not-satisfied', 14, 'Teilnahmequote 97 Prozent in der Verwaltung, 60 Prozent in der Produktion.', 'https://wiki.community-institute.example/audits/u001/schulungsquote'],
         ['PERS.6.1', 'satisfied', 14, 'Bei zehn Austritten wurden alle Zugänge am letzten Arbeitstag gesperrt.'],
         ['SENS.2.2', 'satisfied', 13, 'Zwölf Befragte an drei Standorten konnten den Meldeweg nennen.'],
         ['SENS.4.1', 'satisfied', 13, 'Richtlinie ist veröffentlicht, die Befragten kennen die wichtigsten Regeln.'],
         ['SENS.4.1.2', 'satisfied', 13, 'Verbot ist in der Richtlinie enthalten und den Befragten bekannt.'],
-        ['SENS.4.1.4', 'not-satisfied', 13, 'Begehung der Produktion: an drei von zwölf Terminals klebten Passwörter.', 'https://wiki.recplast.example/audits/u001/begehung'],
+        ['SENS.4.1.4', 'not-satisfied', 13, 'Begehung der Produktion: an drei von zwölf Terminals klebten Passwörter.', 'https://wiki.community-institute.example/audits/u001/begehung'],
         ['SENS.4.1.6', 'not-satisfied', 13, 'Zwei Schichten nutzen ein gemeinsames persönliches Konto.'],
         ['BER.6.1', 'not-satisfied', 13, 'Der Passwortmanager fehlt auf allen zwölf Terminals der Produktion.'],
         ['BER.6.2', 'satisfied', 13, 'Ein zuvor benutztes Passwort wurde beim Wechsel abgelehnt.'],
-        ['BER.6.3', 'not-satisfied', 13, 'Das Passwort „Recplast2024!“ wurde im Test angenommen.'],
+        ['BER.6.3', 'not-satisfied', 13, 'Das Passwort „Auckland2024!“ wurde im Test angenommen.'],
         ['SENS.8.2', 'satisfied', 13, 'Abendliche Begehung der Verwaltung ohne Beanstandung.'],
       ],
       previous: [

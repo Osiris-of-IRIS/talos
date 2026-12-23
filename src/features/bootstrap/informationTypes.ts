@@ -4,7 +4,7 @@
  * compliant SSP can be assessed (ADR-0040 §6), so the bootstrap fills them where it can:
  *  1. the asset's own `information-types` cell, a comma-separated list;
  *  2. else the union of the types of every asset at the same physical location — a room holds the
- *     information of the systems in it (BSI's Maximumprinzip, as in the RecPlast example). Only
+ *     information of the systems in it (BSI's Maximumprinzip, as in the Community Institute Auckland example). Only
  *     assets with their own types count, so the rule never chains;
  *  3. else the default the user entered in the assistant (also a comma-separated list);
  *  4. else nothing — reported, and the SSP stays non-compliant until a human adds one.

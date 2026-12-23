@@ -1,5 +1,5 @@
 /**
- * The example asset workspace shipped with the app (RecPlast, PO-provided 2026-11-18, client-pc
+ * The example asset workspace shipped with the app (Community Institute Auckland, PO-provided 2026-11-18, client-pc
  * aligned to the golden mapping "IT-Systeme"; ADR-0042). Bundled — no network — but lazy-loaded
  * as its own chunk so the ~40 KB of JSON stays out of the app shell (docs/performance.md).
  *
@@ -19,7 +19,7 @@ export const EXAMPLE_WORKSPACE_DECISION_IDS = ['ADR-0042', 'ADR-0063', 'ADR-0026
 
 /** Lazy-load and shape-check the shipped example workspace. */
 export async function loadExampleWorkspace(): Promise<AssetWorkspace> {
-  const mod = await import('@/data/examples/recplast-asset-workspace.json');
+  const mod = await import('@/data/examples/community-institute-asset-workspace.json');
   // Re-validate through the same parser as an uploaded workspace file: one code path, one notion
   // of a well-formed workspace (the contract test TEST-ASSET-05 checks the content itself).
   return parseAssetWorkspaceJson(JSON.stringify(mod.default));

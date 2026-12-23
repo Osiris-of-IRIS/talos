@@ -241,11 +241,11 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   `talos-settings-<date>.json` `[ADR-0041]` (§11a).
 - *Asset list* → CSV-trio or workspace-JSON upload **replaces** `assets` + `assetTypes` in one
   transaction `[ADR-0026, ADR-0031]`. *Load example environment* (`#/assets`) lazy-loads the
-  shipped RecPlast workspace (`src/data/examples/`, own chunk, no network) and, on a non-empty
+  shipped Community Institute Auckland workspace (`src/data/examples/`, own chunk, no network) and, on a non-empty
   workspace, asks: **merge** (add missing `assetId` / asset-type `uuid`, keep every existing
   entry incl. edits) or **replace** (exactly the example); never duplicates `[ADR-0042]`. The example's profiles, SSPs and assessments come with it
-  (`src/data/exampleDocuments.ts`, dates relative to today; built by `tools/gen-recplast-example.mjs` from
-  `tools/recplast-example/content.ts`) `[ADR-0063]`.
+  (`src/data/exampleDocuments.ts`, dates relative to today; built by `tools/gen-community-institute-example.mjs` from
+  `tools/community-institute-example/content.ts`) `[ADR-0063]`.
 - *Bootstrap information types* → an asset's comma-separated `information-types`, else those of
   the assets at its location, else the assistant's default; the ISMS-wide SSP gets the union, so
   every SSP can pass the compliance gate `[ADR-0056]`.
@@ -559,7 +559,7 @@ catalog page), `src/features/mappings/mappingCoverage.ts` (pure: SSP status → 
 3. **Multi-version OSCAL conversion** — deferred; revisit if BSI/user files diverge from 1.2.3
    materially `[ADR-0007]`.
 4. ~~**Assistant SSP-bootstrap input format**~~ — **Resolved (ADR-0026, T-301):** 3-file CSV asset
-   list matching the golden `recplast` shape; target-object-category hierarchy live-fetched from
+   list matching the golden `community-institute` shape; target-object-category hierarchy live-fetched from
    the BSI namespace CSV.
 
 ---

@@ -9,12 +9,12 @@ Verbatim copies of files from the BSI Stand-der-Technik-Bibliothek
 | `target_object_categories.csv` | `documentation/namespaces/target_object_categories.csv` | `685defc` (2026-12-08; unchanged since `c3f3785`, 2026-10-30) |
 | `grundschutz-plusplus-excerpt.json` | excerpt of `control_layer/Grundschutz++/Grundschutz++-resolved_catalog.json` (catalog version 2026-12-04) | `685defc` (2026-12-08) |
 | `kernel-labelled-excerpt.json` | excerpt of the "BSI Stand der Technik Kernel" catalog in the new id form (`_{uuid}` ids, positional `label`, `language` prop), sample handed to the PO by BSI, last-modified 2026-12-10 | — (not yet on `main`) |
-| `grundschutz-plusplus-recplast-excerpt.json` | excerpt of `control_layer/Grundschutz++/Grundschutz++-resolved_catalog.json` (catalog version 2026-12-18) | `main`, fetched 2026-12-21 |
+| `grundschutz-plusplus-community-institute-excerpt.json` | excerpt of `control_layer/Grundschutz++/Grundschutz++-resolved_catalog.json` (catalog version 2026-12-18) | `main`, fetched 2026-12-21 |
 | `iso27001-mapping-excerpt.json` | excerpt (8 of 96 maps, verbatim, title marked) of `control_layer/Mappings/ISO-27001-zu-GSpp/ISO27001-AnnexA-to-GS++-mapping_collection.json` (version 1.0.1-qa); used by TEST-MAP-01/03 | `main`, fetched 2026-12-22 |
 | `passwortrichtlinie-component_definition.json` | `implementation_layer/Passwortrichtlinie/Passwortrichtlinie-component_definition.json` (version 1.0.2, OSCAL 1.1.2) | `main`, fetched 2026-12-21 |
 
-Used offline by TEST-TOC-05 to check that the golden recplast asset mappings
-(`tests/data/golden/recplast/mappings.csv`) only reference target-object categories that exist
+Used offline by TEST-TOC-05 to check that the golden community-institute asset mappings
+(`tests/data/golden/community-institute/mappings.csv`) only reference target-object categories that exist
 upstream, and that each mapping is semantically plausible under the current BSI definitions
 (ADR-0039).
 
@@ -27,9 +27,9 @@ over the shipped example asset workspace with it, offline (ADR-0042).
 `kernel-labelled-excerpt.json` holds 2 controls copied verbatim (one group, metadata props kept, title marked as
 excerpt). TEST-CTRL-03/04 use it for the label display (ADR-0016 amendment 2026-12-12).
 
-`grundschutz-plusplus-recplast-excerpt.json` holds the 98 controls the RecPlast example documents use
+`grundschutz-plusplus-community-institute-excerpt.json` holds the 98 controls the Community Institute Auckland example documents use
 (controls verbatim, sub-controls listed next to their parent, title marked as excerpt);
-`tools/gen-recplast-example.mjs` reads it and the Passwortrichtlinie (ADR-0063).
+`tools/gen-community-institute-example.mjs` reads it and the Passwortrichtlinie (ADR-0063).
 
 TALOS itself always fetches the live files from `main` (PO decision Q1); refresh these
 snapshots together with `src/data/library-index.json` (`node tools/gen-library-index.mjs`).

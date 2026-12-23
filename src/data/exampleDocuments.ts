@@ -1,6 +1,6 @@
 /**
- * The RecPlast example documents shipped with the app (ADR-0063 §3–§4): six SSPs with their profiles,
- * and plan, results and POA&M for three of them. Built by tools/gen-recplast-example.mjs; a lazy chunk,
+ * The Community Institute Auckland example documents shipped with the app (ADR-0063 §3–§4): six SSPs with their profiles,
+ * and plan, results and POA&M for three of them. Built by tools/gen-community-institute-example.mjs; a lazy chunk,
  * no network. Dates are moved so that the example's reference day is the day it is loaded.
  *
  * Identity is the document's own fixed uuid: `merge` adds what is missing and never touches a stored
@@ -31,7 +31,7 @@ export interface ExampleDocumentsResult {
 export async function loadExampleDocuments(
   today = new Date().toISOString().slice(0, 10),
 ): Promise<ExampleDocument[]> {
-  const { referenceDate, documents } = (await import('@/data/examples/recplast-documents.json')).default;
+  const { referenceDate, documents } = (await import('@/data/examples/community-institute-documents.json')).default;
   const days = daysBetween(referenceDate, today);
   return documents.map((document) => {
     const { type, artifact } = parseOscalDocument<OscalArtifact>(document);

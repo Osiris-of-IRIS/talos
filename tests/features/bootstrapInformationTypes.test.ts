@@ -1,7 +1,7 @@
 /**
  * Information types of bootstrapped SSPs (ADR-0056, PO 2026-12-20): an asset's own comma-separated
  * types, else the types of the assets at the same physical location (Maximumprinzip, as in BSI's
- * RecPlast example), else the default the user entered; the ISMS-wide SSP gets the union over every
+ * Community Institute Auckland example), else the default the user entered; the ISMS-wide SSP gets the union over every
  * asset in scope. Every SSP generated from the shipped example has at least one information type,
  * so it can pass the compliance gate as an assessment input (#11).
  * Covers TEST-BOOTSTRAP-12.
@@ -75,7 +75,7 @@ describe('information types (TEST-BOOTSTRAP-12)', () => {
 
   // The shipped example, bootstrapped BSI-style and NIST-style: no SSP without information types.
   const example = parseAssetWorkspaceJson(
-    readFileSync(join(__dirname, '../../src/data/examples/recplast-asset-workspace.json'), 'utf-8'),
+    readFileSync(join(__dirname, '../../src/data/examples/community-institute-asset-workspace.json'), 'utf-8'),
   );
   const categoryRows = parseTargetObjectCategoriesCsv(
     readFileSync(join(__dirname, '../data/bsi/target_object_categories.csv'), 'utf-8'),

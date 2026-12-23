@@ -75,7 +75,7 @@ adr_coverage_required:
   - ADR-0039 # BSI upstream: follow live main, layout-aware index, non-silent upstream errors
   - ADR-0040 # OSCAL schema validation (build-time validators), draft export, compliance gate
   - ADR-0041 # user settings module: typed schema, versioned + migrated, validated upload/download, live
-  - ADR-0042 # shipped example asset workspace: lazy-loaded RecPlast data, replace/merge semantics
+  - ADR-0042 # shipped example asset workspace: lazy-loaded Community Institute Auckland data, replace/merge semantics
   - ADR-0043 # artifact identity + versioning: one entry per document on upload/adopt, update in place
   - ADR-0045 # document language + keywords: any-ns reading, TALOS-ns export, language note, library keyword filter
   - ADR-0046 # document-ids by identifier, RFC 9562 TALOS ids, newer-version-published detection
@@ -121,7 +121,7 @@ golden_data:
   - path: tests/data/control-sample.json
     kind: fragment
     id_field: id
-  - path: tests/data/bsi/grundschutz-plusplus-recplast-excerpt.json
+  - path: tests/data/bsi/grundschutz-plusplus-community-institute-excerpt.json
     kind: oscal-document
     artifact_type: catalog
   - path: tests/data/bsi/kernel-labelled-excerpt.json
@@ -1512,7 +1512,7 @@ suites:
     status: implemented
     feature: ASST-002
     adr_refs: [ADR-0001, ADR-0026, ADR-0031]
-    golden: [tests/data/golden/recplast/asset_types.csv, tests/data/golden/recplast/assets.csv, tests/data/golden/recplast/mappings.csv]
+    golden: [tests/data/golden/community-institute/asset_types.csv, tests/data/golden/community-institute/assets.csv, tests/data/golden/community-institute/mappings.csv]
 
   - id: TEST-ASSET-02
     title: CSV parser (RFC4180-ish quoting/escaping)
@@ -1542,14 +1542,14 @@ suites:
     adr_refs: [ADR-0001, ADR-0012, ADR-0026, ADR-0027, ADR-0031]
 
   - id: TEST-ASSET-05
-    title: "Shipped example asset workspace (RecPlast, 26 types / 97 assets) is field-for-field identical to the golden data, references only upstream target-object categories (snapshot @ 685defc); desktop PCs -> IT-Systeme; N901/N902/U001 fully modeled"
+    title: "Shipped example asset workspace (Community Institute Auckland, 26 types / 97 assets) is field-for-field identical to the golden data, references only upstream target-object categories (snapshot @ 685defc); desktop PCs -> IT-Systeme; N901/N902/U001 fully modeled"
     file: tests/data/exampleAssetWorkspace.test.ts
     type: contract
     runner: vitest
     status: implemented
     feature: ASST-002
     adr_refs: [ADR-0001, ADR-0026, ADR-0031, ADR-0039, ADR-0042]
-    golden: [tests/data/bsi/target_object_categories.csv, tests/data/golden/recplast/mappings.csv, tests/data/golden/recplast/asset_types.csv, tests/data/golden/recplast/assets.csv]
+    golden: [tests/data/bsi/target_object_categories.csv, tests/data/golden/community-institute/mappings.csv, tests/data/golden/community-institute/asset_types.csv, tests/data/golden/community-institute/assets.csv]
 
   - id: TEST-ASSET-06
     title: "Asset-workspace replace/merge semantics (pure): merge adds missing ids and keeps the user's entries (incl. edited ones), replace = exactly the incoming workspace; idempotent, never duplicates; added/updated/skipped/removed/keptUserEdits counts"
@@ -1616,14 +1616,14 @@ suites:
     adr_refs: [ADR-0001, ADR-0026, ADR-0039]
 
   - id: TEST-TOC-05
-    title: "Golden recplast mappings reference only upstream target-object categories (snapshot @ 685defc); desktop PCs not mapped to Mobile Endgeräte; networks/staff mapped to Interne Netzsegmente / Externe Netzanschlüsse / Mitarbeitende"
+    title: "Golden community-institute mappings reference only upstream target-object categories (snapshot @ 685defc); desktop PCs not mapped to Mobile Endgeräte; networks/staff mapped to Interne Netzsegmente / Externe Netzanschlüsse / Mitarbeitende"
     file: tests/data/goldenTargetObjectMappings.test.ts
     type: unit
     runner: vitest
     status: implemented
     feature: ASST-002
     adr_refs: [ADR-0001, ADR-0026, ADR-0039, ADR-0042]
-    golden: [tests/data/bsi/target_object_categories.csv, tests/data/golden/recplast/mappings.csv]
+    golden: [tests/data/bsi/target_object_categories.csv, tests/data/golden/community-institute/mappings.csv]
 
   - id: TEST-BOOTSTRAP-01
     title: "NIST-style and BSI-style SSP generation (pure) against target-object-category-tagged fixtures; per-asset inventory-item generation with NIST asset-type alignment (ADR-0031)"
@@ -2639,7 +2639,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0063, ADR-0054, ADR-0012]
 
   - id: TEST-EXDOC-01
-    title: "Shipped RecPlast documents: OSCAL-valid without findings, references resolve, Passwortrichtlinie open until imported, exact dashboard numbers, no drift from the generator"
+    title: "Shipped Community Institute Auckland documents: OSCAL-valid without findings, references resolve, Passwortrichtlinie open until imported, exact dashboard numbers, no drift from the generator"
     file: tests/data/exampleDocuments.test.ts
     type: contract
     runner: vitest

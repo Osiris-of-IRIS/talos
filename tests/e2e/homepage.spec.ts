@@ -11,7 +11,7 @@ import { useEnglishUi } from './i18nHelpers';
 
 const bsi = (name: string) => readFileSync(fileURLToPath(new URL(`../data/bsi/${name}`, import.meta.url)), 'utf-8');
 const FILES: [string, string][] = [
-  ['Grundschutz++-resolved_catalog.json', 'grundschutz-plusplus-recplast-excerpt.json'],
+  ['Grundschutz++-resolved_catalog.json', 'grundschutz-plusplus-community-institute-excerpt.json'],
   ['Passwortrichtlinie-component_definition.json', 'passwortrichtlinie-component_definition.json'],
   ['ISO27001-AnnexA-to-GS++-mapping_collection.json', 'iso27001-mapping-excerpt.json'],
 ];

@@ -46,8 +46,8 @@ profile of 14–18 selected Grundschutz++ controls (98 in total, PO Q1: a hand-w
 full 37–368). S001, A008 and U001 have a plan, results and a POA&M. A failed finding always belongs to a
 control that is partial or planned, a passed one to one that is implemented or alternative (PO Q5), so
 the three dashboard tiles tell one story; their calculations are unchanged.
-*(engineering)* `tools/recplast-example/content.ts` holds the texts; `tools/gen-recplast-example.mjs`
-builds `src/data/examples/recplast-documents.json` with the app's own generators, offline and
+*(engineering)* `tools/community-institute-example/content.ts` holds the texts; `tools/gen-community-institute-example.mjs`
+builds `src/data/examples/community-institute-documents.json` with the app's own generators, offline and
 deterministic. The SSPs carry the bootstrap's correlation keys, so a later run updates them (ADR-0053).
 Plans quote BSI's control texts; the documents name the source and its license (CC-BY-SA-4.0).
 

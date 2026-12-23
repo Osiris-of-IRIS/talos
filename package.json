@@ -20,7 +20,7 @@
     "test:harness": "python3 tests/test_harness/runner.py",
     "check:size": "node tools/check-size.mjs",
     "check:library": "node tools/check-library.mjs",
-    "gen:recplast-example": "node tools/gen-recplast-example.mjs",
+    "gen:community-institute-example": "node tools/gen-community-institute-example.mjs",
     "gen:library-index": "node tools/gen-library-index.mjs",
     "check": "npm run lint && npm run typecheck && npm run test"
   },

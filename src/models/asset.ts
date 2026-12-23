@@ -3,7 +3,7 @@
  * OSCAL artifact — TALOS-internal input data (an asset list + its taxonomy) that drives generation
  * of `SystemSecurityPlan` documents (including their `system-implementation.inventory-items`,
  * ADR-0031), never itself imported/exported as OSCAL. Column shapes mirror the golden data
- * (`tests/data/golden/recplast`), which is itself the canonical three-file CSV format:
+ * (`tests/data/golden/community-institute`), which is itself the canonical three-file CSV format:
  * `asset_types.csv`, `assets.csv`, `mappings.csv` — plus a bespoke combined-JSON alternative.
  */
 import { parseCsv } from '@/data/csvParse';

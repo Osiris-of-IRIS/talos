@@ -87,8 +87,8 @@ Decision IDs: ADR-0002, ADR-0074.
   same-origin workers) — a follow-up, not needed at today's sizes.
 
 ## Example asset workspace (ADR-0042)
-- Production build 2026-12-05 (gzip): the RecPlast example is its own lazy chunk
-  `recplast-asset-workspace-*.js`, **5.2 KB** (31 KB minified; 97 assets since the PO answer of
+- Production build 2026-12-05 (gzip): the Community Institute Auckland example is its own lazy chunk
+  `community-institute-asset-workspace-*.js`, **5.2 KB** (31 KB minified; 97 assets since the PO answer of
   2026-12-05), fetched from the app's origin only
   when "Load example environment" is clicked. App shell `index-*.js` 143.7 → **145.6 KB** (+1.8 KB:
   button, dialog, merge logic, 12 locale keys per language).

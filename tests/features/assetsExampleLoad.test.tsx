@@ -1,5 +1,5 @@
 /**
- * "Load example environment" on #/assets (ADR-0042): the shipped RecPlast workspace loads into an
+ * "Load example environment" on #/assets (ADR-0042): the shipped Community Institute Auckland workspace loads into an
  * empty workspace directly; into a non-empty one only after a localized replace/merge choice.
  * Loading twice never duplicates. Every load writes a structured log record (decision_ids, counts)
  * and bumps a low-cardinality metric.
@@ -78,7 +78,7 @@ beforeEach(() => {
 });
 
 describe('loadExampleWorkspace (lazy-loaded shipped data)', () => {
-  it('returns the shipped RecPlast workspace', async () => {
+  it('returns the shipped Community Institute Auckland workspace', async () => {
     const ws = await loadExampleWorkspace();
     expect(ws.assets).toHaveLength(EXAMPLE_ASSETS);
     expect(ws.assetTypes).toHaveLength(EXAMPLE_TYPES);
@@ -222,7 +222,7 @@ describe('AssetsListPage — load example environment', () => {
 });
 
 describe('AssetsListPage — example documents and the BSI catalog they use (ADR-0063 §4)', () => {
-  const catalogText = readFileSync(join(__dirname, '../data/bsi/grundschutz-plusplus-recplast-excerpt.json'), 'utf-8');
+  const catalogText = readFileSync(join(__dirname, '../data/bsi/grundschutz-plusplus-community-institute-excerpt.json'), 'utf-8');
   afterEach(() => vi.unstubAllGlobals());
 
   it('loads the documents also when BSI has nothing, says so, and imports the catalog in one click later', async () => {

@@ -19,7 +19,7 @@ const RUN = 'Audit 2027-Q1';
 const DESCRIPTION = 'Set up by the standard server build.';
 
 const UPSTREAM: Record<string, string> = {
-  'Grundschutz++-resolved_catalog.json': bsi('grundschutz-plusplus-recplast-excerpt.json'),
+  'Grundschutz++-resolved_catalog.json': bsi('grundschutz-plusplus-community-institute-excerpt.json'),
   'target_object_categories.csv': bsi('target_object_categories.csv'),
 };
 

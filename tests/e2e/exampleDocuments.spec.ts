@@ -20,7 +20,7 @@ test('example environment: dashboard, open references, import from the BSI libra
     const body = !online
       ? undefined
       : url.endsWith('Grundschutz++-resolved_catalog.json')
-        ? bsi('grundschutz-plusplus-recplast-excerpt.json')
+        ? bsi('grundschutz-plusplus-community-institute-excerpt.json')
         : url.endsWith('Passwortrichtlinie-component_definition.json')
           ? bsi('passwortrichtlinie-component_definition.json')
           : url.endsWith('basethreats.csv')

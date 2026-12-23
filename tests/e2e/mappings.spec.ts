@@ -16,7 +16,7 @@ test('from the BSI library to the mapped controls', async ({ page }) => {
     const body = url.endsWith('ISO27001-AnnexA-to-GS++-mapping_collection.json')
       ? bsi('iso27001-mapping-excerpt.json')
       : url.endsWith('BSI-Stand-der-Technik-Kernel-catalog.json')
-        ? bsi('grundschutz-plusplus-recplast-excerpt.json') // the same controls, resolved from the Kernel
+        ? bsi('grundschutz-plusplus-community-institute-excerpt.json') // the same controls, resolved from the Kernel
         : undefined;
     return body ? route.fulfill({ status: 200, contentType: 'text/plain', body }) : route.abort();
   });

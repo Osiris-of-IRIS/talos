@@ -167,6 +167,6 @@ but a gap if a future ticket wants richer SSP generation.
   `usnistgov/OSCAL`), `shared-constraints/allowed-values-property-name-asset-type-values.ent`.
 - Implementation: `src/models/{asset,ssp}.ts`, `src/data/db.ts`, `src/features/bootstrap/
   {planBuilders,generateNist,generateBsi,applyPlans}.ts`, `src/features/ssps/SspDetailPage.tsx`,
-  `src/features/assets/{AssetsListPage.tsx,store.ts}`, `tests/data/golden/recplast/`.
+  `src/features/assets/{AssetsListPage.tsx,store.ts}`, `tests/data/golden/community-institute/`.
 - Tests: `tests/models/asset.test.ts`, `tests/features/{assetsStore,assetsListPage,
   bootstrapGenerate,bootstrapApplyPlans}.test.ts(x)`, `tests/app/sspDetail*.test.tsx`.

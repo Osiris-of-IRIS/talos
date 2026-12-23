@@ -1,5 +1,5 @@
 /**
- * Golden-data contract: the recplast asset-type -> target-object-category mappings must reference
+ * Golden-data contract: the community-institute asset-type -> target-object-category mappings must reference
  * categories that exist in the BSI upstream hierarchy (snapshot tests/data/bsi/, commit 685defc),
  * and must stay semantically right after BSI's in-place rename of uuid 837781a4 from "Endgeräte"
  * to "Mobile Endgeräte" (ADR-0039). Asset matching is uuid-based end to end up to the hierarchy;
@@ -17,12 +17,12 @@ import { buildCategoryIndex, categoryTitlesInChain } from '@/data/targetObjectHi
 const read = (rel: string) => readFileSync(join(__dirname, rel), 'utf-8');
 const rows = parseTargetObjectCategoriesCsv(read('bsi/target_object_categories.csv'));
 const byUuid = buildCategoryIndex(rows);
-const mappings = parseAssetTypeMappingsCsv(read('golden/recplast/mappings.csv'));
+const mappings = parseAssetTypeMappingsCsv(read('golden/community-institute/mappings.csv'));
 
 const MOBILE_ENDGERAETE = '837781a4-7b47-4695-9545-a3310eac7a66';
 const IT_SYSTEME = '427da6dd-d744-4b2b-88b7-f0a695f21e14';
 
-describe('golden recplast mappings vs. BSI upstream hierarchy (TEST-TOC-05)', () => {
+describe('golden community-institute mappings vs. BSI upstream hierarchy (TEST-TOC-05)', () => {
   it('references only target-object categories present upstream', () => {
     const missing = [...mappings].filter(([, uuid]) => !byUuid.has(uuid)).map(([type]) => type);
     expect(missing).toEqual([]);

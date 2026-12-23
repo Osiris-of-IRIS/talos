@@ -1,6 +1,6 @@
-# Recplast Example Organization - New Asset Structure
+# Community Institute Auckland Example Organization - New Asset Structure
 
-This directory contains asset data for the example organization "Recplast" migrated from old IT-Grundschutz format to the new Grundschutz++ OSCAL tool format.
+This directory contains asset data for the example organization "Community Institute Auckland" migrated from old IT-Grundschutz format to the new Grundschutz++ OSCAL tool format.
 
 ## File Overview
 
@@ -14,7 +14,7 @@ This directory contains asset data for the example organization "Recplast" migra
      `application-database`→`database`, `application-web`→`web-server`); blank for the rest, which
      fall back to their own `title` at generation time (the enum allows arbitrary other values).
 
-2. **assets.csv** - Contains 97 individual assets from Recplast organization
+2. **assets.csv** - Contains 97 individual assets from Community Institute Auckland organization
    - Columns (ADR-0031): `asset-id` (renamed from `uuid` — it was always a human tracking code
      like `C001`, never a real UUID), `name`, `asset-type` (renamed from `asset_type`),
      `description`, `security-sensitivity-level`, `information-types`, plus these optional columns
@@ -88,7 +88,7 @@ BSI renamed the target-object category with uuid `837781a4-7b47-4695-9545-a3310e
 **"Endgeräte"** (end-user devices) to **"Mobile Endgeräte"** (definition: *"Mobile IT-Systeme …
 In der Regel werden sie von natürlichen Personen verwendet"*, example *Notebooks*) — same uuid,
 narrower meaning. The current hierarchy has no category for stationary end-user devices.
-Keeping `client-pc` on that uuid would give the 18 Recplast desktop PCs mobile-device controls
+Keeping `client-pc` on that uuid would give the 18 Community Institute Auckland desktop PCs mobile-device controls
 (e.g. loss/theft of mobile devices), so `client-pc` now maps to the parent category
 **IT-Systeme** (`427da6dd-…`), which carries the generic IT-system controls; `laptop` stays on
 "Mobile Endgeräte". Verified against the upstream snapshot in `tests/data/bsi/` by TEST-TOC-05.
@@ -111,13 +111,13 @@ To import these assets into the OSCAL tool:
 
 ```bash
 # 1. Load target object hierarchy
-python3 iris.py namespaces load tests/data/example-recplast/zielobjekte.csv
+python3 iris.py namespaces load tests/data/example-community-institute/zielobjekte.csv
 
 # 2. Import asset types (requires implementation of asset type import)
 # Currently, asset types need to be loaded manually or via SQL
 
 # 3. Import assets
-python3 iris.py assets import tests/data/example-recplast/assets.csv
+python3 iris.py assets import tests/data/example-community-institute/assets.csv
 
 # 4. Import mappings (requires implementation of mapping import)
 # Currently, mappings need to be created via API or manually
@@ -170,4 +170,4 @@ python3 iris.py serve
 
 ## Related Files
 
-- **Beschreibung_Recplast.txt** - Detailed description of the Recplast organization (German)
+- **Beschreibung_Recplast.txt** - Detailed description of the Community Institute Auckland organization (German)

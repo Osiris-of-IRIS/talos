@@ -1,8 +1,8 @@
 /**
- * The RecPlast example documents shipped with the app (ADR-0063 §3): six SSPs with their profiles, and
+ * The Community Institute Auckland example documents shipped with the app (ADR-0063 §3): six SSPs with their profiles, and
  * plan, results and POA&M for three of them. Every one is OSCAL-valid, every reference resolves, the
  * BSI Passwortrichtlinie is an open reference until imported, and each dashboard tile shows what the
- * content says. Numbers are counted by hand from tools/recplast-example/content.ts.
+ * content says. Numbers are counted by hand from tools/community-institute-example/content.ts.
  * Decision IDs: ADR-0001, ADR-0063, ADR-0040, ADR-0060, ADR-0054. Covers TEST-EXDOC-01.
  */
 import { describe, it, expect, beforeAll } from 'vitest';
@@ -34,9 +34,9 @@ import type { AssessmentPlan } from '@/models/assessmentPlan';
 import type { AssessmentResults } from '@/models/assessmentResults';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
 import type { OscalArtifactType } from '@/models/oscalBase';
-import { buildExampleDocuments } from '../../tools/recplast-example/build';
-import shipped from '@/data/examples/recplast-documents.json';
-import assetWorkspace from '@/data/examples/recplast-asset-workspace.json';
+import { buildExampleDocuments } from '../../tools/community-institute-example/build';
+import shipped from '@/data/examples/community-institute-documents.json';
+import assetWorkspace from '@/data/examples/community-institute-asset-workspace.json';
 
 const TODAY = '2030-03-31';
 const all = <T,>(type: OscalArtifactType) => ArtifactRepository.forType<T>(type).getAll();
@@ -47,7 +47,7 @@ let profiles: StoredArtifact<Profile>[];
 let plans: StoredArtifact<AssessmentPlan>[];
 let results: StoredArtifact<AssessmentResults>[];
 let poams: StoredArtifact<PlanOfActionAndMilestones>[];
-const catalog = parseOscalUpload<Catalog>(read('grundschutz-plusplus-recplast-excerpt.json')).record;
+const catalog = parseOscalUpload<Catalog>(read('grundschutz-plusplus-community-institute-excerpt.json')).record;
 const ssp = (title: string) => ssps.find((s) => s.artifact.metadata.title === title)!;
 const STAFF = 'Mitarbeitende (alle Standorte)';
 

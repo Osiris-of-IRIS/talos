@@ -22,7 +22,7 @@ npm run dev        # start the dev server (http://localhost:5173)
 
 ### Try it
 
-Click **Load the example** ("Beispiel laden") on the homepage: it loads the RecPlast example organization shipped with the
+Click **Load the example** ("Beispiel laden") on the homepage: it loads the Community Institute Auckland example organization shipped with the
 app — 97 assets, six SSPs with their profiles, and assessment plans, results and POA&Ms for three of them (in German) — and
 fetches the Grundschutz++ catalog, two mappings and the Passwortrichtlinie from the BSI library (about 8 MB, ADR-0081). The homepage
 then leads to the **Management Dashboard** and the **star chart**. The same button is on the **Assets** page, which also saves and

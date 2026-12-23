@@ -1,9 +1,9 @@
 /**
- * Builds the shipped RecPlast example documents (ADR-0063 §3) from `content.ts`: profiles, SSPs, and
+ * Builds the shipped Community Institute Auckland example documents (ADR-0063 §3) from `content.ts`: profiles, SSPs, and
  * for the assessed systems plan, results and POA&M — with the app's own generators, so they are what
  * TALOS itself would write. Reads the golden BSI excerpts (offline). Deterministic: uuids come from a
  * seeded generator, dates are relative to REFERENCE_DATE (the app moves them to the day of loading).
- * Run: `node tools/gen-recplast-example.mjs`.
+ * Run: `node tools/gen-community-institute-example.mjs`.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -37,8 +37,8 @@ import { ROLES, SYSTEMS, type SystemContent } from './content';
 export const REFERENCE_DATE = '2026-12-21';
 const CATALOG_PATH = 'control_layer/Grundschutz++/Grundschutz++-resolved_catalog.json';
 const PASSWORD_PATH = 'implementation_layer/Passwortrichtlinie/Passwortrichtlinie-component_definition.json';
-const RUN = 'Internes Audit RECPLAST';
-const CREATOR = { name: 'RECPLAST GmbH, Informationssicherheit', email: 'isb@recplast.example', uuid: '' };
+const RUN = 'Internes Audit Community Institute Auckland';
+const CREATOR = { name: 'Community Institute Auckland, Informationssicherheit', email: 'isb@community-institute.example', uuid: '' };
 const LICENSE_NOTE =
   'Beispieldaten für TALOS. Die Texte der Anforderungen stammen aus dem Grundschutz++ des BSI (© Bundesamt für Sicherheit in der Informationstechnik, CC-BY-SA-4.0).';
 
@@ -77,10 +77,10 @@ export function buildExampleDocuments(): { referenceDate: string; documents: unk
 }
 
 function build(): { referenceDate: string; documents: unknown[] } {
-  const catalog = parseOscalUpload<Catalog>(json('tests/data/bsi/grundschutz-plusplus-recplast-excerpt.json')).record;
+  const catalog = parseOscalUpload<Catalog>(json('tests/data/bsi/grundschutz-plusplus-community-institute-excerpt.json')).record;
   const policy = parseOscalUpload<ComponentDefinition>(json('tests/data/bsi/passwortrichtlinie-component_definition.json')).record;
   policy.identity = { libraryPath: PASSWORD_PATH };
-  const { assets, assetTypes } = JSON.parse(json('src/data/examples/recplast-asset-workspace.json')) as { assets: Asset[]; assetTypes: AssetType[] };
+  const { assets, assetTypes } = JSON.parse(json('src/data/examples/community-institute-asset-workspace.json')) as { assets: Asset[]; assetTypes: AssetType[] };
   const catalogTitle = catalog.artifact.metadata.title.replace(' (Auszug)', '');
 
   const controls = new Map<string, Control>();
@@ -99,8 +99,8 @@ function build(): { referenceDate: string; documents: unknown[] } {
 
   function profileFor(s: SystemContent): Profile {
     const p = applyDefaultCreator(createBlankProfile(), CREATOR);
-    p.metadata = metadata(p.metadata, `RECPLAST Anforderungen: ${s.title}`, -150, `Ausgewählte Anforderungen aus dem Grundschutz++ für das Sicherheitskonzept „${s.title}“. ${LICENSE_NOTE}`);
-    p.metadata.props = withDocumentKeywords(undefined, ['RECPLAST']);
+    p.metadata = metadata(p.metadata, `Anforderungen: ${s.title} (Community Institute Auckland)`, -150, `Ausgewählte Anforderungen aus dem Grundschutz++ für das Sicherheitskonzept „${s.title}“. ${LICENSE_NOTE}`);
+    p.metadata.props = withDocumentKeywords(undefined, ['Community Institute Auckland']);
     const resource = {
       uuid: globalThis.crypto.randomUUID(),
       title: catalogTitle,
@@ -111,7 +111,7 @@ function build(): { referenceDate: string; documents: unknown[] } {
     const imp = { href: `#${resource.uuid}` };
     applyInclusion(imp, { mode: 'byId', ids: s.controls.map(([label]) => control(label).id) });
     p.imports = [imp];
-    // The values RecPlast sets for the controls' open parameters.
+    // The values Community Institute Auckland sets for the controls' open parameters.
     const setParameters = s.controls.flatMap(([label, , , , , value]) => {
       const param = control(label).params?.[0];
       if (value && !param) throw new Error(`Control ${label} has no parameter.`);
@@ -126,12 +126,12 @@ function build(): { referenceDate: string; documents: unknown[] } {
     const orgUuid = globalThis.crypto.randomUUID();
     const roleParties = ROLES.map(([id, title]) => ({ id, title, uuid: globalThis.crypto.randomUUID() }));
     ssp.metadata = metadata(ssp.metadata, s.title, -45, `${s.remarks} ${LICENSE_NOTE}`);
-    ssp.metadata.props = withDocumentKeywords(undefined, ['RECPLAST']);
+    ssp.metadata.props = withDocumentKeywords(undefined, ['Community Institute Auckland']);
     ssp.metadata.roles = [...(ssp.metadata.roles ?? []), ...roleParties.map(({ id, title }) => ({ id, title }))];
     ssp.metadata.parties = [
       ...(ssp.metadata.parties ?? []),
-      { uuid: orgUuid, type: 'organization', name: 'RECPLAST GmbH', emailAddresses: ['info@recplast.example'] },
-      ...roleParties.map((r) => ({ uuid: r.uuid, type: 'organization' as const, name: `RECPLAST GmbH, ${r.title}`, memberOfOrganizations: [orgUuid] })),
+      { uuid: orgUuid, type: 'organization', name: 'Community Institute Auckland', emailAddresses: ['info@community-institute.example'] },
+      ...roleParties.map((r) => ({ uuid: r.uuid, type: 'organization' as const, name: `Community Institute Auckland, ${r.title}`, memberOfOrganizations: [orgUuid] })),
     ];
     ssp.metadata.responsibleParties = [
       ...(ssp.metadata.responsibleParties ?? []),
@@ -223,7 +223,7 @@ function build(): { referenceDate: string; documents: unknown[] } {
   const add = (type: OscalArtifactType, artifact: OscalArtifact) => documents.push(buildExportDocument(type, artifact));
 
   for (const s of SYSTEMS) {
-    seedUuids(`talos-recplast-example:${s.key}`);
+    seedUuids(`talos-community-institute-example:${s.key}`);
     const profile = profileFor(s);
     const ssp = sspFor(s, profile);
     add('profile', profile);

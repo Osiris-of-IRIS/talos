@@ -7,7 +7,7 @@ import { test, expect } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { useEnglishUi } from './i18nHelpers';
 
-const catalog = fileURLToPath(new URL('../data/bsi/grundschutz-plusplus-recplast-excerpt.json', import.meta.url));
+const catalog = fileURLToPath(new URL('../data/bsi/grundschutz-plusplus-community-institute-excerpt.json', import.meta.url));
 
 test.beforeEach(async ({ page }) => {
   await page.route(/^https?:\/\/(?!localhost)/, (route) => route.abort());

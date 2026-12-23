@@ -17,21 +17,21 @@ L006,Laptops von Fertigung und Lager,laptop,Laptops für Fertigung und Lager,nor
 L007,Laptops der Entwicklungsabteilung,laptop,Laptops für Entwicklung,erhöht,Entwicklungsdaten,10.10.2.25,,,L007-LAPTOPSDER,02:00:00:00:00:0F,,Bad Godesberg,Dell,,yes
 L008,Laptops der Einkaufsabteilung,laptop,Laptops für Einkauf,normal,Einkaufsdaten,10.10.2.26,,,L008-LAPTOPSDER,02:00:00:00:00:10,,Bad Godesberg,Lenovo,,yes
 L009,Laptops in den Vertriebsbüros,laptop,Laptops in Vertriebsbüros,normal,Vertriebsdaten,10.10.2.27,,,L009-LAPTOPSIND,02:00:00:00:00:11,,Bad Godesberg,HP,,yes
-S001,Domänen-Controller,server,Active Directory Domänen-Controller,hoch,Identitäts- und Zugriffsdaten,10.10.9.28,,s001.recplast.internal,S001-DOMNENCONT,02:00:00:00:03:FA,SN-S001,Serverraum Bad Godesberg,Dell PowerEdge,,yes
-S002,Dateiserver,server,Zentraler Dateiserver,erhöht,Geschäftsdaten,10.10.9.29,,s002.recplast.internal,S002-DATEISERVE,02:00:00:00:03:FB,SN-S002,Serverraum Bad Godesberg,HPE ProLiant,,yes
-S003,Druckserver,server,Zentraler Druckserver,normal,Druckaufträge,10.10.9.30,,s003.recplast.internal,S003-DRUCKSERVE,02:00:00:00:03:FC,SN-S003,Serverraum Bad Godesberg,Supermicro,,yes
-S004,Kommunikationsserver,server,Server für E-Mail und Kommunikation,erhöht,Kommunikationsdaten,10.10.9.31,,s004.recplast.internal,S004-KOMMUNIKAT,02:00:00:00:03:FD,SN-S004,Serverraum Bad Godesberg,Dell PowerEdge,,yes
-S005,DB-Server der Kunden- und Auftragsbearbeitung,server,Datenbankserver für Kunden und Aufträge,hoch,Kundendaten,10.10.9.32,,s005.recplast.internal,S005-DBSERVERDE,02:00:00:00:03:FE,SN-S005,Serverraum Bad Godesberg,HPE ProLiant,,yes
-S006,DB-Server der Finanzbuchhaltung,server,Datenbankserver für Finanzbuchhaltung,hoch,Finanzdaten,10.10.9.33,,s006.recplast.internal,S006-DBSERVERDE,02:00:00:00:03:FF,SN-S006,Serverraum Bad Godesberg,Supermicro,,yes
-S007,Virtualisierungsserver,server,Virtualisierungsserver (primär),erhöht,Virtuelle Maschinen,10.10.9.34,,s007.recplast.internal,S007-VIRTUALISI,02:00:00:00:04:00,SN-S007,Serverraum Bad Godesberg,Dell PowerEdge,,yes
-S008,Server für Produktionssteuerung,server,Server für Produktionssteuerung,erhöht,Produktionsdaten,10.10.9.35,,s008.recplast.internal,S008-SERVERFRPR,02:00:00:00:04:01,SN-S008,Serverraum Beuel,HPE ProLiant,,yes
-S009,Wiki-Server,server,Interner Wiki-Server,normal,Dokumentation,10.10.9.36,,s009.recplast.internal,S009-WIKISERVER,02:00:00:00:04:02,SN-S009,Serverraum Bad Godesberg,Supermicro,,yes
-S010,Virtualisierungsserver2,server,Virtualisierungsserver (sekundär),erhöht,Virtuelle Maschinen,10.10.9.37,,s010.recplast.internal,S010-VIRTUALISI,02:00:00:00:04:03,SN-S010,Serverraum Bad Godesberg,Dell PowerEdge,,yes
-S011,Ticketsystem,server,Internes Ticketsystem,normal,Support-Tickets,10.10.9.38,,s011.recplast.internal,S011-TICKETSYST,02:00:00:00:04:04,SN-S011,Serverraum Bad Godesberg,HPE ProLiant,,yes
-S012,Backupserver,server,Backup-Server,hoch,Backup-Daten,10.10.9.39,,s012.recplast.internal,S012-BACKUPSERV,02:00:00:00:04:05,SN-S012,Serverraum Bad Godesberg,Supermicro,,yes
-S013,Windows-Update-Server,server,Windows-Update-Server (WSUS),normal,Software-Updates,10.10.9.40,,s013.recplast.internal,S013-WINDOWSUPD,02:00:00:00:04:06,SN-S013,Serverraum Bad Godesberg,Dell PowerEdge,,yes
-S014,Linux-Update-Server,server,Linux-Update-Server,normal,Software-Updates,10.10.9.41,,s014.recplast.internal,S014-LINUXUPDAT,02:00:00:00:04:07,SN-S014,Serverraum Bad Godesberg,HPE ProLiant,,yes
-S015,DB-Server fürs Systemmanagement,server,Datenbankserver für Systemmanagement,normal,Systemdaten,10.10.9.42,,s015.recplast.internal,S015-DBSERVERFR,02:00:00:00:04:08,SN-S015,Serverraum Bad Godesberg,Supermicro,,yes
+S001,Domänen-Controller,server,Active Directory Domänen-Controller,hoch,Identitäts- und Zugriffsdaten,10.10.9.28,,s001.community-institute.internal,S001-DOMNENCONT,02:00:00:00:03:FA,SN-S001,Serverraum Bad Godesberg,Dell PowerEdge,,yes
+S002,Dateiserver,server,Zentraler Dateiserver,erhöht,Geschäftsdaten,10.10.9.29,,s002.community-institute.internal,S002-DATEISERVE,02:00:00:00:03:FB,SN-S002,Serverraum Bad Godesberg,HPE ProLiant,,yes
+S003,Druckserver,server,Zentraler Druckserver,normal,Druckaufträge,10.10.9.30,,s003.community-institute.internal,S003-DRUCKSERVE,02:00:00:00:03:FC,SN-S003,Serverraum Bad Godesberg,Supermicro,,yes
+S004,Kommunikationsserver,server,Server für E-Mail und Kommunikation,erhöht,Kommunikationsdaten,10.10.9.31,,s004.community-institute.internal,S004-KOMMUNIKAT,02:00:00:00:03:FD,SN-S004,Serverraum Bad Godesberg,Dell PowerEdge,,yes
+S005,DB-Server der Kunden- und Auftragsbearbeitung,server,Datenbankserver für Kunden und Aufträge,hoch,Kundendaten,10.10.9.32,,s005.community-institute.internal,S005-DBSERVERDE,02:00:00:00:03:FE,SN-S005,Serverraum Bad Godesberg,HPE ProLiant,,yes
+S006,DB-Server der Finanzbuchhaltung,server,Datenbankserver für Finanzbuchhaltung,hoch,Finanzdaten,10.10.9.33,,s006.community-institute.internal,S006-DBSERVERDE,02:00:00:00:03:FF,SN-S006,Serverraum Bad Godesberg,Supermicro,,yes
+S007,Virtualisierungsserver,server,Virtualisierungsserver (primär),erhöht,Virtuelle Maschinen,10.10.9.34,,s007.community-institute.internal,S007-VIRTUALISI,02:00:00:00:04:00,SN-S007,Serverraum Bad Godesberg,Dell PowerEdge,,yes
+S008,Server für Produktionssteuerung,server,Server für Produktionssteuerung,erhöht,Produktionsdaten,10.10.9.35,,s008.community-institute.internal,S008-SERVERFRPR,02:00:00:00:04:01,SN-S008,Serverraum Beuel,HPE ProLiant,,yes
+S009,Wiki-Server,server,Interner Wiki-Server,normal,Dokumentation,10.10.9.36,,s009.community-institute.internal,S009-WIKISERVER,02:00:00:00:04:02,SN-S009,Serverraum Bad Godesberg,Supermicro,,yes
+S010,Virtualisierungsserver2,server,Virtualisierungsserver (sekundär),erhöht,Virtuelle Maschinen,10.10.9.37,,s010.community-institute.internal,S010-VIRTUALISI,02:00:00:00:04:03,SN-S010,Serverraum Bad Godesberg,Dell PowerEdge,,yes
+S011,Ticketsystem,server,Internes Ticketsystem,normal,Support-Tickets,10.10.9.38,,s011.community-institute.internal,S011-TICKETSYST,02:00:00:00:04:04,SN-S011,Serverraum Bad Godesberg,HPE ProLiant,,yes
+S012,Backupserver,server,Backup-Server,hoch,Backup-Daten,10.10.9.39,,s012.community-institute.internal,S012-BACKUPSERV,02:00:00:00:04:05,SN-S012,Serverraum Bad Godesberg,Supermicro,,yes
+S013,Windows-Update-Server,server,Windows-Update-Server (WSUS),normal,Software-Updates,10.10.9.40,,s013.community-institute.internal,S013-WINDOWSUPD,02:00:00:00:04:06,SN-S013,Serverraum Bad Godesberg,Dell PowerEdge,,yes
+S014,Linux-Update-Server,server,Linux-Update-Server,normal,Software-Updates,10.10.9.41,,s014.community-institute.internal,S014-LINUXUPDAT,02:00:00:00:04:07,SN-S014,Serverraum Bad Godesberg,HPE ProLiant,,yes
+S015,DB-Server fürs Systemmanagement,server,Datenbankserver für Systemmanagement,normal,Systemdaten,10.10.9.42,,s015.community-institute.internal,S015-DBSERVERFR,02:00:00:00:04:08,SN-S015,Serverraum Bad Godesberg,Supermicro,,yes
 A001,Textverarbeitung Präsentation Tabellenkalkulation,application-office,Office-Suite (Word Excel PowerPoint),normal,Bürodokumente,,,,,,,,Microsoft,,no
 A002,E-Mail-Client,application-office,E-Mail-Client-Software,erhöht,E-Mail-Kommunikation,,,,,,,,Microsoft,,no
 A003,Web-Browser,application-office,Webbrowser,normal,Web-Zugriff,,,,,,,,Microsoft,,no
@@ -48,9 +48,9 @@ A013,Druckservice Bad Godesberg,application-server,Druckdienst Standort Bad Gode
 A014,Druckservice Beuel,application-server,Druckdienst Standort Beuel,normal,Druckaufträge,,,,,,,,Microsoft,,no
 A015,Firewall,application-server,Firewall-Software,hoch,Sicherheitsregeln,,,,,,,,Microsoft,,no
 A016,Steuerung der Produktionsanlagen,application-business,Produktionsanlagensteuerung,erhöht,Produktionsdaten,,,,,,,,SAP,,no
-A017,Content Management System,application-web,CMS für Website,normal,Web-Inhalte,,,,,,,,Apache,https://intranet.recplast.internal/,no
+A017,Content Management System,application-web,CMS für Website,normal,Web-Inhalte,,,,,,,,Apache,https://intranet.community-institute.internal/,no
 A018,Backupsoftware,application-server,Backup-Management-Software,hoch,Backup-Daten,,,,,,,,Microsoft,,no
-A019,Webserver,application-web,Webserver-Software,normal,Web-Inhalte,,,,,,,,Apache,https://intranet.recplast.internal/,no
+A019,Webserver,application-web,Webserver-Software,normal,Web-Inhalte,,,,,,,,Apache,https://intranet.community-institute.internal/,no
 A020,Datenbanksystem,application-database,Datenbankmanagementsystem,erhöht,Datenbank-Daten,,,,,,,,Oracle,,no
 A021,Internes Ticketsystem,application-business,Ticket-Management-System,normal,Support-Tickets,,,,,,,,SAP,,no
 A022,Internes Wiki,application-business,Wiki-Software,normal,Dokumentation,,,,,,,,SAP,,no
@@ -95,4 +95,4 @@ D003,Hosting Website GmbH&Co.KG,service-provider,Website-Hosting-Dienstleister,n
 D004,Telfcom,service-provider,Telekommunikationsdienstleister,normal,"Fax-Kommunikation, Sprachkommunikation, Telefonie",,,,,,,,,,
 D005,Indust GmbH & Co.KG,service-provider,Industrie-Dienstleister,normal,"Produktionsdaten, Produktionssteuerung",,,,,,,,,,
 D006,VPN Ware GmbH,service-provider,VPN-Dienstleister,erhöht,Netzwerk-Verkehr,,,,,,,,,,
-U001,Mitarbeitende (alle Standorte),users,"Rund 500 Mitarbeitende der RECPLAST GmbH: 175 in der Verwaltung Bad Godesberg, 310 in Produktion und Lager Beuel, je drei in den Vertriebsbüros Berlin, München und Paderborn",normal,Personaldaten,,,,,,,"Bad Godesberg, Beuel, Vertriebsbüros Berlin/München/Paderborn",,,
+U001,Mitarbeitende (alle Standorte),users,"Rund 500 Mitarbeitende des Community Institute Auckland: 175 in der Verwaltung Bad Godesberg, 310 in Produktion und Lager Beuel, je drei in den Vertriebsbüros Berlin, München und Paderborn",normal,Personaldaten,,,,,,,"Bad Godesberg, Beuel, Vertriebsbüros Berlin/München/Paderborn",,,
