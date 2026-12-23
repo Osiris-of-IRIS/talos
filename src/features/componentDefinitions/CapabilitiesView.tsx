@@ -4,6 +4,7 @@ import { MarkupView } from '@/shared/MarkupView';
 import { useI18n } from '@/shared/i18n';
 import { EmptyTab } from '@/features/shared/artifactPage/ArtifactTabs';
 import type { ComponentDefinition } from '@/models/componentDefinition';
+import { Icon } from '@/shared/icon/Icon';
 
 export function CapabilitiesView({
   cd,
@@ -20,7 +21,7 @@ export function CapabilitiesView({
     <section data-testid="cdef-capabilities">
       {readOnlyNote && (
         <p data-testid="capabilities-readonly-note">
-          <small>💡 {t('cdef_capabilities_readonly_note')}</small>
+          <small><Icon name="tip" /> {t('cdef_capabilities_readonly_note')}</small>
         </p>
       )}
       {caps.length === 0 && <EmptyTab>{t('cdef_capabilities_none')}</EmptyTab>}

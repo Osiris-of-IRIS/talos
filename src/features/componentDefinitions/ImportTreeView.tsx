@@ -4,6 +4,7 @@
 import { Link } from 'react-router-dom';
 import { useI18n } from '@/shared/i18n';
 import type { ImportTreeNode } from '@/data/componentImportResolution';
+import { Icon } from '@/shared/icon/Icon';
 
 export function ImportTreeView({ nodes }: { nodes: ImportTreeNode[] }) {
   const { t } = useI18n();
@@ -18,14 +19,14 @@ export function ImportTreeView({ nodes }: { nodes: ImportTreeNode[] }) {
               className="imported-badge"
               data-testid="cdef-import-node-link"
             >
-              📦 {node.resolved.artifact.metadata.title}
+              <Icon name="componentDefinition" /> {node.resolved.artifact.metadata.title}
             </Link>
           ) : (
             <span data-testid="cdef-import-node-unresolved" title={node.importHref}>
-              ⚠️ {t('cdef_imports_unresolved')}
+              <Icon name="warning" /> {t('cdef_imports_unresolved')}
             </span>
           )}
-          {node.cycle && <small data-testid="cdef-import-cycle"> ↺ {t('cdef_imports_cycle_detected')}</small>}
+          {node.cycle && <small data-testid="cdef-import-cycle"> <Icon name="reset" /> {t('cdef_imports_cycle_detected')}</small>}
           {node.remarks && <small> — {node.remarks}</small>}
           {node.children.length > 0 && <ImportTreeView nodes={node.children} />}
         </li>

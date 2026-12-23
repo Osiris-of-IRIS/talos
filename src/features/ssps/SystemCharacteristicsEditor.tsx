@@ -7,6 +7,9 @@ import { MarkupEditor } from '@/shared/MarkupEditor';
 import { DatalistInput } from '@/shared/DatalistInput';
 import { SYSTEM_STATUS_STATES } from '@/models/systemStatus';
 import { SYSTEM_ID_TYPE_UUID, type SystemCharacteristics } from '@/models/ssp';
+import { Icon } from '@/shared/icon/Icon';
+import { IconButton } from '@/shared/icon/IconButton';
+import { Field } from '@/shared/form/Field';
 
 const STATUS_OPTIONS = SYSTEM_STATUS_STATES.map((s) => ({ value: s.value, label: s.description }));
 const SYSTEM_ID_TYPE_OPTIONS = [
@@ -30,16 +33,14 @@ export function SystemCharacteristicsEditor({ value, onChange }: Props) {
 
   return (
     <div data-testid="system-characteristics-editor">
-      <label>
-        {t('sc_system_name_label')}
+      <Field label={t('sc_system_name_label')}>
         <input
           data-testid="sc-system-name"
           value={value.systemName}
           onChange={(e) => patch((d) => (d.systemName = e.target.value))}
         />
-      </label>
-      <label>
-        {t('common_description')}
+      </Field>
+      <Field label={t('common_description')} composite wide>
         <MarkupEditor
           dataTestId="sc-description"
           ariaLabel={t('common_description')}
@@ -47,9 +48,8 @@ export function SystemCharacteristicsEditor({ value, onChange }: Props) {
           value={value.description}
           onChange={(v) => patch((d) => (d.description = v))}
         />
-      </label>
-      <label>
-        {t('sc_status_label')}
+      </Field>
+      <Field label={t('sc_status_label')}>
         <DatalistInput
           dataTestId="sc-status"
           listId="system-status-options"
@@ -57,13 +57,12 @@ export function SystemCharacteristicsEditor({ value, onChange }: Props) {
           value={value.status.state}
           onChange={(v) => patch((d) => (d.status.state = v))}
         />
-      </label>
+      </Field>
       <fieldset data-testid="sc-system-ids">
         <legend>{t('sc_system_ids_heading')}</legend>
         {(value.systemIds ?? []).map((sid, i) => (
-          <div key={i} data-testid="sc-system-id-row">
-            <label>
-              {t('sc_system_id_type_label')}
+          <div key={i} className="fields fields--bar" data-testid="sc-system-id-row">
+            <Field label={t('sc_system_id_type_label')}>
               <DatalistInput
                 dataTestId="sc-system-id-type"
                 listId={`system-id-type-options-${i}`}
@@ -76,24 +75,16 @@ export function SystemCharacteristicsEditor({ value, onChange }: Props) {
                   })
                 }
               />
-            </label>
-            <label>
-              {t('sc_system_id_value_label')}
+            </Field>
+            <Field label={t('sc_system_id_value_label')}>
               <input
                 data-testid="sc-system-id-value"
                 value={sid.id}
                 onChange={(e) => patch((d) => (d.systemIds[i]!.id = e.target.value))}
               />
-            </label>
-            <button
-              type="button"
-              data-testid="sc-remove-system-id"
-              aria-label={t('sc_remove_system_id_aria', { id: sid.id })}
-              title={t('sc_remove_system_id_aria', { id: sid.id })}
-              onClick={() => patch((d) => d.systemIds.splice(i, 1))}
-            >
-              🗑️
-            </button>
+            </Field>
+            <IconButton icon="delete" label={t('sc_remove_system_id_aria', { id: sid.id })} data-testid="sc-remove-system-id"
+              onClick={() => patch((d) => d.systemIds.splice(i, 1))} />
           </div>
         ))}
         <button
@@ -101,7 +92,7 @@ export function SystemCharacteristicsEditor({ value, onChange }: Props) {
           data-testid="sc-add-system-id"
           onClick={() => patch((d) => (d.systemIds ??= []).push({ identifierType: SYSTEM_ID_TYPE_UUID, id: globalThis.crypto.randomUUID() }))}
         >
-          ➕ {t('sc_add_system_id')}
+          <Icon name="add" /> {t('sc_add_system_id')}
         </button>
       </fieldset>
       <fieldset data-testid="sc-information-types">
@@ -110,17 +101,15 @@ export function SystemCharacteristicsEditor({ value, onChange }: Props) {
           <small>{t('sc_information_types_hint')}</small>
         </p>
         {(value.systemInformation?.informationTypes ?? []).map((it, i) => (
-          <div key={it.uuid ?? i} data-testid="sc-information-type-row">
-            <label>
-              {t('sc_information_type_title_label')}
+          <div key={it.uuid ?? i} className="form-item" data-testid="sc-information-type-row">
+            <Field label={t('sc_information_type_title_label')}>
               <input
                 data-testid="sc-information-type-title"
                 value={it.title}
                 onChange={(e) => patch((d) => (d.systemInformation.informationTypes[i]!.title = e.target.value))}
               />
-            </label>
-            <label>
-              {t('common_description')}
+            </Field>
+            <Field label={t('common_description')} composite wide>
               <MarkupEditor
                 dataTestId="sc-information-type-description"
                 ariaLabel={t('common_description')}
@@ -128,16 +117,9 @@ export function SystemCharacteristicsEditor({ value, onChange }: Props) {
                 value={it.description}
                 onChange={(v) => patch((d) => (d.systemInformation.informationTypes[i]!.description = v))}
               />
-            </label>
-            <button
-              type="button"
-              data-testid="sc-remove-information-type"
-              aria-label={t('sc_remove_information_type_aria', { title: it.title })}
-              title={t('sc_remove_information_type_aria', { title: it.title })}
-              onClick={() => patch((d) => d.systemInformation.informationTypes.splice(i, 1))}
-            >
-              🗑️
-            </button>
+            </Field>
+            <IconButton icon="delete" label={t('sc_remove_information_type_aria', { title: it.title })} data-testid="sc-remove-information-type"
+              onClick={() => patch((d) => d.systemInformation.informationTypes.splice(i, 1))} />
           </div>
         ))}
         <button
@@ -154,11 +136,10 @@ export function SystemCharacteristicsEditor({ value, onChange }: Props) {
             })
           }
         >
-          ➕ {t('sc_add_information_type')}
+          <Icon name="add" /> {t('sc_add_information_type')}
         </button>
       </fieldset>
-      <label>
-        {t('sc_authorization_boundary_label')}
+      <Field label={t('sc_authorization_boundary_label')} composite wide>
         <MarkupEditor
           dataTestId="sc-authorization-boundary"
           ariaLabel={t('sc_authorization_boundary_label')}
@@ -166,7 +147,7 @@ export function SystemCharacteristicsEditor({ value, onChange }: Props) {
           value={value.authorizationBoundary.description}
           onChange={(v) => patch((d) => (d.authorizationBoundary.description = v))}
         />
-      </label>
+      </Field>
     </div>
   );
 }

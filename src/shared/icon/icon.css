@@ -1,0 +1,41 @@
+/* Icons (ADR-0082): as large as the text they stand in, in its colour. */
+.icon {
+  width: 1.15em;
+  height: 1.15em;
+  flex-shrink: 0;
+  vertical-align: -0.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Features are named in bronze. */
+h1 .icon,
+.icon-feature .icon {
+  color: var(--color-accent-bronze);
+}
+
+/* What needs attention keeps its colour wherever it stands. */
+.icon[data-icon='warning'] {
+  color: var(--color-warning);
+}
+
+.icon[data-icon='blocked'],
+button:has(> .icon[data-icon='delete']):not(:disabled) {
+  color: var(--color-error);
+}
+
+[role='alert'] .icon[data-icon='warning'] {
+  color: inherit;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  vertical-align: middle;
+}

@@ -15,6 +15,7 @@ import type { ComponentDefinition } from '@/models/componentDefinition';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import { useLibraryAdopt } from '@/features/library/useLibraryAdopt';
 import { ResolveReferenceButton } from '@/features/shared/references/ResolveReferenceButton';
+import { Icon } from '@/shared/icon/Icon';
 
 interface Props {
   ssp: Pick<SystemSecurityPlan, 'systemImplementation' | 'backMatter'>;
@@ -44,7 +45,7 @@ export function ComponentDefinitionReferences(props: Props) {
           disabled={busy}
           onClick={() => void adoptEntry(resolution.entry).then((r) => r && onImported())}
         >
-          📚 {t('ssp_cd_reference_import')}
+          <Icon name="library" /> {t('ssp_cd_reference_import')}
         </button>
       );
     }
@@ -82,7 +83,7 @@ export function ComponentDefinitionReferences(props: Props) {
             </li>
           ) : (
             <li key={reference.href} data-testid="ssp-cd-reference-open" className="artifact-warning">
-              ⚠️ {t(`ssp_cd_reference_${resolution.status}`, { title: reference.title })}
+              <Icon name="warning" /> {t(`ssp_cd_reference_${resolution.status}`, { title: reference.title })}
               {used} {action(reference)}
             </li>
           );

@@ -60,14 +60,12 @@ async function addParty(
 }
 
 describe('MetadataEditor layout (UI feedback item 2)', () => {
-  it('gives title/version/remarks each their own row, title wider than version', () => {
+  it('gives title and remarks a row of their own, and names the short fields beside each other (ADR-0082)', () => {
     render(<Harness />);
-    // Each field is its own block-level row (not floating inline next to its neighbor) and the
-    // title field is visually wider than version — asserted via the layout hook classNames the
-    // CSS keys off, since jsdom doesn't compute real widths.
-    expect(screen.getByTestId('md-title').closest('label')).toHaveClass('md-field', 'md-field--title');
-    expect(screen.getByTestId('md-version').closest('label')).toHaveClass('md-field', 'md-field--version');
-    expect(screen.getByTestId('md-remarks').closest('label')).toHaveClass('md-field', 'md-field--remarks');
+    // The class names the CSS keys off: jsdom does not compute widths.
+    for (const id of ['md-title', 'md-remarks']) expect(screen.getByTestId(id).closest('.field')).toHaveClass('field--wide');
+    expect(screen.getByRole('textbox', { name: 'Language' })).toHaveAccessibleDescription('E.g. de, en');
+    expect(screen.getByRole('textbox', { name: 'Version' }).closest('.field')).not.toHaveClass('field--wide');
   });
 });
 

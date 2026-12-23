@@ -13,6 +13,7 @@ import { useWorkspaceSsps } from '@/features/shared/useWorkspaceSsps';
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
 import { sspOfPoam } from '@/data/assessedSsp';
 import { poamResults, poamRowsOf, poamSummary } from '@/data/poamGeneration';
+import { Icon } from '@/shared/icon/Icon';
 import { PoamTable } from './PoamTable';
 import { PoamSummaryLine } from './PoamSummaryLine';
 import { usePoamFacts } from './usePoamFacts';
@@ -28,7 +29,7 @@ export function PoamSourceView({ poam }: { poam: PlanOfActionAndMilestones }) {
       <p>
         {t('poam_ssp_label')}{' '}
         {ssp ? (
-          <Link to={`/ssps/${ssp.uuid}`}>🖥️ {ssp.artifact.metadata.title}</Link>
+          <Link to={`/ssps/${ssp.uuid}`}><Icon name="ssp" /> {ssp.artifact.metadata.title}</Link>
         ) : (
           <span>{t('poam_ssp_none')}</span>
         )}
@@ -36,7 +37,7 @@ export function PoamSourceView({ poam }: { poam: PlanOfActionAndMilestones }) {
       <p>
         {t('poam_results_label')}{' '}
         {source ? (
-          <Link to={`/assessment-results/${source.uuid}`}>✅ {source.artifact.metadata.title}</Link>
+          <Link to={`/assessment-results/${source.uuid}`}><Icon name="results" /> {source.artifact.metadata.title}</Link>
         ) : (
           <span>{t('poam_results_none')}</span>
         )}
@@ -75,7 +76,6 @@ export function PoamDetailPage() {
       record={record}
       onUpdated={reload}
       testId="poam-detail"
-      symbol="🛠️"
       listPath="/poams"
       listLabel={t('landing_feature_poams')}
       editPath={`/poams/${record.uuid}/edit`}

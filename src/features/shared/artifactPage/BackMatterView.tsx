@@ -6,6 +6,7 @@ import { useI18n } from '@/shared/i18n';
 import type { BackMatter } from '@/models/oscalBase';
 import { PropsTable } from './MetadataView';
 import { base64ByteSize } from '@/models/backMatter';
+import { Icon } from '@/shared/icon/Icon';
 
 export function BackMatterView({ backMatter }: { backMatter: BackMatter | undefined }) {
   const { t } = useI18n();
@@ -13,7 +14,7 @@ export function BackMatterView({ backMatter }: { backMatter: BackMatter | undefi
   if (resources.length === 0) {
     return (
       <p className="tab-empty" data-testid="back-matter-empty">
-        📂 {t('bmv_empty')}
+        <Icon name="empty" /> {t('bmv_empty')}
       </p>
     );
   }
@@ -39,7 +40,7 @@ export function BackMatterView({ backMatter }: { backMatter: BackMatter | undefi
               <ul>
                 {r.rlinks!.map((l, i) => (
                   <li key={`${l.href}|${i}`}>
-                    🔗{' '}
+                    <Icon name="link" />{' '}
                     <a href={l.href} target="_blank" rel="noopener noreferrer">
                       {l.href}
                     </a>
@@ -50,7 +51,7 @@ export function BackMatterView({ backMatter }: { backMatter: BackMatter | undefi
             )}
             {r.base64 && (
               <p data-testid="back-matter-base64">
-                📎 {r.base64.filename ?? t('bmv_embedded_file')}
+                <Icon name="attachment" /> {r.base64.filename ?? t('bmv_embedded_file')}
                 {r.base64.mediaType && <> · {r.base64.mediaType}</>} ·{' '}
                 {t('bmv_bytes', { count: base64ByteSize(r.base64.value) })}
               </p>
@@ -66,7 +67,7 @@ export function BackMatterView({ backMatter }: { backMatter: BackMatter | undefi
             {r.remarks && (
               <div>
                 <small>
-                  📝 <MarkupView value={r.remarks} multiline label={t('md_remarks_label')} />
+                  <Icon name="remarks" /> <MarkupView value={r.remarks} multiline label={t('md_remarks_label')} />
                 </small>
               </div>
             )}

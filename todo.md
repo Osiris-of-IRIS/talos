@@ -25,14 +25,13 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
   type, also in the starchart; the starchart opens from catalog and profile pages. TEST-CATSTAR-01…04.
 - [x] **5. Homepage (L).** **Done** (ADR-0081, v0.38.0): the workflow in three steps, the state of the SSPs, a setting between them; the
   example fetches its BSI documents; the environment as a zip. TEST-HOME-01/02, TEST-LAND-01…04, TEST-ENV-01…03.
-- [ ] **6. Finishing touches (S).**
-  - Labels and fields aligned with space between them (e.g. SSP groups); the browser's file buttons styled (assets page).
-  - One bronze icon set instead of mixed emoji; amends ADR-0011.
+- [x] **6. Finishing touches (L).** **Done** (ADR-0082, v0.39.0): one set of line icons, one look for form and file fields, the sidebar as a
+  rail of icons and as a menu on phones. TEST-ICON-01, TEST-FIELD-01, TEST-POLISH-E2E-01.
 
 **Follow-ups from the dashboard ring** (ADR-0076; accepted 2026-12-22, PO):
 
 - [ ] **Similar long names in the ring (S).** SSPs whose names start alike look the same once shortened: shorten in the middle.
-- [ ] **Sidebar on phones (S).** Opened in a narrow window it still squeezes the page: lay it over the page. The logo of the closed sidebar is tiny.
+- [x] **Sidebar on phones (S).** **Done** with ADR-0082.
 - [ ] **Keyboard focus after opening a group in the ring (S).** The ring is replaced, so the focus is probably lost (seen in the code, not tested): check, and keep it in the ring.
 
 ## Medium Priority

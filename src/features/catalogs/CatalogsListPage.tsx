@@ -12,7 +12,7 @@ export function CatalogsListPage() {
       type="catalog"
       name="catalog"
       path="catalogs"
-      heading={`📘 ${t('landing_feature_catalogs')}`}
+      heading={t('landing_feature_catalogs')}
       empty={t('catalog_empty')}
       hint={<small>{t('catalog_readonly_hint')}</small>}
       uploadLabel={t('catalog_upload')}

@@ -27,6 +27,8 @@ import type { Profile } from '@/models/profile';
 import type { Catalog } from '@/models/catalog';
 import { ResolveReferenceButton } from '@/features/shared/references/ResolveReferenceButton';
 import { saveResolvedReference, type ReferenceBinder } from '@/features/shared/references/binding';
+import { Icon } from '@/shared/icon/Icon';
+import { Field } from '@/shared/form/Field';
 import { ProfileGroupsTab } from './ProfileGroupsTab';
 import { ProfileModifyTab } from './ProfileModifyTab';
 
@@ -52,8 +54,7 @@ function ProfileImportsView({ profile, workspaceCatalogs, workspaceProfiles, bas
   return (
     <>
       {importGate.notice}
-      <label>
-        {t('control_checklist_filter_label')}
+      <Field label={t('control_checklist_filter_label')}>
         <input
           type="search"
           aria-label={t('control_checklist_filter_aria')}
@@ -61,7 +62,7 @@ function ProfileImportsView({ profile, workspaceCatalogs, workspaceProfiles, bas
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         />
-      </label>
+      </Field>
       {imports.map((imp, i) => {
         const resolved = resolveProfileImportSource(
           imp,
@@ -94,7 +95,7 @@ function ProfileImportsView({ profile, workspaceCatalogs, workspaceProfiles, bas
             <h3>
               {resolved ? (
                 <>
-                  {resolved.type === 'catalog' ? '📘' : '📑'}{' '}
+                  <Icon name={resolved.type === 'catalog' ? 'catalog' : 'profile'} />{' '}
                   <Link
                     to={
                       resolved.type === 'catalog'
@@ -108,7 +109,7 @@ function ProfileImportsView({ profile, workspaceCatalogs, workspaceProfiles, bas
               ) : (
                 <>
                   <span data-testid="profile-detail-import-unresolved">
-                    ⚠️ {t('profile_imports_unresolved')}
+                    <Icon name="warning" /> {t('profile_imports_unresolved')}
                   </span>{' '}
                   <ResolveReferenceButton
                     testId="profile-detail-import-resolve"
@@ -249,7 +250,6 @@ export function ProfileDetailPage() {
       type="profile"
       record={record}
       testId="profile-detail"
-      symbol="📑"
       listPath="/profiles"
       listLabel={t('landing_feature_profiles')}
       editPath={`/profiles/${record.uuid}/edit`}
@@ -263,11 +263,11 @@ export function ProfileDetailPage() {
             data-testid="profile-detail-unresolved-banner"
             className="artifact-warning"
           >
-            ⚠️ {t('profile_imports_unresolved_detail_banner', { count: unresolvedCount })}
+            <Icon name="warning" /> {t('profile_imports_unresolved_detail_banner', { count: unresolvedCount })}
             {record.origin !== 'library' && (
               <>
                 {' '}
-                <Link to={`/profiles/${record.uuid}/edit?tab=imports`}>✎ {t('common_edit')}</Link>
+                <Link to={`/profiles/${record.uuid}/edit?tab=imports`}><Icon name="edit" /> {t('common_edit')}</Link>
               </>
             )}
           </p>

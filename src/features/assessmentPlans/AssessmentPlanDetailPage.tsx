@@ -14,6 +14,7 @@ import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
 import { assessmentRowsOf } from '@/data/assessmentPlanGeneration';
 import { resolvePlanSsp } from '@/data/assessmentTags';
 import { SUBJECT_TYPES } from '@/models/assessmentSubjects';
+import { Icon } from '@/shared/icon/Icon';
 import { SubjectList } from './TaskSubjects';
 import { useSubjectOptions } from './useSubjectOptions';
 import { TasksTab } from './TasksTab';
@@ -28,10 +29,10 @@ export function ImportSspView({ plan }: { plan: AssessmentPlan }) {
     <p data-testid="ap-import-ssp">
       {t('ap_import_ssp_label')}{' '}
       {ssp ? (
-        <Link to={`/ssps/${ssp.uuid}`}>🖥️ {ssp.artifact.metadata.title}</Link>
+        <Link to={`/ssps/${ssp.uuid}`}><Icon name="ssp" /> {ssp.artifact.metadata.title}</Link>
       ) : (
         <span data-testid="ap-import-ssp-unresolved">
-          ⚠️ {t('ap_import_ssp_unresolved', { href: plan.importSsp?.href ?? '' })}
+          <Icon name="warning" /> {t('ap_import_ssp_unresolved', { href: plan.importSsp?.href ?? '' })}
         </span>
       )}
     </p>
@@ -87,7 +88,6 @@ export function AssessmentPlanDetailPage() {
       record={record}
       onUpdated={reload}
       testId="ap-detail"
-      symbol="📋"
       listPath="/assessment-plans"
       listLabel={t('landing_feature_assessment_plans')}
       editPath={`/assessment-plans/${record.uuid}/edit`}
@@ -107,7 +107,7 @@ export function AssessmentPlanDetailPage() {
               .finally(() => setCreating(false));
           }}
         >
-          ✅ {t('ar_record_results')}
+          <Icon name="results" /> {t('ar_record_results')}
         </button>
       }
       tabs={[

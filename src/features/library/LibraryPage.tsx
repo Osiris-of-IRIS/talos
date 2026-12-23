@@ -24,6 +24,8 @@ import { ArtifactRepository } from '@/data/artifactRepository';
 import type { StoredArtifact } from '@/data/db';
 import type { OscalArtifact, OscalArtifactType } from '@/models/oscalBase';
 import { libraryEntryStatus } from '@/models/publishedVersion';
+import { Icon } from '@/shared/icon/Icon';
+import { Field } from '@/shared/form/Field';
 import './library.css';
 
 const LIBRARY_TYPES: OscalArtifactType[] = ['catalog', 'profile', 'componentDefinition', 'mappingCollection'];
@@ -85,7 +87,7 @@ export function LibraryPage() {
       <p>
         <Link to="/">← {t('app_title')}</Link>
       </p>
-      <h1>📚 {t('landing_feature_library')}</h1>
+      <h1><Icon name="library" /> {t('landing_feature_library')}</h1>
       <p data-testid="library-attribution">
         <small>
           {t('library_attribution_intro')}{' '}
@@ -98,8 +100,7 @@ export function LibraryPage() {
         </small>
       </p>
 
-      <label className="library-search">
-        {t('library_search_label')}
+      <Field label={t('library_search_label')} className="library-search">
         <input
           type="search"
           data-testid="library-search"
@@ -107,7 +108,7 @@ export function LibraryPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-      </label>
+      </Field>
       {remarksFailed && <p data-testid="library-remarks-failed">{t('library_remarks_failed')}</p>}
       <div className="library-filters">
         <LibraryFilter
@@ -189,7 +190,13 @@ export function LibraryPage() {
                 disabled={!adoptable || busyPath === e.path}
                 onClick={() => void onAdopt(e)}
               >
-                {busyPath === e.path ? '…' : `⭳ ${t('library_adopt_button')}`}
+                {busyPath === e.path ? (
+                      '…'
+                    ) : (
+                      <>
+                        <Icon name="download" /> {t('library_adopt_button')}
+                      </>
+                    )}
               </button>
             </li>
           );

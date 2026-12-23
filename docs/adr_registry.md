@@ -15,7 +15,7 @@ the order decisions were made.
 | [ADR-0008](adr/ADR-0008-external-catalog-viewer.md) | Catalog & Control Viewing via External SdT-Viewer | Approved — amended by ADR-0047 (TALOS has its own read-only catalog page; the viewer hand-off stays) | ADR-0008 |
 | [ADR-0009](adr/ADR-0009-oscal-markdown-rendering.md) | OSCAL Markdown Rendering Strategy | Approved | ADR-0009 |
 | [ADR-0010](adr/ADR-0010-color-palette.md) | Color Palette (OSCAL layers) | Approved; amended by ADR-0080 (colours of the practices) | ADR-0010 |
-| [ADR-0011](adr/ADR-0011-ui-symbol-conventions.md) | UI Symbol Conventions | Approved — amended by ADR-0055 (⊘ withdrawn / no longer a requirement); amended by ADR-0078 (status symbols) | ADR-0011 |
+| [ADR-0011](adr/ADR-0011-ui-symbol-conventions.md) | UI Symbol Conventions | Approved — amended by ADR-0055 (⊘ withdrawn / no longer a requirement); amended by ADR-0078 (status symbols); amended by ADR-0082 | ADR-0011 |
 | [ADR-0012](adr/ADR-0012-i18n.md) | Internationalization (de/en) | Approved — amended by ADR-0041 (language in the user settings); amended by ADR-0052 (no internal references in UI text), ADR-0074 (texts loaded per language) | ADR-0012 |
 | [ADR-0013](adr/ADR-0013-entity-search-widget.md) | Shared Entity-Search Widget | Approved | ADR-0013 |
 | [ADR-0014](adr/ADR-0014-import-component-definition.md) | Import-Component-Definition Composition | Approved | ADR-0014 |
@@ -33,7 +33,7 @@ the order decisions were made.
 | [ADR-0026](adr/ADR-0026-ssp-bootstrap-methodology.md) | SSP Bootstrap Assistant — Asset Model, Target-Object-Category Hierarchy & Generation Methodology | Approved — amended by ADR-0042 (shipped example can be merged; uploads still replace) and on 2026-12-06 (Generate waits for the category hierarchy); `bootstrap-source` namespaced by ADR-0044; §1 and §7 superseded by ADR-0053 (baseline profiles, update/recreate re-runs); §2 amended by ADR-0056 (information types) | ADR-0026 |
 | [ADR-0027](adr/ADR-0027-bulk-artifact-selection.md) | Bulk Artifact Selection — Multi-Delete & Zip/CSV Bundle Download | Approved | ADR-0027 |
 | [ADR-0028](adr/ADR-0028-detail-editor-visual-unification.md) | Detail/Editor Visual Unification — Full-Width Nested Boxes, SSP Control\|Implementation Table, By-Component Description Prefill | Approved — amended by ADR-0047 (SSP sections are tabs) | ADR-0028 |
-| [ADR-0029](adr/ADR-0029-sidebar-navigation-branding.md) | Sidebar Navigation, Logo Branding, Configurable Hero Background | Approved — amended by ADR-0074 (WebP), 2026-12-22 (closed at the start in a narrow window); amended by ADR-0081 | ADR-0029 |
+| [ADR-0029](adr/ADR-0029-sidebar-navigation-branding.md) | Sidebar Navigation, Logo Branding, Configurable Hero Background | Approved — amended by ADR-0074 (WebP), 2026-12-22 (closed at the start in a narrow window); amended by ADR-0081; amended by ADR-0082 | ADR-0029 |
 | [ADR-0030](adr/ADR-0030-expanded-markup-rendering.md) | Expanded OSCAL Markup Rendering — Full Metaschema Subset | Approved | ADR-0030 |
 | [ADR-0031](adr/ADR-0031-asset-inventory-oscal-alignment.md) | Asset Inventory Data Structure — OSCAL Alignment & Inventory-Item Generation | Approved | ADR-0031 |
 | [ADR-0032](adr/ADR-0032-profile-tailoring.md) | OSCAL Profile CRUD, Tailoring Model & the Profile Creation Assistant | Approved — §1/§5/§6 amended by ADR-0047 (merge groups and alters editable); §5 amended by ADR-0050 (modify applied at resolution) | ADR-0032 |
@@ -85,7 +85,8 @@ the order decisions were made.
 | [ADR-0078](adr/ADR-0078-ssp-page-state-first.md) | SSP Page — the State First | Approved — amends ADR-0011, ADR-0046, ADR-0047, ADR-0063; amended by ADR-0079 (links to the filtered lists) | ADR-0078 |
 | [ADR-0079](adr/ADR-0079-one-count-ssp-filter-stackable-tables.md) | One Count of Applicable Controls, Lists of One SSP, Tables That Fit a Phone | Approved — amends ADR-0060, ADR-0077, ADR-0078 | ADR-0079 |
 | [ADR-0080](adr/ADR-0080-catalog-star-clusters-practices.md) | Star Clusters on the Catalog Page, and the Colours of BSI's Practices | Approved — amends ADR-0010, ADR-0039, ADR-0047, ADR-0075 | ADR-0080 |
-| [ADR-0081](adr/ADR-0081-homepage-workflow-and-environment.md) | The Homepage — the Workflow, the State, and an Environment That Loads as a Whole | Approved — amends ADR-0006, ADR-0029, ADR-0041, ADR-0063, ADR-0066, ADR-0076 | ADR-0081 |
+| [ADR-0081](adr/ADR-0081-homepage-workflow-and-environment.md) | The Homepage — the Workflow, the State, and an Environment That Loads as a Whole | Approved — amends ADR-0006, ADR-0029, ADR-0041, ADR-0063, ADR-0066, ADR-0076; amended by ADR-0082 | ADR-0081 |
+| [ADR-0082](adr/ADR-0082-icons-forms-sidebar.md) | One Icon Set, One Form Field, and a Sidebar That Makes Room | Approved — amends ADR-0011, ADR-0029, ADR-0081 | ADR-0082 |
 
 ## Notes
 

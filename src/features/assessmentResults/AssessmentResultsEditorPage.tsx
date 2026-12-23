@@ -15,6 +15,8 @@ import { useDraftCompliance } from '@/features/shared/compliance/useCompliance';
 import { DraftCompliancePanel } from '@/features/shared/compliance/DraftCompliancePanel';
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
 import { resultRowsOf, resultSummary, withResultRow } from '@/data/assessmentResultsGeneration';
+import { Icon } from '@/shared/icon/Icon';
+import { Field } from '@/shared/form/Field';
 import { ResultsTable } from './ResultsTable';
 import { ResultSummaryLine } from './ResultSummaryLine';
 import { ImportApView } from './AssessmentResultsDetailPage';
@@ -84,7 +86,7 @@ export function AssessmentResultsEditorPage() {
           ← {draft.metadata.title || t('landing_feature_assessment_results')}
         </Link>
       </p>
-      <h1>✎ {t('ar_edit_heading')}</h1>
+      <h1><Icon name="edit" /> {t('ar_edit_heading')}</h1>
       <DraftOpenReferences record={record} draft={draft} setDraft={setDraft} />
       <ArtifactTabs
         type="assessmentResults"
@@ -99,26 +101,24 @@ export function AssessmentResultsEditorPage() {
               <>
                 <ImportApView results={draft} />
                 {result && (
-                  <p>
-                    <label>
-                      {t('ar_start_label')}{' '}
+                  <div className="fields">
+                    <Field label={t('ar_start_label')}>
                       <input
                         type="date"
                         value={result.start.slice(0, 10)}
                         onChange={(e) => setPeriod('start', e.target.value)}
                         data-testid="ar-start"
                       />
-                    </label>{' '}
-                    <label>
-                      {t('ar_end_label')}{' '}
+                    </Field>
+                    <Field label={t('ar_end_label')}>
                       <input
                         type="date"
                         value={result.end?.slice(0, 10) ?? ''}
                         onChange={(e) => setPeriod('end', e.target.value)}
                         data-testid="ar-end"
                       />
-                    </label>
-                  </p>
+                    </Field>
+                  </div>
                 )}
               </>
             ),
@@ -147,7 +147,7 @@ export function AssessmentResultsEditorPage() {
       />
       <div>
         <button type="button" data-testid="save-ar" onClick={() => void save()} disabled={saving}>
-          💾 {t('common_save')}
+          <Icon name="save" /> {t('common_save')}
         </button>
         <DraftCompliancePanel report={draftCompliance} title={draft.metadata.title} />
       </div>

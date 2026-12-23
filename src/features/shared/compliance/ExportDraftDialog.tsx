@@ -5,6 +5,7 @@ import { Modal } from '@/shared/Modal';
 import { OSCAL_AUTHORING_VERSION } from '@/models/oscalBase';
 import type { ComplianceReport } from '@/models/compliance';
 import type { StoredArtifact } from '@/data/db';
+import { Icon } from '@/shared/icon/Icon';
 import { ComplianceIssueList } from './ComplianceIssueList';
 
 function titleOf(record: StoredArtifact): string {
@@ -52,7 +53,7 @@ export function ExportDraftDialog({
         </p>
         <p>
           <button type="button" data-testid="export-draft-download" onClick={onConfirm}>
-            ⭳ {t(bulk ? 'export_dialog_download_bulk' : 'export_dialog_download_draft')}
+            <Icon name="download" /> {t(bulk ? 'export_dialog_download_bulk' : 'export_dialog_download_draft')}
           </button>{' '}
           <button type="button" data-testid="export-cancel" onClick={onCancel}>
             {t('common_cancel')}

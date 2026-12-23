@@ -34,6 +34,8 @@ import {
 } from '@/models/profileTailoring';
 import type { Alter, AlterPosition, AlterRemove, Profile } from '@/models/profile';
 import type { Control, Parameter, Part } from '@/models/control';
+import { Icon } from '@/shared/icon/Icon';
+import { Field } from '@/shared/form/Field';
 import { ProfileAssessment } from './ProfileAssessment';
 
 type Update = (fn: (p: Profile) => Profile) => void;
@@ -116,21 +118,21 @@ function AlterList({ alters, update }: { alters: Alter[]; update?: Update }) {
       {alters.flatMap((a) => [
         ...(a.removes ?? []).map((r, i) => (
           <li key={`${a.controlId}-r-${i}`} data-testid="alter-remove-item">
-            ✕ {t('alter_remove_label')} {describeRemove(r)}{' '}
+            <Icon name="close" /> {t('alter_remove_label')} {describeRemove(r)}{' '}
             {update && (
               <button
                 type="button"
                 data-testid="alter-remove-delete"
                 onClick={() => update((p) => removeAlterRemove(p, a.controlId, i))}
               >
-                🗑️ {t('common_remove')}
+                <Icon name="delete" /> {t('common_remove')}
               </button>
             )}
           </li>
         )),
         ...(a.adds ?? []).map((ad, i) => (
           <li key={`${a.controlId}-a-${i}`} data-testid="alter-add-item">
-            ➕ {t('alter_add_label')} {ad.position ?? 'ending'}
+            <Icon name="add" /> {t('alter_add_label')} {ad.position ?? 'ending'}
             {ad.byId && <> {ad.byId}</>}:{' '}
             {(ad.parts ?? []).map((pt, k) => (
               <span key={k}>
@@ -147,7 +149,7 @@ function AlterList({ alters, update }: { alters: Alter[]; update?: Update }) {
                 data-testid="alter-add-delete"
                 onClick={() => update((p) => removeAlterAdd(p, a.controlId, i))}
               >
-                🗑️ {t('common_remove')}
+                <Icon name="delete" /> {t('common_remove')}
               </button>
             )}
           </li>
@@ -199,7 +201,7 @@ function AlterForms({ controlId, update }: { controlId: string; update: Update }
             setRemoveValue('');
           }}
         >
-          ✕ {t('alter_remove_add')}
+          <Icon name="close" /> {t('alter_remove_add')}
         </button>
       </p>
       <p>
@@ -258,7 +260,7 @@ function AlterForms({ controlId, update }: { controlId: string; update: Update }
             setProse('');
           }}
         >
-          ➕ {t('alter_add_submit')}
+          <Icon name="add" /> {t('alter_add_submit')}
         </button>
       </p>
     </div>
@@ -294,7 +296,7 @@ function TailoredParts({
             {added.has(p) && (
               <small className="modify-part-added" data-testid="modify-part-added">
                 {' '}
-                ➕ {t('modify_part_added')}
+                <Icon name="add" /> {t('modify_part_added')}
               </small>
             )}
             {p.prose && (
@@ -314,7 +316,7 @@ function TailoredParts({
         <ul>
           {tailoring!.removed.map((r, i) => (
             <li key={i} data-testid="modify-removed-item">
-              ✕ {t('modify_removed_item', { item: r.itemName, label: r.label })}
+              <Icon name="close" /> {t('modify_removed_item', { item: r.itemName, label: r.label })}
             </li>
           ))}
         </ul>
@@ -392,16 +394,16 @@ export function ProfileModifyTab({ profile, resolution, update, setParametersEdi
   return (
     <section data-testid="profile-modify">
       <p>
-        <small>💡 {t('modify_intro')}</small>
+        <small><Icon name="tip" /> {t('modify_intro')}</small>
       </p>
       {hasUnresolved && (
         <p className="artifact-warning" role="status">
-          ⚠️ {t('modify_unresolved_hint')}
+          <Icon name="warning" /> {t('modify_unresolved_hint')}
         </p>
       )}
       {shownDiagnostics.length > 0 && (
         <div className="artifact-warning" role="status" data-testid="modify-diagnostics">
-          ⚠️ {t('modify_diagnostics_heading')}
+          <Icon name="warning" /> {t('modify_diagnostics_heading')}
           <ul>
             {shownDiagnostics.map((d, i) => (
               <li key={i} data-testid="modify-diagnostic">
@@ -415,8 +417,7 @@ export function ProfileModifyTab({ profile, resolution, update, setParametersEdi
         <EmptyTab>{t('modify_no_controls')}</EmptyTab>
       ) : (
         <>
-          <label>
-            {t('control_checklist_filter_label')}{' '}
+          <Field label={t('control_checklist_filter_label')}>
             <input
               type="search"
               aria-label={t('control_checklist_filter_aria')}
@@ -424,7 +425,7 @@ export function ProfileModifyTab({ profile, resolution, update, setParametersEdi
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
             />
-          </label>
+          </Field>
           {rows.map(([id, control]) => {
             const own = altersFor(control);
             const alterCount = own.reduce(
@@ -523,7 +524,7 @@ export function ProfileModifyTab({ profile, resolution, update, setParametersEdi
 
       {unknown.setParameterIds.length > 0 && !update && (
         <div data-testid="modify-unknown-set-parameters">
-          <h3>⚠️ {t('modify_unknown_set_parameters')}</h3>
+          <h3><Icon name="warning" /> {t('modify_unknown_set_parameters')}</h3>
           <ul>
             {unknown.setParameterIds.map((id, i) => (
               <li key={`${id}-${i}`}>
@@ -536,7 +537,7 @@ export function ProfileModifyTab({ profile, resolution, update, setParametersEdi
 
       {unknownAlters.length > 0 && (
         <div data-testid="modify-unknown-alters">
-          <h3>⚠️ {t('modify_unknown_alters')}</h3>
+          <h3><Icon name="warning" /> {t('modify_unknown_alters')}</h3>
           <ul>
             {unknownAlters.map((a) => (
               <li key={a.controlId} data-testid="alter-unknown-item">
@@ -550,7 +551,7 @@ export function ProfileModifyTab({ profile, resolution, update, setParametersEdi
                     data-testid="alter-unknown-remove"
                     onClick={() => update((p) => removeAlter(p, a.controlId))}
                   >
-                    🗑️ {t('alter_unknown_remove')}
+                    <Icon name="delete" /> {t('alter_unknown_remove')}
                   </button>
                 )}
               </li>

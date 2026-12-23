@@ -1,6 +1,7 @@
 // The features of TALOS in the order of the workflow: overview, then the three OSCAL layers as steps. One source for the
-// homepage and the sidebar, so they cannot differ. Decision IDs: ADR-0081, ADR-0029, ADR-0006, ADR-0011, ADR-0026.
+// homepage and the sidebar, so they cannot differ. Decision IDs: ADR-0081, ADR-0029, ADR-0006, ADR-0011, ADR-0026, ADR-0082.
 import type { OscalArtifactType } from '@/models/oscalBase';
+import type { IconName } from '@/shared/icon/Icon';
 
 export type LayerId = 'Overview' | 'Control' | 'Implementation' | 'Assessment';
 
@@ -9,8 +10,8 @@ export interface Feature {
   /** Said to those who want the background (ADR-0066). */
   descriptionKey: string;
   path: string;
-  /** ADR-0011 registry symbol, always beside the title. */
-  symbol: string;
+  /** Beside the title; alone only in the closed sidebar, where the title is its name. */
+  icon: IconName;
   /** What the homepage counts for it. */
   counts?: OscalArtifactType | 'assets';
 }
@@ -32,15 +33,15 @@ export interface FeatureGroup {
   actions: Action[];
 }
 
-const feature = (name: string, path: string, symbol: string, counts?: Feature['counts']): Feature => ({
+const feature = (name: string, path: string, icon: IconName, counts?: Feature['counts']): Feature => ({
   titleKey: `landing_feature_${name}`,
   descriptionKey: `landing_feature_${name}_desc`,
   path,
-  symbol,
+  icon,
   ...(counts ? { counts } : {}),
 });
-const action = (name: string, path: string, actionKey: string, disabledKey?: string): Action => ({
-  ...feature(name, path, '✦'),
+const action = (name: string, path: string, icon: IconName, actionKey: string, disabledKey?: string): Action => ({
+  ...feature(name, path, icon),
   actionKey,
   ...(disabledKey ? { disabledKey } : {}),
 });
@@ -51,7 +52,7 @@ export function navigationGroups(hasAssets: boolean): FeatureGroup[] {
       layer: 'Overview',
       titleKey: 'home_overview',
       descriptionKey: 'home_overview_desc',
-      features: [feature('dashboard', '/dashboard', '📊')],
+      features: [feature('dashboard', '/dashboard', 'dashboard')],
       actions: [],
     },
     {
@@ -60,13 +61,13 @@ export function navigationGroups(hasAssets: boolean): FeatureGroup[] {
       descriptionKey: 'home_step_control_desc',
       step: 1,
       features: [
-        feature('library', '/library', '📚'),
-        feature('catalogs', '/catalogs', '📘', 'catalog'),
-        feature('profiles', '/profiles', '🎛️', 'profile'),
-        feature('mappings', '/mappings', '🔀', 'mappingCollection'),
-        feature('starchart', '/starchart', '✨'),
+        feature('library', '/library', 'library'),
+        feature('catalogs', '/catalogs', 'catalog', 'catalog'),
+        feature('profiles', '/profiles', 'profile', 'profile'),
+        feature('mappings', '/mappings', 'mapping', 'mappingCollection'),
+        feature('starchart', '/starchart', 'starchart'),
       ],
-      actions: [action('profile_assistant', '/profiles/assistant', 'home_action_profile')],
+      actions: [action('profile_assistant', '/profiles/assistant', 'profileAssistant', 'home_action_profile')],
     },
     {
       layer: 'Implementation',
@@ -74,14 +75,14 @@ export function navigationGroups(hasAssets: boolean): FeatureGroup[] {
       descriptionKey: 'home_step_implementation_desc',
       step: 2,
       features: [
-        feature('component_definitions', '/component-definitions', '🧩', 'componentDefinition'),
-        feature('assets', '/assets', '📦', 'assets'),
-        feature('ssps', '/ssps', '🖥️', 'systemSecurityPlan'),
-        feature('ssp_groups', '/ssp-groups', '🗂️'),
+        feature('component_definitions', '/component-definitions', 'componentDefinition', 'componentDefinition'),
+        feature('assets', '/assets', 'assets', 'assets'),
+        feature('ssps', '/ssps', 'ssp', 'systemSecurityPlan'),
+        feature('ssp_groups', '/ssp-groups', 'group'),
       ],
       actions: [
-        action('component_definition_assistant', '/component-definitions/assistant', 'home_action_component_definition'),
-        action('bootstrap', '/bootstrap', 'home_action_bootstrap', hasAssets ? undefined : 'landing_bootstrap_disabled_title'),
+        action('component_definition_assistant', '/component-definitions/assistant', 'componentDefinitionAssistant', 'home_action_component_definition'),
+        action('bootstrap', '/bootstrap', 'bootstrap', 'home_action_bootstrap', hasAssets ? undefined : 'landing_bootstrap_disabled_title'),
       ],
     },
     {
@@ -90,11 +91,11 @@ export function navigationGroups(hasAssets: boolean): FeatureGroup[] {
       descriptionKey: 'home_step_assessment_desc',
       step: 3,
       features: [
-        feature('assessment_plans', '/assessment-plans', '📋', 'assessmentPlan'),
-        feature('assessment_results', '/assessment-results', '✅', 'assessmentResults'),
-        feature('poams', '/poams', '🛠️', 'planOfActionAndMilestones'),
+        feature('assessment_plans', '/assessment-plans', 'plan', 'assessmentPlan'),
+        feature('assessment_results', '/assessment-results', 'results', 'assessmentResults'),
+        feature('poams', '/poams', 'poam', 'planOfActionAndMilestones'),
       ],
-      actions: [action('assessment_assistant', '/assessment-plans/assistant', 'home_action_assessment')],
+      actions: [action('assessment_assistant', '/assessment-plans/assistant', 'planAssistant', 'home_action_assessment')],
     },
   ];
 }

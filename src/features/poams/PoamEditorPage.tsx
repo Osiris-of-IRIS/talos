@@ -15,6 +15,7 @@ import { useDraftCompliance } from '@/features/shared/compliance/useCompliance';
 import { DraftCompliancePanel } from '@/features/shared/compliance/DraftCompliancePanel';
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
 import { poamRowsOf, poamSummary, withPoamRowPatch } from '@/data/poamGeneration';
+import { Icon } from '@/shared/icon/Icon';
 import { PoamTable } from './PoamTable';
 import { PoamSummaryLine } from './PoamSummaryLine';
 import { PoamSourceView } from './PoamDetailPage';
@@ -79,7 +80,7 @@ export function PoamEditorPage() {
           ← {draft.metadata.title || t('landing_feature_poams')}
         </Link>
       </p>
-      <h1>✎ {t('poam_edit_heading')}</h1>
+      <h1><Icon name="edit" /> {t('poam_edit_heading')}</h1>
       <DraftOpenReferences record={record} draft={draft} setDraft={setDraft} />
       <ArtifactTabs
         type="planOfActionAndMilestones"
@@ -117,7 +118,7 @@ export function PoamEditorPage() {
       />
       <div>
         <button type="button" data-testid="save-poam" onClick={() => void save()} disabled={saving}>
-          💾 {t('common_save')}
+          <Icon name="save" /> {t('common_save')}
         </button>
         <DraftCompliancePanel report={draftCompliance} title={draft.metadata.title} />
       </div>

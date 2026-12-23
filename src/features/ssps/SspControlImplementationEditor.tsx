@@ -45,6 +45,9 @@ import type {
   SspImplementedRequirement,
   SystemComponent,
 } from '@/models/ssp';
+import { Icon } from '@/shared/icon/Icon';
+import { IconButton } from '@/shared/icon/IconButton';
+import { Field } from '@/shared/form/Field';
 
 function uuid(): string {
   return globalThis.crypto.randomUUID();
@@ -141,8 +144,7 @@ export function SspControlImplementationEditor({
 
   return (
     <div data-testid="ssp-control-implementation-editor">
-      <label>
-        {t('common_description')}
+      <Field label={t('common_description')} composite wide>
         <MarkupEditor
           dataTestId="ci-description"
           ariaLabel={t('common_description')}
@@ -150,7 +152,7 @@ export function SspControlImplementationEditor({
           value={value.description}
           onChange={(v) => patch((d) => (d.description = v))}
         />
-      </label>
+      </Field>
 
       <div data-testid="ci-requirements-list">
         {value.implementedRequirements.map((ir, irIdx) => {
@@ -196,17 +198,15 @@ export function SspControlImplementationEditor({
                   {irControl && (
                     <ControlDisplay control={irControl} setParameters={ir.setParameters} removed={state === 'removed'} full />
                   )}
-                  <label>
-                    {t('ci_control_id_label')}
+                  <Field label={t('ci_control_id_label')}>
                     <EntitySearchField
                       dataTestId="ir-control-id"
                       value={ir.controlId}
                       items={controlIdSearchItems}
                       onChange={(v) => patchRequirement(irIdx, (d) => (d.controlId = v))}
                     />
-                  </label>
-                  <label>
-                    {t('md_remarks_label')}
+                  </Field>
+                  <Field label={t('md_remarks_label')} composite wide>
                     <MarkupEditor
                       dataTestId="ir-remarks"
                       ariaLabel={t('md_remarks_label')}
@@ -214,12 +214,15 @@ export function SspControlImplementationEditor({
                       value={ir.remarks ?? ''}
                       onChange={(v) => patchRequirement(irIdx, (d) => (d.remarks = v || undefined))}
                     />
-                  </label>
+                  </Field>
 
                   <div data-testid="ir-by-components">
-                    <strong>{t('ci_by_components_heading')}</strong>
+                    <p>
+                      <strong>{t('ci_by_components_heading')}</strong>
+                    </p>
                     {(ir.byComponents ?? []).map((bc, bcIdx) => (
-                      <div key={bc.uuid} className="collapsible-section" data-testid="bc-row">
+                      <div key={bc.uuid} className="collapsible-section form-box" data-testid="bc-row">
+                        <Field label={t('bc_component_label')}>
                         <select
                           data-testid="bc-component-select"
                           aria-label={t('bc_component_label')}
@@ -246,6 +249,8 @@ export function SspControlImplementationEditor({
                             </option>
                           ))}
                         </select>
+                        </Field>
+                        <Field label={t('common_description')} composite wide>
                         <MarkupEditor
                           dataTestId="bc-description"
                           ariaLabel={t('common_description')}
@@ -253,6 +258,8 @@ export function SspControlImplementationEditor({
                           value={bc.description}
                           onChange={(v) => updateByComponent(irIdx, bcIdx, (b) => ({ ...b, description: v }))}
                         />
+                        </Field>
+                        <Field label={t('bc_status_label')}>
                         <select
                           data-testid="bc-status"
                           aria-label={t('bc_status_label')}
@@ -273,15 +280,18 @@ export function SspControlImplementationEditor({
                             </option>
                           ))}
                         </select>
+                        </Field>
+                        <Field label={t('bc_status_remarks_label')} composite wide>
                         <MarkupEditor
                           dataTestId="bc-status-remarks"
                           ariaLabel={t('bc_status_remarks_label')}
-                          placeholder={t(getImplementationStatus(bc) ? 'bc_status_remarks_label' : 'bc_status_remarks_needs_state')}
+                          placeholder={getImplementationStatus(bc) ? undefined : t('bc_status_remarks_needs_state')}
                           rows={2}
                           disabled={!getImplementationStatus(bc)}
                           value={getImplementationStatusRemarks(bc) ?? ''}
                           onChange={(v) => updateByComponent(irIdx, bcIdx, (b) => setImplementationStatusRemarks(b, v))}
                         />
+                        </Field>
                         {irControl && (
                           <ByComponentParams
                             control={irControl}
@@ -308,22 +318,16 @@ export function SspControlImplementationEditor({
                             />
                           ) : null;
                         })()}
-                        <button
-                          type="button"
-                          aria-label={t('ci_remove_by_component_aria')}
-                          onClick={() => removeByComponent(irIdx, bcIdx)}
-                        >
-                          ✕
-                        </button>
+                        <IconButton icon="delete" label={t('ci_remove_by_component_aria')} onClick={() => removeByComponent(irIdx, bcIdx)} />
                       </div>
                     ))}
                     <button type="button" data-testid="ci-add-by-component" onClick={() => addByComponent(irIdx)}>
-                      ➕ {t('ci_add_by_component')}
+                      <Icon name="add" /> {t('ci_add_by_component')}
                     </button>
                   </div>
 
                   <button type="button" data-testid="ir-remove" onClick={() => removeRequirement(irIdx)}>
-                    🗑️ {t('ci_remove_requirement_button')}
+                    <Icon name="delete" /> {t('ci_remove_requirement_button')}
                   </button>
                 </div>
               )}
@@ -332,7 +336,7 @@ export function SspControlImplementationEditor({
         })}
       </div>
       <button type="button" data-testid="ci-add-requirement" onClick={addRequirement}>
-        ➕ {t('ci_add_requirement')}
+        <Icon name="add" /> {t('ci_add_requirement')}
       </button>
     </div>
   );

@@ -2,6 +2,7 @@
 import { Link } from 'react-router-dom';
 import { ArtifactListPage } from '@/features/shared/artifactList/ArtifactListPage';
 import { useI18n } from '@/shared/i18n';
+import { Icon } from '@/shared/icon/Icon';
 import { useComponentDefinitionsStore } from './store';
 
 export function ComponentDefinitionsListPage() {
@@ -12,11 +13,11 @@ export function ComponentDefinitionsListPage() {
       type="componentDefinition"
       name="compdef"
       path="component-definitions"
-      heading={`🧩 ${t('landing_feature_component_definitions')}`}
+      heading={t('landing_feature_component_definitions')}
       empty={t('cdef_empty')}
       actions={
         <Link to="/component-definitions/new" data-testid="compdef-new">
-          ➕ {t('cdef_new')}
+          <Icon name="add" /> {t('cdef_new')}
         </Link>
       }
     />

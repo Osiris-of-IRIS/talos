@@ -8,6 +8,8 @@ import {
   ASSESSMENT_MONTHS_MIN,
   ASSESSMENT_MONTHS_PRESETS,
 } from '@/models/userSettings';
+import { Icon } from '@/shared/icon/Icon';
+import { Field } from '@/shared/form/Field';
 
 const isPreset = (n: number) => (ASSESSMENT_MONTHS_PRESETS as readonly number[]).includes(n);
 const valid = (n: number) =>
@@ -33,9 +35,8 @@ export function AssessmentMonthsField({
   const typedValid = text.trim() !== '' && valid(typed);
 
   return (
-    <>
-      <label>
-        {t('settings_assessment_months_label')}{' '}
+    <div className="fields fields--bar">
+      <Field label={t('settings_assessment_months_label')}>
         <select
           data-testid="settings-assessment-months-select"
           value={other ? 'other' : String(value)}
@@ -56,7 +57,7 @@ export function AssessmentMonthsField({
           ))}
           <option value="other">{t('settings_assessment_months_other')}</option>
         </select>
-      </label>{' '}
+      </Field>
       {other && (
         <label>
           <input
@@ -79,7 +80,7 @@ export function AssessmentMonthsField({
           {!typedValid && (
             <small role="alert" data-testid="settings-assessment-months-invalid">
               {' '}
-              ⚠{' '}
+              <Icon name="warning" />{' '}
               {t('settings_problem_range', {
                 value: text,
                 min: String(ASSESSMENT_MONTHS_MIN),
@@ -89,6 +90,6 @@ export function AssessmentMonthsField({
           )}
         </label>
       )}
-    </>
+    </div>
   );
 }

@@ -2,6 +2,7 @@
 // Plain overlay + role="dialog" (not the native <dialog>/showModal()) so behaviour is identical
 // and testable across browsers and jsdom.
 import { useEffect } from 'react';
+import { IconButton } from '@/shared/icon/IconButton';
 import { useI18n } from './i18n';
 import './modal.css';
 
@@ -34,16 +35,9 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
       >
-        <button
-          type="button"
-          className="modal-close"
+        <IconButton icon="close" label={t('modal_close')} className="modal-close"
           data-testid="modal-close"
-          aria-label={t('modal_close')}
-          title={t('modal_close')}
-          onClick={onClose}
-        >
-          ✕
-        </button>
+          onClick={onClose} />
         {title && <h3 className="modal-title">{title}</h3>}
         <div className="modal-body">{children}</div>
       </div>

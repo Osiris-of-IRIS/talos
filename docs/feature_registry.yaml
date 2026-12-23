@@ -13,13 +13,14 @@
     - "An empty workspace has two doors: look around with the example, or set up the own organization; until the first SSP three first steps are ticked when done (ADR-0081)."
     - "With SSPs the page shows ring, figures, one next step and the last changed documents; the setting views.homepage can prefer the workflow (ADR-0081)."
     - "'Set up many systems' is not available, and says why, until there is an asset (ADR-0026)."
-    - "Layer colors (ADR-0010) and symbols (ADR-0011); i18n de/en; theme-aware; fits a phone; no movement with prefers-reduced-motion."
-    - "The sidebar is persistent and collapsible, with the logo linking home (ADR-0029)."
+    - "Layer colors (ADR-0010) and icons (ADR-0082); i18n de/en; theme-aware; fits a phone; no movement with prefers-reduced-motion."
+    - "The sidebar is persistent, with the logo linking home (ADR-0029); closed it is a rail of icons, in a narrow window a menu over the page (ADR-0082)."
+    - "One set of line icons, no emoji; one look for form fields and file fields (ADR-0082)."
     - "The hero image is one centrally configured choice (ADR-0029), loaded only for an empty workspace."
   status: "Validated"
   scope_note: "ADR-0081: src/app/navigation.ts is the one source for homepage and sidebar; src/app/home/ holds the views, the pure rules (homeView, nextStep, recentDocuments) and what is loaded after the page (HomeState, NextStepCard, RecentDocuments). The hero image is resolved by src/app/heroBackground.ts from HERO_BACKGROUND (src/config.ts)."
-  linked_adr_ids: ["ADR-0006", "ADR-0010", "ADR-0011", "ADR-0012", "ADR-0020", "ADR-0026", "ADR-0029", "ADR-0066", "ADR-0076", "ADR-0081"]
-  linked_test_ids: ["TEST-LAND-01", "TEST-LAND-02", "TEST-LAND-03", "TEST-LAND-04", "TEST-SIDEBAR-01", "TEST-HOME-01", "TEST-HOME-02"]
+  linked_adr_ids: ["ADR-0006", "ADR-0010", "ADR-0011", "ADR-0012", "ADR-0020", "ADR-0026", "ADR-0029", "ADR-0066", "ADR-0076", "ADR-0081", "ADR-0082"]
+  linked_test_ids: ["TEST-LAND-01", "TEST-LAND-02", "TEST-LAND-03", "TEST-LAND-04", "TEST-SIDEBAR-01", "TEST-HOME-01", "TEST-HOME-02", "TEST-ICON-01", "TEST-FIELD-01", "TEST-POLISH-E2E-01"]
 
 - id: PLAT-002
   title: "BSI Stand-der-Technik library integration"

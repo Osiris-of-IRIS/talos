@@ -16,6 +16,7 @@ import {
 } from 'recharts';
 import { useI18n } from '@/shared/i18n';
 import { CollapsibleSection } from '@/shared/CollapsibleSection';
+import { Icon } from '@/shared/icon/Icon';
 import {
   ASSESSMENT_BUCKETS,
   type AssessmentBucket,
@@ -64,13 +65,13 @@ export function AssessmentStateTile({ state, months, hasResults }: Props) {
         </small>
       </p>
       {state.bySsp.length === 0 ? (
-        <p data-testid="dashboard-assessment-empty">📂 {t('ssp_empty')}</p>
+        <p data-testid="dashboard-assessment-empty"><Icon name="empty" /> {t('ssp_empty')}</p>
       ) : (
         <>
           {!hasResults && (
             <p data-testid="dashboard-assessment-no-results">
               {t('dashboard_assessment_no_results')}{' '}
-              <Link to="/assessment-plans">📋 {t('landing_feature_assessment_plans')}</Link>
+              <Link to="/assessment-plans"><Icon name="plan" /> {t('landing_feature_assessment_plans')}</Link>
             </p>
           )}
           <div
@@ -127,7 +128,7 @@ export function AssessmentStateTile({ state, months, hasResults }: Props) {
                       {row.poam.overdue > 0 && (
                         <strong>
                           {' '}
-                          · ⏰ {t('poam_summary_overdue', { count: String(row.poam.overdue) })}
+                          · <Icon name="overdue" /> {t('poam_summary_overdue', { count: String(row.poam.overdue) })}
                         </strong>
                       )}
                     </td>

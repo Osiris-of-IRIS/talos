@@ -1,6 +1,7 @@
 // "Save as PNG" with the choice of a background, for every drawing (ADR-0075 §6, ADR-0076 §5).
 import { useI18n } from './i18n';
 import { Popover } from './Popover';
+import { Icon } from '@/shared/icon/Icon';
 
 export type PngBackground = 'transparent' | 'black';
 
@@ -13,7 +14,7 @@ interface Props {
 export function PngExportMenu({ name, onExport }: Props) {
   const { t } = useI18n();
   return (
-    <Popover name={`${name}-export`} label={<>⭳ {t('png_export')}</>}>
+    <Popover name={`${name}-export`} label={<><Icon name="download" /> {t('png_export')}</>}>
       {(close) =>
         (['transparent', 'black'] as const).map((background) => (
           <button

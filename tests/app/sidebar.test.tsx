@@ -4,11 +4,12 @@
  * Covers TEST-SIDEBAR-01.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { IDBFactory } from 'fake-indexeddb';
 import { _resetDbForTests, getDb } from '@/data/db';
+import { navigationGroups } from '@/app/navigation';
 import { Sidebar } from '@/app/Sidebar';
 import { useAssetsStore } from '@/features/assets/store';
 
@@ -41,15 +42,70 @@ describe('Sidebar in a narrow window (ADR-0029 amendment 2026-12-22)', () => {
     expect(screen.queryByTestId('sidebar-nav') !== null).toBe(open);
   });
 
-  it('can be opened there', async () => {
+  it('opens over the page there, and closes with Escape, beside it, and on the way to a page', async () => {
     windowWidth(420);
+    const user = userEvent.setup();
     render(
       <MemoryRouter>
         <Sidebar />
       </MemoryRouter>,
     );
+    const toggle = () => screen.getByTestId('sidebar-toggle');
+    const open = async () => {
+      await user.click(toggle());
+      expect(screen.getByTestId('sidebar-nav')).toBeInTheDocument();
+    };
+    const closed = () => expect(screen.queryByTestId('sidebar-nav')).not.toBeInTheDocument();
+    await open();
+    await user.keyboard('{Escape}');
+    closed();
+    expect(toggle()).toHaveFocus();
+    await open();
+    await user.click(screen.getByTestId('sidebar-backdrop'));
+    closed();
+    await open();
+    await user.click(screen.getByRole('link', { name: 'Catalogs' }));
+    closed();
+  });
+
+  it('makes room when the window becomes narrow, and stands beside the page again when it becomes wide', async () => {
+    let narrow = false;
+    let changed = () => {};
+    vi.stubGlobal('matchMedia', () => ({
+      get matches() {
+        return narrow;
+      },
+      addEventListener: (_: string, listener: () => void) => (changed = listener),
+      removeEventListener: () => {},
+    }));
+    const resize = (to: boolean) => {
+      narrow = to;
+      act(() => changed());
+    };
+    render(
+      <MemoryRouter>
+        <Sidebar />
+      </MemoryRouter>,
+    );
+    resize(true);
+    expect(screen.queryByTestId('sidebar-nav')).not.toBeInTheDocument();
     await userEvent.setup().click(screen.getByTestId('sidebar-toggle'));
+    expect(screen.getByTestId('sidebar-backdrop')).toBeInTheDocument();
+    resize(false);
     expect(screen.getByTestId('sidebar-nav')).toBeInTheDocument();
+    expect(screen.queryByTestId('sidebar-backdrop')).not.toBeInTheDocument();
+  });
+
+  it('stays open on the way to a page in a wide window', async () => {
+    windowWidth(1200);
+    render(
+      <MemoryRouter>
+        <Sidebar />
+      </MemoryRouter>,
+    );
+    await userEvent.setup().click(screen.getByRole('link', { name: 'Catalogs' }));
+    expect(screen.getByTestId('sidebar-nav')).toBeInTheDocument();
+    expect(screen.queryByTestId('sidebar-backdrop')).not.toBeInTheDocument();
   });
 });
 
@@ -78,6 +134,11 @@ describe('Sidebar', () => {
 
     await user.click(screen.getByTestId('sidebar-toggle'));
     expect(screen.queryByTestId('sidebar-nav')).not.toBeInTheDocument();
+    // Closed, the icons still lead everywhere, by name (ADR-0082).
+    const rail = within(screen.getByTestId('sidebar-rail'));
+    expect(rail.getByRole('link', { name: 'System Security Plans' })).toHaveAttribute('title', 'System Security Plans');
+    expect(rail.getAllByRole('link')).toHaveLength(navigationGroups(false).flatMap((g) => [...g.features, ...g.actions]).length - 1);
+    expect(rail.getByTestId('sidebar-link-disabled')).toHaveAccessibleName(/SSP Bootstrap Assistant.*Upload an asset list first/);
 
     await user.click(screen.getByTestId('sidebar-toggle'));
     expect(screen.getByTestId('sidebar-nav')).toBeInTheDocument();
@@ -172,5 +233,12 @@ describe('Sidebar', () => {
     expect(
       screen.queryAllByTestId('sidebar-link-disabled').some((el) => el.textContent === 'SSP Bootstrap Assistant'),
     ).toBe(false);
+  });
+});
+
+describe('icons of the features (ADR-0082)', () => {
+  it('no two features share one', () => {
+    const icons = navigationGroups(true).flatMap((g) => [...g.features, ...g.actions]).map((f) => f.icon);
+    expect(new Set(icons).size).toBe(icons.length);
   });
 });

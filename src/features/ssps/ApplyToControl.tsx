@@ -45,7 +45,7 @@ export function ApplyToControl({ scopes, disabled, controlLabel, onApply }: Prop
   }
 
   return (
-    <span data-testid="apply-to-control">
+    <div className="apply-to" data-testid="apply-to-control">
       <em>{t('ssp_apply_to_label')}</em>{' '}
       {scopes.map((scope) => (
         <button
@@ -57,6 +57,6 @@ export function ApplyToControl({ scopes, disabled, controlLabel, onApply }: Prop
           ➜ {scope.label}
         </button>
       ))}
-    </span>
+    </div>
   );
 }

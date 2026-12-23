@@ -20,6 +20,7 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0082 # icons, form fields, sidebar
   - ADR-0081 # homepage, environment with library documents
   - ADR-0080 # star clusters, colours of BSI's practices
   - ADR-0079 # one count, lists of one SSP, tables on phones
@@ -1008,6 +1009,33 @@ suites:
     feature: PLAT-001
     adr_refs: [ADR-0001, ADR-0006, ADR-0076, ADR-0081]
 
+  - id: TEST-ICON-01
+    title: "Icons: silent unless named, icon buttons with a name, no emoji in what users see"
+    file: tests/shared/icon.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-001
+    adr_refs: [ADR-0001, ADR-0011, ADR-0082]
+
+  - id: TEST-FIELD-01
+    title: "Form field: name, hint, text editor; file field: choose, drop, remove, refuse"
+    file: tests/shared/field.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-001
+    adr_refs: [ADR-0001, ADR-0082]
+
+  - id: TEST-POLISH-E2E-01
+    title: "E2E: every icon fits its square, controls of a row on one line, file field with the keyboard, sidebar as rail and as menu on a phone"
+    file: tests/e2e/finishingTouches.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-001
+    adr_refs: [ADR-0001, ADR-0082]
+
   - id: TEST-HOME-01
     title: "Rules of the homepage: view for setting and workspace, order of the next steps, last documents"
     file: tests/app/home/homeRules.test.ts
@@ -1060,7 +1088,7 @@ suites:
     runner: vitest
     status: implemented
     feature: PLAT-001
-    adr_refs: [ADR-0001, ADR-0006, ADR-0026, ADR-0029]
+    adr_refs: [ADR-0001, ADR-0006, ADR-0026, ADR-0029, ADR-0081, ADR-0082]
 
   # ---- Component-definitions (IMPL-001) -------------------------------------------
   - id: TEST-CDEF-01

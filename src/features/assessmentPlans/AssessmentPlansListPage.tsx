@@ -8,6 +8,7 @@ import { ArtifactListPage } from '@/features/shared/artifactList/ArtifactListPag
 import type { AssessmentResults } from '@/models/assessmentResults';
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
+import { Icon } from '@/shared/icon/Icon';
 import { useAssessmentPlansStore } from './store';
 
 export function AssessmentPlansListPage() {
@@ -44,11 +45,11 @@ export function AssessmentPlansListPage() {
       type="assessmentPlan"
       name="ap"
       path="assessment-plans"
-      heading={`📋 ${t('landing_feature_assessment_plans')}`}
+      heading={t('landing_feature_assessment_plans')}
       empty={t('ap_empty')}
       actions={
         <Link to="/assessment-plans/assistant" data-testid="ap-assistant-link">
-          ✦ {t('ap_assistant_link')}
+          <Icon name="planAssistant" /> {t('ap_assistant_link')}
         </Link>
       }
       runActions={(keyword) => (
@@ -58,7 +59,7 @@ export function AssessmentPlansListPage() {
           onClick={() => void recordRunResults(keyword)}
           data-testid="ap-run-record-results"
         >
-          ✅ {t('ar_run_record')}
+          <Icon name="results" /> {t('ar_run_record')}
         </button>
       )}
       row={() => ({ showRuns: true })}

@@ -9,6 +9,7 @@ import { StackableTable, StackCell, StackRow } from '@/features/shared/Stackable
 import { resolveControl, type CatalogIndex } from '@/data/catalogResolution';
 import { getReadableId } from '@/models/readableId';
 import type { PoamRow, PoamRowEdit } from '@/data/poamGeneration';
+import { Icon } from '@/shared/icon/Icon';
 import { POAM_STATUSES, statusKey } from './poamStatus';
 
 /** Kept as typed until the field is left (or Enter): an owner is a party, not one per keystroke. */
@@ -102,7 +103,7 @@ export function PoamTable({ rows, index, owners = [], onEdit }: Props) {
                     {t('poam_after')} {r.prerequisites.map(ref)}
                   </span>
                 )}
-                {r.cyclic && <small title={t('poam_cyclic_hint')}> ⚠️ {t('poam_cyclic')}</small>}
+                {r.cyclic && <small title={t('poam_cyclic_hint')}> <Icon name="warning" /> {t('poam_cyclic')}</small>}
                 {r.related.length > 0 && (
                   <small data-testid="poam-related">
                     <br />

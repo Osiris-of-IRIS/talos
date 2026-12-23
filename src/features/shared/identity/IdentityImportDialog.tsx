@@ -4,6 +4,7 @@ import { Modal } from '@/shared/Modal';
 import { useI18n } from '@/shared/i18n';
 import { UpdatePreview } from './UpdatePreview';
 import type { IdentityChoice, IdentityPrompt, IdentityPromptDoc } from '@/data/identityImport';
+import { Icon } from '@/shared/icon/Icon';
 
 export function IdentityImportDialog({
   prompt,
@@ -65,7 +66,7 @@ export function IdentityImportDialog({
         </ul>
         {prompt.incomingOlder && (
           <p role="alert" data-testid="identity-dialog-older">
-            ⚠️ {t('identity_dialog_older')}
+            <Icon name="warning" /> {t('identity_dialog_older')}
           </p>
         )}
         {prompt.preview && <UpdatePreview preview={prompt.preview} />}

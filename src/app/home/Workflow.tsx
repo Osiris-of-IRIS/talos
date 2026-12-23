@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import type { WorkspaceSize } from '@/data/workspaceCounts';
 import { useI18n } from '@/shared/i18n';
 import { navigationGroups, type Feature } from '../navigation';
+import { Icon } from '@/shared/icon/Icon';
 
 interface Props {
   size: WorkspaceSize;
@@ -30,13 +31,13 @@ export function Workflow({ size: { counts, assets }, compact, expert, overview: 
             <h3>{t(group.titleKey)}</h3>
             {expert && <small className="home-layer">OSCAL: {t(`landing_layer_${group.layer.toLowerCase()}`)}</small>}
             <p>{t(group.descriptionKey)}</p>
-            <ul className="home-features">
+            <ul className="home-features icon-feature">
               {group.features.map((f) => {
                 const count = countOf(f);
                 return (
                   <li key={f.path}>
                     <Link to={f.path}>
-                      <span aria-hidden="true">{f.symbol}</span>
+                      <Icon name={f.icon} />
                       <span>{t(f.titleKey)}</span>
                       {count !== undefined && (
                         <b data-empty={count === 0}>
@@ -67,8 +68,8 @@ export function Workflow({ size: { counts, assets }, compact, expert, overview: 
         ))}
       </ol>
       {withOverview && overview!.features.map((f) => (
-        <Link key={f.path} className="home-card home-overview" to={f.path}>
-          <span aria-hidden="true">{f.symbol}</span>
+        <Link key={f.path} className="home-card home-overview icon-feature" to={f.path}>
+          <Icon name={f.icon} />
           <span>
             <strong>{t(f.titleKey)}</strong> <small>{t(overview!.descriptionKey)}</small>
           </span>

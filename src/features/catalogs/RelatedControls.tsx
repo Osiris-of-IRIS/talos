@@ -5,6 +5,7 @@ import { relatedTo } from '@/data/mappingRelations';
 import { relationshipName } from '@/features/mappings/relationshipName';
 import type { Control } from '@/models/control';
 import { useI18n } from '@/shared/i18n';
+import { Icon } from '@/shared/icon/Icon';
 import type { CatalogRelations } from './useCatalogRelations';
 
 export function RelatedControls({ control, relations }: { control: Control; relations?: CatalogRelations }) {
@@ -15,7 +16,7 @@ export function RelatedControls({ control, relations }: { control: Control; rela
     <div data-testid="related-controls">
       {[...new Set(all.map((r) => r.mappingUuid))].map((uuid) => (
         <small key={uuid} style={{ display: 'block' }}>
-          🔀 {relations!.names.get(uuid)}:{' '}
+          <Icon name="mapping" /> {relations!.names.get(uuid)}:{' '}
           {all
             .filter((r) => r.mappingUuid === uuid)
             .map((r, i) => {

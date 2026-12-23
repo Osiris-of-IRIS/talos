@@ -6,6 +6,7 @@ import { EnvironmentStatus } from '@/features/assets/EnvironmentStatus';
 import { useEnvironmentStore } from '@/features/assets/environmentStore';
 import { StarchartLink } from '@/features/starchart/StarchartLink';
 import { useI18n } from '@/shared/i18n';
+import { Icon } from '@/shared/icon/Icon';
 
 /** `focus`: the button that was clicked is gone, so the focus goes on here. */
 export function Tour({ focus }: { focus: boolean }) {
@@ -25,7 +26,7 @@ export function Tour({ focus }: { focus: boolean }) {
       </div>
       <div className="home-tour-links">
         <Link className="button-link home-primary" to="/dashboard" data-testid="home-tour-dashboard">
-          📊 {t('home_tour_dashboard')}
+          <Icon name="dashboard" /> {t('home_tour_dashboard')}
         </Link>
         {catalogs.length > 0 && (
           // A mapping brings its catalogs along; without one the catalog is shown alone.

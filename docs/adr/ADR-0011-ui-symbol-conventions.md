@@ -1,6 +1,6 @@
 # ADR-0011: UI Symbol Conventions
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0082 (icons instead of emoji; the lists of emoji below are history)
 - **Date:** 2026-07-02
 - **Decision IDs:** ADR-0011
 

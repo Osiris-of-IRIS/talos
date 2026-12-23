@@ -1,0 +1,204 @@
+/* The sidebar (ADR-0029, ADR-0081, ADR-0082): open, closed to a rail of icons, or a menu over the page in a narrow window. */
+.app-sidebar {
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  width: 264px;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-elevated);
+  border-right: 1px solid var(--color-border);
+  box-shadow: 1px 0 0 var(--color-border-strong);
+}
+
+.app-sidebar[data-collapsed='true'] {
+  width: 4.25rem;
+}
+
+.app-sidebar-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.app-sidebar[data-collapsed='true'] .app-sidebar-header {
+  flex-direction: column;
+}
+
+.app-sidebar-logo {
+  display: block;
+  min-width: 0;
+  border-radius: var(--radius);
+}
+
+.app-sidebar-logo:hover,
+.app-sidebar-logo:focus-visible {
+  background: rgba(193, 125, 63, 0.16);
+}
+
+.app-sidebar-logo img {
+  display: block;
+  width: 100%;
+  max-width: 140px;
+  height: auto;
+}
+
+.app-sidebar[data-collapsed='true'] .app-sidebar-logo img {
+  max-width: 2.75rem;
+}
+
+.app-sidebar-toggle {
+  flex-shrink: 0;
+}
+
+.app-sidebar-body {
+  padding: 0.85rem;
+}
+
+.app-sidebar-group + .app-sidebar-group {
+  margin-top: 1.35rem;
+}
+
+.app-sidebar-group h3 {
+  margin: 0 0 0.4rem;
+  padding-left: 0;
+  border-left: none;
+  font-size: 0.72rem;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+}
+
+.app-sidebar-step {
+  color: var(--color-accent-bronze);
+}
+
+.app-sidebar-group ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-sidebar-group a,
+.app-sidebar-group [aria-disabled] {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.5rem;
+}
+
+.app-sidebar li > a,
+.app-sidebar li > [aria-disabled] {
+  border-radius: var(--radius);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.app-sidebar-group li span {
+  min-width: 0;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.app-sidebar li .icon {
+  color: var(--color-accent-bronze);
+}
+
+.app-sidebar li > a:hover,
+.app-sidebar li > a:focus-visible {
+  background: rgba(193, 125, 63, 0.16);
+}
+
+.app-sidebar li > a.active {
+  background: var(--color-accent-bronze);
+  color: var(--color-bg-elevated);
+  font-weight: 700;
+}
+
+.app-sidebar li > a.active .icon {
+  color: inherit;
+}
+
+.app-sidebar li > [aria-disabled] {
+  color: var(--color-text-muted);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.app-sidebar-rail {
+  display: grid;
+  gap: 0.15rem;
+  justify-items: center;
+  margin: 0;
+  padding: 0.6rem 0;
+  list-style: none;
+}
+
+/* A new step of the workflow. */
+.app-sidebar-rail li[data-first='true']:not(:first-child) {
+  margin-top: 0.35rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.app-sidebar-rail li > * {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.25rem;
+  font-size: 1.1rem;
+}
+
+/* No room beside the page (NARROW in Sidebar.tsx): logo and menu button stand in the free half of the top bar, and the
+   sidebar opens over the page. */
+@media (max-width: 720px) {
+  .app-sidebar[data-collapsed='true'] {
+    position: fixed;
+    z-index: 31;
+    width: auto;
+    height: auto;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .app-sidebar[data-collapsed='true'] .app-sidebar-header {
+    flex-direction: row-reverse;
+    gap: 0.6rem;
+    padding: 0.35rem 0.75rem;
+    border: 0;
+  }
+
+  .app-sidebar[data-collapsed='true'] .app-sidebar-logo img {
+    width: auto;
+    height: 2.6rem;
+  }
+
+  .app-sidebar[data-collapsed='true'] .app-sidebar-rail {
+    display: none;
+  }
+
+  .app-sidebar[data-collapsed='false'] {
+    position: fixed;
+    z-index: 41;
+    width: min(18rem, 86vw);
+  }
+}
+
+.app-sidebar-backdrop {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  background: rgba(10, 8, 4, 0.5);
+}

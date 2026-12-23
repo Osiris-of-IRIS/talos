@@ -11,11 +11,13 @@ import { useToast } from '@/shared/toast';
 import { useRunFilter } from '../assessment/useRunFilter';
 import type { ListFilter } from '../assessment/useSspFilter';
 import { BulkActionsBar } from '../BulkActionsBar';
+import { DOCUMENT_ICON } from '../documentPath';
 import { useRecordsCompliance } from '../compliance/useCompliance';
 import { useBulkExportDownload, useExportDownload } from '../compliance/useExportDownload';
 import type { ArtifactStoreState } from '../createArtifactStore';
 import { useArtifactUpload } from '../identity/useArtifactUpload';
 import { useIdentityGroups } from '../identity/useIdentityGroups';
+import { Icon } from '@/shared/icon/Icon';
 import { ArtifactRow, type RowAction, type RowContent } from './ArtifactRow';
 import './artifactList.css';
 
@@ -26,7 +28,6 @@ interface Props<T extends OscalArtifact> {
   name: string;
   /** Address of the list; a document is below it. Also the name of the zip. */
   path: string;
-  /** With its symbol. */
   heading: string;
   empty: string;
   hint?: ReactNode;
@@ -108,12 +109,14 @@ export function ArtifactListPage<T extends OscalArtifact>(props: Props<T>) {
       <p>
         <Link to="/">← {t('app_title')}</Link>
       </p>
-      <h1 tabIndex={-1}>{heading}</h1>
+      <h1 tabIndex={-1}>
+        <Icon name={DOCUMENT_ICON[type]} /> {heading}
+      </h1>
       {hint && <p>{hint}</p>}
       <div className="artifact-list-actions">
         {actions}
         <button type="button" onClick={() => fileInput.current?.click()}>
-          ⭱ {uploadLabel ?? t('common_upload_oscal')}
+          <Icon name="upload" /> {uploadLabel ?? t('common_upload_oscal')}
         </button>
         <input ref={fileInput} type="file" accept="application/json,.json" onChange={onFileChange} data-testid={`${name}-upload-input`} hidden />
       </div>
@@ -123,9 +126,9 @@ export function ArtifactListPage<T extends OscalArtifact>(props: Props<T>) {
         </p>
       )}
       {runActions && runs.bar}
-      {filter?.matches && items.length > 0 && inFilter.length === 0 && <p data-testid={`${name}-filter-none`}>📂 {t('list_filter_none')}</p>}
+      {filter?.matches && items.length > 0 && inFilter.length === 0 && <p data-testid={`${name}-filter-none`}><Icon name="empty" /> {t('list_filter_none')}</p>}
       {loading && items.length === 0 && <p>{t('common_loading')}</p>}
-      {!loading && items.length === 0 && <p data-testid={`${name}-empty`}>📂 {empty}</p>}
+      {!loading && items.length === 0 && <p data-testid={`${name}-empty`}><Icon name="empty" /> {empty}</p>}
       {visible.length > 0 && (
         <p>
           <label>

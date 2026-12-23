@@ -21,6 +21,7 @@ import { ArtifactPage, ArtifactNotFound } from '@/features/shared/artifactPage/A
 import { EmptyTab } from '@/features/shared/artifactPage/ArtifactTabs';
 import { useArtifactRecord } from '@/features/shared/artifactPage/useArtifactRecord';
 import type { ComponentDefinition, DefinedComponent } from '@/models/componentDefinition';
+import { Icon } from '@/shared/icon/Icon';
 
 function requirementCount(c: DefinedComponent): number {
   return (c.controlImplementations ?? []).reduce(
@@ -151,7 +152,7 @@ function ComponentsView({ cd }: { cd: ComponentDefinition }) {
                                 {ir.remarks ? (
                                   <div data-testid="compdef-requirement-remarks">
                                     <small>
-                                      📝{' '}
+                                      <Icon name="remarks" />{' '}
                                       <MarkupView
                                         value={ir.remarks}
                                         label={t('md_remarks_label')}
@@ -209,7 +210,6 @@ export function ComponentDefinitionDetailPage() {
       type="componentDefinition"
       record={record}
       testId="compdef-detail"
-      symbol="🧩"
       listPath="/component-definitions"
       listLabel={t('landing_feature_component_definitions')}
       editPath={`/component-definitions/${record.uuid}/edit`}
@@ -221,12 +221,12 @@ export function ComponentDefinitionDetailPage() {
       banner={
         unresolvedCount > 0 && (
           <p role="status" data-testid="cdef-detail-unresolved-banner" className="artifact-warning">
-            ⚠️ {t('cdef_imports_unresolved_detail_banner', { count: unresolvedCount })}
+            <Icon name="warning" /> {t('cdef_imports_unresolved_detail_banner', { count: unresolvedCount })}
             {record.origin !== 'library' && (
               <>
                 {' '}
                 <Link to={`/component-definitions/${record.uuid}/edit?tab=imports`}>
-                  ✎ {t('common_edit')}
+                  <Icon name="edit" /> {t('common_edit')}
                 </Link>
               </>
             )}

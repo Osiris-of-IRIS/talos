@@ -12,6 +12,7 @@ import { useArtifactRecord } from '@/features/shared/artifactPage/useArtifactRec
 import { useWorkspaceArtifacts } from '@/features/shared/useWorkspaceArtifacts';
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
 import { resultRowsOf, resultSummary, resultsPlan } from '@/data/assessmentResultsGeneration';
+import { Icon } from '@/shared/icon/Icon';
 import { ResultsTable } from './ResultsTable';
 import { ResultSummaryLine } from './ResultSummaryLine';
 
@@ -25,10 +26,10 @@ export function ImportApView({ results }: { results: AssessmentResults }) {
       <p>
         {t('ar_import_ap_label')}{' '}
         {plan ? (
-          <Link to={`/assessment-plans/${plan.uuid}`}>📋 {plan.artifact.metadata.title}</Link>
+          <Link to={`/assessment-plans/${plan.uuid}`}><Icon name="plan" /> {plan.artifact.metadata.title}</Link>
         ) : (
           <span data-testid="ar-import-ap-unresolved">
-            ⚠️ {t('ar_import_ap_unresolved', { href: results.importAp?.href ?? '' })}
+            <Icon name="warning" /> {t('ar_import_ap_unresolved', { href: results.importAp?.href ?? '' })}
           </span>
         )}
       </p>
@@ -69,7 +70,6 @@ export function AssessmentResultsDetailPage() {
       record={record}
       onUpdated={reload}
       testId="ar-detail"
-      symbol="✅"
       listPath="/assessment-results"
       listLabel={t('landing_feature_assessment_results')}
       editPath={`/assessment-results/${record.uuid}/edit`}
@@ -85,7 +85,7 @@ export function AssessmentResultsDetailPage() {
             })
           }
         >
-          🛠️ {t('poam_create')}
+          <Icon name="poam" /> {t('poam_create')}
         </button>
       }
       banner={<ResultSummaryLine summary={resultSummary(record.artifact)} />}

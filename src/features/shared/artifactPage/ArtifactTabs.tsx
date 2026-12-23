@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Tabs, type TabItem } from '@/shared/Tabs';
 import { useI18n } from '@/shared/i18n';
 import type { OscalArtifactType } from '@/models/oscalBase';
+import { Icon } from '@/shared/icon/Icon';
 
 const ACCENT: Partial<Record<OscalArtifactType, string>> = {
   catalog: 'catalog',
@@ -50,7 +51,7 @@ export function ArtifactTabs({ type, metadata, tabs, backMatter, backMatterCount
 export function EmptyTab({ children }: { children: ReactNode }) {
   return (
     <p className="tab-empty" data-testid="tab-empty">
-      📂 {children}
+      <Icon name="empty" /> {children}
     </p>
   );
 }

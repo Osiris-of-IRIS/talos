@@ -8,6 +8,7 @@ import { ControlSelectionChecklist } from '@/features/profiles/ControlSelectionC
 import { useWorkspaceSsps } from '@/features/shared/useWorkspaceSsps';
 import type { AssessmentPlan } from '@/models/assessmentPlan';
 import { useI18n } from '@/shared/i18n';
+import { Icon } from '@/shared/icon/Icon';
 
 interface Props {
   plan: AssessmentPlan;
@@ -34,7 +35,7 @@ export function AddControls({ plan, index, update }: Props) {
   return (
     <div>
       <button type="button" data-testid="ap-add-controls" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        ➕ {t('ap_add_controls', { count: String(addable.size) })}
+        <Icon name="add" /> {t('ap_add_controls', { count: String(addable.size) })}
       </button>
       {open && (
         <>

@@ -29,6 +29,7 @@ import { saveResolvedReference, type ReferenceBinder } from '@/features/shared/r
 import { MissingLibraryCatalogs } from '@/features/shared/references/MissingLibraryCatalogs';
 import { StatusLabel } from '@/shared/StatusLabel';
 import type { StoredArtifact } from '@/data/db';
+import { Icon } from '@/shared/icon/Icon';
 import { filterStatusOf } from './filterStatus';
 import { SspStatePanel } from './SspStatePanel';
 import { StatusFilter } from './StatusFilter';
@@ -75,7 +76,7 @@ function ImportProfileView({ record, onBind }: { record: StoredArtifact<SystemSe
       </p>
       {resolution.status === 'workspace' && (
         <p data-testid="ssp-import-profile-resolved">
-          ✓ 📑{' '}
+          ✓ <Icon name="profile" />{' '}
           <Link to={`/profiles/${resolution.profile.uuid}`}>
             {resolution.profile.artifact.metadata.title}
           </Link>
@@ -86,17 +87,17 @@ function ImportProfileView({ record, onBind }: { record: StoredArtifact<SystemSe
       )}
       {resolution.status === 'library' && (
         <p data-testid="ssp-import-profile-library" className="artifact-warning">
-          ⚠️ {t('ssp_import_profile_library', { title: resolution.entry.title })} {resolve}
+          <Icon name="warning" /> {t('ssp_import_profile_library', { title: resolution.entry.title })} {resolve}
         </p>
       )}
       {resolution.status === 'ambiguous' && (
         <p data-testid="ssp-import-profile-ambiguous" className="artifact-warning">
-          ⚠️ {t('ssp_import_profile_ambiguous')} {resolve}
+          <Icon name="warning" /> {t('ssp_import_profile_ambiguous')} {resolve}
         </p>
       )}
       {resolution.status === 'unresolved' && (
         <p data-testid="ssp-import-profile-unresolved" className="artifact-warning">
-          ⚠️ {t('ssp_import_profile_unresolved')} {resolve}
+          <Icon name="warning" /> {t('ssp_import_profile_unresolved')} {resolve}
         </p>
       )}
     </section>
@@ -320,7 +321,7 @@ function ControlImplementationView({ ssp, refreshKey }: { ssp: SystemSecurityPla
                           {statusRemarks ? (
                             <div data-testid="ssp-by-component-status-remarks">
                               <small>
-                                📝{' '}
+                                <Icon name="remarks" />{' '}
                                 <MarkupView
                                   value={statusRemarks}
                                   label={t('bc_status_remarks_label')}
@@ -335,7 +336,7 @@ function ControlImplementationView({ ssp, refreshKey }: { ssp: SystemSecurityPla
                   {ir.remarks ? (
                     <div data-testid="ssp-requirement-remarks">
                       <small>
-                        📝 <MarkupView value={ir.remarks} label={t('md_remarks_label')} />
+                        <Icon name="remarks" /> <MarkupView value={ir.remarks} label={t('md_remarks_label')} />
                       </small>
                     </div>
                   ) : null}
@@ -377,7 +378,6 @@ export function SspDetailPage() {
       type="systemSecurityPlan"
       record={record}
       testId="ssp-detail"
-      symbol="🖥️"
       listPath="/ssps"
       listLabel={t('landing_feature_ssps')}
       editPath={`/ssps/${record.uuid}/edit`}

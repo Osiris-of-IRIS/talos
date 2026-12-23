@@ -84,7 +84,6 @@ for (const theme of ['light', 'dark']) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 360, height: 780 });
     await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
-    await page.getByTestId('sidebar-toggle').click();
     await expect.poll(() => overflow(page)).toBe(0);
     await loadExample(page);
     await expect.poll(() => overflow(page)).toBe(0);

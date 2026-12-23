@@ -17,6 +17,7 @@ import { useDraftCompliance } from '@/features/shared/compliance/useCompliance';
 import { DraftCompliancePanel } from '@/features/shared/compliance/DraftCompliancePanel';
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
 import { assessmentRowsOf, withRowParts, withoutRow } from '@/data/assessmentPlanGeneration';
+import { Icon } from '@/shared/icon/Icon';
 import { AddControls } from './AddControls';
 import { TasksTab } from './TasksTab';
 import { TermsTab } from './TermsTab';
@@ -82,7 +83,7 @@ export function AssessmentPlanEditorPage() {
           ← {draft.metadata.title || t('landing_feature_assessment_plans')}
         </Link>
       </p>
-      <h1>✎ {t('ap_edit_heading')}</h1>
+      <h1><Icon name="edit" /> {t('ap_edit_heading')}</h1>
       <DraftOpenReferences record={record} draft={draft} setDraft={setDraft} />
       <ArtifactTabs
         type="assessmentPlan"
@@ -130,7 +131,7 @@ export function AssessmentPlanEditorPage() {
       />
       <div>
         <button type="button" data-testid="save-ap" onClick={() => void save()} disabled={saving}>
-          💾 {t('common_save')}
+          <Icon name="save" /> {t('common_save')}
         </button>
         <DraftCompliancePanel report={draftCompliance} title={draft.metadata.title} />
       </div>
