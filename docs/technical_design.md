@@ -54,7 +54,7 @@ flowchart TB
 |---|---|---|
 | **UI** | `src/features/*`, `src/app/` (shell, router, landing) | Views, editors, navigation `[ADR-0002,0006]` |
 | **Shared** | `src/shared/*` | markup render `[ADR-0009]`, entity-search `[ADR-0013]`, i18n `[ADR-0012]` (texts loaded per language: `locales.ts`, `[ADR-0074]`), theme/tokens `[ADR-0010]`, symbols `[ADR-0011]`, logging, `useUserSettings` `[ADR-0041]` |
-| **User settings** | `src/models/userSettings.ts` (schema, defaults, validation, migration, file format), `src/data/userSettingsStore.ts` (load/persist/live updates, import/export, logs, metrics), `src/shared/useUserSettings.ts` | every per-user preference: language, theme, default creator, SSP `this-system` default, OSCAL expert option `[ADR-0066]`, version strategy `[ADR-0072]` `[ADR-0041]` (§11a) |
+| **User settings** | `src/models/userSettings.ts` (schema, defaults, validation, migration, file format), `src/data/userSettingsStore.ts` (load/persist/live updates, import/export, logs, metrics), `src/shared/useUserSettings.ts` | every per-user preference: language, theme, default creator, SSP `this-system` default, OSCAL expert option `[ADR-0066]`, version strategy `[ADR-0072]`, homepage `[ADR-0081]` `[ADR-0041]` (§11a) |
 | **Domain** | `src/models/*` | OSCAL base + per-type models, codecs, export document, compliance model + lazily loaded schema validators `[ADR-0003,0007,0040]` |
 | **Data** | `src/data/*` | IndexedDB repositories, file I/O, library loader `[ADR-0004,0005]` |
 | **State** | `src/stores/*` (Zustand) | UI/workspace state synced to repositories |
@@ -315,10 +315,11 @@ flowchart LR
 
 - **Shell:** HashRouter, top nav, theme toggle (`data-theme`, no media queries), i18n provider
   (**default German**, en available — Q9), toast/error surface.
-- **Landing page** `[ADR-0006]`: cards for every feature grouped by OSCAL layer
-  (control=blue, implementation=green **[priority: component-defs, SSPs]**, assessment=amber),
-  assistants (✦), dashboard, and data (library/upload/export). Cards show per-type artifact
-  counts + empty-state guidance.
+- **Homepage** `[ADR-0081]`: `src/app/navigation.ts` puts every feature in one of three steps, for homepage and sidebar.
+  `src/app/home/`: pure rules (`homeView`, `nextStep`, `recentDocuments`); start doors, workflow and first steps need only
+  counts (`countWorkspace`); ring, next step and last documents are lazy chunks that read the documents.
+- **Environment** `[ADR-0081]`: `src/data/libraryDocuments.ts` loads the BSI documents an environment names, `src/data/environment.ts`
+  writes and reads the zip (lazy); `src/features/assets/environmentStore.ts` runs both and keeps the progress across pages.
 - **Editors:** hand-built bespoke editors for priority artifacts (Q4), reusing the shared
   metadata/back-matter panels; no generic schema-form dependency.
 - **Common artifact page** `[ADR-0047]`: every read page and editor is `<ArtifactPage>` /
@@ -488,6 +489,10 @@ interface UserSettings {            // src/models/userSettings.ts, USER_SETTINGS
     uuid: string;                   //   '' or an OSCAL uuid (RFC 4122 v4/v5)
   };
   ssp: { seedThisSystemComponent: boolean }; // default true (PO 2026-12-05, ADR-0023 amendment)
+  assessment: { currentForMonths: number };  // 1–120, default 12                    (ADR-0060)
+  expert: { showOscalDetails: boolean };     // default false                        (ADR-0066)
+  documents: { versioning: 'timestamp' | 'autosemver' | 'manual' };               // (ADR-0072)
+  views: { homepage: 'auto' | 'path' | 'state' }; // default 'auto'                  (ADR-0081)
 }
 ```
 

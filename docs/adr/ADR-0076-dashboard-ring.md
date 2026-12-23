@@ -1,6 +1,6 @@
 # ADR-0076: The Guardian's Watch — a Ring of All SSPs on Top of the Dashboard
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0081 (the ring on the homepage, without the light)
 - **Date:** 2026-12-22
 - **Deciders:** Product owner (ticket "Beautification 1", answers Q1–Q6), engineering (marked)
 - **Amends:** ADR-0034 (page layout), ADR-0060 (rounding of the share assessed)

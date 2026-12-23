@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { IDBFactory } from 'fake-indexeddb';
 import { _resetDbForTests, getDb } from '@/data/db';
-import { useAssetsStore, replaceAssetLists } from '@/features/assets/store';
+import { useAssetsStore } from '@/features/assets/store';
+import { replaceAssetLists } from '@/data/assetLists';
 import { serializeAssetWorkspaceJson } from '@/models/asset';
 import type { AssetType } from '@/models/asset';
 

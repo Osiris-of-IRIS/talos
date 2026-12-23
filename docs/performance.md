@@ -26,6 +26,13 @@ Decision IDs: ADR-0002, ADR-0074.
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
 
+## Homepage (ADR-0081, v0.38.0, 2026-12-23)
+- **App shell** 137.9 → **145.2 KB** gzip. Ring, next step, last documents, zip and library documents are lazy chunks.
+- **Production build with Grundschutz++ and both mappings:** page after 0.2 s, ring after 1.0 s; with 500 SSPs 0.3 and 1.1 s,
+  longest task 83 ms.
+- **Loading the example** (BSI's files served locally): state after 0.7 s, all four library documents after 2.0 s; storing and checking
+  the catalog holds up the page once for about 0.8 s.
+
 ## SSP page (ADR-0078, v0.35.0, 2026-12-22)
 - **State panel** in the development build: figures about 0.85 s after a reload with 500 SSPs, 0.84 s with 6; the tabs do not wait for them.
 

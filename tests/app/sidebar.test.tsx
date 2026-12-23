@@ -108,6 +108,22 @@ describe('Sidebar', () => {
     expect(links.indexOf('Profile Creation Assistant')).toBeLessThan(links.indexOf('SSP Bootstrap Assistant'));
   });
 
+  it('follows the steps of the workflow, the dashboard first (ADR-0081)', () => {
+    render(
+      <MemoryRouter>
+        <Sidebar />
+      </MemoryRouter>,
+    );
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Overview',
+      '1 Choose what applies',
+      '2 Describe your systems',
+      '3 Check and fix',
+    ]);
+    const links = screen.getAllByRole('link').map((l) => l.getAttribute('href'));
+    expect(links.slice(1, 7)).toEqual(['/dashboard', '/library', '/catalogs', '/profiles', '/mappings', '/starchart']);
+  });
+
   it('highlights the active route', () => {
     render(
       <MemoryRouter initialEntries={['/ssps']}>

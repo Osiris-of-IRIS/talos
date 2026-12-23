@@ -1,6 +1,6 @@
 # ADR-0042: Shipped Example Asset Workspace — Bundled RecPlast Data, Replace/Merge Semantics
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0081 (the example fetches documents from the BSI library)
 - **Date:** 2026-12-05
 - **Deciders:** Product owner (ticket #4: button, shipped file, "ask replace or merge", no
   duplicates, align with the golden mapping), engineering (merge semantics, packaging,

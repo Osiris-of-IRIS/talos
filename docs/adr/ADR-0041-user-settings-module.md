@@ -1,6 +1,6 @@
 # ADR-0041: User Settings Module — Typed, Versioned, Validated, Downloadable
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0081 (section `views`, tabs)
 - **Date:** 2026-12-05
 - **Deciders:** Product owner (backlog #3b, 2026-12-05), engineering
 - **Decided by:** product owner (settings are their own architecture module; typed schema with
@@ -156,3 +156,6 @@ New section `expert.showOscalDetails` (default off). Files without it load with 
 
 ## Amendment 2026-12-22 (ADR-0072)
 New section `documents.versioning` (`timestamp`, `autosemver` or `manual`; default `timestamp`). Files without it load with the default; the version stays 1.
+
+## Amendment 2026-12-23 (ADR-0081)
+New section `views.homepage` (`auto`, `path` or `state`; default `auto`). Files without it load with the default; the version stays 1. The page has two tabs, General and Views.

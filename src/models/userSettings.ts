@@ -2,7 +2,7 @@
  * User settings (ADR-0041): the one typed schema for every per-user preference TALOS keeps —
  * language (ADR-0012), theme (ADR-0020), the default creator identity (ADR-0033, ADR-0019) and the
  * SSP `this-system` default component (ADR-0023 amendment) and how many months an assessment counts as
- * current (ADR-0060), the OSCAL expert option (ADR-0066) and the version strategy (ADR-0072). Pure: defaults, migration of older
+ * current (ADR-0060), the OSCAL expert option (ADR-0066) the version strategy (ADR-0072) and what the homepage shows (ADR-0081). Pure: defaults, migration of older
  * versions, validation with structured problems (localized by src/shared/settingsMessages.ts) and
  * the downloadable/uploadable JSON file format. Persistence, caching, logging and metrics live in
  * src/data/userSettingsStore.ts.
@@ -66,6 +66,13 @@ export interface DocumentSettings {
   versioning: VersionStrategy;
 }
 
+/** What the homepage shows first (ADR-0081): `auto` = the workflow until there is an SSP, then the state. */
+export const HOMEPAGE_VIEWS = ['auto', 'path', 'state'] as const;
+export type HomepageView = (typeof HOMEPAGE_VIEWS)[number];
+export interface ViewSettings {
+  homepage: HomepageView;
+}
+
 export interface UserSettings {
   version: typeof USER_SETTINGS_VERSION;
   language: SettingsLanguage;
@@ -75,6 +82,7 @@ export interface UserSettings {
   assessment: AssessmentSettings;
   expert: ExpertSettings;
   documents: DocumentSettings;
+  views: ViewSettings;
 }
 
 export interface SettingsDefaultsEnv {
@@ -94,6 +102,7 @@ export function defaultUserSettings(env: SettingsDefaultsEnv = {}): UserSettings
     assessment: { currentForMonths: 12 },
     expert: { showOscalDetails: false },
     documents: { versioning: 'timestamp' },
+    views: { homepage: 'auto' },
   };
 }
 
@@ -218,10 +227,11 @@ function unknownKeys(obj: Json, known: readonly string[], prefix: string, out: S
   }
 }
 
-const TOP_KEYS = ['key', 'format', 'version', 'exportedAt', 'language', 'theme', 'creator', 'ssp', 'assessment', 'expert', 'documents'] as const;
+const TOP_KEYS = ['key', 'format', 'version', 'exportedAt', 'language', 'theme', 'creator', 'ssp', 'assessment', 'expert', 'documents', 'views'] as const;
 const ASSESSMENT_KEYS = ['currentForMonths'] as const;
 const EXPERT_KEYS = ['showOscalDetails'] as const;
 const DOCUMENTS_KEYS = ['versioning'] as const;
+const VIEWS_KEYS = ['homepage'] as const;
 const CREATOR_KEYS = ['name', 'email', 'uuid'] as const;
 const SSP_KEYS = ['seedThisSystemComponent'] as const;
 
@@ -341,8 +351,18 @@ export function validateUserSettings(input: unknown, options: ValidateOptions): 
     }
   }
 
+  const views = { ...defaults.views };
+  if ('views' in v1 && v1.views !== undefined && v1.views !== null) {
+    if (!isPlainObject(v1.views)) {
+      errors.push(problem('type', 'views', { expected: 'object' }));
+    } else {
+      unknownKeys(v1.views, VIEWS_KEYS, 'views', warnings);
+      views.homepage = readEnum(v1.views, 'homepage', HOMEPAGE_VIEWS, views.homepage, errors, 'views.homepage');
+    }
+  }
+
   if (errors.length > 0) return { ok: false, errors };
-  const settings: UserSettings = { version: USER_SETTINGS_VERSION, language, theme, creator, ssp, assessment, expert, documents };
+  const settings: UserSettings = { version: USER_SETTINGS_VERSION, language, theme, creator, ssp, assessment, expert, documents, views };
   return version < USER_SETTINGS_VERSION
     ? { ok: true, settings, warnings, migratedFrom: version }
     : { ok: true, settings, warnings };
@@ -375,6 +395,7 @@ export function serializeUserSettingsFile(settings: UserSettings, exportedAt: st
     assessment: { ...settings.assessment },
     expert: { ...settings.expert },
     documents: { ...settings.documents },
+    views: { ...settings.views },
   };
   return JSON.stringify(doc, null, 2);
 }

@@ -1,0 +1,575 @@
+/* The homepage (ADR-0081). Tier 2 (ADR-0010): only existing tokens; the hero has its own colours, as it is dark in both
+   themes. The room for the page counts, not the window: the sidebar may be open. */
+.home {
+  container-type: inline-size;
+}
+
+.home h2,
+.home h3 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 1;
+}
+
+.home h2 {
+  font-size: 1.25rem;
+}
+
+.home p {
+  margin: 0;
+}
+
+.home-doors > section + section {
+  margin-top: 0;
+}
+
+/* Stronger than the space between sections elsewhere. */
+main.home > * + * {
+  margin-top: 1.5rem;
+}
+
+.home-card {
+  position: relative;
+  padding: 1.25rem 1.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated);
+  box-shadow: 0 1px 2px var(--color-shadow), 0 8px 24px -16px var(--color-shadow);
+}
+
+.home .home-primary {
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--color-accent-bronze-bright), var(--color-accent-bronze));
+  color: var(--color-bg);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ hero */
+.landing-hero {
+  position: relative;
+  margin: -1.75rem -1.25rem 0;
+  overflow: hidden;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: linear-gradient(100deg, #2a1a0b, #6d431d 60%, #9a6330);
+}
+
+.landing-hero h1 {
+  margin: 0;
+  color: #fdf6e6;
+  background-image: linear-gradient(90deg, #e0a868, transparent 85%);
+}
+
+.landing-hero h1::before {
+  display: none;
+}
+
+.landing-tagline {
+  color: #f0e4c9;
+}
+
+.landing-hero[data-large='false'] > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+  padding: 1rem 1.4rem 1.9rem;
+}
+
+.home-meander {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 16px;
+}
+
+.home-meander path {
+  fill: none;
+  stroke: #edc08a;
+  stroke-width: 1.5;
+  opacity: 0.55;
+}
+
+/* The whole statue is in the picture, from the crest of the helmet to the feet; the words stand in the sky beside it. */
+.landing-hero[data-large='true'] {
+  display: flex;
+  align-items: flex-start;
+  min-height: 26rem;
+  padding: 3.25rem 2.5rem 6rem;
+  background-size: cover;
+  background-position: 50% 12%;
+}
+
+.landing-hero[data-large='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(8, 14, 26, 0.82), rgba(8, 14, 26, 0.45) 38%, transparent 52%),
+    linear-gradient(0deg, rgba(8, 14, 26, 0.55), transparent 40%);
+}
+
+.landing-hero[data-large='true'] > div {
+  position: relative;
+  max-width: 37%;
+}
+
+.landing-hero[data-large='true'] h1 {
+  font-size: 3rem;
+  letter-spacing: 0.1em;
+}
+
+.landing-hero[data-large='true'] .landing-tagline {
+  margin-top: 0.9rem;
+  font-size: 1.1rem;
+}
+
+/* ----------------------------------------------------------------- doors */
+.home-doors {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+/* They stand on the lower edge of the picture. */
+main.home > .landing-hero + .home-doors {
+  margin-top: -4.25rem;
+}
+
+.home-door {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  border-top: 4px solid var(--color-accent-bronze);
+}
+
+.home-door-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  margin-top: auto;
+}
+
+.home-own-steps {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.home-own-steps li {
+  position: relative;
+  padding: 0.15rem 0 0.15rem 2.4rem;
+  counter-increment: step;
+}
+
+.home-own-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.home-medal,
+.home-own-steps li::before {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--home-layer, var(--color-accent-bronze));
+  border-radius: 50%;
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ----------------------------------------------------------- first steps */
+.home-setup ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-setup li {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+}
+
+.home-setup li[data-state='open'] {
+  opacity: 0.75;
+}
+
+.home-setup li[data-state='done'] .home-medal {
+  border-color: var(--color-ok);
+  color: var(--color-ok);
+}
+
+.home-setup li[data-state='next'] .home-medal {
+  background: var(--color-accent-bronze);
+  color: var(--color-bg);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent-bronze-bright) 28%, transparent);
+}
+
+.home-setup li[data-state='next'] a {
+  font-weight: 700;
+}
+
+.home-medal {
+  flex-shrink: 0;
+}
+
+/* ------------------------------------------------------ tour, next, last */
+.home-tour,
+.home-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 1.5rem;
+  border-color: var(--color-accent-bronze);
+}
+
+.home-tour:focus {
+  outline: none;
+}
+
+.home-tour > div:first-child,
+.home-next > div {
+  display: grid;
+  gap: 0.25rem;
+  flex: 1 1 16rem;
+}
+
+.home-tour-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.home-tour .environment-status {
+  flex-basis: 100%;
+}
+
+.home-next {
+  min-height: 5.6rem;
+}
+
+.home-next[data-step='overdue'],
+.home-next[data-step='unplanned'] {
+  border-color: var(--color-error);
+}
+
+.home-next h2 {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.home-next p {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.home-recent h2 {
+  font-size: 1.05rem;
+}
+
+.home-recent ul {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-recent li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.home-recent li:first-child {
+  border-top: 0;
+}
+
+.home-recent a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.home-recent a:hover {
+  text-decoration: underline;
+}
+
+/* ----------------------------------------------------------------- state */
+.home-state-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+/* As high as the ring will be, so nothing jumps. */
+.home-state-loading {
+  aspect-ratio: 960 / 640;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(circle at 42% 45%, transparent 24%, var(--color-border) 24.4% 25%, transparent 25.4%);
+  opacity: 0.5;
+}
+
+/* -------------------------------------------------------------- workflow */
+.home-workflow {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.home-workflow > h2 {
+  margin-top: 0.75rem;
+}
+
+.home-stages {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem;
+  margin: 0;
+  padding: 1.1rem 0 0;
+  list-style: none;
+}
+
+/* The way that joins the steps; the medals stand on it. */
+.home-stages::before {
+  content: '';
+  position: absolute;
+  top: 1.1rem;
+  left: 2.5rem;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-catalog), var(--color-impl) 45%, var(--color-assessment) 85%, transparent);
+}
+
+.home-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-top: 1.6rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.home-stage[data-layer='Control'] {
+  --home-layer: var(--color-catalog);
+}
+
+.home-stage[data-layer='Implementation'] {
+  --home-layer: var(--color-impl);
+}
+
+.home-stage[data-layer='Assessment'] {
+  --home-layer: var(--color-assessment);
+}
+
+.home-stage > .home-medal {
+  position: absolute;
+  top: -1.1rem;
+  left: 1.2rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  font-size: 1.05rem;
+}
+
+.home-stage h3 {
+  font-size: 1.15rem;
+}
+
+.home-stage > p {
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+}
+
+.home-features,
+.home-actions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-features {
+  margin-top: 0.4rem;
+}
+
+.home-features > li {
+  border-top: 1px solid var(--color-border);
+}
+
+.home-features > li > small {
+  display: block;
+  padding: 0 0.3rem 0.5rem 2rem;
+}
+
+.home-features a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.2rem;
+  font-size: 0.94rem;
+  text-decoration: none;
+}
+
+.home-features a > :nth-child(2) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.home-features b {
+  flex-shrink: 0;
+  margin-left: auto;
+  min-width: 1.7rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--home-layer) 18%, transparent);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.home-features b[data-empty='true'] {
+  background: none;
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.home-actions {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+.home-actions a,
+.home-action-disabled {
+  display: block;
+  padding: 0.5rem 0.7rem 0.5rem 1.9rem;
+  border: 1px dashed var(--home-layer);
+  border-radius: var(--radius);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.home-actions a {
+  position: relative;
+}
+
+.home-actions a::before {
+  content: '+';
+  position: absolute;
+  left: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.home-action-disabled {
+  padding-left: 0.7rem;
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.home-action-disabled small {
+  display: block;
+  font-weight: 400;
+}
+
+/* Below the state or the doors: the same, in less room. */
+.home-workflow[data-compact='true'] .home-features a {
+  padding: 0.3rem;
+  font-size: 0.92rem;
+}
+
+.home-workflow[data-compact='true'] .home-features > li {
+  border-top: 0;
+}
+
+.home-overview {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem 1.4rem;
+  text-decoration: none;
+}
+
+.home-overview > :first-child {
+  font-size: 1.4rem;
+}
+
+.home-overview > :last-child {
+  margin-left: auto;
+}
+
+.home-overview small {
+  display: block;
+}
+
+@media (hover: hover) {
+  .home-stage:hover,
+  .home-overview:hover {
+    box-shadow: 0 0 0 1px var(--home-layer, var(--color-accent-bronze)), 0 10px 26px -14px var(--color-shadow);
+  }
+}
+
+/* ------------------------------------------------------------ less room */
+@container (max-width: 760px) {
+  .home-stages,
+  .home-setup ol,
+  .home-doors {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-stages {
+    gap: 2.2rem;
+  }
+
+  /* The way goes down instead. */
+  .home-stages::before {
+    top: 1.1rem;
+    bottom: 6rem;
+    left: 2.3rem;
+    right: auto;
+    width: 2px;
+    height: auto;
+    background: linear-gradient(180deg, var(--color-catalog), var(--color-impl) 50%, var(--color-assessment));
+  }
+
+  .landing-hero[data-large='true'] {
+    align-items: flex-end;
+    min-height: 30rem;
+    padding: 2rem 1.25rem 6rem;
+    background-position: 50% 0;
+  }
+
+  .landing-hero[data-large='true']::before {
+    background: linear-gradient(0deg, rgba(8, 14, 26, 0.92) 25%, transparent 65%);
+  }
+
+  .landing-hero[data-large='true'] > div {
+    max-width: none;
+  }
+
+  .landing-hero[data-large='true'] h1 {
+    font-size: 2.3rem;
+  }
+
+  .home-state-loading {
+    aspect-ratio: 1;
+  }
+}

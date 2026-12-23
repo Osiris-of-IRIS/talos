@@ -1,10 +1,10 @@
 // Persistent left-hand navigation: logo (links home) + primary links, collapsible to reclaim
-// width on content-heavy editor pages. Decision IDs: ADR-0029.
+// width on content-heavy editor pages. Decision IDs: ADR-0029, ADR-0081.
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useI18n } from '@/shared/i18n';
 import { useAssetsStore } from '@/features/assets/store';
-import { navigationGroups, LAYER_TITLE_KEY } from './navigation';
+import { navigationGroups } from './navigation';
 import { GlobalSearch } from './GlobalSearch';
 import logo from '@/assets/logo.png';
 
@@ -44,28 +44,26 @@ export function Sidebar() {
         <div className="app-sidebar-body" data-testid="sidebar-nav">
           <GlobalSearch />
           {navigationGroups(hasAssets).map((group) => (
-            <div key={group.layer} className="app-sidebar-group">
-              <h3>{t(LAYER_TITLE_KEY[group.layer])}</h3>
+            <div key={group.layer} className="app-sidebar-group" data-layer={group.layer}>
+              <h3>
+                {group.step && <span className="app-sidebar-step">{group.step} </span>}
+                {t(group.titleKey)}
+              </h3>
               <ul>
-                {group.features.map((f) =>
-                  f.disabled ? (
-                    <li key={f.path}>
-                      <span
-                        aria-disabled="true"
-                        data-testid="sidebar-link-disabled"
-                        title={f.disabledTitleKey ? t(f.disabledTitleKey) : undefined}
-                      >
+                {[...group.features, ...group.actions].map((f) => (
+                  <li key={f.path}>
+                    {'disabledKey' in f && typeof f.disabledKey === 'string' ? (
+                      <span aria-disabled="true" data-testid="sidebar-link-disabled" title={t(f.disabledKey)}>
                         {t(f.titleKey)}
                       </span>
-                    </li>
-                  ) : (
-                    <li key={f.path}>
-                      <NavLink to={f.path} className={({ isActive }) => (isActive ? 'active' : undefined)}>
+                    ) : (
+                      // An assistant lives below the list it belongs to: only the page itself is the current one.
+                      <NavLink to={f.path} end={group.actions.some((x) => x.path.startsWith(f.path) && x !== f)} className={({ isActive }) => (isActive ? 'active' : undefined)}>
                         {t(f.titleKey)}
                       </NavLink>
-                    </li>
-                  ),
-                )}
+                    )}
+                  </li>
+                ))}
               </ul>
             </div>
           ))}

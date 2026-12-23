@@ -1,6 +1,6 @@
 # ADR-0066: OSCAL Expert Option
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0081 (background information in general)
 - **Date:** 2026-12-21
 - **Deciders:** Product owner (todo "OSCAL expert option in settings"; plan and Q5–Q6 approved 2026-12-21)
 - **Amends:** ADR-0040 §5 (badges), ADR-0041 (one setting), ADR-0061 §5 (findings dialog and tab)

@@ -1,6 +1,6 @@
 # ADR-0006: Landing Page & Feature Navigation Hub
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0081 (homepage: the workflow in three steps, three views)
 - **Date:** 2026-07-02
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0006

@@ -1,6 +1,6 @@
 /**
  * E2E: "Load example environment" on #/assets — the shipped RecPlast workspace loads on an empty
- * workspace without any upload or network, and loading it again (merge) never duplicates.
+ * workspace without any upload, also when BSI cannot be reached, and loading it again (merge) never duplicates.
  * Follows the E2E convention in docs/testing.md.
  * Decision IDs: ADR-0001, ADR-0042 (feature ASST-002).
  * Covers TEST-ASSET-08.
@@ -14,7 +14,7 @@ const EXAMPLE_TYPES = 26;
 test('loads the example environment on an empty workspace, then merging again adds no duplicates', async ({
   page,
 }) => {
-  // No upstream request is needed: fail loudly if the feature ever reaches for the network.
+  // Assets and documents need no network; only the BSI library documents do (ADR-0081).
   await page.route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
 
   await page.goto('/#/assets');
@@ -30,6 +30,7 @@ test('loads the example environment on an empty workspace, then merging again ad
   );
   await expect(page.getByTestId('assets-row')).toHaveCount(EXAMPLE_ASSETS);
 
+  await expect(page.getByTestId('environment-retry')).toBeVisible({ timeout: 15000 });
   await button.click();
   await expect(page.getByTestId('assets-example-dialog')).toBeVisible();
   await page.getByTestId('assets-example-merge').click();
