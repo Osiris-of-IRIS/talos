@@ -65,6 +65,8 @@ function openTab(answer: (r: { operation: string; args: unknown }) => unknown): 
 }
 
 beforeAll(async () => {
+  // The worst start: a folder that lets everyone (S-1-1-0) read what is in it, and an old file with wide rights.
+  if (process.platform === 'win32') execFileSync('icacls', [home, '/grant', '*S-1-1-0:(OI)(CI)R']);
   writeFileSync(join(home, 'companion.json'), 'from before, readable for all', { mode: 0o644 });
   program = spawn(process.execPath, [PROGRAM, 'serve', '--port', '0'], { env });
   await new Promise<void>((resolve, reject) => {
@@ -91,10 +93,12 @@ describe('who may talk to it', () => {
   it('its key lies in a file only the user can read', () => {
     const file = join(home, 'companion.json');
     if (process.platform === 'win32') {
-      // One line per account that has rights: the user, and nobody by inheritance.
+      // One line per account that has rights. System and administrators can read every file, like root elsewhere.
       const rights = execFileSync('icacls', [file], { encoding: 'utf8' }).replace(file, '').split(/\r?\n/).filter((l) => /:\(/.test(l));
-      expect(rights).toHaveLength(1);
-      expect(rights[0]!.toLowerCase()).toContain(`${execFileSync('whoami', { encoding: 'utf8' }).trim().toLowerCase()}:(f)`);
+      const user = execFileSync('whoami', { encoding: 'utf8' }).trim();
+      const accounts = rights.map((l) => l.trim().toLowerCase());
+      expect(accounts).toContain(`${user.toLowerCase()}:(f)`);
+      expect(accounts.filter((a) => ![user.toLowerCase(), 'nt authority\\system', 'builtin\\administrators'].includes(a.split(':(')[0]!))).toEqual([]);
     } else expect(statSync(file).mode & 0o077).toBe(0);
     expect(key).not.toBe(code);
   });
