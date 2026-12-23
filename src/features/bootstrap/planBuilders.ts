@@ -29,6 +29,8 @@ export interface BootstrapProfilePlan {
   catalogUuid: string;
   catalogTitle: string;
   controlIds: string[];
+  /** The target-object category it is for, as BSI's scope of the profile (ADR-0088); absent for the ISMS and for all controls. */
+  targetObjects?: string;
   /** Include all controls of the catalog instead of `controlIds` (Single System, ADR-0054 §6). */
   includeAll?: boolean;
   /** The selected catalog controls: those without their own assessment objectives get generated

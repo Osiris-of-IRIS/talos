@@ -26,6 +26,8 @@ import { applyDocumentDefaults } from '@/data/documentDefaults';
 import type { UserSettings } from '@/models/userSettings';
 import { ensureArtifactResource } from '@/models/backMatter';
 import { applyInclusion, type Profile } from '@/models/profile';
+import { describeStructure } from '@/models/profileTailoring';
+import { getScope, withScope } from '@/models/scopeProps';
 import { withThisSystemComponent } from '@/features/ssps/thisSystem';
 import {
   uuidSystemId,
@@ -45,7 +47,7 @@ import { createPlannedGroups, joinPlannedGroups } from './groupPlans';
 import { mergeControlImplementation } from './mergeControlImplementation';
 import { withKnownInventoryUuids, type BaselineRef, type BootstrapProfilePlan, type BootstrapSspPlan } from './planBuilders';
 
-export const BOOTSTRAP_APPLY_DECISION_IDS = ['ADR-0053', 'ADR-0026', 'ADR-0087'];
+export const BOOTSTRAP_APPLY_DECISION_IDS = ['ADR-0053', 'ADR-0026', 'ADR-0087', 'ADR-0088'];
 
 /** What to do with SSPs a previous run generated (PO decision Q7, 2026-11-16). */
 export type ApplyMode = 'update' | 'recreate';
@@ -96,7 +98,7 @@ async function applyProfilePlan(
   settings: UserSettings,
 ): Promise<{ outcome: 'created' | 'updated'; ref: ProfileRef }> {
   const match = findProfileByCorrelationKey(workspace.profiles, plan.correlationKey);
-  const profile = match
+  let profile = match
     ? structuredClone(match.artifact)
     : applyDocumentDefaults(createBlankProfile(), settings);
   if (!match) {
@@ -117,6 +119,12 @@ async function applyProfilePlan(
     if (modify.alters || modify.setParameters) profile.modify = modify;
     else delete profile.modify;
   }
+
+  // Like the title, the scope is the user's once it is there (ADR-0088).
+  if (plan.targetObjects && !getScope(profile.metadata.props, 'targetObjects')) {
+    profile.metadata.props = withScope(profile.metadata.props, 'targetObjects', plan.targetObjects);
+  }
+  profile = describeStructure(profile);
 
   if (match) {
     await saveProfile(match.uuid, profile, workspace);

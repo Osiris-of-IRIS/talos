@@ -22,7 +22,8 @@ BSI has published its data model (`documentation/datamodel`, read @ `6d4a2b8`). 
 ## Decision
 
 1. **Security level and target objects** are edited in a profile's scope. BSI does not allow them in component-definitions, so they
-   are not offered there. The profile assistant fills in the target objects chosen for the selection of controls.
+   are not offered there. The profile assistant fills in the target objects chosen for the selection of controls, a BSI-style
+   bootstrap run the category of each profile it makes (PO), unless there is something already. The profile of the ISMS has none.
 2. **`chapters-structure`** follows the structure of the groups when a profile is saved, but only if the profile uses BSI's
    properties already *(engineering)*. Any other profile stays free of them, and so of BSI's rules.
 3. **The reference catalog** is chosen among the sources of the component-definition's controls.
@@ -41,5 +42,5 @@ BSI has published its data model (`documentation/datamodel`, read @ `6d4a2b8`). 
 checklist for submitting a document to BSI.
 
 ## Tests
-TEST-SCOPE-01/02, TEST-TAILOR-01 (structure), TEST-TALOSRULE-03 (ids, resolved catalogs), TEST-VER-01 (versions),
+TEST-SCOPE-01/02, TEST-BOOTSTRAP-07/08, TEST-TAILOR-01 (structure), TEST-TALOSRULE-03 (ids, resolved catalogs), TEST-VER-01 (versions),
 TEST-CDEF-CAP-01 (reference catalog), TEST-CDEF-CAP-E2E-01.

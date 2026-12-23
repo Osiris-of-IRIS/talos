@@ -89,7 +89,7 @@ first, then a new approval (Claude Code and Codex through a local companion, Oll
 - [x] **Owner action: protect `main`.** **Done** (seen on GitHub 2026-12-22): `main` requires Static, Unit, E2E and Build (ADR-0048 §4).
 - [x] **Parameters (L).** **Done** (ADR-0051; PR A v0.4.0 rendering, PR B v0.5.0 SSP editing; PO answers 2026-12-13 Q1–Q7, full OSCAL support): full statements with items and markup; param precedence by-component → requirement → param values (catalog/profile) → choices (nested params) → label; constraints and guidelines; SSP by-components set open params (dropdown / checkboxes / text), profile values read-only; out-of-range values are a compliance warning; SSP read page shows each by-component's statement. TEST-PARAM-01/02, TEST-SSPPARAM-01/02, TEST-SSPPARAM-E2E-01.
 - [x] **Reuse the validator's rules (M).** **Done** (ADR-0061 names and namespaces; ADR-0088, v0.43.0: ids that occur twice, released OSCAL versions). TEST-TALOSRULE-03, TEST-VER-01.
-- [x] **BSI's data model.** **Done** (ADR-0088, v0.43.0): scope fields, structure, reference catalog; overlay on import since ADR-0061. TEST-SCOPE-01/02.
+- [x] **BSI's data model.** **Done** (ADR-0088, v0.43.0): scope fields (also in profiles of a BSI-style bootstrap), structure, reference catalog; overlay on import since ADR-0061. TEST-SCOPE-01/02.
 
 ## Backlog / Tech Debt
 
