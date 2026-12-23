@@ -1815,6 +1815,33 @@ suites:
     feature: ASST-002
     adr_refs: [ADR-0001, ADR-0091]
 
+  - id: TEST-AUTO-01
+    title: "Companion (prototype): refuses web pages, wrong keys, other hosts, forms and floods; passes calls to the tab; MCP server"
+    file: tests/tools/companion.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0092]
+
+  - id: TEST-AUTO-02
+    title: "Automation (prototype): find, read, propose; nothing written before it is accepted, nothing overwritten"
+    file: tests/features/automation/operations.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0092]
+
+  - id: TEST-AUTO-03
+    title: "Automation (prototype): conversation with Ollama runs operations and ends"
+    file: tests/features/automation/ollama.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0092]
+
   - id: TEST-REF-01
     title: "Shared reference resolver (pure, real BSI shapes + bundled index): tiers document-id, root uuid, path (relative rlink vs. library path, BSI raw URL, file name), title; workspace before library; ambiguity listed; media-type narrows profile/catalog sharing a document-id; external and unresolved"
     file: tests/data/referenceResolution.test.ts

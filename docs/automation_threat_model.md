@@ -1,0 +1,59 @@
+# Threat Model: Programs that Read and Change TALOS
+
+- **Status:** Draft for the product owner, with the prototype of ADR-0092 (2026-12-23)
+- **Scope:** AI clients (Claude Code, Codex, Ollama) and assessment tools. Method: STRIDE per boundary.
+
+## What is worth protecting
+SSPs, results and POA&Ms say where an organization is weak. Two things matter: **who reads them**, and **that nobody makes a system look
+safer than it is**.
+
+## The parts
+
+```
+Claude Code / Codex ─(stdio, MCP)─► companion mcp ─┐
+Assessment tool ───────(HTTP + key)────────────────┼─► companion serve ◄─(HTTP + code)─ TALOS tab ─► proposals ─► user ─► documents
+                                                   │      127.0.0.1                        │
+                                                   └── key file, only for the user         └─(HTTP)─► Ollama, localhost:11434
+```
+
+Boundaries: **A** web pages ↔ companion, **B** other programs on the computer ↔ companion, **C** AI client ↔ its provider,
+**D** texts in documents ↔ AI, **E** proposal ↔ document, **F** TALOS ↔ Ollama.
+
+## Threats
+
+| # | Threat | What stops it | State |
+| --- | --- | --- | --- |
+| A1 | Any website calls the companion and reads SSPs | Exact `Origin` for the side of the tab, none allowed for the side of the tools; both need a secret; no CORS for others | Tested |
+| A2 | DNS rebinding: a website's name leads to 127.0.0.1 | `Host` has to be this address | Tested |
+| A3 | A form, which the browser does not ask about first | Only `application/json` | Tested |
+| A4 | A script injected into TALOS uses the connection | CSP `script-src 'self'`, sanitized texts (ADR-0009). Code is kept in memory only | In place |
+| B1 | Someone in the network calls it | Listens on 127.0.0.1 only | In place |
+| B2 | Another user of this computer | Key file is `0600`; ten wrong keys lock it for a minute | Tested; on Windows file rights are **open** |
+| B3 | **Another program takes the port first and plays companion**: the tab would answer it | Nothing yet. Companion has to prove that it knows the code before the tab answers | **Open, needed before release** |
+| B4 | A harmful program of the same user | Not preventable: it can read the browser's data as well | Accepted |
+| C1 | **SSPs and weaknesses go to Anthropic or OpenAI** when Claude Code or Codex reads them | Cannot be prevented, only decided: warning before connecting, and a choice of what may be read | **Open, needs a decision** |
+| D1 | A text in an imported document tells the AI what to do (prompt injection) | The AI can only propose; the companion says that texts are data. No operation deletes, sends or exports | Reduced |
+| D2 | The same text makes Claude Code or Codex do harm **outside TALOS**, as they can run commands | Their own permission prompts; advice in the guide: do not switch these off | Accepted, documented |
+| E1 | An AI or tool claims "implemented" though it is not | Nothing is written without the user; before and after, reason and source are shown | Tested |
+| E2 | The user accepts 200 proposals without looking | No "accept all" in the prototype. A decision, see below | **Open, needs a decision** |
+| E3 | A proposal overwrites what was changed meanwhile | It is compared with the document when accepted; if different it is outdated | Tested |
+| E4 | Markup or a link in a proposal | Shown as plain text; stored texts go through the sanitizing renderer | Seen in the browser |
+| E5 | Nobody knows later who changed what | Name of the client and time in the document | **Open, needed before release** (the prototype forgets on reload) |
+| E6 | Flooding | 1 MB per call, limits per list, 1,000 open proposals | Partly tested |
+| F1 | Another program answers as Ollama | It sees what is asked about. Same as B4 | Accepted |
+| F2 | `OLLAMA_ORIGINS=*` opens Ollama to every website | The guide and the message name the one address of TALOS | In place |
+| G1 | A released page may talk to local programs, which it could not before | `connect-src` gets two fixed addresses, not all ports | For the release; the prototype is not in it |
+| G2 | A manipulated companion is installed | One file without dependencies, published with the release and its checksum | **Open** |
+
+## What browsers allow (measured or from MDN's data, 2026-12)
+
+| Browser | https page → program on this computer |
+| --- | --- |
+| Chrome, Edge ≥ 142 | Asks the user once. **Measured** with Chromium 159: without permission refused, with permission everything works |
+| Firefox | http to 127.0.0.1 allowed since 55; asks since 153. Not measured |
+| Safari | **Not possible**: refuses http from an https page, also to this computer |
+
+A company can switch the permission off for all its computers. Then only files are left.
+
+## Not covered
+Several users, a companion on another computer, push to a server: TALOS has no accounts (security.md, Non-goals).

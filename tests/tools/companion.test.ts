@@ -1,0 +1,178 @@
+// @vitest-environment node
+/**
+ * The local companion (prototype, ADR-0092): who may talk to it, and that a call reaches TALOS and comes back — over HTTP and as an
+ * MCP server. Each refusal is one line of the threat model (docs/automation_threat_model.md). Decision IDs: ADR-0001, ADR-0092.
+ * Covers TEST-AUTO-01.
+ */
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { spawn, type ChildProcess } from 'node:child_process';
+import { request } from 'node:http';
+import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const PROGRAM = 'tools/companion/talos-companion.mjs';
+const ORIGIN = 'https://osiris-of-iris.github.io';
+const home = mkdtempSync(join(tmpdir(), 'talos-companion-'));
+const env = { ...process.env, TALOS_COMPANION_HOME: home };
+let program: ChildProcess;
+let port = 0;
+let code = '';
+let key = '';
+
+interface Answer {
+  status: number;
+  headers: Record<string, unknown>;
+  body: string;
+}
+/** Plain HTTP, as `fetch` does not let one set Host or Origin. */
+function call(method: string, path: string, headers: Record<string, string> = {}, body?: string): Promise<Answer> {
+  return new Promise((resolve, reject) => {
+    const r = request({ host: '127.0.0.1', port, method, path, headers }, (res) => {
+      let text = '';
+      res.on('data', (d) => (text += d));
+      res.on('end', () => resolve({ status: res.statusCode!, headers: res.headers, body: text }));
+    });
+    r.on('error', reject);
+    r.end(body);
+  });
+}
+const json = { 'Content-Type': 'application/json' };
+const client = (more = {}) => ({ ...json, Authorization: `Bearer ${key}`, ...more });
+const tab = (more = {}) => ({ ...json, Authorization: `Bearer ${code}`, Origin: ORIGIN, ...more });
+
+/** A tab of TALOS: answers each request with what `answer` makes of it. Returns how to close it. */
+function openTab(answer: (r: { operation: string; args: unknown }) => unknown): Promise<() => void> {
+  return new Promise((resolve, reject) => {
+    const r = request({ host: '127.0.0.1', port, path: '/tab/requests', headers: tab() }, (res) => {
+      if (res.statusCode !== 200) return reject(new Error(String(res.statusCode)));
+      let rest = '';
+      res.on('error', () => undefined); // closed by the test
+      res.on('data', (d) => {
+        rest += d;
+        const lines = rest.split('\n');
+        rest = lines.pop()!;
+        for (const line of lines.filter(Boolean)) {
+          const m = JSON.parse(line) as { id?: string; operation: string; args: unknown };
+          if (m.id) void call('POST', '/tab/responses', tab(), JSON.stringify({ id: m.id, result: answer(m) }));
+        }
+      });
+      resolve(() => r.destroy());
+    });
+    r.on('error', () => undefined);
+    r.end();
+  });
+}
+
+beforeAll(async () => {
+  program = spawn(process.execPath, [PROGRAM, 'serve', '--port', '0'], { env });
+  await new Promise<void>((resolve, reject) => {
+    let out = '';
+    program.stdout!.on('data', (d) => {
+      out += d;
+      const m = /127\.0\.0\.1:(\d+)[\s\S]*code: +(\S+)/.exec(out);
+      if (m) {
+        port = Number(m[1]);
+        code = m[2]!;
+        resolve();
+      }
+    });
+    program.on('exit', () => reject(new Error(out)));
+  });
+  key = (JSON.parse(readFileSync(join(home, 'companion.json'), 'utf8')) as { key: string }).key;
+});
+afterAll(() => {
+  program.kill();
+  rmSync(home, { recursive: true });
+});
+
+describe('who may talk to it', () => {
+  it('its key lies in a file only the user can read', () => {
+    expect(statSync(join(home, 'companion.json')).mode & 0o077).toBe(0);
+    expect(key).not.toBe(code);
+  });
+
+  it.each([
+    ['a tool without the key', () => call('GET', '/operations', json), 401],
+    ['a tool with the code of the tab', () => call('GET', '/operations', client({ Authorization: `Bearer ${code}` })), 401],
+    ['a web page with the key: tools are no pages', () => call('GET', '/operations', client({ Origin: ORIGIN })), 403],
+    ['another web page', () => call('GET', '/tab/requests', tab({ Origin: 'https://evil.example' })), 403],
+    ['a page without an origin', () => call('GET', '/tab/requests', { Authorization: `Bearer ${code}` }), 403],
+    ['the right page with the wrong code', () => call('GET', '/tab/requests', tab({ Authorization: 'Bearer nope' })), 401],
+    ['another name for this address (DNS rebinding)', () => call('GET', '/operations', client({ Host: 'evil.example' })), 403],
+    ['a form, which needs no permission of the browser', () => call('POST', '/operations/search', client({ 'Content-Type': 'text/plain' }), '{}'), 415],
+    ['an unknown operation', () => call('POST', '/operations/delete_everything', client(), '{}'), 404],
+    ['more than a megabyte', () => call('POST', '/operations/search', client(), JSON.stringify({ text: 'x'.repeat(1_100_000) })), 413],
+    ['what is no JSON', () => call('POST', '/operations/search', client(), '{'), 400],
+  ])('refuses %s', async (_name, send, status) => {
+    const answer = await send();
+    expect(answer.status).toBe(status);
+    expect(answer.headers['access-control-allow-origin']).not.toBe('*');
+  });
+
+  it('lets the browser ask first, for TALOS only', async () => {
+    const ask = (origin: string) => call('OPTIONS', '/tab/requests', { Origin: origin, 'Access-Control-Request-Method': 'GET', 'Access-Control-Request-Headers': 'authorization' });
+    expect((await ask(ORIGIN)).headers['access-control-allow-origin']).toBe(ORIGIN);
+    expect((await ask('https://evil.example')).headers['access-control-allow-origin']).toBeUndefined();
+  });
+});
+
+describe('a call', () => {
+  it('says so when no TALOS is open', async () => {
+    const answer = await call('POST', '/operations/search', client(), '{"text":""}');
+    expect(answer.status).toBe(503);
+    expect(answer.body).toContain('Open TALOS');
+  });
+
+  it('reaches the tab and comes back; one tab only', async () => {
+    const close = await openTab((r) => ({ got: r }));
+    const answer = await call('POST', '/operations/search', client(), '{"text":"wiki"}');
+    expect(JSON.parse(answer.body)).toEqual({ result: { got: expect.objectContaining({ operation: 'search', args: { text: 'wiki' } }) } });
+    expect((await call('GET', '/tab/requests', tab())).status).toBe(409);
+    close();
+    await expect.poll(async () => (await call('POST', '/operations/search', client(), '{"text":""}')).status).toBe(503);
+  });
+
+  it('an answer nobody waits for is refused', async () => {
+    expect((await call('POST', '/tab/responses', tab(), '{"id":"made-up","result":1}')).status).toBe(404);
+  });
+});
+
+describe('as an MCP server', () => {
+  it('names itself, lists the operations and calls them', async () => {
+    const close = await openTab(() => [{ title: 'Wiki' }]);
+    const mcp = spawn(process.execPath, [PROGRAM, 'mcp'], { env });
+    const answers = new Map<number, { result?: Record<string, unknown>; error?: unknown }>();
+    let rest = '';
+    mcp.stdout.on('data', (d) => {
+      rest += d;
+      const lines = rest.split('\n');
+      rest = lines.pop()!;
+      for (const l of lines) {
+        const m = JSON.parse(l) as { id: number; result?: Record<string, unknown>; error?: unknown };
+        answers.set(m.id, m);
+      }
+    });
+    const send = (m: object) => mcp.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', ...m })}\n`);
+    send({ id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } });
+    send({ method: 'notifications/initialized' });
+    send({ id: 2, method: 'tools/list' });
+    send({ id: 3, method: 'tools/call', params: { name: 'search', arguments: { text: 'wiki' } } });
+    send({ id: 4, method: 'tools/call', params: { name: 'nope', arguments: {} } });
+    send({ id: 5, method: 'nope' });
+    await expect.poll(() => answers.size).toBe(5);
+    mcp.kill();
+    close();
+    expect(answers.get(1)!.result).toMatchObject({ protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'talos' } });
+    const tools = (answers.get(2)!.result as { tools: { name: string; annotations: { readOnlyHint: boolean } }[] }).tools;
+    expect(tools.map((t) => [t.name, t.annotations.readOnlyHint])).toEqual([['search', true], ['get_ssp_controls', true], ['propose_implementation', false], ['propose_results', false]]);
+    expect(answers.get(3)!.result).toEqual({ content: [{ type: 'text', text: JSON.stringify([{ title: 'Wiki' }]) }] });
+    expect(answers.get(4)!.result).toMatchObject({ isError: true });
+    expect(answers.get(5)!.error).toMatchObject({ code: -32601 });
+  });
+});
+
+it('stops listening to guesses after ten wrong keys', async () => {
+  for (let i = 0; i < 12; i++) await call('GET', '/operations', client({ Authorization: `Bearer guess${i}` }));
+  expect((await call('GET', '/operations', client())).status).toBe(429);
+});

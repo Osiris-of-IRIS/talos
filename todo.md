@@ -57,6 +57,8 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 - [x] **Profile assistant (S).** **Done** (ADR-0086, v0.42.0): aligned fields, scope in one group, "(optional)", the button names what is missing. TEST-PROF-06.
 - [x] **Architecture view (L).** **Done** (ADR-0091, v0.44.0): relations of assets, buildings with what is in them, state of the SSPs, what depends on an asset, where data is. TEST-ARCH-01/02.
 - [x] **Browser notifications (S–M).** **Done** (ADR-0090, v0.44.0): new release and overdue POA&M items, each once, opt-in. TEST-NOTIFY-01.
+> **Automation (both tickets below): prototype and threat model are ready, waiting for the PO's approval** (ADR-0092 proposed, `docs/automation_threat_model.md`).
+
 - [ ] LLM integration: The goal is to integrate LLM use into the app. User should be able to use Claude, Codex or local Ollama to
       (1) search and find existing artifacts and their data, including assets
       (2) CRUD and update artifacts content

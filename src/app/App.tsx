@@ -51,6 +51,8 @@ const PoamEditorPage = page(() => import('@/features/poams/PoamEditorPage'), 'Po
 const MappingsListPage = page(() => import('@/features/mappings/MappingsListPage'), 'MappingsListPage');
 const MappingDetailPage = page(() => import('@/features/mappings/MappingDetailPage'), 'MappingDetailPage');
 const StarchartPage = page(() => import('@/features/starchart/StarchartPage'), 'StarchartPage');
+// Prototype (ADR-0092): not in what is released.
+const AutomationPage = import.meta.env.DEV ? page(() => import('@/features/automation/AutomationPage'), 'AutomationPage') : null;
 const ArchitecturePage = page(() => import('@/features/architecture/ArchitecturePage'), 'ArchitecturePage');
 const DashboardPage = page(() => import('@/features/dashboard/DashboardPage'), 'DashboardPage');
 
@@ -111,6 +113,7 @@ export function App() {
                       <Route path="/assets" element={<AssetsListPage />} />
                       <Route path="/bootstrap" element={<BootstrapAssistantPage />} />
                       <Route path="/settings" element={<SettingsPage />} />
+                      {AutomationPage && <Route path="/automation" element={<AutomationPage />} />}
                       <Route path="/architecture" element={<ArchitecturePage />} />
                       <Route path="/dashboard" element={<DashboardPage />} />
                     </Routes>

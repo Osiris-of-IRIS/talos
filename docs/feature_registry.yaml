@@ -464,3 +464,13 @@
   linked_adr_ids: ["ADR-0076", "ADR-0034", "ADR-0037", "ADR-0060", "ADR-0010", "ADR-0020"]
   linked_test_ids: ["TEST-DASH-08", "TEST-DASH-09", "TEST-SHORTEN-01", "TEST-DASH-10", "TEST-DASH-11"]
 
+
+- id: AUTO-001
+  title: "Automation: AI clients and assessment tools (prototype)"
+  user_story: "As a user, I want my AI client or scanner to look things up in TALOS and to propose changes, so that I only have to decide."
+  acceptance_criteria:
+    - "Prototype, in development builds only. The criteria of the feature follow with the approval of ADR-0092."
+    - "No program changes a document; it proposes, and the user accepts or rejects each proposal."
+  status: "Draft"
+  linked_adr_ids: ["ADR-0092"]
+  linked_test_ids: ["TEST-AUTO-01", "TEST-AUTO-02", "TEST-AUTO-03"]
