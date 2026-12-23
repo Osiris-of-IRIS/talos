@@ -14,7 +14,7 @@
   "data-where.a": "Only in this browser on your computer. TALOS has no server that receives your documents, and no user account.\n\nOthers see your data only when you pass something on: a file you download, or {@ssps} you share with an AI program.",
   "data-where.words": "privacy GDPR cloud server",
   "data-lost.q": "@faq_hint_data-lost",
-  "data-lost.a": "- You clear the browser data of this site.\n- You work in a private window and close it.\n- The computer runs out of space: the browser may then delete the data of sites.\n- Safari deletes it when you have not used TALOS for about seven days.\n\nSo save the whole environment as a ZIP file regularly, on the “Assets” page. Download your settings separately.",
+  "data-lost.a": "- You clear the browser data of this site.\n- You work in a private window and close it.\n- The computer runs out of space: the browser then deletes the data of sites, unless it agreed to keep it. TALOS asks it to. You see its answer on the “Assets” page.\n- Safari deletes it when you have not used TALOS for about seven days.\n\nSo save the whole environment as a ZIP file regularly, also on the “Assets” page. Download your settings separately.",
   "data-lost.words": "backup delete clear",
   "data-share.q": "How do I continue with others or on a second computer?",
   "data-share.a": "Save the environment as a ZIP file on the “Assets” page and load it on the other computer. You can also pass on single documents as JSON files.\n\nWorking on the same document at the same time is not possible. When you load an environment, what is already there stays.",

@@ -24,7 +24,7 @@ beforeEach(() => {
 
 function LocationDisplay() {
   const location = useLocation();
-  return <div data-testid="location">{location.pathname}</div>;
+  return <div data-testid="location">{location.pathname}{location.search}</div>;
 }
 
 function renderSearch(initialEntries = ['/']) {
@@ -160,5 +160,33 @@ describe('GlobalSearch', () => {
     await screen.findByTestId('es-result');
     await user.keyboard('{ArrowDown}{Enter}');
     expect(await screen.findByTestId('location')).toHaveTextContent('/component-definitions/11111111-1111-4111-8111-111111111111');
+  });
+});
+
+describe('questions of the FAQ (ADR-0093)', () => {
+  it('come after the documents, and lead to their answer', async () => {
+    await seedArtifacts();
+    renderSearch();
+    const input = screen.getByTestId('global-search-input');
+    await userEvent.type(input, 'companion safe');
+    const hit = await screen.findByTestId('faq-result');
+    expect(hit).toHaveTextContent('Is the companion safe?');
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByTestId('location')).toHaveTextContent('/faq?question=companion-safe');
+    expect(input).toHaveValue('');
+  });
+  it('are at most three, below the documents, and reached with the arrow keys', async () => {
+    await seedArtifacts();
+    renderSearch();
+    await userEvent.type(screen.getByTestId('global-search-input'), 'ssp');
+    await screen.findAllByTestId('faq-result');
+    await screen.findAllByTestId('es-result');
+    const results = screen.getAllByTestId(/^(es|faq)-result$/).map((e) => e.dataset.testid);
+    expect(results.filter((r) => r === 'faq-result')).toHaveLength(3);
+    expect(results.lastIndexOf('es-result')).toBeLessThan(results.indexOf('faq-result'));
+    await userEvent.keyboard('{ArrowDown}'.repeat(results.length - 1));
+    expect(screen.getAllByTestId('faq-result').at(-1)).toHaveClass('entity-search-result--highlighted');
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByTestId('location')).toHaveTextContent('/faq?question=');
   });
 });

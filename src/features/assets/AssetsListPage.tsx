@@ -1,6 +1,7 @@
 // Asset-list upload + overview — the SSP-bootstrap assistant's input data. Decision IDs: ADR-0026, ADR-0027, ADR-0031, ADR-0042, ADR-0063, ADR-0079, ADR-0081.
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { KeepData } from './KeepData';
 import { useAssetsStore } from './store';
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
@@ -226,6 +227,7 @@ export function AssetsListPage() {
             if (file) void environment.loadFile(file);
           }}
         />
+        <KeepData />
       </fieldset>
 
       <fieldset>

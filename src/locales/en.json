@@ -838,7 +838,7 @@
   "sidebar_logo_home_aria": "TALOS home",
   "sidebar_collapse_aria": "Collapse sidebar",
   "sidebar_expand_aria": "Expand sidebar",
-  "global_search_aria": "Search all artifacts",
+  "global_search_aria": "Search documents and frequently asked questions",
   "global_search_placeholder": "Search…",
   "global_search_no_results": "No matches",
   "settings_link_aria": "@common_settings",
@@ -1811,5 +1811,9 @@
   "faq_hint_data-lost": "When can my data be lost?",
   "faq_hint_compliance": "Why is my document not OSCAL-compliant?",
   "faq_hint_companion-safe": "Is the companion safe?",
-  "faq_hint_ai-providers": "What do Anthropic and OpenAI learn?"
+  "faq_hint_ai-providers": "What do Anthropic and OpenAI learn?",
+  "keep_data_yes": "Your browser keeps your data even when it runs out of space.",
+  "keep_data_no": "If space runs out, your browser may delete the data of TALOS.",
+  "keep_data_ask": "Keep the data permanently",
+  "keep_data_refused": "Your browser did not agree. It often helps to bookmark TALOS or to use it more. Until then, save your environment regularly."
 }

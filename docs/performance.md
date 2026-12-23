@@ -26,6 +26,10 @@ Decision IDs: ADR-0002, ADR-0074.
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
 
+## Release 0.47.0 (ADR-0093, ADR-0094, 2026-12-23)
+- The search in the sidebar loads the texts of the FAQ with the first search and keeps them. The browser is asked to keep the data after the
+  first render; the workspace is only counted for it.
+
 ## Release 0.46.0 (ADR-0093, 2026-12-23)
 - Page and texts of the FAQ are lazy chunks, one per language. The search runs over all texts at each key: some 25 questions, far below a
   frame.

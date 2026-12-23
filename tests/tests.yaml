@@ -20,6 +20,7 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0094 # keep the workspace
   - ADR-0093 # FAQ
   - ADR-0092 # automation
   - ADR-0091 # architecture view
@@ -1897,6 +1898,24 @@ suites:
     status: implemented
     feature: PLAT-016
     adr_refs: [ADR-0001, ADR-0093]
+
+  - id: TEST-PERSIST-01
+    title: "Keeping the workspace: when the browser is asked, Firefox only on a click, browsers that cannot"
+    file: tests/data/persistence.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-017
+    adr_refs: [ADR-0001, ADR-0094]
+
+  - id: TEST-PERSIST-02
+    title: "Keeping the workspace: state, button and refusal beside the backup"
+    file: tests/features/keepData.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-017
+    adr_refs: [ADR-0001, ADR-0094]
 
   - id: TEST-REF-01
     title: "Shared reference resolver (pure, real BSI shapes + bundled index): tiers document-id, root uuid, path (relative rlink vs. library path, BSI raw URL, file name), title; workspace before library; ambiguity listed; media-type narrows profile/catalog sharing a document-id; external and unresolved"

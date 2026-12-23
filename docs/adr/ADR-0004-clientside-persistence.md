@@ -3,6 +3,7 @@
 - **Status:** Approved
   — amended by ADR-0090 (what the user was told)
   — amended by ADR-0092 (what programs may read, and their proposals)
+  — amended by ADR-0094 (the browser is asked to keep the workspace)
 - **Date:** 2026-07-02
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0004

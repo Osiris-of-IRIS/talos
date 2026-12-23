@@ -487,7 +487,18 @@
     - "Questions by category, in both languages; the search finds them by question, answer and further words."
     - "A link leads to one question and opens it."
     - "A few places in TALOS ask the question that comes up there and lead to its answer."
+    - "The search in the sidebar finds questions too, below the documents."
     - "One question is about the security of the companion, with what it cannot protect from."
   status: "Implemented"
   linked_adr_ids: ["ADR-0093"]
-  linked_test_ids: ["TEST-FAQ-01", "TEST-FAQ-E2E-01"]
+  linked_test_ids: ["TEST-FAQ-01", "TEST-FAQ-E2E-01", "TEST-SEARCH-03"]
+
+- id: PLAT-017
+  title: "Keep the workspace"
+  user_story: "As a user, I want my browser not to delete my work when it needs space."
+  acceptance_criteria:
+    - "TALOS asks the browser to keep the data once there is some; in Firefox only on a click, as it shows a question."
+    - "The page of the backup says whether the browser agreed, and what helps if not."
+  status: "Implemented"
+  linked_adr_ids: ["ADR-0094"]
+  linked_test_ids: ["TEST-PERSIST-01", "TEST-PERSIST-02"]

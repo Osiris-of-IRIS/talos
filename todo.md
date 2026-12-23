@@ -64,9 +64,8 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 
 **Follow-ups from v0.46.0** (ADR-0093; accepted 2026-12-23, PO):
 
-- [ ] **Ask the browser to keep TALOS data permanently (S).** TALOS never calls `navigator.storage.persist()`, so a browser short of space may delete the workspace.
-  Decide when to ask (Firefox shows a prompt) and what to say if it refuses. Update the FAQ answer `data-lost`.
-- [ ] **The FAQ in the search of the sidebar (S).** Its texts load only with the page (ADR-0093 §4); that should stay so until someone searches.
+- [x] **Ask the browser to keep TALOS data permanently (S).** **Done** (ADR-0094, v0.47.0): quietly at the start, in Firefox on a click; state beside the backup. TEST-PERSIST-01/02.
+- [x] **The FAQ in the search of the sidebar (S).** **Done** (ADR-0093 §6, v0.47.0): up to three questions below the documents. TEST-SEARCH-03.
 
 **Follow-ups from v0.44.0** (ADR-0091; accepted 2026-12-23, PO):
 

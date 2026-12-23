@@ -1,4 +1,4 @@
-// TALOS entry point. Decision IDs: ADR-0002, ADR-0020, ADR-0039, ADR-0041, ADR-0074.
+// TALOS entry point. Decision IDs: ADR-0002, ADR-0020, ADR-0039, ADR-0041, ADR-0074, ADR-0094.
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/tokens.css';
@@ -10,6 +10,7 @@ import { installGlobalErrorLogging } from './app/globalErrorLogging';
 import { loadUserSettings, getUserSettings } from './data/userSettingsStore';
 import { applyThemeToDocument } from './shared/theme';
 import { loadStartLanguage } from './shared/locales';
+import { keepQuietly } from './data/persistence';
 
 /** Boot waits at most this long for the stored user settings (first paint in the right theme and
  * language); after that it renders with defaults and the settings apply live once read (ADR-0041). */
@@ -40,12 +41,14 @@ if (configErrors.length > 0) {
       return loadStartLanguage(getUserSettings().language); // only the texts the user reads (ADR-0074)
     })
     .then(
-      () =>
+      () => {
         createRoot(rootEl).render(
           <StrictMode>
             <App />
           </StrictMode>,
-        ),
+        );
+        keepQuietly().catch((error: unknown) => logger.warn('Workspace could not be counted', ['ADR-0094'], { error: String(error) }));
+      },
       () =>
         renderBootError(
           rootEl,

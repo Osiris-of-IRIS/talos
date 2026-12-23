@@ -838,7 +838,7 @@
   "sidebar_logo_home_aria": "TALOS Startseite",
   "sidebar_collapse_aria": "Seitenleiste einklappen",
   "sidebar_expand_aria": "Seitenleiste ausklappen",
-  "global_search_aria": "Alle Artefakte durchsuchen",
+  "global_search_aria": "Dokumente und häufige Fragen durchsuchen",
   "global_search_placeholder": "Suche…",
   "global_search_no_results": "Keine Treffer",
   "settings_link_aria": "@common_settings",
@@ -1811,5 +1811,9 @@
   "faq_hint_data-lost": "Wann können meine Daten verloren gehen?",
   "faq_hint_compliance": "Warum ist mein Dokument nicht OSCAL-konform?",
   "faq_hint_companion-safe": "Ist das Begleitprogramm sicher?",
-  "faq_hint_ai-providers": "Was erfahren Anthropic und OpenAI?"
+  "faq_hint_ai-providers": "Was erfahren Anthropic und OpenAI?",
+  "keep_data_yes": "Ihr Browser behält Ihre Daten auch dann, wenn ihm Speicherplatz fehlt.",
+  "keep_data_no": "Fehlt Speicherplatz, darf Ihr Browser die Daten von TALOS löschen.",
+  "keep_data_ask": "Daten dauerhaft behalten",
+  "keep_data_refused": "Ihr Browser hat nicht zugestimmt. Oft hilft es, für TALOS ein Lesezeichen anzulegen oder es häufiger zu nutzen. Speichern Sie bis dahin regelmäßig Ihre Umgebung."
 }

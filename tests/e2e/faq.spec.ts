@@ -10,6 +10,14 @@ test('a hint leads to its answer; the search finds others', async ({ page }) => 
   await page.reload();
   await expect(page.getByText('it cannot be reached from the network')).toBeInViewport();
   await page.goto('/#/');
+  // From the sidebar: the results lie over the navigation and do not push it down.
+  const firstLink = page.getByTestId('sidebar-nav').getByRole('link').first();
+  const before = await firstLink.boundingBox();
+  await page.getByTestId('global-search-input').fill('companion safe');
+  await expect(page.getByTestId('faq-result')).toHaveText(/Is the companion safe\?/);
+  expect(await firstLink.boundingBox()).toEqual(before);
+  await page.getByTestId('faq-result').click();
+  await expect(page).toHaveURL(/question=companion-safe/);
   await page.getByTestId('faq-link').click();
   await page.getByTestId('faq-search').fill('backup');
   await expect(page.getByTestId('faq-entry')).toHaveCount(1);
