@@ -69,6 +69,12 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
       This can go into the automation tab in the app config.
 - [x] **KERN language (M).** **Done** (ADR-0085, v0.42.0): plain German with a guard test, people without a gender; English in spirit. TEST-LANG-01.
 
+**Follow-ups from v0.44.0** (ADR-0091; accepted 2026-12-23, PO):
+
+- [ ] **Departments as staff groups in the example (S).** Today there is only "Mitarbeitende (alle Standorte)". BSI's description says who uses which application; the
+  number of assets (97) is written in texts and tests.
+- [ ] **The architecture view as PNG (S–M).** Like ring and starchart; it is made of page elements, so it needs a drawing of its own.
+
 **Follow-ups from v0.42.0** (accepted 2026-12-23, PO):
 
 - [ ] **Required and optional fields in the component-definition assistant (S).** As in the profile assistant (ADR-0086): mark optional fields, name what is missing.
