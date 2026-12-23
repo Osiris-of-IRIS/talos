@@ -123,7 +123,7 @@ describe('Assessment Results pages (TEST-AR-02)', () => {
 
     // navigates to the results list, which now holds 2 documents of Run A
     await waitFor(() => expect(screen.getAllByTestId('ar-item')).toHaveLength(2));
-    expect(screen.getAllByTestId('ar-keyword').map((k) => k.textContent)).toEqual(['🏷️ Run A', '🏷️ Run A']);
+    expect(screen.getAllByTestId('ar-keyword').map((k) => k.textContent)).toEqual([' Run A', ' Run A']);
     expect(screen.getAllByTestId('ar-summary')[0]).toHaveTextContent('2 not assessed');
     expect(await resultsRepo().getAll()).toHaveLength(2);
   });

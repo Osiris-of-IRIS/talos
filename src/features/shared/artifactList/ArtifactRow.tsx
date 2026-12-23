@@ -14,6 +14,7 @@ import { ComplianceBadge } from '../compliance/ComplianceBadge';
 import { IdentityBadge } from '../identity/IdentityBadge';
 import { PublishedVersionNote } from '../identity/PublishedVersionNote';
 import { LanguageNote } from '../LanguageNote';
+import { Icon } from '@/shared/icon/Icon';
 
 export interface RowContent {
   progress?: ReactNode;
@@ -64,7 +65,7 @@ export const ArtifactRow = memo(function ArtifactRow({ record, name, to, content
           {content.showRuns &&
             keywordsOf(record).map((k) => (
               <small key={k} className="keyword-chip" data-testid={`${name}-keyword`}>
-                🏷️ {k}
+                <Icon name="tag" /> {k}
               </small>
             ))}
           {record.origin !== 'user' && <small data-testid="list-origin">{t(`list_origin_${record.origin}`)}</small>}
@@ -84,7 +85,7 @@ export const ArtifactRow = memo(function ArtifactRow({ record, name, to, content
           </time>
         )}
       </div>
-      <Popover name="list-menu" label="⋯" spoken={t('list_actions', { title })}>
+      <Popover name="list-menu" label={<Icon name="more" />} spoken={t('list_actions', { title })}>
         {(close) => {
           const entry = (label: ReactNode, action: () => void) => (
             <button
@@ -101,10 +102,10 @@ export const ArtifactRow = memo(function ArtifactRow({ record, name, to, content
           return (
             <>
               {content.menu}
-              {entry(<>⭳ {t('common_download')}</>, () => onAction('download', record))}
+              {entry(<><Icon name="download" /> {t('common_download')}</>, () => onAction('download', record))}
               {entry(
                 <>
-                  <span aria-hidden="true">🗑️</span> {t('common_delete')}
+                  <span aria-hidden="true"><Icon name="delete" /></span> {t('common_delete')}
                 </>,
                 () => onAction('delete', record),
               )}

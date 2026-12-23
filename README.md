@@ -22,13 +22,13 @@ npm run dev        # start the dev server (http://localhost:5173)
 
 ### Try it
 
-Open **Assets** (`#/assets`) and click **Load example environment** ("Beispielumgebung laden"):
-it loads the RecPlast example organization shipped with the app — 97 assets, six SSPs with their
-profiles, and assessment plans, results and POA&Ms for three of them (in German) — no upload, no
-network. The **Management Dashboard** shows the result at once. Import *Grundschutz++* with the button
-that appears on the Assets page to see the control texts and the risk coverage; the SSP
-*Mitarbeitende* shows BSI's Passwortrichtlinie as an open reference you can import the same way
-(ADR-0063). Then run the **SSP Bootstrap Assistant** (BSI-style) to generate one SSP per asset plus an ISMS-wide SSP, each importing a
+Click **Load the example** ("Beispiel laden") on the homepage: it loads the RecPlast example organization shipped with the
+app — 97 assets, six SSPs with their profiles, and assessment plans, results and POA&Ms for three of them (in German) — and
+fetches the Grundschutz++ catalog, two mappings and the Passwortrichtlinie from the BSI library (about 8 MB, ADR-0081). The homepage
+then leads to the **Management Dashboard** and the **star chart**. The same button is on the **Assets** page, which also saves and
+loads a whole environment as a zip.
+
+Then run the **SSP Bootstrap Assistant** (BSI-style) to generate one SSP per asset plus an ISMS-wide SSP, each importing a
 generated baseline profile for its target-object category (ADR-0053). Loading the example
 into a non-empty workspace asks whether to replace or merge (ADR-0042). References between documents
 (also BSI's own profiles) resolve by document-id and link; anything unresolved offers **Resolve…**

@@ -7,6 +7,7 @@ import type { IdentityRecord } from '@/models/artifactIdentity';
 import type { OscalArtifactType } from '@/models/oscalBase';
 import { useI18n } from '@/shared/i18n';
 import { useLibraryAdopt } from '@/features/library/useLibraryAdopt';
+import { Icon } from '@/shared/icon/Icon';
 
 interface Props {
   type: OscalArtifactType;
@@ -27,7 +28,7 @@ export function PublishedVersionNote({ type, record, compact, onUpdated }: Props
   if (compact) {
     return (
       <small data-testid="published-version" title={detail} style={{ color: 'var(--color-warning, #a15c00)' }}>
-        ⬆ {t('published_version_badge', { date })}
+        <Icon name="update" /> {t('published_version_badge', { date })}
       </small>
     );
   }
@@ -47,7 +48,7 @@ function PublishedVersionDetail({
   const { adoptEntry, dialog, busy } = useLibraryAdopt();
   return (
     <p data-testid="published-version" role="status">
-      ⬆ {text}{' '}
+      <Icon name="update" /> {text}{' '}
       <button
         type="button"
         data-testid="published-version-update"

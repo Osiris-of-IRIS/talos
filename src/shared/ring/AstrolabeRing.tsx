@@ -64,10 +64,12 @@ interface Props {
   /** All of them together, for the middle. */
   overall: RingState;
   label: string;
+  /** The light that circles the ring: on the dashboard only (ADR-0076 §4, ADR-0081). */
+  guard?: boolean;
   ref?: Ref<SVGSVGElement>;
 }
 
-export function AstrolabeRing({ segments, overall, label, ref }: Props) {
+export function AstrolabeRing({ segments, overall, label, guard = true, ref }: Props) {
   const { t } = useI18n();
   const hatch = useId();
   const [pointed, setPointed] = useState<string | null>(null);
@@ -101,10 +103,12 @@ export function AstrolabeRing({ segments, overall, label, ref }: Props) {
           onPoint={(on) => setPointed((now) => (on ? s.id : now === s.id ? null : now))}
         />
       ))}
-      <g className="ring-guard" data-live>
-        <circle cx="0" cy={-RING.scale} r="9" />
-        <circle cx="0" cy={-RING.scale} r="3.5" />
-      </g>
+      {guard && (
+        <g className="ring-guard" data-live>
+          <circle cx="0" cy={-RING.scale} r="9" />
+          <circle cx="0" cy={-RING.scale} r="3.5" />
+        </g>
+      )}
       <g data-testid="ring-middle" aria-hidden="true">
         {shown && (
           <text className="ring-middle-title" y="-42">

@@ -24,12 +24,12 @@ import {
   getExampleLoadStats,
   loadExampleWorkspace,
 } from '@/features/assets/exampleWorkspace';
+import { useEnvironmentStore } from '@/features/assets/environmentStore';
 import { AssetsListPage } from '@/features/assets/AssetsListPage';
 import { ToastProvider } from '@/shared/toast';
 import { I18nProvider } from '@/shared/i18n';
 import { logger } from '@/shared/logger';
-import de from '@/locales/de.json';
-import en from '@/locales/en.json';
+import { de, en } from '../resolvedTexts';
 
 const EXAMPLE_ASSETS = 97;
 const EXAMPLE_TYPES = 26;
@@ -66,6 +66,7 @@ beforeEach(() => {
   globalThis.indexedDB = new IDBFactory();
   _resetDbForTests();
   _resetExampleLoadStatsForTests();
+  useEnvironmentStore.setState(useEnvironmentStore.getInitialState());
   useAssetsStore.setState({
     assets: [],
     assetTypes: [],
@@ -185,10 +186,12 @@ describe('AssetsListPage — load example environment', () => {
     await user.click(await screen.findByTestId('assets-example-merge'));
     await waitFor(() => expect(screen.getAllByTestId('assets-row')).toHaveLength(EXAMPLE_ASSETS + 1), { timeout: 5000 });
 
+    // The library documents are still on their way (ADR-0081 §5).
+    await waitFor(() => expect(screen.getByTestId('assets-load-example')).toBeEnabled(), { timeout: 8000 });
     await user.click(screen.getByTestId('assets-load-example'));
     await user.click(await screen.findByTestId('assets-example-replace'));
     await waitFor(() => expect(screen.getAllByTestId('assets-row')).toHaveLength(EXAMPLE_ASSETS), { timeout: 5000 });
-  });
+  }, 20000);
 
   it('asks even when only asset types remain (all assets deleted)', async () => {
     const user = userEvent.setup();
@@ -222,9 +225,10 @@ describe('AssetsListPage — example documents and the BSI catalog they use (ADR
   const catalogText = readFileSync(join(__dirname, '../data/bsi/grundschutz-plusplus-recplast-excerpt.json'), 'utf-8');
   afterEach(() => vi.unstubAllGlobals());
 
-  it('loads the documents without any request, says so, and imports the catalog in one click', async () => {
+  it('loads the documents also when BSI has nothing, says so, and imports the catalog in one click later', async () => {
+    let online = false;
     const fetchMock = vi.fn(async (url: string) =>
-      decodeURIComponent(String(url)).includes('Grundschutz++-resolved_catalog.json')
+      online && decodeURIComponent(String(url)).includes('Grundschutz++-resolved_catalog.json')
         ? new Response(catalogText, { status: 200 })
         : new Response('', { status: 404 }),
     );
@@ -239,7 +243,7 @@ describe('AssetsListPage — example documents and the BSI catalog they use (ADR
     expect(await ArtifactRepository.forType('systemSecurityPlan').count()).toBe(6);
     const note = await screen.findByTestId('missing-library-catalogs');
     expect(note).toHaveTextContent('Grundschutz++');
-    expect(fetchMock).not.toHaveBeenCalled();
+    online = true;
 
     await user.click(within(note).getByTestId('missing-library-catalog-import'));
     await waitFor(() => expect(screen.queryByTestId('missing-library-catalogs')).toBeNull(), { timeout: 5000 });

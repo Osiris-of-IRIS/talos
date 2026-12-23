@@ -8,12 +8,16 @@
 
 .markup-editor-toolbar {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.35rem;
   margin-bottom: 0.3rem;
 }
 
 .markup-editor-toolbar button {
+  width: auto;
   min-width: 2rem;
+  height: 1.95rem;
+  white-space: nowrap;
   padding: 0.25rem 0.5rem;
   font-size: 0.85rem;
 }

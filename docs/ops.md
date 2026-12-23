@@ -13,6 +13,8 @@ Decision IDs: ADR-0002 (deploy), ADR-0005 (library), ADR-0001 (CI). TALOS is a s
   job reports new advisories between those runs.
 - **Runbook — "CI is red":** open the failing job; download `harness-report`, `vitest-junit` or
   `playwright-report` from the run's artifacts. The audit job never fails the run; read its log.
+- **Runbook — "the example lacks BSI documents":** the log says which one failed (`ADR-0081`, `ADR-0039`). If BSI moved or renamed
+  it, regenerate the library index; if its document-id changed, correct `src/data/examples/recplast-library-documents.json`.
 - **Recommended:** protect `main` (Settings → Branches) and require the CI jobs Static, Unit, E2E and
   Build (owner action, not configured by the workflows).
 - `404.html` = copy of `index.html` for non-hash path fallback `[ADR-0002]`.

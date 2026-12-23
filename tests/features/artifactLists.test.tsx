@@ -160,7 +160,7 @@ describe('What a row says (TEST-LIST-02)', () => {
     // The SSP's own row says the same as its POA&M.
     open(SspListPage);
     const system = await rowOf('ssp', good.metadata.title);
-    await waitFor(() => expect(system).toHaveTextContent('1 open · ⏰ 1 overdue'));
+    await waitFor(() => expect(system).toHaveTextContent('1 open · 1 overdue'));
   });
 
   it('no date when the document has no valid one', async () => {

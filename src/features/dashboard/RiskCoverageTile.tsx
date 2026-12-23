@@ -11,6 +11,7 @@ import { CollapsibleSection } from '@/shared/CollapsibleSection';
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
 import { upstreamErrorMessage, upstreamWarningMessage } from '@/shared/upstreamMessages';
+import { Icon } from '@/shared/icon/Icon';
 import { TOOLTIP_STYLE } from './chartStyle';
 import { computeRiskCoverage, RISK_BUCKETS, type RiskBucket } from './riskCoverage';
 
@@ -81,16 +82,22 @@ export function RiskCoverageTile({ ssps, catalogs }: Props) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
+    let active = true;
     void loadThreatCatalog()
       .then((loaded) => {
+        if (!active) return;
         setThreats(loaded.rows);
         const warning = upstreamWarningMessage(t, loaded);
         if (warning) showToast(warning, 'warning');
       })
       .catch((e: unknown) => {
+        if (!active) return;
         setLoadFailed(true);
         showToast(upstreamErrorMessage(t, e), 'error');
       });
+    return () => {
+      active = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -112,12 +119,12 @@ export function RiskCoverageTile({ ssps, catalogs }: Props) {
           role="alert"
           style={{ color: 'var(--color-error)' }}
         >
-          ⚠ {t('dashboard_risk_load_error')}
+          <Icon name="warning" /> {t('dashboard_risk_load_error')}
         </p>
       )}
 
       {ssps.length === 0 && (
-        <p data-testid="dashboard-risk-empty-state">📂 {t('ssp_empty')}</p>
+        <p data-testid="dashboard-risk-empty-state"><Icon name="empty" /> {t('ssp_empty')}</p>
       )}
 
       {ssps.length > 0 && (

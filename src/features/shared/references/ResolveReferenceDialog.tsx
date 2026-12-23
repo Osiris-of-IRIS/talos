@@ -28,6 +28,8 @@ import { ReferencePicker } from './ReferencePicker';
 import { useLibraryStore } from '@/features/library/store';
 import { useAnnounceBsiFindings } from '@/features/shared/bsiRules/BsiFindingsProvider';
 import { useIdentityResolver } from '@/features/shared/identity/useIdentityResolver';
+import { FileField } from '@/shared/form/FileField';
+import { Icon } from '@/shared/icon/Icon';
 
 export interface ResolveReferenceDialogProps {
   open: boolean;
@@ -265,15 +267,13 @@ export function ResolveReferenceDialog(props: ResolveReferenceDialogProps) {
           </section>
 
           <section>
-            <h4>{t('resolve_ref_upload_heading')}</h4>
-            <input
-              type="file"
+            <FileField
+              label={t('resolve_ref_upload_heading')}
               accept=".json,application/json"
-              data-testid="resolve-ref-upload"
+              file={null}
+              dataTestId="resolve-ref-upload"
               disabled={disabled}
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                e.target.value = '';
+              onFile={(file) => {
                 if (file)
                   void run(async () =>
                     finish(
@@ -305,7 +305,7 @@ export function ResolveReferenceDialog(props: ResolveReferenceDialogProps) {
 
           {error && (
             <p role="alert" data-testid="resolve-ref-error" className="artifact-warning">
-              ⚠️ {error}
+              <Icon name="warning" /> {error}
             </p>
           )}
           <p>

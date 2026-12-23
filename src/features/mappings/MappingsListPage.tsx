@@ -13,7 +13,7 @@ export function MappingsListPage() {
       type="mappingCollection"
       name="mapping"
       path="mappings"
-      heading={`🔀 ${t('landing_feature_mappings')}`}
+      heading={t('landing_feature_mappings')}
       empty={t('mapping_empty')}
       hint={<small>{t('mapping_readonly_hint')}</small>}
       uploadLabel={t('mapping_upload')}

@@ -6,6 +6,9 @@ import { TERM_NAMES, newTerm, withTerm, withoutTerm } from '@/models/assessmentT
 import { MarkupEditor } from '@/shared/MarkupEditor';
 import { MarkupView } from '@/shared/MarkupView';
 import { useI18n } from '@/shared/i18n';
+import { Icon } from '@/shared/icon/Icon';
+import { IconButton } from '@/shared/icon/IconButton';
+import { Field } from '@/shared/form/Field';
 
 interface Props {
   plan: AssessmentPlan;
@@ -22,9 +25,8 @@ export function TermsTab({ plan, update }: Props) {
       {terms.map((term, i) =>
         update ? (
           <section key={term.uuid ?? i} className="collapsible-section ap-task" data-testid="ap-term">
-            <p>
-              <label>
-                {t('ap_term_kind')}{' '}
+            <div className="fields fields--bar">
+              <Field label={t('ap_term_kind')}>
                 <select
                   data-testid="ap-term-name"
                   value={term.name}
@@ -36,16 +38,10 @@ export function TermsTab({ plan, update }: Props) {
                     </option>
                   ))}
                 </select>
-              </label>{' '}
-              <button
-                type="button"
-                data-testid="ap-term-remove"
-                aria-label={t('ap_term_remove_aria', { kind: kind(term.name) })}
-                onClick={() => update((p) => withoutTerm(p, i))}
-              >
-                🗑️
-              </button>
-            </p>
+              </Field>
+              <IconButton icon="delete" label={t('ap_term_remove_aria', { kind: kind(term.name) })} data-testid="ap-term-remove"
+                onClick={() => update((p) => withoutTerm(p, i))} />
+            </div>
             <MarkupEditor
               rows={3}
               value={term.prose ?? ''}
@@ -63,7 +59,7 @@ export function TermsTab({ plan, update }: Props) {
       )}
       {update && (
         <button type="button" data-testid="ap-term-add" onClick={() => update((p) => withTerm(p, newTerm(TERM_NAMES[0])))}>
-          ➕ {t('ap_term_add')}
+          <Icon name="add" /> {t('ap_term_add')}
         </button>
       )}
     </div>

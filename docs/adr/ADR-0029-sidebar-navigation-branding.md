@@ -1,6 +1,6 @@
 # ADR-0029: Sidebar Navigation, Logo Branding, Configurable Hero Background
 
-- **Status:** Approved — amended by ADR-0074 (hero images shipped as WebP, originals in `resources/`) and 2026-12-22 (closed at the start in a narrow window)
+- **Status:** Approved — amended by ADR-0074 (hero images shipped as WebP, originals in `resources/`) and 2026-12-22 (closed at the start in a narrow window); amended by ADR-0081 (order of the sidebar, card grid and hero) and ADR-0082 (closed: rail of icons; narrow: menu over the page)
 - **Date:** 2026-07-09
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0029 (references ADR-0002, ADR-0006, ADR-0010, ADR-0012, ADR-0020)

@@ -20,5 +20,8 @@
   },
   "documents": {
     "versioning": "autosemver"
+  },
+  "views": {
+    "homepage": "path"
   }
 }

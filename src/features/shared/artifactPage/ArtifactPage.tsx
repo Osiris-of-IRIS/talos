@@ -17,6 +17,8 @@ import type { OscalArtifact, OscalArtifactType } from '@/models/oscalBase';
 import type { TabItem } from '@/shared/Tabs';
 import { FindingsPanel } from '@/features/shared/bsiRules/FindingsPanel';
 import { OpenReferences } from '@/features/shared/references/OpenReferences';
+import { Icon } from '@/shared/icon/Icon';
+import { DOCUMENT_ICON } from '../documentPath';
 import { ArtifactTabs } from './ArtifactTabs';
 import { MetadataView } from './MetadataView';
 import { BackMatterView } from './BackMatterView';
@@ -38,7 +40,6 @@ interface Props<T extends OscalArtifact> {
   type: OscalArtifactType;
   record: StoredArtifact<T>;
   testId: string;
-  symbol: string;
   listPath: string;
   listLabel: string;
   /** Omit for read-only types (catalogs, mappings) and library records. */
@@ -58,7 +59,6 @@ export function ArtifactPage<T extends OscalArtifact>({
   type,
   record,
   testId,
-  symbol,
   listPath,
   listLabel,
   editPath,
@@ -85,14 +85,14 @@ export function ArtifactPage<T extends OscalArtifact>({
         <Link to={listPath}>← {listLabel}</Link>
       </p>
       <h1>
-        {symbol} <MarkupView value={md.title} label={t('md_title_label')} />
+        <Icon name={DOCUMENT_ICON[type]} /> <MarkupView value={md.title} label={t('md_title_label')} />
       </h1>
       <DocumentIdentity artifact={artifact} origin={record.origin} />
       <p className="artifact-actions">
         {editable && (
           <>
             <Link to={editPath} data-testid={editTestId ?? 'artifact-edit'}>
-              ✎ {t('common_edit')}
+              <Icon name="edit" /> {t('common_edit')}
             </Link>{' '}
           </>
         )}
@@ -101,7 +101,7 @@ export function ArtifactPage<T extends OscalArtifact>({
           data-testid="download-artifact"
           onClick={() => void requestDownload(record)}
         >
-          ⭳ {t('common_download')}
+          <Icon name="download" /> {t('common_download')}
         </button>{' '}
         {actions}
         <ComplianceBadge report={compliance} title={md.title} />

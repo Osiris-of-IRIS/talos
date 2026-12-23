@@ -33,6 +33,8 @@ import { applyInclusion } from '@/models/profile';
 import type { Control } from '@/models/control';
 import type { TargetObjectCategory } from '@/models/targetObjectCategory';
 import { stampNew } from '@/models/documentVersion';
+import { Icon } from '@/shared/icon/Icon';
+import { Field } from '@/shared/form/Field';
 
 const repo = () => ArtifactRepository.forType<Profile>('profile');
 
@@ -61,19 +63,33 @@ export function ProfileCreationAssistantPage() {
   const sourceGate = useGatedSelection([...workspaceCatalogs, ...workspaceProfiles], sourcePick, 'profile-assistant-source');
 
   useEffect(() => {
+    // The answer can take a while; a page that was left has nothing to say any more.
+    let active = true;
     void loadTargetObjectCategories()
       .then((loaded) => {
+        if (!active) return;
         setCategoryRows(loaded.rows);
         const warning = upstreamWarningMessage(tRef.current, loaded);
         if (warning) showToast(warning, 'warning');
       })
-      .catch((e: unknown) => showToast(upstreamErrorMessage(tRef.current, e), 'error'));
+      .catch((e: unknown) => {
+        if (active) showToast(upstreamErrorMessage(tRef.current, e), 'error');
+      });
+    return () => {
+      active = false;
+    };
   }, [showToast]);
 
   // The assistant's draft is always a brand-new document (no edit mode) — seed the global
   // default creator (user settings, ADR-0033, ADR-0041) once on mount, same as the plain editor.
   useEffect(() => {
-    void loadUserSettings().then((settings) => setDraft((prev) => applyDocumentDefaults(prev, settings)));
+    let active = true;
+    void loadUserSettings().then((settings) => {
+      if (active) setDraft((prev) => applyDocumentDefaults(prev, settings));
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const sourceCatalog = workspaceCatalogs.find((c) => c.uuid === sourcePick);
@@ -153,7 +169,7 @@ export function ProfileCreationAssistantPage() {
       <p>
         <Link to="/profiles">← {t('landing_feature_profiles')}</Link>
       </p>
-      <h1>🧭 {t('profile_assistant_heading')}</h1>
+      <h1><Icon name="profileAssistant" /> {t('profile_assistant_heading')}</h1>
       <p>
         <small>{t('profile_assistant_intro')}</small>
       </p>
@@ -165,8 +181,7 @@ export function ProfileCreationAssistantPage() {
 
       <fieldset>
         <legend>{t('profile_assistant_step_source')}</legend>
-        <label>
-          {t('profile_imports_add_aria')}
+        <Field label={t('profile_imports_add_aria')}>
           <EntitySearchField
             ariaLabel={t('profile_imports_add_aria')}
             dataTestId="profile-assistant-source-picker"
@@ -174,7 +189,7 @@ export function ProfileCreationAssistantPage() {
             value={sourcePick}
             onChange={setSourcePick}
           />
-        </label>
+        </Field>
         {sourceGate.pending && <small> {t('gate_checking')}</small>}
         {sourceGate.notice}
       </fieldset>
@@ -217,7 +232,7 @@ export function ProfileCreationAssistantPage() {
 
           {sourceProfileResolution?.hasUnresolved && (
             <p data-testid="profile-assistant-nested-unresolved-hint">
-              <small>⚠️ {t('profile_imports_nested_unresolved_hint')}</small>
+              <small><Icon name="warning" /> {t('profile_imports_nested_unresolved_hint')}</small>
             </p>
           )}
 
@@ -248,7 +263,7 @@ export function ProfileCreationAssistantPage() {
       </p>
 
       <button type="button" disabled={!canCreate || saving} onClick={() => void onCreate()} data-testid="profile-assistant-create">
-        ✅ {t('profile_assistant_create_button')}
+        <Icon name="confirm" /> {t('profile_assistant_create_button')}
       </button>
     </main>
   );

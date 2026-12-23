@@ -13,12 +13,12 @@ import { AstrolabeRing } from '@/shared/ring/AstrolabeRing';
 import { ringToPng } from '@/shared/ring/exportPng';
 import { RingMark } from '@/shared/ring/parts';
 import { RingFigures } from '@/shared/ring/RingFigures';
-import { shortState, type RingSegment } from '@/shared/ring/state';
 import { useToast } from '@/shared/toast';
 import type { AssessmentState } from './assessmentState';
 import type { ControlCoverageSummary } from './controlCoverage';
 import { ringView, sspPostures, UNGROUPED } from './posture';
 import { ringNumbers } from './ringNumbers';
+import { RingList, ringSegments, sspCount } from './ringSegments';
 import './ringTile.css';
 
 interface Props {
@@ -37,17 +37,7 @@ export function RingTile({ ssps, groups, coverage, assessment }: Props) {
   const postures = useMemo(() => sspPostures(ssps, coverage, assessment), [ssps, coverage, assessment]);
   const { scope, segments, figures } = useMemo(() => ringView(postures, groups, group), [postures, groups, group]);
 
-  const sspCount = (n: number) => (n === 1 ? t('dashboard_ring_one_ssp') : t('dashboard_ring_ssps', { count: n }));
-  const drawn = segments.map((s): RingSegment => {
-    if (s.kind === 'ssp') return { ...s, to: `/ssps/${s.id}` };
-    if (s.kind === 'others') return { ...s, title: t('dashboard_ring_others', { count: s.ssps }) };
-    return {
-      ...s,
-      title: s.id === UNGROUPED ? t('dashboard_ring_ungrouped') : s.title,
-      note: sspCount(s.ssps),
-      ...(s.opens ? { to: `/dashboard?group=${encodeURIComponent(s.id)}` } : {}),
-    };
-  });
+  const drawn = ringSegments(segments, t);
   const numbers = ringNumbers(figures, t);
 
   const exportPng = async (background: PngBackground) => {
@@ -72,7 +62,7 @@ export function RingTile({ ssps, groups, coverage, assessment }: Props) {
             <Link to="/dashboard" data-testid="ring-all">
               ← {t('dashboard_ring_all')}
             </Link>{' '}
-            · <strong>{scope.id === UNGROUPED ? t('dashboard_ring_ungrouped') : scope.title}</strong> ({sspCount(figures.ssps)})
+            · <strong>{scope.id === UNGROUPED ? t('dashboard_ring_ungrouped') : scope.title}</strong> ({sspCount(figures.ssps, t)})
           </p>
         )}
         <PngExportMenu name="ring" onExport={exportPng} />
@@ -82,14 +72,7 @@ export function RingTile({ ssps, groups, coverage, assessment }: Props) {
         <AstrolabeRing key={scope?.id ?? ''} ref={ring} segments={drawn} overall={figures} label={t('dashboard_ring_aria', { count: drawn.length })} />
         <RingFigures numbers={numbers} />
       </div>
-      <ul className="ring-list" data-testid="ring-list">
-        {drawn.map((s) => (
-          <li key={s.id}>
-            {s.to ? <Link to={s.to}>{s.title}</Link> : s.title}
-            <span>{shortState(s, t)}</span>
-          </li>
-        ))}
-      </ul>
+      <RingList segments={drawn} />
       <ul className="ring-legend" data-testid="ring-legend">
         <li>
           <span className="ring-swatch" /> {t('ring_implemented')}

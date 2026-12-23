@@ -3,8 +3,7 @@
  * does not define. Covers TEST-SSPSTATE-01. Decision IDs: ADR-0078, ADR-0034, ADR-0044.
  */
 import { describe, it, expect } from 'vitest';
-import de from '@/locales/de.json';
-import en from '@/locales/en.json';
+import { de, en } from '../resolvedTexts';
 import { CONTROL_STATUSES, controlStatus, isControlStatus } from '@/models/implementationStatus';
 import { STATUS_LOOK } from '@/shared/statusLook';
 

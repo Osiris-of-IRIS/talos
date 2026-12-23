@@ -6,6 +6,7 @@ import { formatVersionDate } from '@/models/publishedVersion';
 import { useI18n } from '@/shared/i18n';
 import { RingFigures } from '@/shared/ring/RingFigures';
 import { StateRing } from '@/shared/ring/StateRing';
+import { Icon } from '@/shared/icon/Icon';
 import type { SspState } from './useSspState';
 import './sspState.css';
 
@@ -19,7 +20,7 @@ function Baseline({ baseline }: { baseline: SspState['baseline'] }) {
   const text = t(baseline.status === 'external' ? 'ssp_state_baseline_external' : 'ssp_state_baseline_open');
   return (
     <Link to="?tab=import-profile">
-      {baseline.status !== 'external' && '⚠️ '}
+      {baseline.status !== 'external' && <Icon name="warning" />} 
       {text}
     </Link>
   );

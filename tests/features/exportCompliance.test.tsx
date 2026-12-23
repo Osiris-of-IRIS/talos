@@ -220,7 +220,7 @@ describe('single-artifact export', () => {
     const issues = within(dialog).getAllByTestId('compliance-issue');
     const creator = issues.find((li) => li.textContent?.includes('No creator assigned'));
     expect(creator).toHaveTextContent(
-      "Metadata › Responsible parties: No creator assigned (warning, ADR-0019). Assign a responsible party to the 'creator' role.",
+      "Metadata › Responsible parties: No creator assigned. Assign a responsible party to the 'creator' role. (TALOS rule, warning)",
     );
     expect(creator).toHaveAttribute('data-severity', 'warning');
     // the badge counts only the non-compliant fields, not the warning

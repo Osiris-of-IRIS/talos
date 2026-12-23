@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useI18n } from '@/shared/i18n';
 import { Popover } from '@/shared/Popover';
+import { Icon } from '@/shared/icon/Icon';
 
 export interface SourceOption {
   uuid: string;
@@ -18,7 +19,7 @@ export function SourcePicker({ groups }: Props) {
   const { t } = useI18n();
   const count = groups.reduce((n, g) => n + g.options.filter((o) => g.chosen.has(o.uuid)).length, 0);
   return (
-    <Popover name="starchart-sources" label={<>📚 {t('starchart_sources', { count })}</>}>
+    <Popover name="starchart-sources" label={<><Icon name="library" /> {t('starchart_sources', { count })}</>}>
       {() => <SourceList groups={groups} />}
     </Popover>
   );

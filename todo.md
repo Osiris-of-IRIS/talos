@@ -23,16 +23,25 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
   applicable controls, lists of one SSP, tables that fit a phone, E2E of the catalog import.
 - [x] **4. Catalog page (S).** **Done** (ADR-0080, v0.37.0): star clusters with the number of controls, BSI's practices in the colour of their
   type, also in the starchart; the starchart opens from catalog and profile pages. TEST-CATSTAR-01…04.
-- [ ] **5. Landing page (S).** A large image and many equal cards, whatever the workspace holds.
-  - With data: the ring (from 1) and "continue where you left off". Empty: three clear first steps. Related: #14 (one entry step).
-- [ ] **6. Finishing touches (S).**
-  - Labels and fields aligned with space between them (e.g. SSP groups); the browser's file buttons styled (assets page).
-  - One bronze icon set instead of mixed emoji; amends ADR-0011.
+- [x] **5. Homepage (L).** **Done** (ADR-0081, v0.38.0): the workflow in three steps, the state of the SSPs, a setting between them; the
+  example fetches its BSI documents; the environment as a zip. TEST-HOME-01/02, TEST-LAND-01…04, TEST-ENV-01…03.
+- [x] **6. Finishing touches (L).** **Done** (ADR-0082, v0.39.0): one set of line icons, one look for form and file fields, the sidebar as a
+  rail of icons and as a menu on phones. TEST-ICON-01, TEST-FIELD-01, TEST-POLISH-E2E-01.
+
+- [x] **One word for one thing, one ADR for symbols (M).** **Done** (ADR-0083, ADR-0011, v0.40.0): glossary and references in the language
+  files with guards; actions of the homepage name the OSCAL document. TEST-TERMS-01, TEST-ICON-01.
+
+**Follow-ups from the finishing touches** (ADR-0082; accepted 2026-12-23, PO):
+
+- [ ] **Tabs on phones (S).** The six tabs of an SSP take five lines on a phone: one row that can be swiped, the open tab always in view.
+- [ ] **Asset table on phones (S).** The list of assets is wider than a phone and scrolls sideways: use `<StackableTable>` (ADR-0079).
+- [ ] **More OSCAL background (S–M).** The option in Settings › Views explains OSCAL on the homepage only: explain it in editors, document
+  pages and assistants too (what a field or document is for in OSCAL), off by default (ADR-0066, ADR-0081).
 
 **Follow-ups from the dashboard ring** (ADR-0076; accepted 2026-12-22, PO):
 
 - [ ] **Similar long names in the ring (S).** SSPs whose names start alike look the same once shortened: shorten in the middle.
-- [ ] **Sidebar on phones (S).** Opened in a narrow window it still squeezes the page: lay it over the page. The logo of the closed sidebar is tiny.
+- [x] **Sidebar on phones (S).** **Done** with ADR-0082.
 - [ ] **Keyboard focus after opening a group in the ring (S).** The ring is replaced, so the focus is probably lost (seen in the code, not tested): check, and keep it in the ring.
 
 ## Medium Priority
@@ -59,6 +68,7 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 - [ ] KERN language: Add an ADR to use direct and process-oriented language, with the details taken from the KERN Design Recommendations: https://www.kern-ux.de/design-system/sprache_und_tonalitaet/. Then align existing language with these, especially in german.
 
 ### older, please check before implementing
+- [x] **Cull ADR mentions from the frontend (S).** **Done** (ADR-0052, ADR-0083, v0.40.0): the texts explain, a guard keeps ids out. TEST-TERMS-01.
 - [ ] **Capability editor for component-definitions (S–M).** Accepted 2026-12-13. Edit `capabilities` (name, description, incorporates-components, control-implementations) on the editor's Capabilities tab, which is read-only today (ADR-0047 §7).
 - [ ] **Cover the rest of OSCAL alters in the Modify editor (S).** Accepted 2026-12-13. Removes by item name / namespace; adds with params, props, links and title (kept read-only today, ADR-0047 §6).
 - [x] **Owner action: protect `main`.** **Done** (seen on GitHub 2026-12-22): `main` requires Static, Unit, E2E and Build (ADR-0048 §4).
@@ -72,9 +82,9 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 - **Scope:** filter profile tailoring by Grundschutz++ `sec_level` and the Threats, with modal verb (MUSS/SOLLTE/KANN) and effort as secondary filters.
 - **PO decisions:** Q9.
 
-### [ ] #14 Assistant entry step and required remarks (S–M)
+### [ ] #14 Required remarks (S)
 - **Scope:**
-  - One entry step routes the user to the right assistant (B.1).
+  - (done with the homepage, ADR-0081: the entry step to the right assistant, B.1)
   - `metadata.remarks` is required where the mission statement asks for it.
 
 - [ ] Show what changed in a newer published version (M), from ADR-0046. **Mostly done with #10a (ADR-0055):** the version dialog previews the changes; open: a preview before choosing to load, and the old and new wording side by side. Before "Update from the library" (or adopting a newer version), show what differs between the workspace copy and the library version: controls added, removed or retitled, and changed parameters; for profiles, changed selections. Lets the user judge the update before the ADR-0043 dialog replaces the content. Needs the library document loaded (cached, ADR-0039); compare by control id/label (ADR-0016).
@@ -91,7 +101,7 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 - [ ] **Follow-ups from references, library and expert option (ADR-0064–0066; accepted by the PO 2026-12-21):**
   - [x] **"Resolve…" in the assessment editors (S).** **Done** with ADR-0067.
   - [ ] **Remove the `unresolvedReferences` store (S).** The profile and component-definition editors write it, nothing reads it; open references are derived from the documents (ADR-0064 §2). Amends ADR-0014.
-  - [ ] **One German wording for the assessment layer (S).** The navigation says "Bewertungspläne" / "Bewertungsergebnisse", the pages "Prüfplan" / "Prüfergebnisse". The PO picks the term.
+  - [x] **One German wording for the assessment layer (S).** **Done** (ADR-0083, v0.40.0): Prüfplan, Prüfergebnisse, Prüfung.
   - [ ] **Searchable keyword filter in the library (S).** Add a search field to its dropdown once BSI adds more keywords (11 today, 10 of them from one document).
   - [ ] **Owner action: report to BSI (S).** References in component-definitions that name no published file (`attachment:` links, old file names, internal URLs) and outdated property names (`Keywords`, `norm`, `product`). Mappings (added 2026-12-22): the source catalogs (ISO 27001 Annex A, IT-Grundschutz 2023) are not where the files point to; the ISO file has two provenance fields OSCAL does not know (`qa-reviewed`, `qa-note`); Kernel targets use old ids; `PERF.1.1.1`, `PERF.6.1.3`, `GC.10.1` (ISO 5.7, 5.37) and `VRB.1.2` name controls that no longer exist.
 - [ ] **Localization sweep (S–M).** Move every remaining hard-coded user-facing string into `src/locales/de.json` / `en.json`, and add a harness check that fails on new ones. Known strings:

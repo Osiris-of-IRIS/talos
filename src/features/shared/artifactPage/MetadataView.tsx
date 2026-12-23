@@ -10,6 +10,7 @@ import { SCOPE_FIELDS, getReviewStatus, getScope } from '@/models/scopeProps';
 import { ReviewStatus } from '@/features/shared/ScopeFields';
 import type { Origin } from '@/data/db';
 import type { Link, Metadata, Prop } from '@/models/oscalBase';
+import { Icon } from '@/shared/icon/Icon';
 
 export function PropsTable({ props, testId }: { props: Prop[]; testId?: string }) {
   const { t } = useI18n();
@@ -44,7 +45,7 @@ export function LinkList({ links, testId }: { links: Link[]; testId?: string }) 
     <ul data-testid={testId}>
       {links.map((l, i) => (
         <li key={`${l.href}|${i}`}>
-          🔗{' '}
+          <Icon name="link" />{' '}
           <a href={l.href} target="_blank" rel="noopener noreferrer">
             {l.text ? <MarkupView value={l.text} /> : l.href}
           </a>
@@ -130,7 +131,7 @@ export function MetadataView({ metadata, uuid, origin }: { metadata: Metadata; u
 
       {metadata.remarks && (
         <div data-testid="metadata-remarks">
-          <h3>📝 {t('md_remarks_label')}</h3>
+          <h3><Icon name="remarks" /> {t('md_remarks_label')}</h3>
           <MarkupView value={metadata.remarks} multiline label={t('md_remarks_label')} />
         </div>
       )}
@@ -187,14 +188,14 @@ export function MetadataView({ metadata, uuid, origin }: { metadata: Metadata; u
 
       {(metadata.props ?? []).length > 0 && (
         <>
-          <h3>🏷️ {t('mdv_props')}</h3>
+          <h3><Icon name="tag" /> {t('mdv_props')}</h3>
           <PropsTable props={metadata.props!} testId="metadata-props" />
         </>
       )}
 
       {(metadata.links ?? []).length > 0 && (
         <>
-          <h3>🔗 {t('mdv_links')}</h3>
+          <h3><Icon name="link" /> {t('mdv_links')}</h3>
           <LinkList links={metadata.links!} testId="metadata-links" />
         </>
       )}

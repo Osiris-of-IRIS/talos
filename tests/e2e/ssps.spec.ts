@@ -33,9 +33,9 @@ test('landing page links to SSPs', async ({ page }) => {
   await page.goto('/');
   await useEnglishUi(page);
   // Scoped to <main>: the persistent sidebar (ADR-0029) also links here, by the same text.
-  await page.locator('main').getByRole('link', { name: /System Security Plans/ }).click();
+  await page.locator('main').getByRole('link', { name: /System security plans/ }).click();
   await expect(page).toHaveURL(/#\/ssps/);
-  await expect(page.getByRole('heading', { name: /System Security Plans/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /System security plans/ })).toBeVisible();
 });
 
 test.afterEach(async ({ page }) => {

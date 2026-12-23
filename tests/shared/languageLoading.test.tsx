@@ -1,7 +1,7 @@
 /**
  * Texts are loaded per language (ADR-0074 §2): only the active one, before the first render; a switch waits
  * for its texts; a failed load keeps the old language and says so; boot falls back to the other language.
- * Decision IDs: ADR-0001, ADR-0074, ADR-0012. Covers TEST-SIZE-01.
+ * Decision IDs: ADR-0001, ADR-0074, ADR-0012, ADR-0083. Covers TEST-SIZE-01.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor } from '@testing-library/react';
@@ -10,8 +10,7 @@ import { _resetDbForTests } from '@/data/db';
 import { _resetUserSettingsForTests, updateUserSettings } from '@/data/userSettingsStore';
 import { _setLocalesForTests, isLanguageLoaded, loadLanguage, loadStartLanguage, translate } from '@/shared/locales';
 import { I18nProvider, useI18n } from '@/shared/i18n';
-import en from '@/locales/en.json';
-import de from '@/locales/de.json';
+import { de, en } from '../resolvedTexts';
 
 const files = { en: async () => en, de: async () => de };
 const offline = async () => {
@@ -45,6 +44,12 @@ describe('loading', () => {
     expect(enLoader).not.toHaveBeenCalled();
     expect(isLanguageLoaded('de')).toBe(true);
     expect(translate('de', 'common_loading')).toBe(de.common_loading);
+  });
+
+  it('puts the terms into the texts (ADR-0083)', async () => {
+    _setLocalesForTests({}, { en: async () => ({ term_plan: 'plan', a: 'New {@plan}' }), de: files.de });
+    await loadLanguage('en');
+    expect(translate('en', 'a')).toBe('New plan');
   });
 
   it('a failed load can be tried again', async () => {

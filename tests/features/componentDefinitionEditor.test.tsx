@@ -229,7 +229,7 @@ describe('source→catalog + param pickers (T-142)', () => {
     await user.clear(screen.getByTestId('ci-source-input'));
     await user.type(screen.getByTestId('ci-source-input'), `#${profileUuid}`);
     expect(await screen.findByTestId('ci-source-resolved')).toHaveTextContent('BSI Baseline Profile');
-    expect(screen.getByTestId('ci-source-resolved')).toHaveTextContent('📑');
+    expect(screen.getByTestId('ci-source-resolved').querySelector('[data-icon]')).toHaveAttribute('data-icon', 'profile');
 
     // control-id/param pickers are seeded from the profile's own effective (recursively-resolved,
     // T-206) control set, exactly like a catalog source

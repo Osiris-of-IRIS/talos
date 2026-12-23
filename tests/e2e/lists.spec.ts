@@ -55,7 +55,7 @@ test('same numbers as the ring; the menu by keyboard; deleting asks', async ({ p
   await useEnglishUi(page);
   const row = page.getByTestId('ssp-item').filter({ hasText: 'Finanzbuchhaltung' });
   await expect(row).toContainText('69 % implemented');
-  await expect(row).toContainText('3 open · ⏰ 1 overdue');
+  await expect(row).toContainText('3 open · 1 overdue');
   const menus = page.getByRole('button', { name: /^Actions for/ });
   const rights = await menus.evaluateAll((buttons) => buttons.map((b) => Math.round(b.getBoundingClientRect().right)));
   expect(new Set(rights).size).toBe(1);

@@ -1,4 +1,4 @@
-// Asset-list upload + overview — the SSP-bootstrap assistant's input data. Decision IDs: ADR-0026, ADR-0027, ADR-0031, ADR-0042, ADR-0063.
+// Asset-list upload + overview — the SSP-bootstrap assistant's input data. Decision IDs: ADR-0026, ADR-0027, ADR-0031, ADR-0042, ADR-0063, ADR-0081.
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAssetsStore } from './store';
@@ -9,7 +9,11 @@ import { BulkActionsBar } from '@/features/shared/BulkActionsBar';
 import { Modal } from '@/shared/Modal';
 import { MissingLibraryCatalogs } from '@/features/shared/references/MissingLibraryCatalogs';
 import type { WorkspaceLoadMode } from '@/models/assetWorkspaceMerge';
-import type { ExampleLoadResult } from './exampleWorkspace';
+import { FileField } from '@/shared/form/FileField';
+import { Icon } from '@/shared/icon/Icon';
+import { EnvironmentStatus } from './EnvironmentStatus';
+import { useEnvironmentStore } from './environmentStore';
+import { useEnvironmentActions } from './useEnvironmentActions';
 
 export function AssetsListPage() {
   const { t } = useI18n();
@@ -24,22 +28,20 @@ export function AssetsListPage() {
     load,
     importCsvTrio,
     importJson,
-    loadExample,
     clear,
     toggleSelected,
     selectAll,
     removeMany,
   } = useAssetsStore();
-  const typesInput = useRef<HTMLInputElement>(null);
-  const assetsInput = useRef<HTMLInputElement>(null);
-  const mappingsInput = useRef<HTMLInputElement>(null);
-  const jsonInput = useRef<HTMLInputElement>(null);
+  const [files, setFiles] = useState<Record<'types' | 'assets' | 'mappings' | 'json', File | null>>({ types: null, assets: null, mappings: null, json: null });
+  const choose = (name: keyof typeof files) => (file: File | null) => setFiles((f) => ({ ...f, [name]: file }));
   const [searchParams, setSearchParams] = useSearchParams();
   // Replace/merge choice for the example environment (ADR-0042); only asked when there is
   // something to replace or merge with.
   const [exampleDialogOpen, setExampleDialogOpen] = useState(false);
-  const [exampleBusy, setExampleBusy] = useState(false);
-  const [exampleLoads, setExampleLoads] = useState(0);
+  const environment = useEnvironmentActions();
+  const { phase, loads } = useEnvironmentStore();
+  const environmentInput = useRef<HTMLInputElement>(null);
   // Cross-page deep link (ADR-0031): an SSP detail page's inventory-item links here with
   // ?asset=<id> to jump straight to that one asset instead of re-searching the whole list.
   const assetFilter = searchParams.get('asset');
@@ -61,9 +63,7 @@ export function AssetsListPage() {
   }, [warnings, showToast]);
 
   async function onUpload() {
-    const typesFile = typesInput.current?.files?.[0];
-    const assetsFile = assetsInput.current?.files?.[0];
-    const mappingsFile = mappingsInput.current?.files?.[0];
+    const { types: typesFile, assets: assetsFile, mappings: mappingsFile } = files;
     if (!typesFile || !assetsFile || !mappingsFile) {
       showToast(t('assets_upload_missing_files'), 'error');
       return;
@@ -78,14 +78,12 @@ export function AssetsListPage() {
     } catch (err) {
       showToast(err instanceof Error ? err.message : String(err), 'error');
     } finally {
-      if (typesInput.current) typesInput.current.value = '';
-      if (assetsInput.current) assetsInput.current.value = '';
-      if (mappingsInput.current) mappingsInput.current.value = '';
+      setFiles((f) => ({ ...f, types: null, assets: null, mappings: null }));
     }
   }
 
   async function onUploadJson() {
-    const file = jsonInput.current?.files?.[0];
+    const file = files.json;
     if (!file) {
       showToast(t('assets_upload_missing_files'), 'error');
       return;
@@ -95,48 +93,20 @@ export function AssetsListPage() {
     } catch (err) {
       showToast(err instanceof Error ? err.message : String(err), 'error');
     } finally {
-      if (jsonInput.current) jsonInput.current.value = '';
+      choose('json')(null);
     }
   }
 
-  function exampleLoadedMessage(mode: WorkspaceLoadMode | 'fresh', r: ExampleLoadResult): string {
-    const { added, kept, reset } = r.documents;
-    const documents = t('assets_example_documents', { added: String(added), kept: String(kept), reset: String(reset) });
-    return `${assetsLoadedMessage(mode, r)} ${documents}`;
-  }
-
-  function assetsLoadedMessage(mode: WorkspaceLoadMode | 'fresh', r: ExampleLoadResult): string {
-    const count = String(r.workspace.assets.length);
-    const typeCount = String(r.workspace.assetTypes.length);
-    if (mode === 'fresh') return t('assets_example_loaded_fresh', { count, typeCount });
-    if (mode === 'replace') return t('assets_example_loaded_replace', { count, typeCount });
-    return t('assets_example_loaded_merge', {
-      added: String(r.assets.added),
-      typesAdded: String(r.assetTypes.added),
-      skipped: String(r.assets.skipped),
-      kept: String(r.assets.keptUserEdits),
-    });
-  }
-
-  async function runLoadExample(mode: WorkspaceLoadMode, fresh: boolean) {
+  function runLoadExample(mode: WorkspaceLoadMode, fresh: boolean) {
     setExampleDialogOpen(false);
-    setExampleBusy(true);
-    try {
-      const result = await loadExample(mode);
-      setExampleLoads((n) => n + 1);
-      showToast(exampleLoadedMessage(fresh ? 'fresh' : mode, result), 'success');
-    } catch (err) {
-      showToast(t('assets_example_load_failed', { detail: err instanceof Error ? err.message : String(err) }), 'error');
-    } finally {
-      setExampleBusy(false);
-    }
+    void environment.loadExample(mode, fresh);
   }
 
   function onLoadExample() {
     if (assets.length > 0 || assetTypes.length > 0) {
       setExampleDialogOpen(true);
     } else {
-      void runLoadExample('merge', true);
+      runLoadExample('merge', true);
     }
   }
 
@@ -179,7 +149,7 @@ export function AssetsListPage() {
       <p>
         <Link to="/">← {t('app_title')}</Link>
       </p>
-      <h1>🗃️ {t('assets_page_heading')}</h1>
+      <h1><Icon name="assets" /> {t('assets_page_heading')}</h1>
       <p>
         <small>{t('assets_upload_hint')}</small>
       </p>
@@ -188,14 +158,16 @@ export function AssetsListPage() {
         <button
           type="button"
           onClick={onLoadExample}
-          disabled={exampleBusy || loading}
+          disabled={environment.busy || loading}
           data-testid="assets-load-example"
         >
-          ⭱ {t('assets_example_button')}
+          <Icon name="upload" /> {t('assets_example_button')}
         </button>{' '}
         <small>{t('assets_example_hint')}</small>
       </p>
-      <MissingLibraryCatalogs refreshKey={exampleLoads} />
+      <EnvironmentStatus />
+      {/* While they are loaded anyway, there is nothing to import. */}
+      {phase === 'idle' && <MissingLibraryCatalogs refreshKey={loads} />}
 
       <Modal open={exampleDialogOpen} onClose={() => setExampleDialogOpen(false)} title={t('assets_example_dialog_title')}>
         <div data-testid="assets-example-dialog">
@@ -206,13 +178,13 @@ export function AssetsListPage() {
             })}
           </p>
           <p>
-            <button type="button" onClick={() => void runLoadExample('merge', false)} data-testid="assets-example-merge">
+            <button type="button" onClick={() => runLoadExample('merge', false)} data-testid="assets-example-merge">
               {t('assets_example_merge')}
             </button>{' '}
             <small>{t('assets_example_merge_hint')}</small>
           </p>
           <p>
-            <button type="button" onClick={() => void runLoadExample('replace', false)} data-testid="assets-example-replace">
+            <button type="button" onClick={() => runLoadExample('replace', false)} data-testid="assets-example-replace">
               {t('assets_example_replace')}
             </button>{' '}
             <small>{t('assets_example_replace_hint')}</small>
@@ -226,27 +198,37 @@ export function AssetsListPage() {
       </Modal>
 
       <fieldset>
+        <legend>{t('environment_legend')}</legend>
+        <p>
+          <small>{t('environment_hint')}</small>
+        </p>
+        <button type="button" data-testid="environment-save" disabled={environment.busy} onClick={() => void environment.save()}>
+          <Icon name="download" /> {t('environment_save')}
+        </button>{' '}
+        <button type="button" data-testid="environment-load" disabled={environment.busy} onClick={() => environmentInput.current?.click()}>
+          <Icon name="upload" /> {t('environment_load')}
+        </button>
+        <input
+          ref={environmentInput}
+          type="file"
+          accept=".zip,application/zip"
+          hidden
+          data-testid="environment-load-input"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (file) void environment.loadFile(file);
+          }}
+        />
+      </fieldset>
+
+      <fieldset>
         <legend>{t('assets_upload_button')}</legend>
-        <p>
-          <label>
-            {t('assets_upload_types_label')}
-            <input ref={typesInput} type="file" accept=".csv,text/csv" data-testid="assets-upload-types" />
-          </label>
-        </p>
-        <p>
-          <label>
-            {t('assets_upload_assets_label')}
-            <input ref={assetsInput} type="file" accept=".csv,text/csv" data-testid="assets-upload-assets" />
-          </label>
-        </p>
-        <p>
-          <label>
-            {t('assets_upload_mappings_label')}
-            <input ref={mappingsInput} type="file" accept=".csv,text/csv" data-testid="assets-upload-mappings" />
-          </label>
-        </p>
+        <FileField label={t('assets_upload_types_label')} accept=".csv,text/csv" file={files.types} onFile={choose('types')} disabled={environment.busy} dataTestId="assets-upload-types" />
+        <FileField label={t('assets_upload_assets_label')} accept=".csv,text/csv" file={files.assets} onFile={choose('assets')} disabled={environment.busy} dataTestId="assets-upload-assets" />
+        <FileField label={t('assets_upload_mappings_label')} accept=".csv,text/csv" file={files.mappings} onFile={choose('mappings')} disabled={environment.busy} dataTestId="assets-upload-mappings" />
         <button type="button" onClick={() => void onUpload()} data-testid="assets-upload-submit">
-          ⭱ {t('assets_upload_button')}
+          <Icon name="upload" /> {t('assets_upload_button')}
         </button>
       </fieldset>
 
@@ -255,36 +237,33 @@ export function AssetsListPage() {
         <p>
           <small>{t('assets_upload_json_hint')}</small>
         </p>
-        <p>
-          <label>
-            {t('assets_upload_json_label')}
-            <input ref={jsonInput} type="file" accept=".json,application/json" data-testid="assets-upload-json" />
-          </label>
-        </p>
+        <FileField label={t('assets_upload_json_label')} accept=".json,application/json" file={files.json} onFile={choose('json')} disabled={environment.busy} dataTestId="assets-upload-json" />
         <button type="button" onClick={() => void onUploadJson()} data-testid="assets-upload-json-submit">
-          ⭱ {t('assets_upload_json_button')}
+          <Icon name="upload" /> {t('assets_upload_json_button')}
         </button>
       </fieldset>
 
       {loading && <p>{t('common_loading')}</p>}
 
-      {!loading && assets.length === 0 && <p data-testid="assets-empty">📂 {t('assets_empty')}</p>}
+      {!loading && assets.length === 0 && <p data-testid="assets-empty"><Icon name="empty" /> {t('assets_empty')}</p>}
 
       {assets.length > 0 && (
         <>
           <p data-testid="assets-count">
             {t('assets_count', { count: String(assets.length), typeCount: String(assetTypes.length) })}
           </p>
+          <div className="button-row">
           <button type="button" onClick={onClear} data-testid="assets-clear">
-            🗑️ {t('assets_clear_button')}
-          </button>{' '}
-          <button type="button" onClick={onDownloadJson} data-testid="assets-download-json">
-            ⭳ {t('assets_download_json_button')}
+            <Icon name="delete" /> {t('assets_clear_button')}
           </button>
+          <button type="button" onClick={onDownloadJson} data-testid="assets-download-json">
+            <Icon name="download" /> {t('assets_download_json_button')}
+          </button>
+          </div>
 
           {assetFilter && (
             <p role="status" data-testid="assets-filter-banner">
-              🔍 {t('assets_filter_showing', { assetId: assetFilter })}{' '}
+              <Icon name="search" /> {t('assets_filter_showing', { assetId: assetFilter })}{' '}
               <button type="button" onClick={showAllAssets} data-testid="assets-filter-clear">
                 {t('assets_filter_show_all')}
               </button>

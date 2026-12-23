@@ -2,7 +2,8 @@
 // default creator identity (ADR-0033 → ADR-0019's creator role in every new artifact), the SSP
 // `this-system` default component, and download/upload of all settings as one JSON file.
 // Language, theme and the SSP toggle apply at once (no reload); the creator fields are saved
-// explicitly because they are free text. Decision IDs: ADR-0041, ADR-0033, ADR-0012, ADR-0020.
+// explicitly because they are free text. The tab "Views" holds what decides how much is shown (ADR-0081).
+// Decision IDs: ADR-0041, ADR-0033, ADR-0012, ADR-0020, ADR-0081.
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -12,6 +13,7 @@ import {
 } from '@/data/userSettingsStore';
 import { downloadTextFile, readFileAsText } from '@/data/fileIo';
 import {
+  HOMEPAGE_VIEWS,
   SETTINGS_LANGUAGES,
   SETTINGS_THEMES,
   hasDefaultCreator,
@@ -20,10 +22,13 @@ import {
   type SettingsTheme,
 } from '@/models/userSettings';
 import { useI18n } from '@/shared/i18n';
+import { Tabs } from '@/shared/Tabs';
 import { useToast } from '@/shared/toast';
 import { useUserSettingsState } from '@/shared/useUserSettings';
 import { formatSettingsProblem } from '@/shared/settingsMessages';
 import { VersionStrategySelect } from '@/features/shared/VersionStrategySelect';
+import { Icon } from '@/shared/icon/Icon';
+import { Field } from '@/shared/form/Field';
 import { AssessmentMonthsField } from './AssessmentMonthsField';
 
 const LANGUAGE_LABEL: Record<SettingsLanguage, string> = { en: 'English', de: 'Deutsch' };
@@ -147,20 +152,12 @@ export function SettingsPage() {
 
   if (!loaded) return <main>{t('common_loading')}</main>;
 
-  return (
-    <main data-testid="settings-page">
-      <p>
-        <Link to="/">← {t('app_title')}</Link>
-      </p>
-      <h1>⚙️ {t('settings_page_heading')}</h1>
-      <p>
-        <small>{t('settings_intro')}</small>
-      </p>
-
+  const general = (
+    <>
       <fieldset>
         <legend>{t('settings_appearance_legend')}</legend>
-        <label className="md-field">
-          {t('settings_language_label')}
+        <div className="fields">
+        <Field label={t('settings_language_label')}>
           <select
             data-testid="settings-language"
             value={settings.language}
@@ -172,9 +169,8 @@ export function SettingsPage() {
               </option>
             ))}
           </select>
-        </label>
-        <label className="md-field">
-          {t('settings_theme_label')}
+        </Field>
+        <Field label={t('settings_theme_label')}>
           <select
             data-testid="settings-theme"
             value={settings.theme}
@@ -186,7 +182,8 @@ export function SettingsPage() {
               </option>
             ))}
           </select>
-        </label>
+        </Field>
+        </div>
         <p>
           <small>{t('settings_applies_immediately')}</small>
         </p>
@@ -197,34 +194,30 @@ export function SettingsPage() {
         <p>
           <small>{t('settings_creator_hint')}</small>
         </p>
-        <label className="md-field">
-          {t('settings_creator_name_label')}
+        <div className="fields">
+        <Field label={t('settings_creator_name_label')}>
           <input
             data-testid="settings-creator-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-        </label>
-        <label className="md-field">
-          {t('settings_creator_email_label')}
+        </Field>
+        <Field label={t('settings_creator_email_label')}>
           <input
             data-testid="settings-creator-email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
-        </label>
-        <label className="md-field">
-          {t('settings_creator_uuid_label')}
+        </Field>
+        <Field label={t('settings_creator_uuid_label')} hint={t('settings_creator_uuid_hint')} wide>
           <input
             data-testid="settings-creator-uuid"
             placeholder={t('settings_creator_uuid_placeholder')}
             value={uuid}
             onChange={(e) => setUuid(e.target.value)}
           />
-        </label>
-        <p>
-          <small>{t('settings_creator_uuid_hint')}</small>
-        </p>
+        </Field>
+        </div>
         {creatorErrors.length > 0 && (
           <ul role="alert" data-testid="settings-creator-errors">
             {creatorErrors.map((p) => (
@@ -242,7 +235,7 @@ export function SettingsPage() {
           </p>
         )}
         <button type="button" data-testid="settings-save" disabled={saving} onClick={onSave}>
-          💾 {t('common_save')}
+          <Icon name="save" /> {t('common_save')}
         </button>{' '}
         <button
           type="button"
@@ -250,24 +243,20 @@ export function SettingsPage() {
           disabled={saving || isEmpty}
           onClick={onClear}
         >
-          🗑️ {t('settings_clear_button')}
+          <Icon name="delete" /> {t('settings_clear_button')}
         </button>
       </fieldset>
 
       <fieldset>
         <legend>{t('settings_documents_legend')}</legend>
-        <label>
-          {t('settings_versioning_label')}{' '}
+        <Field label={t('settings_versioning_label')} hint={t('settings_versioning_hint')}>
           <VersionStrategySelect
             testId="settings-versioning"
             value={settings.documents.versioning}
             disabled={saving}
             onChange={(versioning) => void change((s) => ({ ...s, documents: { ...s.documents, versioning } }))}
           />
-        </label>
-        <p>
-          <small>{t('settings_versioning_hint')}</small>
-        </p>
+        </Field>
       </fieldset>
 
       <fieldset>
@@ -305,38 +294,19 @@ export function SettingsPage() {
       </fieldset>
 
       <fieldset>
-        <legend>{t('settings_expert_legend')}</legend>
-        <label>
-          <input
-            type="checkbox"
-            data-testid="settings-oscal-expert"
-            checked={settings.expert.showOscalDetails}
-            onChange={(e) => {
-              const showOscalDetails = e.target.checked;
-              void change((s) => ({ ...s, expert: { ...s.expert, showOscalDetails } }));
-            }}
-          />{' '}
-          {t('settings_expert_label')}
-        </label>
-        <p>
-          <small>{t('settings_expert_hint')}</small>
-        </p>
-      </fieldset>
-
-      <fieldset>
         <legend>{t('settings_file_legend')}</legend>
         <p>
           <small>{t('settings_file_hint')}</small>
         </p>
         <button type="button" data-testid="settings-download" onClick={onDownload}>
-          ⭳ {t('settings_download_button')}
+          <Icon name="download" /> {t('settings_download_button')}
         </button>{' '}
         <button
           type="button"
           data-testid="settings-upload"
           onClick={() => fileInput.current?.click()}
         >
-          ⭱ {t('settings_upload_button')}
+          <Icon name="upload" /> {t('settings_upload_button')}
         </button>
         <input
           ref={fileInput}
@@ -361,6 +331,66 @@ export function SettingsPage() {
           </div>
         )}
       </fieldset>
+    </>
+  );
+  const views = (
+    <>
+      <fieldset>
+        <legend>{t('settings_homepage_legend')}</legend>
+        {HOMEPAGE_VIEWS.map((homepage) => (
+          <p key={homepage}>
+            <label>
+              <input
+                type="radio"
+                name="settings-homepage"
+                data-testid={`settings-homepage-${homepage}`}
+                checked={settings.views.homepage === homepage}
+                onChange={() => void change((s) => ({ ...s, views: { ...s.views, homepage } }))}
+              />{' '}
+              {t(`settings_homepage_${homepage}`)} <small>{t(`settings_homepage_${homepage}_hint`)}</small>
+            </label>
+          </p>
+        ))}
+      </fieldset>
+
+      <fieldset>
+        <legend>{t('settings_expert_legend')}</legend>
+        <label>
+          <input
+            type="checkbox"
+            data-testid="settings-oscal-expert"
+            checked={settings.expert.showOscalDetails}
+            onChange={(e) => {
+              const showOscalDetails = e.target.checked;
+              void change((s) => ({ ...s, expert: { ...s.expert, showOscalDetails } }));
+            }}
+          />{' '}
+          {t('settings_expert_label')}
+        </label>
+        <p>
+          <small>{t('settings_expert_hint')}</small>
+        </p>
+      </fieldset>
+    </>
+  );
+
+  return (
+    <main data-testid="settings-page">
+      <p>
+        <Link to="/">← {t('app_title')}</Link>
+      </p>
+      <h1><Icon name="settings" /> {t('settings_page_heading')}</h1>
+      <p>
+        <small>{t('settings_intro')}</small>
+      </p>
+
+      <Tabs
+        ariaLabel={t('settings_tabs_aria')}
+        tabs={[
+          { id: 'general', label: t('settings_tab_general'), render: () => general },
+          { id: 'views', label: t('settings_tab_views'), render: () => views },
+        ]}
+      />
     </main>
   );
 }

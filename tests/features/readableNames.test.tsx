@@ -25,7 +25,7 @@ import { ComplianceIssueList } from '@/features/shared/compliance/ComplianceIssu
 import { formatIssue } from '@/shared/complianceMessages';
 import { ToastProvider } from '@/shared/toast';
 import type { ComponentDefinition } from '@/models/componentDefinition';
-import en from '@/locales/en.json';
+import { en } from '../resolvedTexts';
 import v1 from '../data/updates/catalog-v1.json';
 import v2 from '../data/updates/catalog-v2.json';
 

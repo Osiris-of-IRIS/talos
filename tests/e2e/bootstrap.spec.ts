@@ -45,14 +45,10 @@ test('bootstrap assistant is gated on the landing page until an asset list is up
 }) => {
   await page.goto('/');
   await useEnglishUi(page);
-  // Not-yet-built features (Assessment layer, Dashboard) are also always-disabled (ADR-0034), so
-  // scope to the bootstrap-assistant card specifically rather than assuming it's the only match.
-  await expect(
-    page.getByTestId('feature-card-disabled').filter({ hasText: 'SSP Bootstrap Assistant' }),
-  ).toBeVisible();
+  await expect(page.getByTestId('home-action-disabled')).toContainText('Set up many systems');
 
   // Scoped to <main>: the persistent sidebar (ADR-0029) also links here, by the same text.
-  await page.locator('main').getByRole('link', { name: 'Assets' }).click();
+  await page.locator('main').getByRole('link', { name: /^Assets/ }).click();
   await expect(page.getByTestId('assets-empty')).toBeVisible();
   await page.getByTestId('assets-upload-types').setInputFiles(assetTypesCsv);
   await page.getByTestId('assets-upload-assets').setInputFiles(assetsCsv);
@@ -64,7 +60,7 @@ test('bootstrap assistant is gated on the landing page until an asset list is up
   await useEnglishUi(page);
   // Scoped to <main>: the persistent sidebar (ADR-0029) also links here once assets exist.
   await expect(
-    page.locator('main').getByRole('link', { name: 'SSP Bootstrap Assistant' }),
+    page.locator('main').getByRole('link', { name: /^Set up many systems/ }),
   ).toBeVisible();
 });
 

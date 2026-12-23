@@ -16,6 +16,7 @@ import type { PlanOfActionAndMilestones } from '@/models/poam';
 import { useI18n } from '@/shared/i18n';
 import { ProgressBar } from '@/shared/ProgressBar';
 import { percentOf } from '@/shared/ring/geometry';
+import { Icon } from '@/shared/icon/Icon';
 import { ResultSummaryLine } from './ResultSummaryLine';
 import { useAssessmentResultsStore } from './store';
 
@@ -44,11 +45,11 @@ export function AssessmentResultsListPage() {
       type="assessmentResults"
       name="ar"
       path="assessment-results"
-      heading={`✅ ${t('landing_feature_assessment_results')}`}
+      heading={t('landing_feature_assessment_results')}
       empty={t('ar_empty')}
       hint={
         <>
-          <small>{t('ar_list_hint')}</small> <Link to="/assessment-plans">📋 {t('landing_feature_assessment_plans')}</Link>
+          <small>{t('ar_list_hint')}</small> <Link to="/assessment-plans"><Icon name="plan" /> {t('landing_feature_assessment_plans')}</Link>
         </>
       }
       filter={filter}
@@ -59,7 +60,7 @@ export function AssessmentResultsListPage() {
           onClick={() => void createRunPoams(run)}
           data-testid="ar-run-create-poams"
         >
-          🛠️ {t('poam_run_create')}
+          <Icon name="poam" /> {t('poam_run_create')}
         </button>
       )}
       row={({ artifact }) => {

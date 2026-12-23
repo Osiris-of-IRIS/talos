@@ -10,6 +10,8 @@ import {
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
 import type { OscalArtifact } from '@/models/oscalBase';
+import { Icon } from '@/shared/icon/Icon';
+import { IconButton } from '@/shared/icon/IconButton';
 
 interface Props<T extends OscalArtifact> {
   artifact: T;
@@ -76,17 +78,11 @@ export function BackMatterEditor<T extends OscalArtifact>({
     <fieldset data-testid="backmatter-editor">
       <legend>{t('bm_legend')}</legend>
 
-      <ul>
+      <ul className="icon-list">
         {resources.map((r) => (
           <li key={r.uuid} data-testid="bm-resource">
-            {r.base64 ? '📄' : '🔗'} {r.title ?? r.base64?.filename ?? r.rlinks?.[0]?.href ?? r.uuid}{' '}
-            <button
-              type="button"
-              aria-label={t('bm_remove_resource', { title: r.title ?? r.uuid })}
-              onClick={() => patch((d) => removeResource(d, r.uuid))}
-            >
-              🗑️
-            </button>
+            <Icon name={r.base64 ? 'file' : 'link'} /> {r.title ?? r.base64?.filename ?? r.rlinks?.[0]?.href ?? r.uuid}{' '}
+            <IconButton icon="delete" label={t('bm_remove_resource', { title: r.title ?? r.uuid })} onClick={() => patch((d) => removeResource(d, r.uuid))} />
           </li>
         ))}
       </ul>
@@ -105,13 +101,13 @@ export function BackMatterEditor<T extends OscalArtifact>({
           onChange={(e) => setTitle(e.target.value)}
         />
         <button type="button" data-testid="bm-add-url" onClick={addUrl}>
-          ➕ {t('bm_add_url')}
+          <Icon name="add" /> {t('bm_add_url')}
         </button>
       </div>
 
       <div>
         <button type="button" onClick={() => fileInput.current?.click()}>
-          📄 {t('bm_embed_file')}
+          <Icon name="file" /> {t('bm_embed_file')}
         </button>
         <input ref={fileInput} type="file" hidden data-testid="bm-file-input" onChange={onFile} />
         <small> {t('bm_max_size', { mib: (maxEmbeddedFileBytes / (1024 * 1024)).toFixed(0) })}</small>

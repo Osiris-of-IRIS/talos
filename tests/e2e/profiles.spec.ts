@@ -1,6 +1,6 @@
 /**
  * E2E: Profile major flows — upload → list → detail; create via the editor (catalog import,
- * by-id inclusion); the Profile Creation Assistant's target-object picker. Follows the E2E
+ * by-id inclusion); the Profile creation assistant's target-object picker. Follows the E2E
  * convention in docs/testing.md. Decision IDs: ADR-0001, ADR-0032.
  * Covers TEST-PROF-08.
  */
@@ -69,7 +69,7 @@ test('create a profile via the editor: catalog import, specific-controls mode', 
   await expect(page.getByTestId('profile-detail-include-control')).toContainText('SYS.1.1.1');
 });
 
-test('Profile Creation Assistant: target-object hierarchy picks the right controls', async ({ page }) => {
+test('Profile creation assistant: target-object hierarchy picks the right controls', async ({ page }) => {
   await mockTargetObjectCategories(page);
 
   await page.goto('/#/catalogs');

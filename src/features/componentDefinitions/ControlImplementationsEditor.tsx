@@ -48,6 +48,9 @@ import type {
   ImplementedRequirement,
   SetParameter,
 } from '@/models/componentDefinition';
+import { Icon } from '@/shared/icon/Icon';
+import { IconButton } from '@/shared/icon/IconButton';
+import { Field } from '@/shared/form/Field';
 
 interface Props {
   value: DefinedComponent;
@@ -162,9 +165,7 @@ export function SetParameterRow({
           }}
         />
       )}
-      <button type="button" aria-label={t('ci_remove_set_parameter')} onClick={onRemove}>
-        ✕
-      </button>
+      <IconButton icon="close" label={t('ci_remove_set_parameter')} onClick={onRemove} />
     </div>
   );
 }
@@ -237,7 +238,9 @@ export function ControlImplementationsEditor({
 
   return (
     <div data-testid="control-implementations">
-      <strong>{t('ci_heading', { count: cis.length })}</strong>
+      <p>
+        <strong>{t('ci_heading', { count: cis.length })}</strong>
+      </p>
       {sourceNotice}
       {cis.map((ci, ciIdx) => {
         const resolvedSource = catalogIndex ? findSourceEntry(catalogIndex, ci.source, backMatter) : undefined;
@@ -245,8 +248,7 @@ export function ControlImplementationsEditor({
         return (
         <fieldset key={ci.uuid} data-testid="control-implementation">
           <legend>{t('ci_legend')}</legend>
-          <label>
-            {t('ci_source_label')}
+          <Field label={t('ci_source_label')} hint={t('ci_source_hint')}>
             <EntitySearchField
               dataTestId="ci-source"
               value={ci.source}
@@ -258,12 +260,12 @@ export function ControlImplementationsEditor({
               (resolvedSource ? (
                 <small data-testid="ci-source-resolved">
                   {' '}
-                  {resolvedSource.kind === 'catalog' ? '📘' : '📑'} ✓ {resolvedSource.title}
+                  <Icon name={resolvedSource.kind === 'catalog' ? 'catalog' : 'profile'} /> ✓ {resolvedSource.title}
                 </small>
               ) : (
                 ci.source && <small> {t('ci_source_unresolved')}</small>
               ))}
-          </label>
+          </Field>
           {catalogIndex && ci.source.trim() && !resolvedSource && onBindSource && (
             <ResolveReferenceButton
               testId="ci-source-resolve"
@@ -285,8 +287,7 @@ export function ControlImplementationsEditor({
               <Link to="/library">{t('landing_feature_library')}</Link>.
             </p>
           )}
-          <label>
-            {t('common_description')}
+          <Field label={t('common_description')} composite wide>
             <MarkupEditor
               dataTestId="ci-description"
               ariaLabel={t('common_description')}
@@ -294,7 +295,7 @@ export function ControlImplementationsEditor({
               value={ci.description}
               onChange={(v) => update((c) => (c.controlImplementations![ciIdx]!.description = v))}
             />
-          </label>
+          </Field>
 
           <div>
             <em>{t('ci_requirements_heading', { count: ci.implementedRequirements.length })}</em>
@@ -331,8 +332,7 @@ export function ControlImplementationsEditor({
                     {t('requirement_state_still_editable')}
                   </p>
                 )}
-                <label>
-                  {t('ci_control_id_label')}
+                <Field label={t('ci_control_id_label')}>
                   <EntitySearchField
                     dataTestId="ir-control-id"
                     value={ir.controlId}
@@ -342,7 +342,7 @@ export function ControlImplementationsEditor({
                       update((c) => (c.controlImplementations![ciIdx]!.implementedRequirements[irIdx]!.controlId = v))
                     }
                   />
-                </label>
+                </Field>
 
                 <table className="control-requirements-table" data-testid="ir-requirements-table">
                   <colgroup>
@@ -364,8 +364,7 @@ export function ControlImplementationsEditor({
                         )}
                       </td>
                       <td>
-                        <label>
-                          {t('common_description')}
+                        <Field label={t('common_description')} composite wide>
                           <MarkupEditor
                             dataTestId="ir-description"
                             ariaLabel={t('common_description')}
@@ -378,9 +377,8 @@ export function ControlImplementationsEditor({
                               )
                             }
                           />
-                        </label>
-                        <label>
-                          {t('md_remarks_label')}
+                        </Field>
+                        <Field label={t('md_remarks_label')} composite wide>
                           <MarkupEditor
                             dataTestId="ir-remarks"
                             ariaLabel={t('md_remarks_label')}
@@ -394,7 +392,7 @@ export function ControlImplementationsEditor({
                               )
                             }
                           />
-                        </label>
+                        </Field>
 
                         <div data-testid="set-parameters">
                           <em>{t('ci_set_parameters_heading')}</em>
@@ -426,7 +424,7 @@ export function ControlImplementationsEditor({
                               })
                             }
                           >
-                            ➕ {t('ci_add_set_parameter')}
+                            <Icon name="add" /> {t('ci_add_set_parameter')}
                           </button>
                         </div>
                       </td>
@@ -441,13 +439,13 @@ export function ControlImplementationsEditor({
                     update((c) => c.controlImplementations![ciIdx]!.implementedRequirements.splice(irIdx, 1))
                   }
                 >
-                  🗑️ {t('ci_remove_requirement_button')}
+                  <Icon name="delete" /> {t('ci_remove_requirement_button')}
                 </button>
               </fieldset>
               );
             })}
             <button type="button" data-testid="add-requirement" onClick={() => addRequirement(ciIdx)}>
-              ➕ {t('ci_add_requirement')}
+              <Icon name="add" /> {t('ci_add_requirement')}
             </button>
           </div>
 
@@ -456,13 +454,13 @@ export function ControlImplementationsEditor({
             aria-label={t('ci_remove_ci_aria')}
             onClick={() => update((c) => c.controlImplementations!.splice(ciIdx, 1))}
           >
-            🗑️ {t('ci_remove_ci_button')}
+            <Icon name="delete" /> {t('ci_remove_ci_button')}
           </button>
         </fieldset>
         );
       })}
       <button type="button" data-testid="add-control-implementation" onClick={addCi}>
-        ➕ {t('ci_add_ci')}
+        <Icon name="add" /> {t('ci_add_ci')}
       </button>
     </div>
   );

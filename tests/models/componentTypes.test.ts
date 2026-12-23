@@ -6,8 +6,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { COMPONENT_TYPES } from '@/models/componentTypes';
-import en from '@/locales/en.json';
-import de from '@/locales/de.json';
+import { de, en } from '../resolvedTexts';
 import nist from '../data/oscal-1.2.3-component-types.json';
 
 const EN = en as Record<string, string>;

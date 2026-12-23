@@ -15,6 +15,8 @@ import { useI18n } from '@/shared/i18n';
 import { logger } from '@/shared/logger';
 import { PngExportMenu, type PngBackground } from '@/shared/PngExportMenu';
 import { useToast } from '@/shared/toast';
+import { Icon } from '@/shared/icon/Icon';
+import { IconButton } from '@/shared/icon/IconButton';
 import { buildStarGraph, defaultDocuments, LINK_KINDS, MAPPING_KINDS, type EdgeKind } from './graph';
 import { layoutStars } from './layout';
 import { readOrigin, readSelection, starchartPath } from './path';
@@ -245,7 +247,7 @@ export function StarchartPage() {
           </label>
           {graph.notShown > 0 && (
             <small className="starchart-muted" data-testid="starchart-not-shown">
-              ⚠️ {t('starchart_not_shown', { count: graph.notShown })}
+              <Icon name="warning" /> {t('starchart_not_shown', { count: graph.notShown })}
             </small>
           )}
         </section>
@@ -261,19 +263,10 @@ export function StarchartPage() {
         <button type="button" aria-label={t('starchart_zoom_out')} title={t('starchart_zoom_out')} onClick={() => canvas.current?.zoom(1 / 1.6)}>
           −
         </button>
-        <button type="button" aria-label={t('starchart_fit')} title={t('starchart_fit')} data-testid="starchart-fit" onClick={() => canvas.current?.fit()}>
-          ⤢
-        </button>
+        <IconButton icon="expand" label={t('starchart_fit')} data-testid="starchart-fit" onClick={() => canvas.current?.fit()} />
         {document.fullscreenEnabled && (
-          <button
-            type="button"
-            aria-label={t('starchart_fullscreen')}
-            title={t('starchart_fullscreen')}
-            data-testid="starchart-fullscreen"
-            onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : frame.current?.requestFullscreen())}
-          >
-            ⛶
-          </button>
+          <IconButton icon="fullscreen" label={t('starchart_fullscreen')} data-testid="starchart-fullscreen"
+            onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : frame.current?.requestFullscreen())} />
         )}
       </div>
       {/* Always there for the canvas' description; visible on request. */}
@@ -288,9 +281,7 @@ export function StarchartPage() {
       )}
       {pinned !== null && (
         <aside className="starchart-details floating-panel" data-testid="starchart-details" key={pinned}>
-          <button type="button" className="starchart-close" aria-label={t('starchart_close')} onClick={() => setPinned(null)}>
-            ✕
-          </button>
+          <IconButton icon="close" label={t('starchart_close')} className="starchart-close"  onClick={() => setPinned(null)} />
           <StarCard graph={graph} star={pinned} onShow={show} />
         </aside>
       )}

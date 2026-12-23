@@ -5,6 +5,7 @@ import { CollapsibleSection } from '@/shared/CollapsibleSection';
 import { CONTROL_STATUSES } from '@/models/implementationStatus';
 import { useI18n } from '@/shared/i18n';
 import { STATUS_LOOK } from '@/shared/statusLook';
+import { Icon } from '@/shared/icon/Icon';
 import { AXIS_TICK, TOOLTIP_NUMBER } from './chartStyle';
 import type { ControlCoverageSummary } from './controlCoverage';
 
@@ -23,7 +24,7 @@ export function ControlCoverageTile({ coverage }: { coverage: ControlCoverageSum
       <p>{t('dashboard_control_desc')}</p>
 
       {coverage.bySsp.length === 0 && (
-        <p data-testid="dashboard-control-empty">📂 {t('ssp_empty')}</p>
+        <p data-testid="dashboard-control-empty"><Icon name="empty" /> {t('ssp_empty')}</p>
       )}
 
       {coverage.bySsp.length > 0 && (

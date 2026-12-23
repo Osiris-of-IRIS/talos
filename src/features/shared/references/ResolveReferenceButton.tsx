@@ -8,6 +8,7 @@ import { useI18n } from '@/shared/i18n';
 import type { BackMatter, OscalArtifactType } from '@/models/oscalBase';
 import type { StoredArtifact } from '@/data/db';
 import { bindExternalUrl, bindReference } from '@/models/portableReferences';
+import { Icon } from '@/shared/icon/Icon';
 import { bindTargetOf, type ReferenceBinder } from './binding';
 import { ResolveReferenceDialog } from './ResolveReferenceDialog';
 
@@ -31,7 +32,7 @@ export function ResolveReferenceButton(props: ResolveReferenceButtonProps) {
   return (
     <>
       <button type="button" data-testid={testId} onClick={() => setOpen(true)}>
-        🔗 {t('resolve_ref_button')}
+        <Icon name="link" /> {t('resolve_ref_button')}
       </button>
       {open && (
         <ResolveReferenceDialog

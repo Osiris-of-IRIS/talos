@@ -20,7 +20,7 @@ import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { IdentityImportDialog } from '@/features/shared/identity/IdentityImportDialog';
 import { identityOutcomeToast } from '@/shared/identityMessages';
 import { ToastProvider } from '@/shared/toast';
-import en from '@/locales/en.json';
+import { en } from '../resolvedTexts';
 import v1 from '../data/updates/catalog-v1.json';
 import v2 from '../data/updates/catalog-v2.json';
 import profileJson from '../data/updates/profile.json';

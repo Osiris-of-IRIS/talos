@@ -22,6 +22,8 @@ import {
 import { getLabel } from '@/models/readableId';
 import type { MergeStructure, Profile, ProfileGroup } from '@/models/profile';
 import type { Control } from '@/models/control';
+import { Icon } from '@/shared/icon/Icon';
+import { Field } from '@/shared/form/Field';
 
 type Update = (fn: (p: Profile) => Profile) => void;
 const STRUCTURES: MergeStructure[] = ['as-is', 'flat', 'custom'];
@@ -102,30 +104,30 @@ function GroupEditor({
   return (
     <section className="collapsible-section" data-testid="custom-group">
       <div className="collapsible-body">
-        <label>
-          {t('merge_group_title')}{' '}
+        <div className="fields fields--bar">
+        <Field label={t('merge_group_title')}>
           <input
             data-testid="custom-group-title"
             value={group.title}
             onChange={(e) => update((p) => updateGroup(p, path, { title: e.target.value }))}
           />
-        </label>{' '}
-        <label>
-          {t('merge_group_label')}{' '}
+        </Field>
+        <Field label={t('merge_group_label')} hint={t('merge_group_hint')}>
           <input
             data-testid="custom-group-label"
             title={group.id ? t('control_ref_id', { id: group.id }) : undefined}
             value={getLabel(group.props) ?? ''}
             onChange={(e) => update((p) => updateGroup(p, path, { label: e.target.value }))}
           />
-        </label>{' '}
+        </Field>
         <button
           type="button"
           data-testid="custom-group-remove"
           onClick={() => update((p) => removeGroup(p, path))}
         >
-          🗑️ {t('merge_group_remove')}
+          <Icon name="delete" /> {t('merge_group_remove')}
         </button>
+        </div>
         <p>
           <button
             type="button"
@@ -163,7 +165,7 @@ function GroupEditor({
           data-testid="custom-group-add-sub"
           onClick={() => update((p) => addGroup(p, path, { title: '', ...newGroupIdentity() }))}
         >
-          ➕ {t('merge_group_add_sub')}
+          <Icon name="add" /> {t('merge_group_add_sub')}
         </button>
       </div>
     </section>
@@ -200,7 +202,7 @@ export function ProfileGroupsTab({ profile, controlsById, update }: Props) {
   return (
     <section data-testid="profile-groups">
       <p>
-        <small>💡 {t('merge_intro')}</small>
+        <small><Icon name="tip" /> {t('merge_intro')}</small>
       </p>
       {update ? (
         <fieldset>
@@ -256,7 +258,7 @@ export function ProfileGroupsTab({ profile, controlsById, update }: Props) {
               data-testid="custom-group-add"
               onClick={() => update((p) => addGroup(p, null, { title: '', ...newGroupIdentity() }))}
             >
-              ➕ {t('merge_group_add')}
+              <Icon name="add" /> {t('merge_group_add')}
             </button>
           )}
           {rootIds.length > 0 && (

@@ -22,6 +22,8 @@ import { useI18n } from '@/shared/i18n';
 import { useExpandedSet } from '@/shared/useExpandedSet';
 import { CoverageTab } from './CoverageTab';
 import { StarchartLink } from '@/features/starchart/StarchartLink';
+import { Icon } from '@/shared/icon/Icon';
+import { Field } from '@/shared/form/Field';
 import { relationshipName } from './relationshipName';
 
 type T = ReturnType<typeof useI18n>['t'];
@@ -48,7 +50,7 @@ const Item = ({ item, known, t }: { item: MappedItem; known: boolean; t: T }) =>
         <MarkupView value={item.control.title} />
       </>
     )}
-    {item.foundBy === 'label' && <small> ⚠️ {t('mapping_by_label')}</small>}
+    {item.foundBy === 'label' && <small> <Icon name="warning" /> {t('mapping_by_label')}</small>}
   </div>
 );
 
@@ -121,18 +123,16 @@ function MappingsTab({ uuid, title, mappings }: { uuid: string; title: string; m
           {t('starchart_open_mapping')}
         </StarchartLink>
       </p>
-      <p>
-        <label>
-          {t('mapping_search')}{' '}
+      <div className="fields fields--bar">
+        <Field label={t('mapping_search')}>
           <input
             type="search"
             data-testid="mapping-search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-        </label>{' '}
-        <label>
-          {t('mapping_relationship')}{' '}
+        </Field>
+        <Field label={t('mapping_relationship')}>
           <select
             data-testid="mapping-relationship"
             value={relationship}
@@ -145,11 +145,11 @@ function MappingsTab({ uuid, title, mappings }: { uuid: string; title: string; m
               </option>
             ))}
           </select>
-        </label>{' '}
+        </Field>
         <small role="status">
           {t('mapping_rows_shown', { shown: String(count), total: String(total) })}
         </small>
-      </p>
+      </div>
       {count === 0 && <p data-testid="mapping-no-match">{t('mapping_no_match')}</p>}
       {mappings.map((m, i) =>
         shown[i]!.length === 0 ? null : (
@@ -254,7 +254,6 @@ export function MappingDetailPage() {
       type="mappingCollection"
       record={record}
       testId="mapping-detail"
-      symbol="🔀"
       listPath="/mappings"
       listLabel={t('landing_feature_mappings')}
       onUpdated={() => {

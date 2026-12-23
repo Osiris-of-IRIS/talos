@@ -15,6 +15,8 @@ import type { SspGroup } from '@/models/sspGroup';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import { useI18n } from '@/shared/i18n';
 import { MarkupView } from '@/shared/MarkupView';
+import { Icon } from '@/shared/icon/Icon';
+import { Field } from '@/shared/form/Field';
 import { levelKey, targetStatusKey } from './coverageLabels';
 import {
   computeCoverage,
@@ -47,7 +49,11 @@ function Target({ target }: { target: CoverageTarget }) {
         <span title={target.idRef}>{target.foundBy === 'label' ? target.idRef : target.name}</span>
       )}
       {' — '}
-      {target.status === 'gone' && '⚠️ '}
+      {target.status === 'gone' && (
+              <>
+                <Icon name="warning" />{' '}
+              </>
+            )}
       <strong>{t(targetStatusKey(target.status))}</strong>
       {target.ssps.length > 0 && (
         <details>
@@ -116,9 +122,8 @@ export function CoverageTab({ collection, index }: { collection: MappingCollecti
   return (
     <>
       <p>{t('coverage_intro')}</p>
-      <p>
-        <label>
-          {t('coverage_scope')}{' '}
+      <div className="fields fields--bar">
+        <Field label={t('coverage_scope')}>
           <select data-testid="coverage-scope" value={scope} onChange={(e) => setScope(e.target.value)}>
             <option value="">{t('coverage_scope_all')}</option>
             {groups.length > 0 && (
@@ -138,9 +143,8 @@ export function CoverageTab({ collection, index }: { collection: MappingCollecti
               ))}
             </optgroup>
           </select>
-        </label>{' '}
-        <label>
-          {t('coverage_filter')}{' '}
+        </Field>
+        <Field label={t('coverage_filter')}>
           <select data-testid="coverage-filter" value={filter} onChange={(e) => setFilter(e.target.value)}>
             <option value="">{t('coverage_mapped')}</option>
             {COVERAGE_LEVELS.map((l) => (
@@ -149,8 +153,8 @@ export function CoverageTab({ collection, index }: { collection: MappingCollecti
               </option>
             ))}
           </select>
-        </label>
-      </p>
+        </Field>
+      </div>
       <table className="mapping-table">
         <tbody>
           <tr>

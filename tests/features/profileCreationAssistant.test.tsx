@@ -1,17 +1,20 @@
 /**
- * Profile Creation Assistant (ADR-0032 §4): metadata + source + inclusion-mode flow, the
+ * Profile creation assistant (ADR-0032 §4): metadata + source + inclusion-mode flow, the
  * target-object picker's ancestor-inclusive matching, the "product description only" filter,
  * and the by-id checklist path. Covers TEST-PROF-06.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { IDBFactory } from 'fake-indexeddb';
 import { _resetDbForTests } from '@/data/db';
 import { ArtifactRepository } from '@/data/artifactRepository';
-import { updateUserSettings } from '@/data/userSettingsStore';
+import * as userSettingsStore from '@/data/userSettingsStore';
+import { defaultUserSettings } from '@/models/userSettings';
 import { ProfileCreationAssistantPage } from '@/features/profiles/ProfileCreationAssistantPage';
+import { loadTargetObjectCategories } from '@/data/targetObjectCategoryLoader';
+import { ToastProvider } from '@/shared/toast';
 import type { Profile } from '@/models/profile';
 import type { Catalog } from '@/models/catalog';
 
@@ -99,7 +102,7 @@ beforeEach(() => {
 
 describe('metadata + source gating', () => {
   it('seeds the default creator from global settings when configured (ADR-0033)', async () => {
-    await updateUserSettings({ creator: { name: 'Jane Doe', email: 'jane@example.com', uuid: '' } });
+    await userSettingsStore.updateUserSettings({ creator: { name: 'Jane Doe', email: 'jane@example.com', uuid: '' } });
     renderAt('/profiles/assistant');
     await waitFor(() => expect(screen.getByTestId('md-creator-status')).toHaveTextContent('✓'));
     expect(screen.getByTestId('md-party')).toHaveTextContent('Jane Doe');
@@ -281,4 +284,40 @@ describe('target-object inclusion mode', () => {
     expect(screen.getByText('Standorte')).toHaveAttribute('data-state', 'none');
     expect(screen.getByTestId('target-object-match-count')).toHaveTextContent('0');
   });
+});
+
+it('says nothing about the categories once the page was left', async () => {
+  let fail: (error: Error) => void = () => {};
+  vi.mocked(loadTargetObjectCategories).mockReturnValueOnce(new Promise((_, reject) => (fail = reject)));
+  const page = (shown: boolean) => (
+    <ToastProvider>
+      <MemoryRouter>{shown && <ProfileCreationAssistantPage />}</MemoryRouter>
+    </ToastProvider>
+  );
+  const { rerender } = render(page(true));
+  rerender(page(false));
+  await act(async () => fail(new Error('offline')));
+  expect(screen.queryByTestId('toast')).not.toBeInTheDocument();
+});
+
+it('does not change its state once the page was left', async () => {
+  let arrive: (settings: ReturnType<typeof defaultUserSettings>) => void = () => {};
+  const load = vi.spyOn(userSettingsStore, 'loadUserSettings').mockReturnValue(new Promise((resolve) => (arrive = resolve)));
+  const { unmount } = render(
+    <ToastProvider>
+      <MemoryRouter>
+        <ProfileCreationAssistantPage />
+      </MemoryRouter>
+    </ToastProvider>,
+  );
+  expect(load).toHaveBeenCalled();
+  unmount();
+  // React reads window.event for every update of a state, also of a page that is gone (where it failed: no window any more).
+  const updated = vi.fn();
+  Object.defineProperty(window, 'event', { configurable: true, get: updated });
+  arrive(defaultUserSettings());
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  Reflect.deleteProperty(window, 'event');
+  load.mockRestore();
+  expect(updated).not.toHaveBeenCalled();
 });

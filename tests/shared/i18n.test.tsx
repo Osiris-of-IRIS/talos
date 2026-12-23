@@ -7,8 +7,7 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 import { IDBFactory } from 'fake-indexeddb';
 import { _resetDbForTests, getDb } from '@/data/db';
 import { useI18n, I18nProvider, SUPPORTED_LANGUAGES } from '@/shared/i18n';
-import en from '@/locales/en.json';
-import de from '@/locales/de.json';
+import { de, en } from '../resolvedTexts';
 
 beforeEach(() => {
   globalThis.indexedDB = new IDBFactory();

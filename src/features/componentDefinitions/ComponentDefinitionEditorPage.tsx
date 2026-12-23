@@ -35,6 +35,8 @@ import { syncUnresolvedReferences } from '@/data/unresolvedReferences';
 import { useSeedDefaultCreator } from '@/features/shared/useSeedDefaultCreator';
 import type { ComponentDefinition, DefinedComponent } from '@/models/componentDefinition';
 import { stampNew } from '@/models/documentVersion';
+import { Icon } from '@/shared/icon/Icon';
+import { Field } from '@/shared/form/Field';
 
 const repo = () => ArtifactRepository.forType<ComponentDefinition>('componentDefinition');
 
@@ -287,7 +289,7 @@ export function ComponentDefinitionEditorPage() {
             data-testid="cdef-imports-unresolved-banner"
             style={{ color: 'var(--color-warning, #a15c00)' }}
           >
-            ⚠️ {t('cdef_imports_unresolved_banner', { count: unresolvedCount })}
+            <Icon name="warning" /> {t('cdef_imports_unresolved_banner', { count: unresolvedCount })}
           </p>
         )}
         <ul data-testid="cdef-imports-list">
@@ -301,7 +303,7 @@ export function ComponentDefinitionEditorPage() {
                   </Link>
                 ) : (
                   <span data-testid="cdef-import-unresolved" title={imp.href}>
-                    ⚠️ {t('cdef_imports_unresolved')}
+                    <Icon name="warning" /> {t('cdef_imports_unresolved')}
                   </span>
                 )}{' '}
                 <input
@@ -344,14 +346,14 @@ export function ComponentDefinitionEditorPage() {
                   data-testid="cdef-import-remove"
                   onClick={() => removeImport(i)}
                 >
-                  🗑️ {t('cdef_imports_remove_button')}
+                  <Icon name="delete" /> {t('cdef_imports_remove_button')}
                 </button>
               </li>
             );
           })}
         </ul>
-        <label>
-          {t('cdef_imports_add_label')}
+        <div className="fields fields--bar">
+        <Field label={t('cdef_imports_add_label')}>
           <EntitySearchField
             ariaLabel={t('cdef_imports_add_aria')}
             dataTestId="cdef-import-picker"
@@ -359,13 +361,14 @@ export function ComponentDefinitionEditorPage() {
             value={importPick}
             onChange={setImportPick}
           />
-        </label>{' '}
+        </Field>
         <button type="button" data-testid="cdef-import-add" onClick={() => void addImport()}>
-          ➕ {t('cdef_imports_add_label')}
+          <Icon name="add" /> {t('cdef_imports_add_label')}
         </button>
+        </div>
         {importError && (
           <p role="alert" data-testid="cdef-import-error">
-            ⚠️ {importError}
+            <Icon name="warning" /> {importError}
           </p>
         )}
         {importGate.notice}
@@ -399,17 +402,16 @@ export function ComponentDefinitionEditorPage() {
               </button>
               {isOpen && (
                 <div className="collapsible-body" data-testid="compdef-component-body">
-                  <label>
-                    {t('md_title_label')}
+                  <div className="fields">
+                  <Field label={t('md_title_label')}>
                     <input
                       aria-label={t('cdef_field_component_title')}
                       data-testid="component-title"
                       value={c.title}
                       onChange={(e) => patchComponent(i, (cc) => (cc.title = e.target.value))}
                     />
-                  </label>
-                  <label>
-                    {t('cdef_component_type_label')}
+                  </Field>
+                  <Field label={t('cdef_component_type_label')} hint={t('cdef_component_type_hint')}>
                     <DatalistInput
                       ariaLabel={t('cdef_component_type_aria')}
                       dataTestId="component-type"
@@ -418,9 +420,9 @@ export function ComponentDefinitionEditorPage() {
                       value={c.type}
                       onChange={(v) => patchComponent(i, (cc) => (cc.type = v))}
                     />
-                  </label>
-                  <label>
-                    {t('common_description')}
+                  </Field>
+                  </div>
+                  <Field label={t('common_description')} composite wide>
                     <MarkupEditor
                       dataTestId="component-description"
                       ariaLabel={t('cdef_field_component_description')}
@@ -428,7 +430,7 @@ export function ComponentDefinitionEditorPage() {
                       value={c.description}
                       onChange={(v) => patchComponent(i, (cc) => (cc.description = v))}
                     />
-                  </label>
+                  </Field>
                   <ControlImplementationsEditor
                     value={c}
                     onChange={(next) => patchComponent(i, (cc) => Object.assign(cc, next))}
@@ -445,7 +447,7 @@ export function ComponentDefinitionEditorPage() {
                     aria-label={t('cdef_remove_component_aria', { title: c.title })}
                     onClick={() => removeComponent(i)}
                   >
-                    🗑️ {t('cdef_remove_component_button')}
+                    <Icon name="delete" /> {t('cdef_remove_component_button')}
                   </button>
                 </div>
               )}
@@ -453,7 +455,7 @@ export function ComponentDefinitionEditorPage() {
           );
         })}
         <button type="button" data-testid="add-component" onClick={addComponent}>
-          ➕ {t('cdef_add_component')}
+          <Icon name="add" /> {t('cdef_add_component')}
         </button>
       </fieldset>
     </>
@@ -464,7 +466,9 @@ export function ComponentDefinitionEditorPage() {
       <p>
         <Link to="/component-definitions">← {t('landing_feature_component_definitions')}</Link>
       </p>
-      <h1>{isNew ? `➕ ${t('cdef_new')}` : `✎ ${t('cdef_edit_heading')}`}</h1>
+      <h1>
+        <Icon name={isNew ? 'add' : 'edit'} /> {t(isNew ? 'cdef_new' : 'cdef_edit_heading')}
+      </h1>
 
       <ArtifactTabs
         type="componentDefinition"
@@ -495,7 +499,7 @@ export function ComponentDefinitionEditorPage() {
           onClick={() => void save()}
           disabled={saving}
         >
-          💾 {t('common_save')}
+          <Icon name="save" /> {t('common_save')}
         </button>{' '}
         {!draft.metadata.title.trim() && <small>{t('cdef_title_required')}</small>}
         <DraftCompliancePanel report={draftCompliance} title={draft.metadata.title} />

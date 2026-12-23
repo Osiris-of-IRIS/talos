@@ -1,5 +1,5 @@
 /**
- * Component-Definition Creation Assistant (T-511, ADR-0036): component fields + source pick +
+ * Component-Definition creation assistant (T-511, ADR-0036): component fields + source pick +
  * generated-requirements-per-control flow, the has-param warning marker, and the reused
  * set-parameter widget. Covers TEST-CDA-01.
  */
@@ -113,7 +113,7 @@ describe('requirement generation', () => {
     await waitFor(() => expect(screen.getByTestId('detail-landed')).toBeInTheDocument());
 
     const rec = (await repo().getAll())[0]!;
-    expect(rec.artifact.metadata.title).toBe('Component definition for Firewall');
+    expect(rec.artifact.metadata.title).toBe('Component-definition for Firewall');
     const component = rec.artifact.components![0]!;
     expect(component.title).toBe('Firewall');
     expect(component.description).toBe('A perimeter firewall.');

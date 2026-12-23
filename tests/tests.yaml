@@ -20,6 +20,9 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0083 # terms written once
+  - ADR-0082 # form fields, file fields, sidebar
+  - ADR-0081 # homepage, environment with library documents
   - ADR-0080 # star clusters, colours of BSI's practices
   - ADR-0079 # one count, lists of one SSP, tables on phones
   - ADR-0078 # state of an SSP first
@@ -631,6 +634,15 @@ suites:
     feature: PLAT-004
     adr_refs: [ADR-0001, ADR-0012, ADR-0041]
 
+  - id: TEST-TERMS-01
+    title: "Terms: references resolve, terms and texts written once, replaced words stay away, both languages agree, no unused text, no internal ids"
+    file: tests/shared/glossary.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0012, ADR-0052, ADR-0083]
+
   - id: TEST-CTRLID-01
     title: "Control-id resolution: literal id vs. \"_{uuid}\" alt-identifier reference"
     file: tests/data/catalogResolution.test.ts
@@ -732,6 +744,15 @@ suites:
     status: implemented
     feature: PLAT-006
     adr_refs: [ADR-0001, ADR-0004, ADR-0033, ADR-0041, ADR-0060]
+
+  - id: TEST-SETTINGS-03
+    title: "Settings, tab Views: homepage and OSCAL background apply at once"
+    file: tests/features/settingsPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-006
+    adr_refs: [ADR-0001, ADR-0041, ADR-0066, ADR-0081]
 
   # ---- User settings module (PLAT-006, ADR-0041) -------------------------------------
   - id: TEST-USET-01
@@ -963,40 +984,112 @@ suites:
 
   # ---- Landing page (PLAT-001) ----------------------------------------------------
   - id: TEST-LAND-01
-    title: Landing page links every feature with symbol, layer colours + counts
+    title: "Homepage, workflow: every feature in its step with its number, actions, first steps, OSCAL background on request"
     file: tests/app/landingPage.test.tsx
     type: component
     runner: vitest
     status: implemented
     feature: PLAT-001
-    adr_refs: [ADR-0001, ADR-0006, ADR-0010, ADR-0011]
+    adr_refs: [ADR-0001, ADR-0006, ADR-0066, ADR-0081, ADR-0083]
 
   - id: TEST-LAND-02
-    title: Landing empty-state guidance per feature
+    title: "Homepage, empty workspace: two doors, hero; one click on the example leads to its state, also without BSI"
     file: tests/app/landingPage.test.tsx
     type: component
     runner: vitest
     status: implemented
     feature: PLAT-001
-    adr_refs: [ADR-0001, ADR-0006, ADR-0012]
-
-  - id: TEST-LAND-04
-    title: "Assessment layer (Assessment Plans/Results/POA&M) and Management Dashboard render as disabled \"coming soon\" placeholders, not dead links, until T-210/220/230/400/401/402 land"
-    file: tests/app/landingPage.test.tsx
-    type: component
-    runner: vitest
-    status: implemented
-    feature: PLAT-001
-    adr_refs: [ADR-0001, ADR-0006, ADR-0011]
+    adr_refs: [ADR-0001, ADR-0006, ADR-0029, ADR-0081]
 
   - id: TEST-LAND-03
-    title: "Bootstrap-assistant card disabled (with hover explanation) until an asset exists; configured hero background image (ADR-0029)"
+    title: "Homepage: setting up many systems is not available without assets and says why"
     file: tests/app/landingPage.test.tsx
     type: component
     runner: vitest
     status: implemented
     feature: PLAT-001
-    adr_refs: [ADR-0001, ADR-0006, ADR-0026, ADR-0029]
+    adr_refs: [ADR-0001, ADR-0026, ADR-0081]
+
+  - id: TEST-LAND-04
+    title: "Homepage, state: ring without light, figures, next step, last documents; the setting; an unreadable workspace"
+    file: tests/app/landingPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-001
+    adr_refs: [ADR-0001, ADR-0006, ADR-0076, ADR-0081]
+
+  - id: TEST-ICON-01
+    title: "Icons: silent unless named, icon buttons with a name, no emoji in what users see, ADR-0011 names the same icons as script and drawings"
+    file: tests/shared/icon.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-001
+    adr_refs: [ADR-0001, ADR-0011]
+
+  - id: TEST-FIELD-01
+    title: "Form field: name, hint, text editor; file field: choose, drop, remove, refuse"
+    file: tests/shared/field.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-001
+    adr_refs: [ADR-0001, ADR-0082]
+
+  - id: TEST-POLISH-E2E-01
+    title: "E2E: every icon fits its square, controls of a row on one line, file field with the keyboard, sidebar as rail and as menu on a phone"
+    file: tests/e2e/finishingTouches.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-001
+    adr_refs: [ADR-0001, ADR-0082]
+
+  - id: TEST-HOME-01
+    title: "Rules of the homepage: view for setting and workspace, order of the next steps, last documents"
+    file: tests/app/home/homeRules.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-001
+    adr_refs: [ADR-0001, ADR-0081]
+
+  - id: TEST-HOME-02
+    title: "E2E homepage: example to star chart, setting, environment zip there and back, phone in both themes, reduced motion"
+    file: tests/e2e/homepage.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-001
+    adr_refs: [ADR-0001, ADR-0074, ADR-0076, ADR-0081]
+
+  - id: TEST-ENV-01
+    title: "List of library documents: format, entry by type and document-id, loaded once, failures do not stop the others, unedited or not"
+    file: tests/data/libraryDocuments.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0043, ADR-0081]
+
+  - id: TEST-ENV-02
+    title: "Environment zip: contents, restore with references, nothing twice, edits stay, broken, foreign, newer and too large files"
+    file: tests/data/environment.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0042, ADR-0043, ADR-0081]
+
+  - id: TEST-ENV-03
+    title: "Assets page: library documents of the example, try again, broken-off load, save and load the zip, refusal"
+    file: tests/features/environmentZip.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0063, ADR-0081]
 
   - id: TEST-SIDEBAR-01
     title: "Sidebar: logo->home link, primary nav (shared with landing page), collapse/expand toggle, closed at the start in a narrow window, active-route highlight, bootstrap-assistant gating"
@@ -1005,7 +1098,7 @@ suites:
     runner: vitest
     status: implemented
     feature: PLAT-001
-    adr_refs: [ADR-0001, ADR-0006, ADR-0026, ADR-0029]
+    adr_refs: [ADR-0001, ADR-0006, ADR-0026, ADR-0029, ADR-0081, ADR-0082]
 
   # ---- Component-definitions (IMPL-001) -------------------------------------------
   - id: TEST-CDEF-01

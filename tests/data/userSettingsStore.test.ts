@@ -69,6 +69,7 @@ describe('load', () => {
       assessment: { currentForMonths: 12 },
       expert: { showOscalDetails: false },
       documents: { versioning: 'timestamp' },
+      views: { homepage: 'auto' },
     });
     const stored = await (await getDb()).get('settings', 'app');
     expect(stored?.version).toBe(1);

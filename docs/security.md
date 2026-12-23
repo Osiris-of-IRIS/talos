@@ -19,7 +19,7 @@ hand-offs** (library fetch, external viewer).
   third-party analytics.
 - **Data privacy:** all user artifacts stay in the browser (IndexedDB); users are advised to
   export backups; no cloud sync `[ADR-0004]`.
-- **Supply chain:** pinned lockfile; `npm audit` in CI; minimal dependencies (prefer the
+- **Supply chain:** icons are copied as path data, checked in `[ADR-0082]`; pinned lockfile; `npm audit` in CI; minimal dependencies (prefer the
   dependency-free markup renderer); review before adding libraries.
 - **Subresource integrity / CSP:** ship a restrictive `<meta http-equiv="Content-Security-Policy">`
   (self + the BSI raw origin for fetch); no inline event handlers. `script-src 'self'` without
@@ -33,6 +33,8 @@ hand-offs** (library fetch, external viewer).
   email and party uuid (personal data the user chose to export; the settings page says so);
   nothing leaves the device otherwise. Logs and metrics record problem codes and paths, never
   setting values.
+- **Environment zip (ADR-0081):** only `.json` entries are unpacked, at most 500 MB in total; every document takes the normal import
+  path. It contains all documents of the workspace, but no user settings.
 - **Untrusted OSCAL input:** uploads and BSI library files are parsed defensively and validated
   against the vendored 1.2.3 schemas; non-compliant content stays editable but cannot feed later
   workflow steps (compliance gate, ADR-0040).

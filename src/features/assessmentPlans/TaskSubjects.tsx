@@ -9,6 +9,7 @@ import {
   type SubjectType,
 } from '@/models/assessmentSubjects';
 import { useI18n } from '@/shared/i18n';
+import { Icon } from '@/shared/icon/Icon';
 
 /** The chosen subjects of a type that the SSP does not have; none while the SSP is unknown. */
 const missingOf = (options: SubjectOptions | null, type: SubjectType, uuids: readonly string[]) =>
@@ -29,7 +30,7 @@ export function SubjectList({
     return uuids.map((uuid) =>
       missing.includes(uuid) ? (
         <span key={uuid} data-testid="ap-subject-missing">
-          ⚠️ {t('ap_subject_missing', { uuid })}
+          <Icon name="warning" /> {t('ap_subject_missing', { uuid })}
         </span>
       ) : (
         <span key={uuid}>{options?.[type].find((o) => o.uuid === uuid)?.name ?? uuid}</span>
@@ -83,7 +84,7 @@ export function TaskSubjectFields({ title, subjects, options, onChange }: Fields
             {!all &&
               missingOf(options, type, uuids).map((uuid) => (
                 <label key={uuid} className="ap-task-choice" data-testid="ap-subject-missing">
-                  {box(uuid)} ⚠️ {t('ap_subject_missing', { uuid })}
+                  {box(uuid)} <Icon name="warning" /> {t('ap_subject_missing', { uuid })}
                 </label>
               ))}
           </p>

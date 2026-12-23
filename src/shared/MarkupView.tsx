@@ -2,6 +2,7 @@
 // (references ADR-0009). Use this — not <Markup> directly — wherever markup-line/markup-multiline
 // content is *displayed* (ControlDisplay's own statement/param truncation, ADR-0016, is excluded).
 import { useState } from 'react';
+import { IconButton } from '@/shared/icon/IconButton';
 import { Markup } from './Markup';
 import { Modal } from './Modal';
 import { stripMarkdown } from './oscalMarkdown';
@@ -44,16 +45,9 @@ export function MarkupView({ value, multiline = false, className, label }: Marku
   return (
     <span className={containerClass} data-testid="markup-view-truncated">
       {preview}{' '}
-      <button
-        type="button"
-        className="markup-view-expand"
+      <IconButton icon="expand" label={label ? t('markup_view_expand_labeled', { label }) : t('markup_view_expand_generic')} className="markup-view-expand"
         data-testid="markup-view-expand"
-        aria-label={label ? t('markup_view_expand_labeled', { label }) : t('markup_view_expand_generic')}
-        title={t('markup_view_expand_title')}
-        onClick={() => setExpanded(true)}
-      >
-        ⤢
-      </button>
+        onClick={() => setExpanded(true)} />
       <Modal open={expanded} onClose={() => setExpanded(false)} title={label}>
         <Markup value={value} multiline />
       </Modal>

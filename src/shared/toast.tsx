@@ -15,6 +15,7 @@
  * `useI18n()` (src/shared/i18n.tsx) — so existing tests never crash just for not wrapping in one.
  */
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+import { IconButton } from '@/shared/icon/IconButton';
 import { useI18n } from './i18n';
 
 export type ToastLevel = 'info' | 'success' | 'warning' | 'error';
@@ -90,15 +91,9 @@ export function ToastProvider({ children, durationMs = DEFAULT_DURATION_MS }: To
             data-level={toast.level}
           >
             <span>{toast.message}</span>
-            <button
-              type="button"
-              className="toast-dismiss"
-              aria-label={t('toast_dismiss_aria')}
+            <IconButton icon="close" label={t('toast_dismiss_aria')} className="toast-dismiss"
               data-testid="toast-dismiss"
-              onClick={() => dismiss(toast.id)}
-            >
-              ✕
-            </button>
+              onClick={() => dismiss(toast.id)} />
           </div>
         ))}
       </div>

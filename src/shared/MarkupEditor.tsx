@@ -1,6 +1,8 @@
 // Textarea + toolbar (inserts OSCAL markup syntax, ADR-0009's supported subset) + a Preview
 // toggle rendering via the existing <Markup> renderer. Decision IDs: ADR-0009, ADR-0011.
 import { useRef, useState } from 'react';
+import { IconButton } from '@/shared/icon/IconButton';
+import { Icon } from '@/shared/icon/Icon';
 import { Markup } from './Markup';
 import { useI18n } from './i18n';
 import './markupEditor.css';
@@ -58,9 +60,7 @@ export function MarkupEditor({ value, onChange, multiline = true, rows = 5, data
         <button type="button" data-testid={`${tid}-code`} disabled={disabled} title={t('me_code_title')} aria-label={t('me_code_title')} onClick={() => applyWrap({ before: '`', after: '`', placeholder: 'code' })}>
           {'</>'}
         </button>
-        <button type="button" data-testid={`${tid}-link`} disabled={disabled} title={t('me_link_title')} aria-label={t('me_link_title')} onClick={() => applyWrap({ before: '[', after: '](https://)', placeholder: 'link' })}>
-          🔗
-        </button>
+        <IconButton icon="link" label={t('me_link_title')} data-testid={`${tid}-link`} disabled={disabled}   onClick={() => applyWrap({ before: '[', after: '](https://)', placeholder: 'link' })} />
         <button
           type="button"
           data-testid={`${tid}-preview-toggle`}
@@ -68,7 +68,7 @@ export function MarkupEditor({ value, onChange, multiline = true, rows = 5, data
           aria-pressed={previewing}
           onClick={() => setPreviewing((p) => !p)}
         >
-          {previewing ? `✎ ${t('me_edit_button')}` : `👁️ ${t('me_preview_button')}`}
+          <Icon name={previewing ? 'edit' : 'preview'} /> {t(previewing ? 'me_edit_button' : 'me_preview_button')}
         </button>
       </div>
       {previewing ? (

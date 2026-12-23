@@ -5,8 +5,7 @@
  * Covers TEST-IMPORTMSG-01 (feature_registry PLAT-004).
  */
 import { describe, it, expect } from 'vitest';
-import en from '@/locales/en.json';
-import de from '@/locales/de.json';
+import { de, en } from '../resolvedTexts';
 import { formatImportWarning, importErrorMessage } from '@/shared/importMessages';
 import { checkImportOscalVersion, OscalVersionError } from '@/models/oscalBase';
 import { UpstreamLoadError } from '@/data/upstreamFetch';

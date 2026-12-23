@@ -12,6 +12,7 @@ import { ownAssessmentParts, withOwnAssessmentParts, withoutOwnAssessmentParts }
 import type { Control, Part } from '@/models/control';
 import type { Profile } from '@/models/profile';
 import { getReadableId } from '@/models/readableId';
+import { Icon } from '@/shared/icon/Icon';
 
 interface Props {
   profile: Profile;
@@ -48,7 +49,7 @@ export function ProfileAssessment({ profile, tailored, imported, catalog, update
           data-testid="modify-assessment-reset"
           onClick={() => update((p) => withoutOwnAssessmentParts(p, imported, catalog))}
         >
-          ↺ {t('modify_assessment_reset')}
+          <Icon name="reset" /> {t('modify_assessment_reset')}
         </button>
       )}
     </section>

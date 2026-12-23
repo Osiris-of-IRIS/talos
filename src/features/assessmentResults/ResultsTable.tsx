@@ -9,6 +9,8 @@ import { StackableTable, StackCell, StackRow } from '@/features/shared/Stackable
 import { resolveControl, type CatalogIndex } from '@/data/catalogResolution';
 import { getReadableHeadline, getReadableId } from '@/models/readableId';
 import type { ResultRow, RowRecord, RowState } from '@/data/assessmentResultsGeneration';
+import { Icon } from '@/shared/icon/Icon';
+import { Field } from '@/shared/form/Field';
 
 const STATES: RowState[] = ['not-assessed', 'satisfied', 'not-satisfied'];
 
@@ -24,8 +26,7 @@ export function ResultsTable({ rows, index, onRecord }: Props) {
   const visible = rows.filter((r) => !stateFilter || r.state === stateFilter);
   return (
     <div>
-      <label>
-        {t('ar_filter_state_label')}{' '}
+      <Field label={t('ar_filter_state_label')}>
         <select
           value={stateFilter}
           onChange={(e) => setStateFilter(e.target.value as RowState | '')}
@@ -38,7 +39,7 @@ export function ResultsTable({ rows, index, onRecord }: Props) {
             </option>
           ))}
         </select>
-      </label>
+      </Field>
       <StackableTable testId="ar-results-table" columns={[t('ap_col_control'), t('ap_col_objective'), t('ar_col_outcome'), t('ar_col_evidence'), t('ar_col_date')]}>
         {visible.map((r) => {
           const control = index ? resolveControl(index, r.controlId)?.control : undefined;
@@ -114,7 +115,7 @@ export function ResultsTable({ rows, index, onRecord }: Props) {
                     <MarkupView value={r.evidence} label={t('ar_col_evidence')} />
                     {r.evidenceHref && /^https?:\/\//i.test(r.evidenceHref) && (
                       <a href={r.evidenceHref} target="_blank" rel="noopener noreferrer">
-                        🔗 {t('ar_evidence_link')}
+                        <Icon name="link" /> {t('ar_evidence_link')}
                       </a>
                     )}
                   </>

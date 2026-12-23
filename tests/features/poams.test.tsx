@@ -114,7 +114,7 @@ describe('POA&M pages (TEST-POAM-02)', () => {
     renderAt(`/assessment-results/${allGood}`);
     await waitFor(() => expect(screen.getByTestId('ar-create-poam')).toBeEnabled());
     await user.click(screen.getByTestId('ar-create-poam'));
-    await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.stringContaining('1 had nothing not satisfied'), 'warning'));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.stringContaining('1 had no unsatisfied control'), 'warning'));
     expect(await poamRepo().getAll()).toEqual([]);
   });
 

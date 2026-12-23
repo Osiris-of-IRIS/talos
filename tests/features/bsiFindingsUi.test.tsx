@@ -22,7 +22,7 @@ import { FindingsPanel } from '@/features/shared/bsiRules/FindingsPanel';
 import type { BsiCheck, BsiFinding } from '@/models/bsiFindings';
 import { I18nProvider } from '@/shared/i18n';
 import { ToastProvider } from '@/shared/toast';
-import de from '@/locales/de.json';
+import { de } from '../resolvedTexts';
 
 const text = readFileSync(join(__dirname, '../data/bsi-rules/component-definition-findings.json'), 'utf8');
 const plain = readFileSync(join(__dirname, '../data/component-definition-minimal.json'), 'utf8');

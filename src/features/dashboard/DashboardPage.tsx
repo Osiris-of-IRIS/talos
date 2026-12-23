@@ -2,6 +2,7 @@
 // Control Coverage, Assessment State (ADR-0060) and compliance with other standards (ADR-0073).
 import { Link } from 'react-router-dom';
 import { useI18n } from '@/shared/i18n';
+import { Icon } from '@/shared/icon/Icon';
 import { AssessmentStateTile } from './AssessmentStateTile';
 import { ControlCoverageTile } from './ControlCoverageTile';
 import { RingTile } from './RingTile';
@@ -18,7 +19,7 @@ export function DashboardPage() {
       <p>
         <Link to="/">← {t('app_title')}</Link>
       </p>
-      <h1>📊 {t('dashboard_heading')}</h1>
+      <h1><Icon name="dashboard" /> {t('dashboard_heading')}</h1>
       <p>{t('dashboard_intro')}</p>
       {ready ? (
         <>

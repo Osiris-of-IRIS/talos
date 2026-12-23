@@ -6,6 +6,8 @@ import { useBulkExportDownload } from '@/features/shared/compliance/useExportDow
 import { distinctKeywords, loadTaggedAssessmentRecords, withKeyword } from '@/data/assessmentTags';
 import type { StoredArtifact } from '@/data/db';
 import type { OscalArtifact } from '@/models/oscalBase';
+import { Icon } from '@/shared/icon/Icon';
+import { Field } from '@/shared/form/Field';
 
 export function runZipFilename(keyword: string): string {
   const slug =
@@ -34,9 +36,8 @@ export function useRunFilter<T extends OscalArtifact>(
 
   const bar =
     keywords.length > 0 ? (
-      <p>
-        <label>
-          {t('ap_run_filter_label')}{' '}
+      <div className="fields fields--bar">
+        <Field label={t('ap_run_filter_label')}>
           <select
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
@@ -49,7 +50,7 @@ export function useRunFilter<T extends OscalArtifact>(
               </option>
             ))}
           </select>
-        </label>{' '}
+        </Field>
         {keyword && (
           <>
             <button
@@ -57,13 +58,13 @@ export function useRunFilter<T extends OscalArtifact>(
               onClick={() => void downloadRun()}
               data-testid={`${testIdPrefix}-run-download`}
             >
-              ⭳ {t('ap_run_download', { keyword })}
+              <Icon name="download" /> {t('ap_run_download', { keyword })}
             </button>{' '}
             {extra?.(keyword, visible)}
           </>
         )}
         {dialog}
-      </p>
+      </div>
     ) : null;
 
   return { keyword, visible, bar };

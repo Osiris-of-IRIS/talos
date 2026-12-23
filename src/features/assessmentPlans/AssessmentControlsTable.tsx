@@ -14,6 +14,8 @@ import { resolveControl, type CatalogIndex } from '@/data/catalogResolution';
 import type { Part } from '@/models/control';
 import type { AssessmentRow } from '@/data/assessmentPlanGeneration';
 import { getReadableId } from '@/models/readableId';
+import { IconButton } from '@/shared/icon/IconButton';
+import { Field } from '@/shared/form/Field';
 
 interface Props {
   rows: AssessmentRow[];
@@ -34,15 +36,14 @@ export function AssessmentControlsTable({ rows, index, onEdit, onRemove }: Props
   );
   return (
     <div>
-      <label>
-        {t('ap_controls_filter_label')}{' '}
+      <Field label={t('ap_controls_filter_label')}>
         <input
           type="search"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           data-testid="ap-controls-filter"
         />
-      </label>
+      </Field>
       <StackableTable testId="ap-controls-table" columns={[t('ap_col_control'), t('ap_col_objective'), t('ap_col_methods'), t('ap_col_source'), ...(onRemove ? [{ spoken: t('ap_col_actions') }] : [])]}>
         {visible.map((r) => (
           <ControlRow
@@ -87,16 +88,9 @@ const ControlRow = memo(function ControlRow({ controlId, parts, source, index, l
       </StackCell>
       {onRemove && (
         <StackCell>
-          <button
-            type="button"
-            data-testid="ap-remove-control"
+          <IconButton icon="delete" label={t('ap_remove_control_aria', { control: name })} data-testid="ap-remove-control"
             disabled={last}
-            title={last ? t('ap_remove_last_hint') : undefined}
-            aria-label={t('ap_remove_control_aria', { control: name })}
-            onClick={() => onRemove(controlId)}
-          >
-            🗑️
-          </button>
+            onClick={() => onRemove(controlId)} />
         </StackCell>
       )}
     </StackRow>
