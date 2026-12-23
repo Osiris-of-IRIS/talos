@@ -51,9 +51,11 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
       (2) CRUD and update artifacts content
       (3) check and update the implementation status on the system based on an SSP
       (4) create and execute an assessment (plan, results and POAM)
+      This can go into a new "automation" tab in the app config as an "AI" section.
 - [ ] assessment tool integration: on the market exists a variety of tools to check the status of a system. We need an API that can be used to
       (1) check and update the implementation status and description on SSPs
       (2) check and update assessment results and POAM based on an existing assessment plan
+      This can go into the automation tab in the app config.
 
 ### older, please check before implementing
 - [ ] **Capability editor for component-definitions (S–M).** Accepted 2026-12-13. Edit `capabilities` (name, description, incorporates-components, control-implementations) on the editor's Capabilities tab, which is read-only today (ADR-0047 §7).
