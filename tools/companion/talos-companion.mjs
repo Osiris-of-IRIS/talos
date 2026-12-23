@@ -12,7 +12,8 @@
  */
 import { createServer } from 'node:http';
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -38,6 +39,20 @@ class Refusal extends Error {
     super(message);
     this.status = status;
   }
+}
+
+/** The key, in a file only the user can read. A new file each time: an old one may have other rights. */
+function writeKey(content) {
+  mkdirSync(HOME, { recursive: true, mode: 0o700 });
+  rmSync(FILE, { force: true });
+  writeFileSync(FILE, '', { mode: 0o600, flag: 'wx' });
+  if (process.platform === 'win32') {
+    // Windows ignores the mode. Before the key is in it: no inherited rights, and only the user's own.
+    const system = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32');
+    const user = execFileSync(join(system, 'whoami.exe'), { encoding: 'utf8' }).trim();
+    execFileSync(join(system, 'icacls.exe'), [FILE, '/inheritance:r', '/grant:r', `${user}:F`], { stdio: 'ignore' });
+  }
+  writeFileSync(FILE, content);
 }
 
 function serve() {
@@ -172,12 +187,15 @@ function serve() {
       res.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify({ error: e instanceof Refusal ? e.message : 'Internal error.' }));
     });
   });
+  server.on('error', (e) => {
+    const { port } = e;
+    process.stderr.write(e.code === 'EADDRINUSE' ? `Port ${port} is in use. Is the companion running already? Otherwise choose another one with --port.\n` : `The companion cannot start: ${e.message}\n`);
+    process.exitCode = 1;
+  });
   // Only this computer, never the network.
   server.listen(Number(option('port', 4747)), '127.0.0.1', () => {
     const { port } = server.address();
-    mkdirSync(HOME, { recursive: true, mode: 0o700 });
-    writeFileSync(FILE, JSON.stringify({ port, key }), { mode: 0o600 });
-    chmodSync(FILE, 0o600); // the file may be there from before, with other rights
+    writeKey(JSON.stringify({ port, key }));
     process.stdout.write(`TALOS companion (prototype) on http://127.0.0.1:${port}\nEnter this in TALOS, code: ${code}\n`);
   });
 }

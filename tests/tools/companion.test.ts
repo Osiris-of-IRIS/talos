@@ -5,9 +5,9 @@
  * Covers TEST-AUTO-01.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { spawn, type ChildProcess } from 'node:child_process';
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { request } from 'node:http';
-import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -65,6 +65,7 @@ function openTab(answer: (r: { operation: string; args: unknown }) => unknown): 
 }
 
 beforeAll(async () => {
+  writeFileSync(join(home, 'companion.json'), 'from before, readable for all', { mode: 0o644 });
   program = spawn(process.execPath, [PROGRAM, 'serve', '--port', '0'], { env });
   await new Promise<void>((resolve, reject) => {
     let out = '';
@@ -88,7 +89,13 @@ afterAll(() => {
 
 describe('who may talk to it', () => {
   it('its key lies in a file only the user can read', () => {
-    expect(statSync(join(home, 'companion.json')).mode & 0o077).toBe(0);
+    const file = join(home, 'companion.json');
+    if (process.platform === 'win32') {
+      // One line per account that has rights: the user, and nobody by inheritance.
+      const rights = execFileSync('icacls', [file], { encoding: 'utf8' }).replace(file, '').split(/\r?\n/).filter((l) => /:\(/.test(l));
+      expect(rights).toHaveLength(1);
+      expect(rights[0]!.toLowerCase()).toContain(`${execFileSync('whoami', { encoding: 'utf8' }).trim().toLowerCase()}:(f)`);
+    } else expect(statSync(file).mode & 0o077).toBe(0);
     expect(key).not.toBe(code);
   });
 
@@ -170,6 +177,17 @@ describe('as an MCP server', () => {
     expect(answers.get(4)!.result).toMatchObject({ isError: true });
     expect(answers.get(5)!.error).toMatchObject({ code: -32601 });
   });
+});
+
+it('says so when its port is taken, and leaves the key of the running one alone', async () => {
+  const second = spawn(process.execPath, [PROGRAM, 'serve', '--port', String(port)], { env });
+  let said = '';
+  second.stderr.on('data', (d) => (said += d));
+  const exit = await new Promise((resolve) => second.on('close', resolve));
+  expect(exit).toBe(1);
+  expect(said).toContain(`Port ${port} is in use`);
+  expect(said).not.toContain('    at ');
+  expect((JSON.parse(readFileSync(join(home, 'companion.json'), 'utf8')) as { key: string }).key).toBe(key);
 });
 
 it('stops listening to guesses after ten wrong keys', async () => {
