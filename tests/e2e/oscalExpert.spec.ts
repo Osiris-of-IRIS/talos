@@ -15,7 +15,7 @@ test('compliance badges appear only for OSCAL experts', async ({ page }) => {
   await expect(page.getByTestId('compdef-item')).toHaveCount(1);
   await expect(page.getByTestId('compliance-badge')).toHaveCount(0);
 
-  await page.goto('/#/settings');
+  await page.goto('/#/settings?tab=views');
   await page.getByTestId('settings-oscal-expert').check();
   await page.goto('/#/component-definitions');
   await expect(page.getByTestId('compliance-badge')).toHaveAttribute('data-status', 'compliant');

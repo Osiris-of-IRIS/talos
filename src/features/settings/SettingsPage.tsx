@@ -2,7 +2,8 @@
 // default creator identity (ADR-0033 → ADR-0019's creator role in every new artifact), the SSP
 // `this-system` default component, and download/upload of all settings as one JSON file.
 // Language, theme and the SSP toggle apply at once (no reload); the creator fields are saved
-// explicitly because they are free text. Decision IDs: ADR-0041, ADR-0033, ADR-0012, ADR-0020.
+// explicitly because they are free text. The tab "Views" holds what decides how much is shown (ADR-0081).
+// Decision IDs: ADR-0041, ADR-0033, ADR-0012, ADR-0020, ADR-0081.
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -12,6 +13,7 @@ import {
 } from '@/data/userSettingsStore';
 import { downloadTextFile, readFileAsText } from '@/data/fileIo';
 import {
+  HOMEPAGE_VIEWS,
   SETTINGS_LANGUAGES,
   SETTINGS_THEMES,
   hasDefaultCreator,
@@ -20,6 +22,7 @@ import {
   type SettingsTheme,
 } from '@/models/userSettings';
 import { useI18n } from '@/shared/i18n';
+import { Tabs } from '@/shared/Tabs';
 import { useToast } from '@/shared/toast';
 import { useUserSettingsState } from '@/shared/useUserSettings';
 import { formatSettingsProblem } from '@/shared/settingsMessages';
@@ -147,16 +150,8 @@ export function SettingsPage() {
 
   if (!loaded) return <main>{t('common_loading')}</main>;
 
-  return (
-    <main data-testid="settings-page">
-      <p>
-        <Link to="/">← {t('app_title')}</Link>
-      </p>
-      <h1>⚙️ {t('settings_page_heading')}</h1>
-      <p>
-        <small>{t('settings_intro')}</small>
-      </p>
-
+  const general = (
+    <>
       <fieldset>
         <legend>{t('settings_appearance_legend')}</legend>
         <label className="md-field">
@@ -305,25 +300,6 @@ export function SettingsPage() {
       </fieldset>
 
       <fieldset>
-        <legend>{t('settings_expert_legend')}</legend>
-        <label>
-          <input
-            type="checkbox"
-            data-testid="settings-oscal-expert"
-            checked={settings.expert.showOscalDetails}
-            onChange={(e) => {
-              const showOscalDetails = e.target.checked;
-              void change((s) => ({ ...s, expert: { ...s.expert, showOscalDetails } }));
-            }}
-          />{' '}
-          {t('settings_expert_label')}
-        </label>
-        <p>
-          <small>{t('settings_expert_hint')}</small>
-        </p>
-      </fieldset>
-
-      <fieldset>
         <legend>{t('settings_file_legend')}</legend>
         <p>
           <small>{t('settings_file_hint')}</small>
@@ -361,6 +337,66 @@ export function SettingsPage() {
           </div>
         )}
       </fieldset>
+    </>
+  );
+  const views = (
+    <>
+      <fieldset>
+        <legend>{t('settings_homepage_legend')}</legend>
+        {HOMEPAGE_VIEWS.map((homepage) => (
+          <p key={homepage}>
+            <label>
+              <input
+                type="radio"
+                name="settings-homepage"
+                data-testid={`settings-homepage-${homepage}`}
+                checked={settings.views.homepage === homepage}
+                onChange={() => void change((s) => ({ ...s, views: { ...s.views, homepage } }))}
+              />{' '}
+              {t(`settings_homepage_${homepage}`)} <small>{t(`settings_homepage_${homepage}_hint`)}</small>
+            </label>
+          </p>
+        ))}
+      </fieldset>
+
+      <fieldset>
+        <legend>{t('settings_expert_legend')}</legend>
+        <label>
+          <input
+            type="checkbox"
+            data-testid="settings-oscal-expert"
+            checked={settings.expert.showOscalDetails}
+            onChange={(e) => {
+              const showOscalDetails = e.target.checked;
+              void change((s) => ({ ...s, expert: { ...s.expert, showOscalDetails } }));
+            }}
+          />{' '}
+          {t('settings_expert_label')}
+        </label>
+        <p>
+          <small>{t('settings_expert_hint')}</small>
+        </p>
+      </fieldset>
+    </>
+  );
+
+  return (
+    <main data-testid="settings-page">
+      <p>
+        <Link to="/">← {t('app_title')}</Link>
+      </p>
+      <h1>⚙️ {t('settings_page_heading')}</h1>
+      <p>
+        <small>{t('settings_intro')}</small>
+      </p>
+
+      <Tabs
+        ariaLabel={t('settings_tabs_aria')}
+        tabs={[
+          { id: 'general', label: t('settings_tab_general'), render: () => general },
+          { id: 'views', label: t('settings_tab_views'), render: () => views },
+        ]}
+      />
     </main>
   );
 }

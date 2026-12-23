@@ -23,8 +23,8 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
   applicable controls, lists of one SSP, tables that fit a phone, E2E of the catalog import.
 - [x] **4. Catalog page (S).** **Done** (ADR-0080, v0.37.0): star clusters with the number of controls, BSI's practices in the colour of their
   type, also in the starchart; the starchart opens from catalog and profile pages. TEST-CATSTAR-01…04.
-- [ ] **5. Landing page (S).** A large image and many equal cards, whatever the workspace holds.
-  - With data: the ring (from 1) and "continue where you left off". Empty: three clear first steps. Related: #14 (one entry step).
+- [x] **5. Homepage (L).** **Done** (ADR-0081, v0.38.0): the workflow in three steps, the state of the SSPs, a setting between them; the
+  example fetches its BSI documents; the environment as a zip. TEST-HOME-01/02, TEST-LAND-01…04, TEST-ENV-01…03.
 - [ ] **6. Finishing touches (S).**
   - Labels and fields aligned with space between them (e.g. SSP groups); the browser's file buttons styled (assets page).
   - One bronze icon set instead of mixed emoji; amends ADR-0011.
@@ -55,9 +55,9 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 - **Scope:** filter profile tailoring by Grundschutz++ `sec_level` and the Threats, with modal verb (MUSS/SOLLTE/KANN) and effort as secondary filters.
 - **PO decisions:** Q9.
 
-### [ ] #14 Assistant entry step and required remarks (S–M)
+### [ ] #14 Required remarks (S)
 - **Scope:**
-  - One entry step routes the user to the right assistant (B.1).
+  - (done with the homepage, ADR-0081: the entry step to the right assistant, B.1)
   - `metadata.remarks` is required where the mission statement asks for it.
 
 - [ ] Show what changed in a newer published version (M), from ADR-0046. **Mostly done with #10a (ADR-0055):** the version dialog previews the changes; open: a preview before choosing to load, and the old and new wording side by side. Before "Update from the library" (or adopting a newer version), show what differs between the workspace copy and the library version: controls added, removed or retitled, and changed parameters; for profiles, changed selections. Lets the user judge the update before the ADR-0043 dialog replaces the content. Needs the library document loaded (cached, ADR-0039); compare by control id/label (ADR-0016).

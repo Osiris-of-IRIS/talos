@@ -4,43 +4,16 @@
  * `<EntitySearchField>` (a controlled form-field value), this is fire-and-forget — there's no
  * value to hold, typing just narrows a dropdown, and picking a result navigates straight to that
  * artifact's detail page and resets the box, ready for the next search.
- *
- * Catalogs have no per-item detail route (T-142's `/catalogs` is list-only), so a catalog result
- * routes to the list page instead of a `:uuid` detail path.
  */
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { documentPath } from '@/features/shared/documentPath';
 import { useI18n } from '@/shared/i18n';
 import { useEntitySearch, type ArtifactSearchData, type SearchItem } from '@/shared/useEntitySearch';
 import type { OscalArtifactType } from '@/models/oscalBase';
 import './globalSearch.css';
 
 const SEARCHABLE_TYPES: OscalArtifactType[] = ['catalog', 'componentDefinition', 'systemSecurityPlan', 'mappingCollection'];
-
-const TYPE_LABEL_KEY: Record<OscalArtifactType, string> = {
-  catalog: 'landing_feature_catalogs',
-  profile: 'landing_feature_profiles',
-  componentDefinition: 'landing_feature_component_definitions',
-  systemSecurityPlan: 'landing_feature_ssps',
-  assessmentPlan: 'landing_feature_assessment_plans',
-  assessmentResults: 'landing_feature_assessment_results',
-  planOfActionAndMilestones: 'landing_feature_poams',
-  mappingCollection: 'landing_feature_mappings',
-};
-
-function detailPathFor(data: ArtifactSearchData): string {
-  switch (data.type) {
-    case 'componentDefinition':
-      return `/component-definitions/${data.uuid}`;
-    case 'systemSecurityPlan':
-      return `/ssps/${data.uuid}`;
-    case 'mappingCollection':
-      return `/mappings/${data.uuid}`;
-    case 'catalog':
-    default:
-      return '/catalogs';
-  }
-}
 
 export function GlobalSearch() {
   const { t } = useI18n();
@@ -52,7 +25,7 @@ export function GlobalSearch() {
   function select(item: SearchItem) {
     setQuery('');
     setOpen(false);
-    navigate(detailPathFor(item.data as ArtifactSearchData));
+    navigate(documentPath((item.data as ArtifactSearchData).type, (item.data as ArtifactSearchData).uuid));
   }
 
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -116,7 +89,7 @@ export function GlobalSearch() {
                   }}
                 >
                   {item.title}
-                  <small> ({t(TYPE_LABEL_KEY[data.type])})</small>
+                  <small> ({t(`document_type_${data.type}`)})</small>
                 </li>
               );
             })

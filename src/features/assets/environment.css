@@ -1,0 +1,22 @@
+/* Progress of an environment's library documents (ADR-0081). */
+.environment-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  font-size: 0.92rem;
+}
+
+main > .environment-status {
+  margin-bottom: 1.5rem;
+}
+
+.environment-status:empty {
+  display: none;
+}
+
+.environment-status progress {
+  width: 9rem;
+  height: 0.5rem;
+  accent-color: var(--color-accent-bronze);
+}

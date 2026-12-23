@@ -1,0 +1,10 @@
+{
+  "format": "talos-library-documents",
+  "version": 1,
+  "documents": [
+    { "type": "catalog", "title": "Grundschutz++", "documentId": "ebe77c16-3ddc-42ce-8d53-eff5b6e23334" },
+    { "type": "component-definition", "title": "Passwortrichtlinie", "documentId": "4f91cd96-26fa-475b-9f59-32674a745671" },
+    { "type": "mapping-collection", "title": "ISO/IEC 27001 → Grundschutz++", "documentId": "66d43e94-2266-4dd2-8c4f-3f54ded3e6b6" },
+    { "type": "mapping-collection", "title": "IT-Grundschutz 2023 → Grundschutz++", "documentId": "103aeb34-8433-49dc-b015-63220e23da7e" }
+  ]
+}

@@ -61,13 +61,21 @@ export function ProfileCreationAssistantPage() {
   const sourceGate = useGatedSelection([...workspaceCatalogs, ...workspaceProfiles], sourcePick, 'profile-assistant-source');
 
   useEffect(() => {
+    // The answer can take a while; a page that was left has nothing to say any more.
+    let active = true;
     void loadTargetObjectCategories()
       .then((loaded) => {
+        if (!active) return;
         setCategoryRows(loaded.rows);
         const warning = upstreamWarningMessage(tRef.current, loaded);
         if (warning) showToast(warning, 'warning');
       })
-      .catch((e: unknown) => showToast(upstreamErrorMessage(tRef.current, e), 'error'));
+      .catch((e: unknown) => {
+        if (active) showToast(upstreamErrorMessage(tRef.current, e), 'error');
+      });
+    return () => {
+      active = false;
+    };
   }, [showToast]);
 
   // The assistant's draft is always a brand-new document (no edit mode) — seed the global

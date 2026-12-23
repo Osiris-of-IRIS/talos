@@ -4,7 +4,7 @@
  * and the by-id checklist path. Covers TEST-PROF-06.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { IDBFactory } from 'fake-indexeddb';
@@ -12,6 +12,8 @@ import { _resetDbForTests } from '@/data/db';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { updateUserSettings } from '@/data/userSettingsStore';
 import { ProfileCreationAssistantPage } from '@/features/profiles/ProfileCreationAssistantPage';
+import { loadTargetObjectCategories } from '@/data/targetObjectCategoryLoader';
+import { ToastProvider } from '@/shared/toast';
 import type { Profile } from '@/models/profile';
 import type { Catalog } from '@/models/catalog';
 
@@ -281,4 +283,18 @@ describe('target-object inclusion mode', () => {
     expect(screen.getByText('Standorte')).toHaveAttribute('data-state', 'none');
     expect(screen.getByTestId('target-object-match-count')).toHaveTextContent('0');
   });
+});
+
+it('says nothing about the categories once the page was left', async () => {
+  let fail: (error: Error) => void = () => {};
+  vi.mocked(loadTargetObjectCategories).mockReturnValueOnce(new Promise((_, reject) => (fail = reject)));
+  const page = (shown: boolean) => (
+    <ToastProvider>
+      <MemoryRouter>{shown && <ProfileCreationAssistantPage />}</MemoryRouter>
+    </ToastProvider>
+  );
+  const { rerender } = render(page(true));
+  rerender(page(false));
+  await act(async () => fail(new Error('offline')));
+  expect(screen.queryByTestId('toast')).not.toBeInTheDocument();
 });

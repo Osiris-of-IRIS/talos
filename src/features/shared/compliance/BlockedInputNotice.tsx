@@ -8,22 +8,10 @@ import { useI18n } from '@/shared/i18n';
 import { OSCAL_AUTHORING_VERSION } from '@/models/oscalBase';
 import { isBlockingIssue, type ComplianceReport } from '@/models/compliance';
 import type { StoredArtifact } from '@/data/db';
+import { documentPath } from '../documentPath';
 import { ComplianceIssueList } from './ComplianceIssueList';
 
 const NOTICE_ISSUE_LIMIT = 10;
-
-function routeFor(record: StoredArtifact): string {
-  switch (record.type) {
-    case 'profile':
-      return `/profiles/${record.uuid}`;
-    case 'componentDefinition':
-      return `/component-definitions/${record.uuid}`;
-    case 'systemSecurityPlan':
-      return `/ssps/${record.uuid}`;
-    default:
-      return '/catalogs';
-  }
-}
 
 interface Props {
   record: StoredArtifact;
@@ -50,7 +38,7 @@ export function BlockedInputNotice({ record, report, onDismiss }: Props) {
         </>
       )}
       <p>
-        <Link to={routeFor(record)} data-testid="input-blocked-open">
+        <Link to={documentPath(record.type, record.uuid)} data-testid="input-blocked-open">
           {t('gate_blocked_open', { title })}
         </Link>
         {onDismiss && (

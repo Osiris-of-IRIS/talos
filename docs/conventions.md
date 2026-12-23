@@ -99,6 +99,8 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
   (`src/models/artifactIdentity.ts`), always within one artifact type.
 
 ## UI
+- **A new feature** goes into the step it belongs to in `src/app/navigation.ts`; homepage and sidebar follow `[ADR-0081]`.
+  The read page of any document: `documentPath()`; its name: `document_type_<type>`.
 - **Canvas colours** come from CSS tokens (`readPalette` in `src/features/starchart/palette.ts`), never from code `[ADR-0075]`.
 - **A list of OSCAL documents** is an `<ArtifactListPage>` (`src/features/shared/artifactList/`); the page passes only what is special
   to its type. A share is a `<ProgressBar>`, rounded with `percentOf` `[ADR-0077]`.

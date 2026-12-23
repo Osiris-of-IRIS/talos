@@ -1,4 +1,4 @@
-// Asset-list upload + overview — the SSP-bootstrap assistant's input data. Decision IDs: ADR-0026, ADR-0027, ADR-0031, ADR-0042, ADR-0063.
+// Asset-list upload + overview — the SSP-bootstrap assistant's input data. Decision IDs: ADR-0026, ADR-0027, ADR-0031, ADR-0042, ADR-0063, ADR-0081.
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAssetsStore } from './store';
@@ -9,7 +9,9 @@ import { BulkActionsBar } from '@/features/shared/BulkActionsBar';
 import { Modal } from '@/shared/Modal';
 import { MissingLibraryCatalogs } from '@/features/shared/references/MissingLibraryCatalogs';
 import type { WorkspaceLoadMode } from '@/models/assetWorkspaceMerge';
-import type { ExampleLoadResult } from './exampleWorkspace';
+import { EnvironmentStatus } from './EnvironmentStatus';
+import { useEnvironmentStore } from './environmentStore';
+import { useEnvironmentActions } from './useEnvironmentActions';
 
 export function AssetsListPage() {
   const { t } = useI18n();
@@ -24,7 +26,6 @@ export function AssetsListPage() {
     load,
     importCsvTrio,
     importJson,
-    loadExample,
     clear,
     toggleSelected,
     selectAll,
@@ -38,8 +39,9 @@ export function AssetsListPage() {
   // Replace/merge choice for the example environment (ADR-0042); only asked when there is
   // something to replace or merge with.
   const [exampleDialogOpen, setExampleDialogOpen] = useState(false);
-  const [exampleBusy, setExampleBusy] = useState(false);
-  const [exampleLoads, setExampleLoads] = useState(0);
+  const environment = useEnvironmentActions();
+  const { phase, loads } = useEnvironmentStore();
+  const environmentInput = useRef<HTMLInputElement>(null);
   // Cross-page deep link (ADR-0031): an SSP detail page's inventory-item links here with
   // ?asset=<id> to jump straight to that one asset instead of re-searching the whole list.
   const assetFilter = searchParams.get('asset');
@@ -99,44 +101,16 @@ export function AssetsListPage() {
     }
   }
 
-  function exampleLoadedMessage(mode: WorkspaceLoadMode | 'fresh', r: ExampleLoadResult): string {
-    const { added, kept, reset } = r.documents;
-    const documents = t('assets_example_documents', { added: String(added), kept: String(kept), reset: String(reset) });
-    return `${assetsLoadedMessage(mode, r)} ${documents}`;
-  }
-
-  function assetsLoadedMessage(mode: WorkspaceLoadMode | 'fresh', r: ExampleLoadResult): string {
-    const count = String(r.workspace.assets.length);
-    const typeCount = String(r.workspace.assetTypes.length);
-    if (mode === 'fresh') return t('assets_example_loaded_fresh', { count, typeCount });
-    if (mode === 'replace') return t('assets_example_loaded_replace', { count, typeCount });
-    return t('assets_example_loaded_merge', {
-      added: String(r.assets.added),
-      typesAdded: String(r.assetTypes.added),
-      skipped: String(r.assets.skipped),
-      kept: String(r.assets.keptUserEdits),
-    });
-  }
-
-  async function runLoadExample(mode: WorkspaceLoadMode, fresh: boolean) {
+  function runLoadExample(mode: WorkspaceLoadMode, fresh: boolean) {
     setExampleDialogOpen(false);
-    setExampleBusy(true);
-    try {
-      const result = await loadExample(mode);
-      setExampleLoads((n) => n + 1);
-      showToast(exampleLoadedMessage(fresh ? 'fresh' : mode, result), 'success');
-    } catch (err) {
-      showToast(t('assets_example_load_failed', { detail: err instanceof Error ? err.message : String(err) }), 'error');
-    } finally {
-      setExampleBusy(false);
-    }
+    void environment.loadExample(mode, fresh);
   }
 
   function onLoadExample() {
     if (assets.length > 0 || assetTypes.length > 0) {
       setExampleDialogOpen(true);
     } else {
-      void runLoadExample('merge', true);
+      runLoadExample('merge', true);
     }
   }
 
@@ -188,14 +162,16 @@ export function AssetsListPage() {
         <button
           type="button"
           onClick={onLoadExample}
-          disabled={exampleBusy || loading}
+          disabled={environment.busy || loading}
           data-testid="assets-load-example"
         >
           ⭱ {t('assets_example_button')}
         </button>{' '}
         <small>{t('assets_example_hint')}</small>
       </p>
-      <MissingLibraryCatalogs refreshKey={exampleLoads} />
+      <EnvironmentStatus />
+      {/* While they are loaded anyway, there is nothing to import. */}
+      {phase === 'idle' && <MissingLibraryCatalogs refreshKey={loads} />}
 
       <Modal open={exampleDialogOpen} onClose={() => setExampleDialogOpen(false)} title={t('assets_example_dialog_title')}>
         <div data-testid="assets-example-dialog">
@@ -206,13 +182,13 @@ export function AssetsListPage() {
             })}
           </p>
           <p>
-            <button type="button" onClick={() => void runLoadExample('merge', false)} data-testid="assets-example-merge">
+            <button type="button" onClick={() => runLoadExample('merge', false)} data-testid="assets-example-merge">
               {t('assets_example_merge')}
             </button>{' '}
             <small>{t('assets_example_merge_hint')}</small>
           </p>
           <p>
-            <button type="button" onClick={() => void runLoadExample('replace', false)} data-testid="assets-example-replace">
+            <button type="button" onClick={() => runLoadExample('replace', false)} data-testid="assets-example-replace">
               {t('assets_example_replace')}
             </button>{' '}
             <small>{t('assets_example_replace_hint')}</small>
@@ -224,6 +200,31 @@ export function AssetsListPage() {
           </p>
         </div>
       </Modal>
+
+      <fieldset>
+        <legend>{t('environment_legend')}</legend>
+        <p>
+          <small>{t('environment_hint')}</small>
+        </p>
+        <button type="button" data-testid="environment-save" disabled={environment.busy} onClick={() => void environment.save()}>
+          ⭳ {t('environment_save')}
+        </button>{' '}
+        <button type="button" data-testid="environment-load" disabled={environment.busy} onClick={() => environmentInput.current?.click()}>
+          ⭱ {t('environment_load')}
+        </button>
+        <input
+          ref={environmentInput}
+          type="file"
+          accept=".zip,application/zip"
+          hidden
+          data-testid="environment-load-input"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (file) void environment.loadFile(file);
+          }}
+        />
+      </fieldset>
 
       <fieldset>
         <legend>{t('assets_upload_button')}</legend>

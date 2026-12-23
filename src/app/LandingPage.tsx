@@ -1,92 +1,76 @@
-// Landing hub (T-040). Decision IDs: ADR-0006, ADR-0010, ADR-0011, ADR-0012, ADR-0026, ADR-0029.
-// Cards are grouped by OSCAL layer; priority features (component-definitions, SSPs)
-// live in the implementation layer. Each active card carries its ADR-0011 symbol, a one-line
-// description, and either a workspace artifact count or contextual empty-state guidance
-// (ADR-0006) — a count of 0 is more useful as "how do I get started" than as a bare "0".
-import { useEffect } from 'react';
-import { useI18n } from '@/shared/i18n';
-import { useAssetsStore } from '@/features/assets/store';
-import { useArtifactCounts } from '@/features/shared/useArtifactCounts';
-import { navigationGroups, LAYER_TITLE_KEY, type FeatureCard } from './navigation';
-import { heroBackgroundUrl } from './heroBackground';
+// The homepage (ADR-0081): two doors into an empty workspace, then the workflow or the state of the SSPs. What needs the
+// documents themselves is loaded after the page is there (ADR-0074).
+// Decision IDs: ADR-0081, ADR-0006, ADR-0029, ADR-0066, ADR-0074.
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { countWorkspace, type WorkspaceSize } from '@/data/workspaceCounts';
+import { useEnvironmentStore } from '@/features/assets/environmentStore';
+import { logger } from '@/shared/logger';
+import { useUserSettingsState } from '@/shared/useUserSettings';
+import { HomeHero } from './home/HomeHero';
+import { homeView } from './home/homeView';
+import { SetupSteps } from './home/SetupSteps';
+import { StartDoors } from './home/StartDoors';
+import { Tour } from './home/Tour';
+import { Workflow } from './home/Workflow';
+import './home/home.css';
+
+const HomeState = lazy(() => import('./home/HomeState').then((m) => ({ default: m.HomeState })));
+const NextStepOfWorkspace = lazy(() => import('./home/NextStepCard').then((m) => ({ default: m.NextStepOfWorkspace })));
+const RecentDocuments = lazy(() => import('./home/RecentDocuments').then((m) => ({ default: m.RecentDocuments })));
+
+/** null until it is counted. `loads` changes when an environment was loaded on this page. */
+function useWorkspaceSize(loads: number): WorkspaceSize | null {
+  const [size, setSize] = useState<WorkspaceSize | null>(null);
+  useEffect(() => {
+    let active = true;
+    countWorkspace()
+      .catch((error: unknown) => {
+        logger.error('Workspace could not be counted', ['ADR-0081', 'ADR-0004'], { error: String(error) });
+        return { counts: {}, assets: 0 };
+      })
+      .then((counted) => active && setSize(counted));
+    return () => {
+      active = false;
+    };
+  }, [loads]);
+  return size;
+}
 
 export function LandingPage() {
-  const { t } = useI18n();
-  const { assets, load } = useAssetsStore();
-  const hasAssets = assets.length > 0;
-  const counts = useArtifactCounts();
+  const { settings, loaded } = useUserSettingsState();
+  const { loads, source } = useEnvironmentStore();
+  const size = useWorkspaceSize(loads);
+  const [started, setStarted] = useState(false);
+  if (!size || !loaded) return <main className="home" aria-busy="true" />;
 
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  function countOrHint(feature: FeatureCard) {
-    // Assets isn't an OSCAL artifact type (ADR-0026) — its count comes from the assets store
-    // already loaded above, not useArtifactCounts.
-    const count = feature.path === '/assets' ? assets.length : feature.artifactType ? counts[feature.artifactType] : undefined;
-    if (count === undefined) return null; // not applicable, or still loading
-    if (count === 0) {
-      return feature.emptyStateKey ? (
-        <span className="feature-card-hint" data-testid="feature-card-empty-hint">
-          {t(feature.emptyStateKey)}
-        </span>
-      ) : null;
-    }
-    return (
-      <span className="feature-card-count" data-testid="feature-card-count">
-        {t('landing_artifact_count', { count })}
-      </span>
-    );
-  }
-
+  const { counts, assets } = size;
+  const view = homeView(settings.views.homepage, counts, assets);
+  const expert = settings.expert.showOscalDetails;
+  const workflow = <Workflow size={size} compact={view !== 'path'} expert={expert} overview={view !== 'state'} />;
   return (
-    <main>
-      <header
-        className="landing-hero"
-        data-testid="landing-hero"
-        style={{ backgroundImage: `url(${heroBackgroundUrl()})` }}
-      >
-        <h1>{t('app_title')}</h1>
-        <p className="landing-tagline">{t('app_tagline')}</p>
-      </header>
-      {navigationGroups(hasAssets).map((group) => (
-        <section key={group.layer} data-layer={group.layer}>
-          <h2>{t(LAYER_TITLE_KEY[group.layer])}</h2>
-          <ul className="feature-cards">
-            {group.features.map((f) =>
-              f.disabled ? (
-                <li key={f.path} className="feature-card feature-card--disabled" data-testid="feature-card-disabled">
-                  <span className="feature-card-symbol" aria-hidden="true">
-                    {f.symbol}
-                  </span>
-                  <span className="feature-card-body">
-                    <span aria-disabled="true" title={f.disabledTitleKey ? t(f.disabledTitleKey) : undefined}>
-                      {t(f.titleKey)}
-                    </span>
-                    <span className="feature-card-desc">{t(f.descriptionKey)}</span>
-                  </span>
-                </li>
-              ) : (
-                <li key={f.path} className={`feature-card${f.priority ? ' priority' : ''}`}>
-                  <a href={`#${f.path}`}>
-                    <span className="feature-card-symbol" aria-hidden="true">
-                      {f.symbol}
-                    </span>
-                    <span className="feature-card-body">
-                      <span className="feature-card-title">
-                        {t(f.titleKey)}
-                        {f.priority ? <span className="priority-badge"> ★</span> : null}
-                      </span>
-                      <span className="feature-card-desc">{t(f.descriptionKey)}</span>
-                      {countOrHint(f)}
-                    </span>
-                  </a>
-                </li>
-              ),
-            )}
-          </ul>
-        </section>
-      ))}
+    <main className="home" data-view={view}>
+      <HomeHero large={view === 'start'} />
+      {view === 'start' && <StartDoors onStart={() => setStarted(true)} />}
+      {view !== 'start' && source === 'example' && <Tour focus={started} />}
+      {view === 'path' &&
+        (counts.systemSecurityPlan ? (
+          <Suspense fallback={<div className="home-card home-next" aria-busy="true" />}>
+            <NextStepOfWorkspace size={size} refreshKey={loads} />
+          </Suspense>
+        ) : (
+          <SetupSteps size={size} />
+        ))}
+      {view === 'state' && (
+        <Suspense fallback={<div className="home-state-loading" aria-busy="true" />}>
+          <HomeState size={size} refreshKey={loads} />
+        </Suspense>
+      )}
+      {workflow}
+      {view === 'path' && (
+        <Suspense>
+          <RecentDocuments refreshKey={loads} />
+        </Suspense>
+      )}
     </main>
   );
 }

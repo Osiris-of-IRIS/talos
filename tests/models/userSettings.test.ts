@@ -34,6 +34,7 @@ describe('defaults', () => {
       assessment: { currentForMonths: 12 },
       expert: { showOscalDetails: false },
       documents: { versioning: 'timestamp' },
+      views: { homepage: 'auto' },
     });
   });
 
@@ -59,6 +60,7 @@ describe('golden settings files', () => {
         assessment: { currentForMonths: 6 },
         expert: { showOscalDetails: true },
         documents: { versioning: 'autosemver' },
+        views: { homepage: 'path' },
       },
     });
   });
@@ -92,6 +94,7 @@ describe('golden settings files', () => {
       assessment: { currentForMonths: 12 },
       expert: { showOscalDetails: false },
       documents: { versioning: 'timestamp' },
+      views: { homepage: 'auto' },
     });
   });
 
@@ -257,5 +260,17 @@ describe('version strategy of new documents (ADR-0072)', () => {
     }
     const r = load({ versioning: 'manual', other: 1 });
     expect(r.ok && r.warnings.map((w) => w.path)).toEqual(['documents.other']);
+  });
+});
+
+describe('what the homepage shows (ADR-0081)', () => {
+  const load = (views: unknown) => validateUserSettings({ format: 'talos-user-settings', version: 1, views }, { source: 'file' });
+  it.each([[undefined, 'auto'], [{}, 'auto'], [{ homepage: 'state' }, 'state']] as const)('%o → %s', (views, expected) => {
+    const r = load(views);
+    expect(r.ok && r.settings.views.homepage).toBe(expected);
+  });
+  it.each([[{ homepage: 'circle' }, 'enum views.homepage'], ['x', 'type views']] as const)('%o is refused', (views, problem) => {
+    const r = load(views);
+    expect(!r.ok && r.errors.map((e) => `${e.code} ${e.path}`)).toEqual([problem]);
   });
 });

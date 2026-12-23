@@ -2,7 +2,8 @@
  * Settings page (ADR-0033 creator identity, ADR-0041 user settings module): loads/saves the
  * default creator identity, auto-generates + persists a stable uuid on first save, refuses a
  * malformed uuid with a localized error, clear button.
- * Covers TEST-SETTINGS-02.
+ * The tab "Views" holds the homepage and the OSCAL background (ADR-0081).
+ * Covers TEST-SETTINGS-02, TEST-SETTINGS-03.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
@@ -141,5 +142,17 @@ describe('SettingsPage — assessment currency (ADR-0060, PO Q5)', () => {
     await user.type(input, '0');
     expect(screen.getByTestId('settings-assessment-months-invalid')).toBeInTheDocument();
     expect(getUserSettings().assessment.currentForMonths).toBe(18);
+  });
+});
+
+describe('SettingsPage — views (ADR-0081)', () => {
+  it('chooses the homepage and the OSCAL background, at once', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByTestId('tab-views'));
+    expect(screen.getByRole('radio', { name: /^Automatic/ })).toBeChecked();
+    await user.click(screen.getByRole('radio', { name: /^The state/ }));
+    await user.click(screen.getByTestId('settings-oscal-expert'));
+    await waitFor(() => expect(getUserSettings()).toMatchObject({ views: { homepage: 'state' }, expert: { showOscalDetails: true } }));
   });
 });

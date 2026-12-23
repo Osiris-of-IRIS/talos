@@ -111,6 +111,10 @@
   color: var(--color-text-muted);
 }
 
+.app-sidebar-step {
+  color: var(--color-accent-bronze);
+}
+
 .app-sidebar-group ul {
   list-style: none;
   margin: 0;
@@ -631,181 +635,8 @@ p[role='status'] {
   font-weight: 600;
 }
 
-/* -------------------------------------------------------------------------- landing hub */
-/* Configurable hero background (ADR-0029, src/config.ts HERO_BACKGROUND) — a dark gradient
-   scrim keeps the title/tagline readable over any photo, in both themes. */
-.landing-hero {
-  position: relative;
-  text-align: center;
-  padding: 3.5rem 1.25rem;
-  margin: -1.75rem -1.25rem 1.75rem;
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  background-size: cover;
-  background-position: center;
-  overflow: hidden;
-}
-
-.landing-hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(10, 8, 4, 0.72) 0%, rgba(10, 8, 4, 0.55) 55%, rgba(10, 8, 4, 0.8) 100%);
-}
-
-.landing-hero h1,
-.landing-hero .landing-tagline {
-  position: relative;
-  z-index: 1;
-}
-
-.landing-hero h1 {
-  font-size: 2.1rem;
-  color: #fdf6e6;
-}
-
-.landing-hero h1::before {
-  opacity: 0.28;
-}
-
-.landing-tagline {
-  color: #e7ddc4;
-  margin-top: -0.5rem;
-}
-
 section + section {
   margin-top: 2rem;
-}
-
-.feature-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 0.9rem;
-  margin-top: 0.75rem;
-  list-style: none;
-  padding-left: 0;
-}
-
-.feature-cards .feature-card {
-  border-left-width: 4px;
-  border-radius: var(--radius);
-  background: var(--color-bg-elevated);
-  box-shadow: 0 1px 2px var(--color-shadow);
-  transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
-}
-
-.feature-cards .feature-card.priority {
-  border-left-width: 6px;
-}
-
-.feature-cards .feature-card a {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.65rem;
-  padding: 0.85rem 1rem;
-  text-decoration: none;
-  color: var(--color-text);
-}
-
-.feature-cards .feature-card:hover,
-.feature-cards .feature-card:focus-within {
-  transform: translateY(-1px);
-  box-shadow: 0 0 0 1px var(--color-accent-bronze-bright), 0 3px 10px var(--color-shadow);
-}
-
-.feature-cards .feature-card a:focus-visible {
-  outline: 2px solid var(--color-accent-bronze-bright);
-  outline-offset: 2px;
-}
-
-.feature-card-symbol {
-  font-size: 1.4rem;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.feature-card-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  min-width: 0;
-}
-
-.feature-card-title {
-  font-weight: 700;
-}
-
-.feature-card a:hover .feature-card-title,
-.feature-card a:focus-visible .feature-card-title {
-  text-decoration: underline;
-}
-
-.feature-card.priority .feature-card-title {
-  font-weight: 800;
-}
-
-.feature-card-desc {
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-  font-weight: 400;
-}
-
-.feature-card-count {
-  font-size: 0.78rem;
-  color: var(--color-accent-bronze);
-  font-weight: 600;
-  margin-top: 0.15rem;
-}
-
-.feature-card-hint {
-  font-size: 0.78rem;
-  color: var(--color-text-muted);
-  font-style: italic;
-  font-weight: 400;
-  margin-top: 0.15rem;
-}
-
-.priority-badge {
-  color: var(--color-accent-bronze);
-}
-
-section[data-layer='Control'] .feature-card {
-  border-left-color: var(--color-catalog);
-}
-
-section[data-layer='Implementation'] .feature-card {
-  border-left-color: var(--color-impl);
-}
-
-section[data-layer='Assessment'] .feature-card {
-  border-left-color: var(--color-assessment);
-}
-
-section[data-layer='Data'] .feature-card {
-  border-left-color: var(--color-accent-bronze);
-}
-
-section[data-layer='Assistants'] .feature-card {
-  border-left-color: var(--color-impl);
-}
-
-/* Dashboard has no single ADR-0010 domain color of its own (it aggregates across layers) —
-   reuses the neutral bronze accent, same treatment as the Data layer, until T-400/401/402
-   settle whether it needs a dedicated one. */
-section[data-layer='Dashboard'] .feature-card {
-  border-left-color: var(--color-accent-bronze);
-}
-
-.feature-cards .feature-card--disabled {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.65rem;
-  padding: 0.85rem 1rem;
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.feature-cards .feature-card--disabled span {
-  pointer-events: none;
 }
 
 /* -------------------------------------------------------------------------- toast (T-035) */

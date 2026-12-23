@@ -33,6 +33,8 @@ hand-offs** (library fetch, external viewer).
   email and party uuid (personal data the user chose to export; the settings page says so);
   nothing leaves the device otherwise. Logs and metrics record problem codes and paths, never
   setting values.
+- **Environment zip (ADR-0081):** only `.json` entries are unpacked, at most 500 MB in total; every document takes the normal import
+  path. It contains all documents of the workspace, but no user settings.
 - **Untrusted OSCAL input:** uploads and BSI library files are parsed defensively and validated
   against the vendored 1.2.3 schemas; non-compliant content stays editable but cannot feed later
   workflow steps (compliance gate, ADR-0040).
