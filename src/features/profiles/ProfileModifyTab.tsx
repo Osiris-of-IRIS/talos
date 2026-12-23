@@ -3,7 +3,7 @@
 // the resolved set are listed and kept. Each control is shown as tailored (ADR-0050 §5): added parts
 // marked, removed items listed, unmatched alters warned about and logged.
 // Rows are collapsed: a resolved Grundschutz++ profile has ≈ 1,000 controls. Decision IDs:
-// ADR-0047, ADR-0050, ADR-0068, ADR-0032, ADR-0016, ADR-0038.
+// ADR-0047, ADR-0050, ADR-0068, ADR-0089, ADR-0032, ADR-0016, ADR-0038.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useI18n } from '@/shared/i18n';
 import { useExpandedSet } from '@/shared/useExpandedSet';
@@ -23,38 +23,18 @@ import { useParamLabels } from '@/features/shared/useParamLabels';
 import type { ControlTailoring, ModifyDiagnostic } from '@/models/profileModify';
 import type { ProfileEffectiveResolution } from '@/data/profileImportResolution';
 import {
-  addAlterPart,
-  addAlterRemove,
+  describeRemove,
   getSetParameterValues,
   removeAlter,
-  removeAlterAdd,
-  removeAlterRemove,
   setParameterValues,
   unresolvedTailoring,
 } from '@/models/profileTailoring';
-import type { Alter, AlterPosition, AlterRemove, Profile } from '@/models/profile';
+import type { Profile } from '@/models/profile';
 import type { Control, Parameter, Part } from '@/models/control';
 import { Icon } from '@/shared/icon/Icon';
 import { Field } from '@/shared/form/Field';
+import { AlterForms, AlterList, type Update } from './AlterEditor';
 import { ProfileAssessment } from './ProfileAssessment';
-
-type Update = (fn: (p: Profile) => Profile) => void;
-
-const REMOVE_KINDS = [
-  ['by-id', 'byId'],
-  ['by-name', 'byName'],
-  ['by-class', 'byClass'],
-] as const;
-const POSITIONS: AlterPosition[] = ['starting', 'ending', 'before', 'after'];
-
-function describeRemove(r: AlterRemove): string {
-  if (r.byId) return `by-id: ${r.byId}`;
-  if (r.byName) return `by-name: ${r.byName}`;
-  if (r.byClass) return `by-class: ${r.byClass}`;
-  if (r.byItemName) return `by-item-name: ${r.byItemName}`;
-  if (r.byNs) return `by-ns: ${r.byNs}`;
-  return '—';
-}
 
 function ParamRow({
   param,
@@ -108,162 +88,6 @@ function ParamRow({
         />
       )}
     </li>
-  );
-}
-
-function AlterList({ alters, update }: { alters: Alter[]; update?: Update }) {
-  const { t } = useI18n();
-  return (
-    <ul>
-      {alters.flatMap((a) => [
-        ...(a.removes ?? []).map((r, i) => (
-          <li key={`${a.controlId}-r-${i}`} data-testid="alter-remove-item">
-            <Icon name="close" /> {t('alter_remove_label')} {describeRemove(r)}{' '}
-            {update && (
-              <button
-                type="button"
-                data-testid="alter-remove-delete"
-                onClick={() => update((p) => removeAlterRemove(p, a.controlId, i))}
-              >
-                <Icon name="delete" /> {t('common_remove')}
-              </button>
-            )}
-          </li>
-        )),
-        ...(a.adds ?? []).map((ad, i) => (
-          <li key={`${a.controlId}-a-${i}`} data-testid="alter-add-item">
-            <Icon name="add" /> {t('alter_add_label')} {ad.position ?? 'ending'}
-            {ad.byId && <> {ad.byId}</>}:{' '}
-            {(ad.parts ?? []).map((pt, k) => (
-              <span key={k}>
-                <code>{pt.name}</code> {pt.title && <MarkupView value={pt.title} />}{' '}
-                {pt.prose && <MarkupView value={pt.prose} />}
-              </span>
-            ))}
-            {Boolean(ad.params?.length || ad.props?.length || ad.links?.length || ad.title) && (
-              <small> {t('alter_add_more')}</small>
-            )}{' '}
-            {update && (
-              <button
-                type="button"
-                data-testid="alter-add-delete"
-                onClick={() => update((p) => removeAlterAdd(p, a.controlId, i))}
-              >
-                <Icon name="delete" /> {t('common_remove')}
-              </button>
-            )}
-          </li>
-        )),
-      ])}
-    </ul>
-  );
-}
-
-function AlterForms({ controlId, update }: { controlId: string; update: Update }) {
-  const { t } = useI18n();
-  const [kind, setKind] = useState<(typeof REMOVE_KINDS)[number][0]>('by-name');
-  const [removeValue, setRemoveValue] = useState('');
-  const [position, setPosition] = useState<AlterPosition>('ending');
-  const [byId, setById] = useState('');
-  const [name, setName] = useState('');
-  const [title, setTitle] = useState('');
-  const [prose, setProse] = useState('');
-  const needsById = position === 'before' || position === 'after';
-
-  return (
-    <div className="alter-forms">
-      <p>
-        <select
-          aria-label={t('alter_remove_kind_aria')}
-          data-testid="alter-remove-kind"
-          value={kind}
-          onChange={(e) => setKind(e.target.value as typeof kind)}
-        >
-          {REMOVE_KINDS.map(([k]) => (
-            <option key={k} value={k}>
-              {k}
-            </option>
-          ))}
-        </select>{' '}
-        <input
-          aria-label={t('alter_remove_value_aria')}
-          data-testid="alter-remove-value"
-          value={removeValue}
-          onChange={(e) => setRemoveValue(e.target.value)}
-        />{' '}
-        <button
-          type="button"
-          data-testid="alter-remove-add"
-          disabled={!removeValue.trim()}
-          onClick={() => {
-            const key = REMOVE_KINDS.find(([k]) => k === kind)![1];
-            update((p) => addAlterRemove(p, controlId, { [key]: removeValue }));
-            setRemoveValue('');
-          }}
-        >
-          <Icon name="close" /> {t('alter_remove_add')}
-        </button>
-      </p>
-      <p>
-        <select
-          aria-label={t('alter_add_position_aria')}
-          data-testid="alter-add-position"
-          value={position}
-          onChange={(e) => setPosition(e.target.value as AlterPosition)}
-        >
-          {POSITIONS.map((pos) => (
-            <option key={pos} value={pos}>
-              {pos}
-            </option>
-          ))}
-        </select>{' '}
-        {needsById && (
-          <input
-            aria-label={t('alter_add_by_id_aria')}
-            placeholder="by-id"
-            data-testid="alter-add-by-id"
-            value={byId}
-            onChange={(e) => setById(e.target.value)}
-          />
-        )}{' '}
-        <input
-          aria-label={t('alter_add_name_aria')}
-          placeholder={t('alter_add_name_placeholder')}
-          data-testid="alter-add-name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />{' '}
-        <input
-          aria-label={t('alter_add_title_aria')}
-          placeholder={t('alter_add_title_placeholder')}
-          data-testid="alter-add-title"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-        <br />
-        <textarea
-          aria-label={t('alter_add_prose_aria')}
-          data-testid="alter-add-prose"
-          value={prose}
-          onChange={(e) => setProse(e.target.value)}
-        />{' '}
-        <button
-          type="button"
-          data-testid="alter-add-submit"
-          disabled={!name.trim() || (needsById && !byId.trim())}
-          onClick={() => {
-            update((p) =>
-              addAlterPart(p, controlId, { position, byId, part: { name, title, prose } }),
-            );
-            setName('');
-            setTitle('');
-            setProse('');
-          }}
-        >
-          <Icon name="add" /> {t('alter_add_submit')}
-        </button>
-      </p>
-    </div>
   );
 }
 
@@ -450,7 +274,7 @@ export function ProfileModifyTab({ profile, resolution, update, setParametersEdi
                   aria-expanded={isOpen}
                   onClick={() => expanded.toggle(id)}
                 >
-                  {isOpen ? '▾' : '▸'} {getControlHeadline(control)}{' '}
+                  {isOpen ? '▾' : '▸'} {getControlHeadline(resolution.controlsById.get(id) ?? control)}{' '}
                   <small>
                     ·{' '}
                     {t('modify_control_counts', {

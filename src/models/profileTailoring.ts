@@ -2,7 +2,7 @@
  * Profile tailoring helpers behind the profile Groups and Modify tabs (ADR-0047 §6, amends
  * ADR-0032 §1/§5/§6). Pure and immutable: each helper returns a new profile and never mutates its
  * input. They never write an empty array or an empty `modify`, so every result stays valid against
- * the NIST 1.2.3 profile schema (ADR-0040). Decision IDs: ADR-0047, ADR-0032, ADR-0040.
+ * the NIST 1.2.3 profile schema (ADR-0040). Decision IDs: ADR-0047, ADR-0032, ADR-0040, ADR-0088, ADR-0089.
  *
  * Group paths are index paths into `merge.custom.groups` (`[0, 2]` = third sub-group of the first
  * group). Cost: every helper clones the profile once — O(size of the profile) per edit, the same as
@@ -20,7 +20,7 @@ import type {
   Profile,
   ProfileGroup,
 } from './profile';
-import { BSI_PROPERTY_NS } from './bsiFindings';
+import { BSI_PROPERTY_NS, isBsiNamespace } from './bsiFindings';
 
 const clone = <T>(v: T): T => structuredClone(v);
 
@@ -46,6 +46,19 @@ function withStructure(merge: Merge | undefined, structure: MergeStructure): Mer
  * as it is; TALOS never sets one (in 1.2.3 `combine` must be an empty object). */
 export function setMergeStructure(profile: Profile, structure: MergeStructure): Profile {
   return { ...clone(profile), merge: withStructure(profile.merge, structure) };
+}
+
+/** A profile that describes itself with BSI's properties also says how it is structured (`chapters-structure`, ADR-0088). Any
+ * other profile, and one that says it already, is returned as it is. */
+export function describeStructure(profile: Profile): Profile {
+  const props = profile.metadata.props ?? [];
+  if (!profile.merge || !props.some((p) => isBsiNamespace(p.ns))) return profile;
+  const value = getMergeStructure(profile).toUpperCase();
+  const isStructure = (p: { name: string; ns?: string }) => p.name === 'chapters-structure' && isBsiNamespace(p.ns);
+  if (props.find(isStructure)?.value === value) return profile;
+  const next = clone(profile);
+  next.metadata.props = [...props.filter((p) => !isStructure(p)), { name: 'chapters-structure', value, ns: BSI_PROPERTY_NS }];
+  return next;
 }
 
 // ---------------------------------------------------------------- custom groups
@@ -209,7 +222,21 @@ function alterOf(profile: Profile, controlId: string): Alter {
   return alter;
 }
 
-/** Adds one remove (the editor sets exactly one of by-id / by-name / by-class); blank values are ignored. */
+/** OSCAL's criteria of a `remove`, in the order they are shown. */
+export const REMOVE_CRITERIA = [
+  ['by-item-name', 'byItemName'],
+  ['by-id', 'byId'],
+  ['by-name', 'byName'],
+  ['by-class', 'byClass'],
+  ['by-ns', 'byNs'],
+] as const;
+
+/** All criteria of a remove, as OSCAL writes them. */
+export function describeRemove(r: AlterRemove): string {
+  return REMOVE_CRITERIA.flatMap(([name, key]) => (r[key] ? [`${name}: ${r[key]}`] : [])).join(', ') || '—';
+}
+
+/** Adds one remove; several criteria must all apply (ADR-0089), blank ones are ignored. */
 export function addAlterRemove(profile: Profile, controlId: string, remove: AlterRemove): Profile {
   const cleaned: AlterRemove = {};
   for (const [k, v] of Object.entries(remove) as [keyof AlterRemove, string | undefined][]) {
@@ -229,24 +256,54 @@ export function removeAlterRemove(profile: Profile, controlId: string, index: nu
   return normalizeModify(next);
 }
 
-export interface AlterPartInput {
-  position: AlterPosition;
-  /** Only used for `before` / `after` (OSCAL: the part the new one is placed next to). */
-  byId?: string;
-  part: { name: string; title?: string; prose?: string };
+/** Something to add to a control (ADR-0089). `byId` names the part it goes into (`starting`, `ending`) or the part or parameter it
+ * goes next to (`before`, `after`). */
+export type AlterItemInput = { byId?: string } & (
+  | { kind: 'part'; position: AlterPosition; name: string; title?: string; prose?: string }
+  | { kind: 'param'; position: AlterPosition; id: string; label?: string }
+  | { kind: 'prop'; position: 'starting' | 'ending'; name: string; value: string; ns?: string }
+  | { kind: 'link'; position: 'starting' | 'ending'; href: string; rel?: string; text?: string }
+  /** Replaces the title of the control or part. */
+  | { kind: 'title'; title: string }
+);
+
+/** OSCAL `token`: how names and ids are written. */
+const TOKEN = /^[\p{L}_][\p{L}\p{N}.\-_]*$/u;
+const URI = /^[a-zA-Z][a-zA-Z0-9+.-]+:\S+$/;
+
+/** `value` without surrounding blanks and without empty entries. */
+function filled<T extends Record<string, string | undefined>>(value: T): T {
+  return Object.fromEntries(Object.entries(value).flatMap(([k, v]) => (v?.trim() ? [[k, v.trim()]] : []))) as T;
 }
 
-/** Adds one part at a position. A part without a name is refused (OSCAL requires it). */
-export function addAlterPart(profile: Profile, controlId: string, input: AlterPartInput): Profile {
-  const name = input.part.name.trim();
-  if (!name) return profile;
-  const part: NonNullable<AlterAdd['parts']>[number] = { name };
-  if (input.part.title?.trim()) part.title = input.part.title.trim();
-  if (input.part.prose?.trim()) part.prose = input.part.prose;
-  const add: AlterAdd = { position: input.position };
-  if ((input.position === 'before' || input.position === 'after') && input.byId?.trim())
-    add.byId = input.byId.trim();
-  add.parts = [part];
+/** The OSCAL `add` for an input; undefined while something required is missing or malformed. */
+export function alterAddOf(input: AlterItemInput): AlterAdd | undefined {
+  const byId = input.byId?.trim();
+  if (byId && !TOKEN.test(byId)) return undefined;
+  const at = byId ? { byId } : {};
+  if (input.kind === 'title') return input.title.trim() ? { ...at, title: input.title.trim() } : undefined;
+  if (!byId && (input.position === 'before' || input.position === 'after')) return undefined;
+  const place = { position: input.position, ...at };
+  switch (input.kind) {
+    case 'part':
+      return TOKEN.test(input.name.trim()) ? { ...place, parts: [filled({ name: input.name, title: input.title, prose: input.prose })] } : undefined;
+    case 'param':
+      return TOKEN.test(input.id.trim()) ? { ...place, params: [filled({ id: input.id, label: input.label })] } : undefined;
+    case 'prop': {
+      const prop = filled({ name: input.name, value: input.value, ns: input.ns });
+      return TOKEN.test(prop.name ?? '') && prop.value && (!prop.ns || URI.test(prop.ns)) ? { ...place, props: [prop] } : undefined;
+    }
+    case 'link': {
+      const link = filled({ href: input.href, rel: input.rel, text: input.text });
+      return link.href && !/\s/.test(link.href) && (!link.rel || TOKEN.test(link.rel)) ? { ...place, links: [link] } : undefined;
+    }
+  }
+}
+
+/** Adds one item; an input that is not complete changes nothing. */
+export function addAlterItem(profile: Profile, controlId: string, input: AlterItemInput): Profile {
+  const add = alterAddOf(input);
+  if (!add) return profile;
   const next = clone(profile);
   (alterOf(next, controlId).adds ??= []).push(add);
   return normalizeModify(next);

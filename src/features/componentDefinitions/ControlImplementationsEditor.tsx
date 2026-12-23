@@ -1,5 +1,5 @@
 /**
- * Editor for a component's control-implementations → implemented-requirements → set-parameters.
+ * Editor for the control-implementations of a component or capability → implemented-requirements → set-parameters.
  * Source-driven pickers (T-142, extended to profiles by T-205): `source` picks a workspace
  * catalog *or* profile, `control-id` and `set-parameter.param-id` are entity-search typeaheads
  * (ADR-0013, `EntitySearchField` in `items` mode) seeded from the resolved source's own control set
@@ -44,7 +44,6 @@ import type { Parameter } from '@/models/control';
 import type { BackMatter } from '@/models/oscalBase';
 import type {
   ControlImplementation,
-  DefinedComponent,
   ImplementedRequirement,
   SetParameter,
 } from '@/models/componentDefinition';
@@ -52,9 +51,12 @@ import { Icon } from '@/shared/icon/Icon';
 import { IconButton } from '@/shared/icon/IconButton';
 import { Field } from '@/shared/form/Field';
 
-interface Props {
-  value: DefinedComponent;
-  onChange: (next: DefinedComponent) => void;
+/** What has control-implementations: a component or a capability (ADR-0089). */
+type ImplementsControls = { controlImplementations?: ControlImplementation[] };
+
+interface Props<T extends ImplementsControls> {
+  value: T;
+  onChange: (next: T) => void;
   /** Workspace catalog index for source/control/param pickers (T-142); null while loading. */
   catalogIndex?: CatalogIndex | null;
   /** The owning artifact's back-matter, for source resolution (item 5, ADR-0024). */
@@ -170,7 +172,7 @@ export function SetParameterRow({
   );
 }
 
-export function ControlImplementationsEditor({
+export function ControlImplementationsEditor<T extends ImplementsControls>({
   value,
   onChange,
   catalogIndex,
@@ -180,7 +182,7 @@ export function ControlImplementationsEditor({
   sourceMarker,
   sourceNotice,
   onBindSource,
-}: Props) {
+}: Props<T>) {
   const { t } = useI18n();
   const cis = value.controlImplementations ?? [];
   // Only an id the document came with is called removed, not one being typed (as in the SSP editor).
@@ -197,7 +199,7 @@ export function ControlImplementationsEditor({
       }))
     : [];
 
-  function update(mutator: (c: DefinedComponent) => void) {
+  function update(mutator: (c: ImplementsControls) => void) {
     const next = structuredClone(value);
     mutator(next);
     onChange(next);

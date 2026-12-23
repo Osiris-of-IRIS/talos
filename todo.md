@@ -77,19 +77,19 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 - [ ] **Bootstrap warnings in the language files (S).** The generators' warnings are English only (`planBuilders.ts`, `generateBsi.ts`, `generateNist.ts`, `generateSingleSystem.ts`,
   `informationTypes.ts`): make them codes with parameters, so that the rules of ADR-0085 cover the texts. Part of the localization sweep below.
 
-**Order and answers** (PO, 2026-12-23): v0.43.0 BSI data model (without changing the TALOS namespace of ADR-0045: BSI will relax its rule), duplicate ids and
+**Order and answers** (PO, 2026-12-23): v0.43.0 (done) BSI data model (without changing the TALOS namespace of ADR-0045: BSI will relax its rule), duplicate ids and
 `oscal-version` (rest of "validator's rules"), capability editor, OSCAL alters · v0.44.0 notifications (opt-in, POA&M deadlines, only while TALOS is open),
 architecture view (relations of assets by import and small editor; older environment zips need not load) · v0.45.0 AI and assessment tools: prototype and threat model
 first, then a new approval (Claude Code and Codex through a local companion, Ollama directly; proposals only; one documented format).
 
 ### older, please check before implementing
 - [x] **Cull ADR mentions from the frontend (S).** **Done** (ADR-0052, ADR-0083, v0.40.0): the texts explain, a guard keeps ids out. TEST-TERMS-01.
-- [ ] **Capability editor for component-definitions (S–M).** Accepted 2026-12-13. Edit `capabilities` (name, description, incorporates-components, control-implementations) on the editor's Capabilities tab, which is read-only today (ADR-0047 §7).
-- [ ] **Cover the rest of OSCAL alters in the Modify editor (S).** Accepted 2026-12-13. Removes by item name / namespace; adds with params, props, links and title (kept read-only today, ADR-0047 §6).
+- [x] **Capability editor for component-definitions (S–M).** **Done** (ADR-0089, v0.43.0). TEST-CDEF-CAP-01.
+- [x] **Cover the rest of OSCAL alters in the Modify editor (S).** **Done** (ADR-0089, v0.43.0). TEST-TAILOR-01/02.
 - [x] **Owner action: protect `main`.** **Done** (seen on GitHub 2026-12-22): `main` requires Static, Unit, E2E and Build (ADR-0048 §4).
 - [x] **Parameters (L).** **Done** (ADR-0051; PR A v0.4.0 rendering, PR B v0.5.0 SSP editing; PO answers 2026-12-13 Q1–Q7, full OSCAL support): full statements with items and markup; param precedence by-component → requirement → param values (catalog/profile) → choices (nested params) → label; constraints and guidelines; SSP by-components set open params (dropdown / checkboxes / text), profile values read-only; out-of-range values are a compliance warning; SSP read page shows each by-component's statement. TEST-PARAM-01/02, TEST-SSPPARAM-01/02, TEST-SSPPARAM-E2E-01.
-- [ ] Reuse the validator's rules (M). TALOS's open "metaschema constraints" item overlaps BSIs published checks (allowed prop names, id uniqueness, released oscal-version). A shared rule file, or running the same checks in a Web Worker, avoids two tools disagreeing on what is valid.
-- [ ] BSI published its data model documentation in https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/datamodel and a json overlay schema in https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/schemas. Check the documentation for things we (1) need to update in existing features and (2) suggest possible new features / enhancements to existing features based on them. (3) We should use the overlay schema for validation when importing BSI OSCAL artifacts. Make sure we always use their latest version.
+- [x] **Reuse the validator's rules (M).** **Done** (ADR-0061 names and namespaces; ADR-0088, v0.43.0: ids that occur twice, released OSCAL versions). TEST-TALOSRULE-03, TEST-VER-01.
+- [x] **BSI's data model.** **Done** (ADR-0088, v0.43.0): scope fields, structure, reference catalog; overlay on import since ADR-0061. TEST-SCOPE-01/02.
 
 ## Backlog / Tech Debt
 

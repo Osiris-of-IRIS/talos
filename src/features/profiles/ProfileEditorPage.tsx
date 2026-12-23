@@ -7,6 +7,8 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { saveProfile } from '@/data/saveProfile';
+import { describeStructure } from '@/models/profileTailoring';
+import { PROFILE_SCOPE } from '@/models/scopeProps';
 import { MetadataEditor } from '@/features/shared/MetadataEditor';
 import { BackMatterEditor } from '@/features/shared/BackMatterEditor';
 import { EntitySearchField } from '@/shared/EntitySearchField';
@@ -218,7 +220,7 @@ export function ProfileEditorPage() {
     if (!current || !current.metadata.title.trim()) return;
     setSaving(true);
     try {
-      const toSave = structuredClone(current);
+      const toSave = structuredClone(describeStructure(current));
       if (isNew) {
         stampNew(toSave);
         await repo().create({
@@ -533,7 +535,7 @@ export function ProfileEditorPage() {
 
       <ArtifactTabs
         type="profile"
-        metadata={() => <MetadataEditor artifact={draft} onChange={update} scopeFields />}
+        metadata={() => <MetadataEditor artifact={draft} onChange={update} scopeFields={PROFILE_SCOPE} />}
         backMatter={() => <BackMatterEditor artifact={draft} onChange={update} />}
         backMatterCount={draft.backMatter?.resources?.length ?? 0}
         tabs={[

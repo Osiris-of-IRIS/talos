@@ -14,6 +14,7 @@
  *     whose param (resolved through the import profile and the workspace catalogs) has choices
  *     must use them, and only one for `how-many: one`. Silent when the profile or its catalogs are
  *     not in the workspace.
+ *  4. Ids that occur twice, except in resolved catalogs (ADR-0088) — a WARNING, in `duplicateIds.ts`: it reads the export document itself.
  *
  * Pure: the caller (src/data/complianceCheck.ts) supplies the workspace documents. Pointers address
  * the export document (`buildExportDocument`), so the UI labels them like schema issues.
@@ -45,7 +46,9 @@ export type TalosRuleCode =
   | 'reference-library'
   | 'reference-ambiguous'
   | 'param-value-not-a-choice'
-  | 'param-too-many-values';
+  | 'param-too-many-values'
+  | 'uuid-duplicate'
+  | 'id-duplicate';
 
 export interface TalosRuleFinding {
   /** JSON pointer into the export document. */
@@ -65,6 +68,8 @@ export interface TalosRuleContext {
 
 /** The workspace types the rules for a document of `type` look at. */
 export function ruleContextTypes(type: OscalArtifactType): readonly OscalArtifactType[] {
+  // A catalog that shares its document-id with a profile is that profile resolved (ADR-0088).
+  if (type === 'catalog') return ['profile'];
   // The param-value rule resolves the baseline's controls (ADR-0051 §7).
   return type === 'systemSecurityPlan' ? [...REFERENCED_TYPES[type], 'catalog'] : REFERENCED_TYPES[type];
 }

@@ -1,9 +1,9 @@
-// BSI's scope properties in the metadata editor, and a document's review status as text (ADR-0069). A field
+// BSI's scope properties in the metadata editor, and a document's review status as text (ADR-0069, ADR-0088). A field
 // is written when it is left, and only if it changed: older spellings stay until someone edits them.
-// Decision IDs: ADR-0069, ADR-0012.
-import { useId, useState } from 'react';
+// Decision IDs: ADR-0069, ADR-0088, ADR-0012.
+import { useId, useState, type ReactNode } from 'react';
 import { useI18n } from '@/shared/i18n';
-import { SCOPE_FIELDS, TARGET_AUDIENCES, getReviewStatus, getScope, type ScopeField } from '@/models/scopeProps';
+import { TARGET_AUDIENCES, getReviewStatus, getScope, type ScopeField } from '@/models/scopeProps';
 import type { Prop } from '@/models/oscalBase';
 import { Field } from '@/shared/form/Field';
 import { OptionalMark } from '@/shared/form/OptionalMark';
@@ -47,11 +47,17 @@ function ScopeInput({ field, value, onChange }: { field: ScopeField; value: stri
 export function ScopeFields({
   props,
   onChange,
+  fields,
   optional,
+  children,
 }: {
   props: readonly Prop[] | undefined;
   onChange: (field: ScopeField, value: string) => void;
+  /** Those BSI allows for the type of document. */
+  fields: readonly ScopeField[];
   optional?: boolean;
+  /** More fields of the scope. */
+  children?: ReactNode;
 }) {
   const { t } = useI18n();
   const headingId = useId();
@@ -62,9 +68,10 @@ export function ScopeFields({
         <strong>{t('md_scope_heading')}</strong> {optional && <OptionalMark />}
       </p>
       <div className="fields">
-      {SCOPE_FIELDS.map((field) => (
+      {fields.map((field) => (
         <ScopeInput key={field} field={field} value={getScope(props, field)} onChange={(v) => onChange(field, v)} />
       ))}
+      {children}
       </div>
       {status && (
         <p data-testid="md-review-status">

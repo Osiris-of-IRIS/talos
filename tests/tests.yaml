@@ -20,6 +20,8 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0089 # capabilities and all alters
+  - ADR-0088 # BSI's data model
   - ADR-0087 # SSP groups made by the bootstrap assistant
   - ADR-0086 # required and optional fields in the profile assistant
   - ADR-0085 # plain language
@@ -1738,6 +1740,33 @@ suites:
     status: implemented
     feature: ASST-002
     adr_refs: [ADR-0001, ADR-0037, ADR-0053, ADR-0087]
+
+  - id: TEST-TALOSRULE-03
+    title: "Ids that occur twice are a warning, except in resolved catalogs, which are recognised by document-id, path or NIST's markers"
+    file: tests/data/duplicateIds.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0040, ADR-0088]
+
+  - id: TEST-CDEF-CAP-01
+    title: "Capabilities: add, edit, remove, components, valid OSCAL, unknown content kept; reference catalog"
+    file: tests/features/capabilitiesEditor.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-001
+    adr_refs: [ADR-0001, ADR-0047, ADR-0088, ADR-0089]
+
+  - id: TEST-CDEF-CAP-E2E-01
+    title: "E2E: a capability of two components; a control tailored by title and kind of item, scope of the profile"
+    file: tests/e2e/capabilities.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: IMPL-001
+    adr_refs: [ADR-0001, ADR-0088, ADR-0089]
 
   - id: TEST-REF-01
     title: "Shared reference resolver (pure, real BSI shapes + bundled index): tiers document-id, root uuid, path (relative rlink vs. library path, BSI raw URL, file name), title; workspace before library; ambiguity listed; media-type narrows profile/catalog sharing a document-id; external and unresolved"

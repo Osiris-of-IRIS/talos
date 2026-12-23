@@ -34,6 +34,7 @@ const TWO_MEANINGS: Record<string, string> = {
   merge: 'A tab (Zusammenführung) and a button (Zusammenführen).',
   anforderung: 'German for "control" and for "requirement", as BSI writes it.',
   anforderungen: 'As above.',
+  parameter: 'German has one form for one and for several.',
   'set-parameter': 'German has one form for one and for several.',
 };
 

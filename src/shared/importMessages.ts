@@ -12,6 +12,7 @@ type T = (key: string, params?: TranslateParams) => string;
 const WARNING_KEYS: Record<ImportWarning['code'], string> = {
   'oscal-version-missing': 'import_warning_oscal_version_missing',
   'oscal-version-other': 'import_warning_oscal_version_other',
+  'oscal-version-unknown': 'import_warning_oscal_version_unknown',
 };
 
 const ERROR_KEYS: Record<OscalVersionError['code'], string> = {

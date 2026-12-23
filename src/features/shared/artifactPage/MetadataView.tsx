@@ -6,10 +6,10 @@ import { MarkupView } from '@/shared/MarkupView';
 import { useI18n } from '@/shared/i18n';
 import { formatVersionDate } from '@/models/publishedVersion';
 import { getDocumentKeywords, getDocumentLanguage } from '@/models/documentProps';
-import { SCOPE_FIELDS, getReviewStatus, getScope } from '@/models/scopeProps';
+import { SCOPE_FIELDS, getReferenceCatalog, getReviewStatus, getScope } from '@/models/scopeProps';
 import { ReviewStatus } from '@/features/shared/ScopeFields';
 import type { Origin } from '@/data/db';
-import type { Link, Metadata, Prop } from '@/models/oscalBase';
+import type { BackMatter, Link, Metadata, Prop } from '@/models/oscalBase';
 import { Icon } from '@/shared/icon/Icon';
 
 export function PropsTable({ props, testId }: { props: Prop[]; testId?: string }) {
@@ -56,12 +56,13 @@ export function LinkList({ links, testId }: { links: Link[]; testId?: string }) 
   );
 }
 
-/** `uuid`, `origin`: of the document, for its own page. */
-export function MetadataView({ metadata, uuid, origin }: { metadata: Metadata; uuid?: string; origin?: Origin }) {
+/** `uuid`, `origin`, `backMatter`: of the document, for its own page. */
+export function MetadataView({ metadata, uuid, origin, backMatter }: { metadata: Metadata; uuid?: string; origin?: Origin; backMatter?: BackMatter }) {
   const { t, language } = useI18n();
   const docLanguage = getDocumentLanguage(metadata.props);
   const keywords = getDocumentKeywords(metadata.props);
   const scope = SCOPE_FIELDS.map((field) => ({ field, value: getScope(metadata.props, field) })).filter((s) => s.value);
+  const reference = getReferenceCatalog(metadata.props);
   const reviewStatus = getReviewStatus(metadata.props);
   const parties = metadata.parties ?? [];
   const partyName = (uuid: string) => {
@@ -119,6 +120,12 @@ export function MetadataView({ metadata, uuid, origin }: { metadata: Metadata; u
             <dd data-testid={`metadata-scope-${field}`}>{value}</dd>
           </Fragment>
         ))}
+        {reference && (
+          <>
+            <dt>{t('md_reference_catalog_label')}</dt>
+            <dd data-testid="metadata-reference-catalog">{backMatter?.resources?.find((r) => `#${r.uuid}` === reference)?.title ?? reference}</dd>
+          </>
+        )}
         {reviewStatus && (
           <>
             <dt>{t('mdv_review_status')}</dt>

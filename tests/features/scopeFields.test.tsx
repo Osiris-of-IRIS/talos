@@ -11,12 +11,13 @@ import { MetadataView } from '@/features/shared/artifactPage/MetadataView';
 import { createBlankProfile } from '@/features/profiles/blank';
 import { BSI_PROPERTY_NS } from '@/models/bsiFindings';
 import type { Profile } from '@/models/profile';
+import { COMPONENT_DEFINITION_SCOPE, PROFILE_SCOPE, type ScopeField } from '@/models/scopeProps';
 import type { Prop } from '@/models/oscalBase';
 
 // adr_refs: ["ADR-0069"]
 
 let current: Profile;
-function Host({ props, scope = true }: { props?: Prop[]; scope?: boolean }) {
+function Host({ props, scope = PROFILE_SCOPE }: { props?: Prop[]; scope?: readonly ScopeField[] | undefined }) {
   const [artifact, setArtifact] = useState<Profile>(() => {
     const blank = createBlankProfile();
     return { ...blank, metadata: { ...blank.metadata, props } };
@@ -40,6 +41,16 @@ describe('metadata editor', () => {
     ]);
   });
 
+  it('a profile also has security level and target objects; a component-definition must not (ADR-0088)', () => {
+    const { unmount } = render(<Host />);
+    expect(screen.getByLabelText(/^Security level/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Target objects/)).toBeInTheDocument();
+    unmount();
+    render(<Host scope={COMPONENT_DEFINITION_SCOPE} />);
+    expect(screen.getByLabelText(/^Product covered/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Security level/)).not.toBeInTheDocument();
+  });
+
   it('leaving a field unchanged changes nothing, not even an older spelling', async () => {
     const user = userEvent.setup();
     const props = [{ name: 'norm', value: 'A' }, { name: 'norm', value: 'B' }];
@@ -61,7 +72,7 @@ describe('metadata editor', () => {
     const { unmount } = render(<Host />);
     expect(screen.queryByTestId('md-review-status')).not.toBeInTheDocument();
     unmount();
-    render(<Host scope={false} />);
+    render(<Host scope={[]} />);
     expect(screen.queryByLabelText(/Target group/)).not.toBeInTheDocument();
   });
 });

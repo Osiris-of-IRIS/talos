@@ -37,7 +37,9 @@ export type ComplianceIssueCode =
   | 'reference-library'
   | 'reference-ambiguous'
   | 'param-value-not-a-choice'
-  | 'param-too-many-values';
+  | 'param-too-many-values'
+  | 'uuid-duplicate'
+  | 'id-duplicate';
 
 /** One path step below the document's wrapper key: an OSCAL JSON key or an array position. */
 export type IssuePathSegment = { key: string } | { index: number; hint?: string };

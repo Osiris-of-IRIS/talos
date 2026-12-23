@@ -4,6 +4,7 @@
  * arrays/objects are never written. Decision IDs: ADR-0047, ADR-0032, ADR-0040.
  * Covers TEST-TAILOR-01.
  */
+import { applyProfileModify } from '@/models/profileModify';
 import { describe, it, expect } from 'vitest';
 import {
   getMergeStructure,
@@ -21,7 +22,8 @@ import {
   getAlter,
   addAlterRemove,
   removeAlterRemove,
-  addAlterPart,
+  addAlterItem,
+  describeStructure,
   removeAlterAdd,
   unresolvedTailoring,
 } from '@/models/profileTailoring';
@@ -196,21 +198,10 @@ describe('alters', () => {
     expect(addAlterRemove(baseProfile(), 'ac-1', { byName: '  ' }).modify).toBeUndefined();
   });
 
-  it('adds a part at a position, by-id only for before/after', () => {
-    const p1 = addAlterPart(baseProfile(), 'ac-1', {
-      position: 'ending',
-      part: { name: 'guidance', prose: 'Do it.' },
-    });
-    const p2 = addAlterPart(p1, 'ac-1', {
-      position: 'after',
-      byId: 'ac-1_smt',
-      part: { name: 'item', title: 'Extra', prose: 'More.' },
-    });
-    const p3 = addAlterPart(p2, 'ac-1', {
-      position: 'starting',
-      byId: 'ignored',
-      part: { name: 'x', prose: '' },
-    });
+  it('adds a part at a position', () => {
+    const p1 = addAlterItem(baseProfile(), 'ac-1', { kind: 'part', position: 'ending', name: 'guidance', prose: 'Do it.' });
+    const p2 = addAlterItem(p1, 'ac-1', { kind: 'part', position: 'after', byId: 'ac-1_smt', name: 'item', title: 'Extra', prose: 'More.' });
+    const p3 = addAlterItem(p2, 'ac-1', { kind: 'part', position: 'starting', name: 'x', prose: '' });
     expect(getAlter(p3, 'ac-1')?.adds).toEqual([
       { position: 'ending', parts: [{ name: 'guidance', prose: 'Do it.' }] },
       {
@@ -225,9 +216,75 @@ describe('alters', () => {
 
   it('refuses a part without a name', () => {
     expect(
-      addAlterPart(baseProfile(), 'ac-1', { position: 'ending', part: { name: ' ', prose: 'x' } })
+      addAlterItem(baseProfile(), 'ac-1', { kind: 'part', position: 'ending', name: ' ', prose: 'x' })
         .modify,
     ).toBeUndefined();
+  });
+});
+
+describe('addAlterItem: everything OSCAL can add (ADR-0089)', () => {
+  const added = (...inputs: Parameters<typeof addAlterItem>[2][]) =>
+    getAlter(inputs.reduce((p, input) => addAlterItem(p, 'ac-1', input), baseProfile()), 'ac-1')?.adds;
+
+  it('a property, a link, a parameter and a title', () => {
+    expect(
+      added(
+        { kind: 'prop', position: 'ending', name: 'tags', value: 'a, b', ns: 'https://example.org/ns' },
+        { kind: 'link', position: 'starting', href: '#r1', rel: 'reference', text: 'Source' },
+        { kind: 'param', position: 'after', byId: 'ac-1_prm_1', id: 'p2', label: 'a period' },
+        { kind: 'title', title: 'New title' },
+      ),
+    ).toEqual([
+      { position: 'ending', props: [{ name: 'tags', value: 'a, b', ns: 'https://example.org/ns' }] },
+      { position: 'starting', links: [{ href: '#r1', rel: 'reference', text: 'Source' }] },
+      { position: 'after', byId: 'ac-1_prm_1', params: [{ id: 'p2', label: 'a period' }] },
+      { title: 'New title' },
+    ]);
+  });
+
+  it('into a part, at its start or end', () => {
+    expect(added({ kind: 'prop', position: 'ending', byId: 'ac-1_smt', name: 'x', value: 'y' }, { kind: 'title', byId: 'ac-1_smt', title: 'T' })).toEqual([
+      { position: 'ending', byId: 'ac-1_smt', props: [{ name: 'x', value: 'y' }] },
+      { byId: 'ac-1_smt', title: 'T' },
+    ]);
+  });
+
+  it.each([
+    ['a property without a value', { kind: 'prop', position: 'ending', name: 'x', value: ' ' }],
+    ['a property whose name is no token', { kind: 'prop', position: 'ending', name: 'two words', value: 'x' }],
+    ['a link without a target', { kind: 'link', position: 'ending', href: '' }],
+    ['a parameter whose id is no token', { kind: 'param', position: 'ending', id: '1p' }],
+    ['a namespace that is no URI', { kind: 'prop', position: 'ending', name: 'x', value: 'y', ns: 'my ns' }],
+    ['a place next to nothing', { kind: 'param', position: 'before', id: 'p' }],
+    ['a title of blanks', { kind: 'title', title: '  ' }],
+  ] as const)('refuses %s', (_n, input) => expect(added(input)).toBeUndefined());
+
+  it('the result applies: the resolved control has it all', () => {
+    const control = { id: 'ac-1', title: 'Policy', params: [{ id: 'ac-1_prm_1' }], parts: [{ id: 'ac-1_smt', name: 'statement' }] } as Control;
+    let p = addAlterItem(baseProfile(), 'ac-1', { kind: 'param', position: 'before', byId: 'ac-1_prm_1', id: 'p0' });
+    p = addAlterItem(p, 'ac-1', { kind: 'title', title: 'New' });
+    p = addAlterItem(p, 'ac-1', { kind: 'link', position: 'ending', byId: 'ac-1_smt', href: '#r1' });
+    const r = applyProfileModify(new Map([['ac-1', control]]), p.modify).controlsById.get('ac-1')!;
+    expect(r).toMatchObject({ title: 'New', params: [{ id: 'p0' }, { id: 'ac-1_prm_1' }], parts: [{ links: [{ href: '#r1' }] }] });
+  });
+});
+
+describe('describeStructure (ADR-0088)', () => {
+  const bsi = (name: string, value: string) => ({ name, value, ns: BSI_PROPERTY_NS });
+  const withProps = (props: Profile['metadata']['props']): Profile => {
+    const p = baseProfile();
+    return { ...p, metadata: { ...p.metadata, props } };
+  };
+  it('a profile that describes itself with BSI properties says how it is structured', () => {
+    const p = setMergeStructure(withProps([bsi('scope_product', 'X')]), 'flat');
+    expect(describeStructure(p).metadata.props).toEqual([bsi('scope_product', 'X'), bsi('chapters-structure', 'FLAT')]);
+    expect(describeStructure(setMergeStructure(describeStructure(p), 'custom')).metadata.props?.at(-1)).toEqual(bsi('chapters-structure', 'CUSTOM'));
+  });
+  it('any other profile stays as it is', () => {
+    const p = setMergeStructure(withProps([{ name: 'keywords', value: 'x', ns: 'https://osiris-of-iris.github.io/talos/ns' }]), 'flat');
+    expect(describeStructure(p)).toBe(p);
+    const done = describeStructure(setMergeStructure(withProps([bsi('scope_product', 'X')]), 'as-is'));
+    expect(describeStructure(done)).toBe(done);
   });
 });
 
@@ -257,11 +314,12 @@ describe('schema validity (ADR-0040)', () => {
     p = setGroupControls(p, [0, 0], ['ac-1']);
     p = setParameterValues(p, 'ac-1_prm_1', ['monthly']);
     p = addAlterRemove(p, 'ac-1', { byName: 'guidance' });
-    p = addAlterPart(p, 'ac-1', {
-      position: 'after',
-      byId: 'ac-1_smt',
-      part: { name: 'item', prose: 'Extra *text*.' },
-    });
+    p = addAlterItem(p, 'ac-1', { kind: 'part', position: 'after', byId: 'ac-1_smt', name: 'item', prose: 'Extra *text*.' });
+    for (const r of [{ byItemName: 'prop', byNs: 'https://example.org/ns' }, { byItemName: 'link' }]) p = addAlterRemove(p, 'ac-1', r);
+    p = addAlterItem(p, 'ac-1', { kind: 'prop', position: 'ending', byId: 'ac-1_smt', name: 'x', value: 'y', ns: 'https://example.org/ns' });
+    p = addAlterItem(p, 'ac-1', { kind: 'link', position: 'ending', href: 'https://example.org', text: 'See' });
+    p = addAlterItem(p, 'ac-1', { kind: 'param', position: 'after', byId: 'ac-1_prm_1', id: 'p2', label: 'a period' });
+    p = addAlterItem(p, 'ac-1', { kind: 'title', title: 'New' });
     const report = await checkArtifactCompliance('profile', p);
     expect(report.issues.filter((i) => i.source === 'schema')).toEqual([]);
   });

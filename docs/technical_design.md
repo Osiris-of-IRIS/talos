@@ -100,7 +100,7 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   errors into issues (JSON pointer, OSCAL path with numbered items + hints, reason code + params),
   `src/data/complianceCheck.ts` runs and memoizes checks, adds the **TALOS rules** on top of the
   schema (`src/data/talosRules.ts`: every import must name a document that can be found — an error, ADR-0067 §3; creator for every
-  model — a *warning* that never affects compliance or the gate; ADR-0040 §1a, PO 2026-12-05/06;
+  model and ids that occur twice, except in resolved catalogs (ADR-0088) — *warnings* that never affect compliance or the gate; ADR-0040 §1a, PO 2026-12-05/06;
   issues tagged `source: schema|talos` and `severity`), logs and counts them; the UI
   (`src/features/shared/compliance/`) renders badges, issue lists, the draft-export dialog and the
   blocked-input notice, all localized (`src/shared/complianceMessages.ts`). Uploads/adoptions are
@@ -328,10 +328,10 @@ flowchart LR
 - **Common artifact page** `[ADR-0047]`: every read page and editor is `<ArtifactPage>` /
   `<ArtifactTabs>` (`src/features/shared/artifactPage/`) — shared header, then tabs: Metadata first,
   Back-Matter last, the type's own between (catalog: Groups · Controls; profile: Imports · Groups ·
-  Modify; component-definition: Imports · Components · Capabilities; SSP: Import profile · System
+  Modify; component-definition: Imports · Components · Capabilities (edited, ADR-0089); SSP: Import profile · System
   characteristics · System implementation · Control implementation). Opens on Metadata; `?tab=<id>`
   deep-links; panels mount on first open and stay mounted. Profile Groups/Modify edit `merge` and
-  `modify` through the pure helpers in `src/models/profileTailoring.ts`.
+  `modify` through the pure helpers in `src/models/profileTailoring.ts`; all of OSCAL's alters `[ADR-0089]`.
 - **Cross-artifact references** `[ADR-0067]`: found by `src/data/referenceResolution.ts` (§ above). Open ones offer
   `<ResolveReferenceButton>` (adopt / choose / pick / upload / URL, with `exclude`/`admit` guards for cycles and the
   compliance gate; `src/features/shared/references/`), which binds the choice into the back-matter resource

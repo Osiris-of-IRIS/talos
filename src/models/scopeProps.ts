@@ -1,6 +1,6 @@
 /**
  * What a BSI document says about its scope — target group, norm, product — and its review status, all
- * metadata props (ADR-0069). TALOS reads every spelling BSI has used and writes today's name and
+ * metadata props (ADR-0069, ADR-0088). TALOS reads every spelling BSI has used and writes today's name and
  * namespace when a field is edited. The review status is only read (PO 2026-12-22). Pure.
  *
  * The library index generator (`tools/libraryLayout.mjs`, plain Node) has its own copy of the names;
@@ -9,14 +9,19 @@
 import type { Prop } from './oscalBase';
 import { BSI_PROPERTY_NS, isBsiNamespace } from './bsiFindings';
 
-export const SCOPE_FIELDS = ['targetAudience', 'norm', 'product'] as const;
+export const SCOPE_FIELDS = ['targetAudience', 'norm', 'product', 'securityLevel', 'targetObjects'] as const;
 export type ScopeField = (typeof SCOPE_FIELDS)[number];
+/** What BSI allows for each document type (ADR-0088). */
+export const PROFILE_SCOPE: readonly ScopeField[] = SCOPE_FIELDS;
+export const COMPONENT_DEFINITION_SCOPE: readonly ScopeField[] = ['targetAudience', 'norm', 'product'];
 
 /** Today's name first, then the ones BSI lists as outdated. */
 export const SCOPE_PROP_NAMES: Record<ScopeField, readonly [string, ...string[]]> = {
   targetAudience: ['scope_target_audience', 'scope-audience', 'target-audience'],
   norm: ['scope_implements_norm', 'scope-norm', 'norm'],
   product: ['scope_product', 'scope-product', 'product'],
+  securityLevel: ['scope_security_level'],
+  targetObjects: ['scope-target-objects'],
 };
 
 /** BSI's recommended target groups; any other text is fine. */
@@ -55,4 +60,17 @@ export function withScope(props: readonly Prop[] | undefined, field: ScopeField,
 /** BSI's `review-status`: `draft`, `in_review`, `approved`, or whatever else the document says. */
 export function getReviewStatus(props: readonly Prop[] | undefined): string | undefined {
   return props?.find((p) => p.name === 'review-status' && isBsiNamespace(p.ns) && p.value.trim() !== '')?.value.trim();
+}
+
+const isReferenceCatalog = (p: Prop) => p.name === 'scope' && isBsiNamespace(p.ns);
+
+/** A component-definition's `scope`: `#<uuid>` of the resource of the catalog it refers to. */
+export function getReferenceCatalog(props: readonly Prop[] | undefined): string | undefined {
+  return props?.find(isReferenceCatalog)?.value.trim() || undefined;
+}
+
+/** `props` with this reference catalog; '' removes it. */
+export function withReferenceCatalog(props: readonly Prop[] | undefined, href: string): Prop[] {
+  const rest = (props ?? []).filter((p) => !isReferenceCatalog(p));
+  return href ? [...rest, { name: 'scope', value: href, ns: BSI_PROPERTY_NS }] : rest;
 }
