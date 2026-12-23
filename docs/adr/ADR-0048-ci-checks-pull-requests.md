@@ -1,6 +1,6 @@
 # ADR-0048: CI Checks on Pull Requests and Branches, Shared with the Deploy Gate
 
-- **Status:** Approved — amended 2026-12-13 by ADR-0049 (Dependabot next to the report-only audit) and ADR-0074 (size check after the build)
+- **Status:** Approved — amended 2026-12-13 by ADR-0049 (Dependabot next to the report-only audit) and ADR-0074 (size check after the build); ADR-0092 (proposed) adds a job for its companion on Windows, macOS, Ubuntu and Debian
 - **Date:** 2026-12-13
 - **Deciders:** Product owner (backlog "Add sensible CI checks to github", plan approved 2026-12-13),
   engineering (job layout, timeouts, artifact names)

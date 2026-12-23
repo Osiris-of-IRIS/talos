@@ -28,7 +28,7 @@ Boundaries: **A** web pages ↔ companion, **B** other programs on the computer 
 | A3 | A form, which the browser does not ask about first | Only `application/json` | Tested |
 | A4 | A script injected into TALOS uses the connection | CSP `script-src 'self'`, sanitized texts (ADR-0009). Code is kept in memory only | In place |
 | B1 | Someone in the network calls it | Listens on 127.0.0.1 only | In place |
-| B2 | Another user of this computer | Key file is `0600`; ten wrong keys lock it for a minute | Tested; on Windows file rights are **open** |
+| B2 | Another user of this computer | Only the user can read the key file: mode `0600`, on Windows an access list without inherited rights. Root, system and administrators can read every file. Ten wrong keys lock it for a minute | Tested on each system |
 | B3 | **Another program takes the port first and plays companion**: the tab would answer it | Nothing yet. Companion has to prove that it knows the code before the tab answers | **Open, needed before release** |
 | B4 | A harmful program of the same user | Not preventable: it can read the browser's data as well | Accepted |
 | C1 | **SSPs and weaknesses go to Anthropic or OpenAI** when Claude Code or Codex reads them | Cannot be prevented, only decided: warning before connecting, and a choice of what may be read | **Open, needs a decision** |

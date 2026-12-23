@@ -57,9 +57,11 @@ describe('ci.yml', () => {
 
   it('the companion is tested on every system it is for (ADR-0092)', () => {
     const companion = job(ci, 'companion');
-    for (const system of ['ubuntu-latest', 'ubuntu-22.04', 'windows-latest', 'windows-11-arm', 'macos-latest', 'debian']) expect(companion, system).toContain(system);
+    for (const system of ['ubuntu-latest', 'ubuntu-22.04', 'windows-latest', 'windows-11-arm', 'macos-latest', 'macos-15-intel', 'debian']) expect(companion, system).toContain(system);
     expect(companion).toContain('run: npx vitest run tests/tools/companion.test.ts');
     expect(companion).toContain('fail-fast: false');
+    // It is no part of the page: a system GitHub has no machine for must not hold up a deploy.
+    expect(companion).toContain('if: ${{ !inputs.pages-artifact }}');
   });
 
   it('the dependency audit only reports', () => {

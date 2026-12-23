@@ -23,7 +23,12 @@ in the browser.
    proposal is outdated.
 5. **Results of a tool become an assessment of their own.** What was assessed before stays.
 6. **The format for tools** is the input of `propose_results`: plan, tool, and per control `control`, `state`, `evidence`, `date`.
-7. **Threats:** `docs/automation_threat_model.md`. Its open rows B3, B2 on Windows, C1, E2, E5 and G2 have to be closed for a release.
+7. **Threats:** `docs/automation_threat_model.md`. Its open rows B3, C1, E2, E5 and G2 have to be closed for a release.
+
+8. **Systems (PO):** Debian, Ubuntu, Windows 11, macOS. On Windows without WSL *(engineering)*: browser, Claude Code and Codex run there
+   natively, and one network and one home folder are simpler than two. Who has Claude Code or Codex inside WSL starts the companion there
+   too. It needs Node 20.19 or newer. CI tests it on Debian 12 and 13, Ubuntu 22.04 and latest, Windows 11, Windows Server and macOS
+   (Apple and Intel), but not before a deploy.
 
 ## The prototype
 
@@ -44,7 +49,8 @@ curl http://127.0.0.1:4747/operations/propose_results -H "Authorization: Bearer 
 ```
 
 **Tried:** Claude Code connects (its own health check); calls as an MCP server up to an accepted proposal, from an https page that
-Chromium treats as public. **Not tried:** a conversation with a real model, Codex, a real Ollama (a stand-in was used), Firefox, Windows.
+Chromium treats as public. **Not tried:** a conversation with a real model, Codex, a real Ollama (a stand-in was used), Firefox, WSL. On Windows and macOS the
+companion is tested, not together with a browser there.
 
 ## Alternatives
 
