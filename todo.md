@@ -43,6 +43,13 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 - [x] **Sidebar on phones (S).** **Done** with ADR-0082.
 - [x] **Keyboard focus after opening a group in the ring (S).** **Done** (ADR-0076 §6, v0.41.0): it was lost; it now stays in the ring, there and back. TEST-DASH-10/11.
 
+**Follow-ups from v0.41.0** (ADR-0076, ADR-0082, ADR-0084; accepted 2026-12-23, PO):
+
+- [ ] **Focus after the browser's "back" in the ring (S).** Opening a group and "All" keep the focus in the ring; "back" of the browser still loses it (ADR-0076 §6).
+- [ ] **Names that differ only in the middle (S).** Shortened in the middle, they can still look the same in the ring (ADR-0076 §3): keep the part that differs.
+- [ ] **Field hints outside `<Field>` (S).** Check the forms that do not use `<Field>` for hints a screen reader does not get (`aria-describedby`, ADR-0082).
+- [ ] **React version in the docs (S).** `docs/conventions.md` and `docs/technical_design.md` still say React 18 in places; the app runs on React 19 (ADR-0049).
+
 ## Medium Priority
 - [x] **Starchart.** **Done** (ADR-0075, v0.32.0): catalogs and profiles as galaxies, mappings and links between controls, from the mapping list and a mapping's page; PNG export. TEST-STAR-01…06.
 - [ ] automatically creating SSP groups: When using the SSP bootstrap assistant, automatically create or idempotently update fitting SSP groups:
