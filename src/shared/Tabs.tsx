@@ -5,6 +5,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { logger } from './logger';
+import { useTabStrip } from './useTabStrip';
 import './tabs.css';
 
 export interface TabItem {
@@ -37,6 +38,7 @@ export function Tabs({ tabs, ariaLabel, defaultTabId, accent, param = 'tab' }: T
   const [visited, setVisited] = useState<Set<string>>(() => new Set([active]));
   const tabRefs = useRef(new Map<string, HTMLButtonElement>());
   const warned = useRef<string | null>(null);
+  const strip = useTabStrip(active);
 
   useEffect(() => {
     if (!visited.has(active)) setVisited((v) => new Set(v).add(active));
@@ -83,7 +85,7 @@ export function Tabs({ tabs, ariaLabel, defaultTabId, accent, param = 'tab' }: T
 
   return (
     <div className="tabs" data-accent={accent}>
-      <div role="tablist" aria-label={ariaLabel} className="tabs-list">
+      <div ref={strip} role="tablist" aria-label={ariaLabel} className="tabs-list">
         {tabs.map((t, i) => {
           const selected = t.id === active;
           return (

@@ -94,6 +94,11 @@ The tab bar uses tokens only (ADR-0010 tiers): the selected tab is underlined in
 domain color (`--color-catalog`, `--color-profile`, `--color-impl`), hover/focus uses the bronze
 chrome (ADR-0020), symbols per ADR-0011. All labels come from the de/en files (ADR-0012).
 
+### 9. Tabs on a phone (PO, 2026-12-23)
+In a window of at most 720 px the tabs are one row that can be swiped; the six tabs of an SSP took five lines. The open tab is
+always brought into view, also from a link, and the row fades on the side where there is more. *(engineering)* Only the row moves,
+never the page (`useTabStrip`). A finger gets no scrollbar, a mouse does. Wider windows keep wrapping: nothing is hidden there.
+
 ## Consequences
 
 **Positive:** one layout and one loading path for every artifact; metadata and back-matter are

@@ -1,9 +1,10 @@
 /**
  * Generic accessible tabs with a deep-linkable `?tab=` parameter (ADR-0047 §2/§3).
+ * The strip of tabs that is wider than the window keeps the open tab in view (ADR-0047 §9).
  * Decision IDs: ADR-0047, ADR-0012. Covers TEST-TABS-01.
  */
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
@@ -159,5 +160,48 @@ describe('<Tabs>', () => {
     expect(screen.getByTestId('tab-back-matter')).toHaveFocus();
     await user.keyboard('{Home}');
     expect(screen.getByTestId('tab-metadata')).toHaveAttribute('aria-selected', 'true');
+  });
+});
+
+describe('a strip wider than the window (ADR-0047 §9)', () => {
+  // jsdom has no layout: three tabs of 200 px in a strip of 300 px.
+  const sizes: Record<string, (e: HTMLElement) => number> = {
+    offsetLeft: (e) => (e.role === 'tab' ? [...e.parentElement!.children].indexOf(e) * 200 : 0),
+    offsetWidth: (e) => (e.role === 'tab' ? 200 : 300),
+    clientWidth: () => 300,
+    scrollWidth: () => 600,
+  };
+  const original = Object.keys(sizes).map((name) => {
+    const owner = name.startsWith('offset') ? HTMLElement.prototype : Element.prototype;
+    return [owner, name, Object.getOwnPropertyDescriptor(owner, name)!] as const;
+  });
+  beforeEach(() => {
+    for (const [owner, name] of original) Object.defineProperty(owner, name, { configurable: true, get(this: HTMLElement) { return sizes[name]!(this); } });
+  });
+  afterEach(() => {
+    for (const [owner, name, descriptor] of original) Object.defineProperty(owner, name, descriptor);
+  });
+
+  it('shows the start, and that there is more at the end', () => {
+    renderTabs();
+    expect(screen.getByRole('tablist').scrollLeft).toBe(0);
+    expect(screen.getByRole('tablist')).toHaveAttribute('data-more', 'end');
+  });
+
+  it('brings the tab of a link into view, in the middle where there is room', () => {
+    renderTabs('/x?tab=controls');
+    expect(screen.getByRole('tablist').scrollLeft).toBe(150);
+    expect(screen.getByRole('tablist')).toHaveAttribute('data-more', 'start end');
+  });
+
+  it('follows the open tab, and the finger', async () => {
+    renderTabs();
+    await userEvent.click(screen.getByTestId('tab-back-matter'));
+    const strip = screen.getByRole('tablist');
+    expect(strip.scrollLeft).toBe(300);
+    expect(strip).toHaveAttribute('data-more', 'start');
+    strip.scrollLeft = 0;
+    fireEvent.scroll(strip);
+    expect(strip).toHaveAttribute('data-more', 'end');
   });
 });
