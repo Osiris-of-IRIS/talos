@@ -479,3 +479,15 @@
   status: "Implemented"
   linked_adr_ids: ["ADR-0092"]
   linked_test_ids: ["TEST-AUTO-01", "TEST-AUTO-02", "TEST-AUTO-03", "TEST-AUTO-04", "TEST-AUTO-05", "TEST-AUTO-06", "TEST-AUTO-E2E-01"]
+
+- id: PLAT-016
+  title: "Frequently asked questions"
+  user_story: "As a user, I want a short answer when I hesitate, so that I can go on."
+  acceptance_criteria:
+    - "Questions by category, in both languages; the search finds them by question, answer and further words."
+    - "A link leads to one question and opens it."
+    - "A few places in TALOS ask the question that comes up there and lead to its answer."
+    - "One question is about the security of the companion, with what it cannot protect from."
+  status: "Implemented"
+  linked_adr_ids: ["ADR-0093"]
+  linked_test_ids: ["TEST-FAQ-01", "TEST-FAQ-E2E-01"]

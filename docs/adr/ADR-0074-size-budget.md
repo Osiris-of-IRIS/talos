@@ -1,6 +1,7 @@
 # ADR-0074: Size Budget of the First Load
 
 - **Status:** Approved
+  — amended by ADR-0093 (texts of the FAQ in files of their own)
 - **Date:** 2026-12-22
 - **Deciders:** Product owner (budget, image limit, WebP with the originals kept), engineering (marked)
 - **Amends:** ADR-0012 (texts loaded per language), ADR-0029 (hero images), ADR-0048 (a CI check)

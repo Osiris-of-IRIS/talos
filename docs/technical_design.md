@@ -364,6 +364,7 @@ flowchart LR
 - **Ring (ADR-0076):** `posture.ts` (pure) turns coverage and assessment into segments (SSPs, above 24 SSP groups) and figures;
   `src/shared/ring/` draws them as SVG (`geometry.ts` pure, `AstrolabeRing.tsx`, `exportPng.ts`), without Recharts, so other
   pages can use it.
+- **FAQ (ADR-0093):** `src/features/faq/`: `entries.ts` (categories, order, links), texts in `src/locales/faq.{de,en}.json`, loaded with the page.
 - **Automation (ADR-0092):** `src/features/automation/`: `companion.ts` (handshake, connection) or `ollama.ts` → `operations.ts` (checks, reads through
   `visible.ts`) → `store.ts` (proposals, sharing; row `automation` in `settings`) → `accept.ts` (writes, with an entry in `metadata.revisions`).
   The companion: `tools/companion/`, made one file by `tools/companionFile.mjs`. For users: `docs/automation.md`.

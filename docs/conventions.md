@@ -111,6 +111,8 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
 - **Charts and drawings:** `chartStyle.ts` (dashboard) for tooltips and axes of Recharts, `src/shared/ring/` for a share of controls,
   `<PngExportMenu>` for "Save as PNG" `[ADR-0034, ADR-0076]`.
 - **Link to the starchart:** `<StarchartLink>`. **Colour of a BSI practice:** `practiceFocus()` and `--color-practice-*` `[ADR-0080]`.
+- **FAQ:** who changes behaviour searches `src/locales/faq.*.json` for it. New questions: `src/features/faq/entries.ts`. `<FaqHint>` only where
+  people hesitate or something can go wrong; at most six in the app `[ADR-0093]`.
 - **Programs** reach documents only through `runOperation`; what it reads comes from `visibleWorkspace`. A new operation goes into
   `operations.json`; one that writes is a proposal, and never deletes `[ADR-0092]`.
 - **Relations of assets** only through `relatedIds` and `withRelation`; what kind of thing an asset is: `kindResolver` `[ADR-0091]`.

@@ -28,6 +28,7 @@ const STATIC_ROUTES = [
   '/dashboard',
   '/architecture',
   '/automation',
+  '/faq',
   '/assessment-plans',
   '/assessment-plans/assistant',
   '/assessment-results',

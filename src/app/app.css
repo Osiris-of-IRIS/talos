@@ -56,6 +56,11 @@
   transform: translateY(-1px);
 }
 
+/* A question of the FAQ where it comes up (ADR-0093). */
+.faq-hint {
+  font-size: 0.875rem;
+}
+
 /* Programs connected or proposals waiting (ADR-0092). */
 .automation-status {
   width: auto;

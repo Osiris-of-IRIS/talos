@@ -61,6 +61,7 @@ const ICONS = {
   overdue: 'alarm-clock',
   update: 'circle-arrow-up',
   tip: 'lightbulb',
+  help: 'circle-question-mark',
   empty: 'folder-open',
   remarks: 'file-text',
   file: 'file',

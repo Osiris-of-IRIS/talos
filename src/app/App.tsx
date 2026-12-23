@@ -12,6 +12,7 @@ import { UpdateNotice } from './UpdateNotice';
 import { AutomationStatus } from '@/features/automation/AutomationStatus';
 import { NotificationWatch } from '@/features/notifications/NotificationWatch';
 import { Sidebar } from './Sidebar';
+import { FaqLink } from './FaqLink';
 import { SettingsLink } from './SettingsLink';
 import { LandingPage } from './LandingPage';
 import './app.css';
@@ -53,6 +54,7 @@ const MappingsListPage = page(() => import('@/features/mappings/MappingsListPage
 const MappingDetailPage = page(() => import('@/features/mappings/MappingDetailPage'), 'MappingDetailPage');
 const StarchartPage = page(() => import('@/features/starchart/StarchartPage'), 'StarchartPage');
 const AutomationPage = page(() => import('@/features/automation/AutomationPage'), 'AutomationPage');
+const FaqPage = page(() => import('@/features/faq/FaqPage'), 'FaqPage');
 const ArchitecturePage = page(() => import('@/features/architecture/ArchitecturePage'), 'ArchitecturePage');
 const DashboardPage = page(() => import('@/features/dashboard/DashboardPage'), 'DashboardPage');
 
@@ -72,6 +74,7 @@ export function App() {
               <div className="app-content">
                 <div className="app-topbar">
                   <AutomationStatus />
+                  <FaqLink />
                   <SettingsLink />
                   <LanguageSwitcher />
                   <ThemeToggle />
@@ -115,6 +118,7 @@ export function App() {
                       <Route path="/bootstrap" element={<BootstrapAssistantPage />} />
                       <Route path="/settings" element={<SettingsPage />} />
                       <Route path="/automation" element={<AutomationPage />} />
+                      <Route path="/faq" element={<FaqPage />} />
                       <Route path="/architecture" element={<ArchitecturePage />} />
                       <Route path="/dashboard" element={<DashboardPage />} />
                     </Routes>

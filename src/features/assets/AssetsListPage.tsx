@@ -11,6 +11,7 @@ import { StackableTable, StackCell, StackRow } from '@/features/shared/Stackable
 import { MissingLibraryCatalogs } from '@/features/shared/references/MissingLibraryCatalogs';
 import type { WorkspaceLoadMode } from '@/models/assetWorkspaceMerge';
 import { FileField } from '@/shared/form/FileField';
+import { FaqHint } from '@/features/faq/FaqHint';
 import { Icon } from '@/shared/icon/Icon';
 import { EnvironmentStatus } from './EnvironmentStatus';
 import { useEnvironmentStore } from './environmentStore';
@@ -205,7 +206,7 @@ export function AssetsListPage() {
       <fieldset>
         <legend>{t('environment_legend')}</legend>
         <p>
-          <small>{t('environment_hint')}</small>
+          <small>{t('environment_hint')}</small> <FaqHint about="data-lost" />
         </p>
         <button type="button" data-testid="environment-save" disabled={environment.busy} onClick={() => void environment.save()}>
           <Icon name="download" /> {t('environment_save')}

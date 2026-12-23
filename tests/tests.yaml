@@ -20,6 +20,7 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0093 # FAQ
   - ADR-0092 # automation
   - ADR-0091 # architecture view
   - ADR-0090 # browser notifications
@@ -1878,6 +1879,24 @@ suites:
     status: implemented
     feature: AUTO-001
     adr_refs: [ADR-0001, ADR-0092]
+
+  - id: TEST-FAQ-01
+    title: "FAQ: every question in both languages and plain German, working links, search, one open answer, few hints"
+    file: tests/features/faq.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-016
+    adr_refs: [ADR-0001, ADR-0093, ADR-0085]
+
+  - id: TEST-FAQ-E2E-01
+    title: "E2E: from a hint to its answer, search in both languages"
+    file: tests/e2e/faq.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-016
+    adr_refs: [ADR-0001, ADR-0093]
 
   - id: TEST-REF-01
     title: "Shared reference resolver (pure, real BSI shapes + bundled index): tiers document-id, root uuid, path (relative rlink vs. library path, BSI raw URL, file name), title; workspace before library; ambiguity listed; media-type narrows profile/catalog sharing a document-id; external and unresolved"

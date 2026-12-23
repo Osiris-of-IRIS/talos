@@ -1,6 +1,7 @@
 // Connect AI clients and tools: the companion, and Ollama straight from the page (ADR-0092). Decision IDs: ADR-0092, ADR-0085.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { FaqHint } from '@/features/faq/FaqHint';
 import { Field } from '@/shared/form/Field';
 import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/icon/Icon';
@@ -81,6 +82,7 @@ function Companion() {
               <a href={`${import.meta.env.BASE_URL}${FILE}`} download={FILE} data-testid="automation-download">
                 <Icon name="download" /> {FILE}
               </a>
+              <FaqHint about="companion-safe" />
               <details>
                 <summary>{t('auto_checksum')}</summary>
                 <code className="automation-checksum">{__COMPANION_SHA256__}</code>

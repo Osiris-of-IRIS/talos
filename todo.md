@@ -58,6 +58,7 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 - [x] **Architecture view (L).** **Done** (ADR-0091, v0.44.0): relations of assets, buildings with what is in them, state of the SSPs, what depends on an asset, where data is. TEST-ARCH-01/02.
 - [x] **Browser notifications (S–M).** **Done** (ADR-0090, v0.44.0): new release and overdue POA&M items, each once, opt-in. TEST-NOTIFY-01.
 - [x] **AI clients (L).** **Done** (ADR-0092, v0.45.0): Claude Code and Codex through a companion, Ollama directly; search, read, propose changes, plans, results and POA&Ms. No deleting. TEST-AUTO-01…05.
+- [x] **FAQ (S–M).** **Done** (ADR-0093, v0.46.0): 25 questions in six categories, search, five hints. TEST-FAQ-01.
 - [x] **Assessment tools (L).** **Done** (ADR-0092, v0.45.0): results over HTTP or as a file. TEST-AUTO-01/02/05.
 - [x] **KERN language (M).** **Done** (ADR-0085, v0.42.0): plain German with a guard test, people without a gender; English in spirit. TEST-LANG-01.
 
