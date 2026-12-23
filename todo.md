@@ -56,6 +56,7 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
       (1) check and update the implementation status and description on SSPs
       (2) check and update assessment results and POAM based on an existing assessment plan
       This can go into the automation tab in the app config.
+- [ ] KERN language: Add an ADR to use direct and process-oriented language, with the details taken from the KERN Design Recommendations: https://www.kern-ux.de/design-system/sprache_und_tonalitaet/. Then align existing language with these, especially in german.
 
 ### older, please check before implementing
 - [ ] **Capability editor for component-definitions (S–M).** Accepted 2026-12-13. Edit `capabilities` (name, description, incorporates-components, control-implementations) on the editor's Capabilities tab, which is read-only today (ADR-0047 §7).
