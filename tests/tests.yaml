@@ -20,6 +20,7 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0084 # OSCAL explained
   - ADR-0083 # terms written once
   - ADR-0082 # form fields, file fields, sidebar
   - ADR-0081 # homepage, environment with library documents
@@ -974,13 +975,22 @@ suites:
     adr_refs: [ADR-0001, ADR-0040, ADR-0061, ADR-0066]
 
   - id: TEST-EXPERT-02
-    title: "E2E: compliance badges appear after switching the OSCAL expert option on and survive a reload"
+    title: "E2E: compliance badges appear after switching the OSCAL expert option on and survive a reload; every document, tab and assistant is explained, also on a phone"
     file: tests/e2e/oscalExpert.spec.ts
     type: e2e
     runner: playwright
     status: implemented
     feature: PLAT-006
-    adr_refs: [ADR-0001, ADR-0066]
+    adr_refs: [ADR-0001, ADR-0066, ADR-0084]
+
+  - id: TEST-EXPERT-03
+    title: "OSCAL explanations: only with the option on, one per document, tab and assistant, tied to their field, names exist in the NIST schemas"
+    file: tests/features/oscalNotes.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-006
+    adr_refs: [ADR-0001, ADR-0066, ADR-0084]
 
   # ---- Landing page (PLAT-001) ----------------------------------------------------
   - id: TEST-LAND-01

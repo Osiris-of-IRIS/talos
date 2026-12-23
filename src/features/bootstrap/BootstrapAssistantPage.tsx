@@ -2,6 +2,7 @@
 // profile; a re-run asks whether to update or recreate. Decision IDs: ADR-0026, ADR-0053, ADR-0006.
 import { useCallback, useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { OscalNote } from '@/shared/OscalNote';
 import { useI18n } from '@/shared/i18n';
 import { Modal } from '@/shared/Modal';
 import { useToast } from '@/shared/toast';
@@ -208,6 +209,7 @@ export function BootstrapAssistantPage() {
       <p>
         <small>{t('bootstrap_intro')}</small>
       </p>
+      <OscalNote about="assistant_bootstrap" />
 
       {loading && <p>{t('common_loading')}</p>}
 

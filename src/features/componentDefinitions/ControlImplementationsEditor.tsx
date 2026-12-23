@@ -248,7 +248,7 @@ export function ControlImplementationsEditor({
         return (
         <fieldset key={ci.uuid} data-testid="control-implementation">
           <legend>{t('ci_legend')}</legend>
-          <Field label={t('ci_source_label')} hint={t('ci_source_hint')}>
+          <Field label={t('ci_source_label')} oscal="field_source" hint={t('ci_source_hint')}>
             <EntitySearchField
               dataTestId="ci-source"
               value={ci.source}

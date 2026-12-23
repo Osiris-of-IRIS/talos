@@ -1,6 +1,6 @@
 # ADR-0066: OSCAL Expert Option
 
-- **Status:** Approved — amended by ADR-0081 (background information in general)
+- **Status:** Approved — amended by ADR-0081 (background information in general), ADR-0084 (explanations beside documents, tabs, assistants and fields)
 - **Date:** 2026-12-21
 - **Deciders:** Product owner (todo "OSCAL expert option in settings"; plan and Q5–Q6 approved 2026-12-21)
 - **Amends:** ADR-0040 §5 (badges), ADR-0041 (one setting), ADR-0061 §5 (findings dialog and tab)
@@ -20,6 +20,7 @@ users and older settings files (the settings version stays 1: a missing key take
 |---|---|---|
 | Compliance badge: compliant, warnings, checking, unchecked | hidden | shown |
 | Compliance badge: **not compliant** | shown | shown |
+| Explanations of OSCAL (ADR-0081, ADR-0084) | hidden | shown |
 | "BSI rules" tab and the findings dialog after an import | hidden | shown |
 
 "Not compliant" stays because the compliance gate refuses such a document (ADR-0040 §6): without the badge

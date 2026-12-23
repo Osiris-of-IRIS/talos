@@ -222,7 +222,7 @@ export function SspControlImplementationEditor({
                     </p>
                     {(ir.byComponents ?? []).map((bc, bcIdx) => (
                       <div key={bc.uuid} className="collapsible-section form-box" data-testid="bc-row">
-                        <Field label={t('bc_component_label')}>
+                        <Field label={t('bc_component_label')} oscal="field_by_component">
                         <select
                           data-testid="bc-component-select"
                           aria-label={t('bc_component_label')}
@@ -259,7 +259,7 @@ export function SspControlImplementationEditor({
                           onChange={(v) => updateByComponent(irIdx, bcIdx, (b) => ({ ...b, description: v }))}
                         />
                         </Field>
-                        <Field label={t('bc_status_label')}>
+                        <Field label={t('bc_status_label')} oscal="field_implementation_status">
                         <select
                           data-testid="bc-status"
                           aria-label={t('bc_status_label')}

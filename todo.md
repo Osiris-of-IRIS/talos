@@ -33,16 +33,15 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 
 **Follow-ups from the finishing touches** (ADR-0082; accepted 2026-12-23, PO):
 
-- [ ] **Tabs on phones (S).** The six tabs of an SSP take five lines on a phone: one row that can be swiped, the open tab always in view.
-- [ ] **Asset table on phones (S).** The list of assets is wider than a phone and scrolls sideways: use `<StackableTable>` (ADR-0079).
-- [ ] **More OSCAL background (S–M).** The option in Settings › Views explains OSCAL on the homepage only: explain it in editors, document
-  pages and assistants too (what a field or document is for in OSCAL), off by default (ADR-0066, ADR-0081).
+- [x] **Tabs on phones (S).** **Done** (ADR-0047 §9, v0.41.0): one row that can be swiped, the open tab in view. TEST-TABS-01, TEST-LIST-03.
+- [x] **Asset table on phones (S).** **Done** (ADR-0079 §4, v0.41.0): blocks with their own "Select all". TEST-TABLE-01, TEST-LIST-03.
+- [x] **More OSCAL background (S–M).** **Done** (ADR-0084, v0.41.0): every document, tab and assistant and nine fields explained. TEST-EXPERT-02/03.
 
 **Follow-ups from the dashboard ring** (ADR-0076; accepted 2026-12-22, PO):
 
-- [ ] **Similar long names in the ring (S).** SSPs whose names start alike look the same once shortened: shorten in the middle.
+- [x] **Similar long names in the ring (S).** **Done** (ADR-0076 §3, v0.41.0): shortened in the middle. TEST-SHORTEN-01, TEST-DASH-10.
 - [x] **Sidebar on phones (S).** **Done** with ADR-0082.
-- [ ] **Keyboard focus after opening a group in the ring (S).** The ring is replaced, so the focus is probably lost (seen in the code, not tested): check, and keep it in the ring.
+- [x] **Keyboard focus after opening a group in the ring (S).** **Done** (ADR-0076 §6, v0.41.0): it was lost; it now stays in the ring, there and back. TEST-DASH-10/11.
 
 ## Medium Priority
 - [x] **Starchart.** **Done** (ADR-0075, v0.32.0): catalogs and profiles as galaxies, mappings and links between controls, from the mapping list and a mapping's page; PNG export. TEST-STAR-01…06.
@@ -50,7 +49,6 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
     (1) for NIST-style, create one group named after the catalog or profile attached and put all SSPs into that. then create a group per asset type and put all SSPs created or updated that are assigned to an asset with that asset type into the group.
     (2) for BSI-style, create one group per asset type and put all SSPs created or updated that are assigned to an asset with that asset type into the group. then create a group per target object root category (IT-Systeme, Anwendungen, etc.) and put all SSPs assigned to assets with that root into that group. Please also update the example data accordingly.
 - [ ] in https://osiris-of-iris.github.io/talos/#/profiles/assistant, align the edit fields in metadata section before remarks. group the scope fields together. clearly mark optional fields with (optional) (only title, remarks, responsible party and source are required).
-- [ ] **Cull ADR mentions from the frontend (S).** Accepted 2026-12-13 (PO), decision recorded in ADR-0052. Users should only see explanations, never decision-record ids. Scope found on 2026-12-13: 12 strings (6 per language) in `src/locales/{en,de}.json` — `md_links_hint` ("— ADR-0015") and the five `compliance_reason_creator_*` messages ("(warning, ADR-0019)"); no component renders an ADR id from code. Acceptance: (1) those texts explain instead of citing (e.g. "No creator assigned (warning). Assign a responsible party to the 'creator' role so readers know who is accountable for this document."; links hint: "external URLs are stored as back-matter resources and referenced from here"); (2) a guard test fails on `ADR-\d{4}`, `TEST-[A-Z]` or ticket ids (`T-\d{3}`) in the locale files and in rendered UI text (labels, `title`, `aria-*`, placeholders); (3) ADR-0052 joins `adr_coverage_required` with that test; (4) existing tests that assert the old wording are updated (`tests/shared/complianceMessages.test.ts`, `tests/features/componentDefinitions.test.tsx`, `tests/features/exportCompliance.test.tsx`, `tests/features/ssps.test.tsx`).
 - [ ] Organisational Architecture visualization (L): We save information about rooms, the systems in them, the applications on them, the network between them, the personel groups and the data. The goal is to create a beautiful visualization that users can use to explore their organizations architecture and their security stance (from SSP implementations and assessment results).   
 - [ ] use browser notification system to notify on
   (1) app updates

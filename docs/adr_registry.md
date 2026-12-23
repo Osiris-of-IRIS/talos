@@ -51,7 +51,7 @@ the order decisions were made.
 | [ADR-0044](adr/ADR-0044-native-implementation-status-and-talos-namespace.md) | Native OSCAL Implementation Status and TALOS-Namespaced Props (ticket #6) | Approved — amends ADR-0023 §2/§4, ADR-0026, ADR-0034, ADR-0037 | ADR-0044 |
 | [ADR-0045](adr/ADR-0045-document-language-and-keywords.md) | Document Language and Keywords — BSI Props Read in Any Namespace, Written in the TALOS Namespace | Approved — amends ADR-0039 (index fields), ADR-0040 (export normalization), ADR-0044 (two shared names) | ADR-0045 |
 | [ADR-0046](adr/ADR-0046-document-ids-and-published-versions.md) | Document-ids Matched by Identifier, RFC 9562 TALOS Ids, "Newer Version Published" | Approved — amends ADR-0043 §1/§3/§5, ADR-0039/ADR-0045 (index fields); amended by ADR-0078 (identity line) | ADR-0046 |
-| [ADR-0047](adr/ADR-0047-common-artifact-page-tabs.md) | Common Artifact Page with Tabs — Read Pages and Editors, Catalog Page, Profile Groups/Modify | Approved — amends ADR-0008, ADR-0028, ADR-0032; §6 amended by ADR-0050 (alters applied); amended by ADR-0078 (header); amended by ADR-0080 (Groups tab) | ADR-0047 |
+| [ADR-0047](adr/ADR-0047-common-artifact-page-tabs.md) | Common Artifact Page with Tabs — Read Pages and Editors, Catalog Page, Profile Groups/Modify | Approved — amends ADR-0008, ADR-0028, ADR-0032; §6 amended by ADR-0050 (alters applied); amended by ADR-0078 (header); amended by ADR-0080 (Groups tab); amended by ADR-0084 (OSCAL explained) | ADR-0047 |
 | [ADR-0048](adr/ADR-0048-ci-checks-pull-requests.md) | CI Checks on Pull Requests and Branches, Shared with the Deploy Gate | Approved — amends ADR-0002 (deploy reuses the CI gate); amended by ADR-0049 (Dependabot), ADR-0074 (size check) | ADR-0048 |
 | [ADR-0049](adr/ADR-0049-toolchain-upgrade-dependency-hygiene.md) | Toolchain Upgrade (Vite 8, Vitest 5, React Router 7) and Dependency Hygiene | Approved — amends ADR-0002, ADR-0048; amended 2026-12-13 (React 19, ESLint 10 batch) | ADR-0049 |
 | [ADR-0050](adr/ADR-0050-apply-profile-modify-at-resolution.md) | Apply a Profile's Modify (Alters and Set-Parameters) at Resolution | Approved — amends ADR-0032 §5, ADR-0047 §6; §2 amended by ADR-0051 (constraints, guidelines) | ADR-0050 |
@@ -70,7 +70,7 @@ the order decisions were made.
 | [ADR-0063](adr/ADR-0063-example-documents-and-component-source.md) | Example SSPs and Assessments, and a Portable Component Source | Approved — amends ADR-0023 §2, ADR-0037, ADR-0042, ADR-0057 §6; amended by ADR-0078 (missing catalogs on the SSP page); amended by ADR-0081 | ADR-0063 |
 | [ADR-0064](adr/ADR-0064-reference-resolution-order-and-picker.md) | Reference Resolution — Order, Picker and Open References Everywhere | Superseded by ADR-0067 | ADR-0064 |
 | [ADR-0065](adr/ADR-0065-library-search-filters-ranking.md) | BSI Library — Search, Filters and Ranking | Approved — amends ADR-0005, ADR-0039 §2, ADR-0010, ADR-0045 | ADR-0065 |
-| [ADR-0066](adr/ADR-0066-oscal-expert-option.md) | OSCAL Expert Option | Approved — amends ADR-0040 §5, ADR-0041, ADR-0061 §5; amended by ADR-0081 | ADR-0066 |
+| [ADR-0066](adr/ADR-0066-oscal-expert-option.md) | OSCAL Expert Option | Approved — amends ADR-0040 §5, ADR-0041, ADR-0061 §5; amended by ADR-0081, ADR-0084 | ADR-0066 |
 | [ADR-0067](adr/ADR-0067-reference-requirements-and-resolution.md) | References Between Documents — Requirements and Resolution | Approved — supersedes ADR-0054 (except §6), ADR-0064; amends ADR-0040 §1a | ADR-0067 |
 | [ADR-0068](adr/ADR-0068-assessment-information.md) | Assessment Information — One Editor for Plans and Profiles, Own Objectives, Tasks and Terms | Approved — amends ADR-0057 §2/§4, ADR-0047 §6 | ADR-0068 |
 | [ADR-0069](adr/ADR-0069-bsi-scope-and-review-status.md) | Scope and Review Status of a Document (ticket #10d) | Approved | ADR-0069 |
@@ -85,9 +85,10 @@ the order decisions were made.
 | [ADR-0078](adr/ADR-0078-ssp-page-state-first.md) | SSP Page — the State First | Approved — amends ADR-0011, ADR-0046, ADR-0047, ADR-0063; amended by ADR-0079 (links to the filtered lists) | ADR-0078 |
 | [ADR-0079](adr/ADR-0079-one-count-ssp-filter-stackable-tables.md) | One Count of Applicable Controls, Lists of One SSP, Tables That Fit a Phone | Approved — amends ADR-0060, ADR-0077, ADR-0078 | ADR-0079 |
 | [ADR-0080](adr/ADR-0080-catalog-star-clusters-practices.md) | Star Clusters on the Catalog Page, and the Colours of BSI's Practices | Approved — amends ADR-0010, ADR-0039, ADR-0047, ADR-0075 | ADR-0080 |
-| [ADR-0081](adr/ADR-0081-homepage-workflow-and-environment.md) | The Homepage — the Workflow, the State, and an Environment That Loads as a Whole | Approved — amends ADR-0006, ADR-0029, ADR-0041, ADR-0063, ADR-0066, ADR-0076; amended by ADR-0082, ADR-0083 | ADR-0081 |
+| [ADR-0081](adr/ADR-0081-homepage-workflow-and-environment.md) | The Homepage — the Workflow, the State, and an Environment That Loads as a Whole | Approved — amends ADR-0006, ADR-0029, ADR-0041, ADR-0063, ADR-0066, ADR-0076; amended by ADR-0082, ADR-0083, ADR-0084 | ADR-0081 |
 | [ADR-0082](adr/ADR-0082-icons-forms-sidebar.md) | One Icon Set, One Form Field, and a Sidebar That Makes Room | Approved — amends ADR-0011, ADR-0029, ADR-0081 | ADR-0082 |
 | [ADR-0083](adr/ADR-0083-one-word-for-one-thing.md) | One Word for One Thing — Terms Written Once | Approved — amends ADR-0012, ADR-0052, ADR-0081 | ADR-0083 |
+| [ADR-0084](adr/ADR-0084-oscal-explained-where-one-works.md) | OSCAL Explained Where One Works | Approved — amends ADR-0047, ADR-0066, ADR-0081 | ADR-0084 |
 
 ## Notes
 

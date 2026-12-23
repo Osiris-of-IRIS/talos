@@ -139,7 +139,7 @@ function TaskEditor({ task, tasks, roles, options, update }: TaskProps & { updat
         <Field label={t('ap_task_title')}>
           <input data-testid="ap-task-title" value={task.title} onChange={(e) => change({ title: e.target.value })} />
         </Field>
-        <Field label={t('ap_task_type')}>
+        <Field label={t('ap_task_type')} oscal="field_task_type">
           <select data-testid="ap-task-type" value={task.type} onChange={(e) => change({ type: e.target.value })}>
             {types.map((x) => (
               <option key={x} value={x}>

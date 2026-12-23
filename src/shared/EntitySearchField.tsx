@@ -30,6 +30,8 @@ export interface EntitySearchFieldProps {
   dataTestId?: string;
   ariaLabel?: string;
   placeholder?: string;
+  /** Set by `<Field>`: its hint. */
+  'aria-describedby'?: string;
 }
 
 export function EntitySearchField({
@@ -43,6 +45,7 @@ export function EntitySearchField({
   dataTestId,
   ariaLabel,
   placeholder,
+  'aria-describedby': describedBy,
 }: EntitySearchFieldProps) {
   const [focused, setFocused] = useState(false);
   const [draft, setDraft] = useState(value);
@@ -88,6 +91,7 @@ export function EntitySearchField({
       <input
         data-testid={dataTestId ? `${dataTestId}-input` : undefined}
         aria-label={ariaLabel}
+        aria-describedby={describedBy}
         placeholder={placeholder}
         value={draft}
         onFocus={() => {

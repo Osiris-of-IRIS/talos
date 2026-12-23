@@ -165,8 +165,8 @@ out unless they fail), how many are outdated or never assessed, and the open and
 The ⚙️ page (`#/settings`) holds every per-user preference: language, theme, your default creator
 identity (name, email, party UUID — added to every new artifact you create) and whether new SSPs
 get a `this-system` component (default on), and for how many months an assessment counts as current
-on the dashboard (default 12), and whether to show OSCAL details such as compliance badges (default off; a
-document that is not compliant is always marked, ADR-0066). Changes apply immediately. **Download settings** saves
+on the dashboard (default 12), and whether to show OSCAL details such as compliance badges and what each document, tab and
+assistant is in OSCAL (default off; a document that is not compliant is always marked, ADR-0066, ADR-0084). Changes apply immediately. **Download settings** saves
 them as `talos-settings-<date>.json`; **Upload settings** restores such a file (all settings are
 replaced; invalid files are refused with an explanation and change nothing). Settings live in your
 browser only — download them before clearing site data. Details: ADR-0041,

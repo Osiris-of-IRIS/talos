@@ -17,6 +17,8 @@ interface MarkupEditorProps {
   placeholder?: string;
   /** Read-only and greyed out, toolbar included (e.g. status remarks before a state is chosen). */
   disabled?: boolean;
+  /** Set by `<Field>`: its hint. */
+  'aria-describedby'?: string;
 }
 
 interface Wrap {
@@ -31,7 +33,7 @@ function wrapSelection(value: string, start: number, end: number, wrap: Wrap): {
   return { next, selStart: start + wrap.before.length, selEnd: start + wrap.before.length + selected.length };
 }
 
-export function MarkupEditor({ value, onChange, multiline = true, rows = 5, dataTestId, ariaLabel, placeholder, disabled = false }: MarkupEditorProps) {
+export function MarkupEditor({ value, onChange, multiline = true, rows = 5, dataTestId, ariaLabel, placeholder, disabled = false, 'aria-describedby': describedBy }: MarkupEditorProps) {
   const { t } = useI18n();
   const [previewing, setPreviewing] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -81,6 +83,7 @@ export function MarkupEditor({ value, onChange, multiline = true, rows = 5, data
           className="markup-editor-textarea"
           data-testid={`${tid}-textarea`}
           aria-label={ariaLabel}
+          aria-describedby={describedBy}
           placeholder={placeholder}
           rows={rows}
           disabled={disabled}

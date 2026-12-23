@@ -26,6 +26,7 @@ import { categoryTitlesInChain } from '@/data/targetObjectHierarchy';
 import { ControlSelectionChecklist } from './ControlSelectionChecklist';
 import { TargetObjectPicker, matchedControlIds } from './TargetObjectPicker';
 import { createBlankProfile } from './blank';
+import { OscalNote } from '@/shared/OscalNote';
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
 import type { Profile, ProfileImport } from '@/models/profile';
@@ -173,6 +174,7 @@ export function ProfileCreationAssistantPage() {
       <p>
         <small>{t('profile_assistant_intro')}</small>
       </p>
+      <OscalNote about="assistant_profile" />
 
       <fieldset>
         <legend>{t('profile_assistant_step_metadata')}</legend>
