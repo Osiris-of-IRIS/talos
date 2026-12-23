@@ -1,4 +1,4 @@
-// Asset-list upload + overview — the SSP-bootstrap assistant's input data. Decision IDs: ADR-0026, ADR-0027, ADR-0031, ADR-0042, ADR-0063, ADR-0081.
+// Asset-list upload + overview — the SSP-bootstrap assistant's input data. Decision IDs: ADR-0026, ADR-0027, ADR-0031, ADR-0042, ADR-0063, ADR-0079, ADR-0081.
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAssetsStore } from './store';
@@ -7,6 +7,7 @@ import { useToast } from '@/shared/toast';
 import { downloadAssetsAsCsv, downloadAssetWorkspaceJson } from '@/data/bulkExport';
 import { BulkActionsBar } from '@/features/shared/BulkActionsBar';
 import { Modal } from '@/shared/Modal';
+import { StackableTable, StackCell, StackRow } from '@/features/shared/StackableTable';
 import { MissingLibraryCatalogs } from '@/features/shared/references/MissingLibraryCatalogs';
 import type { WorkspaceLoadMode } from '@/models/assetWorkspaceMerge';
 import { FileField } from '@/shared/form/FileField';
@@ -144,6 +145,10 @@ export function AssetsListPage() {
   const visibleAssets = assetFilter ? assets.filter((a) => a.assetId === assetFilter) : assets;
   const allSelected = visibleAssets.length > 0 && visibleAssets.every((a) => selected.has(a.assetId));
 
+  const selectAllBox = (testId: string, label?: string) => (
+    <input type="checkbox" checked={allSelected} onChange={() => selectAll(visibleAssets.map((a) => a.assetId))} aria-label={label} data-testid={testId} />
+  );
+
   return (
     <main data-testid="assets-page">
       <p>
@@ -278,44 +283,38 @@ export function AssetsListPage() {
             testIdPrefix="assets"
           />
 
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>
-                    <input
-                      type="checkbox"
-                      checked={allSelected}
-                      onChange={() => selectAll(visibleAssets.map((a) => a.assetId))}
-                      aria-label={t('bulk_select_all')}
-                      data-testid="assets-select-all"
-                    />
-                  </th>
-                  <th>{t('assets_table_col_name')}</th>
-                  <th>{t('assets_table_col_type')}</th>
-                  <th>{t('assets_table_col_sensitivity')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visibleAssets.map((a) => (
-                  <tr key={a.assetId} data-testid="assets-row">
-                    <td>
-                      <input
-                        type="checkbox"
-                        checked={selected.has(a.assetId)}
-                        onChange={() => toggleSelected(a.assetId)}
-                        aria-label={t('bulk_select_item', { title: a.name })}
-                        data-testid="assets-select-item"
-                      />
-                    </td>
-                    <td>{a.name}</td>
-                    <td>{typesByUuid.get(a.assetType)?.title ?? a.assetType}</td>
-                    <td>{a.securitySensitivityLevel}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <StackableTable
+            testId="assets-table"
+            compact
+            columns={[
+              { spoken: t('bulk_select_all'), control: selectAllBox('assets-select-all', t('bulk_select_all')) },
+              t('assets_table_col_name'),
+              t('assets_table_col_type'),
+              t('assets_table_col_sensitivity'),
+            ]}
+            whenStacked={
+              <label>
+                {selectAllBox('assets-select-all-stacked')} {t('bulk_select_all')}
+              </label>
+            }
+          >
+            {visibleAssets.map((a) => (
+              <StackRow key={a.assetId} data-testid="assets-row">
+                <StackCell>
+                  <input
+                    type="checkbox"
+                    checked={selected.has(a.assetId)}
+                    onChange={() => toggleSelected(a.assetId)}
+                    aria-label={t('bulk_select_item', { title: a.name })}
+                    data-testid="assets-select-item"
+                  />
+                </StackCell>
+                <StackCell label={t('assets_table_col_name')}>{a.name}</StackCell>
+                <StackCell label={t('assets_table_col_type')}>{typesByUuid.get(a.assetType)?.title ?? a.assetType}</StackCell>
+                <StackCell label={t('assets_table_col_sensitivity')}>{a.securitySensitivityLevel}</StackCell>
+              </StackRow>
+            ))}
+          </StackableTable>
         </>
       )}
     </main>

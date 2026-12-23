@@ -1,6 +1,15 @@
 /* Tables of assessment documents; blocks instead of rows where there is little room (ADR-0079). */
 .stackable-frame {
-  container-type: inline-size;
+  container: stackable / inline-size;
+}
+
+.stackable-frame--compact {
+  container-name: stackable-compact;
+}
+
+.stackable-when-stacked {
+  display: none;
+  margin-bottom: 0.4rem;
 }
 
 .stackable {
@@ -32,7 +41,7 @@
 }
 
 /* The widest table, the editor of POA&Ms, needs just under 900 px. */
-@container (max-width: 900px) {
+@container stackable (max-width: 900px) {
   .stackable,
   .stackable tbody,
   .stackable tr,
@@ -73,5 +82,48 @@
 
   .stackable td :is(select, input:not([type='checkbox'])) {
     max-width: 22rem;
+  }
+}
+
+/* Few short columns: a table down to the width of a phone, then the first cell beside the others. */
+@container stackable-compact (max-width: 560px) {
+  .stackable-when-stacked,
+  .stackable,
+  .stackable tbody {
+    display: block;
+  }
+
+  /* Its controls have a twin above the blocks; nobody should reach one that is out of sight. */
+  .stackable thead {
+    display: none;
+  }
+
+  .stackable tr {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.6rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .stackable td {
+    grid-column: 2;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .stackable td:first-child {
+    grid-column: 1;
+    grid-row: 1 / span 9;
+  }
+
+  .stackable td:nth-child(2) {
+    font-weight: 600;
+  }
+
+  .stackable td[data-label]:not(:nth-child(2))::before {
+    content: attr(data-label) ': ';
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
   }
 }

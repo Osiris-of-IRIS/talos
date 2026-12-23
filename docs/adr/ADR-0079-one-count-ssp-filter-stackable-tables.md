@@ -23,6 +23,9 @@ applicable". A figure from several documents led to the list of all SSPs. The ta
    document is about, for dashboard, pages and lists.
 3. **Tables (PO).** `<StackableTable>`: where there is little room, a row is a block and each cell names its column.
    *(engineering)* The table of plans uses it as well. Roles are explicit, as browsers drop them once `display` changes. Fields take the width of their column.
+4. **Assets (PO, 2026-12-23).** The list of assets uses it too, as `compact`: *(engineering)* four short columns fit any window but
+   a phone, so it becomes blocks at 560 px instead of 900, with the checkbox beside the name. "Select all" is in the header, which
+   the blocks do not show; there it stands above them with its name (`whenStacked`), and only one of the two can be reached.
 
 ## Consequences
 
@@ -30,5 +33,5 @@ applicable". A figure from several documents led to the list of all SSPs. The ta
 with earlier releases (example data: 36 → 37 %).
 
 ## Tests
-TEST-DASH-03 (count), TEST-LIST-02 (filter), TEST-LIST-03 (phone and desktop, E2E), TEST-TABLE-01 (roles, column names),
+TEST-DASH-03 (count), TEST-LIST-02 (filter), TEST-LIST-03 (phone and desktop, assets, E2E), TEST-TABLE-01 (roles, column names),
 TEST-SSPSTATE-02/03 (links; importing the missing catalog, E2E).

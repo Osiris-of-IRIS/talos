@@ -1,7 +1,8 @@
 /**
  * E2E: the document lists (ADR-0077) with the example environment — nothing is wider than a phone, the menu stays in
  * place in both themes and works by keyboard, deleting asks, and an SSP's row says the same as its segment of the ring.
- * Decision IDs: ADR-0001, ADR-0077. Covers TEST-LIST-03.
+ * The tabs of a page are one row on a phone (ADR-0047), the assets blocks with their own "select all" (ADR-0079).
+ * Decision IDs: ADR-0001, ADR-0047, ADR-0077, ADR-0079. Covers TEST-LIST-03.
  */
 import { test, expect } from '@playwright/test';
 import { useEnglishUi } from './i18nHelpers';
@@ -49,6 +50,47 @@ test('tables of plans, results and POA&Ms fit a phone and a desktop, read page a
       await page.setViewportSize({ width: 360, height: 780 });
     }
   }
+});
+
+test('a phone: the tabs are one row with the open one in view, also by keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.getByTestId('ssp-item').first().getByRole('link').first().click();
+  await expect(page.getByRole('tablist')).toBeVisible();
+  const address = page.url().split('?')[0]!;
+  for (const suffix of ['', '/edit']) {
+    await page.goto(`${address}${suffix}?tab=back-matter`);
+    const strip = page.getByRole('tablist');
+    await strip.scrollIntoViewIfNeeded(); // the state of the SSP stands above it
+    await expect(page.getByTestId('tab-back-matter')).toBeInViewport({ ratio: 0.98 });
+    await expect(strip).toHaveAttribute('data-more', 'start');
+    const tops = await strip.getByRole('tab').evaluateAll((tabs) => tabs.map((t) => Math.round(t.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(1);
+    expect(await strip.evaluate((e) => e.scrollHeight - e.clientHeight)).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    // Round to the first tab by keyboard: the strip follows.
+    await page.getByTestId('tab-back-matter').press('ArrowRight');
+    await expect(page.getByTestId('tab-metadata')).toBeInViewport({ ratio: 0.98 });
+    await expect(strip).toHaveAttribute('data-more', 'end');
+  }
+});
+
+test('assets: blocks with a "select all" of their own on a phone, a table where there is room', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto('/#/assets');
+  const table = page.getByTestId('assets-table');
+  await expect(page.getByTestId('assets-row')).toHaveCount(97);
+  expect(await table.evaluate((e) => e.scrollWidth - e.parentElement!.clientWidth)).toBeLessThanOrEqual(0);
+  await expect(page.getByTestId('assets-select-all')).toBeHidden();
+  await page.getByTestId('assets-select-all-stacked').check();
+  await expect(page.getByTestId('assets-select-item').last()).toBeChecked();
+  // Checkbox and name side by side.
+  const [box, name] = await page.getByTestId('assets-row').first().getByRole('cell').evaluateAll((cells) => cells.map((c) => c.getBoundingClientRect().top));
+  expect(Math.abs(box! - name!)).toBeLessThan(4);
+
+  await page.setViewportSize({ width: 800, height: 780 });
+  await expect(page.getByTestId('assets-select-all-stacked')).toBeHidden();
+  await expect(page.getByTestId('assets-select-all')).toBeChecked();
+  await expect(page.getByRole('columnheader')).toHaveCount(4);
 });
 
 test('same numbers as the ring; the menu by keyboard; deleting asks', async ({ page }) => {

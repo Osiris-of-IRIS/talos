@@ -6,14 +6,19 @@ import './stackableTable.css';
 
 interface Props {
   testId: string;
-  columns: readonly (string | { spoken: string })[];
+  columns: readonly (string | { spoken: string; control?: ReactNode })[];
+  /** For few short columns: becomes blocks on a phone only, the first cell (a checkbox) beside the others. */
+  compact?: boolean;
+  /** Shown above the blocks only, in place of what the header holds. */
+  whenStacked?: ReactNode;
   children: ReactNode;
 }
 
-/** `columns`: names; `{ spoken }` for one that needs no visible name. The rows are `<StackRow>`s of `<StackCell>`s. */
-export function StackableTable({ testId, columns, children }: Props) {
+/** `columns`: names; `{ spoken }` for one that needs no visible name, with a `control` that stands there instead. The rows are `<StackRow>`s of `<StackCell>`s. */
+export function StackableTable({ testId, columns, compact = false, whenStacked, children }: Props) {
   return (
-    <div className="stackable-frame">
+    <div className={compact ? 'stackable-frame stackable-frame--compact' : 'stackable-frame'}>
+      {whenStacked && <div className="stackable-when-stacked">{whenStacked}</div>}
       <table className="stackable" role="table" data-testid={testId}>
         <thead role="rowgroup">
           <tr role="row">
@@ -24,7 +29,7 @@ export function StackableTable({ testId, columns, children }: Props) {
                 </th>
               ) : (
                 <th key={c.spoken} role="columnheader">
-                  <span className="sr-only">{c.spoken}</span>
+                  {c.control ?? <span className="sr-only">{c.spoken}</span>}
                 </th>
               ),
             )}
