@@ -523,7 +523,7 @@ describe('loaded (existing) SSP — sections and rows collapsed by default', () 
 describe('group membership (T-512, ADR-0037)', () => {
   it('shows a hint linking to the groups page when the workspace has no groups yet', async () => {
     renderAt('/ssps/new');
-    expect(await screen.findByRole('link', { name: 'SSP Groups' })).toHaveAttribute('href', '/ssp-groups');
+    expect(await screen.findByRole('link', { name: 'SSP groups' })).toHaveAttribute('href', '/ssp-groups');
   });
 
   it('toggles group membership and persists it as metadata.props[name="groups"]', async () => {

@@ -1,5 +1,5 @@
 /**
- * SSP Groups CRUD page (T-512, ADR-0037). Covers TEST-SGRP-01.
+ * SSP groups CRUD page (T-512, ADR-0037). Covers TEST-SGRP-01.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';

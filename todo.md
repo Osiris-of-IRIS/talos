@@ -28,6 +28,16 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 - [x] **6. Finishing touches (L).** **Done** (ADR-0082, v0.39.0): one set of line icons, one look for form and file fields, the sidebar as a
   rail of icons and as a menu on phones. TEST-ICON-01, TEST-FIELD-01, TEST-POLISH-E2E-01.
 
+- [x] **One word for one thing, one ADR for symbols (M).** **Done** (ADR-0083, ADR-0011, v0.40.0): glossary and references in the language
+  files with guards; actions of the homepage name the OSCAL document. TEST-TERMS-01, TEST-ICON-01.
+
+**Follow-ups from the finishing touches** (ADR-0082; accepted 2026-12-23, PO):
+
+- [ ] **Tabs on phones (S).** The six tabs of an SSP take five lines on a phone: one row that can be swiped, the open tab always in view.
+- [ ] **Asset table on phones (S).** The list of assets is wider than a phone and scrolls sideways: use `<StackableTable>` (ADR-0079).
+- [ ] **More OSCAL background (S–M).** The option in Settings › Views explains OSCAL on the homepage only: explain it in editors, document
+  pages and assistants too (what a field or document is for in OSCAL), off by default (ADR-0066, ADR-0081).
+
 **Follow-ups from the dashboard ring** (ADR-0076; accepted 2026-12-22, PO):
 
 - [ ] **Similar long names in the ring (S).** SSPs whose names start alike look the same once shortened: shorten in the middle.
@@ -40,7 +50,7 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
     (1) for NIST-style, create one group named after the catalog or profile attached and put all SSPs into that. then create a group per asset type and put all SSPs created or updated that are assigned to an asset with that asset type into the group.
     (2) for BSI-style, create one group per asset type and put all SSPs created or updated that are assigned to an asset with that asset type into the group. then create a group per target object root category (IT-Systeme, Anwendungen, etc.) and put all SSPs assigned to assets with that root into that group. Please also update the example data accordingly.
 - [ ] in https://osiris-of-iris.github.io/talos/#/profiles/assistant, align the edit fields in metadata section before remarks. group the scope fields together. clearly mark optional fields with (optional) (only title, remarks, responsible party and source are required).
-- [ ] **Cull ADR mentions from the frontend (S).** Accepted 2026-12-13 (PO), decision recorded in ADR-0052. Users should only see explanations, never decision-record ids. Scope found on 2026-12-13: 12 strings (6 per language) in `src/locales/{en,de}.json` — `md_links_hint` ("— ADR-0015") and the five `compliance_reason_creator_*` messages ("(warning, ADR-0019)"); no component renders an ADR id from code. Acceptance: (1) those texts explain instead of citing (e.g. "No creator assigned (warning). Assign a responsible party to the 'creator' role so readers know who is accountable for this document."; links hint: "external URLs are stored as back-matter resources and referenced from here"); (2) a guard test fails on `ADR-\d{4}`, `TEST-[A-Z]` or ticket ids (`T-\d{3}`) in the locale files and in rendered UI text (labels, `title`, `aria-*`, placeholders); (3) ADR-0052 joins `adr_coverage_required` with that test; (4) existing tests that assert the old wording are updated (`tests/shared/complianceMessages.test.ts`, `tests/features/componentDefinitions.test.tsx`, `tests/features/exportCompliance.test.tsx`, `tests/features/ssps.test.tsx`).
+- [x] **Cull ADR mentions from the frontend (S).** **Done** (ADR-0052, ADR-0083, v0.40.0): the texts explain, a guard keeps ids out. TEST-TERMS-01.
 - [ ] **Capability editor for component-definitions (S–M).** Accepted 2026-12-13. Edit `capabilities` (name, description, incorporates-components, control-implementations) on the editor's Capabilities tab, which is read-only today (ADR-0047 §7).
 - [ ] **Cover the rest of OSCAL alters in the Modify editor (S).** Accepted 2026-12-13. Removes by item name / namespace; adds with params, props, links and title (kept read-only today, ADR-0047 §6).
 - [x] **Owner action: protect `main`.** **Done** (seen on GitHub 2026-12-22): `main` requires Static, Unit, E2E and Build (ADR-0048 §4).
@@ -73,7 +83,7 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 - [ ] **Follow-ups from references, library and expert option (ADR-0064–0066; accepted by the PO 2026-12-21):**
   - [x] **"Resolve…" in the assessment editors (S).** **Done** with ADR-0067.
   - [ ] **Remove the `unresolvedReferences` store (S).** The profile and component-definition editors write it, nothing reads it; open references are derived from the documents (ADR-0064 §2). Amends ADR-0014.
-  - [ ] **One German wording for the assessment layer (S).** The navigation says "Bewertungspläne" / "Bewertungsergebnisse", the pages "Prüfplan" / "Prüfergebnisse". The PO picks the term.
+  - [x] **One German wording for the assessment layer (S).** **Done** (ADR-0083, v0.40.0): Prüfplan, Prüfergebnisse, Prüfung.
   - [ ] **Searchable keyword filter in the library (S).** Add a search field to its dropdown once BSI adds more keywords (11 today, 10 of them from one document).
   - [ ] **Owner action: report to BSI (S).** References in component-definitions that name no published file (`attachment:` links, old file names, internal URLs) and outdated property names (`Keywords`, `norm`, `product`). Mappings (added 2026-12-22): the source catalogs (ISO 27001 Annex A, IT-Grundschutz 2023) are not where the files point to; the ISO file has two provenance fields OSCAL does not know (`qa-reviewed`, `qa-note`); Kernel targets use old ids; `PERF.1.1.1`, `PERF.6.1.3`, `GC.10.1` (ISO 5.7, 5.37) and `VRB.1.2` name controls that no longer exist.
 - [ ] **Localization sweep (S–M).** Move every remaining hard-coded user-facing string into `src/locales/de.json` / `en.json`, and add a harness check that fails on new ones. Known strings:

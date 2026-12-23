@@ -15,8 +15,8 @@ the order decisions were made.
 | [ADR-0008](adr/ADR-0008-external-catalog-viewer.md) | Catalog & Control Viewing via External SdT-Viewer | Approved — amended by ADR-0047 (TALOS has its own read-only catalog page; the viewer hand-off stays) | ADR-0008 |
 | [ADR-0009](adr/ADR-0009-oscal-markdown-rendering.md) | OSCAL Markdown Rendering Strategy | Approved | ADR-0009 |
 | [ADR-0010](adr/ADR-0010-color-palette.md) | Color Palette (OSCAL layers) | Approved; amended by ADR-0080 (colours of the practices) | ADR-0010 |
-| [ADR-0011](adr/ADR-0011-ui-symbol-conventions.md) | UI Symbol Conventions | Approved — amended by ADR-0055 (⊘ withdrawn / no longer a requirement); amended by ADR-0078 (status symbols); amended by ADR-0082 | ADR-0011 |
-| [ADR-0012](adr/ADR-0012-i18n.md) | Internationalization (de/en) | Approved — amended by ADR-0041 (language in the user settings); amended by ADR-0052 (no internal references in UI text), ADR-0074 (texts loaded per language) | ADR-0012 |
+| [ADR-0011](adr/ADR-0011-ui-symbol-conventions.md) | Symbols — the Icons and Signs TALOS Uses | Approved — rewritten 2026-12-23 as the one ADR about symbols | ADR-0011 |
+| [ADR-0012](adr/ADR-0012-i18n.md) | Internationalization (de/en) | Approved — amended by ADR-0041 (language in the user settings); amended by ADR-0052 (no internal references in UI text), ADR-0074 (texts loaded per language), ADR-0083 (terms written once) | ADR-0012 |
 | [ADR-0013](adr/ADR-0013-entity-search-widget.md) | Shared Entity-Search Widget | Approved | ADR-0013 |
 | [ADR-0014](adr/ADR-0014-import-component-definition.md) | Import-Component-Definition Composition | Approved | ADR-0014 |
 | [ADR-0015](adr/ADR-0015-back-matter-resources.md) | Back-Matter Resource Management & Embedded-File Limits | Approved | ADR-0015 |
@@ -56,7 +56,7 @@ the order decisions were made.
 | [ADR-0049](adr/ADR-0049-toolchain-upgrade-dependency-hygiene.md) | Toolchain Upgrade (Vite 8, Vitest 5, React Router 7) and Dependency Hygiene | Approved — amends ADR-0002, ADR-0048; amended 2026-12-13 (React 19, ESLint 10 batch) | ADR-0049 |
 | [ADR-0050](adr/ADR-0050-apply-profile-modify-at-resolution.md) | Apply a Profile's Modify (Alters and Set-Parameters) at Resolution | Approved — amends ADR-0032 §5, ADR-0047 §6; §2 amended by ADR-0051 (constraints, guidelines) | ADR-0050 |
 | [ADR-0051](adr/ADR-0051-parameter-rendering.md) | Parameter Rendering — Full Statements, Value Precedence, Choices, Nested Params, Constraints | Approved — amends ADR-0016 §2/§3, ADR-0050 §2 | ADR-0051 |
-| [ADR-0052](adr/ADR-0052-no-internal-references-in-ui.md) | No Decision Records or Other Internal References in User-Facing Text | Approved — implementation pending (todo.md, medium); amends ADR-0012 | ADR-0052 |
+| [ADR-0052](adr/ADR-0052-no-internal-references-in-ui.md) | No Decision Records or Other Internal References in User-Facing Text | Approved — implemented with ADR-0083; amends ADR-0012 | ADR-0052 |
 | [ADR-0053](adr/ADR-0053-bootstrap-baseline-and-safe-reruns.md) | Bootstrap Baseline Profiles and Safe Re-runs | Approved — supersedes ADR-0026 §1, §7; amends ADR-0044 §2; §6 superseded by ADR-0054 | ADR-0053 |
 | [ADR-0054](adr/ADR-0054-portable-references.md) | Portable Cross-Artifact References (shared resolver, Resolve dialog, portable export) | Superseded by ADR-0067 (except §6) | ADR-0054 |
 | [ADR-0055](adr/ADR-0055-catalog-updates-and-removed-controls.md) | Catalog Updates — Preview, and Controls That Are No Longer a Requirement (ticket #10a) | Approved — amends ADR-0043 §3, ADR-0034, ADR-0035, ADR-0011 | ADR-0055 |
@@ -85,8 +85,9 @@ the order decisions were made.
 | [ADR-0078](adr/ADR-0078-ssp-page-state-first.md) | SSP Page — the State First | Approved — amends ADR-0011, ADR-0046, ADR-0047, ADR-0063; amended by ADR-0079 (links to the filtered lists) | ADR-0078 |
 | [ADR-0079](adr/ADR-0079-one-count-ssp-filter-stackable-tables.md) | One Count of Applicable Controls, Lists of One SSP, Tables That Fit a Phone | Approved — amends ADR-0060, ADR-0077, ADR-0078 | ADR-0079 |
 | [ADR-0080](adr/ADR-0080-catalog-star-clusters-practices.md) | Star Clusters on the Catalog Page, and the Colours of BSI's Practices | Approved — amends ADR-0010, ADR-0039, ADR-0047, ADR-0075 | ADR-0080 |
-| [ADR-0081](adr/ADR-0081-homepage-workflow-and-environment.md) | The Homepage — the Workflow, the State, and an Environment That Loads as a Whole | Approved — amends ADR-0006, ADR-0029, ADR-0041, ADR-0063, ADR-0066, ADR-0076; amended by ADR-0082 | ADR-0081 |
+| [ADR-0081](adr/ADR-0081-homepage-workflow-and-environment.md) | The Homepage — the Workflow, the State, and an Environment That Loads as a Whole | Approved — amends ADR-0006, ADR-0029, ADR-0041, ADR-0063, ADR-0066, ADR-0076; amended by ADR-0082, ADR-0083 | ADR-0081 |
 | [ADR-0082](adr/ADR-0082-icons-forms-sidebar.md) | One Icon Set, One Form Field, and a Sidebar That Makes Room | Approved — amends ADR-0011, ADR-0029, ADR-0081 | ADR-0082 |
+| [ADR-0083](adr/ADR-0083-one-word-for-one-thing.md) | One Word for One Thing — Terms Written Once | Approved — amends ADR-0012, ADR-0052, ADR-0081 | ADR-0083 |
 
 ## Notes
 

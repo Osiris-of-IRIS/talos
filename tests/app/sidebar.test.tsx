@@ -130,21 +130,21 @@ describe('Sidebar', () => {
     );
     expect(screen.getByTestId('sidebar-nav')).toBeInTheDocument();
     expect(screen.getByTestId('global-search-input')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'System Security Plans' })).toHaveAttribute('href', '/ssps');
+    expect(screen.getByRole('link', { name: 'System security plans' })).toHaveAttribute('href', '/ssps');
 
     await user.click(screen.getByTestId('sidebar-toggle'));
     expect(screen.queryByTestId('sidebar-nav')).not.toBeInTheDocument();
     // Closed, the icons still lead everywhere, by name (ADR-0082).
     const rail = within(screen.getByTestId('sidebar-rail'));
-    expect(rail.getByRole('link', { name: 'System Security Plans' })).toHaveAttribute('title', 'System Security Plans');
+    expect(rail.getByRole('link', { name: 'System security plans' })).toHaveAttribute('title', 'System security plans');
     expect(rail.getAllByRole('link')).toHaveLength(navigationGroups(false).flatMap((g) => [...g.features, ...g.actions]).length - 1);
-    expect(rail.getByTestId('sidebar-link-disabled')).toHaveAccessibleName(/SSP Bootstrap Assistant.*Upload an asset list first/);
+    expect(rail.getByTestId('sidebar-link-disabled')).toHaveAccessibleName(/SSP bootstrap assistant.*Upload an asset list first/);
 
     await user.click(screen.getByTestId('sidebar-toggle'));
     expect(screen.getByTestId('sidebar-nav')).toBeInTheDocument();
   });
 
-  it('lists the Profile Creation Assistant before the SSP Bootstrap Assistant (ADR-0032)', async () => {
+  it('lists the Profile creation assistant before the SSP bootstrap assistant (ADR-0032)', async () => {
     // Seed an asset so the bootstrap-assistant link is a real <a> too (otherwise it renders
     // disabled, not a link — see "renders the bootstrap-assistant link live" below).
     const db = await getDb();
@@ -162,11 +162,11 @@ describe('Sidebar', () => {
         <Sidebar />
       </MemoryRouter>,
     );
-    const link = await screen.findByRole('link', { name: 'Profile Creation Assistant' });
+    const link = await screen.findByRole('link', { name: 'Profile creation assistant' });
     expect(link).toHaveAttribute('href', '/profiles/assistant');
-    await waitFor(() => expect(screen.getByRole('link', { name: /SSP Bootstrap Assistant/ })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('link', { name: /SSP bootstrap assistant/ })).toBeInTheDocument());
     const links = screen.getAllByRole('link').map((l) => l.textContent);
-    expect(links.indexOf('Profile Creation Assistant')).toBeLessThan(links.indexOf('SSP Bootstrap Assistant'));
+    expect(links.indexOf('Profile creation assistant')).toBeLessThan(links.indexOf('SSP bootstrap assistant'));
   });
 
   it('follows the steps of the workflow, the dashboard first (ADR-0081)', () => {
@@ -191,8 +191,8 @@ describe('Sidebar', () => {
         <Sidebar />
       </MemoryRouter>,
     );
-    expect(screen.getByRole('link', { name: 'System Security Plans' })).toHaveClass('active');
-    expect(screen.getByRole('link', { name: 'Component-Definitions' })).not.toHaveClass('active');
+    expect(screen.getByRole('link', { name: 'System security plans' })).toHaveClass('active');
+    expect(screen.getByRole('link', { name: 'Component-definitions' })).not.toHaveClass('active');
   });
 
   it('renders the bootstrap-assistant link disabled (no href) when there are no assets', async () => {
@@ -206,9 +206,9 @@ describe('Sidebar', () => {
     await waitFor(() => expect(screen.getAllByTestId('sidebar-link-disabled').length).toBeGreaterThan(0));
     const disabled = screen
       .getAllByTestId('sidebar-link-disabled')
-      .find((el) => el.textContent === 'SSP Bootstrap Assistant');
+      .find((el) => el.textContent === 'SSP bootstrap assistant');
     expect(disabled).toBeDefined();
-    expect(screen.queryByRole('link', { name: /SSP Bootstrap Assistant/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /SSP bootstrap assistant/ })).not.toBeInTheDocument();
   });
 
   it('renders the bootstrap-assistant link live once an asset exists', async () => {
@@ -228,10 +228,10 @@ describe('Sidebar', () => {
       </MemoryRouter>,
     );
     await waitFor(() =>
-      expect(screen.getByRole('link', { name: /SSP Bootstrap Assistant/ })).toHaveAttribute('href', '/bootstrap'),
+      expect(screen.getByRole('link', { name: /SSP bootstrap assistant/ })).toHaveAttribute('href', '/bootstrap'),
     );
     expect(
-      screen.queryAllByTestId('sidebar-link-disabled').some((el) => el.textContent === 'SSP Bootstrap Assistant'),
+      screen.queryAllByTestId('sidebar-link-disabled').some((el) => el.textContent === 'SSP bootstrap assistant'),
     ).toBe(false);
   });
 });

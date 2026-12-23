@@ -1,5 +1,5 @@
 /**
- * Profile Creation Assistant (ADR-0032 §4): metadata + source + inclusion-mode flow, the
+ * Profile creation assistant (ADR-0032 §4): metadata + source + inclusion-mode flow, the
  * target-object picker's ancestor-inclusive matching, the "product description only" filter,
  * and the by-id checklist path. Covers TEST-PROF-06.
  */

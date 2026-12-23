@@ -20,7 +20,8 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
-  - ADR-0082 # icons, form fields, sidebar
+  - ADR-0083 # terms written once
+  - ADR-0082 # form fields, file fields, sidebar
   - ADR-0081 # homepage, environment with library documents
   - ADR-0080 # star clusters, colours of BSI's practices
   - ADR-0079 # one count, lists of one SSP, tables on phones
@@ -633,6 +634,15 @@ suites:
     feature: PLAT-004
     adr_refs: [ADR-0001, ADR-0012, ADR-0041]
 
+  - id: TEST-TERMS-01
+    title: "Terms: references resolve, terms and texts written once, replaced words stay away, both languages agree, no unused text, no internal ids"
+    file: tests/shared/glossary.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0012, ADR-0052, ADR-0083]
+
   - id: TEST-CTRLID-01
     title: "Control-id resolution: literal id vs. \"_{uuid}\" alt-identifier reference"
     file: tests/data/catalogResolution.test.ts
@@ -980,7 +990,7 @@ suites:
     runner: vitest
     status: implemented
     feature: PLAT-001
-    adr_refs: [ADR-0001, ADR-0006, ADR-0066, ADR-0081]
+    adr_refs: [ADR-0001, ADR-0006, ADR-0066, ADR-0081, ADR-0083]
 
   - id: TEST-LAND-02
     title: "Homepage, empty workspace: two doors, hero; one click on the example leads to its state, also without BSI"
@@ -1010,13 +1020,13 @@ suites:
     adr_refs: [ADR-0001, ADR-0006, ADR-0076, ADR-0081]
 
   - id: TEST-ICON-01
-    title: "Icons: silent unless named, icon buttons with a name, no emoji in what users see"
+    title: "Icons: silent unless named, icon buttons with a name, no emoji in what users see, ADR-0011 names the same icons as script and drawings"
     file: tests/shared/icon.test.tsx
     type: component
     runner: vitest
     status: implemented
     feature: PLAT-001
-    adr_refs: [ADR-0001, ADR-0011, ADR-0082]
+    adr_refs: [ADR-0001, ADR-0011]
 
   - id: TEST-FIELD-01
     title: "Form field: name, hint, text editor; file field: choose, drop, remove, refuse"

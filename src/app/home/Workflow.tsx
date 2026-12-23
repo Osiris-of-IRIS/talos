@@ -56,10 +56,12 @@ export function Workflow({ size: { counts, assets }, compact, expert, overview: 
                 <li key={a.path}>
                   {a.disabledKey ? (
                     <span data-testid="home-action-disabled" className="home-action-disabled">
-                      {t(a.actionKey)} <small>{t(a.disabledKey)}</small>
+                      {t(a.actionKey)} <small>{t(`document_type_${a.creates}`)}</small> <small>{t(a.disabledKey)}</small>
                     </span>
                   ) : (
-                    <Link to={a.path}>{t(a.actionKey)}</Link>
+                    <Link to={a.path}>
+                      {t(a.actionKey)} <small>{t(`document_type_${a.creates}`)}</small>
+                    </Link>
                   )}
                 </li>
               ))}

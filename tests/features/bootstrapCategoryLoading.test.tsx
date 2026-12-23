@@ -1,5 +1,5 @@
 /**
- * SSP Bootstrap Assistant — Generate waits for the BSI target-object-category hierarchy
+ * SSP bootstrap assistant — Generate waits for the BSI target-object-category hierarchy
  * (ADR-0026, ADR-0039; todo.md follow-up "Bootstrap: generate before the category hierarchy has
  * loaded"). NIST- and BSI-style generation need the hierarchy: before it arrives Generate is
  * disabled with a localized loading note; when loading fails it stays disabled and the localized
@@ -23,7 +23,7 @@ import {
 } from '@/data/targetObjectCategoryLoader';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import { BootstrapAssistantPage } from '@/features/bootstrap/BootstrapAssistantPage';
-import en from '@/locales/en.json';
+import { en } from '../resolvedTexts';
 import catalogDoc from '../data/catalog-target-object-categories.json';
 
 vi.mock('@/data/targetObjectCategoryLoader', () => ({ loadTargetObjectCategories: vi.fn() }));

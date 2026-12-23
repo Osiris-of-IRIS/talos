@@ -1,4 +1,4 @@
-// The icons of TALOS: thin lines in the colour of the text, bronze where a feature is named (ADR-0082). Decision IDs: ADR-0082, ADR-0011.
+// The icons of TALOS: thin lines in the colour of the text, bronze where a feature is named (ADR-0011). Decision IDs: ADR-0011.
 import { ICON_PATHS } from './paths';
 import './icon.css';
 

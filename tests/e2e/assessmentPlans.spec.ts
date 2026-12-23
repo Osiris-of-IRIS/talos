@@ -39,7 +39,7 @@ test('plan an SSP with the assistant, edit a row, find the run in the list', asy
   await page.goto('/');
   await page
     .locator('main')
-    .getByRole('link', { name: /Assessment Plans/ })
+    .getByRole('link', { name: /Assessment plans/ })
     .click();
   await expect(page.getByTestId('ap-empty')).toBeVisible();
   await page.getByTestId('ap-assistant-link').click();

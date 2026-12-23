@@ -176,7 +176,7 @@ describe('the chart', () => {
   it('says how many relationships it cannot draw', async () => {
     await seed();
     open(starchartPath([MAPPING]));
-    expect(await screen.findByTestId('starchart-not-shown')).toHaveTextContent('1 mapped');
+    expect(await screen.findByTestId('starchart-not-shown')).toHaveTextContent('1 relationship(s) of the mappings');
   });
 });
 

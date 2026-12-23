@@ -40,6 +40,8 @@ test('the fields of a row and their button stand on one line', async ({ page }) 
 });
 
 test('a file field opens with the keyboard and speaks the language of the app', async ({ page }) => {
+  // Listening starts with the page: started just before the key is pressed, it can miss the dialog.
+  page.on('filechooser', () => {});
   await page.goto('/#/assets');
   await expect(page.getByTestId('assets-upload-types-drop')).toContainText('Keine Datei gewählt');
   await page.getByTestId('assets-upload-types').focus();

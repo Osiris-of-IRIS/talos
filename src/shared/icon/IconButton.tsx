@@ -1,4 +1,4 @@
-// A button that is only an icon: its name is spoken and shown as a tooltip. Decision IDs: ADR-0082, ADR-0011.
+// A button that is only an icon: its name is spoken and shown as a tooltip. Decision IDs: ADR-0011.
 import type { ComponentProps } from 'react';
 import { Icon, type IconName } from './Icon';
 

@@ -96,7 +96,7 @@ describe('bulk selection (ADR-0027)', () => {
     const dialog = await screen.findByTestId('export-dialog');
     expect(dialog).toHaveTextContent('Beispiel-SSP Webserver');
     expect(dialog).toHaveTextContent('was not found (TALOS rule)');
-    expect(dialog).toHaveTextContent('No creator assigned (warning, ADR-0019)');
+    expect(dialog).toHaveTextContent('No creator assigned');
   });
 
   it('delete-selected removes the selected items only after confirmation', async () => {

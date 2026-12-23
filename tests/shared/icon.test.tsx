@@ -1,6 +1,6 @@
 /**
- * One icon set instead of emoji (ADR-0082): how an icon is drawn and spoken, no emoji in what users see, and a name for
- * every button that is only an icon. Decision IDs: ADR-0001, ADR-0082, ADR-0011. Covers TEST-ICON-01.
+ * One icon set instead of emoji (ADR-0011): how an icon is drawn and spoken, no emoji in what users see, and a name for
+ * every button that is only an icon. Decision IDs: ADR-0001, ADR-0011. Covers TEST-ICON-01.
  */
 import { describe, expect, it, vi } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -18,6 +18,18 @@ const codeOf = (file: string) =>
   readFileSync(join(src, file), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/^\s*\/\/.*$/gm, '');
+
+describe('ADR-0011', () => {
+  it('names every icon with the one it is in Lucide, each once', () => {
+    const adr = readFileSync('docs/adr/ADR-0011-ui-symbol-conventions.md', 'utf8');
+    const tool = readFileSync('tools/gen-icons.mjs', 'utf8').match(/const ICONS = \{([\s\S]*?)\n\};/)![1]!;
+    const listed = [...adr.matchAll(/^\| `(\w+)` \| `([\w-]+)` \| (.+) \|$/gm)].map(([, name, lucide, meaning]) => ({ name, lucide, meaning }));
+    const picked = [...tool.matchAll(/^ {2}(\w+): '([\w-]+)',$/gm)].map(([, name, lucide]) => `${name} ${lucide}`);
+    expect(listed.map((i) => `${i.name} ${i.lucide}`)).toEqual(picked);
+    expect(listed.map((i) => i.name)).toEqual(Object.keys(ICON_PATHS));
+    for (const column of ['lucide', 'meaning'] as const) expect(new Set(listed.map((i) => i[column])).size).toBe(listed.length);
+  });
+});
 
 describe('Icon', () => {
   it('is a picture for the eye only, unless it is given a name', () => {

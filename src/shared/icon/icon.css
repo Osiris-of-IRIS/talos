@@ -1,4 +1,4 @@
-/* Icons (ADR-0082): as large as the text they stand in, in its colour. */
+/* Icons (ADR-0011): as large as the text they stand in, in its colour. */
 .icon {
   width: 1.15em;
   height: 1.15em;

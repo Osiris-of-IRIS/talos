@@ -19,6 +19,8 @@ export interface Feature {
 /** A feature that creates something: `titleKey` names its page, `actionKey` says what one gets. */
 export interface Action extends Feature {
   actionKey: string;
+  /** The kind of document one gets, so that people learn OSCAL's name for it. */
+  creates: OscalArtifactType;
   /** Set: not available, and why (ADR-0026). */
   disabledKey?: string;
 }
@@ -40,9 +42,10 @@ const feature = (name: string, path: string, icon: IconName, counts?: Feature['c
   icon,
   ...(counts ? { counts } : {}),
 });
-const action = (name: string, path: string, icon: IconName, actionKey: string, disabledKey?: string): Action => ({
+const action = (name: string, path: string, icon: IconName, actionKey: string, creates: OscalArtifactType, disabledKey?: string): Action => ({
   ...feature(name, path, icon),
   actionKey,
+  creates,
   ...(disabledKey ? { disabledKey } : {}),
 });
 
@@ -67,7 +70,7 @@ export function navigationGroups(hasAssets: boolean): FeatureGroup[] {
         feature('mappings', '/mappings', 'mapping', 'mappingCollection'),
         feature('starchart', '/starchart', 'starchart'),
       ],
-      actions: [action('profile_assistant', '/profiles/assistant', 'profileAssistant', 'home_action_profile')],
+      actions: [action('profile_assistant', '/profiles/assistant', 'profileAssistant', 'home_action_profile', 'profile')],
     },
     {
       layer: 'Implementation',
@@ -81,8 +84,8 @@ export function navigationGroups(hasAssets: boolean): FeatureGroup[] {
         feature('ssp_groups', '/ssp-groups', 'group'),
       ],
       actions: [
-        action('component_definition_assistant', '/component-definitions/assistant', 'componentDefinitionAssistant', 'home_action_component_definition'),
-        action('bootstrap', '/bootstrap', 'bootstrap', 'home_action_bootstrap', hasAssets ? undefined : 'landing_bootstrap_disabled_title'),
+        action('component_definition_assistant', '/component-definitions/assistant', 'componentDefinitionAssistant', 'home_action_component_definition', 'componentDefinition'),
+        action('bootstrap', '/bootstrap', 'bootstrap', 'home_action_bootstrap', 'systemSecurityPlan', hasAssets ? undefined : 'landing_bootstrap_disabled_title'),
       ],
     },
     {
@@ -95,7 +98,7 @@ export function navigationGroups(hasAssets: boolean): FeatureGroup[] {
         feature('assessment_results', '/assessment-results', 'results', 'assessmentResults'),
         feature('poams', '/poams', 'poam', 'planOfActionAndMilestones'),
       ],
-      actions: [action('assessment_assistant', '/assessment-plans/assistant', 'planAssistant', 'home_action_assessment')],
+      actions: [action('assessment_assistant', '/assessment-plans/assistant', 'planAssistant', 'home_action_assessment', 'assessmentPlan')],
     },
   ];
 }
