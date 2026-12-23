@@ -83,7 +83,13 @@ export function ProfileCreationAssistantPage() {
   // The assistant's draft is always a brand-new document (no edit mode) — seed the global
   // default creator (user settings, ADR-0033, ADR-0041) once on mount, same as the plain editor.
   useEffect(() => {
-    void loadUserSettings().then((settings) => setDraft((prev) => applyDocumentDefaults(prev, settings)));
+    let active = true;
+    void loadUserSettings().then((settings) => {
+      if (active) setDraft((prev) => applyDocumentDefaults(prev, settings));
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const sourceCatalog = workspaceCatalogs.find((c) => c.uuid === sourcePick);
