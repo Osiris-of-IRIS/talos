@@ -1,6 +1,6 @@
 # ADR-0075: Starchart — Catalogs, Profiles and Mappings as a Night Sky
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0080
 - **Date:** 2026-12-22
 - **Deciders:** Product owner (ticket "starchart", answers Q3–Q6: theme, colours, first view, where a line ends; content on
   hover; controls without relationships optional; PNG export), engineering (marked)

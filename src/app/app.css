@@ -219,7 +219,7 @@ h1 {
   /* Long German words must break in a narrow window. */
   max-width: 100%;
   hyphens: auto;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 h1::before {

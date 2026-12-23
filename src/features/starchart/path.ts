@@ -21,3 +21,15 @@ export function readSelection(params: URLSearchParams): StarchartSelection {
     ...(params.has('docs') ? { documents: list(params.get('docs')) } : {}),
   };
 }
+
+/** The page the chart was opened from, kept in the history entry (ADR-0080 §4). */
+export interface StarchartOrigin {
+  path: string;
+  title: string;
+}
+
+/** History state can hold anything, also of an older release. */
+export function readOrigin(state: unknown): StarchartOrigin | null {
+  const origin = (state as { origin?: Partial<StarchartOrigin> } | null)?.origin;
+  return typeof origin?.path === 'string' && origin.path.startsWith('/') && typeof origin.title === 'string' ? { path: origin.path, title: origin.title } : null;
+}

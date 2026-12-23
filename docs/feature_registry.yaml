@@ -208,9 +208,10 @@
     - "Controls without a relationship are hidden at first and can be switched on; missing documents appear with the controls the mapping names; what cannot be drawn is counted (§2)."
     - "The view can be saved as a PNG with a transparent or black background (§6)."
     - "Follows the theme; usable by keyboard and search; stays fluent with BSI's largest documents, also without a GPU (§4)."
+    - "Opened from the pages of catalogs, profiles and mappings, with the way back; BSI's practices have the colour of their type here and as star clusters on the catalog page (ADR-0080)."
   status: "Implemented"
-  linked_adr_ids: ["ADR-0075", "ADR-0071", "ADR-0073", "ADR-0010", "ADR-0020"]
-  linked_test_ids: ["TEST-STAR-01", "TEST-STAR-02", "TEST-STAR-03", "TEST-STAR-04", "TEST-STAR-05", "TEST-STAR-06", "TEST-SMOKE-E2E-01"]
+  linked_adr_ids: ["ADR-0075", "ADR-0071", "ADR-0073", "ADR-0010", "ADR-0020", "ADR-0080"]
+  linked_test_ids: ["TEST-STAR-01", "TEST-STAR-02", "TEST-STAR-03", "TEST-STAR-04", "TEST-STAR-05", "TEST-STAR-06", "TEST-SMOKE-E2E-01", "TEST-CATSTAR-01", "TEST-CATSTAR-02", "TEST-CATSTAR-03", "TEST-CATSTAR-04"]
 
 - id: PLAT-015
   title: "One design for all document lists"

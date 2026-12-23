@@ -21,7 +21,7 @@ import { MarkupView } from '@/shared/MarkupView';
 import { useI18n } from '@/shared/i18n';
 import { useExpandedSet } from '@/shared/useExpandedSet';
 import { CoverageTab } from './CoverageTab';
-import { starchartPath } from '@/features/starchart/path';
+import { StarchartLink } from '@/features/starchart/StarchartLink';
 import { relationshipName } from './relationshipName';
 
 type T = ReturnType<typeof useI18n>['t'];
@@ -91,7 +91,7 @@ function Facts({ facts }: { facts: MappingFacts }) {
   return <>{entries.map(([label, value]) => `${label}: ${value}`).join(' · ')}</>;
 }
 
-function MappingsTab({ uuid, mappings }: { uuid: string; mappings: ResolvedMapping[] }) {
+function MappingsTab({ uuid, title, mappings }: { uuid: string; title: string; mappings: ResolvedMapping[] }) {
   const { t } = useI18n();
   const [params] = useSearchParams();
   const [query, setQuery] = useState(params.get('q') ?? ''); // links from the catalog page (ADR-0073 §2)
@@ -117,9 +117,9 @@ function MappingsTab({ uuid, mappings }: { uuid: string; mappings: ResolvedMappi
   return (
     <>
       <p>
-        <Link className="button-link" to={starchartPath([uuid])} data-testid="mapping-starchart">
-          ✨ {t('starchart_open_mapping')}
-        </Link>
+        <StarchartLink mappings={[uuid]} from={title} testId="mapping-starchart">
+          {t('starchart_open_mapping')}
+        </StarchartLink>
       </p>
       <p>
         <label>
@@ -266,7 +266,7 @@ export function MappingDetailPage() {
           id: 'mappings',
           label: t('tab_mappings'),
           count: mappings.reduce((n, m) => n + m.rows.length, 0),
-          render: () => <MappingsTab uuid={uuid} mappings={mappings} />,
+          render: () => <MappingsTab uuid={uuid} title={record.artifact.metadata.title} mappings={mappings} />,
         },
         {
           id: 'coverage',

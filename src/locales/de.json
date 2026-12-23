@@ -1088,7 +1088,6 @@
   "bmv_bytes": "{count} Bytes",
   "bmv_citation": "Zitat",
   "catalog_not_found": "Katalog nicht gefunden.",
-  "catalog_group_counts": "{controls} Controls, {groups} Untergruppen",
   "catalog_groups_empty": "Dieser Katalog hat keine Gruppen.",
   "catalog_controls_none": "Dieser Katalog hat keine Controls.",
 
@@ -1370,5 +1369,14 @@
   "ssp_filter_none": "Keine Kontrolle hat diesen Status.",
   "list_only_ssp": "Nur Dokumente zu „{title}“.",
   "list_show_all": "Alle zeigen",
-  "list_filter_none": "Zu diesem System gibt es hier keine Dokumente."
+  "list_filter_none": "Zu diesem System gibt es hier keine Dokumente.",
+  "catalog_group_controls": "{count} Controls",
+  "catalog_group_controls_one": "1 Control",
+  "catalog_group_in_subgroups": "in {count} Untergruppen",
+  "catalog_group_in_subgroups_one": "in 1 Untergruppe",
+  "catalog_group_withdrawn": "{count} zurückgezogen",
+  "practice_methodology": "Methodik",
+  "practice_risk": "Risiko",
+  "practice_organizational": "Organisatorisch",
+  "practice_technical": "Technisch"
 }

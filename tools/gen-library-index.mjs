@@ -18,13 +18,13 @@
  * listed under `skipped` (never silently dropped). Then run `npm run check:library` to confirm
  * every indexed path and namespace CSV resolves on live `main`.
  *
- * Decision IDs: ADR-0005, ADR-0039, ADR-0065.
+ * Decision IDs: ADR-0005, ADR-0039, ADR-0065, ADR-0080.
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createServer } from 'vite';
-import { buildLibraryIndex, classifyLibraryFile, documentDetailsFromOscal, documentMetaFromOscal, documentRemarksFromOscal, encodeRepoPath } from './libraryLayout.mjs';
+import { buildLibraryIndex, classifyLibraryFile, documentDetailsFromOscal, documentMetaFromOscal, documentRemarksFromOscal, encodeRepoPath, findNamespacePaths } from './libraryLayout.mjs';
 
 const OWNER = 'BSI-Bund';
 const REPO = 'Stand-der-Technik-Bibliothek';
@@ -56,7 +56,8 @@ function fromClone(dir) {
   const docs = new Map(
     files.filter((f) => classifyLibraryFile(f.path)).map((f) => [f.path, readJsonOrNull(join(root, f.path))]),
   );
-  return { files, docs, commit };
+  const practices = readFileSync(join(root, findNamespacePaths(files).practices), 'utf-8');
+  return { files, docs, commit, practices };
 }
 
 function readJsonOrNull(file) {
@@ -88,11 +89,13 @@ async function fromGitHub() {
     if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${f.path}`);
     docs.set(f.path, await res.json());
   }
-  return { files, docs, commit };
+  const res = await fetch(RAW.replace(`/${REF}/`, `/${commit}/`) + encodeRepoPath(findNamespacePaths(files).practices));
+  if (!res.ok) throw new Error(`HTTP ${res.status} fetching the practices`);
+  return { files, docs, commit, practices: await res.text() };
 }
 
 const cloneIdx = process.argv.indexOf('--clone');
-const { files, docs, commit } = cloneIdx >= 0 ? fromClone(process.argv[cloneIdx + 1] ?? '.') : await fromGitHub();
+const { files, docs, commit, practices } = cloneIdx >= 0 ? fromClone(process.argv[cloneIdx + 1] ?? '.') : await fromGitHub();
 
 const index = buildLibraryIndex({
   files,
@@ -108,6 +111,8 @@ const server = await createServer({ server: { middlewareMode: true }, appType: '
 try {
   const { rankLibrary } = await server.ssrLoadModule('/tools/libraryRank.ts');
   index.entries = rankLibrary(index.entries, docs);
+  const { parsePractices } = await server.ssrLoadModule('/src/models/practice.ts');
+  index.practices = parsePractices(practices);
 } finally {
   await server.close();
 }

@@ -44,6 +44,7 @@ const FILES = [
   'control_layer/Risikomanagement/BSI-Anforderungen-zum-Risikomanagement-catalog.json',
   'documentation/datamodel/oscal_satzschablone_schema.json',
   'documentation/namespaces/basethreats.csv',
+  'documentation/namespaces/practices.csv',
   'documentation/namespaces/target_object_categories.csv',
   'documentation/schemas/bsi_oscal_overlay_schema.json',
   'documentation/taxonomy_mappings/870cdae4-9c16-4e96-a357-40b02c02b34c.taxonomy.json',
@@ -146,6 +147,7 @@ describe('buildLibraryIndex (TEST-LIB-04)', () => {
     expect(index.namespaces).toEqual({
       targetObjectCategories: 'documentation/namespaces/target_object_categories.csv',
       threats: 'documentation/namespaces/basethreats.csv',
+      practices: 'documentation/namespaces/practices.csv',
     });
     expect(index.schemas).toEqual({ overlay: 'documentation/schemas/bsi_oscal_overlay_schema.json' });
     // ADR-0070: by document-id; optional, so a tree without them still builds.
@@ -174,9 +176,9 @@ describe('libraryCheckTargets + encodeRepoPath (TEST-LIB-04)', () => {
     expect(encodeRepoPath('control_layer/Grundschutz++/x.json')).toBe('control_layer/Grundschutz%2B%2B/x.json');
   });
 
-  it('lists every index entry plus both namespace CSVs, BSI’s rule schema and taxonomy mappings', () => {
+  it('lists every index entry plus the namespace CSVs, BSI’s rule schema and taxonomy mappings', () => {
     const targets = libraryCheckTargets(manifest, 'https://raw.example/main/');
-    expect(targets).toHaveLength(manifest.entries.length + 5);
+    expect(targets).toHaveLength(manifest.entries.length + 6);
     expect(targets.every((t: { url: string }) => t.url.startsWith('https://raw.example/main/'))).toBe(true);
   });
 });

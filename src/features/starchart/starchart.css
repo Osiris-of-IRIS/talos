@@ -18,6 +18,10 @@
   --star-other: #6b5842;
   --star-related: var(--color-catalog);
   --star-required: var(--color-threat);
+  --star-methodology: var(--color-practice-methodology);
+  --star-risk: var(--color-practice-risk);
+  --star-organizational: var(--color-practice-organizational);
+  --star-technical: var(--color-practice-technical);
 
   position: relative;
   max-width: none;

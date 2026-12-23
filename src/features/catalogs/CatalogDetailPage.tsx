@@ -1,10 +1,14 @@
 // Catalog read page (ADR-0047 §5, amends ADR-0008): Metadata · Groups · Controls · Back-Matter.
 // Read-only; the Stand-der-Technik-Viewer hand-off stays in the header. Unopened tabs are not
 // rendered (large catalogs, e.g. Grundschutz++ ≈ 1,000 controls). Decision IDs: ADR-0047, ADR-0008,
-// ADR-0016, ADR-0038, ADR-0070 (BSI's taxonomy on the groups), ADR-0073 (controls of other standards).
+// ADR-0016, ADR-0038, ADR-0070 (BSI's taxonomy on the groups), ADR-0073 (controls of other standards), ADR-0080 (star clusters).
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { useI18n } from '@/shared/i18n';
+import { practiceFocus } from '@/data/practices';
+import { StarchartLink } from '@/features/starchart/StarchartLink';
+import { groupStars } from '@/models/groupStars';
+import type { PracticeFocus } from '@/models/practice';
+import { useI18n, type I18nContextValue } from '@/shared/i18n';
 import { useExpandedSet } from '@/shared/useExpandedSet';
 import { GroupHeading } from '@/features/shared/GroupHeading';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
@@ -17,6 +21,8 @@ import { groupPaths, matchesTaxonomy, type Taxonomy } from '@/models/taxonomy';
 import { TaxonomyBadges, TaxonomyFilter, TaxonomyPaths } from './CatalogTaxonomy';
 import { RelatedControls } from './RelatedControls';
 import { useCatalogRelations, type CatalogRelations } from './useCatalogRelations';
+import { GroupStars } from './GroupStars';
+import { scaleFor } from './starScale';
 import { useTaxonomy } from './useTaxonomy';
 import { viewerHref } from '@/config';
 import type { Catalog, CatalogGroup } from '@/models/catalog';
@@ -37,24 +43,45 @@ function ControlTree({ controls, relations }: { controls: Control[] | undefined;
   );
 }
 
+/** "35 controls in 12 subgroups, 2 withdrawn" */
+function sizeText(stars: readonly boolean[], groups: number, t: I18nContextValue['t']): string {
+  const count = (key: string, n: number) => t(n === 1 ? `${key}_one` : key, { count: n });
+  const withdrawn = stars.filter((active) => !active).length;
+  const controls = stars.length === 0 ? t('ring_no_controls') : count('catalog_group_controls', stars.length);
+  return [
+    groups > 0 ? `${controls} ${count('catalog_group_in_subgroups', groups)}` : controls,
+    ...(withdrawn > 0 ? [t('catalog_group_withdrawn', { count: withdrawn })] : []),
+  ].join(', ');
+}
+
 function GroupTree({
   groups,
   path,
   expanded,
   taxonomy,
   relations,
+  scale,
+  focus: inherited,
 }: {
   groups: CatalogGroup[];
   path: string;
+  /** Of the star clusters; absent for the top level, which sets it. */
+  scale?: number;
+  /** Of the practice these groups belong to. */
+  focus?: PracticeFocus;
   /** Top level only: BSI maps no groups below it. */
   taxonomy?: Taxonomy;
   relations?: CatalogRelations;
   expanded: ReturnType<typeof useExpandedSet>;
 }) {
   const { t } = useI18n();
+  const stars = useMemo(() => groups.map(groupStars), [groups]);
+  const largest = Math.max(0, ...stars.map((s) => s.length));
+  const unit = scale ?? scaleFor(largest);
   return (
     <>
       {groups.map((g, i) => {
+        const focus = inherited ?? practiceFocus(g);
         const key = `${path}/${g.id ?? i}`;
         const isOpen = expanded.isExpanded(key);
         const paths = taxonomy && groupPaths(taxonomy, g);
@@ -62,27 +89,24 @@ function GroupTree({
           <section key={key} className="collapsible-section" data-testid="catalog-group">
             <button
               type="button"
-              className="collapsible-toggle"
+              className="collapsible-toggle group-toggle"
               data-testid="catalog-group-toggle"
               aria-expanded={isOpen}
               onClick={() => expanded.toggle(key)}
             >
-              {isOpen ? '▾' : '▸'} <GroupHeading group={g} />{' '}
-              <small>
-                ·{' '}
-                {t('catalog_group_counts', {
-                  controls: g.controls?.length ?? 0,
-                  groups: g.groups?.length ?? 0,
-                })}
-              </small>{' '}
-              {taxonomy && <TaxonomyBadges paths={paths} />}
+              {isOpen ? '▾' : '▸'}
+              <GroupStars stars={stars[i]!} scale={unit} largest={largest} focus={focus} />
+              <span>
+                <GroupHeading group={g} /> <small>· {sizeText(stars[i]!, g.groups?.length ?? 0, t)}</small>{' '}
+                {!inherited && focus && <small>· {t(`practice_${focus}`)}</small>} {taxonomy && <TaxonomyBadges paths={paths} />}
+              </span>
             </button>
             {isOpen && (
               <div className="collapsible-body">
                 {paths && <TaxonomyPaths paths={paths} />}
                 <ControlTree controls={g.controls} relations={relations} />
                 {g.groups?.length ? (
-                  <GroupTree groups={g.groups} path={key} expanded={expanded} relations={relations} />
+                  <GroupTree groups={g.groups} path={key} expanded={expanded} relations={relations} scale={unit} focus={focus} />
                 ) : null}
               </div>
             )}
@@ -191,6 +215,7 @@ export function CatalogDetailPage() {
           >
             ≡ {t('catalog_view_in_viewer')}
           </a>{' '}
+          {entries.length > 0 && <StarchartLink documents={[record.uuid]} from={catalog.metadata.title} />}{' '}
         </>
       }
       tabs={[

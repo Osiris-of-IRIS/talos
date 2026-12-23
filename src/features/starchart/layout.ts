@@ -4,6 +4,7 @@
  * pair. Two arrangements, so the page can move the stars between them: `clustered` puts each group in its own
  * disc, `free` bends the whole galaxy into spiral arms. O(stars + clusters²). Pure. Decision IDs: ADR-0075.
  */
+import { GOLDEN_ANGLE, sunflower } from '@/shared/starCluster';
 import type { StarGraph } from './graph';
 
 export interface Positions {
@@ -29,7 +30,6 @@ export interface StarLayout {
   bounds: Bounds;
 }
 
-const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 /** Scales of the sunflower pattern: neighbours are about 1.7 times as far apart. */
 const CLUSTER_SCALE = 7.5;
 const FREE_SCALE = 11.5;
@@ -144,10 +144,9 @@ export function layoutStars(graph: StarGraph): StarLayout {
       const cluster = galaxy.clusters[g];
       if (cluster !== undefined) clusters[cluster] = disc;
       stars.forEach((s, i) => {
-        const r = CLUSTER_SCALE * Math.sqrt(i + 0.5);
-        const angle = i * GOLDEN_ANGLE + g;
-        clustered.x[s] = disc.x + r * Math.cos(angle);
-        clustered.y[s] = disc.y + r * Math.sin(angle);
+        const { x, y } = sunflower(i, CLUSTER_SCALE, g);
+        clustered.x[s] = disc.x + x;
+        clustered.y[s] = disc.y + y;
       });
     });
     return Math.max(placeFree(galaxy.stars, [free]), clusteredRadius);

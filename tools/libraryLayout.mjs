@@ -27,6 +27,7 @@ export const OSCAL_LAYERS = ['control_layer', 'implementation_layer', 'assessmen
 export const NAMESPACE_FILES = {
   targetObjectCategories: 'target_object_categories.csv',
   threats: 'basethreats.csv',
+  practices: 'practices.csv',
 };
 
 /** BSI's JSON schemas TALOS reads, located the same way (ADR-0061). */

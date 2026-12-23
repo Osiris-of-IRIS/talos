@@ -1,7 +1,7 @@
 // Starchart: catalogs and profiles as galaxies of controls, with the relationships within them and the ones
-// mappings make between them. Read-only. Decision IDs: ADR-0075, ADR-0071, ADR-0073.
+// mappings make between them. Read-only. Decision IDs: ADR-0075, ADR-0071, ADR-0073, ADR-0080.
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import type { CatalogIndex } from '@/data/catalogResolution';
 import type { StoredArtifact } from '@/data/db';
@@ -17,7 +17,7 @@ import { PngExportMenu, type PngBackground } from '@/shared/PngExportMenu';
 import { useToast } from '@/shared/toast';
 import { buildStarGraph, defaultDocuments, LINK_KINDS, MAPPING_KINDS, type EdgeKind } from './graph';
 import { layoutStars } from './layout';
-import { readSelection, starchartPath } from './path';
+import { readOrigin, readSelection, starchartPath } from './path';
 import { SourcePicker, type SourceOption } from './SourcePicker';
 import { StarCanvas, type StarCanvasHandle } from './StarCanvas';
 import { StarCard, Swatch } from './StarCard';
@@ -79,11 +79,18 @@ export function StarchartPage() {
   const { showToast } = useToast();
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  const { state } = useLocation();
+  const origin = readOrigin(state);
+  // Opened for documents alone, there is nothing to see but their controls and their own links (ADR-0080 §3).
+  const [documentsOnly] = useState(() => {
+    const first = readSelection(params);
+    return first.mappings.length === 0 && (first.documents?.length ?? 0) > 0;
+  });
   const workspace = useWorkspace();
   const [help, setHelp] = useState(false);
-  const [unrelated, setUnrelated] = useState(false);
+  const [unrelated, setUnrelated] = useState(documentsOnly);
   const [clustered, setClustered] = useState(true);
-  const [kinds, setKinds] = useState<ReadonlySet<EdgeKind>>(() => new Set(MAPPING_KINDS));
+  const [kinds, setKinds] = useState<ReadonlySet<EdgeKind>>(() => new Set<EdgeKind>(documentsOnly ? [...MAPPING_KINDS, ...LINK_KINDS] : MAPPING_KINDS));
   const [hover, setHover] = useState<Hover | null>(null);
   const [pinned, setPinned] = useState<number | null>(null);
   const canvas = useRef<StarCanvasHandle>(null);
@@ -158,7 +165,7 @@ export function StarchartPage() {
   const present = (list: readonly EdgeKind[]) =>
     list.map((kind) => ({ kind, count: graph.edges.filter((e) => e.kind === kind).length })).filter((k) => k.count > 0);
   const mappingSet = new Set(chosen.mappings.map((m) => m.uuid));
-  const select = (mappings: string[], documents?: string[]) => navigate(starchartPath(mappings, documents), { replace: true });
+  const select = (mappings: string[], documents?: string[]) => navigate(starchartPath(mappings, documents), { replace: true, state });
   const toggleDocument = (uuid: string) => select([...mappingSet], toggled(chosen.documents, uuid));
   // A mapping brings its documents along; one that is taken away leaves the documents as they are.
   const toggleMapping = (uuid: string) => {
@@ -200,7 +207,9 @@ export function StarchartPage() {
 
       <header className="starchart-bar">
         <div className="starchart-heading">
-          <Link to="/mappings">← {t('landing_feature_mappings')}</Link>
+          <Link to={origin?.path ?? '/mappings'} data-testid="starchart-back">
+            ← {origin?.title ?? t('landing_feature_mappings')}
+          </Link>
           <h1>{t('starchart_title')}</h1>
         </div>
         <SourcePicker
