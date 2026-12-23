@@ -11,6 +11,7 @@ const ICONS = {
   // features
   dashboard: 'gauge',
   architecture: 'landmark',
+  automation: 'bot',
   library: 'library',
   catalog: 'book-marked',
   profile: 'sliders-horizontal',

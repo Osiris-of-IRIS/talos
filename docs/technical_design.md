@@ -364,6 +364,9 @@ flowchart LR
 - **Ring (ADR-0076):** `posture.ts` (pure) turns coverage and assessment into segments (SSPs, above 24 SSP groups) and figures;
   `src/shared/ring/` draws them as SVG (`geometry.ts` pure, `AstrolabeRing.tsx`, `exportPng.ts`), without Recharts, so other
   pages can use it.
+- **Automation (ADR-0092):** `src/features/automation/`: `companion.ts` (handshake, connection) or `ollama.ts` → `operations.ts` (checks, reads through
+  `visible.ts`) → `store.ts` (proposals, sharing; row `automation` in `settings`) → `accept.ts` (writes, with an entry in `metadata.revisions`).
+  The companion: `tools/companion/`, made one file by `tools/companionFile.mjs`. For users: `docs/automation.md`.
 - **Architecture (ADR-0091):** `src/features/architecture/`: `model.ts` (pure: assets → tree of places and hosts, connections, dependents, state)
   → `Drawing.tsx` (elements), `Connections.tsx` (SVG lines, measured), `AssetPanel.tsx` (facts, relations and their editor). Kinds: `src/data/assetKinds.ts`.
 - **Notifications (ADR-0090):** `src/features/notifications/watch.ts` looks for a newer `version.json` and overdue POA&M items while TALOS is open;

@@ -466,11 +466,16 @@
 
 
 - id: AUTO-001
-  title: "Automation: AI clients and assessment tools (prototype)"
+  title: "Automation: AI clients and assessment tools"
   user_story: "As a user, I want my AI client or scanner to look things up in TALOS and to propose changes, so that I only have to decide."
   acceptance_criteria:
-    - "Prototype, in development builds only. The criteria of the feature follow with the approval of ADR-0092."
-    - "No program changes a document; it proposes, and the user accepts or rejects each proposal."
-  status: "Draft"
+    - "Claude Code, Codex and tools connect through a companion the app offers; Ollama directly. No API key is stored."
+    - "Programs read nothing until the user shares SSPs, or everything; each SSP comes with what belongs to it."
+    - "No program changes or deletes a document; it proposes. Changes of an SSP are accepted one by one, results of a tool also all at once."
+    - "A proposal is not applied when the document has changed since. Proposals survive a reload."
+    - "An accepted proposal is recorded in the document's history with who proposed it and why."
+    - "Results of a tool can be loaded as a file, without a connection."
+    - "The companion runs on Debian, Ubuntu, Windows 11 (without WSL) and macOS."
+  status: "Implemented"
   linked_adr_ids: ["ADR-0092"]
-  linked_test_ids: ["TEST-AUTO-01", "TEST-AUTO-02", "TEST-AUTO-03"]
+  linked_test_ids: ["TEST-AUTO-01", "TEST-AUTO-02", "TEST-AUTO-03", "TEST-AUTO-04", "TEST-AUTO-05", "TEST-AUTO-E2E-01"]

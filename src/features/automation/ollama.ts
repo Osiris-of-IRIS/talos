@@ -1,4 +1,4 @@
-// A conversation with an Ollama on this computer, straight from the page (prototype, ADR-0092). Ollama only writes text and names
+// A conversation with an Ollama on this computer, straight from the page (ADR-0092). Ollama only writes text and names
 // operations; TALOS runs them, with the same checks as for every other program. Decision IDs: ADR-0092.
 import { OPERATIONS } from './operations';
 

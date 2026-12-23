@@ -218,6 +218,7 @@ export function MetadataView({ metadata, uuid, origin, backMatter }: { metadata:
                 {(r.published ?? r.lastModified) && (
                   <small> · {date(r.published ?? r.lastModified)}</small>
                 )}
+                {r.remarks && <MarkupView value={r.remarks} />}
               </li>
             ))}
           </ul>

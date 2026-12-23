@@ -160,6 +160,10 @@ The Assessment State tile shows, per SSP, how many required controls were satisf
 not satisfied in their latest assessment within the last N months (set in ⚙️ Settings; "not applicable" ones are left
 out unless they fail), how many are outdated or never assessed, and the open and overdue POA&M items. Details: ADR-0060.
 
+## AI clients and assessment tools
+Claude Code, Codex and scanners can look things up in TALOS and propose changes; you accept or reject them under "Automation". They read
+only what you share. Ollama works too. See [docs/automation.md](docs/automation.md) (ADR-0092).
+
 ## Settings
 
 The ⚙️ page (`#/settings`) holds every per-user preference: language, theme, your default creator

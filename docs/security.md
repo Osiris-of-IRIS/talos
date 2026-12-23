@@ -16,7 +16,9 @@ hand-offs** (library fetch, external viewer).
 - **External links & hand-off:** new tabs use `rel="noopener noreferrer"`; the external viewer
   receives only public URLs; no user data is sent off-device `[ADR-0008]`.
 - **Notifications (ADR-0090):** opt-in; they name no weakness, as others may see the screen.
-- **Network egress:** only TALOS's own `version.json` and the read-only BSI fetches over HTTPS `[ADR-0005, ADR-0061, ADR-0070]`; no telemetry, no
+- **Programs on this computer (ADR-0092):** read only what the user shares and can only propose; threats in
+  `docs/automation_threat_model.md`. Two more addresses in `connect-src`, both on this computer.
+- **Network egress:** nothing leaves the computer except through a program the user connects. Otherwise only TALOS's own `version.json` and the read-only BSI fetches over HTTPS `[ADR-0005, ADR-0061, ADR-0070]`; no telemetry, no
   third-party analytics.
 - **Data privacy:** all user artifacts stay in the browser (IndexedDB); users are advised to
   export backups; no cloud sync `[ADR-0004]`.

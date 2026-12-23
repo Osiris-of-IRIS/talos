@@ -84,5 +84,34 @@
       },
       "required": ["plan", "tool", "results"]
     }
+  },
+  {
+    "name": "propose_plan",
+    "write": true,
+    "description": "Propose an assessment plan for an SSP: every control that is still required, with its assessment methods. TALOS writes the plan when the user accepts. Not needed when search finds a plan already.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ssp": { "type": "string", "maxLength": 100, "description": "Uuid of the SSP, or the asset id it describes." },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Name of the assessment, such as \"Audit 2027\"." },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 1000 }
+      },
+      "required": ["ssp", "title", "reason"]
+    }
+  },
+  {
+    "name": "propose_poam",
+    "write": true,
+    "description": "Propose a plan of action and milestones (POA&M) for assessment results: one item for each control that is not satisfied. TALOS writes it when the user accepts. Use search to find the results.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "results": { "type": "string", "maxLength": 100, "description": "Uuid of the assessment results." },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 1000 }
+      },
+      "required": ["results", "reason"]
+    }
   }
 ]

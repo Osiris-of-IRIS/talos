@@ -2,6 +2,7 @@
 
 - **Status:** Approved — amended by ADR-0082, ADR-0083 (icons of the features), ADR-0084 (OSCAL explained beyond the homepage)
   — amended by ADR-0091 (architecture in the overview)
+  — amended by ADR-0092 (automation in the overview)
 - **Date:** 2026-12-23
 - **Deciders:** Product owner (ticket "Beautification 5", part of #14, answers Q1–Q8 and the choice among three drawn options),
   engineering (marked)

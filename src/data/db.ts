@@ -86,13 +86,14 @@ export interface UnresolvedReference {
 
 /**
  * The rows of the `settings` store. `notified`: what the user has been told (ADR-0090, src/data/notificationLog.ts).
+ * `automation`: what programs may read and what they proposed (ADR-0092, src/features/automation/store.ts).
  * `app`: the user settings record (ADR-0041), stored as the
  * versioned `UserSettings` object (src/models/userSettings.ts) plus the fixed key. Typed loosely on
  * purpose — a stored row may be an older version (v0 = the pre-ADR-0041 flat record with
  * `creatorName`/`creatorEmail`/`creatorUuid`) and is always validated + migrated on load by
  * src/data/userSettingsStore.ts; nothing else reads that row.
  */
-export type StoredSettingsRecord = { key: 'app' | 'notified' } & Record<string, unknown>;
+export type StoredSettingsRecord = { key: 'app' | 'notified' | 'automation' } & Record<string, unknown>;
 
 /** Cached copy of the BSI target-object-category namespace CSV (ADR-0026). Not sha-pinned like
  * the library (no manifest for it) — refreshed on every successful fetch, served stale on failure. */

@@ -1,4 +1,4 @@
-/** The conversation with a local Ollama (prototype, ADR-0092): tools are run by TALOS, and it ends. Covers TEST-AUTO-03. */
+/** The conversation with a local Ollama (ADR-0092): tools are run by TALOS, and it ends. Covers TEST-AUTO-03. */
 import { describe, expect, it, vi } from 'vitest';
 import { askOllama } from '@/features/automation/ollama';
 

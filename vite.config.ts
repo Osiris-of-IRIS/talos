@@ -1,28 +1,25 @@
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { oscalValidatorsPlugin } from './tools/oscalValidators.mjs';
 import { releaseFilePlugin } from './tools/releaseFile.mjs';
+import { bundleCompanion, companionFilePlugin } from './tools/companionFile.mjs';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8')) as {
   version: string;
 };
 
-/** The prototype of ADR-0092 talks to programs on this computer. In development only: what is released may not. */
-const automationPrototypePlugin = (): Plugin => ({
-  name: 'talos-automation-prototype',
-  apply: 'serve',
-  transformIndexHtml: (html) => html.replace("connect-src 'self'", "connect-src 'self' http://127.0.0.1:* http://localhost:*"),
-});
+const companion = bundleCompanion(pkg.version);
 
 // TALOS builds to static assets for GitHub Pages under /talos/. Decision IDs: ADR-0002.
 export default defineConfig({
   base: '/talos/',
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
+    __COMPANION_SHA256__: JSON.stringify(companion.sha256),
   },
-  plugins: [react(), oscalValidatorsPlugin(), releaseFilePlugin(pkg.version), automationPrototypePlugin()],
+  plugins: [react(), oscalValidatorsPlugin(), releaseFilePlugin(pkg.version), companionFilePlugin(companion)],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

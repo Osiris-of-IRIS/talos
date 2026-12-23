@@ -1,15 +1,17 @@
 // @vitest-environment node
 /**
- * The local companion (prototype, ADR-0092): who may talk to it, and that a call reaches TALOS and comes back — over HTTP and as an
- * MCP server. Each refusal is one line of the threat model (docs/automation_threat_model.md). Decision IDs: ADR-0001, ADR-0092.
+ * The local companion (ADR-0092): who may talk to it, that it proves who it is, and that a call reaches TALOS and comes back — over
+ * HTTP and as an MCP server. Each refusal is one line of the threat model (docs/automation_threat_model.md). Decision IDs: ADR-0001, ADR-0092.
  * Covers TEST-AUTO-01.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { request } from 'node:http';
+import { createHash, createHmac } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { bundleCompanion } from '../../tools/companionFile.mjs';
 
 const PROGRAM = 'tools/companion/talos-companion.mjs';
 const ORIGIN = 'https://osiris-of-iris.github.io';
@@ -19,6 +21,8 @@ let program: ChildProcess;
 let port = 0;
 let code = '';
 let key = '';
+/** What the tab shows after the handshake. */
+let token = '';
 
 interface Answer {
   status: number;
@@ -39,10 +43,21 @@ function call(method: string, path: string, headers: Record<string, string> = {}
 }
 const json = { 'Content-Type': 'application/json' };
 const client = (more = {}) => ({ ...json, Authorization: `Bearer ${key}`, ...more });
-const tab = (more = {}) => ({ ...json, Authorization: `Bearer ${code}`, Origin: ORIGIN, ...more });
+const tab = (more = {}) => ({ ...json, Authorization: `Bearer ${token}`, Origin: ORIGIN, ...more });
+const sign = (text: string) => createHmac('sha256', code).update(text).digest('hex');
+/** The handshake: both sides show that they know the code, and nobody says it. */
+async function shakeHands() {
+  const nonce = crypto.randomUUID();
+  const answer = await call('POST', '/tab/hello', { ...json, Origin: ORIGIN }, JSON.stringify({ nonce }));
+  const { proof, challenge } = JSON.parse(answer.body) as { proof: string; challenge: string };
+  expect(proof).toBe(sign(`companion:${port}:${nonce}:${challenge}`));
+  token = sign(`tab:${port}:${nonce}:${challenge}`);
+  return answer;
+}
 
 /** A tab of TALOS: answers each request with what `answer` makes of it. Returns how to close it. */
-function openTab(answer: (r: { operation: string; args: unknown }) => unknown): Promise<() => void> {
+async function openTab(answer: (r: { operation: string; args: unknown; client: string }) => unknown): Promise<() => void> {
+  await shakeHands();
   return new Promise((resolve, reject) => {
     const r = request({ host: '127.0.0.1', port, path: '/tab/requests', headers: tab() }, (res) => {
       if (res.statusCode !== 200) return reject(new Error(String(res.statusCode)));
@@ -53,7 +68,7 @@ function openTab(answer: (r: { operation: string; args: unknown }) => unknown): 
         const lines = rest.split('\n');
         rest = lines.pop()!;
         for (const line of lines.filter(Boolean)) {
-          const m = JSON.parse(line) as { id?: string; operation: string; args: unknown };
+          const m = JSON.parse(line) as { id?: string; operation: string; args: unknown; client: string };
           if (m.id) void call('POST', '/tab/responses', tab(), JSON.stringify({ id: m.id, result: answer(m) }));
         }
       });
@@ -73,7 +88,7 @@ beforeAll(async () => {
     let out = '';
     program.stdout!.on('data', (d) => {
       out += d;
-      const m = /127\.0\.0\.1:(\d+)[\s\S]*code: +(\S+)/.exec(out);
+      const m = /127\.0\.0\.1:(\d+)[\s\S]*code: +(\S+)/i.exec(out);
       if (m) {
         port = Number(m[1]);
         code = m[2]!;
@@ -109,7 +124,10 @@ describe('who may talk to it', () => {
     ['a web page with the key: tools are no pages', () => call('GET', '/operations', client({ Origin: ORIGIN })), 403],
     ['another web page', () => call('GET', '/tab/requests', tab({ Origin: 'https://evil.example' })), 403],
     ['a page without an origin', () => call('GET', '/tab/requests', { Authorization: `Bearer ${code}` }), 403],
-    ['the right page with the wrong code', () => call('GET', '/tab/requests', tab({ Authorization: 'Bearer nope' })), 401],
+    ['the handshake of another page', () => call('POST', '/tab/hello', { ...json, Origin: 'https://evil.example' }, '{"nonce":"x"}'), 403],
+    ['a handshake without a nonce', () => call('POST', '/tab/hello', { ...json, Origin: ORIGIN }, '{}'), 400],
+    ['a tab without the handshake', () => call('GET', '/tab/requests', tab({ Authorization: 'Bearer nope' })), 401],
+    ['the code itself: it is never sent', () => call('GET', '/tab/requests', tab({ Authorization: `Bearer ${code}` })), 401],
     ['another name for this address (DNS rebinding)', () => call('GET', '/operations', client({ Host: 'evil.example' })), 403],
     ['a form, which needs no permission of the browser', () => call('POST', '/operations/search', client({ 'Content-Type': 'text/plain' }), '{}'), 415],
     ['an unknown operation', () => call('POST', '/operations/delete_everything', client(), '{}'), 404],
@@ -119,6 +137,12 @@ describe('who may talk to it', () => {
     const answer = await send();
     expect(answer.status).toBe(status);
     expect(answer.headers['access-control-allow-origin']).not.toBe('*');
+  });
+
+  it('proves that it knows the code without saying it', async () => {
+    const answer = await shakeHands();
+    expect(answer.body).not.toContain(code);
+    expect(JSON.parse(answer.body)).toMatchObject({ protocol: 1 });
   });
 
   it('lets the browser ask first, for TALOS only', async () => {
@@ -135,23 +159,33 @@ describe('a call', () => {
     expect(answer.body).toContain('Open TALOS');
   });
 
-  it('reaches the tab and comes back; one tab only', async () => {
+  it('reaches the tab and comes back, with the name the program gives itself; one tab only', async () => {
     const close = await openTab((r) => ({ got: r }));
-    const answer = await call('POST', '/operations/search', client(), '{"text":"wiki"}');
-    expect(JSON.parse(answer.body)).toEqual({ result: { got: expect.objectContaining({ operation: 'search', args: { text: 'wiki' } }) } });
+    const answer = await call('POST', '/operations/search', client({ 'X-TALOS-Client': 'openscap 1.4' }), '{"text":"wiki"}');
+    expect(JSON.parse(answer.body)).toEqual({ result: { got: expect.objectContaining({ operation: 'search', args: { text: 'wiki' }, client: 'openscap 1.4' }) } });
+    const used = token;
+    await shakeHands();
     expect((await call('GET', '/tab/requests', tab())).status).toBe(409);
+    expect((await call('GET', '/tab/requests', tab({ Authorization: `Bearer ${used}` }))).status).toBe(401); // good for one connection
     close();
     await expect.poll(async () => (await call('POST', '/operations/search', client(), '{"text":""}')).status).toBe(503);
   });
 
-  it('an answer nobody waits for is refused', async () => {
+  it('an answer nobody waits for is refused, and one that is not from the connected tab', async () => {
+    const close = await openTab(() => null);
+    expect((await call('POST', '/tab/responses', tab({ Authorization: `Bearer ${key}` }), '{"id":"made-up","result":1}')).status).toBe(401);
     expect((await call('POST', '/tab/responses', tab(), '{"id":"made-up","result":1}')).status).toBe(404);
+    close();
   });
 });
 
 describe('as an MCP server', () => {
   it('names itself, lists the operations and calls them', async () => {
-    const close = await openTab(() => [{ title: 'Wiki' }]);
+    const seen: string[] = [];
+    const close = await openTab((r) => {
+      seen.push(r.client);
+      return [{ title: 'Wiki' }];
+    });
     const mcp = spawn(process.execPath, [PROGRAM, 'mcp'], { env });
     const answers = new Map<number, { result?: Record<string, unknown>; error?: unknown }>();
     let rest = '';
@@ -165,7 +199,7 @@ describe('as an MCP server', () => {
       }
     });
     const send = (m: object) => mcp.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', ...m })}\n`);
-    send({ id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } });
+    send({ id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'claude-code', version: '2.1' } } });
     send({ method: 'notifications/initialized' });
     send({ id: 2, method: 'tools/list' });
     send({ id: 3, method: 'tools/call', params: { name: 'search', arguments: { text: 'wiki' } } });
@@ -176,10 +210,29 @@ describe('as an MCP server', () => {
     close();
     expect(answers.get(1)!.result).toMatchObject({ protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'talos' } });
     const tools = (answers.get(2)!.result as { tools: { name: string; annotations: { readOnlyHint: boolean } }[] }).tools;
-    expect(tools.map((t) => [t.name, t.annotations.readOnlyHint])).toEqual([['search', true], ['get_ssp_controls', true], ['propose_implementation', false], ['propose_results', false]]);
+    expect(tools.map((t) => [t.name, t.annotations.readOnlyHint])).toEqual([['search', true], ['get_ssp_controls', true], ['propose_implementation', false], ['propose_results', false], ['propose_plan', false], ['propose_poam', false]]);
+    expect(seen).toEqual(['claude-code 2.1']);
     expect(answers.get(3)!.result).toEqual({ content: [{ type: 'text', text: JSON.stringify([{ title: 'Wiki' }]) }] });
     expect(answers.get(4)!.result).toMatchObject({ isError: true });
     expect(answers.get(5)!.error).toMatchObject({ code: -32601 });
+  });
+});
+
+describe('the file users download', () => {
+  it('is the program in one piece, and starts', async () => {
+    const { source, sha256 } = bundleCompanion('1.2.3');
+    expect(source).not.toContain('operations.json');
+    expect(sha256).toBe(createHash('sha256').update(source).digest('hex'));
+    const file = join(home, 'one file.mjs');
+    writeFileSync(file, source);
+    const alone = spawn(process.execPath, [file, 'serve', '--port', '0'], { env: { ...env, TALOS_COMPANION_HOME: join(home, 'alone') } });
+    let said = '';
+    alone.stdout.on('data', (d) => (said += d));
+    await expect.poll(() => said).toMatch(/code: +\S+/i);
+    alone.kill();
+    expect(said).toContain('TALOS companion 1.2.3');
+    expect(said).toContain(`claude mcp add talos -- node "${file}" mcp`);
+    expect(said).toContain(`codex mcp add talos -- node "${file}" mcp`);
   });
 });
 
@@ -191,6 +244,7 @@ it('says so when its port is taken, and leaves the key of the running one alone'
   expect(exit).toBe(1);
   expect(said).toContain(`Port ${port} is in use`);
   expect(said).not.toContain('    at ');
+  expect(said).not.toContain('--port'); // TALOS finds it on one port only
   expect((JSON.parse(readFileSync(join(home, 'companion.json'), 'utf8')) as { key: string }).key).toBe(key);
 });
 

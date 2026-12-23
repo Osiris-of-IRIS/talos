@@ -26,6 +26,10 @@ Decision IDs: ADR-0002, ADR-0074.
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
 
+## Release 0.45.0 (ADR-0092, 2026-12-23)
+- The automation page is a lazy chunk; the shell only has the sign in the top bar and the store. All results of one call are written at
+  once. Limits: 1 MB per call, 500 results, 1,000 open proposals.
+
 ## Release 0.44.0 (ADR-0090, ADR-0091, 2026-12-23)
 - Architecture page and the watch for news are lazy chunks. Tree and dependents of 5,000 assets < 0.4 s (TEST-ARCH-01); the lines are
   measured once per layout, linear in assets and connections.

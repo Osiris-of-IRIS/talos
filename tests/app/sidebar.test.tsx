@@ -182,7 +182,7 @@ describe('Sidebar', () => {
       '3 Check and fix',
     ]);
     const links = screen.getAllByRole('link').map((l) => l.getAttribute('href'));
-    expect(links.slice(1, 8)).toEqual(['/dashboard', '/architecture', '/library', '/catalogs', '/profiles', '/mappings', '/starchart']);
+    expect(links.slice(1, 9)).toEqual(['/dashboard', '/architecture', '/automation', '/library', '/catalogs', '/profiles', '/mappings', '/starchart']);
   });
 
   it('highlights the active route', () => {

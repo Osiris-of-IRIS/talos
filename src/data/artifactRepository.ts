@@ -2,6 +2,7 @@
  * Generic CRUD repository over the per-type artifact object stores. Views never touch
  * IndexedDB directly — they go through a repository. Decision IDs: ADR-0004.
  */
+import { withRevision } from '@/models/revision';
 import type { BsiCheck } from '@/models/bsiFindings';
 import type { Control } from '@/models/control';
 import {
@@ -44,11 +45,12 @@ function nowIso(): string {
 }
 
 /** A copy of `artifact` with a new `last-modified` and the version its strategy asks for (ADR-0072). */
-function revised<T>(type: OscalArtifactType, artifact: T, previous: T): T {
+function revised<T>(type: OscalArtifactType, artifact: T, previous: T, note?: string): T {
   const next = artifact as unknown as OscalArtifact;
   const now = nowTimestamp();
   const version = nextVersion(type, next, previous as unknown as OscalArtifact, now);
-  return { ...next, metadata: { ...next.metadata, lastModified: now, version } } as unknown as T;
+  const metadata = { ...next.metadata, lastModified: now, version };
+  return { ...next, metadata: note ? withRevision(metadata, note) : metadata } as unknown as T;
 }
 
 export class ArtifactRepository<T = unknown> {
@@ -125,8 +127,8 @@ export class ArtifactRepository<T = unknown> {
 
   /** Save a change made in TALOS: a new version of the document, so it gets a new root uuid for its
    * exports (ADR-0062), a new `last-modified` and the version its strategy asks for (ADR-0072); callers set
-   * none of them. `removedControls` as above. */
-  async update(uuid: string, artifact: T, removedControls?: Control[]): Promise<StoredArtifact<T>> {
+   * none of them. `removedControls` as above. `note`: written into the document's history (ADR-0092). */
+  async update(uuid: string, artifact: T, removedControls?: Control[], note?: string): Promise<StoredArtifact<T>> {
     const db = await getDb();
     const existing = (await db.get(this.store, uuid)) as StoredArtifact<T> | undefined;
     if (!existing) {
@@ -135,7 +137,7 @@ export class ArtifactRepository<T = unknown> {
     const versionUuid = globalThis.crypto.randomUUID();
     const record: StoredArtifact<T> = {
       ...existing,
-      artifact: revised(existing.type, artifact, existing.artifact),
+      artifact: revised(existing.type, artifact, existing.artifact, note),
       versionUuid,
       updatedAt: nowIso(),
     };

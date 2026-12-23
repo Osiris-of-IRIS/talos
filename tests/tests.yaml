@@ -20,6 +20,7 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0092 # automation
   - ADR-0091 # architecture view
   - ADR-0090 # browser notifications
   - ADR-0089 # capabilities and all alters
@@ -1816,7 +1817,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0091]
 
   - id: TEST-AUTO-01
-    title: "Companion (prototype): refuses web pages, wrong keys, other hosts, forms and floods; passes calls to the tab; MCP server"
+    title: "Companion: proves who it is; refuses web pages, wrong keys, other hosts, forms and floods; passes calls to the tab; MCP server"
     file: tests/tools/companion.test.ts
     type: unit
     runner: vitest
@@ -1825,7 +1826,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0092]
 
   - id: TEST-AUTO-02
-    title: "Automation (prototype): find, read, propose; nothing written before it is accepted, nothing overwritten"
+    title: "Automation: find, read and propose within what is shared; nothing written before it is accepted, nothing overwritten"
     file: tests/features/automation/operations.test.ts
     type: unit
     runner: vitest
@@ -1834,10 +1835,37 @@ suites:
     adr_refs: [ADR-0001, ADR-0092]
 
   - id: TEST-AUTO-03
-    title: "Automation (prototype): conversation with Ollama runs operations and ends"
+    title: "Automation: conversation with Ollama runs operations and ends"
     file: tests/features/automation/ollama.test.ts
     type: unit
     runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0092]
+
+  - id: TEST-AUTO-04
+    title: "Automation: the tab answers only a companion that knows the code"
+    file: tests/features/automation/companionTab.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0092]
+
+  - id: TEST-AUTO-05
+    title: "Automation page: decide one by one, tool results at once, sharing, file of a tool, sign in the top bar"
+    file: tests/features/automation/automationPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0092]
+
+  - id: TEST-AUTO-E2E-01
+    title: "E2E: downloaded companion, connect, share, propose, accept, history; a question to Ollama"
+    file: tests/e2e/automation.spec.ts
+    type: e2e
+    runner: playwright
     status: implemented
     feature: AUTO-001
     adr_refs: [ADR-0001, ADR-0092]

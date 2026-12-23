@@ -12,6 +12,7 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
+    __COMPANION_SHA256__: JSON.stringify('0'.repeat(64)),
   },
   plugins: [react(), oscalValidatorsPlugin()],
   resolve: {

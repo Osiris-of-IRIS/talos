@@ -2,6 +2,7 @@
 
 - **Status:** Approved
   — amended by ADR-0090 (what the user was told)
+  — amended by ADR-0092 (what programs may read, and their proposals)
 - **Date:** 2026-07-02
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0004
