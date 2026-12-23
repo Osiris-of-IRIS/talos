@@ -81,16 +81,22 @@ export function RiskCoverageTile({ ssps, catalogs }: Props) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
+    let active = true;
     void loadThreatCatalog()
       .then((loaded) => {
+        if (!active) return;
         setThreats(loaded.rows);
         const warning = upstreamWarningMessage(t, loaded);
         if (warning) showToast(warning, 'warning');
       })
       .catch((e: unknown) => {
+        if (!active) return;
         setLoadFailed(true);
         showToast(upstreamErrorMessage(t, e), 'error');
       });
+    return () => {
+      active = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
