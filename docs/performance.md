@@ -26,6 +26,9 @@ Decision IDs: ADR-0002, ADR-0074.
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
 
+## Release 0.48.0 (ADR-0092, 2026-12-23)
+- The tab "Automation" is a lazy chunk of its own, so the settings open as fast as before.
+
 ## Release 0.47.0 (ADR-0093, ADR-0094, 2026-12-23)
 - The search in the sidebar loads the texts of the FAQ with the first search and keeps them. The browser is asked to keep the data after the
   first render; the workspace is only counted for it.

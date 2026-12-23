@@ -174,8 +174,6 @@
   "landing_feature_dashboard_desc": "Risk coverage, {@control} coverage & assessment state at a glance.",
   "landing_feature_architecture": "Architecture",
   "landing_feature_architecture_desc": "Buildings, systems, applications and the network between them, with the state of their {@ssps}.",
-  "landing_feature_automation": "Automation",
-  "landing_feature_automation_desc": "AI programs and assessment tools propose changes. You decide.",
   "landing_bootstrap_disabled_title": "Upload an asset list first (see Assets).",
   "theme_toggle_to_light": "Switch to light theme",
   "theme_toggle_to_dark": "Switch to dark theme",
@@ -1815,5 +1813,13 @@
   "keep_data_yes": "Your browser keeps your data even when it runs out of space.",
   "keep_data_no": "If space runs out, your browser may delete the data of TALOS.",
   "keep_data_ask": "Keep the data permanently",
-  "keep_data_refused": "Your browser did not agree. It often helps to bookmark TALOS or to use it more. Until then, save your environment regularly."
+  "keep_data_refused": "Your browser did not agree. It often helps to bookmark TALOS or to use it more. Until then, save your environment regularly.",
+  "settings_tab_automation": "Automation",
+  "auto_installed": "Installed, last connected on {date}",
+  "auto_not_installed": "Not installed yet, or never connected in this browser",
+  "auto_not_connected": "Not connected",
+  "auto_current": "Up to date: version {version}",
+  "auto_outdated": "Outdated: you have version {version}, the new one is {latest}",
+  "auto_update": "Download the new version and replace the old file. Then end the companion and start it again.",
+  "auto_all_steps": "Show all steps"
 }

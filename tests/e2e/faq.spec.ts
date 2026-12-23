@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { useEnglishUi } from './i18nHelpers';
 
 test('a hint leads to its answer; the search finds others', async ({ page }) => {
-  await page.goto('/#/automation?tab=connect');
+  await page.goto('/#/settings?tab=automation&section=connect');
   await useEnglishUi(page);
   await page.getByTestId('faq-hint-companion-safe').click();
   await expect(page.getByText('it cannot be reached from the network')).toBeInViewport();

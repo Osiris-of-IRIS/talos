@@ -20,7 +20,7 @@ async function openExample(page: Page) {
 test('a tool proposes through the companion', async ({ page, baseURL }) => {
   await openExample(page);
   await useEnglishUi(page);
-  await page.goto('/#/automation?tab=connect');
+  await page.goto('/#/settings?tab=automation&section=connect');
   const home = mkdtempSync(join(tmpdir(), 'talos-e2e-'));
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('automation-download').click()]);
   const file = join(home, download.suggestedFilename());
@@ -37,7 +37,8 @@ test('a tool proposes through the companion', async ({ page, baseURL }) => {
     await expect(page.getByTestId('automation-problem')).toContainText('code is wrong');
     await page.getByTestId('automation-code').fill(/Code: (\S+)/.exec(said)![1]!);
     await page.getByTestId('automation-connect').click();
-    await expect(page.getByTestId('automation-connected')).toBeVisible();
+    await expect(page.getByTestId('companion-connected')).toHaveAttribute('data-done', 'true');
+    await expect(page.getByTestId('companion-current')).toHaveAttribute('data-done', 'true');
 
     const { key, port } = JSON.parse(readFileSync(join(home, 'companion.json'), 'utf8')) as { key: string; port: number };
     const tool = async (operation: string, args: object) => {
@@ -66,6 +67,10 @@ test('a tool proposes through the companion', async ({ page, baseURL }) => {
     rmSync(home, { recursive: true });
   }
   await expect(page.getByTestId('automation-status')).toHaveCount(0);
+  // It was here, so it is installed, but not connected any more.
+  await page.goto('/#/settings?tab=automation&section=connect');
+  await expect(page.getByTestId('companion-installed')).toHaveAttribute('data-done', 'true');
+  await expect(page.getByTestId('companion-connected')).toHaveAttribute('data-done', 'false');
 });
 
 test('a question to Ollama', async ({ page }) => {
@@ -80,7 +85,7 @@ test('a question to Ollama', async ({ page }) => {
     const message = last.role === 'tool' ? { role: 'assistant', content: `Found ${last.content}` } : { role: 'assistant', content: '', tool_calls: [{ function: { name: 'search', arguments: { text: 'wiki' } } }] };
     return route.fulfill({ headers, json: { message } });
   });
-  await page.goto('/#/automation?tab=sharing');
+  await page.goto('/#/settings?tab=automation&section=sharing');
   await page.getByTestId('sharing-all').check();
   await page.getByTestId('tab-connect').click();
   await page.getByTestId('automation-ollama-find').click();

@@ -20,6 +20,7 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
 const OPERATIONS = JSON.parse(readFileSync(new URL('./operations.json', import.meta.url), 'utf8'));
+/** Its own, from release.json: only a change of this program raises it. */
 const VERSION = 'dev';
 /** Raised when tab and companion no longer understand each other. */
 const PROTOCOL = 1;
@@ -146,7 +147,7 @@ function serve() {
       tab = res;
       tabToken = token;
       res.writeHead(200, { 'Content-Type': 'application/x-ndjson', 'Cache-Control': 'no-store' });
-      res.write('{"connected":true}\n');
+      res.write(`${JSON.stringify({ connected: true, version: VERSION })}\n`);
       const beat = setInterval(() => res.write('{"beat":true}\n'), 15_000);
       log('tab connected');
       res.on('close', () => {
@@ -230,7 +231,7 @@ function serve() {
       [
         `TALOS companion ${VERSION} on http://127.0.0.1:${port}`,
         '',
-        `Enter this in TALOS under "Automation". Code: ${code}`,
+        `Enter this in TALOS under "Settings", "Automation". Code: ${code}`,
         '',
         'Once, to add TALOS to Claude Code or Codex:',
         `  claude mcp add talos -- ${self}`,

@@ -20,7 +20,8 @@ export interface CompanionOptions {
   signal: AbortSignal;
   /** Does what a program asks. `client`: as it calls itself. */
   run: (operation: string, args: unknown, client: string) => Promise<unknown>;
-  onConnected: () => void;
+  /** `version`: of the companion. */
+  onConnected: (version: string) => void;
   fetcher?: typeof fetch;
 }
 
@@ -54,7 +55,6 @@ export async function serveCompanion({ code, signal, run, onConnected, fetcher =
   const headers = { ...json, Authorization: `Bearer ${await sign(`tab:${PORT}:${nonce}:${challenge}`)}` };
   const response = await call('/tab/requests', { headers, signal });
   if (!response.ok) throw new CompanionError(response.status === 409 ? 'busy' : 'code');
-  onConnected();
 
   const answer = async ({ id, operation, args, client }: Request) => {
     const body = await run(operation, args, client).then(
@@ -71,7 +71,8 @@ export async function serveCompanion({ code, signal, run, onConnected, fetcher =
     const lines = (rest + value).split('\n');
     rest = lines.pop()!;
     for (const line of lines) {
-      const message = JSON.parse(line) as Partial<Request>;
+      const message = JSON.parse(line) as Partial<Request> & { connected?: boolean; version?: string };
+      if (message.connected) onConnected(message.version ?? '0.0.0'); // the first ones did not say
       // An answer nobody can take any more: the program has been told that TALOS is gone.
       if (message.id) void answer(message as Request).catch(() => undefined);
     }

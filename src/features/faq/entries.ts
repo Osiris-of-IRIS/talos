@@ -56,12 +56,12 @@ export const FAQ: Category[] = [
   {
     id: 'automation',
     entries: [
-      { id: 'companion-safe', links: [{ to: '/automation?tab=connect', label: 'auto_tab_connect' }] },
+      { id: 'companion-safe', links: [{ to: '/settings?tab=automation&section=connect', label: 'auto_tab_connect' }] },
       { id: 'companion-why' },
-      { id: 'ai-providers', links: [{ to: '/automation?tab=sharing', label: 'auto_tab_sharing' }] },
-      { id: 'ai-changes', links: [page('/automation', 'automation')] },
-      { id: 'no-connection', links: [{ to: '/automation?tab=connect', label: 'auto_tab_connect' }] },
-      { id: 'tools', links: [{ to: '/automation?tab=tools', label: 'auto_tab_tools' }] },
+      { id: 'ai-providers', links: [{ to: '/settings?tab=automation&section=sharing', label: 'auto_tab_sharing' }] },
+      { id: 'ai-changes', links: [{ to: '/settings?tab=automation', label: 'settings_tab_automation' }] },
+      { id: 'no-connection', links: [{ to: '/settings?tab=automation&section=connect', label: 'auto_tab_connect' }] },
+      { id: 'tools', links: [{ to: '/settings?tab=automation&section=tools', label: 'auto_tab_tools' }] },
     ],
   },
 ];

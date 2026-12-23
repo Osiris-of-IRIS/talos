@@ -7,6 +7,10 @@ Decision IDs: ADR-0002 (deploy), ADR-0005 (library), ADR-0001 (CI). TALOS is a s
 The build writes `version.json` from `package.json`; open tabs compare it with their own version (ADR-0090). Raise the version with every
 release, or nobody is told.
 
+## A change of the companion
+Raise `version` in `tools/companion/release.json` and write the new checksum there; the failing test shows it. Users of the older one are
+then told to update (ADR-0092 §16).
+
 ## Build & deploy
 - **Dedicated `talos` GitHub repo**, GitHub Pages, Vite `base: '/talos/'`.
 - GitHub Actions (ADR-0048): `.github/workflows/ci.yml` checks every pull request and branch

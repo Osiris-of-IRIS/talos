@@ -1,6 +1,7 @@
 // Connect AI clients and tools: the companion, and Ollama straight from the page (ADR-0092). Decision IDs: ADR-0092, ADR-0085.
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { isNewerRelease } from '@/data/releaseCheck';
 import { FaqHint } from '@/features/faq/FaqHint';
 import { Field } from '@/shared/form/Field';
 import { useI18n } from '@/shared/i18n';
@@ -19,19 +20,89 @@ function Shared() {
   return (
     <p data-testid="automation-shared">
       {all ? t('auto_shared_all') : ssps.length > 0 ? t('auto_shared_some', { count: ssps.length }) : t('auto_shared_none')}{' '}
-      <Link to="/automation?tab=sharing">{t('auto_shared_change')}</Link>
+      <Link to="/settings?tab=automation&section=sharing">{t('auto_shared_change')}</Link>
     </p>
   );
 }
 
-function Companion() {
+/** One line of the state: done or not, in words and as a mark. */
+function State({ id, done, children }: { id: string; done: boolean; children: ReactNode }) {
+  return (
+    <li data-testid={`companion-${id}`} data-done={done}>
+      {done ? <Icon name="confirm" /> : <span aria-hidden="true">○</span>} {children}
+    </li>
+  );
+}
+
+function Download() {
   const { t } = useI18n();
-  const connected = useAutomation((s) => s.connected);
+  return (
+    <>
+      <a href={`${import.meta.env.BASE_URL}${FILE}`} download={FILE} data-testid="automation-download">
+        <Icon name="download" /> {FILE}
+      </a>
+      <br />
+      <FaqHint about="companion-safe" />
+      <details>
+        <summary>{t('auto_checksum')}</summary>
+        <code className="automation-checksum">{__COMPANION_SHA256__}</code>
+      </details>
+    </>
+  );
+}
+
+/** From the download to the code. `short`: it is there already and only has to be started. */
+function Steps({ short }: { short: boolean }) {
+  const { t } = useI18n();
   const [detected] = useState(() => detectSystem(navigator));
   const [system, setSystem] = useState(detected);
+  return (
+    <>
+      {!detected && <p data-testid="automation-no-computer">{t('auto_system_unknown')}</p>}
+      <fieldset>
+        <legend>{t('auto_system')}</legend>
+        {SYSTEMS.map((s) => (
+          <label key={s} className="automation-system">
+            <input type="radio" name="automation-system" checked={system === s} onChange={() => setSystem(s)} /> {SYSTEM_NAME[s]}
+          </label>
+        ))}
+        <br />
+        <small>{t('auto_system_hint')}</small>
+      </fieldset>
+      <ol>
+        {!short && (
+          <>
+            <li>
+              {t('auto_step_node')}{' '}
+              <a href="https://nodejs.org/" target="_blank" rel="noopener noreferrer">
+                nodejs.org
+              </a>
+            </li>
+            <li>
+              {t('auto_step_download')} <Download />
+            </li>
+          </>
+        )}
+        <li>
+          {t(system === 'windows' ? 'auto_step_start_windows' : 'auto_step_start')} <code data-testid="automation-start">{startCommand(system, FILE)}</code>
+        </li>
+        {!short && <li>{t('auto_step_add')}</li>}
+        <li>{t('auto_step_code')}</li>
+      </ol>
+    </>
+  );
+}
+
+function Companion() {
+  const { t, language } = useI18n();
+  const connected = useAutomation((s) => s.connected);
+  const companion = useAutomation((s) => s.companion);
+  const [allSteps, setAllSteps] = useState(false);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<ConnectionProblem | null>(null);
+  const outdated = companion !== null && isNewerRelease(__COMPANION_VERSION__, companion.version);
+  const short = companion !== null && !outdated && !allSteps;
   async function onConnect() {
     setBusy(true);
     setProblem(null);
@@ -44,56 +115,43 @@ function Companion() {
     <section>
       <h2>{t('auto_companion_heading')}</h2>
       <p>{t('auto_companion_intro')}</p>
+      <ul className="automation-state" role="status">
+        <State id="installed" done={companion !== null}>
+          {companion ? t('auto_installed', { date: new Date(companion.seen).toLocaleDateString(language) }) : t('auto_not_installed')}
+        </State>
+        <State id="connected" done={connected}>
+          {t(connected ? 'auto_connected' : 'auto_not_connected')}
+        </State>
+        {companion && (
+          <State id="current" done={!outdated}>
+            {outdated ? t('auto_outdated', { version: companion.version, latest: __COMPANION_VERSION__ }) : t('auto_current', { version: companion.version })}
+          </State>
+        )}
+      </ul>
       <p role="note" className="automation-note">
         <Icon name="warning" /> {t('auto_cloud_warning')}
       </p>
       <Shared />
+      {outdated && <p>{t('auto_update')}</p>}
       {connected ? (
-        <p>
-          <strong role="status" data-testid="automation-connected">
-            <Icon name="confirm" /> {t('auto_connected')}
-          </strong>{' '}
-          <button type="button" data-testid="automation-disconnect" onClick={disconnect}>
-            {t('auto_disconnect')}
-          </button>
-        </p>
+        <>
+          {outdated && <Download />}
+          <p>
+            <button type="button" data-testid="automation-disconnect" onClick={disconnect}>
+              {t('auto_disconnect')}
+            </button>
+          </p>
+        </>
       ) : (
         <>
-          {!detected && <p data-testid="automation-no-computer">{t('auto_system_unknown')}</p>}
-          <fieldset>
-            <legend>{t('auto_system')}</legend>
-            {SYSTEMS.map((s) => (
-              <label key={s} className="automation-system">
-                <input type="radio" name="automation-system" checked={system === s} onChange={() => setSystem(s)} /> {SYSTEM_NAME[s]}
-              </label>
-            ))}
-            <br />
-            <small>{t('auto_system_hint')}</small>
-          </fieldset>
-          <ol>
-            <li>
-              {t('auto_step_node')}{' '}
-              <a href="https://nodejs.org/" target="_blank" rel="noopener noreferrer">
-                nodejs.org
-              </a>
-            </li>
-            <li>
-              {t('auto_step_download')}{' '}
-              <a href={`${import.meta.env.BASE_URL}${FILE}`} download={FILE} data-testid="automation-download">
-                <Icon name="download" /> {FILE}
-              </a>
-              <FaqHint about="companion-safe" />
-              <details>
-                <summary>{t('auto_checksum')}</summary>
-                <code className="automation-checksum">{__COMPANION_SHA256__}</code>
-              </details>
-            </li>
-            <li>
-              {t(system === 'windows' ? 'auto_step_start_windows' : 'auto_step_start')} <code data-testid="automation-start">{startCommand(system, FILE)}</code>
-            </li>
-            <li>{t('auto_step_add')}</li>
-            <li>{t('auto_step_code')}</li>
-          </ol>
+          <Steps short={short} />
+          {short && (
+            <p>
+              <button type="button" data-testid="automation-all-steps" onClick={() => setAllSteps(true)}>
+                {t('auto_all_steps')}
+              </button>
+            </p>
+          )}
           <form
             onSubmit={(e) => {
               e.preventDefault();

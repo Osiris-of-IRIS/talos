@@ -475,6 +475,7 @@
     - "A proposal is not applied when the document has changed since. Proposals survive a reload."
     - "An accepted proposal is recorded in the document's history with who proposed it and why."
     - "Results of a tool can be loaded as a file, without a connection."
+    - "The settings show whether the companion is installed, connected and up to date."
     - "The companion runs on Debian, Ubuntu, Windows 11 (without WSL) and macOS."
   status: "Implemented"
   linked_adr_ids: ["ADR-0092"]

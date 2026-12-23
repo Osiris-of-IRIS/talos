@@ -36,3 +36,20 @@
   display: inline-block;
   margin-right: 1.25rem;
 }
+
+.automation-state {
+  list-style: none;
+  padding: 0;
+}
+
+.automation-state li {
+  margin: 0.25rem 0;
+}
+
+.automation-state [data-done='true'] {
+  font-weight: 600;
+}
+
+.automation-state [data-done='true'] .icon {
+  color: var(--color-ok);
+}

@@ -4,8 +4,8 @@
 - **Date:** 2026-12-23
 - **Deciders:** Product owner (Claude Code and Codex through a local companion, Ollama directly, no API keys stored; proposals only;
   sharing; "accept all" for tool results only; files as a second way; never delete; the systems), engineering (marked)
-- **Amends:** ADR-0002 (a program beside the static app), ADR-0004 (a row for sharing and proposals), ADR-0011 (icon), ADR-0048 (a job
-  for the companion), ADR-0072 (history of a document), ADR-0081 (navigation)
+- **Amends:** ADR-0002 (a program beside the static app), ADR-0004 (a row for sharing and proposals), ADR-0011 (icon), ADR-0041 (a tab of
+  the settings), ADR-0048 (a job for the companion), ADR-0072 (history of a document)
 - **Decision IDs:** ADR-0092 (references ADR-0009, ADR-0040, ADR-0055, ADR-0057, ADR-0058, ADR-0059)
 
 ## Context
@@ -37,9 +37,15 @@ in the browser.
 12. **Systems (PO):** Debian, Ubuntu, Windows 11, macOS. On Windows without WSL *(engineering)*: browser, Claude Code and Codex run there
     natively, and one network and one home folder are simpler than two. CI tests the companion on Debian 12 and 13, Ubuntu 22.04 and
     latest, Windows 11, Windows Server and macOS (Apple and Intel), but not before a deploy.
-13. **A page in the overview**, not a tab of the settings *(engineering)*: proposals are work, and the top bar leads there while some wait.
+13. **A tab of the settings (PO)**, with tabs of its own. The top bar leads there while a program is connected or a proposal waits.
 14. **One file for all systems, steps for each (PO):** the page recognizes the system from what the browser says and shows its steps first;
     the others can be chosen. A phone is told that it needs a computer.
+15. **The state of the companion is shown (PO):** installed, connected, up to date. A page cannot see which programs are installed, so
+    "installed" means that it was connected in this browser before; that is remembered with its version. Then only the steps to start it
+    are shown.
+16. **The companion has a version of its own** *(engineering)*, in `tools/companion/release.json` with its checksum: it says it after the
+    handshake, and TALOS compares it with the one it offers. With the version of TALOS every release would call it outdated. A test fails
+    when the program changes and its version does not.
 
 ## Consequences
 

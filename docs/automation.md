@@ -2,10 +2,10 @@
 
 Decision IDs: ADR-0092. For people who want to connect an AI client or an assessment tool. Threats: `docs/automation_threat_model.md`.
 
-Programs **read what you share and propose changes**. You accept or reject them in TALOS under "Automation".
+Programs **read what you share and propose changes**. You accept or reject them in the settings of TALOS, tab "Automation".
 
 ## Results as a file
-Works in every browser. "Automation" → "Assessment tools" → choose the file:
+Works in every browser. Settings → "Automation" → "Assessment tools" → choose the file:
 
 ```json
 {
@@ -32,7 +32,7 @@ At most 500 results and 5 MB for each file. All results of one file become one n
 A web page cannot be called, so a small program on your computer passes calls on to the open tab. It needs Node.js 20.19 or newer and
 runs on Windows 11 (no WSL needed), macOS, Debian and Ubuntu.
 
-1. In TALOS under "Automation" → "Connect", download `talos-companion.mjs`.
+1. In TALOS under Settings → "Automation" → "Connect", download `talos-companion.mjs`.
 2. Start it, and leave the window open:
 ```bash
 node talos-companion.mjs serve
@@ -40,6 +40,8 @@ node talos-companion.mjs serve
 3. The first time, run the command it shows for Claude Code or Codex.
 4. Enter the code it shows in TALOS. Chrome and Edge ask once whether TALOS may reach programs on your computer.
 5. Under "Sharing", choose what programs may read. At first it is nothing.
+
+The same page shows whether the companion is installed, connected and up to date. To update, replace the old file and start it again.
 
 **Browsers:** Chrome, Edge and Firefox. Safari does not allow the connection; use files there. A company can forbid it for all its
 computers.

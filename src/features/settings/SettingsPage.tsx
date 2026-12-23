@@ -2,9 +2,10 @@
 // default creator identity (ADR-0033 → ADR-0019's creator role in every new artifact), the SSP
 // `this-system` default component, and download/upload of all settings as one JSON file.
 // Language, theme and the SSP toggle apply at once (no reload); the creator fields are saved
-// explicitly because they are free text. The tab "Views" holds what decides how much is shown (ADR-0081).
-// Decision IDs: ADR-0041, ADR-0033, ADR-0012, ADR-0020, ADR-0081.
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+// explicitly because they are free text. The tab "Views" holds what decides how much is shown (ADR-0081), "Automation" the programs that
+// work with TALOS (ADR-0092).
+// Decision IDs: ADR-0092, ADR-0041, ADR-0033, ADR-0012, ADR-0020, ADR-0081.
+import { lazy, Suspense, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
   exportUserSettingsFile,
@@ -31,6 +32,9 @@ import { NotificationSettings } from '@/features/notifications/NotificationSetti
 import { Icon } from '@/shared/icon/Icon';
 import { Field } from '@/shared/form/Field';
 import { AssessmentMonthsField } from './AssessmentMonthsField';
+
+/** Loaded when the tab is opened: it brings everything that reads and writes documents. */
+const AutomationSettings = lazy(() => import('@/features/automation/AutomationSettings').then((m) => ({ default: m.AutomationSettings })));
 
 const LANGUAGE_LABEL: Record<SettingsLanguage, string> = { en: 'English', de: 'Deutsch' };
 
@@ -392,6 +396,15 @@ export function SettingsPage() {
         tabs={[
           { id: 'general', label: t('settings_tab_general'), render: () => general },
           { id: 'views', label: t('settings_tab_views'), render: () => views },
+          {
+            id: 'automation',
+            label: t('settings_tab_automation'),
+            render: () => (
+              <Suspense fallback={<p aria-busy="true" />}>
+                <AutomationSettings />
+              </Suspense>
+            ),
+          },
         ]}
       />
     </main>

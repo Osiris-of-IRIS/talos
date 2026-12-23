@@ -10,13 +10,14 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
   version: string;
 };
 
-const companion = bundleCompanion(pkg.version);
+const companion = bundleCompanion();
 
 // TALOS builds to static assets for GitHub Pages under /talos/. Decision IDs: ADR-0002.
 export default defineConfig({
   base: '/talos/',
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
+    __COMPANION_VERSION__: JSON.stringify(companion.version),
     __COMPANION_SHA256__: JSON.stringify(companion.sha256),
   },
   plugins: [react(), oscalValidatorsPlugin(), releaseFilePlugin(pkg.version), companionFilePlugin(companion)],

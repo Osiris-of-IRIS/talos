@@ -3,7 +3,7 @@
 import { logger } from '@/shared/logger';
 import { CompanionError, serveCompanion } from './companion';
 import { runOperation } from './operations';
-import { useAutomation } from './store';
+import { rememberCompanion, useAutomation } from './store';
 
 let current: AbortController | null = null;
 
@@ -20,9 +20,10 @@ export function connect(code: string): Promise<ConnectionProblem | null> {
       signal: mine.signal,
       // What may be read is looked up each time: the user can change it while a program is connected.
       run: (operation, args, client) => runOperation(operation, args, client || '?', useAutomation.getState().sharing),
-      onConnected: () => {
-        useAutomation.setState({ connected: true });
-        logger.info('Companion connected', ['ADR-0092'], { component: 'automation' });
+      onConnected: (version) => {
+        useAutomation.setState({ connected: true, companion: { version, seen: new Date().toISOString() } });
+        rememberCompanion(version).catch((error: unknown) => logger.warn('Companion could not be remembered', ['ADR-0092'], { component: 'automation', error: String(error) }));
+        logger.info('Companion connected', ['ADR-0092'], { component: 'automation', version });
         resolve(null);
       },
     })

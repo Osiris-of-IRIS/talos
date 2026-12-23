@@ -96,7 +96,7 @@ the order decisions were made.
 | [ADR-0089](adr/ADR-0089-capabilities-and-all-alters.md) | Capabilities Are Edited, and Every OSCAL Alter | Approved — amends ADR-0047 | ADR-0089 |
 | [ADR-0090](adr/ADR-0090-browser-notifications.md) | Browser Notifications — a New Release and Overdue POA&M Items | Approved — amends ADR-0004, ADR-0041 | ADR-0090 |
 | [ADR-0091](adr/ADR-0091-architecture-view.md) | The Architecture View — the Organization as a Drawing | Approved — amends ADR-0011, ADR-0026, ADR-0031, ADR-0042, ADR-0081 | ADR-0091 |
-| [ADR-0092](adr/ADR-0092-automation.md) | Automation — AI Clients and Assessment Tools through a Local Companion | Approved — amends ADR-0002, ADR-0004, ADR-0011, ADR-0048, ADR-0072, ADR-0081 | ADR-0092 |
+| [ADR-0092](adr/ADR-0092-automation.md) | Automation — AI Clients and Assessment Tools through a Local Companion | Approved — amends ADR-0002, ADR-0004, ADR-0011, ADR-0041, ADR-0048, ADR-0072 | ADR-0092 |
 | [ADR-0093](adr/ADR-0093-faq.md) | Frequently Asked Questions, and Hints where They Come Up | Approved — amends ADR-0011, ADR-0013, ADR-0074 | ADR-0093 |
 | [ADR-0094](adr/ADR-0094-keep-data.md) | Asking the Browser to Keep the Workspace | Approved — amends ADR-0004 | ADR-0094 |
 

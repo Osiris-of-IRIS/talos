@@ -1,4 +1,4 @@
-// What programs may read, what they proposed and whether one is connected (ADR-0092). Choice and proposals are a row of their own in
+// What programs may read, what they proposed, and the companion (ADR-0092). Choice and proposals are a row of their own in
 // the `settings` store: a settings file from elsewhere must not open documents to a program. Every change is one transaction on
 // that row, so two tabs do not lose or repeat one. Decision IDs: ADR-0092, ADR-0004, ADR-0041.
 import { create } from 'zustand';
@@ -51,10 +51,19 @@ export interface DocumentProposal extends Common {
 }
 export type Proposal = ImplementationProposal | ResultProposal | DocumentProposal;
 
+/** The companion as it was last connected in this browser: a page cannot see whether a program is installed. */
+export interface Companion {
+  version: string;
+  /** ISO time. */
+  seen: string;
+}
+
 interface Row {
   sharing: Sharing;
   proposals: Proposal[];
+  companion: Companion | null;
 }
+const rowOf = (stored: Partial<Row> | undefined): Row => ({ sharing: stored?.sharing ?? { all: false, ssps: [] }, proposals: stored?.proposals ?? [], companion: stored?.companion ?? null });
 interface AutomationState extends Row {
   connected: boolean;
 }
@@ -62,13 +71,13 @@ interface AutomationState extends Row {
 const MAX_OPEN = 1000;
 const KEEP_DECIDED = 200;
 
-export const useAutomation = create<AutomationState>(() => ({ sharing: { all: false, ssps: [] }, proposals: [], connected: false }));
+export const useAutomation = create<AutomationState>(() => ({ ...rowOf(undefined), connected: false }));
 
 /** Changes the stored row. `quietly`: without showing it yet. */
 async function change<T>(edit: (row: Row) => T, quietly = false): Promise<T> {
   const tx = (await getDb()).transaction('settings', 'readwrite');
   const stored = (await tx.store.get('automation')) as (Partial<Row> & { key: string }) | undefined;
-  const row: Row = { sharing: stored?.sharing ?? { all: false, ssps: [] }, proposals: stored?.proposals ?? [] };
+  const row = rowOf(stored);
   const result = edit(row);
   const decided = row.proposals.filter((p) => p.state !== 'open');
   const forgotten = new Set(decided.slice(0, Math.max(0, decided.length - KEEP_DECIDED)));
@@ -81,7 +90,7 @@ async function change<T>(edit: (row: Row) => T, quietly = false): Promise<T> {
 /** Reads it again: at the start, and when another tab may have changed it. */
 export async function refreshAutomation(): Promise<void> {
   const row = (await (await getDb()).get('settings', 'automation')) as Partial<Row> | undefined;
-  useAutomation.setState({ sharing: row?.sharing ?? { all: false, ssps: [] }, proposals: row?.proposals ?? [] });
+  useAutomation.setState(rowOf(row));
 }
 
 /** Shown and in force at once, then stored: the next click builds on it. */
@@ -91,6 +100,11 @@ export function setSharing(sharing: Sharing): Promise<void> {
     row.sharing = sharing;
   }, true);
 }
+
+export const rememberCompanion = (version: string) =>
+  change((row) => {
+    row.companion = { version, seen: new Date().toISOString() };
+  });
 
 export const addProposals = (proposals: Proposal[]) =>
   change((row) => {

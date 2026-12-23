@@ -12,6 +12,7 @@ import { mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { bundleCompanion } from '../../tools/companionFile.mjs';
+import release from '../../tools/companion/release.json';
 
 const PROGRAM = 'tools/companion/talos-companion.mjs';
 const ORIGIN = 'https://osiris-of-iris.github.io';
@@ -24,6 +25,8 @@ let code = '';
 let key = '';
 /** What the tab shows after the handshake. */
 let token = '';
+/** What the companion said about itself. */
+const versions: string[] = [];
 
 interface Answer {
   status: number;
@@ -69,7 +72,8 @@ async function openTab(answer: (r: { operation: string; args: unknown; client: s
         const lines = rest.split('\n');
         rest = lines.pop()!;
         for (const line of lines.filter(Boolean)) {
-          const m = JSON.parse(line) as { id?: string; operation: string; args: unknown; client: string };
+          const m = JSON.parse(line) as { id?: string; operation: string; args: unknown; client: string; version?: string };
+          if (m.version) versions.push(m.version);
           if (m.id) void call('POST', '/tab/responses', tab(), JSON.stringify({ id: m.id, result: answer(m) }));
         }
       });
@@ -164,6 +168,7 @@ describe('a call', () => {
     const close = await openTab((r) => ({ got: r }));
     const answer = await call('POST', '/operations/search', client({ 'X-TALOS-Client': 'openscap 1.4' }), '{"text":"wiki"}');
     expect(JSON.parse(answer.body)).toEqual({ result: { got: expect.objectContaining({ operation: 'search', args: { text: 'wiki' }, client: 'openscap 1.4' }) } });
+    expect(versions).toContain('dev');
     const used = token;
     await shakeHands();
     expect((await call('GET', '/tab/requests', tab())).status).toBe(409);
@@ -220,8 +225,14 @@ describe('as an MCP server', () => {
 });
 
 describe('the file users download', () => {
+  it('has a version of its own, raised with every change: TALOS tells users of an older one to update', () => {
+    // It differs? Raise "version" in tools/companion/release.json, then write the new sha256 there.
+    const { sha256, version } = bundleCompanion();
+    expect(release).toEqual({ version, sha256 });
+  });
+
   it('is the program in one piece, and starts', async () => {
-    const { source, sha256 } = bundleCompanion('1.2.3');
+    const { source, sha256, version } = bundleCompanion();
     expect(source).not.toContain('operations.json');
     expect(sha256).toBe(createHash('sha256').update(source).digest('hex'));
     const file = join(home, 'one file.mjs');
@@ -231,7 +242,7 @@ describe('the file users download', () => {
     alone.stdout.on('data', (d) => (said += d));
     await expect.poll(() => said).toMatch(/code: +\S+/i);
     alone.kill();
-    expect(said).toContain('TALOS companion 1.2.3');
+    expect(said).toContain(`TALOS companion ${version}`);
     expect(said).toContain(`claude mcp add talos -- node "${file}" mcp`);
     expect(said).toContain(`codex mcp add talos -- node "${file}" mcp`);
   });

@@ -24,21 +24,28 @@ function program(proofFor: (nonce: string, challenge: string) => string, asks: o
   });
   return { got, fetcher: fetcher as unknown as typeof fetch };
 }
+const onConnected = vi.fn();
 const serve = (fetcher: typeof fetch, run = vi.fn(async () => 'secret' as unknown)) => ({
   run,
-  done: serveCompanion({ code: ` ${CODE.toUpperCase()} `, signal: new AbortController().signal, run, onConnected: () => undefined, fetcher }),
+  done: serveCompanion({ code: ` ${CODE.toUpperCase()} `, signal: new AbortController().signal, run, onConnected, fetcher }),
 });
 const honest = (nonce: string, challenge: string) => sign(CODE, `companion:4747:${nonce}:${challenge}`);
 
 describe('serveCompanion', () => {
   it('answers the companion that knows the code, and never says the code', async () => {
-    const { got, fetcher } = program(honest, [{ connected: true }, { id: '1', operation: 'search', args: { text: '' }, client: 'claude-code 2.1' }, { beat: true }]);
+    const { got, fetcher } = program(honest, [{ connected: true, version: '1.2.0' }, { id: '1', operation: 'search', args: { text: '' }, client: 'claude-code 2.1' }, { beat: true }]);
     const { run, done } = serve(fetcher);
     await done;
+    expect(onConnected).toHaveBeenCalledWith('1.2.0');
     await vi.waitFor(() => expect(got.at(-1)!.path).toBe('/tab/responses'));
     expect(run).toHaveBeenCalledWith('search', { text: '' }, 'claude-code 2.1');
     expect(JSON.parse(got.at(-1)!.init.body as string)).toEqual({ id: '1', result: 'secret' });
     expect(JSON.stringify(got).toLowerCase()).not.toContain(CODE);
+  });
+  it('takes one that does not say its version for the oldest', async () => {
+    onConnected.mockClear();
+    await serve(program(honest, [{ connected: true }]).fetcher).done;
+    expect(onConnected).toHaveBeenCalledWith('0.0.0');
   });
   it.each([
     ['one that does not know it', () => 'nope'],

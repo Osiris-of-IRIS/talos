@@ -174,8 +174,6 @@
   "landing_feature_dashboard_desc": "Welche Risiken und {@controls} sind abgedeckt, und was ist geprüft? Auf einen Blick.",
   "landing_feature_architecture": "Architektur",
   "landing_feature_architecture_desc": "Gebäude, Systeme, Anwendungen und das Netz dazwischen, mit dem Stand ihrer {@ssps}.",
-  "landing_feature_automation": "Automatisierung",
-  "landing_feature_automation_desc": "KI-Programme und Prüfwerkzeuge schlagen Änderungen vor. Sie entscheiden.",
   "landing_bootstrap_disabled_title": "Laden Sie zuerst eine Asset-Liste hoch (siehe Assets).",
   "theme_toggle_to_light": "Zu hellem Design wechseln",
   "theme_toggle_to_dark": "Zu dunklem Design wechseln",
@@ -1815,5 +1813,13 @@
   "keep_data_yes": "Ihr Browser behält Ihre Daten auch dann, wenn ihm Speicherplatz fehlt.",
   "keep_data_no": "Fehlt Speicherplatz, darf Ihr Browser die Daten von TALOS löschen.",
   "keep_data_ask": "Daten dauerhaft behalten",
-  "keep_data_refused": "Ihr Browser hat nicht zugestimmt. Oft hilft es, für TALOS ein Lesezeichen anzulegen oder es häufiger zu nutzen. Speichern Sie bis dahin regelmäßig Ihre Umgebung."
+  "keep_data_refused": "Ihr Browser hat nicht zugestimmt. Oft hilft es, für TALOS ein Lesezeichen anzulegen oder es häufiger zu nutzen. Speichern Sie bis dahin regelmäßig Ihre Umgebung.",
+  "settings_tab_automation": "Automatisierung",
+  "auto_installed": "Installiert, zuletzt verbunden am {date}",
+  "auto_not_installed": "Noch nicht installiert, oder in diesem Browser noch nie verbunden",
+  "auto_not_connected": "Nicht verbunden",
+  "auto_current": "Aktuell: Version {version}",
+  "auto_outdated": "Veraltet: Sie haben Version {version}, neu ist {latest}",
+  "auto_update": "Laden Sie die neue Version herunter und ersetzen Sie die alte Datei. Beenden Sie dann das Begleitprogramm und starten Sie es neu.",
+  "auto_all_steps": "Alle Schritte zeigen"
 }

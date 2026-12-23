@@ -53,7 +53,6 @@ const PoamEditorPage = page(() => import('@/features/poams/PoamEditorPage'), 'Po
 const MappingsListPage = page(() => import('@/features/mappings/MappingsListPage'), 'MappingsListPage');
 const MappingDetailPage = page(() => import('@/features/mappings/MappingDetailPage'), 'MappingDetailPage');
 const StarchartPage = page(() => import('@/features/starchart/StarchartPage'), 'StarchartPage');
-const AutomationPage = page(() => import('@/features/automation/AutomationPage'), 'AutomationPage');
 const FaqPage = page(() => import('@/features/faq/FaqPage'), 'FaqPage');
 const ArchitecturePage = page(() => import('@/features/architecture/ArchitecturePage'), 'ArchitecturePage');
 const DashboardPage = page(() => import('@/features/dashboard/DashboardPage'), 'DashboardPage');
@@ -117,7 +116,6 @@ export function App() {
                       <Route path="/assets" element={<AssetsListPage />} />
                       <Route path="/bootstrap" element={<BootstrapAssistantPage />} />
                       <Route path="/settings" element={<SettingsPage />} />
-                      <Route path="/automation" element={<AutomationPage />} />
                       <Route path="/faq" element={<FaqPage />} />
                       <Route path="/architecture" element={<ArchitecturePage />} />
                       <Route path="/dashboard" element={<DashboardPage />} />
