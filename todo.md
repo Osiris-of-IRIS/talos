@@ -62,6 +62,12 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 - [x] **Assessment tools (L).** **Done** (ADR-0092, v0.45.0): results over HTTP or as a file. TEST-AUTO-01/02/05.
 - [x] **KERN language (M).** **Done** (ADR-0085, v0.42.0): plain German with a guard test, people without a gender; English in spirit. TEST-LANG-01.
 
+**Follow-ups from v0.46.0** (ADR-0093; accepted 2026-12-23, PO):
+
+- [ ] **Ask the browser to keep TALOS data permanently (S).** TALOS never calls `navigator.storage.persist()`, so a browser short of space may delete the workspace.
+  Decide when to ask (Firefox shows a prompt) and what to say if it refuses. Update the FAQ answer `data-lost`.
+- [ ] **The FAQ in the search of the sidebar (S).** Its texts load only with the page (ADR-0093 §4); that should stay so until someone searches.
+
 **Follow-ups from v0.44.0** (ADR-0091; accepted 2026-12-23, PO):
 
 - [ ] **Departments as staff groups in the example (S).** Today there is only "Mitarbeitende (alle Standorte)". BSI's description says who uses which application; the
