@@ -21,6 +21,10 @@ import { createBlankSsp } from '@/features/ssps/blank';
 import { createThisSystemComponent } from '@/features/ssps/thisSystem';
 import { withComponentFromDefinition } from '@/features/ssps/componentImport';
 import { buildAssetInventoryItem } from '@/features/bootstrap/planBuilders';
+import { bsiGroups, groupsOf, joinPlannedGroups, type PlannedGroup } from '@/features/bootstrap/groupPlans';
+import { buildCategoryIndex } from '@/data/targetObjectHierarchy';
+import { parseTargetObjectCategoriesCsv } from '@/models/targetObjectCategory';
+import type { SspGroup } from '@/models/sspGroup';
 import { ISMS_CORRELATION_KEY, assetCorrelationKey, withBootstrapSource } from '@/features/bootstrap/bootstrapProvenance';
 import { applyInclusion, type Profile } from '@/models/profile';
 import { ensureArtifactResource } from '@/models/backMatter';
@@ -66,22 +70,37 @@ function record<T extends OscalArtifact>(type: OscalArtifactType, artifact: T): 
 
 const labelOf = (c: Control) => c.props?.find((p) => p.name === 'label')?.value;
 
-export function buildExampleDocuments(): { referenceDate: string; documents: unknown[] } {
+export interface BuiltExample {
+  referenceDate: string;
+  groups: SspGroup[];
+  documents: unknown[];
+}
+
+export async function buildExampleDocuments(): Promise<BuiltExample> {
   const original = Object.getOwnPropertyDescriptor(globalThis.crypto, 'randomUUID');
   try {
-    return build();
+    return await build();
   } finally {
     if (original) Object.defineProperty(globalThis.crypto, 'randomUUID', original);
     else delete (globalThis.crypto as { randomUUID?: unknown }).randomUUID; // back to the prototype's
   }
 }
 
-function build(): { referenceDate: string; documents: unknown[] } {
+async function build(): Promise<BuiltExample> {
   const catalog = parseOscalUpload<Catalog>(json('tests/data/bsi/grundschutz-plusplus-community-institute-excerpt.json')).record;
   const policy = parseOscalUpload<ComponentDefinition>(json('tests/data/bsi/passwortrichtlinie-component_definition.json')).record;
   policy.identity = { libraryPath: PASSWORD_PATH };
   const { assets, assetTypes } = JSON.parse(json('src/data/examples/community-institute-asset-workspace.json')) as { assets: Asset[]; assetTypes: AssetType[] };
   const catalogTitle = catalog.artifact.metadata.title.replace(' (Auszug)', '');
+
+  // The groups a BSI-style run of the bootstrap assistant makes for these assets (ADR-0087).
+  const categories = buildCategoryIndex(parseTargetObjectCategoriesCsv(json('tests/data/bsi/target_object_categories.csv')));
+  const groupPath = (assetId: string | undefined): PlannedGroup[] => {
+    const type = assetTypes.find((t) => t.uuid === assets.find((a) => a.assetId === assetId)?.assetType);
+    const category = categories.get(type?.targetObjectCategoryUuid ?? '');
+    return type && category ? bsiGroups(type, category, categories) : [];
+  };
+  const groups = await groupsOf(SYSTEMS.map((s) => groupPath(s.assetId)));
 
   const controls = new Map<string, Control>();
   const walk = (node: { groups?: object[]; controls?: Control[] }): void => {
@@ -226,6 +245,8 @@ function build(): { referenceDate: string; documents: unknown[] } {
     seedUuids(`talos-community-institute-example:${s.key}`);
     const profile = profileFor(s);
     const ssp = sspFor(s, profile);
+    const path = groupPath(s.assetId);
+    if (path.length > 0) joinPlannedGroups(ssp, path.map(({ key }) => groups.get(key)!.uuid));
     add('profile', profile);
     add('systemSecurityPlan', ssp);
     if (!s.assessment) continue;
@@ -291,5 +312,5 @@ function build(): { referenceDate: string; documents: unknown[] } {
     add('planOfActionAndMilestones', poam);
   }
   if (!getLibraryManifest().entries.some((e) => e.path === CATALOG_PATH)) throw new Error('The catalog is not in the library index.');
-  return { referenceDate: REFERENCE_DATE, documents };
+  return { referenceDate: REFERENCE_DATE, groups: [...groups.values()], documents };
 }

@@ -100,6 +100,18 @@ beforeEach(() => {
   _resetDbForTests();
 });
 
+/** Title, remarks and creator: what every profile needs here besides its source (ADR-0086). */
+async function fillRequired(user: ReturnType<typeof userEvent.setup>) {
+  await user.type(screen.getByTestId('md-title'), 'Assistant Profile');
+  await user.type(screen.getByTestId('md-remarks-textarea'), 'What it is for');
+  await user.type(screen.getByTestId('md-party-name'), 'Jane');
+  await user.type(screen.getByTestId('md-party-email'), 'jane@example.com');
+  await user.click(screen.getByTestId('md-add-party'));
+  await user.selectOptions(screen.getByTestId('md-rp-role'), 'creator');
+  await user.click(screen.getByLabelText('Jane'));
+  await user.click(screen.getByTestId('md-add-rp'));
+}
+
 describe('metadata + source gating', () => {
   it('seeds the default creator from global settings when configured (ADR-0033)', async () => {
     await userSettingsStore.updateUserSettings({ creator: { name: 'Jane Doe', email: 'jane@example.com', uuid: '' } });
@@ -108,13 +120,13 @@ describe('metadata + source gating', () => {
     expect(screen.getByTestId('md-party')).toHaveTextContent('Jane Doe');
   });
 
-  it('disables create until a title and source are set', async () => {
+  it('disables create until the required fields and the source are set', async () => {
     await seedCatalog();
     renderAt('/profiles/assistant');
     expect(screen.getByTestId('profile-assistant-create')).toBeDisabled();
 
     const user = userEvent.setup();
-    await user.type(screen.getByTestId('md-title'), 'Assistant Profile');
+    await fillRequired(user);
     expect(screen.getByTestId('profile-assistant-create')).toBeDisabled();
 
     await user.type(screen.getByTestId('profile-assistant-source-picker-input'), 'Grundschutz');
@@ -128,7 +140,7 @@ describe('by-id inclusion mode', () => {
     await seedCatalog();
     const user = userEvent.setup();
     renderAt('/profiles/assistant');
-    await user.type(screen.getByTestId('md-title'), 'Assistant Profile');
+    await fillRequired(user);
     await user.type(screen.getByTestId('profile-assistant-source-picker-input'), 'Grundschutz');
     await user.click(await screen.findByText('Grundschutz Test'));
 
@@ -149,7 +161,7 @@ describe('by-id inclusion mode', () => {
     await seedOtherCatalog();
     const user = userEvent.setup();
     renderAt('/profiles/assistant');
-    await user.type(screen.getByTestId('md-title'), 'Assistant Profile');
+    await fillRequired(user);
 
     // Pick the first catalog and select one of its controls.
     await user.type(screen.getByTestId('profile-assistant-source-picker-input'), 'Grundschutz');
@@ -198,7 +210,7 @@ describe('profile source (recursive resolution, T-206, ADR-0032 §5)', () => {
     await seedBaselineProfile();
     const user = userEvent.setup();
     renderAt('/profiles/assistant');
-    await user.type(screen.getByTestId('md-title'), 'Assistant Profile');
+    await fillRequired(user);
     await user.type(screen.getByTestId('profile-assistant-source-picker-input'), 'Baseline');
     await user.click(await screen.findByText('Baseline Profile'));
 
@@ -223,7 +235,7 @@ describe('target-object inclusion mode', () => {
     await seedCatalog();
     const user = userEvent.setup();
     renderAt('/profiles/assistant');
-    await user.type(screen.getByTestId('md-title'), 'Assistant Profile');
+    await fillRequired(user);
     await user.type(screen.getByTestId('profile-assistant-source-picker-input'), 'Grundschutz');
     await user.click(await screen.findByText('Grundschutz Test'));
     await user.click(screen.getByTestId('profile-assistant-mode-target-object'));
@@ -255,7 +267,7 @@ describe('target-object inclusion mode', () => {
     await seedCatalog();
     const user = userEvent.setup();
     renderAt('/profiles/assistant');
-    await user.type(screen.getByTestId('md-title'), 'Assistant Profile');
+    await fillRequired(user);
     await user.type(screen.getByTestId('profile-assistant-source-picker-input'), 'Grundschutz');
     await user.click(await screen.findByText('Grundschutz Test'));
     await user.click(screen.getByTestId('profile-assistant-mode-target-object'));
@@ -271,7 +283,7 @@ describe('target-object inclusion mode', () => {
     await seedCatalog();
     const user = userEvent.setup();
     renderAt('/profiles/assistant');
-    await user.type(screen.getByTestId('md-title'), 'Assistant Profile');
+    await fillRequired(user);
     await user.type(screen.getByTestId('profile-assistant-source-picker-input'), 'Grundschutz');
     await user.click(await screen.findByText('Grundschutz Test'));
     await user.click(screen.getByTestId('profile-assistant-mode-target-object'));
@@ -320,4 +332,53 @@ it('does not change its state once the page was left', async () => {
   Reflect.deleteProperty(window, 'event');
   load.mockRestore();
   expect(updated).not.toHaveBeenCalled();
+});
+
+describe('required and optional fields (ADR-0086)', () => {
+  const missing = () => screen.queryByTestId('profile-assistant-missing')?.textContent ?? '';
+
+  it('says what is still missing and creates only a complete profile', async () => {
+    await seedCatalog();
+    renderAt('/profiles/assistant');
+    const user = userEvent.setup();
+    const create = screen.getByTestId('profile-assistant-create');
+    expect(missing()).toMatch(/Title, Remarks, Creator, Source/);
+    expect(create).toHaveAccessibleDescription(/Title/);
+
+    await user.type(screen.getByTestId('md-title'), 'Complete');
+    await user.type(screen.getByTestId('profile-assistant-source-picker-input'), 'Grundschutz');
+    await user.click(await screen.findByText('Grundschutz Test'));
+    expect(missing()).toMatch(/: Remarks, Creator\.?$/);
+    expect(create).toBeDisabled();
+
+    await user.type(screen.getByTestId('md-remarks-textarea'), 'What it is for');
+    expect(create).toBeDisabled();
+    await user.type(screen.getByTestId('md-party-name'), 'Jane');
+    await user.click(screen.getByTestId('md-add-party'));
+    await user.selectOptions(screen.getByTestId('md-rp-role'), 'creator');
+    await user.click(screen.getByLabelText('Jane'));
+    await user.click(screen.getByTestId('md-add-rp'));
+    expect(missing()).toMatch(/Creator/); // a creator needs an email address, too
+    await user.type(screen.getByTestId('md-party-details-' + partyUuid()).querySelector('input')!, 'jane@example.com');
+    expect(missing()).toBe('');
+    expect(create).toBeEnabled();
+  });
+
+  const partyUuid = () => screen.getByTestId('md-party').querySelector('details')!.dataset.testid!.replace('md-party-details-', '');
+
+  it('marks every other field as optional and keeps the scope fields together', () => {
+    renderAt('/profiles/assistant');
+    for (const id of ['md-version', 'md-language', 'md-keywords']) {
+      expect(screen.getByTestId(id).closest('.field')).toHaveTextContent('(optional)');
+    }
+    for (const id of ['md-title', 'md-remarks-textarea', 'profile-assistant-source-picker-input']) {
+      expect(screen.getByTestId(id).closest('.field')).not.toHaveTextContent('(optional)');
+    }
+    const scope = screen.getByRole('group', { name: 'Scope (optional)' });
+    expect(scope).toContainElement(screen.getByTestId('md-scope-targetAudience'));
+    expect(scope).toContainElement(screen.getByTestId('md-scope-product'));
+    expect(scope).not.toContainElement(screen.getByTestId('md-keywords'));
+    expect(scope.compareDocumentPosition(screen.getByTestId('md-remarks-textarea')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    for (const id of ['md-roles', 'md-links']) expect(screen.getByTestId(id)).toHaveTextContent('(optional)');
+  });
 });

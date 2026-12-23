@@ -46,3 +46,21 @@ export function groupDepth(groupUuid: string, byUuid: Map<string, SspGroup>): nu
   }
   return depth;
 }
+
+/** The groups as a tree is read: each one right after the group it is in, otherwise in the given order. A group whose parent is
+ * unknown stands on top; groups in a malformed cycle come last. */
+export function inTreeOrder(groups: readonly SspGroup[]): SspGroup[] {
+  const known = new Set(groups.map((g) => g.uuid));
+  const children = new Map<string | undefined, SspGroup[]>();
+  for (const g of groups) {
+    const parent = g.parentGroupUuid && known.has(g.parentGroupUuid) ? g.parentGroupUuid : undefined;
+    children.set(parent, [...(children.get(parent) ?? []), g]);
+  }
+  const ordered = new Set<SspGroup>();
+  const visit = (g: SspGroup) => {
+    ordered.add(g);
+    children.get(g.uuid)?.forEach(visit);
+  };
+  children.get(undefined)?.forEach(visit);
+  return [...ordered, ...groups.filter((g) => !ordered.has(g))];
+}

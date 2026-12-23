@@ -36,7 +36,7 @@ describe('formatImportWarning', () => {
   it('renders the missing-version warning in both languages', () => {
     const w = warningFor(undefined);
     expect(formatImportWarning(tEn, w)).toMatch(/no metadata\.oscal-version/);
-    expect(formatImportWarning(tDe, w)).toMatch(/keine metadata\.oscal-version/);
+    expect(formatImportWarning(tDe, w)).toMatch(/keine OSCAL-Version \(metadata\.oscal-version\)/);
   });
 });
 

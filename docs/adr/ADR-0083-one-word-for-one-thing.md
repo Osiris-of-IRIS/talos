@@ -1,6 +1,7 @@
 # ADR-0083: One Word for One Thing — Terms Written Once
 
 - **Status:** Approved
+  — amended by ADR-0085 (how a sentence is built)
 - **Date:** 2026-12-23
 - **Deciders:** Product owner (central terms as in Android's XML files, guard tests, "Anforderung", "Mapping", OSCAL names in
   the assistants), engineering (syntax, the other words)

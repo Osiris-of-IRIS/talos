@@ -20,6 +20,9 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0087 # SSP groups made by the bootstrap assistant
+  - ADR-0086 # required and optional fields in the profile assistant
+  - ADR-0085 # plain language
   - ADR-0084 # OSCAL explained
   - ADR-0083 # terms written once
   - ADR-0082 # form fields, file fields, sidebar
@@ -537,13 +540,13 @@ suites:
     adr_refs: [ADR-0001, ADR-0010, ADR-0026, ADR-0032]
 
   - id: TEST-PROF-06
-    title: "Profile Creation Assistant: metadata/source gating, by-id mode, target-object mode (ancestor-inclusive matching, product-spec filter, deselect), global default-creator auto-seed"
+    title: "Profile Creation Assistant: metadata/source gating, by-id mode, target-object mode (ancestor-inclusive matching, product-spec filter, deselect), global default-creator auto-seed, required and optional fields"
     file: tests/features/profileCreationAssistant.test.tsx
     type: component
     runner: vitest
     status: implemented
     feature: CTRL-001
-    adr_refs: [ADR-0001, ADR-0013, ADR-0016, ADR-0026, ADR-0032, ADR-0033]
+    adr_refs: [ADR-0001, ADR-0013, ADR-0016, ADR-0026, ADR-0032, ADR-0033, ADR-0086]
 
   - id: TEST-PROF-08
     title: "E2E profile major flows: upload -> list -> detail; create via editor (catalog import, by-id mode); Profile Creation Assistant target-object picker; landing link"
@@ -643,6 +646,15 @@ suites:
     status: implemented
     feature: PLAT-004
     adr_refs: [ADR-0001, ADR-0012, ADR-0052, ADR-0083]
+
+  - id: TEST-LANG-01
+    title: "Plain German after KERN: at most 20 words a sentence, people without a gender, no office German, \"Sie\""
+    file: tests/shared/plainLanguage.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0012, ADR-0085]
 
   - id: TEST-CTRLID-01
     title: "Control-id resolution: literal id vs. \"_{uuid}\" alt-identifier reference"
@@ -1717,6 +1729,15 @@ suites:
     status: implemented
     feature: ASST-002
     adr_refs: [ADR-0001, ADR-0053, ADR-0054]
+
+  - id: TEST-BOOTSTRAP-13
+    title: "SSP groups of a bootstrap run: category or profile, asset type within; same uuid every time; a re-run keeps names, places and memberships of the user"
+    file: tests/features/bootstrapGroups.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0037, ADR-0053, ADR-0087]
 
   - id: TEST-REF-01
     title: "Shared reference resolver (pure, real BSI shapes + bundled index): tiers document-id, root uuid, path (relative rlink vs. library path, BSI raw URL, file name), title; workspace before library; ambiguity listed; media-type narrows profile/catalog sharing a document-id; external and unresolved"

@@ -3,6 +3,7 @@
  * controls not offered. Covers TEST-TAX-03. Decision IDs: ADR-0069, ADR-0070, ADR-0055.
  */
 import { test, expect } from '@playwright/test';
+import { assignCreator } from './metadataHelpers';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { blockBsiRules } from './bsiRulesHelpers';
@@ -39,6 +40,8 @@ test('taxonomy filter, scope fields and withdrawn controls', async ({ page }) =>
 
   await page.goto('/#/profiles/assistant');
   await page.getByTestId('md-title').fill('Scoped profile');
+  await page.getByTestId('md-remarks-textarea').fill('What it is for');
+  await assignCreator(page);
   await page.getByTestId('md-scope-targetAudience').fill('KMU');
   await page.getByTestId('md-scope-product').fill('Keycloak');
   await page.getByTestId('profile-assistant-source-picker-input').fill('Mapped');

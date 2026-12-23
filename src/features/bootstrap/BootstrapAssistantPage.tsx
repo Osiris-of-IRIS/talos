@@ -480,6 +480,7 @@ export function BootstrapAssistantPage() {
                   created: String(result.profilesCreated),
                   updated: String(result.profilesUpdated),
                 })} `}
+              {result.groupsCreated > 0 && `${t('bootstrap_result_groups', { count: String(result.groupsCreated) })} `}
               {result.keptControls > 0 &&
                 `${t('bootstrap_result_kept', { count: String(result.keptControls) })} `}
               <Link to="/ssps">{t('bootstrap_result_view_link')}</Link>

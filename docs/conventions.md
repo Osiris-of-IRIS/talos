@@ -114,12 +114,15 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
 - **Icons:** `<Icon name>`, alone on a button `<IconButton icon label>`; never an emoji. Which one, and how to add one from Lucide: `[ADR-0011]`.
 - **Form fields:** `<Field label hint>` (`composite` around a `<MarkupEditor>`), files `<FileField>`; a control of our own passes `aria-describedby` on; `fields` puts them side by side,
   `fields fields--bar` is a row with its button `[ADR-0082]`.
+  In a form with required fields the others are `optional` and the button's description names what is missing `[ADR-0086]`.
 - Colors/tokens per `[ADR-0010]`; status signs and arrows are text `[ADR-0078]`. Theme via `data-theme`, never `@media (prefers-color-scheme)`.
 - **Pages are loaded on demand** `[ADR-0074]`: add a route with `page(() => import(…), 'Name')` in `src/app/App.tsx`, never with
   a static import. Images: WebP of at most 400 KB in `src/assets/`, the original in `resources/`.
 - All user-facing strings via `t('key')` `[ADR-0012]`; no hard-coded copy. Default language `de`.
 - **Terms and repeated texts are written once** `[ADR-0083]`: write `{@control}`, `{@^profiles}` or `"@common_title"` instead of the
   word; TEST-TERMS-01 names the one to use. Tests that need the texts import `tests/resolvedTexts.ts`, not the JSON files.
+- **Plain language** `[ADR-0085]`: say who acts ("Sie", "TALOS"), use verbs, at most 20 words in a German sentence, no masculine forms
+  (TEST-LANG-01). English follows in spirit.
 - **Artifact pages are tabbed** `[ADR-0047]`: a read page is `<ArtifactPage>`, an editor wraps its
   sections in `<ArtifactTabs>` (Metadata first, Back-Matter last, list tabs carry a count, empty tabs
   show `<EmptyTab>`). Tab ids are lower-case and stable — they are URLs (`?tab=<id>`); never reuse a

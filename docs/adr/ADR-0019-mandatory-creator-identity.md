@@ -2,6 +2,7 @@
 
 - **Status:** Approved — amended by ADR-0040 (2026-11-19) and by the product owner on 2026-12-05
   (a missing creator no longer blocks a download) and 2026-12-06 (it is a warning only)
+  — amended by ADR-0086 (required in the profile assistant)
 - **Date:** 2026-07-03
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0019

@@ -297,7 +297,7 @@ describe('ADR-0007 version policy on adopt (TEST-LIB-07)', () => {
     const warning = screen.getAllByTestId('toast').find((t) => version.test(t.textContent ?? ''));
     expect(warning).toBeDefined();
     expect(warning).toHaveAttribute('data-level', 'warning');
-    expect(warning).toHaveTextContent('Als OSCAL 1.1.2 importiert; beim Export wird auf 1.2.3 normalisiert.');
+    expect(warning).toHaveTextContent('Als OSCAL 1.1.2 importiert. Beim Export schreibt TALOS OSCAL 1.2.3.');
     expect(toastTexts().some((x) => toastMatcher(de, 'library_adopted_status').test(x))).toBe(true);
     expect(await ArtifactRepository.forType('componentDefinition').getAll()).toHaveLength(1);
   });

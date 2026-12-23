@@ -12,7 +12,7 @@ const OUT = 'src/data/examples/community-institute-documents.json';
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
 try {
   const { buildExampleDocuments } = await server.ssrLoadModule('/tools/community-institute-example/build.ts');
-  const out = buildExampleDocuments();
+  const out = await buildExampleDocuments();
   writeFileSync(OUT, `${JSON.stringify(out, null, 1)}\n`);
   console.log(`${OUT}: ${out.documents.length} documents`);
 } finally {

@@ -157,6 +157,13 @@ test('BSI-style generates baseline profiles; a re-run with "update" keeps a hand
     timeout: 30_000,
   });
 
+  // The SSP groups: top categories with the asset types within (ADR-0087).
+  await expect(page.getByTestId('bootstrap-result')).toContainText('SSP group(s) created');
+  await page.goto('/#/ssp-groups');
+  await expect(page.getByTestId('ssp-group-row').first()).toBeVisible();
+  const groupCount = await page.getByTestId('ssp-group-row').count();
+  expect(await page.getByTestId('ssp-group-title').evaluateAll((all) => all.map((e) => (e as HTMLInputElement).value))).toContain('IT-Systeme');
+
   // The generated profiles are ordinary workspace profiles.
   await page.goto('/#/profiles');
   await expect(page.getByTestId('profile-item').first()).toBeVisible();
@@ -204,6 +211,10 @@ test('BSI-style generates baseline profiles; a re-run with "update" keeps a hand
     timeout: 30_000,
   });
 
+  await expect(page.getByTestId('bootstrap-result')).not.toContainText('group(s) created');
+
+  await page.goto('/#/ssp-groups');
+  await expect(page.getByTestId('ssp-group-row')).toHaveCount(groupCount);
   await page.goto('/#/profiles');
   await expect(page.getByTestId('profile-item')).toHaveCount(profileCount);
 

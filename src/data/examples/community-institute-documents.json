@@ -1,5 +1,52 @@
 {
  "referenceDate": "2026-12-21",
+ "groups": [
+  {
+   "uuid": "1f3cb91c-df44-58ef-a938-a4681adf6d17",
+   "title": "IT-Systeme"
+  },
+  {
+   "uuid": "bcfd217a-11c7-53b1-8daf-f707bacc2954",
+   "title": "Server (Hostsystem)",
+   "parentGroupUuid": "1f3cb91c-df44-58ef-a938-a4681adf6d17"
+  },
+  {
+   "uuid": "ffc69190-21d4-5d41-98fc-e6ca75a46f22",
+   "title": "Anwendungen"
+  },
+  {
+   "uuid": "add0d4ae-3f25-59a1-a5bf-476d795900ab",
+   "title": "Fachanwendung",
+   "parentGroupUuid": "ffc69190-21d4-5d41-98fc-e6ca75a46f22"
+  },
+  {
+   "uuid": "10df563b-efab-505c-ab71-453ea27dc64a",
+   "title": "Netze"
+  },
+  {
+   "uuid": "9795b33f-ce18-5b15-adf6-667c4fcc505a",
+   "title": "Internes Netz",
+   "parentGroupUuid": "10df563b-efab-505c-ab71-453ea27dc64a"
+  },
+  {
+   "uuid": "336bdd02-0ad0-51f8-b960-3cbf02689b89",
+   "title": "Nutzende"
+  },
+  {
+   "uuid": "fe4470e1-3e74-54f1-bc91-761b7559ddd3",
+   "title": "Mitarbeitende",
+   "parentGroupUuid": "336bdd02-0ad0-51f8-b960-3cbf02689b89"
+  },
+  {
+   "uuid": "131ffc08-3523-5f1b-a2bc-22bb5a845b52",
+   "title": "Standorte"
+  },
+  {
+   "uuid": "5de92fc4-51cb-5e55-81e0-f6b6eaa0bb54",
+   "title": "Serverraum",
+   "parentGroupUuid": "131ffc08-3523-5f1b-a2bc-22bb5a845b52"
+  }
+ ],
  "documents": [
   {
    "$schema": "http://csrc.nist.gov/ns/oscal/1.2.3/oscal-profile-schema.json",
@@ -1088,6 +1135,16 @@
      ],
      "remarks": "Hoher Schutzbedarf nach dem Maximumprinzip: Von der Anmeldung hängen alle zentralen Anwendungen ab. Beispieldaten für TALOS. Die Texte der Anforderungen stammen aus dem Grundschutz++ des BSI (© Bundesamt für Sicherheit in der Informationstechnik, CC-BY-SA-4.0).",
      "props": [
+      {
+       "name": "groups",
+       "value": "1f3cb91c-df44-58ef-a938-a4681adf6d17, bcfd217a-11c7-53b1-8daf-f707bacc2954",
+       "ns": "https://osiris-of-iris.github.io/talos/ns"
+      },
+      {
+       "name": "bootstrap-groups",
+       "value": "1f3cb91c-df44-58ef-a938-a4681adf6d17, bcfd217a-11c7-53b1-8daf-f707bacc2954",
+       "ns": "https://osiris-of-iris.github.io/talos/ns"
+      },
       {
        "name": "keywords",
        "value": "Community Institute Auckland",
@@ -4943,6 +5000,16 @@
      "remarks": "Hoher Schutzbedarf bei Vertraulichkeit und Integrität. Ein Ausfall bis zu drei Tagen ist außerhalb des Jahresabschlusses tragbar. Beispieldaten für TALOS. Die Texte der Anforderungen stammen aus dem Grundschutz++ des BSI (© Bundesamt für Sicherheit in der Informationstechnik, CC-BY-SA-4.0).",
      "props": [
       {
+       "name": "groups",
+       "value": "ffc69190-21d4-5d41-98fc-e6ca75a46f22, add0d4ae-3f25-59a1-a5bf-476d795900ab",
+       "ns": "https://osiris-of-iris.github.io/talos/ns"
+      },
+      {
+       "name": "bootstrap-groups",
+       "value": "ffc69190-21d4-5d41-98fc-e6ca75a46f22, add0d4ae-3f25-59a1-a5bf-476d795900ab",
+       "ns": "https://osiris-of-iris.github.io/talos/ns"
+      },
+      {
        "name": "keywords",
        "value": "Community Institute Auckland",
        "ns": "https://osiris-of-iris.github.io/talos/ns"
@@ -8324,6 +8391,16 @@
      "remarks": "Der Schutzbedarf ergibt sich aus den übertragenen Daten der Server und der Produktionssteuerung. Beispieldaten für TALOS. Die Texte der Anforderungen stammen aus dem Grundschutz++ des BSI (© Bundesamt für Sicherheit in der Informationstechnik, CC-BY-SA-4.0).",
      "props": [
       {
+       "name": "groups",
+       "value": "10df563b-efab-505c-ab71-453ea27dc64a, 9795b33f-ce18-5b15-adf6-667c4fcc505a",
+       "ns": "https://osiris-of-iris.github.io/talos/ns"
+      },
+      {
+       "name": "bootstrap-groups",
+       "value": "10df563b-efab-505c-ab71-453ea27dc64a, 9795b33f-ce18-5b15-adf6-667c4fcc505a",
+       "ns": "https://osiris-of-iris.github.io/talos/ns"
+      },
+      {
        "name": "keywords",
        "value": "Community Institute Auckland",
        "ns": "https://osiris-of-iris.github.io/talos/ns"
@@ -9054,6 +9131,16 @@
      ],
      "remarks": "Die Vorgaben zu Passwörtern stammen aus der Passwortrichtlinie des BSI. Sie ist als Komponentendefinition eingebunden und kann aus der BSI-Bibliothek importiert werden. Beispieldaten für TALOS. Die Texte der Anforderungen stammen aus dem Grundschutz++ des BSI (© Bundesamt für Sicherheit in der Informationstechnik, CC-BY-SA-4.0).",
      "props": [
+      {
+       "name": "groups",
+       "value": "336bdd02-0ad0-51f8-b960-3cbf02689b89, fe4470e1-3e74-54f1-bc91-761b7559ddd3",
+       "ns": "https://osiris-of-iris.github.io/talos/ns"
+      },
+      {
+       "name": "bootstrap-groups",
+       "value": "336bdd02-0ad0-51f8-b960-3cbf02689b89, fe4470e1-3e74-54f1-bc91-761b7559ddd3",
+       "ns": "https://osiris-of-iris.github.io/talos/ns"
+      },
       {
        "name": "keywords",
        "value": "Community Institute Auckland",
@@ -13140,6 +13227,16 @@
      ],
      "remarks": "Der Raum übernimmt den höchsten Schutzbedarf der darin betriebenen Server. Beispieldaten für TALOS. Die Texte der Anforderungen stammen aus dem Grundschutz++ des BSI (© Bundesamt für Sicherheit in der Informationstechnik, CC-BY-SA-4.0).",
      "props": [
+      {
+       "name": "groups",
+       "value": "131ffc08-3523-5f1b-a2bc-22bb5a845b52, 5de92fc4-51cb-5e55-81e0-f6b6eaa0bb54",
+       "ns": "https://osiris-of-iris.github.io/talos/ns"
+      },
+      {
+       "name": "bootstrap-groups",
+       "value": "131ffc08-3523-5f1b-a2bc-22bb5a845b52, 5de92fc4-51cb-5e55-81e0-f6b6eaa0bb54",
+       "ns": "https://osiris-of-iris.github.io/talos/ns"
+      },
       {
        "name": "keywords",
        "value": "Community Institute Auckland",

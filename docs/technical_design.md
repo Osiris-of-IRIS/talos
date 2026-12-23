@@ -149,7 +149,7 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   Coverage and "Apply to…". Data OSCAL has no field for is a prop with `ns` =
   `https://osiris-of-iris.github.io/talos/ns`: `source-component-definition-uuid`,
   `source-component-uuid`, `source-snapshot` (imported SSP component), `bootstrap-source`
-  (`system-characteristics`; generated profile `metadata`, ADR-0053), `groups` (SSP `metadata`).
+  (`system-characteristics`; generated profile `metadata`, ADR-0053), `groups` (SSP `metadata`), `bootstrap-groups` (the ones the last bootstrap run chose, ADR-0087).
   `src/models/talosProps.ts` is the only
   module that names them; readers ignore same-named props without that `ns` and keep them. NIST- and
   BSI-defined props keep no `ns`.
@@ -246,6 +246,8 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   entry incl. edits) or **replace** (exactly the example); never duplicates `[ADR-0042]`. The example's profiles, SSPs and assessments come with it
   (`src/data/exampleDocuments.ts`, dates relative to today; built by `tools/gen-community-institute-example.mjs` from
   `tools/community-institute-example/content.ts`) `[ADR-0063]`.
+- *Bootstrap SSP groups* `[ADR-0087]` → `src/features/bootstrap/groupPlans.ts`: category or profile, asset type within; the uuid is
+  computed from the key, so runs and workspaces share a group.
 - *Bootstrap information types* → an asset's comma-separated `information-types`, else those of
   the assets at its location, else the assistant's default; the ISMS-wide SSP gets the union, so
   every SSP can pass the compliance gate `[ADR-0056]`.

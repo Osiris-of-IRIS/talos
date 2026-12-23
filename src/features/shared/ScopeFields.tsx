@@ -6,6 +6,7 @@ import { useI18n } from '@/shared/i18n';
 import { SCOPE_FIELDS, TARGET_AUDIENCES, getReviewStatus, getScope, type ScopeField } from '@/models/scopeProps';
 import type { Prop } from '@/models/oscalBase';
 import { Field } from '@/shared/form/Field';
+import { OptionalMark } from '@/shared/form/OptionalMark';
 
 const KNOWN_STATUS = ['draft', 'in_review', 'approved'];
 
@@ -42,25 +43,34 @@ function ScopeInput({ field, value, onChange }: { field: ScopeField; value: stri
   );
 }
 
+/** The scope in one group, so that its fields stand side by side (ADR-0086). */
 export function ScopeFields({
   props,
   onChange,
+  optional,
 }: {
   props: readonly Prop[] | undefined;
   onChange: (field: ScopeField, value: string) => void;
+  optional?: boolean;
 }) {
   const { t } = useI18n();
+  const headingId = useId();
   const status = getReviewStatus(props);
   return (
-    <>
+    <div role="group" aria-labelledby={headingId} className="field--wide" data-testid="md-scope">
+      <p id={headingId}>
+        <strong>{t('md_scope_heading')}</strong> {optional && <OptionalMark />}
+      </p>
+      <div className="fields">
       {SCOPE_FIELDS.map((field) => (
         <ScopeInput key={field} field={field} value={getScope(props, field)} onChange={(v) => onChange(field, v)} />
       ))}
+      </div>
       {status && (
         <p data-testid="md-review-status">
           {t('mdv_review_status')}: <strong><ReviewStatus value={status} /></strong>
         </p>
       )}
-    </>
+    </div>
   );
 }

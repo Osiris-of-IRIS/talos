@@ -128,7 +128,7 @@ describe('formatCreatorProblem (ADR-0019 export blocker, localized)', () => {
     expect(formatCreatorProblem(tEn, missing!)).toBe(
       "No creator assigned. Assign a responsible party to the 'creator' role.",
     );
-    expect(formatCreatorProblem(tDe, missing!)).toMatch(/Ersteller/);
+    expect(formatCreatorProblem(tDe, missing!)).toMatch(/erstellende Partei/);
   });
 });
 
@@ -137,12 +137,12 @@ describe('TALOS-rule reasons (import-profile: compliance issue, PO 2026-12-05; c
     [
       { code: 'creator-missing', params: {} },
       "No creator assigned. Assign a responsible party to the 'creator' role. (TALOS rule, warning)",
-      'Kein Ersteller zugewiesen. Weisen Sie der Rolle „creator“ eine verantwortliche Partei zu. (TALOS-Regel, Warnung)',
+      'Keine Partei ist als erstellende Partei eingetragen. Weisen Sie der Rolle „creator“ eine verantwortliche Partei zu. (TALOS-Regel, Warnung)',
     ],
     [
       { code: 'creator-party-no-email', params: { label: 'Jane' } },
       'The creator party (Jane) is missing an email address. (TALOS rule, warning)',
-      'Der Ersteller-Partei (Jane) fehlt eine E-Mail-Adresse. (TALOS-Regel, Warnung)',
+      'Der erstellenden Partei (Jane) fehlt eine E-Mail-Adresse. (TALOS-Regel, Warnung)',
     ],
     [
       { code: 'reference-empty', params: {} },
@@ -152,7 +152,7 @@ describe('TALOS-rule reasons (import-profile: compliance issue, PO 2026-12-05; c
     [
       { code: 'reference-unresolved', params: { name: 'Kernel' } },
       '"Kernel" was not found (TALOS rule). Load the document, choose one with "Resolve…", or reference it by an absolute URL.',
-      '„Kernel“ wurde nicht gefunden (TALOS-Regel). Laden Sie das Dokument, wählen Sie eines über „Auflösen…“ oder verweisen Sie mit einer absoluten URL darauf.',
+      'TALOS hat „Kernel“ nicht gefunden (TALOS-Regel). Laden Sie das Dokument oder wählen Sie eines über „Auflösen…“. Sie können auch mit einer vollständigen URL darauf verweisen.',
     ],
   ] as const)('%o', (partial, english, german) => {
     const issue = { ...systemIds, ...partial, source: 'talos' } as ComplianceIssue;

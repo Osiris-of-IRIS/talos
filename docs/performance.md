@@ -26,6 +26,9 @@ Decision IDs: ADR-0002, ADR-0074.
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
 
+## Release 0.42.0 (ADR-0085–0087, 2026-12-23)
+- **App shell** 152.9 → **153.0 KB** gzip. SSP groups of a run: one SHA-1 per group and one transaction; linear in the SSPs.
+
 ## OSCAL explanations (ADR-0084, v0.41.0, 2026-12-23)
 - **App shell** 150.7 → **152.9 KB** gzip: 48 texts of one language and what shows them.
 

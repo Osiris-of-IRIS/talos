@@ -52,10 +52,9 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 
 ## Medium Priority
 - [x] **Starchart.** **Done** (ADR-0075, v0.32.0): catalogs and profiles as galaxies, mappings and links between controls, from the mapping list and a mapping's page; PNG export. TEST-STAR-01…06.
-- [ ] automatically creating SSP groups: When using the SSP bootstrap assistant, automatically create or idempotently update fitting SSP groups:
-    (1) for NIST-style, create one group named after the catalog or profile attached and put all SSPs into that. then create a group per asset type and put all SSPs created or updated that are assigned to an asset with that asset type into the group.
-    (2) for BSI-style, create one group per asset type and put all SSPs created or updated that are assigned to an asset with that asset type into the group. then create a group per target object root category (IT-Systeme, Anwendungen, etc.) and put all SSPs assigned to assets with that root into that group. Please also update the example data accordingly.
-- [ ] in https://osiris-of-iris.github.io/talos/#/profiles/assistant, align the edit fields in metadata section before remarks. group the scope fields together. clearly mark optional fields with (optional) (only title, remarks, responsible party and source are required).
+- [x] **Example organization renamed (S).** **Done** (ADR-0042, v0.42.0; PO 2026-12-23): RECPLAST is the name of BSI's own example; ours is the Community Institute Auckland.
+- [x] **Automatic SSP groups (M).** **Done** (ADR-0087, v0.42.0): BSI-style by top category, NIST-style by profile, asset types within; re-runs keep what the user changed; the example has them too. TEST-BOOTSTRAP-13.
+- [x] **Profile assistant (S).** **Done** (ADR-0086, v0.42.0): aligned fields, scope in one group, "(optional)", the button names what is missing. TEST-PROF-06.
 - [ ] Organisational Architecture visualization (L): We save information about rooms, the systems in them, the applications on them, the network between them, the personel groups and the data. The goal is to create a beautiful visualization that users can use to explore their organizations architecture and their security stance (from SSP implementations and assessment results).   
 - [ ] use browser notification system to notify on
   (1) app updates
@@ -70,7 +69,12 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
       (1) check and update the implementation status and description on SSPs
       (2) check and update assessment results and POAM based on an existing assessment plan
       This can go into the automation tab in the app config.
-- [ ] KERN language: Add an ADR to use direct and process-oriented language, with the details taken from the KERN Design Recommendations: https://www.kern-ux.de/design-system/sprache_und_tonalitaet/. Then align existing language with these, especially in german.
+- [x] **KERN language (M).** **Done** (ADR-0085, v0.42.0): plain German with a guard test, people without a gender; English in spirit. TEST-LANG-01.
+
+**Order and answers** (PO, 2026-12-23): v0.43.0 BSI data model (without changing the TALOS namespace of ADR-0045: BSI will relax its rule), duplicate ids and
+`oscal-version` (rest of "validator's rules"), capability editor, OSCAL alters · v0.44.0 notifications (opt-in, POA&M deadlines, only while TALOS is open),
+architecture view (relations of assets by import and small editor; older environment zips need not load) · v0.45.0 AI and assessment tools: prototype and threat model
+first, then a new approval (Claude Code and Codex through a local companion, Ollama directly; proposals only; one documented format).
 
 ### older, please check before implementing
 - [x] **Cull ADR mentions from the frontend (S).** **Done** (ADR-0052, ADR-0083, v0.40.0): the texts explain, a guard keeps ids out. TEST-TERMS-01.

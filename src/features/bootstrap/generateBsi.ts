@@ -39,6 +39,7 @@ import {
   type BootstrapSspPlan,
 } from './planBuilders';
 import type { GenerateResult } from './generateNist';
+import { bsiGroups } from './groupPlans';
 import { missingInformationTypesWarning, resolveInformationTypes, unionInformationTypes } from './informationTypes';
 
 export interface GenerateBsiParams {
@@ -145,6 +146,7 @@ export function generateBsi(params: GenerateBsiParams): GenerateResult {
         matching,
       ),
       withdrawnControlIds,
+      groups: bsiGroups(resolved.type, category, byUuid),
       inventoryItems: [buildAssetInventoryItem(asset, typeByUuid.get(asset.assetType))],
     });
   }

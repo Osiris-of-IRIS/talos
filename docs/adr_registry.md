@@ -89,6 +89,9 @@ the order decisions were made.
 | [ADR-0082](adr/ADR-0082-icons-forms-sidebar.md) | One Icon Set, One Form Field, and a Sidebar That Makes Room | Approved — amends ADR-0011, ADR-0029, ADR-0081 | ADR-0082 |
 | [ADR-0083](adr/ADR-0083-one-word-for-one-thing.md) | One Word for One Thing — Terms Written Once | Approved — amends ADR-0012, ADR-0052, ADR-0081 | ADR-0083 |
 | [ADR-0084](adr/ADR-0084-oscal-explained-where-one-works.md) | OSCAL Explained Where One Works | Approved — amends ADR-0047, ADR-0066, ADR-0081 | ADR-0084 |
+| [ADR-0085](adr/ADR-0085-plain-language.md) | Plain Language — the Rules of the KERN UX Standard | Approved — amends ADR-0012, ADR-0083 | ADR-0085 |
+| [ADR-0086](adr/ADR-0086-required-fields-in-assistants.md) | Required and Optional Fields in the Profile Assistant | Approved — amends ADR-0019, ADR-0032, ADR-0069 | ADR-0086 |
+| [ADR-0087](adr/ADR-0087-bootstrap-ssp-groups.md) | SSP Groups Made by the Bootstrap Assistant | Approved — amends ADR-0037, ADR-0053, ADR-0063 | ADR-0087 |
 
 ## Notes
 

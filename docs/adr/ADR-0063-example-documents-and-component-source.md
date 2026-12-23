@@ -1,6 +1,7 @@
 # ADR-0063: Example SSPs and Assessments, and a Portable Component Source
 
 - **Status:** Approved — amended by ADR-0081 (§4: the example fetches BSI's documents)
+  — amended by ADR-0087 (the example brings SSP groups)
 - **Date:** 2026-12-21
 - **Deciders:** Product owner (todo "example data for component-definition, SSP and Assessments";
   plan and Q1–Q5 approved as recommended, 2026-12-21), engineering (mechanics, marked)
