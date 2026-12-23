@@ -50,6 +50,24 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
     (1) for NIST-style, create one group named after the catalog or profile attached and put all SSPs into that. then create a group per asset type and put all SSPs created or updated that are assigned to an asset with that asset type into the group.
     (2) for BSI-style, create one group per asset type and put all SSPs created or updated that are assigned to an asset with that asset type into the group. then create a group per target object root category (IT-Systeme, Anwendungen, etc.) and put all SSPs assigned to assets with that root into that group. Please also update the example data accordingly.
 - [ ] in https://osiris-of-iris.github.io/talos/#/profiles/assistant, align the edit fields in metadata section before remarks. group the scope fields together. clearly mark optional fields with (optional) (only title, remarks, responsible party and source are required).
+- [ ] **Cull ADR mentions from the frontend (S).** Accepted 2026-12-13 (PO), decision recorded in ADR-0052. Users should only see explanations, never decision-record ids. Scope found on 2026-12-13: 12 strings (6 per language) in `src/locales/{en,de}.json` — `md_links_hint` ("— ADR-0015") and the five `compliance_reason_creator_*` messages ("(warning, ADR-0019)"); no component renders an ADR id from code. Acceptance: (1) those texts explain instead of citing (e.g. "No creator assigned (warning). Assign a responsible party to the 'creator' role so readers know who is accountable for this document."; links hint: "external URLs are stored as back-matter resources and referenced from here"); (2) a guard test fails on `ADR-\d{4}`, `TEST-[A-Z]` or ticket ids (`T-\d{3}`) in the locale files and in rendered UI text (labels, `title`, `aria-*`, placeholders); (3) ADR-0052 joins `adr_coverage_required` with that test; (4) existing tests that assert the old wording are updated (`tests/shared/complianceMessages.test.ts`, `tests/features/componentDefinitions.test.tsx`, `tests/features/exportCompliance.test.tsx`, `tests/features/ssps.test.tsx`).
+- [ ] Organisational Architecture visualization (L): We save information about rooms, the systems in them, the applications on them, the network between them, the personel groups and the data. The goal is to create a beautiful visualization that users can use to explore their organizations architecture and their security stance (from SSP implementations and assessment results).   
+- [ ] use browser notification system to notify on
+  (1) app updates
+  (2) on overdue artifacts (only notify once)
+- [ ] LLM integration: The goal is to integrate LLM use into the app. User should be able to use Claude, Codex or local Ollama to
+      (1) search and find existing artifacts and their data, including assets
+      (2) CRUD and update artifacts content
+      (3) check and update the implementation status on the system based on an SSP
+      (4) create and execute an assessment (plan, results and POAM)
+      This can go into a new "automation" tab in the app config as an "AI" section.
+- [ ] assessment tool integration: on the market exists a variety of tools to check the status of a system. We need an API that can be used to
+      (1) check and update the implementation status and description on SSPs
+      (2) check and update assessment results and POAM based on an existing assessment plan
+      This can go into the automation tab in the app config.
+- [ ] KERN language: Add an ADR to use direct and process-oriented language, with the details taken from the KERN Design Recommendations: https://www.kern-ux.de/design-system/sprache_und_tonalitaet/. Then align existing language with these, especially in german.
+
+### older, please check before implementing
 - [x] **Cull ADR mentions from the frontend (S).** **Done** (ADR-0052, ADR-0083, v0.40.0): the texts explain, a guard keeps ids out. TEST-TERMS-01.
 - [ ] **Capability editor for component-definitions (S–M).** Accepted 2026-12-13. Edit `capabilities` (name, description, incorporates-components, control-implementations) on the editor's Capabilities tab, which is read-only today (ADR-0047 §7).
 - [ ] **Cover the rest of OSCAL alters in the Modify editor (S).** Accepted 2026-12-13. Removes by item name / namespace; adds with params, props, links and title (kept read-only today, ADR-0047 §6).
