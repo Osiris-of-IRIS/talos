@@ -31,3 +31,8 @@
 .automation-talk dt {
   font-weight: 700;
 }
+
+.automation-system {
+  display: inline-block;
+  margin-right: 1.25rem;
+}

@@ -38,6 +38,8 @@ in the browser.
     natively, and one network and one home folder are simpler than two. CI tests the companion on Debian 12 and 13, Ubuntu 22.04 and
     latest, Windows 11, Windows Server and macOS (Apple and Intel), but not before a deploy.
 13. **A page in the overview**, not a tab of the settings *(engineering)*: proposals are work, and the top bar leads there while some wait.
+14. **One file for all systems, steps for each (PO):** the page recognizes the system from what the browser says and shows its steps first;
+    the others can be chosen. A phone is told that it needs a computer.
 
 ## Consequences
 
@@ -52,4 +54,4 @@ in the browser.
 
 ## Tests
 TEST-AUTO-01 (companion: who may talk to it, calls, MCP, the file), TEST-AUTO-02 (operations, sharing, proposals), TEST-AUTO-03 (Ollama),
-TEST-AUTO-04 (the tab answers only the real companion), TEST-AUTO-05 (page), TEST-AUTO-E2E-01.
+TEST-AUTO-04 (the tab answers only the real companion), TEST-AUTO-05 (page), TEST-AUTO-06 (system), TEST-AUTO-E2E-01.

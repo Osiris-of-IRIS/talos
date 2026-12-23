@@ -1741,7 +1741,7 @@
   "auto_new_plan": "“{title}” with {count} {@controls}",
   "auto_new_poam": "From “{title}”, {count} items",
   "auto_companion_heading": "Claude Code, Codex and assessment tools",
-  "auto_companion_intro": "A small companion on your computer connects them to TALOS. It needs Node.js 20.19 or newer and runs on Windows, macOS and Linux.",
+  "auto_companion_intro": "A small companion on your computer connects them to TALOS.",
   "auto_cloud_warning": "Claude Code sends what it reads to Anthropic, and Codex sends it to OpenAI. That includes the weaknesses in your documents. Share only what these providers may see.",
   "auto_shared_all": "Connected programs may read everything in your {@workspace}.",
   "auto_shared_some": "Connected programs may read {count} {@ssp}(s) and what belongs to them.",
@@ -1749,7 +1749,7 @@
   "auto_shared_change": "Change what is shared",
   "auto_step_download": "Download the companion:",
   "auto_checksum": "Checksum (SHA-256)",
-  "auto_step_start": "Start it in the folder of the file:",
+  "auto_step_start": "Open the terminal and start the companion:",
   "auto_step_add": "The first time: run the command for Claude Code or Codex that it shows.",
   "auto_step_code": "Enter the code it shows. If your browser asks for access to local programs, allow it.",
   "auto_code": "@me_code_title",
@@ -1787,5 +1787,10 @@
   "auto_file_format": "This is what the file looks like. “plan” is the uuid of the {@assessment_plan} or the id of the asset.",
   "auto_api_heading": "Connect tools directly",
   "auto_api_text": "Through the companion, tools send their results straight to TALOS, in the same format.",
-  "auto_api_guide": "Guide on GitHub"
+  "auto_api_guide": "Guide on GitHub",
+  "auto_system": "Your computer",
+  "auto_system_hint": "The companion is the same file for every system. Only the steps differ.",
+  "auto_system_unknown": "The companion runs only on a computer, not on a phone or tablet. Choose the system of your computer.",
+  "auto_step_node": "Install Node.js if you do not have it, version 20.19 or newer:",
+  "auto_step_start_windows": "Open PowerShell and start the companion:"
 }

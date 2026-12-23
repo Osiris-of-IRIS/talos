@@ -478,4 +478,4 @@
     - "The companion runs on Debian, Ubuntu, Windows 11 (without WSL) and macOS."
   status: "Implemented"
   linked_adr_ids: ["ADR-0092"]
-  linked_test_ids: ["TEST-AUTO-01", "TEST-AUTO-02", "TEST-AUTO-03", "TEST-AUTO-04", "TEST-AUTO-05", "TEST-AUTO-E2E-01"]
+  linked_test_ids: ["TEST-AUTO-01", "TEST-AUTO-02", "TEST-AUTO-03", "TEST-AUTO-04", "TEST-AUTO-05", "TEST-AUTO-06", "TEST-AUTO-E2E-01"]

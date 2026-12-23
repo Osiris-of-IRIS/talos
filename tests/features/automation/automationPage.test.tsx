@@ -2,7 +2,7 @@
  * The automation page (ADR-0092): proposals and the decision about them, what is shared, results from a file, the sign in the top bar.
  * Decision IDs: ADR-0001, ADR-0092. Covers TEST-AUTO-05.
  */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -86,6 +86,28 @@ it('shares nothing at first, and says so where one connects', async () => {
   await userEvent.click(screen.getByTestId('sharing-all'));
   await waitFor(() => expect(screen.getAllByTestId('automation-shared')[0]).toHaveTextContent('everything'));
   expect((await ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').getAll()).length).toBeGreaterThan(1);
+});
+
+describe('the steps for the companion', () => {
+  const as = (userAgent: string) => vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent);
+  afterEach(() => vi.restoreAllMocks());
+  it('are for this system first; the others are one click away, with the same file', async () => {
+    as('Mozilla/5.0 (Windows NT 10.0; Win64; x64)');
+    show('/automation?tab=connect');
+    expect(screen.getByRole('radio', { name: 'Windows' })).toBeChecked();
+    expect(screen.getByTestId('automation-start')).toHaveTextContent('cd $HOME\\Downloads; node talos-companion.mjs serve');
+    const file = screen.getByTestId('automation-download').getAttribute('href');
+    await userEvent.click(screen.getByRole('radio', { name: 'macOS' }));
+    expect(screen.getByTestId('automation-start')).toHaveTextContent('cd ~/Downloads && node talos-companion.mjs serve');
+    expect(screen.getByTestId('automation-download')).toHaveAttribute('href', file);
+  });
+  it('say on a phone that it needs a computer, and can still be read', () => {
+    as('Mozilla/5.0 (Linux; Android 16; Pixel 10)');
+    show('/automation?tab=connect');
+    expect(screen.getByTestId('automation-no-computer')).toBeInTheDocument();
+    expect(screen.getAllByRole('radio').some((r) => (r as HTMLInputElement).checked)).toBe(false);
+    expect(screen.getByTestId('automation-start')).toHaveTextContent('node talos-companion.mjs serve');
+  });
 });
 
 describe('a file of a tool', () => {

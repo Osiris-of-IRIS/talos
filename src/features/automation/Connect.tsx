@@ -8,6 +8,7 @@ import { connect, disconnect, type ConnectionProblem } from './connection';
 import { askOllama, listModels, type Message } from './ollama';
 import { runOperation } from './operations';
 import { useAutomation } from './store';
+import { detectSystem, startCommand, SYSTEM_NAME, SYSTEMS } from './system';
 
 const FILE = 'talos-companion.mjs';
 
@@ -25,6 +26,8 @@ function Shared() {
 function Companion() {
   const { t } = useI18n();
   const connected = useAutomation((s) => s.connected);
+  const [detected] = useState(() => detectSystem(navigator));
+  const [system, setSystem] = useState(detected);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<ConnectionProblem | null>(null);
@@ -55,7 +58,24 @@ function Companion() {
         </p>
       ) : (
         <>
+          {!detected && <p data-testid="automation-no-computer">{t('auto_system_unknown')}</p>}
+          <fieldset>
+            <legend>{t('auto_system')}</legend>
+            {SYSTEMS.map((s) => (
+              <label key={s} className="automation-system">
+                <input type="radio" name="automation-system" checked={system === s} onChange={() => setSystem(s)} /> {SYSTEM_NAME[s]}
+              </label>
+            ))}
+            <br />
+            <small>{t('auto_system_hint')}</small>
+          </fieldset>
           <ol>
+            <li>
+              {t('auto_step_node')}{' '}
+              <a href="https://nodejs.org/" target="_blank" rel="noopener noreferrer">
+                nodejs.org
+              </a>
+            </li>
             <li>
               {t('auto_step_download')}{' '}
               <a href={`${import.meta.env.BASE_URL}${FILE}`} download={FILE} data-testid="automation-download">
@@ -67,7 +87,7 @@ function Companion() {
               </details>
             </li>
             <li>
-              {t('auto_step_start')} <code>node {FILE} serve</code>
+              {t(system === 'windows' ? 'auto_step_start_windows' : 'auto_step_start')} <code data-testid="automation-start">{startCommand(system, FILE)}</code>
             </li>
             <li>{t('auto_step_add')}</li>
             <li>{t('auto_step_code')}</li>

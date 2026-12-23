@@ -1741,7 +1741,7 @@
   "auto_new_plan": "„{title}“ mit {count} {@controls}",
   "auto_new_poam": "Aus „{title}“, {count} Einträge",
   "auto_companion_heading": "Claude Code, Codex und Prüfwerkzeuge",
-  "auto_companion_intro": "Ein kleines Begleitprogramm auf Ihrem Computer verbindet sie mit TALOS. Es braucht Node.js ab Version 20.19 und läuft unter Windows, macOS und Linux.",
+  "auto_companion_intro": "Ein kleines Begleitprogramm auf Ihrem Computer verbindet sie mit TALOS.",
   "auto_cloud_warning": "Claude Code sendet an Anthropic, was es liest, und Codex an OpenAI. Dazu gehören auch die Schwachstellen in Ihren Dokumenten. Geben Sie nur frei, was diese Anbieter sehen dürfen.",
   "auto_shared_all": "Verbundene Programme dürfen alles in Ihrem {@workspace} lesen.",
   "auto_shared_some": "Verbundene Programme dürfen {count} {@ssp}(s) lesen und was dazu gehört.",
@@ -1749,7 +1749,7 @@
   "auto_shared_change": "Freigabe ändern",
   "auto_step_download": "Laden Sie das Begleitprogramm herunter:",
   "auto_checksum": "Prüfsumme (SHA-256)",
-  "auto_step_start": "Starten Sie es im Ordner der Datei:",
+  "auto_step_start": "Öffnen Sie das Terminal und starten Sie das Begleitprogramm:",
   "auto_step_add": "Beim ersten Mal: Führen Sie den Befehl für Claude Code oder Codex aus, den es anzeigt.",
   "auto_step_code": "Geben Sie den Code ein, den es anzeigt. Fragt Ihr Browser nach dem Zugriff auf lokale Programme, erlauben Sie ihn.",
   "auto_code": "@me_code_title",
@@ -1787,5 +1787,10 @@
   "auto_file_format": "So sieht die Datei aus. „plan“ ist die UUID des {@assessment_plan}s oder die ID des Assets.",
   "auto_api_heading": "Werkzeuge direkt verbinden",
   "auto_api_text": "Über das Begleitprogramm senden Werkzeuge ihre Ergebnisse direkt an TALOS, im selben Format.",
-  "auto_api_guide": "Anleitung auf GitHub"
+  "auto_api_guide": "Anleitung auf GitHub",
+  "auto_system": "Ihr Computer",
+  "auto_system_hint": "Das Begleitprogramm ist für alle Systeme dieselbe Datei. Nur die Schritte unterscheiden sich.",
+  "auto_system_unknown": "Das Begleitprogramm läuft nur auf einem Computer, nicht auf Handy oder Tablet. Wählen Sie das System Ihres Computers.",
+  "auto_step_node": "Installieren Sie Node.js, falls es fehlt. Nötig ist Version 20.19 oder neuer:",
+  "auto_step_start_windows": "Öffnen Sie die PowerShell und starten Sie das Begleitprogramm:"
 }

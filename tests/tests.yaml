@@ -1861,6 +1861,15 @@ suites:
     feature: AUTO-001
     adr_refs: [ADR-0001, ADR-0092]
 
+  - id: TEST-AUTO-06
+    title: "Automation: the steps for the companion are for the system of this computer first"
+    file: tests/features/automation/system.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0092]
+
   - id: TEST-AUTO-E2E-01
     title: "E2E: downloaded companion, connect, share, propose, accept, history; a question to Ollama"
     file: tests/e2e/automation.spec.ts
