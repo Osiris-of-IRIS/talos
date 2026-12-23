@@ -8,14 +8,15 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { request } from 'node:http';
 import { createHash, createHmac } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { bundleCompanion } from '../../tools/companionFile.mjs';
 
 const PROGRAM = 'tools/companion/talos-companion.mjs';
 const ORIGIN = 'https://osiris-of-iris.github.io';
-const home = mkdtempSync(join(tmpdir(), 'talos-companion-'));
+/** The real path: on macOS the folder for temporary files is a link. */
+const home = realpathSync(mkdtempSync(join(tmpdir(), 'talos-companion-')));
 const env = { ...process.env, TALOS_COMPANION_HOME: home };
 let program: ChildProcess;
 let port = 0;
