@@ -32,6 +32,7 @@ const ASSETS_CSV_HEADER = [
   'runs-on',
   'connected-to',
   'used-by',
+  'responsible',
 ];
 
 export interface AssetType {
@@ -82,6 +83,8 @@ export interface Asset {
   /** Goes both ways; said at one of the two. */
   connectedTo?: string;
   usedBy?: string;
+  /** Who answers for it: a person or unit by name, or a person's e-mail address (ADR-0099 §5). */
+  responsible?: string;
 }
 
 export const ASSET_RELATIONS = ['locatedIn', 'runsOn', 'connectedTo', 'usedBy'] as const;
@@ -149,6 +152,7 @@ export function parseAssetsCsv(text: string): Asset[] {
       runsOn: optionalField(row, 'runs-on'),
       connectedTo: optionalField(row, 'connected-to'),
       usedBy: optionalField(row, 'used-by'),
+      responsible: optionalField(row, 'responsible'),
     };
   }));
 }
@@ -178,6 +182,7 @@ export function serializeAssetsCsv(assets: Asset[]): string {
       'runs-on': a.runsOn ?? '',
       'connected-to': a.connectedTo ?? '',
       'used-by': a.usedBy ?? '',
+      responsible: a.responsible ?? '',
     })),
   );
 }

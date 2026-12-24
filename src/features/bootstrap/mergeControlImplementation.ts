@@ -18,6 +18,7 @@
  * Pure: inputs are never mutated; kept requirements are the stored objects themselves.
  * Complexity O(n + m) over stored and planned requirements.
  */
+import { isBootstrapRole } from './assignResponsibilities';
 import type { SspControlImplementation, SspImplementedRequirement } from '@/models/ssp';
 
 export interface MergeResult {
@@ -36,8 +37,9 @@ export function hasHandEnteredContent(ir: SspImplementedRequirement): boolean {
     Boolean(ir.remarks?.trim()) ||
     nonEmpty(ir.byComponents) ||
     nonEmpty(ir.statements) ||
-    nonEmpty(ir.setParameters) ||
-    nonEmpty(ir.responsibleRoles) ||
+    // A value that goes with a role of the last run is of that run too (ADR-0099 §5).
+    (nonEmpty(ir.setParameters) && !ir.responsibleRoles?.some(isBootstrapRole)) ||
+    Boolean(ir.responsibleRoles?.some((r) => !isBootstrapRole(r))) ||
     nonEmpty(ir.links) ||
     nonEmpty(ir.props)
   );

@@ -1,0 +1,5060 @@
+{
+ "catalog": {
+  "uuid": "5b0f3c54-6a5e-4a0e-9a43-1f1d5f3f0a11",
+  "metadata": {
+   "title": "Grundschutz++ (Auszug: Personen und Rollen)",
+   "last-modified": "2026-12-18T06:16:05Z",
+   "version": "2026-12-18T06:16:03.590758+00:00",
+   "oscal-version": "1.1.3",
+   "remarks": "Excerpt for tests: every control whose parameter names people or roles, flat, without guidance. "
+  },
+  "groups": [
+   {
+    "id": "_b843af63-e2a3-4dcd-ab8e-fe66dde9b138",
+    "title": "Governance und Compliance",
+    "props": [
+     {
+      "name": "label",
+      "value": "GC"
+     },
+     {
+      "name": "alt-identifier",
+      "value": "b843af63-e2a3-4dcd-ab8e-fe66dde9b138"
+     },
+     {
+      "name": "sort-id",
+      "value": "1"
+     }
+    ],
+    "parts": [
+     {
+      "name": "overview",
+      "prose": "Die Praktik Governance und Compliance stellt sicher, dass Informationssicherheitsstrategien mit den übergeordneten Zielen der Institution und regulatorischen Anforderungen im Einklang stehen. Sie vereint die strategische Steuerung der Informationssicherheit mit der systematischen Identifikation und Integration externer sowie interner Anforderungen. Diese Praktik definiert den strategischen Rahmen für die Informationssicherheit und beantwortet die Fragen nach dem \"Was\" und \"Warum\" von Anforderungen und Sicherheitsmaßnahmen. Sie gewährleistet die Einbindung der obersten Führungsebene in wichtige Entscheidungen zur Informationssicherheit und stellt sicher, dass alle relevanten gesetzlichen, regulatorischen und vertraglichen Vorgaben identifiziert und berücksichtigt werden. Während Governance und Compliance die strategische Ausrichtung und die Anforderungen definiert, übernehmen die operativen Praktiken wie Strukturmodellierung und Umsetzung die konkrete Ausgestaltung."
+     }
+    ],
+    "controls": [
+     {
+      "id": "_d6d44aa6-9010-40f0-9c3b-cc568b951410",
+      "class": "BSI-Methodik-Grundschutz-plus-plus",
+      "title": "Freigabe des ISMS",
+      "props": [
+       {
+        "name": "label",
+        "value": "GC.1.2"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "d6d44aa6-9010-40f0-9c3b-cc568b951410"
+       },
+       {
+        "name": "sec_level",
+        "value": "normal-SdT",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
+       },
+       {
+        "name": "effort_level",
+        "value": "0",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_d6d44aa6-9010-40f0-9c3b-cc568b951410_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "value": "Managementbericht",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv"
+         },
+         {
+          "name": "result",
+          "value": "alle festgelegten Verfahren für das ISMS",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
+         },
+         {
+          "name": "result_specification",
+          "value": "durch die Institutionsleitung",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
+         },
+         {
+          "name": "action_word",
+          "value": "autorisieren",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
+         },
+         {
+          "name": "modal_verb",
+          "value": "MUSS",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
+         },
+         {
+          "name": "practice",
+          "value": "Governance und Compliance",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv"
+         }
+        ],
+        "prose": "Governance und Compliance MUSS alle festgelegten Verfahren für das ISMS durch die Institutionsleitung autorisieren."
+       }
+      ]
+     },
+     {
+      "id": "_5cc59bb1-af0d-457f-a548-03373447fec7",
+      "class": "BSI-Methodik-Grundschutz-plus-plus",
+      "title": "Festlegung von Rollen und Zuständigkeiten",
+      "params": [
+       {
+        "id": "_de45cc2e-026e-40fb-8af2-c9ecb6a6ca12",
+        "label": "Rollen und Zuständigkeiten",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "de45cc2e-026e-40fb-8af2-c9ecb6a6ca12"
+         }
+        ]
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "GC.9.1.1"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "5cc59bb1-af0d-457f-a548-03373447fec7"
+       },
+       {
+        "name": "sec_level",
+        "value": "normal-SdT",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
+       },
+       {
+        "name": "effort_level",
+        "value": "0",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_5cc59bb1-af0d-457f-a548-03373447fec7_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "value": "Tätigkeits- & Rollenbeschreibung",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv"
+         },
+         {
+          "name": "result",
+          "value": "die {{Rollen und Zuständigkeiten}} im Rahmen des ISMS",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
+         },
+         {
+          "name": "result_specification",
+          "value": "inklusive ihrer Kompetenzen bzw. Befugnisse",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
+         },
+         {
+          "name": "action_word",
+          "value": "zuweisen",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
+         },
+         {
+          "name": "modal_verb",
+          "value": "MUSS",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
+         },
+         {
+          "name": "practice",
+          "value": "Governance und Compliance",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv"
+         }
+        ],
+        "prose": "Governance und Compliance MUSS die {{ insert: param, _de45cc2e-026e-40fb-8af2-c9ecb6a6ca12 }} im Rahmen des ISMS inklusive ihrer Kompetenzen bzw. Befugnisse zuweisen."
+       }
+      ]
+     },
+     {
+      "id": "_96ebe8f3-2419-45d0-b981-dc973d21c17c",
+      "class": "BSI-Methodik-Grundschutz-plus-plus",
+      "title": "Informationssicherheitsbeauftragter",
+      "params": [
+       {
+        "id": "_b329ef41-4e5a-4c06-9f2c-12964662425c",
+        "label": "einer unabhängigen Person",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "b329ef41-4e5a-4c06-9f2c-12964662425c"
+         }
+        ]
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "GC.9.1.1.1"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "96ebe8f3-2419-45d0-b981-dc973d21c17c"
+       },
+       {
+        "name": "sec_level",
+        "value": "normal-SdT",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
+       },
+       {
+        "name": "effort_level",
+        "value": "0",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_96ebe8f3-2419-45d0-b981-dc973d21c17c_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "value": "Sicherheitsorganisation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv"
+         },
+         {
+          "name": "result",
+          "value": "die Zuständigkeit für Informationssicherheit {{einer unabhängigen Person}}",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
+         },
+         {
+          "name": "result_specification",
+          "value": ", welche unmittelbar der Institutionsleitung unterstellt ist,",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
+         },
+         {
+          "name": "action_word",
+          "value": "zuweisen",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
+         },
+         {
+          "name": "modal_verb",
+          "value": "MUSS",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
+         },
+         {
+          "name": "practice",
+          "value": "Governance und Compliance",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv"
+         }
+        ],
+        "prose": "Governance und Compliance MUSS die Zuständigkeit für Informationssicherheit {{ insert: param, _b329ef41-4e5a-4c06-9f2c-12964662425c }} , welche unmittelbar der Institutionsleitung unterstellt ist, zuweisen."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "_af61e9e7-80ee-4630-b603-c615c6a966ec",
+    "title": "Umsetzung",
+    "props": [
+     {
+      "name": "label",
+      "value": "UMS"
+     },
+     {
+      "name": "alt-identifier",
+      "value": "af61e9e7-80ee-4630-b603-c615c6a966ec"
+     },
+     {
+      "name": "sort-id",
+      "value": "3"
+     }
+    ],
+    "parts": [
+     {
+      "name": "overview",
+      "prose": "Die Praktik Umsetzung sorgt für die systematische Planung, Implementierung und Dokumentation von Anforderungen bzw. der Sicherheitsmaßnahmen, die aus der Strukturmodellierung und Risikobewertung abgeleitet wurden. Sie stellt sicher, dass identifizierte Sicherheitsanforderungen effektiv in die organisatorischen und technischen Prozesse integriert werden. Diese Praktik umfasst die detaillierte Planung von Maßnahmen, die Festlegung von Verantwortlichkeiten und Zeitplänen sowie die Bereitstellung notwendiger Ressourcen. Zudem beinhaltet sie die Nachverfolgung der Implementierung und die Dokumentation der umgesetzten Maßnahmen. Während die Praktik Strukturmodellierung die notwendigen Anforderungen identifiziert und die Praktik Monitoring-Evaluation die Wirksamkeit der Maßnahmen überprüft, konzentriert sich die Umsetzung auf die effiziente und effektive Realisierung der erforderlichen Sicherheitsmaßnahmen."
+     }
+    ],
+    "controls": [
+     {
+      "id": "_0ea195d5-64a3-4c83-84a4-7acb976a0f26",
+      "class": "BSI-Methodik-Grundschutz-plus-plus",
+      "title": "Benennung von Umsetzungszuständigen",
+      "props": [
+       {
+        "name": "label",
+        "value": "UMS.3.1"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "0ea195d5-64a3-4c83-84a4-7acb976a0f26"
+       },
+       {
+        "name": "sec_level",
+        "value": "normal-SdT",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
+       },
+       {
+        "name": "effort_level",
+        "value": "0",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_0ea195d5-64a3-4c83-84a4-7acb976a0f26_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "value": "Umsetzungsplan",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv"
+         },
+         {
+          "name": "result",
+          "value": "Zuständige für die Umsetzung der bisher nicht erfüllten Anforderungen",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
+         },
+         {
+          "name": "result_specification",
+          "value": "eindeutig",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
+         },
+         {
+          "name": "action_word",
+          "value": "zuweisen",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
+         },
+         {
+          "name": "modal_verb",
+          "value": "MUSS",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
+         },
+         {
+          "name": "practice",
+          "value": "Umsetzung",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv"
+         }
+        ],
+        "prose": "Umsetzung MUSS Zuständige für die Umsetzung der bisher nicht erfüllten Anforderungen eindeutig zuweisen."
+       }
+      ]
+     },
+     {
+      "id": "_c3e9f936-827a-4af2-a750-0777a082477d",
+      "class": "BSI-Methodik-Grundschutz-plus-plus",
+      "title": "Autorisierung von Ausnahmen",
+      "params": [
+       {
+        "id": "_5bcb7c62-7ecd-4286-9b75-a2881fdb3a82",
+        "label": "eine zuständige Person oder Rolle",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "5bcb7c62-7ecd-4286-9b75-a2881fdb3a82"
+         }
+        ]
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "UMS.5.1"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "c3e9f936-827a-4af2-a750-0777a082477d"
+       },
+       {
+        "name": "sec_level",
+        "value": "normal-SdT",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
+       },
+       {
+        "name": "effort_level",
+        "value": "0",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_c3e9f936-827a-4af2-a750-0777a082477d_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "result",
+          "value": "Ausnahmegenehmigungen für Verpflichtungen",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
+         },
+         {
+          "name": "result_specification",
+          "value": "durch {{eine zuständige Person oder Rolle}}",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
+         },
+         {
+          "name": "action_word",
+          "value": "autorisieren",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
+         },
+         {
+          "name": "modal_verb",
+          "value": "MUSS",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
+         },
+         {
+          "name": "practice",
+          "value": "Umsetzung",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv"
+         }
+        ],
+        "prose": "Umsetzung MUSS Ausnahmegenehmigungen für Verpflichtungen durch {{ insert: param, _5bcb7c62-7ecd-4286-9b75-a2881fdb3a82 }} autorisieren."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "_02088622-573d-4225-883c-9afe0c7dc69b",
+    "title": "Informationen und Assets",
+    "props": [
+     {
+      "name": "label",
+      "value": "ASST"
+     },
+     {
+      "name": "alt-identifier",
+      "value": "02088622-573d-4225-883c-9afe0c7dc69b"
+     },
+     {
+      "name": "sort-id",
+      "value": "7"
+     }
+    ],
+    "parts": [
+     {
+      "name": "overview",
+      "prose": "Im Rahmen der IT-Komponenten stellt das Asset Management sicher, dass die IT-Komponenten erfasst und inventarisiert werden. Hierbei geht es darum eine Übersicht, über relevante \"Assets\", wie Server, Clients, Netzwerkkomponenten sowie auch Datenträger sowie deren Verantwortlichkeiten, Besitzer oder auch Produktlebenszyklus zu haben. Des Weiteren soll im Rahmen des Asset Management auch die Ist-Dokumentation der Komponenten (z.B. Konfiguration, Patch-Level, Kritikalitätsstufen) erfasst werden. Während die Praktik \"Konfiguration\" die Parameter einer IT-Komponenten betrachtet und IT-Betrieb die Vorgehensweisen zu Wartung und Pflege von IT-Komponenten, betrachtet Asset Management die Übersicht und Dokumentation aller IT-Komponenten."
+     }
+    ],
+    "controls": [
+     {
+      "id": "_c2e8fafc-2e0d-40ad-b3ec-c572bf70a2b7",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Zuweisung der Aufgaben",
+      "params": [
+       {
+        "id": "_064eddce-4b1b-44f8-a470-892dff152127",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "064eddce-4b1b-44f8-a470-892dff152127"
+         }
+        ],
+        "label": "zuständigen Personen oder Rollen"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "ASST.1.1.2"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "c2e8fafc-2e0d-40ad-b3ec-c572bf70a2b7"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "0"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18, G 0.31"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_c2e8fafc-2e0d-40ad-b3ec-c572bf70a2b7_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Geschäftsverteilungsplan"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Informationen und Assets"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "MUSS"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die mit den Verfahren und Regelungen verbundenen Aufgaben"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "{{zuständigen Personen oder Rollen}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "zuweisen"
+         }
+        ],
+        "prose": "Informationen und Assets MUSS die mit den Verfahren und Regelungen verbundenen Aufgaben {{ insert: param, _064eddce-4b1b-44f8-a470-892dff152127 }} zuweisen."
+       }
+      ]
+     },
+     {
+      "id": "_eae7145a-228e-47ca-9a09-7a4a3b74ac55",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Informationsverantwortung",
+      "params": [
+       {
+        "id": "_82e896a3-e7d0-46db-aeb8-e592c3a3ea0c",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "82e896a3-e7d0-46db-aeb8-e592c3a3ea0c"
+         }
+        ],
+        "label": "einer zuständigen Person oder Rolle"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "ASST.2.1.1"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "eae7145a-228e-47ca-9a09-7a4a3b74ac55"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "3"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "2"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.16, G 0.17, G 0.18, G 0.45"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_eae7145a-228e-47ca-9a09-7a4a3b74ac55_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Inventar Informationen"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Informationen und Assets"
+         },
+         {
+          "name": "target_object_categories",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+          "value": "Daten"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "SOLLTE"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die Zuständigkeit für deren Verarbeitung"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "{{einer zuständigen Person oder Rolle}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "zuweisen"
+         }
+        ],
+        "prose": "Informationen und Assets für Daten SOLLTE die Zuständigkeit für deren Verarbeitung {{ insert: param, _82e896a3-e7d0-46db-aeb8-e592c3a3ea0c }} zuweisen."
+       }
+      ]
+     },
+     {
+      "id": "_3d12c2e5-94bd-48d2-bf9c-a5797e4f0378",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Autorisierung von Anwendungen",
+      "params": [
+       {
+        "id": "_6bb52d8b-3e2d-4bdc-a917-d47db6bbfaab",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "6bb52d8b-3e2d-4bdc-a917-d47db6bbfaab"
+         }
+        ],
+        "label": "eine zuständige Person oder Rolle"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "ASST.2.3.1"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "3d12c2e5-94bd-48d2-bf9c-a5797e4f0378"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "3"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "2"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.16, G 0.17, G 0.18, G 0.45"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_3d12c2e5-94bd-48d2-bf9c-a5797e4f0378_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Inventar Anwendungen"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Informationen und Assets"
+         },
+         {
+          "name": "target_object_categories",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+          "value": "IT-Systeme"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "SOLLTE"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die Nutzung von Anwendungen auf diesen"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "durch {{eine zuständige Person oder Rolle}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "autorisieren"
+         }
+        ],
+        "prose": "Informationen und Assets für IT-Systeme SOLLTE die Nutzung von Anwendungen auf diesen durch {{ insert: param, _6bb52d8b-3e2d-4bdc-a917-d47db6bbfaab }} autorisieren."
+       }
+      ]
+     },
+     {
+      "id": "_52eee4a3-f5cf-444d-ad0c-9c83c693481b",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Autorisierung von Datenlokationen",
+      "params": [
+       {
+        "id": "_33427b2a-58b9-4cc4-a8b1-741adf0ac04d",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "33427b2a-58b9-4cc4-a8b1-741adf0ac04d"
+         }
+        ],
+        "label": "eine zuständige Person oder Rolle"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "ASST.3.10"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "52eee4a3-f5cf-444d-ad0c-9c83c693481b"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "3"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18"
+       },
+       {
+        "name": "tags",
+        "value": "Lieferketten, Shadow IT",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_52eee4a3-f5cf-444d-ad0c-9c83c693481b_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Arbeitsanweisung"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Informationen und Assets"
+         },
+         {
+          "name": "target_object_categories",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+          "value": "Daten"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "SOLLTE"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "Datenlokationen"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "durch {{eine zuständige Person oder Rolle}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "autorisieren"
+         }
+        ],
+        "prose": "Informationen und Assets für Daten SOLLTE Datenlokationen durch {{ insert: param, _33427b2a-58b9-4cc4-a8b1-741adf0ac04d }} autorisieren."
+       }
+      ]
+     },
+     {
+      "id": "_65e6f130-1000-47a4-a551-386d23f6f188",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Autorisierung von Systemen",
+      "params": [
+       {
+        "id": "_9469cd2f-b938-4e7b-bca0-d11ed92dd993",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "9469cd2f-b938-4e7b-bca0-d11ed92dd993"
+         }
+        ],
+        "label": "eine zuständige Person oder Rolle"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "ASST.3.11"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "65e6f130-1000-47a4-a551-386d23f6f188"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "3"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18, G 0.30"
+       },
+       {
+        "name": "tags",
+        "value": "Data Leak, Shadow IT",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_65e6f130-1000-47a4-a551-386d23f6f188_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Arbeitsanweisung"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Informationen und Assets"
+         },
+         {
+          "name": "target_object_categories",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+          "value": "Daten"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "SOLLTE"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "für die Informationsverarbeitung verwendete Systeme"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "durch {{eine zuständige Person oder Rolle}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "autorisieren"
+         }
+        ],
+        "prose": "Informationen und Assets für Daten SOLLTE für die Informationsverarbeitung verwendete Systeme durch {{ insert: param, _9469cd2f-b938-4e7b-bca0-d11ed92dd993 }} autorisieren."
+       }
+      ]
+     },
+     {
+      "id": "_ddfc1b03-9014-4317-a7bb-09980b234457",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Autorisierung von Schnittstellen",
+      "params": [
+       {
+        "id": "_1951a125-d4b1-4bc7-9721-6e06cb297335",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "1951a125-d4b1-4bc7-9721-6e06cb297335"
+         }
+        ],
+        "label": "eine zuständige Person oder Rolle"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "ASST.4.1"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "ddfc1b03-9014-4317-a7bb-09980b234457"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "erhöht"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "4"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "2"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.15, G 0.19, G 0.43"
+       },
+       {
+        "name": "tags",
+        "value": "Lieferketten",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_ddfc1b03-9014-4317-a7bb-09980b234457_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Arbeitsanweisung"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Informationen und Assets"
+         },
+         {
+          "name": "target_object_categories",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+          "value": "Daten"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "KANN"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "Schnittstellen, über die Informationen ausgetauscht werden,"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "durch {{eine zuständige Person oder Rolle}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "autorisieren"
+         }
+        ],
+        "prose": "Informationen und Assets für Daten KANN Schnittstellen, über die Informationen ausgetauscht werden, durch {{ insert: param, _1951a125-d4b1-4bc7-9721-6e06cb297335 }} autorisieren."
+       }
+      ]
+     },
+     {
+      "id": "_fa86f5b3-1e36-40bd-a61e-c58e7eba11c0",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Autorisierung von Veröffentlichungen",
+      "params": [
+       {
+        "id": "_2a8547a2-e883-4311-b7c3-12839d86a3a2",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "2a8547a2-e883-4311-b7c3-12839d86a3a2"
+         }
+        ],
+        "label": "eine zuständige Person oder Rolle"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "ASST.4.3"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "fa86f5b3-1e36-40bd-a61e-c58e7eba11c0"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "3"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "2"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.15, G 0.19, G 0.43"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_fa86f5b3-1e36-40bd-a61e-c58e7eba11c0_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Arbeitsanweisung"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Informationen und Assets"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "SOLLTE"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "Veröffentlichungen"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "durch {{eine zuständige Person oder Rolle}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "autorisieren"
+         }
+        ],
+        "prose": "Informationen und Assets SOLLTE Veröffentlichungen durch {{ insert: param, _2a8547a2-e883-4311-b7c3-12839d86a3a2 }} autorisieren."
+       }
+      ]
+     },
+     {
+      "id": "_59a96eb8-75ad-420d-aab5-4d448f5c12ae",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Autorisierung von Wartungen",
+      "params": [
+       {
+        "id": "_2371f338-88e6-4183-888a-7d45bd34917c",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "2371f338-88e6-4183-888a-7d45bd34917c"
+         }
+        ],
+        "label": "eine zuständige Person oder Rolle"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "ASST.5.3"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "59a96eb8-75ad-420d-aab5-4d448f5c12ae"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "erhöht"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "4"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "2"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.21, G 0.25, G 0.28, G 0.31"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_59a96eb8-75ad-420d-aab5-4d448f5c12ae_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "IT-Betriebskonzept"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Informationen und Assets"
+         },
+         {
+          "name": "target_object_categories",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+          "value": "IT-Systeme"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "KANN"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "Wartungen"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "durch {{eine zuständige Person oder Rolle}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "autorisieren"
+         }
+        ],
+        "prose": "Informationen und Assets für IT-Systeme KANN Wartungen durch {{ insert: param, _2371f338-88e6-4183-888a-7d45bd34917c }} autorisieren."
+       }
+      ]
+     },
+     {
+      "id": "_28fe533e-5e43-496d-abca-0a7ada987143",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Autorisierung von Veräußerungen",
+      "params": [
+       {
+        "id": "_bde64f63-a41a-4be1-b2ec-094587909cb8",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "bde64f63-a41a-4be1-b2ec-094587909cb8"
+         }
+        ],
+        "label": "eine zuständige Person oder Rolle"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "ASST.7.6"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "28fe533e-5e43-496d-abca-0a7ada987143"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "2"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.16, G 0.19, G 0.38, G 0.45"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_28fe533e-5e43-496d-abca-0a7ada987143_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "IT-Betriebskonzept"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Informationen und Assets"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "SOLLTE"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "Veräußerungen von Assets"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "durch {{eine zuständige Person oder Rolle}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "autorisieren"
+         }
+        ],
+        "prose": "Informationen und Assets SOLLTE Veräußerungen von Assets durch {{ insert: param, _bde64f63-a41a-4be1-b2ec-094587909cb8 }} autorisieren."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "_8c802b3e-567c-4dd2-a7d0-c915659deb57",
+    "title": "Personal",
+    "props": [
+     {
+      "name": "label",
+      "value": "PERS"
+     },
+     {
+      "name": "alt-identifier",
+      "value": "8c802b3e-567c-4dd2-a7d0-c915659deb57"
+     },
+     {
+      "name": "sort-id",
+      "value": "8"
+     }
+    ],
+    "parts": [
+     {
+      "name": "overview",
+      "prose": "Die Praktik Personal fokussiert sich auf die Integration von Sicherheitsanforderungen über den gesamten Beschäftigungs- oder Vertragszyklus von Mitarbeitenden sowie externen Partnern hinweg. Ziel ist es, einen sicheren Umgang mit Informationen während der gesamten Dauer der Beschäftigung oder Zusammenarbeit zu gewährleisten. Diese Praktik fokussiert auf den sicheren Umgang mit Personen, während Praktiken, wie Berechtigungen, den systemseitigen Zugriff regeln."
+     }
+    ],
+    "controls": [
+     {
+      "id": "_e72ceb25-e617-43c9-b40f-e9f908580d6b",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Zuweisung der Aufgaben",
+      "params": [
+       {
+        "id": "_0d66da3f-4396-4d26-b9e2-3fe664b389f3",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "0d66da3f-4396-4d26-b9e2-3fe664b389f3"
+         }
+        ],
+        "label": "zuständigen Personen oder Rollen"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "PERS.1.1.2"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "e72ceb25-e617-43c9-b40f-e9f908580d6b"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "0"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18, G 0.31"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_e72ceb25-e617-43c9-b40f-e9f908580d6b_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Geschäftsverteilungsplan"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Personal"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "MUSS"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die mit den Verfahren und Regelungen verbundenen Aufgaben"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "{{zuständigen Personen oder Rollen}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "zuweisen"
+         }
+        ],
+        "prose": "Personal MUSS die mit den Verfahren und Regelungen verbundenen Aufgaben {{ insert: param, _0d66da3f-4396-4d26-b9e2-3fe664b389f3 }} zuweisen."
+       }
+      ]
+     },
+     {
+      "id": "_76a4233a-f1b4-4e5c-9c53-8c6b7d10ec88",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Vertrauens-Check sicherheitskritischer Rollen",
+      "params": [
+       {
+        "id": "_4a11fac2-9582-4291-986c-204418e5227e",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "4a11fac2-9582-4291-986c-204418e5227e"
+         }
+        ],
+        "label": "definierte sicherheitskritische Rollen"
+       },
+       {
+        "id": "_58cfca8b-1fd6-4809-9e50-ddced7db1cd6",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "58cfca8b-1fd6-4809-9e50-ddced7db1cd6"
+         }
+        ],
+        "label": "regelmäßig"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "PERS.5.3"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "76a4233a-f1b4-4e5c-9c53-8c6b7d10ec88"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "4"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "2"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18"
+       },
+       {
+        "name": "tags",
+        "value": "Insider Threat",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_76a4233a-f1b4-4e5c-9c53-8c6b7d10ec88_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Prozess Personalmanagement"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Personal"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "SOLLTE"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die Vertrauenswürdigkeit für {{definierte sicherheitskritische Rollen}}"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "{{regelmäßig}} und anlassbezogen"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "überprüfen"
+         }
+        ],
+        "prose": "Personal SOLLTE die Vertrauenswürdigkeit für {{ insert: param, _4a11fac2-9582-4291-986c-204418e5227e }} {{ insert: param, _58cfca8b-1fd6-4809-9e50-ddced7db1cd6 }} und anlassbezogen überprüfen."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "_cf85fe4e-56dc-4942-9564-aa80aa13a626",
+    "title": "Beschaffungsmanagement",
+    "props": [
+     {
+      "name": "label",
+      "value": "BES"
+     },
+     {
+      "name": "alt-identifier",
+      "value": "cf85fe4e-56dc-4942-9564-aa80aa13a626"
+     },
+     {
+      "name": "sort-id",
+      "value": "9"
+     }
+    ],
+    "parts": [
+     {
+      "name": "overview",
+      "prose": "Die Praktik Beschaffungsmanagement sorgt für die frühzeitige Integration von Informationssicherheit in fachliche Anforderungs-, Planungs- und Beschaffungsverfahren, einschließlich angehender Projekte. Dabei erfolgt keine Unterscheidung zwischen den Bereichen Organisation, Personal, Dienstleister, IT-Infrastruktur, Komponenten oder Gebäuden. Ziel ist es, Sicherheitsanforderungen frühzeitig in die strategische Planung einzubinden – von der \"Make-or-Buy\"-Entscheidung bis hin zur konkreten Beschaffung. Während die Praktik Compliance sich explizit auf Anforderungen auf die Informationssicherheit konzentriert, umfasst das Beschaffungsmanagement alle fachlichen, regulatorischen und technischen Anforderungen, die in die Organisation, Personal-, Dienstleisterverträge, IT-Infrastruktur, Komponenten und Gebäude integriert werden müssen."
+     }
+    ],
+    "controls": [
+     {
+      "id": "_6412af95-f83a-4b0c-ba66-edcecfaafd85",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Zuweisung der Aufgaben",
+      "params": [
+       {
+        "id": "_17de7346-fa29-4f0f-95a2-d458d1abab2d",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "17de7346-fa29-4f0f-95a2-d458d1abab2d"
+         }
+        ],
+        "label": "zuständigen Personen oder Rollen"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "BES.1.1.2"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "6412af95-f83a-4b0c-ba66-edcecfaafd85"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "0"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18, G 0.31"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_6412af95-f83a-4b0c-ba66-edcecfaafd85_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Geschäftsverteilungsplan"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Beschaffungsmanagement"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "MUSS"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die mit den Verfahren und Regelungen verbundenen Aufgaben"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "{{zuständigen Personen oder Rollen}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "zuweisen"
+         }
+        ],
+        "prose": "Beschaffungsmanagement MUSS die mit den Verfahren und Regelungen verbundenen Aufgaben {{ insert: param, _17de7346-fa29-4f0f-95a2-d458d1abab2d }} zuweisen."
+       }
+      ]
+     },
+     {
+      "id": "_6d50b322-84b8-4c9b-bd2a-0b48d6b61847",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Autorisierung des Bereitstellungsmodells",
+      "params": [
+       {
+        "id": "_33863550-4070-433d-9ea5-3bb8af2ee49d",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "33863550-4070-433d-9ea5-3bb8af2ee49d"
+         }
+        ],
+        "label": "eine zuständige Person oder Rolle"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "BES.1.5"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "6d50b322-84b8-4c9b-bd2a-0b48d6b61847"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "3"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18"
+       },
+       {
+        "name": "tags",
+        "value": "Lieferketten, Shared Responsibility Model",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_6d50b322-84b8-4c9b-bd2a-0b48d6b61847_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Leistungsbeschreibung"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Beschaffungsmanagement"
+         },
+         {
+          "name": "target_object_categories",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+          "value": "Cloud-Dienste"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "SOLLTE"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "für jeden Cloud-Dienst das Bereitstellungsmodell"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "durch {{eine zuständige Person oder Rolle}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "autorisieren"
+         }
+        ],
+        "prose": "Beschaffungsmanagement für Cloud-Dienste SOLLTE für jeden Cloud-Dienst das Bereitstellungsmodell durch {{ insert: param, _33863550-4070-433d-9ea5-3bb8af2ee49d }} autorisieren."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "_1291637b-aa0e-4b80-a309-5aca40e1c01b",
+    "title": "Dienstleistersteuerung",
+    "props": [
+     {
+      "name": "label",
+      "value": "DLS"
+     },
+     {
+      "name": "alt-identifier",
+      "value": "1291637b-aa0e-4b80-a309-5aca40e1c01b"
+     },
+     {
+      "name": "sort-id",
+      "value": "10"
+     }
+    ],
+    "parts": [
+     {
+      "name": "overview",
+      "prose": "Die Praktik Dienstleistersteuerung regelt die kontinuierliche Überwachung und Steuerung externer Dienstleister, wie etwa Outsourcing-Partner oder Cloud-Anbieter. Sie stellt sicher, dass die erbrachten Leistungen den vereinbarten Sicherheitsanforderungen entsprechen und die Dienstleister ihre vertraglichen Verpflichtungen in Bezug auf die Informationssicherheit erfüllen. Im Gegensatz dazu befasst sich die Praktik Beschaffungsmanagement mit der Auswahl von Dienstleistern sowie der vertraglichen Absicherung, wobei die Integration von Informationssicherheitsanforderungen in den Beschaffungsprozess im Vordergrund steht. Während das Beschaffungsmanagement also die Grundlage für die Zusammenarbeit mit externen Dienstleistern schafft, übernimmt die Dienstleistersteuerung die fortlaufende Kontrolle und das Management dieser Beziehungen, um sicherzustellen, dass die vereinbarten Sicherheitsstandards auch langfristig eingehalten werden."
+     }
+    ],
+    "controls": [
+     {
+      "id": "_d630bd91-1daa-4467-865c-e3ce5b437fdb",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Zuweisung der Aufgaben",
+      "params": [
+       {
+        "id": "_8a4b9016-a15e-4c36-993b-b0819c2dc75c",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "8a4b9016-a15e-4c36-993b-b0819c2dc75c"
+         }
+        ],
+        "label": "zuständigen Personen oder Rollen"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "DLS.1.1.2"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "d630bd91-1daa-4467-865c-e3ce5b437fdb"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "0"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18, G 0.31"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_d630bd91-1daa-4467-865c-e3ce5b437fdb_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Geschäftsverteilungsplan"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Dienstleistersteuerung"
+         },
+         {
+          "name": "target_object_categories",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+          "value": "Dienstleistungen"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "MUSS"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die mit den Verfahren und Regelungen verbundenen Aufgaben"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "{{zuständigen Personen oder Rollen}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "zuweisen"
+         }
+        ],
+        "prose": "Dienstleistersteuerung für Dienstleistungen MUSS die mit den Verfahren und Regelungen verbundenen Aufgaben {{ insert: param, _8a4b9016-a15e-4c36-993b-b0819c2dc75c }} zuweisen."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "_554ba2da-7317-4792-8548-141250039260",
+    "title": "Änderungen und Tests",
+    "props": [
+     {
+      "name": "label",
+      "value": "TEST"
+     },
+     {
+      "name": "alt-identifier",
+      "value": "554ba2da-7317-4792-8548-141250039260"
+     },
+     {
+      "name": "sort-id",
+      "value": "11"
+     }
+    ],
+    "parts": [
+     {
+      "name": "overview",
+      "prose": "Die Praktik \"Änderungen und Tests\" stellt sicher, dass alle geplanten Veränderungen an Informationssystemen systematisch und kontrolliert ablaufen, um ungewollte Störungen, Sicherheitsrisiken oder Compliance-Verstöße zu vermeiden (Change Management). Sie umfasst die Vorbereitung, Planung und Durchführung von Tests, die Freigabe und den Rollout von Änderunge, sowie die begleitende Dokumentation."
+     }
+    ],
+    "controls": [
+     {
+      "id": "_c6cf1fc0-2c5f-473d-858a-ca7c417f272a",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Zuweisung der Aufgaben",
+      "params": [
+       {
+        "id": "_8cd8f11f-dfaa-4460-aa0a-08876147316f",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "8cd8f11f-dfaa-4460-aa0a-08876147316f"
+         }
+        ],
+        "label": "zuständigen Personen oder Rollen"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "TEST.1.1.2"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "c6cf1fc0-2c5f-473d-858a-ca7c417f272a"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "0"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_c6cf1fc0-2c5f-473d-858a-ca7c417f272a_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Geschäftsverteilungsplan"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Änderungen und Tests"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "MUSS"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die mit den Verfahren und Regelungen verbundenen Aufgaben"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "{{zuständigen Personen oder Rollen}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "zuweisen"
+         }
+        ],
+        "prose": "Änderungen und Tests MUSS die mit den Verfahren und Regelungen verbundenen Aufgaben {{ insert: param, _8cd8f11f-dfaa-4460-aa0a-08876147316f }} zuweisen."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "_17b37cff-5445-4487-acec-ef18d91cfec2",
+    "title": "Gebäudemanagement",
+    "props": [
+     {
+      "name": "label",
+      "value": "GEB"
+     },
+     {
+      "name": "alt-identifier",
+      "value": "17b37cff-5445-4487-acec-ef18d91cfec2"
+     },
+     {
+      "name": "sort-id",
+      "value": "12"
+     }
+    ],
+    "parts": [
+     {
+      "name": "overview",
+      "prose": "Das Gebäudemanagement sorgt für die Implementierung von physischen Sicherheitsmaßnahmen in und um das Gebäude. Dazu gehören insbesondere Zutrittskontrollen, Überwachungsmechanismen und die Sicherstellung geeigneter Umgebungsbedingungen, um sensible IT-Systeme und Informationen vor physischen Bedrohungen zu schützen. Diese Praktik fokussiert sich auf den Schutz der physischen Umgebung (z.B. Gebäude, Räume), während andere Praktiken wie IT-Betrieb oder Berechtigungen sich mit systemseitigen und personellen Sicherheitsmaßnahmen beschäftigen. Das Gebäudemanagement stellt sicher, dass die physische Infrastruktur so gestaltet ist, dass sie IT-Systeme und sensible Daten bestmöglich schützt."
+     }
+    ],
+    "controls": [
+     {
+      "id": "_3a95d0e2-6727-4b21-bf13-24d08781e26b",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Zuweisung der Aufgaben",
+      "params": [
+       {
+        "id": "_3ba4b36d-0de9-4d99-aa3c-e23fe5b830d1",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "3ba4b36d-0de9-4d99-aa3c-e23fe5b830d1"
+         }
+        ],
+        "label": "zuständigen Personen oder Rollen"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "GEB.1.1.2"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "3a95d0e2-6727-4b21-bf13-24d08781e26b"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "0"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18, G 0.31"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_3a95d0e2-6727-4b21-bf13-24d08781e26b_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Geschäftsverteilungsplan"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Gebäudemanagement"
+         },
+         {
+          "name": "target_object_categories",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+          "value": "Standorte"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "MUSS"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die mit den Verfahren und Regelungen verbundenen Aufgaben"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "{{zuständigen Personen oder Rollen}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "zuweisen"
+         }
+        ],
+        "prose": "Gebäudemanagement für Standorte MUSS die mit den Verfahren und Regelungen verbundenen Aufgaben {{ insert: param, _3ba4b36d-0de9-4d99-aa3c-e23fe5b830d1 }} zuweisen."
+       }
+      ]
+     },
+     {
+      "id": "_ce537201-8949-41a6-855b-c7671d226853",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Besucheranmeldung",
+      "params": [
+       {
+        "id": "_1e4b22ae-940b-4670-953f-d153c2f95479",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "1e4b22ae-940b-4670-953f-d153c2f95479"
+         }
+        ],
+        "label": "eine zuständige Person oder Rolle"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "GEB.3.3.3"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "ce537201-8949-41a6-855b-c7671d226853"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "3"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "2"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.16, G 0.19, G 0.24, G 0.44"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_ce537201-8949-41a6-855b-c7671d226853_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Prozess Gebäudemanagement"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Gebäudemanagement"
+         },
+         {
+          "name": "target_object_categories",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+          "value": "Standorte"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "SOLLTE"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "Besuche"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "durch {{eine zuständige Person oder Rolle}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "autorisieren"
+         }
+        ],
+        "prose": "Gebäudemanagement für Standorte SOLLTE Besuche durch {{ insert: param, _1e4b22ae-940b-4670-953f-d153c2f95479 }} autorisieren."
+       }
+      ]
+     },
+     {
+      "id": "_94d3b9c2-9040-4bb6-9153-54d5c488a085",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Gesonderte Autorisierung",
+      "params": [
+       {
+        "id": "_49c80ec0-613e-4e5a-9eaa-c06dd8cad216",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "49c80ec0-613e-4e5a-9eaa-c06dd8cad216"
+         }
+        ],
+        "label": "eine zuständige Person oder Rolle"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "GEB.4.2"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "94d3b9c2-9040-4bb6-9153-54d5c488a085"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "erhöht"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "5"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "2"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.16, G 0.24, G 0.32, G 0.44"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_94d3b9c2-9040-4bb6-9153-54d5c488a085_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Prozess Identitäts- und Berechtigungsmanagement"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Gebäudemanagement"
+         },
+         {
+          "name": "target_object_categories",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+          "value": "Standorte"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "KANN"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die Zutrittsberechtigung zu diesem Sicherheitsbereich"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "durch {{eine zuständige Person oder Rolle}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "autorisieren"
+         }
+        ],
+        "prose": "Gebäudemanagement für Standorte KANN die Zutrittsberechtigung zu diesem Sicherheitsbereich durch {{ insert: param, _49c80ec0-613e-4e5a-9eaa-c06dd8cad216 }} autorisieren."
+       }
+      ]
+     },
+     {
+      "id": "_989b0846-7561-4d14-99d0-ce46a749cde0",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Schlüsselbeauftragte",
+      "params": [
+       {
+        "id": "_660a73f9-603e-4e04-9af3-19b351f310bd",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "660a73f9-603e-4e04-9af3-19b351f310bd"
+         }
+        ],
+        "label": "zuständigen Personen oder Rollen"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "GEB.7.1"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "989b0846-7561-4d14-99d0-ce46a749cde0"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "3"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_989b0846-7561-4d14-99d0-ce46a749cde0_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Geschäftsverteilungsplan"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Gebäudemanagement"
+         },
+         {
+          "name": "target_object_categories",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+          "value": "Standorte"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "SOLLTE"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die Verwaltung von Schlüsseln"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "{{zuständigen Personen oder Rollen}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "zuweisen"
+         }
+        ],
+        "prose": "Gebäudemanagement für Standorte SOLLTE die Verwaltung von Schlüsseln {{ insert: param, _660a73f9-603e-4e04-9af3-19b351f310bd }} zuweisen."
+       }
+      ]
+     },
+     {
+      "id": "_7260f1aa-7b3b-42aa-a4f2-c85bd8047a4b",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Zugang zu Räumen für technische Infrastruktur",
+      "params": [
+       {
+        "id": "_010d5697-acfb-4859-a31d-3e8f2bd7a5a3",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "010d5697-acfb-4859-a31d-3e8f2bd7a5a3"
+         }
+        ],
+        "label": "für den Betrieb zuständige Personen oder Rollen"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "GEB.9.6"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "7260f1aa-7b3b-42aa-a4f2-c85bd8047a4b"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "3"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_7260f1aa-7b3b-42aa-a4f2-c85bd8047a4b_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Inventar Berechtigungen"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Gebäudemanagement"
+         },
+         {
+          "name": "target_object_categories",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+          "value": "Räume für technische Infrastruktur"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "SOLLTE"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "den Zugang zu Räumen für technische Infrastruktur"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "auf {{für den Betrieb zuständige Personen oder Rollen}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "einschränken"
+         }
+        ],
+        "prose": "Gebäudemanagement für Räume für technische Infrastruktur SOLLTE den Zugang zu Räumen für technische Infrastruktur auf {{ insert: param, _010d5697-acfb-4859-a31d-3e8f2bd7a5a3 }} einschränken."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "_66da6dfc-8bb3-4dcb-9809-72f3be19845e",
+    "title": "Sensibilisierung",
+    "props": [
+     {
+      "name": "label",
+      "value": "SENS"
+     },
+     {
+      "name": "alt-identifier",
+      "value": "66da6dfc-8bb3-4dcb-9809-72f3be19845e"
+     },
+     {
+      "name": "sort-id",
+      "value": "13"
+     }
+    ],
+    "parts": [
+     {
+      "name": "overview",
+      "prose": "Die Praktik Sensibilisierung sorgt dafür, dass alle Mitarbeitenden über die Leitlinie zur Informationssicherheit sowie relevanten Informationssicherheitsrichtlinien, -verfahren und -bedrohungen informiert sind. Ziel ist es, ein sicherheitsbewusstes Verhalten im Arbeitsalltag zu fördern und zu verankern. Der Fokus liegt auf der Schaffung eines Verständnisses für die Bedeutung der Informationssicherheit innerhalb der Institution. Gleichzeitig wird die notwendige Qualifikation für den sicheren Betrieb und die Nutzung von Anwendungen und IT-Systemen vermittelt, um Fehler zu vermeiden. Die Praktik Personalmanagement stellt sicher, dass Informationssicherheitsaspekte während des gesamten Beschäftigungszyklus von Mitarbeitenden berücksichtigt werden, während Sensibilisierung speziell auf die kontinuierliche Weiterbildung und Sensibilisierung im Bereich Informationssicherheit abzielt."
+     }
+    ],
+    "controls": [
+     {
+      "id": "_445eea0b-00dd-46b6-88f1-6fc12c56335b",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Verfahren und Regelungen",
+      "props": [
+       {
+        "name": "label",
+        "value": "SENS.1.1"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "445eea0b-00dd-46b6-88f1-6fc12c56335b"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "0"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "2"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18"
+       },
+       {
+        "name": "tags",
+        "value": "Advanced Persistent Threats (APT)",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_445eea0b-00dd-46b6-88f1-6fc12c56335b_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Sensibilisierung"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "MUSS"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "Verfahren und Regelungen zur rollenspezifischen Schulung und Sensibilisierung"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "verankern"
+         }
+        ],
+        "prose": "Sensibilisierung MUSS Verfahren und Regelungen zur rollenspezifischen Schulung und Sensibilisierung verankern."
+       }
+      ]
+     },
+     {
+      "id": "_9293fc7a-8459-4d4a-a1f3-08b01c03786d",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Zuweisung der Aufgaben",
+      "params": [
+       {
+        "id": "_897eb583-a83e-49fc-8af8-31c19d261b68",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "897eb583-a83e-49fc-8af8-31c19d261b68"
+         }
+        ],
+        "label": "zuständigen Personen oder Rollen"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "SENS.1.1.2"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "9293fc7a-8459-4d4a-a1f3-08b01c03786d"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "0"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18, G 0.31"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_9293fc7a-8459-4d4a-a1f3-08b01c03786d_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Geschäftsverteilungsplan"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Sensibilisierung"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "MUSS"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die mit den Verfahren und Regelungen verbundenen Aufgaben"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "{{zuständigen Personen oder Rollen}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "zuweisen"
+         }
+        ],
+        "prose": "Sensibilisierung MUSS die mit den Verfahren und Regelungen verbundenen Aufgaben {{ insert: param, _897eb583-a83e-49fc-8af8-31c19d261b68 }} zuweisen."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "_6710c63e-bb40-4742-9bae-1779ba21f2a9",
+    "title": "Architektur",
+    "props": [
+     {
+      "name": "label",
+      "value": "ARCH"
+     },
+     {
+      "name": "alt-identifier",
+      "value": "6710c63e-bb40-4742-9bae-1779ba21f2a9"
+     },
+     {
+      "name": "sort-id",
+      "value": "14"
+     }
+    ],
+    "parts": [
+     {
+      "name": "overview",
+      "prose": "Die Praktik Architektur definiert die grundlegende Struktur sowie die Sicherheitsprinzipien der IT-Infrastruktur und leitet daraus Anforderungen für einzelne IT-Komponenten ab – etwa für Anwendungen oder IT-Systeme. Ziel ist es, eine sichere und skalierbare Basis zu schaffen. Im Rahmen dieser Praktik werden Sicherheitsanforderungen systematisch in die Gesamtarchitektur eingebettet. Dazu gehören die Gestaltung der Netzarchitektur sowie die Entwicklung übergreifender Konzepte, beispielsweise für Kryptografie oder den Schutz vor Schadsoftware."
+     }
+    ],
+    "controls": [
+     {
+      "id": "_d3792075-d03a-414c-b28c-43d78dbaded9",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Zuweisung der Aufgaben",
+      "params": [
+       {
+        "id": "_9f37aab3-abd4-45a1-b35b-637ae96d5172",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "9f37aab3-abd4-45a1-b35b-637ae96d5172"
+         }
+        ],
+        "label": "zuständigen Personen oder Rollen"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "ARCH.1.1.2"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "d3792075-d03a-414c-b28c-43d78dbaded9"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "0"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18, G 0.31"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_d3792075-d03a-414c-b28c-43d78dbaded9_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Geschäftsverteilungsplan"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Architektur"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "MUSS"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die mit den Verfahren und Regelungen verbundenen Aufgaben"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "{{zuständigen Personen oder Rollen}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "zuweisen"
+         }
+        ],
+        "prose": "Architektur MUSS die mit den Verfahren und Regelungen verbundenen Aufgaben {{ insert: param, _9f37aab3-abd4-45a1-b35b-637ae96d5172 }} zuweisen."
+       }
+      ]
+     },
+     {
+      "id": "_77aebab8-462b-4849-aaa2-9c939af5e1dc",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Autorisiertes Routing",
+      "params": [
+       {
+        "id": "_67d81762-552c-40bc-a868-4dc738f7e9df",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "67d81762-552c-40bc-a868-4dc738f7e9df"
+         }
+        ],
+        "label": "eine zuständige Person oder Rolle"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "ARCH.4.2"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "77aebab8-462b-4849-aaa2-9c939af5e1dc"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "3"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "2"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18, G 0.22"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_77aebab8-462b-4849-aaa2-9c939af5e1dc_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Konfigurationshistorie"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Architektur"
+         },
+         {
+          "name": "target_object_categories",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+          "value": "Netze"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "SOLLTE"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "Routing-Verbindungen"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "durch {{eine zuständige Person oder Rolle}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "autorisieren"
+         }
+        ],
+        "prose": "Architektur für Netze SOLLTE Routing-Verbindungen durch {{ insert: param, _67d81762-552c-40bc-a868-4dc738f7e9df }} autorisieren."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "_389cd5ad-fb81-4a95-8f7a-8f1fe1881709",
+    "title": "Berechtigung",
+    "props": [
+     {
+      "name": "label",
+      "value": "BER"
+     },
+     {
+      "name": "alt-identifier",
+      "value": "389cd5ad-fb81-4a95-8f7a-8f1fe1881709"
+     },
+     {
+      "name": "sort-id",
+      "value": "15"
+     }
+    ],
+    "parts": [
+     {
+      "name": "overview",
+      "prose": "Die Praktik Berechtigung stellt sicher, dass ausschließlich autorisierte Personen und IT-Systeme Zugriff auf sensible Informationen und Ressourcen erhalten. Sie regelt die Verwaltung von Identitäten und Berechtigungen, um die Vertraulichkeit, Integrität und Verfügbarkeit von Informationen zu gewährleisten. Dabei bildet die Praktik Berechtigung eine zentrale Schnittstelle zwischen den Praktiken Personal, Dienstleistersteuerung, Asset Management und Gebäudemanagement. Während IT-Systeme den Zugriff regeln, behandeln die Praktik Personal den Umgang mit Mitarbeitenden. Die Praktik Berechtigung vereint diese organisatorischen und technischen Aspekte, um Zugriffsrechte sicher und effizient zu verwalten."
+     }
+    ],
+    "controls": [
+     {
+      "id": "_9d1f9325-ae2e-471f-8ce1-b05def44443c",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Zuweisung der Aufgaben",
+      "params": [
+       {
+        "id": "_7fe3105b-59c6-4a56-b62f-1b988066e8cb",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "7fe3105b-59c6-4a56-b62f-1b988066e8cb"
+         }
+        ],
+        "label": "zuständigen Personen oder Rollen"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "BER.1.1.2"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "9d1f9325-ae2e-471f-8ce1-b05def44443c"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "0"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18, G 0.31"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_9d1f9325-ae2e-471f-8ce1-b05def44443c_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Geschäftsverteilungsplan"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Berechtigung"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "MUSS"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die mit den Verfahren und Regelungen verbundenen Aufgaben"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "{{zuständigen Personen oder Rollen}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "zuweisen"
+         }
+        ],
+        "prose": "Berechtigung MUSS die mit den Verfahren und Regelungen verbundenen Aufgaben {{ insert: param, _7fe3105b-59c6-4a56-b62f-1b988066e8cb }} zuweisen."
+       }
+      ]
+     },
+     {
+      "id": "_48b77493-1bc3-4296-9e77-0460841d6914",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Autorisierung neuer Zugangskonten",
+      "params": [
+       {
+        "id": "_8e546864-67eb-4b98-8fa4-827423afa4da",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "8e546864-67eb-4b98-8fa4-827423afa4da"
+         }
+        ],
+        "label": "bestimmte Personen oder Rollen"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "BER.3.2"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "48b77493-1bc3-4296-9e77-0460841d6914"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "3"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.30, G 0.32, G 0.36"
+       },
+       {
+        "name": "tags",
+        "value": "Change Management",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_48b77493-1bc3-4296-9e77-0460841d6914_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "IT-Betriebskonzept"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Berechtigung"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "SOLLTE"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die Einrichtung von Zugangskonten"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "durch {{bestimmte Personen oder Rollen}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "autorisieren"
+         }
+        ],
+        "prose": "Berechtigung SOLLTE die Einrichtung von Zugangskonten durch {{ insert: param, _8e546864-67eb-4b98-8fa4-827423afa4da }} autorisieren."
+       }
+      ]
+     },
+     {
+      "id": "_1a2d43f4-d5ca-4967-80e0-6b8bb7c20389",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Autorisierung von Berechtigungen",
+      "params": [
+       {
+        "id": "_9a137cd5-6b9d-45da-be32-58621385ae74",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "9a137cd5-6b9d-45da-be32-58621385ae74"
+         }
+        ],
+        "label": "bestimmte Personen oder Rollen"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "BER.4.2"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "1a2d43f4-d5ca-4967-80e0-6b8bb7c20389"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "3"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "2"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.30, G 0.32, G 0.36"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_1a2d43f4-d5ca-4967-80e0-6b8bb7c20389_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Inventar Berechtigungen"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Berechtigung"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "SOLLTE"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die Zuweisung von Berechtigungen"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "durch {{bestimmte Personen oder Rollen}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "autorisieren"
+         }
+        ],
+        "prose": "Berechtigung SOLLTE die Zuweisung von Berechtigungen durch {{ insert: param, _9a137cd5-6b9d-45da-be32-58621385ae74 }} autorisieren."
+       }
+      ]
+     },
+     {
+      "id": "_c28426cd-d01c-427d-bade-141936177c55",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Kein Transport privater Schlüssel",
+      "params": [
+       {
+        "id": "_1ed1a34d-90b5-4fb2-bb96-37101bc2996a",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "1ed1a34d-90b5-4fb2-bb96-37101bc2996a"
+         }
+        ],
+        "label": "eine zuständige Person oder Rolle"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "BER.7.7"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "c28426cd-d01c-427d-bade-141936177c55"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "erhöht"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "5"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "2"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.36"
+       },
+       {
+        "name": "tags",
+        "value": "Cryptography",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_c28426cd-d01c-427d-bade-141936177c55_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "IT-Betriebskonzept"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Berechtigung"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "KANN"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "den Export privater Schlüssel"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "durch {{eine zuständige Person oder Rolle}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "autorisieren"
+         }
+        ],
+        "prose": "Berechtigung KANN den Export privater Schlüssel durch {{ insert: param, _1ed1a34d-90b5-4fb2-bb96-37101bc2996a }} autorisieren."
+       }
+      ]
+     },
+     {
+      "id": "_7b80290b-5c6d-4e39-857c-0a63a8e2543a",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Zertifizierungsstelle",
+      "params": [
+       {
+        "id": "_61f66399-1a81-48a9-b3a9-8a54b7c1c2c2",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "61f66399-1a81-48a9-b3a9-8a54b7c1c2c2"
+         }
+        ],
+        "label": "einer zuständigen Person oder Rolle"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "BER.7.16.1"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "7b80290b-5c6d-4e39-857c-0a63a8e2543a"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "4"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "2"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.36"
+       },
+       {
+        "name": "tags",
+        "value": "Cryptography",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_7b80290b-5c6d-4e39-857c-0a63a8e2543a_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "IT-Betriebskonzept"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Berechtigung"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "SOLLTE"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die Beglaubigung von Schlüsseln"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "{{einer zuständigen Person oder Rolle}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "zuweisen"
+         }
+        ],
+        "prose": "Berechtigung SOLLTE die Beglaubigung von Schlüsseln {{ insert: param, _61f66399-1a81-48a9-b3a9-8a54b7c1c2c2 }} zuweisen."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "_723219b0-d58a-432d-bce2-2bf16c5874ae",
+    "title": "Notfallplanung",
+    "props": [
+     {
+      "name": "label",
+      "value": "NOT"
+     },
+     {
+      "name": "alt-identifier",
+      "value": "723219b0-d58a-432d-bce2-2bf16c5874ae"
+     },
+     {
+      "name": "sort-id",
+      "value": "16"
+     }
+    ],
+    "parts": [
+     {
+      "name": "overview",
+      "prose": "Die Notfallplanung stellt sicher, dass bei schwerwiegenden Störungen oder Krisen schnell und koordiniert reagiert wird, um den Fortbestand kritischer Geschäftsprozesse und die Wiederherstellung der betroffenen Systeme zu gewährleisten. Notfallplanung adressiert umfassende Notfälle und Krisensituationen, während die Sicherheitsvorfallbehandlung spezifisch auf Informationssicherheitsvorfälle fokussiert ist. Notfallmanagement ist strategisch und organisatorisch umfassender, während die Vorfallbehandlung auf operative Sicherheitsprobleme eingeht."
+     }
+    ],
+    "controls": [
+     {
+      "id": "_1077ed85-d0a3-462b-b8fd-107a050b0538",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Zuweisung der Aufgaben",
+      "params": [
+       {
+        "id": "_a03cc14a-77c0-4154-9353-eae3dcc22732",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "a03cc14a-77c0-4154-9353-eae3dcc22732"
+         }
+        ],
+        "label": "zuständigen Personen oder Rollen"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "NOT.1.1.2"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "1077ed85-d0a3-462b-b8fd-107a050b0538"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "0"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18, G 0.31"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_1077ed85-d0a3-462b-b8fd-107a050b0538_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Geschäftsverteilungsplan"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Notfallplanung"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "MUSS"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die mit den Verfahren und Regelungen verbundenen Aufgaben"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "{{zuständigen Personen oder Rollen}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "zuweisen"
+         }
+        ],
+        "prose": "Notfallplanung MUSS die mit den Verfahren und Regelungen verbundenen Aufgaben {{ insert: param, _a03cc14a-77c0-4154-9353-eae3dcc22732 }} zuweisen."
+       }
+      ]
+     },
+     {
+      "id": "_d7b3f904-e7a2-4c80-a739-b41b28e86d7d",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Rollen",
+      "params": [
+       {
+        "id": "_6a80d75a-b6d4-420a-9aa5-565443e0e436",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "6a80d75a-b6d4-420a-9aa5-565443e0e436"
+         }
+        ],
+        "label": "zuständigen Personen oder Rollen"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "NOT.2.1.1"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "d7b3f904-e7a2-4c80-a739-b41b28e86d7d"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "4"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_d7b3f904-e7a2-4c80-a739-b41b28e86d7d_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Notfallhandbuch"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Notfallplanung"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "SOLLTE"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "Aufgaben für die BAO"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "einschließlich BAO-Stab und Notfallteams {{zuständigen Personen oder Rollen}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "zuweisen"
+         }
+        ],
+        "prose": "Notfallplanung SOLLTE Aufgaben für die BAO einschließlich BAO-Stab und Notfallteams {{ insert: param, _6a80d75a-b6d4-420a-9aa5-565443e0e436 }} zuweisen."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "_f479aa5a-6dd9-4b9b-973e-8c4f85b074ed",
+    "title": "Detektion",
+    "props": [
+     {
+      "name": "label",
+      "value": "DET"
+     },
+     {
+      "name": "alt-identifier",
+      "value": "f479aa5a-6dd9-4b9b-973e-8c4f85b074ed"
+     },
+     {
+      "name": "sort-id",
+      "value": "17"
+     }
+    ],
+    "parts": [
+     {
+      "name": "overview",
+      "prose": "Die Praktik Detektion sorgt dafür, dass sicherheitsrelevante Ereignisse rechtzeitig erkannt werden. Zu diesem Zweck werden geeignete organisatorische, personelle und technische Maßnahmen im Vorfeld geplant, implementiert und regelmäßig geübt. Damit die Detektion erfolgreich ist, muss umfassend protokolliert werden. Das Zusammenspiel zwischen den Praktiken Protokollierung und Detektion ist für die erfolgreiche Erkennung sicherheitsrelevanter Ereignisse unerlässlich. Die Praktik Detektion regelt jedoch nicht den Umgang mit sicherheitsrelevanten Ereignissen nach deren Erkennung. Dies ist Aufgabe der Praktik Sicherheitsvorfallsbehandlung."
+     }
+    ],
+    "controls": [
+     {
+      "id": "_e77e84bc-da99-4a39-97da-41393c6422ac",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Zuweisung der Aufgaben",
+      "params": [
+       {
+        "id": "_d9cc2f23-3ab3-47d0-97c1-cbfbbae060b6",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "d9cc2f23-3ab3-47d0-97c1-cbfbbae060b6"
+         }
+        ],
+        "label": "zuständigen Personen oder Rollen"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "DET.1.1.2"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "e77e84bc-da99-4a39-97da-41393c6422ac"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "0"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_e77e84bc-da99-4a39-97da-41393c6422ac_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Geschäftsverteilungsplan"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Detektion"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "MUSS"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die mit den Verfahren und Regelungen verbundenen Aufgaben"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "{{zuständigen Personen oder Rollen}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "zuweisen"
+         }
+        ],
+        "prose": "Detektion MUSS die mit den Verfahren und Regelungen verbundenen Aufgaben {{ insert: param, _d9cc2f23-3ab3-47d0-97c1-cbfbbae060b6 }} zuweisen."
+       }
+      ]
+     },
+     {
+      "id": "_1af88c3b-a13c-4d74-a099-f230c9f71f55",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Security Operations Center",
+      "params": [
+       {
+        "id": "_b9415bff-8315-49bf-83a0-a8a7ebce0683",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "b9415bff-8315-49bf-83a0-a8a7ebce0683"
+         }
+        ],
+        "label": "dediziertem Personal"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "DET.2.2"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "1af88c3b-a13c-4d74-a099-f230c9f71f55"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "erhöht"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "4"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "2"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18, G 0.20, G 0.29, G 0.33"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_1af88c3b-a13c-4d74-a099-f230c9f71f55_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Detektionskonzept"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Detektion"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "KANN"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die Erkennung, Beurteilung und initiale Behandlung von Vorfällen"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "{{dediziertem Personal}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "zuweisen"
+         }
+        ],
+        "prose": "Detektion KANN die Erkennung, Beurteilung und initiale Behandlung von Vorfällen {{ insert: param, _b9415bff-8315-49bf-83a0-a8a7ebce0683 }} zuweisen."
+       }
+      ]
+     },
+     {
+      "id": "_1d98ecfc-cf7a-4cf5-a108-169802a7b364",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Unbestreitbarkeit",
+      "params": [
+       {
+        "id": "_78da6ae2-7e70-4879-a6f6-943dbf3df198",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "78da6ae2-7e70-4879-a6f6-943dbf3df198"
+         }
+        ],
+        "label": "bestimter Ereignisse"
+       },
+       {
+        "id": "_f3886dfd-a83a-47e9-89e8-5e68b7a2edc1",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "f3886dfd-a83a-47e9-89e8-5e68b7a2edc1"
+         }
+        ],
+        "label": "einer bestimmten Person oder Rolle"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "DET.3.8"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "1d98ecfc-cf7a-4cf5-a108-169802a7b364"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "erhöht"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "3"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "2"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "2"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.23, G 0.32, G 0.37, G 0.46"
+       },
+       {
+        "name": "tags",
+        "value": "Insider Threat",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_1d98ecfc-cf7a-4cf5-a108-169802a7b364_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Detektionskonzept"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Detektion"
+         },
+         {
+          "name": "target_object_categories",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+          "value": "Daten"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "KANN"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "Nachweise für den Zusammenhang {{bestimter Ereignisse}} mit {{einer bestimmten Person oder Rolle}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "dokumentieren"
+         }
+        ],
+        "prose": "Detektion für Daten KANN Nachweise für den Zusammenhang {{ insert: param, _78da6ae2-7e70-4879-a6f6-943dbf3df198 }} mit {{ insert: param, _f3886dfd-a83a-47e9-89e8-5e68b7a2edc1 }} dokumentieren."
+       }
+      ]
+     },
+     {
+      "id": "_d19ef635-5438-4b4e-b75b-479764f39069",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Autorisierung kritischer Scans",
+      "params": [
+       {
+        "id": "_d8d656b9-c8d2-4fea-b7bd-d6458be7dba0",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "d8d656b9-c8d2-4fea-b7bd-d6458be7dba0"
+         }
+        ],
+        "label": "zuständige Personen oder Rollen"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "DET.5.3.1"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "d19ef635-5438-4b4e-b75b-479764f39069"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "4"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18, G 0.39"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_d19ef635-5438-4b4e-b75b-479764f39069_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Detektionskonzept"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Detektion"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "SOLLTE"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "kritische Scans"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "durch {{zuständige Personen oder Rollen}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "autorisieren"
+         }
+        ],
+        "prose": "Detektion SOLLTE kritische Scans durch {{ insert: param, _d8d656b9-c8d2-4fea-b7bd-d6458be7dba0 }} autorisieren."
+       }
+      ]
+     },
+     {
+      "id": "_f45e08b7-8f42-469a-aa22-63b93daba60e",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Automatische Alarmierung",
+      "params": [
+       {
+        "id": "_a9920e31-a737-4bad-8630-aab5123336e2",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "a9920e31-a737-4bad-8630-aab5123336e2"
+         }
+        ],
+        "label": "für die Vorfallsbehandlung zuständigen Personen oder Rollen"
+       },
+       {
+        "id": "_33999ddf-eda2-4315-bef8-3974d2d80f38",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "33999ddf-eda2-4315-bef8-3974d2d80f38"
+         }
+        ],
+        "label": "einen automatisierten Mechanismus"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "DET.6.1.2"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "f45e08b7-8f42-469a-aa22-63b93daba60e"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "3"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "2"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.25, G 0.27, G 0.29"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_f45e08b7-8f42-469a-aa22-63b93daba60e_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Detektionskonzept"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Detektion"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "SOLLTE"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "bei sicherheitskritischen Ereignissen eine Alarmierung von {{für die Vorfallsbehandlung zuständigen Personen oder Rollen}}"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "durch {{einen automatisierten Mechanismus}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "ausführen"
+         }
+        ],
+        "prose": "Detektion SOLLTE bei sicherheitskritischen Ereignissen eine Alarmierung von {{ insert: param, _a9920e31-a737-4bad-8630-aab5123336e2 }} durch {{ insert: param, _33999ddf-eda2-4315-bef8-3974d2d80f38 }} ausführen."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "_28b2c88b-1a2a-4f9f-81c0-5d46b50c8f04",
+    "title": "Sicherheitsvorfallsbehandlung",
+    "props": [
+     {
+      "name": "label",
+      "value": "REA"
+     },
+     {
+      "name": "alt-identifier",
+      "value": "28b2c88b-1a2a-4f9f-81c0-5d46b50c8f04"
+     },
+     {
+      "name": "sort-id",
+      "value": "18"
+     }
+    ],
+    "parts": [
+     {
+      "name": "overview",
+      "prose": "Die Praktik Sicherheitsvorfallsbehandlung sorgt dafür, dass Informationssicherheitsvorfälle effizient erkannt, gemeldet, analysiert und behoben werden, um Schäden zu minimieren und den Normalbetrieb so schnell wie möglich wiederherzustellen. Diese Praktik ist reaktiv und konzentriert sich darauf, die Auswirkungen von Sicherheitsvorfällen zu minimieren. Sie stellt sicher, dass bei einem Sicherheitsvorfall schnell und effizient gehandelt wird, um den Schaden zu begrenzen. Andere Praktiken, wie z.B. Architektur, Personal, Sensibilisierung wirken proaktiv und versuchen, Sicherheitsvorfälle durch präventive Maßnahmen zu verhindern oder deren Häufigkeit zu reduzieren."
+     }
+    ],
+    "controls": [
+     {
+      "id": "_faee003e-0688-4625-b1df-859ee523d39e",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Zuweisung der Aufgaben",
+      "params": [
+       {
+        "id": "_cd415ec2-8dbb-4b96-a781-ef6085350511",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "cd415ec2-8dbb-4b96-a781-ef6085350511"
+         }
+        ],
+        "label": "zuständigen Personen oder Rollen"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "REA.1.1.2"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "faee003e-0688-4625-b1df-859ee523d39e"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "0"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18, G 0.31"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_faee003e-0688-4625-b1df-859ee523d39e_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Geschäftsverteilungsplan"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Sicherheitsvorfallsbehandlung"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "MUSS"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die mit den Verfahren und Regelungen verbundenen Aufgaben"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "{{zuständigen Personen oder Rollen}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "zuweisen"
+         }
+        ],
+        "prose": "Sicherheitsvorfallsbehandlung MUSS die mit den Verfahren und Regelungen verbundenen Aufgaben {{ insert: param, _cd415ec2-8dbb-4b96-a781-ef6085350511 }} zuweisen."
+       }
+      ]
+     },
+     {
+      "id": "_dca3b687-cf17-4eb1-bf5d-7a3c35c90903",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Kommunikationsbeauftragte Person",
+      "params": [
+       {
+        "id": "_a9e6a198-b6d1-4c64-b1aa-557ffc82505e",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "a9e6a198-b6d1-4c64-b1aa-557ffc82505e"
+         }
+        ],
+        "label": "einer zuständigen Person oder Rolle"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "REA.2.6.2.2"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "dca3b687-cf17-4eb1-bf5d-7a3c35c90903"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "erhöht"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "5"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18, G 0.19, G 0.20"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_dca3b687-cf17-4eb1-bf5d-7a3c35c90903_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Behandlung von Sicherheitsvorfällen"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Sicherheitsvorfallsbehandlung"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "KANN"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die Kommunikation der Vorfallsbehandlung"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "{{ insert: param, _a9e6a198-b6d1-4c64-b1aa-557ffc82505e }}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "zuweisen"
+         }
+        ],
+        "prose": "Sicherheitsvorfallsbehandlung KANN die Kommunikation der Vorfallsbehandlung {{ insert: param, _a9e6a198-b6d1-4c64-b1aa-557ffc82505e }} zuweisen."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "_8e46d34c-5145-44f8-882e-790e2dcffa09",
+    "title": "Konfiguration",
+    "props": [
+     {
+      "name": "label",
+      "value": "KONF"
+     },
+     {
+      "name": "alt-identifier",
+      "value": "8e46d34c-5145-44f8-882e-790e2dcffa09"
+     },
+     {
+      "name": "sort-id",
+      "value": "19"
+     }
+    ],
+    "parts": [
+     {
+      "name": "overview",
+      "prose": "Die Praktik Konfiguration stellt sicher, dass IT-Komponenten – wie Anwendungen und IT-Systeme – gemäß den festgelegten Informationssicherheitsrichtlinien eingerichtet und kontinuierlich gepflegt werden, um Sicherheitslücken durch fehlerhafte oder unsichere Einstellungen zu vermeiden. Dies umfasst auch die nachvollziehbare Erstellung und Fortführung der Dokumentation."
+     }
+    ],
+    "controls": [
+     {
+      "id": "_38cab308-1e4a-4b41-a544-ed8ad0e9aed6",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Zuweisung der Aufgaben",
+      "params": [
+       {
+        "id": "_1abf99cd-3113-411e-987d-28f219c921a2",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "1abf99cd-3113-411e-987d-28f219c921a2"
+         }
+        ],
+        "label": "zuständigen Personen oder Rollen"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "KONF.1.1.2"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "38cab308-1e4a-4b41-a544-ed8ad0e9aed6"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "0"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_38cab308-1e4a-4b41-a544-ed8ad0e9aed6_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Geschäftsverteilungsplan"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Konfiguration"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "MUSS"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die mit den Verfahren und Regelungen verbundenen Aufgaben"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "{{zuständigen Personen oder Rollen}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "zuweisen"
+         }
+        ],
+        "prose": "Konfiguration MUSS die mit den Verfahren und Regelungen verbundenen Aufgaben {{ insert: param, _1abf99cd-3113-411e-987d-28f219c921a2 }} zuweisen."
+       }
+      ]
+     },
+     {
+      "id": "_bd64ca41-01df-48ba-85ea-3241017cf750",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Alternative Komponenten für kritische Funktionen",
+      "params": [
+       {
+        "id": "_e318a676-c377-4058-9601-078624a26e80",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "e318a676-c377-4058-9601-078624a26e80"
+         }
+        ],
+        "label": "bestimmte kritische Funktionen"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "KONF.9.3"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "bd64ca41-01df-48ba-85ea-3241017cf750"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "erhöht"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "5"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "2"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18, G 0.25"
+       },
+       {
+        "name": "tags",
+        "value": "Produktbeschreibung",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/tags.csv"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_bd64ca41-01df-48ba-85ea-3241017cf750_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Konfigurationshistorie"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Konfiguration"
+         },
+         {
+          "name": "target_object_categories",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv",
+          "value": "IT-Systeme"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "KANN"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "alternative Komponenten"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "für {{bestimmte kritische Funktionen}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "installieren"
+         }
+        ],
+        "prose": "Konfiguration für IT-Systeme KANN alternative Komponenten für {{ insert: param, _e318a676-c377-4058-9601-078624a26e80 }} installieren."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "_108b65aa-5964-49d7-b9eb-dc8946a923ca",
+    "title": "Entwicklung",
+    "props": [
+     {
+      "name": "label",
+      "value": "DEV"
+     },
+     {
+      "name": "alt-identifier",
+      "value": "108b65aa-5964-49d7-b9eb-dc8946a923ca"
+     },
+     {
+      "name": "sort-id",
+      "value": "20"
+     }
+    ],
+    "parts": [
+     {
+      "name": "overview",
+      "prose": "Die Praktik Entwicklung stellt sicher, dass Sicherheitsanforderungen bereits von Beginn an in die Planungs- und Entwicklungsphase von IT-Systemen und Anwendungen integriert werden. Auf diese Weise können potenzielle Schwachstellen frühzeitig erkannt und vermieden werden, wodurch die Sicherheit über den gesamten Lebenszyklus der IT-Systeme und Anwendungen hinweg gewährleistet ist. Entwicklung berücksichtigt die Software- und Systementwicklung, also die Erzeugung und Integration neuer IT-Komponenten in die IT-Infrastruktur der Institution. Durch die enge Zusammenarbeit mit anderen Praktiken wie IT-Betrieb, Asset Management und Konfiguration wird gewährleistet, dass die entwickelten IT-Komponenten nicht nur sicher entwickelt werden, sondern auch sicher betrieben, verwaltet und gepflegt werden können. Diese enge Verzahnung sorgt dafür, dass Sicherheitsanforderungen durchgängig und über alle Phasen hinweg eingehalten werden."
+     }
+    ],
+    "controls": [
+     {
+      "id": "_a2cc6c12-cf80-4284-896c-5a12482c452a",
+      "class": "BSI-Stand-der-Technik-Kernel",
+      "title": "Zuweisung der Aufgaben",
+      "params": [
+       {
+        "id": "_fdbdec11-5812-4364-9501-57e59632ce34",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "fdbdec11-5812-4364-9501-57e59632ce34"
+         }
+        ],
+        "label": "zuständigen Personen oder Rollen"
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "DEV.1.1.2"
+       },
+       {
+        "name": "alt-identifier",
+        "value": "a2cc6c12-cf80-4284-896c-5a12482c452a"
+       },
+       {
+        "name": "sec_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+        "value": "normal-SdT"
+       },
+       {
+        "name": "effort_level",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+        "value": "0"
+       },
+       {
+        "name": "confidentiality",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "integrity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "availability",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "1"
+       },
+       {
+        "name": "authenticity",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+        "value": "0"
+       },
+       {
+        "name": "threats",
+        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+        "value": "G 0.18, G 0.31"
+       }
+      ],
+      "parts": [
+       {
+        "id": "_a2cc6c12-cf80-4284-896c-5a12482c452a_smt",
+        "name": "statement",
+        "props": [
+         {
+          "name": "documentation",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+          "value": "Geschäftsverteilungsplan"
+         },
+         {
+          "name": "practice",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+          "value": "Entwicklung"
+         },
+         {
+          "name": "modal_verb",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+          "value": "MUSS"
+         },
+         {
+          "name": "result",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "die mit den Verfahren und Regelungen verbundenen Aufgaben"
+         },
+         {
+          "name": "result_specification",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+          "value": "{{zuständigen Personen oder Rollen}}"
+         },
+         {
+          "name": "action_word",
+          "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+          "value": "zuweisen"
+         }
+        ],
+        "prose": "Entwicklung MUSS die mit den Verfahren und Regelungen verbundenen Aufgaben {{ insert: param, _fdbdec11-5812-4364-9501-57e59632ce34 }} zuweisen."
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

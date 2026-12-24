@@ -1,0 +1,3376 @@
+{
+ "catalog": {
+  "uuid": "5b0f3c54-6a5e-4a0e-9a43-1f1d5f3f0a12",
+  "metadata": {
+   "title": "NIST SP 800-53 Rev 5 (excerpt)",
+   "last-modified": "2026-10-22T11:30:00.00000-00:00",
+   "version": "5.2.0",
+   "oscal-version": "1.2.3",
+   "remarks": "Excerpt for tests: AC-1, AC-2, AU-1, PM-1, PM-2. Public domain, NIST."
+  },
+  "groups": [
+   {
+    "id": "ac",
+    "class": "family",
+    "title": "Access Control",
+    "controls": [
+     {
+      "id": "ac-1",
+      "class": "SP800-53",
+      "title": "Policy and Procedures",
+      "params": [
+       {
+        "id": "ac-1_prm_1",
+        "props": [
+         {
+          "name": "aggregates",
+          "ns": "http://csrc.nist.gov/ns/rmf",
+          "value": "ac-01_odp.01"
+         },
+         {
+          "name": "aggregates",
+          "ns": "http://csrc.nist.gov/ns/rmf",
+          "value": "ac-01_odp.02"
+         }
+        ],
+        "label": "organization-defined personnel or roles"
+       },
+       {
+        "id": "ac-01_odp.01",
+        "props": [
+         {
+          "name": "label",
+          "value": "AC-01_ODP[01]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "personnel or roles",
+        "guidelines": [
+         {
+          "prose": "personnel or roles to whom the access control policy is to be disseminated is/are defined;"
+         }
+        ]
+       },
+       {
+        "id": "ac-01_odp.02",
+        "props": [
+         {
+          "name": "label",
+          "value": "AC-01_ODP[02]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "personnel or roles",
+        "guidelines": [
+         {
+          "prose": "personnel or roles to whom the access control procedures are to be disseminated is/are defined;"
+         }
+        ]
+       },
+       {
+        "id": "ac-01_odp.03",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "ac-1_prm_2"
+         },
+         {
+          "name": "label",
+          "value": "AC-01_ODP[03]",
+          "class": "sp800-53a"
+         }
+        ],
+        "select": {
+         "how-many": "one-or-more",
+         "choice": [
+          "organization-level",
+          "mission/business process-level",
+          "system-level"
+         ]
+        }
+       },
+       {
+        "id": "ac-01_odp.04",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "ac-1_prm_3"
+         },
+         {
+          "name": "label",
+          "value": "AC-01_ODP[04]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "official",
+        "guidelines": [
+         {
+          "prose": "an official to manage the access control policy and procedures is defined;"
+         }
+        ]
+       },
+       {
+        "id": "ac-01_odp.05",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "ac-1_prm_4"
+         },
+         {
+          "name": "label",
+          "value": "AC-01_ODP[05]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "frequency",
+        "guidelines": [
+         {
+          "prose": "the frequency at which the current access control policy is reviewed and updated is defined;"
+         }
+        ]
+       },
+       {
+        "id": "ac-01_odp.06",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "ac-1_prm_5"
+         },
+         {
+          "name": "label",
+          "value": "AC-01_ODP[06]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "events",
+        "guidelines": [
+         {
+          "prose": "events that would require the current access control policy to be reviewed and updated are defined;"
+         }
+        ]
+       },
+       {
+        "id": "ac-01_odp.07",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "ac-1_prm_6"
+         },
+         {
+          "name": "label",
+          "value": "AC-01_ODP[07]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "frequency",
+        "guidelines": [
+         {
+          "prose": "the frequency at which the current access control procedures are reviewed and updated is defined;"
+         }
+        ]
+       },
+       {
+        "id": "ac-01_odp.08",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "ac-1_prm_7"
+         },
+         {
+          "name": "label",
+          "value": "AC-01_ODP[08]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "events",
+        "guidelines": [
+         {
+          "prose": "events that would require procedures to be reviewed and updated are defined;"
+         }
+        ]
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "AC-01",
+        "class": "zero-padded"
+       },
+       {
+        "name": "label",
+        "value": "AC-1"
+       },
+       {
+        "name": "label",
+        "value": "AC-01",
+        "class": "sp800-53a"
+       },
+       {
+        "name": "sort-id",
+        "value": "ac-01"
+       },
+       {
+        "name": "implementation-level",
+        "ns": "http://csrc.nist.gov/ns/rmf",
+        "value": "organization"
+       },
+       {
+        "name": "contributes-to-assurance",
+        "ns": "http://csrc.nist.gov/ns/rmf",
+        "value": "true"
+       }
+      ],
+      "parts": [
+       {
+        "id": "ac-1_smt",
+        "name": "statement",
+        "parts": [
+         {
+          "id": "ac-1_smt.a",
+          "name": "item",
+          "props": [
+           {
+            "name": "label",
+            "value": "a."
+           }
+          ],
+          "prose": "Develop, document, and disseminate to {{ insert: param, ac-1_prm_1 }}:",
+          "parts": [
+           {
+            "id": "ac-1_smt.a.1",
+            "name": "item",
+            "props": [
+             {
+              "name": "label",
+              "value": "1."
+             }
+            ],
+            "prose": "{{ insert: param, ac-01_odp.03 }} access control policy that:",
+            "parts": [
+             {
+              "id": "ac-1_smt.a.1.a",
+              "name": "item",
+              "props": [
+               {
+                "name": "label",
+                "value": "(a)"
+               }
+              ],
+              "prose": "Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and"
+             },
+             {
+              "id": "ac-1_smt.a.1.b",
+              "name": "item",
+              "props": [
+               {
+                "name": "label",
+                "value": "(b)"
+               }
+              ],
+              "prose": "Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and"
+             }
+            ]
+           },
+           {
+            "id": "ac-1_smt.a.2",
+            "name": "item",
+            "props": [
+             {
+              "name": "label",
+              "value": "2."
+             }
+            ],
+            "prose": "Procedures to facilitate the implementation of the access control policy and the associated access controls;"
+           }
+          ]
+         },
+         {
+          "id": "ac-1_smt.b",
+          "name": "item",
+          "props": [
+           {
+            "name": "label",
+            "value": "b."
+           }
+          ],
+          "prose": "Designate an {{ insert: param, ac-01_odp.04 }} to manage the development, documentation, and dissemination of the access control policy and procedures; and"
+         },
+         {
+          "id": "ac-1_smt.c",
+          "name": "item",
+          "props": [
+           {
+            "name": "label",
+            "value": "c."
+           }
+          ],
+          "prose": "Review and update the current access control:",
+          "parts": [
+           {
+            "id": "ac-1_smt.c.1",
+            "name": "item",
+            "props": [
+             {
+              "name": "label",
+              "value": "1."
+             }
+            ],
+            "prose": "Policy {{ insert: param, ac-01_odp.05 }} and following {{ insert: param, ac-01_odp.06 }} ; and"
+           },
+           {
+            "id": "ac-1_smt.c.2",
+            "name": "item",
+            "props": [
+             {
+              "name": "label",
+              "value": "2."
+             }
+            ],
+            "prose": "Procedures {{ insert: param, ac-01_odp.07 }} and following {{ insert: param, ac-01_odp.08 }}."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "ac-1_obj",
+        "name": "assessment-objective",
+        "props": [
+         {
+          "name": "label",
+          "value": "AC-01",
+          "class": "sp800-53a"
+         }
+        ],
+        "parts": [
+         {
+          "id": "ac-1_obj.a",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "AC-01a.",
+            "class": "sp800-53a"
+           }
+          ],
+          "parts": [
+           {
+            "id": "ac-1_obj.a-1",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-01a.[01]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "an access control policy is developed and documented;",
+            "links": [
+             {
+              "href": "#ac-1_smt.a",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "ac-1_obj.a-2",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-01a.[02]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "the access control policy is disseminated to {{ insert: param, ac-01_odp.01 }};",
+            "links": [
+             {
+              "href": "#ac-1_smt.a",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "ac-1_obj.a-3",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-01a.[03]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "access control procedures to facilitate the implementation of the access control policy and associated controls are developed and documented;",
+            "links": [
+             {
+              "href": "#ac-1_smt.a",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "ac-1_obj.a-4",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-01a.[04]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "the access control procedures are disseminated to {{ insert: param, ac-01_odp.02 }};",
+            "links": [
+             {
+              "href": "#ac-1_smt.a",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "ac-1_obj.a.1",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-01a.01",
+              "class": "sp800-53a"
+             }
+            ],
+            "parts": [
+             {
+              "id": "ac-1_obj.a.1.a",
+              "name": "assessment-objective",
+              "props": [
+               {
+                "name": "label",
+                "value": "AC-01a.01(a)",
+                "class": "sp800-53a"
+               }
+              ],
+              "parts": [
+               {
+                "id": "ac-1_obj.a.1.a-1",
+                "name": "assessment-objective",
+                "props": [
+                 {
+                  "name": "label",
+                  "value": "AC-01a.01(a)[01]",
+                  "class": "sp800-53a"
+                 }
+                ],
+                "prose": "the {{ insert: param, ac-01_odp.03 }} access control policy addresses purpose;",
+                "links": [
+                 {
+                  "href": "#ac-1_smt.a.1.a",
+                  "rel": "assessment-for"
+                 }
+                ]
+               },
+               {
+                "id": "ac-1_obj.a.1.a-2",
+                "name": "assessment-objective",
+                "props": [
+                 {
+                  "name": "label",
+                  "value": "AC-01a.01(a)[02]",
+                  "class": "sp800-53a"
+                 }
+                ],
+                "prose": "the {{ insert: param, ac-01_odp.03 }} access control policy addresses scope;",
+                "links": [
+                 {
+                  "href": "#ac-1_smt.a.1.a",
+                  "rel": "assessment-for"
+                 }
+                ]
+               },
+               {
+                "id": "ac-1_obj.a.1.a-3",
+                "name": "assessment-objective",
+                "props": [
+                 {
+                  "name": "label",
+                  "value": "AC-01a.01(a)[03]",
+                  "class": "sp800-53a"
+                 }
+                ],
+                "prose": "the {{ insert: param, ac-01_odp.03 }} access control policy addresses roles;",
+                "links": [
+                 {
+                  "href": "#ac-1_smt.a.1.a",
+                  "rel": "assessment-for"
+                 }
+                ]
+               },
+               {
+                "id": "ac-1_obj.a.1.a-4",
+                "name": "assessment-objective",
+                "props": [
+                 {
+                  "name": "label",
+                  "value": "AC-01a.01(a)[04]",
+                  "class": "sp800-53a"
+                 }
+                ],
+                "prose": "the {{ insert: param, ac-01_odp.03 }} access control policy addresses responsibilities;",
+                "links": [
+                 {
+                  "href": "#ac-1_smt.a.1.a",
+                  "rel": "assessment-for"
+                 }
+                ]
+               },
+               {
+                "id": "ac-1_obj.a.1.a-5",
+                "name": "assessment-objective",
+                "props": [
+                 {
+                  "name": "label",
+                  "value": "AC-01a.01(a)[05]",
+                  "class": "sp800-53a"
+                 }
+                ],
+                "prose": "the {{ insert: param, ac-01_odp.03 }} access control policy addresses management commitment;",
+                "links": [
+                 {
+                  "href": "#ac-1_smt.a.1.a",
+                  "rel": "assessment-for"
+                 }
+                ]
+               },
+               {
+                "id": "ac-1_obj.a.1.a-6",
+                "name": "assessment-objective",
+                "props": [
+                 {
+                  "name": "label",
+                  "value": "AC-01a.01(a)[06]",
+                  "class": "sp800-53a"
+                 }
+                ],
+                "prose": "the {{ insert: param, ac-01_odp.03 }} access control policy addresses coordination among organizational entities;",
+                "links": [
+                 {
+                  "href": "#ac-1_smt.a.1.a",
+                  "rel": "assessment-for"
+                 }
+                ]
+               },
+               {
+                "id": "ac-1_obj.a.1.a-7",
+                "name": "assessment-objective",
+                "props": [
+                 {
+                  "name": "label",
+                  "value": "AC-01a.01(a)[07]",
+                  "class": "sp800-53a"
+                 }
+                ],
+                "prose": "the {{ insert: param, ac-01_odp.03 }} access control policy addresses compliance;",
+                "links": [
+                 {
+                  "href": "#ac-1_smt.a.1.a",
+                  "rel": "assessment-for"
+                 }
+                ]
+               }
+              ],
+              "links": [
+               {
+                "href": "#ac-1_smt.a.1.a",
+                "rel": "assessment-for"
+               }
+              ]
+             },
+             {
+              "id": "ac-1_obj.a.1.b",
+              "name": "assessment-objective",
+              "props": [
+               {
+                "name": "label",
+                "value": "AC-01a.01(b)",
+                "class": "sp800-53a"
+               }
+              ],
+              "prose": "the {{ insert: param, ac-01_odp.03 }} access control policy is consistent with applicable laws, Executive Orders, directives, regulations, policies, standards, and guidelines;",
+              "links": [
+               {
+                "href": "#ac-1_smt.a.1.b",
+                "rel": "assessment-for"
+               }
+              ]
+             }
+            ],
+            "links": [
+             {
+              "href": "#ac-1_smt.a.1",
+              "rel": "assessment-for"
+             }
+            ]
+           }
+          ],
+          "links": [
+           {
+            "href": "#ac-1_smt.a",
+            "rel": "assessment-for"
+           }
+          ]
+         },
+         {
+          "id": "ac-1_obj.b",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "AC-01b.",
+            "class": "sp800-53a"
+           }
+          ],
+          "prose": "the {{ insert: param, ac-01_odp.04 }} is designated to manage the development, documentation, and dissemination of the access control policy and procedures;",
+          "links": [
+           {
+            "href": "#ac-1_smt.b",
+            "rel": "assessment-for"
+           }
+          ]
+         },
+         {
+          "id": "ac-1_obj.c",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "AC-01c.",
+            "class": "sp800-53a"
+           }
+          ],
+          "parts": [
+           {
+            "id": "ac-1_obj.c.1",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-01c.01",
+              "class": "sp800-53a"
+             }
+            ],
+            "parts": [
+             {
+              "id": "ac-1_obj.c.1-1",
+              "name": "assessment-objective",
+              "props": [
+               {
+                "name": "label",
+                "value": "AC-01c.01[01]",
+                "class": "sp800-53a"
+               }
+              ],
+              "prose": "the current access control policy is reviewed and updated {{ insert: param, ac-01_odp.05 }};",
+              "links": [
+               {
+                "href": "#ac-1_smt.c.1",
+                "rel": "assessment-for"
+               }
+              ]
+             },
+             {
+              "id": "ac-1_obj.c.1-2",
+              "name": "assessment-objective",
+              "props": [
+               {
+                "name": "label",
+                "value": "AC-01c.01[02]",
+                "class": "sp800-53a"
+               }
+              ],
+              "prose": "the current access control policy is reviewed and updated following {{ insert: param, ac-01_odp.06 }};",
+              "links": [
+               {
+                "href": "#ac-1_smt.c.1",
+                "rel": "assessment-for"
+               }
+              ]
+             }
+            ],
+            "links": [
+             {
+              "href": "#ac-1_smt.c.1",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "ac-1_obj.c.2",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-01c.02",
+              "class": "sp800-53a"
+             }
+            ],
+            "parts": [
+             {
+              "id": "ac-1_obj.c.2-1",
+              "name": "assessment-objective",
+              "props": [
+               {
+                "name": "label",
+                "value": "AC-01c.02[01]",
+                "class": "sp800-53a"
+               }
+              ],
+              "prose": "the current access control procedures are reviewed and updated {{ insert: param, ac-01_odp.07 }};",
+              "links": [
+               {
+                "href": "#ac-1_smt.c.2",
+                "rel": "assessment-for"
+               }
+              ]
+             },
+             {
+              "id": "ac-1_obj.c.2-2",
+              "name": "assessment-objective",
+              "props": [
+               {
+                "name": "label",
+                "value": "AC-01c.02[02]",
+                "class": "sp800-53a"
+               }
+              ],
+              "prose": "the current access control procedures are reviewed and updated following {{ insert: param, ac-01_odp.08 }}.",
+              "links": [
+               {
+                "href": "#ac-1_smt.c.2",
+                "rel": "assessment-for"
+               }
+              ]
+             }
+            ],
+            "links": [
+             {
+              "href": "#ac-1_smt.c.2",
+              "rel": "assessment-for"
+             }
+            ]
+           }
+          ],
+          "links": [
+           {
+            "href": "#ac-1_smt.c",
+            "rel": "assessment-for"
+           }
+          ]
+         }
+        ],
+        "links": [
+         {
+          "href": "#ac-1_smt",
+          "rel": "assessment-for"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "ac-2",
+      "class": "SP800-53",
+      "title": "Account Management",
+      "params": [
+       {
+        "id": "ac-02_odp.01",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "ac-2_prm_1"
+         },
+         {
+          "name": "label",
+          "value": "AC-02_ODP[01]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "prerequisites and criteria",
+        "guidelines": [
+         {
+          "prose": "prerequisites and criteria for group and role membership are defined;"
+         }
+        ]
+       },
+       {
+        "id": "ac-02_odp.02",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "ac-2_prm_2"
+         },
+         {
+          "name": "label",
+          "value": "AC-02_ODP[02]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "attributes (as required)",
+        "guidelines": [
+         {
+          "prose": "attributes (as required) for each account are defined;"
+         }
+        ]
+       },
+       {
+        "id": "ac-02_odp.03",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "ac-2_prm_3"
+         },
+         {
+          "name": "label",
+          "value": "AC-02_ODP[03]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "personnel or roles",
+        "guidelines": [
+         {
+          "prose": "personnel or roles required to approve requests to create accounts is/are defined;"
+         }
+        ]
+       },
+       {
+        "id": "ac-02_odp.04",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "ac-2_prm_4"
+         },
+         {
+          "name": "label",
+          "value": "AC-02_ODP[04]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "policy, procedures, prerequisites, and criteria",
+        "guidelines": [
+         {
+          "prose": "policy, procedures, prerequisites, and criteria for account creation, enabling, modification, disabling, and removal are defined;"
+         }
+        ]
+       },
+       {
+        "id": "ac-02_odp.05",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "ac-2_prm_5"
+         },
+         {
+          "name": "label",
+          "value": "AC-02_ODP[05]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "personnel or roles",
+        "guidelines": [
+         {
+          "prose": "personnel or roles to be notified is/are defined;"
+         }
+        ]
+       },
+       {
+        "id": "ac-02_odp.06",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "ac-2_prm_6"
+         },
+         {
+          "name": "label",
+          "value": "AC-02_ODP[06]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "time period",
+        "guidelines": [
+         {
+          "prose": "time period within which to notify account managers when accounts are no longer required is defined;"
+         }
+        ]
+       },
+       {
+        "id": "ac-02_odp.07",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "ac-2_prm_7"
+         },
+         {
+          "name": "label",
+          "value": "AC-02_ODP[07]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "time period",
+        "guidelines": [
+         {
+          "prose": "time period within which to notify account managers when users are terminated or transferred is defined; "
+         }
+        ]
+       },
+       {
+        "id": "ac-02_odp.08",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "ac-2_prm_8"
+         },
+         {
+          "name": "label",
+          "value": "AC-02_ODP[08]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "time period",
+        "guidelines": [
+         {
+          "prose": "time period within which to notify account managers when system usage or the need to know changes for an individual is defined;"
+         }
+        ]
+       },
+       {
+        "id": "ac-02_odp.09",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "ac-2_prm_9"
+         },
+         {
+          "name": "label",
+          "value": "AC-02_ODP[09]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "attributes (as required)",
+        "guidelines": [
+         {
+          "prose": "attributes needed to authorize system access (as required) are defined;"
+         }
+        ]
+       },
+       {
+        "id": "ac-02_odp.10",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "ac-2_prm_10"
+         },
+         {
+          "name": "label",
+          "value": "AC-02_ODP[10]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "frequency",
+        "guidelines": [
+         {
+          "prose": "the frequency of account review is defined;"
+         }
+        ]
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "AC-02",
+        "class": "zero-padded"
+       },
+       {
+        "name": "label",
+        "value": "AC-2"
+       },
+       {
+        "name": "label",
+        "value": "AC-02",
+        "class": "sp800-53a"
+       },
+       {
+        "name": "sort-id",
+        "value": "ac-02"
+       },
+       {
+        "name": "implementation-level",
+        "ns": "http://csrc.nist.gov/ns/rmf",
+        "value": "organization"
+       }
+      ],
+      "parts": [
+       {
+        "id": "ac-2_smt",
+        "name": "statement",
+        "parts": [
+         {
+          "id": "ac-2_smt.a",
+          "name": "item",
+          "props": [
+           {
+            "name": "label",
+            "value": "a."
+           }
+          ],
+          "prose": "Define and document the types of accounts allowed and specifically prohibited for use within the system;"
+         },
+         {
+          "id": "ac-2_smt.b",
+          "name": "item",
+          "props": [
+           {
+            "name": "label",
+            "value": "b."
+           }
+          ],
+          "prose": "Assign account managers;"
+         },
+         {
+          "id": "ac-2_smt.c",
+          "name": "item",
+          "props": [
+           {
+            "name": "label",
+            "value": "c."
+           }
+          ],
+          "prose": "Require {{ insert: param, ac-02_odp.01 }} for group and role membership;"
+         },
+         {
+          "id": "ac-2_smt.d",
+          "name": "item",
+          "props": [
+           {
+            "name": "label",
+            "value": "d."
+           }
+          ],
+          "prose": "Specify:",
+          "parts": [
+           {
+            "id": "ac-2_smt.d.1",
+            "name": "item",
+            "props": [
+             {
+              "name": "label",
+              "value": "1."
+             }
+            ],
+            "prose": "Authorized users of the system;"
+           },
+           {
+            "id": "ac-2_smt.d.2",
+            "name": "item",
+            "props": [
+             {
+              "name": "label",
+              "value": "2."
+             }
+            ],
+            "prose": "Group and role membership; and"
+           },
+           {
+            "id": "ac-2_smt.d.3",
+            "name": "item",
+            "props": [
+             {
+              "name": "label",
+              "value": "3."
+             }
+            ],
+            "prose": "Access authorizations (i.e., privileges) and {{ insert: param, ac-02_odp.02 }} for each account;"
+           }
+          ]
+         },
+         {
+          "id": "ac-2_smt.e",
+          "name": "item",
+          "props": [
+           {
+            "name": "label",
+            "value": "e."
+           }
+          ],
+          "prose": "Require approvals by {{ insert: param, ac-02_odp.03 }} for requests to create accounts;"
+         },
+         {
+          "id": "ac-2_smt.f",
+          "name": "item",
+          "props": [
+           {
+            "name": "label",
+            "value": "f."
+           }
+          ],
+          "prose": "Create, enable, modify, disable, and remove accounts in accordance with {{ insert: param, ac-02_odp.04 }};"
+         },
+         {
+          "id": "ac-2_smt.g",
+          "name": "item",
+          "props": [
+           {
+            "name": "label",
+            "value": "g."
+           }
+          ],
+          "prose": "Monitor the use of accounts;"
+         },
+         {
+          "id": "ac-2_smt.h",
+          "name": "item",
+          "props": [
+           {
+            "name": "label",
+            "value": "h."
+           }
+          ],
+          "prose": "Notify account managers and {{ insert: param, ac-02_odp.05 }} within:",
+          "parts": [
+           {
+            "id": "ac-2_smt.h.1",
+            "name": "item",
+            "props": [
+             {
+              "name": "label",
+              "value": "1."
+             }
+            ],
+            "prose": "{{ insert: param, ac-02_odp.06 }} when accounts are no longer required;"
+           },
+           {
+            "id": "ac-2_smt.h.2",
+            "name": "item",
+            "props": [
+             {
+              "name": "label",
+              "value": "2."
+             }
+            ],
+            "prose": "{{ insert: param, ac-02_odp.07 }} when users are terminated or transferred; and"
+           },
+           {
+            "id": "ac-2_smt.h.3",
+            "name": "item",
+            "props": [
+             {
+              "name": "label",
+              "value": "3."
+             }
+            ],
+            "prose": "{{ insert: param, ac-02_odp.08 }} when system usage or need-to-know changes for an individual;"
+           }
+          ]
+         },
+         {
+          "id": "ac-2_smt.i",
+          "name": "item",
+          "props": [
+           {
+            "name": "label",
+            "value": "i."
+           }
+          ],
+          "prose": "Authorize access to the system based on:",
+          "parts": [
+           {
+            "id": "ac-2_smt.i.1",
+            "name": "item",
+            "props": [
+             {
+              "name": "label",
+              "value": "1."
+             }
+            ],
+            "prose": "A valid access authorization;"
+           },
+           {
+            "id": "ac-2_smt.i.2",
+            "name": "item",
+            "props": [
+             {
+              "name": "label",
+              "value": "2."
+             }
+            ],
+            "prose": "Intended system usage; and"
+           },
+           {
+            "id": "ac-2_smt.i.3",
+            "name": "item",
+            "props": [
+             {
+              "name": "label",
+              "value": "3."
+             }
+            ],
+            "prose": "{{ insert: param, ac-02_odp.09 }};"
+           }
+          ]
+         },
+         {
+          "id": "ac-2_smt.j",
+          "name": "item",
+          "props": [
+           {
+            "name": "label",
+            "value": "j."
+           }
+          ],
+          "prose": "Review accounts for compliance with account management requirements {{ insert: param, ac-02_odp.10 }};"
+         },
+         {
+          "id": "ac-2_smt.k",
+          "name": "item",
+          "props": [
+           {
+            "name": "label",
+            "value": "k."
+           }
+          ],
+          "prose": "Establish and implement a process for changing shared or group account authenticators (if deployed) when individuals are removed from the group; and"
+         },
+         {
+          "id": "ac-2_smt.l",
+          "name": "item",
+          "props": [
+           {
+            "name": "label",
+            "value": "l."
+           }
+          ],
+          "prose": "Align account management processes with personnel termination and transfer processes."
+         }
+        ]
+       },
+       {
+        "id": "ac-2_obj",
+        "name": "assessment-objective",
+        "props": [
+         {
+          "name": "label",
+          "value": "AC-02",
+          "class": "sp800-53a"
+         }
+        ],
+        "parts": [
+         {
+          "id": "ac-2_obj.a",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "AC-02a.",
+            "class": "sp800-53a"
+           }
+          ],
+          "parts": [
+           {
+            "id": "ac-2_obj.a-1",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-02a.[01]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "account types allowed for use within the system are defined and documented;",
+            "links": [
+             {
+              "href": "#ac-2_smt.a",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "ac-2_obj.a-2",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-02a.[02]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "account types specifically prohibited for use within the system are defined and documented;",
+            "links": [
+             {
+              "href": "#ac-2_smt.a",
+              "rel": "assessment-for"
+             }
+            ]
+           }
+          ],
+          "links": [
+           {
+            "href": "#ac-2_smt.a",
+            "rel": "assessment-for"
+           }
+          ]
+         },
+         {
+          "id": "ac-2_obj.b",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "AC-02b.",
+            "class": "sp800-53a"
+           }
+          ],
+          "prose": "account managers are assigned;",
+          "links": [
+           {
+            "href": "#ac-2_smt.b",
+            "rel": "assessment-for"
+           }
+          ]
+         },
+         {
+          "id": "ac-2_obj.c",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "AC-02c.",
+            "class": "sp800-53a"
+           }
+          ],
+          "prose": "{{ insert: param, ac-02_odp.01 }} for group and role membership are required;",
+          "links": [
+           {
+            "href": "#ac-2_smt.c",
+            "rel": "assessment-for"
+           }
+          ]
+         },
+         {
+          "id": "ac-2_obj.d",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "AC-02d.",
+            "class": "sp800-53a"
+           }
+          ],
+          "parts": [
+           {
+            "id": "ac-2_obj.d.1",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-02d.01",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "authorized users of the system are specified;",
+            "links": [
+             {
+              "href": "#ac-2_smt.d.1",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "ac-2_obj.d.2",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-02d.02",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "group and role membership are specified;",
+            "links": [
+             {
+              "href": "#ac-2_smt.d.2",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "ac-2_obj.d.3",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-02d.03",
+              "class": "sp800-53a"
+             }
+            ],
+            "parts": [
+             {
+              "id": "ac-2_obj.d.3-1",
+              "name": "assessment-objective",
+              "props": [
+               {
+                "name": "label",
+                "value": "AC-02d.03[01]",
+                "class": "sp800-53a"
+               }
+              ],
+              "prose": "access authorizations (i.e., privileges) are specified for each account;",
+              "links": [
+               {
+                "href": "#ac-2_smt.d.3",
+                "rel": "assessment-for"
+               }
+              ]
+             },
+             {
+              "id": "ac-2_obj.d.3-2",
+              "name": "assessment-objective",
+              "props": [
+               {
+                "name": "label",
+                "value": "AC-02d.03[02]",
+                "class": "sp800-53a"
+               }
+              ],
+              "prose": "{{ insert: param, ac-02_odp.02 }} are specified for each account;",
+              "links": [
+               {
+                "href": "#ac-2_smt.d.3",
+                "rel": "assessment-for"
+               }
+              ]
+             }
+            ],
+            "links": [
+             {
+              "href": "#ac-2_smt.d.3",
+              "rel": "assessment-for"
+             }
+            ]
+           }
+          ],
+          "links": [
+           {
+            "href": "#ac-2_smt.d",
+            "rel": "assessment-for"
+           }
+          ]
+         },
+         {
+          "id": "ac-2_obj.e",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "AC-02e.",
+            "class": "sp800-53a"
+           }
+          ],
+          "prose": "approvals are required by {{ insert: param, ac-02_odp.03 }} for requests to create accounts;",
+          "links": [
+           {
+            "href": "#ac-2_smt.e",
+            "rel": "assessment-for"
+           }
+          ]
+         },
+         {
+          "id": "ac-2_obj.f",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "AC-02f.",
+            "class": "sp800-53a"
+           }
+          ],
+          "parts": [
+           {
+            "id": "ac-2_obj.f-1",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-02f.[01]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "accounts are created in accordance with {{ insert: param, ac-02_odp.04 }};",
+            "links": [
+             {
+              "href": "#ac-2_smt.f",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "ac-2_obj.f-2",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-02f.[02]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "accounts are enabled in accordance with {{ insert: param, ac-02_odp.04 }};",
+            "links": [
+             {
+              "href": "#ac-2_smt.f",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "ac-2_obj.f-3",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-02f.[03]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "accounts are modified in accordance with {{ insert: param, ac-02_odp.04 }};",
+            "links": [
+             {
+              "href": "#ac-2_smt.f",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "ac-2_obj.f-4",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-02f.[04]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "accounts are disabled in accordance with {{ insert: param, ac-02_odp.04 }};",
+            "links": [
+             {
+              "href": "#ac-2_smt.f",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "ac-2_obj.f-5",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-02f.[05]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "accounts are removed in accordance with {{ insert: param, ac-02_odp.04 }};",
+            "links": [
+             {
+              "href": "#ac-2_smt.f",
+              "rel": "assessment-for"
+             }
+            ]
+           }
+          ],
+          "links": [
+           {
+            "href": "#ac-2_smt.f",
+            "rel": "assessment-for"
+           }
+          ]
+         },
+         {
+          "id": "ac-2_obj.g",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "AC-02g.",
+            "class": "sp800-53a"
+           }
+          ],
+          "prose": "the use of accounts is monitored; ",
+          "links": [
+           {
+            "href": "#ac-2_smt.g",
+            "rel": "assessment-for"
+           }
+          ]
+         },
+         {
+          "id": "ac-2_obj.h",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "AC-02h.",
+            "class": "sp800-53a"
+           }
+          ],
+          "parts": [
+           {
+            "id": "ac-2_obj.h.1",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-02h.01",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "account managers and {{ insert: param, ac-02_odp.05 }} are notified within {{ insert: param, ac-02_odp.06 }} when accounts are no longer required;",
+            "links": [
+             {
+              "href": "#ac-2_smt.h.1",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "ac-2_obj.h.2",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-02h.02",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "account managers and {{ insert: param, ac-02_odp.05 }} are notified within {{ insert: param, ac-02_odp.07 }} when users are terminated or transferred;",
+            "links": [
+             {
+              "href": "#ac-2_smt.h.2",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "ac-2_obj.h.3",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-02h.03",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "account managers and {{ insert: param, ac-02_odp.05 }} are notified within {{ insert: param, ac-02_odp.08 }} when system usage or the need to know changes for an individual;",
+            "links": [
+             {
+              "href": "#ac-2_smt.h.3",
+              "rel": "assessment-for"
+             }
+            ]
+           }
+          ],
+          "links": [
+           {
+            "href": "#ac-2_smt.h",
+            "rel": "assessment-for"
+           }
+          ]
+         },
+         {
+          "id": "ac-2_obj.i",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "AC-02i.",
+            "class": "sp800-53a"
+           }
+          ],
+          "parts": [
+           {
+            "id": "ac-2_obj.i.1",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-02i.01",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "access to the system is authorized based on a valid access authorization;",
+            "links": [
+             {
+              "href": "#ac-2_smt.i.1",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "ac-2_obj.i.2",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-02i.02",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "access to the system is authorized based on intended system usage;",
+            "links": [
+             {
+              "href": "#ac-2_smt.i.2",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "ac-2_obj.i.3",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-02i.03",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "access to the system is authorized based on {{ insert: param, ac-02_odp.09 }};",
+            "links": [
+             {
+              "href": "#ac-2_smt.i.3",
+              "rel": "assessment-for"
+             }
+            ]
+           }
+          ],
+          "links": [
+           {
+            "href": "#ac-2_smt.i",
+            "rel": "assessment-for"
+           }
+          ]
+         },
+         {
+          "id": "ac-2_obj.j",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "AC-02j.",
+            "class": "sp800-53a"
+           }
+          ],
+          "prose": "accounts are reviewed for compliance with account management requirements {{ insert: param, ac-02_odp.10 }};",
+          "links": [
+           {
+            "href": "#ac-2_smt.j",
+            "rel": "assessment-for"
+           }
+          ]
+         },
+         {
+          "id": "ac-2_obj.k",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "AC-02k.",
+            "class": "sp800-53a"
+           }
+          ],
+          "parts": [
+           {
+            "id": "ac-2_obj.k-1",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-02k.[01]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "a process is established for changing shared or group account authenticators (if deployed) when individuals are removed from the group;",
+            "links": [
+             {
+              "href": "#ac-2_smt.k",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "ac-2_obj.k-2",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-02k.[02]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "a process is implemented for changing shared or group account authenticators (if deployed) when individuals are removed from the group;",
+            "links": [
+             {
+              "href": "#ac-2_smt.k",
+              "rel": "assessment-for"
+             }
+            ]
+           }
+          ],
+          "links": [
+           {
+            "href": "#ac-2_smt.k",
+            "rel": "assessment-for"
+           }
+          ]
+         },
+         {
+          "id": "ac-2_obj.l",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "AC-02l.",
+            "class": "sp800-53a"
+           }
+          ],
+          "parts": [
+           {
+            "id": "ac-2_obj.l-1",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-02l.[01]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "account management processes are aligned with personnel termination processes;",
+            "links": [
+             {
+              "href": "#ac-2_smt.l",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "ac-2_obj.l-2",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AC-02l.[02]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "account management processes are aligned with personnel transfer processes.",
+            "links": [
+             {
+              "href": "#ac-2_smt.l",
+              "rel": "assessment-for"
+             }
+            ]
+           }
+          ],
+          "links": [
+           {
+            "href": "#ac-2_smt.l",
+            "rel": "assessment-for"
+           }
+          ]
+         }
+        ],
+        "links": [
+         {
+          "href": "#ac-2_smt",
+          "rel": "assessment-for"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "au",
+    "class": "family",
+    "title": "Audit and Accountability",
+    "controls": [
+     {
+      "id": "au-1",
+      "class": "SP800-53",
+      "title": "Policy and Procedures",
+      "params": [
+       {
+        "id": "au-1_prm_1",
+        "props": [
+         {
+          "name": "aggregates",
+          "ns": "http://csrc.nist.gov/ns/rmf",
+          "value": "au-01_odp.01"
+         },
+         {
+          "name": "aggregates",
+          "ns": "http://csrc.nist.gov/ns/rmf",
+          "value": "au-01_odp.02"
+         }
+        ],
+        "label": "organization-defined personnel or roles"
+       },
+       {
+        "id": "au-01_odp.01",
+        "props": [
+         {
+          "name": "label",
+          "value": "AU-01_ODP[01]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "personnel or roles",
+        "guidelines": [
+         {
+          "prose": "personnel or roles to whom the audit and accountability policy is to be disseminated is/are defined;"
+         }
+        ]
+       },
+       {
+        "id": "au-01_odp.02",
+        "props": [
+         {
+          "name": "label",
+          "value": "AU-01_ODP[02]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "personnel or roles",
+        "guidelines": [
+         {
+          "prose": "personnel or roles to whom the audit and accountability procedures are to be disseminated is/are defined;"
+         }
+        ]
+       },
+       {
+        "id": "au-01_odp.03",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "au-1_prm_2"
+         },
+         {
+          "name": "label",
+          "value": "AU-01_ODP[03]",
+          "class": "sp800-53a"
+         }
+        ],
+        "select": {
+         "how-many": "one-or-more",
+         "choice": [
+          "organization-level",
+          "mission/business process-level",
+          "system-level"
+         ]
+        }
+       },
+       {
+        "id": "au-01_odp.04",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "au-1_prm_3"
+         },
+         {
+          "name": "label",
+          "value": "AU-01_ODP[04]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "official",
+        "guidelines": [
+         {
+          "prose": "an official to manage the audit and accountability policy and procedures is defined;"
+         }
+        ]
+       },
+       {
+        "id": "au-01_odp.05",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "au-1_prm_4"
+         },
+         {
+          "name": "label",
+          "value": "AU-01_ODP[05]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "frequency",
+        "guidelines": [
+         {
+          "prose": "the frequency at which the current audit and accountability policy is reviewed and updated is defined;"
+         }
+        ]
+       },
+       {
+        "id": "au-01_odp.06",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "au-1_prm_5"
+         },
+         {
+          "name": "label",
+          "value": "AU-01_ODP[06]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "events",
+        "guidelines": [
+         {
+          "prose": "events that would require the current audit and accountability policy to be reviewed and updated are defined;"
+         }
+        ]
+       },
+       {
+        "id": "au-01_odp.07",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "au-1_prm_6"
+         },
+         {
+          "name": "label",
+          "value": "AU-01_ODP[07]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "frequency",
+        "guidelines": [
+         {
+          "prose": "the frequency at which the current audit and accountability procedures are reviewed and updated is defined;"
+         }
+        ]
+       },
+       {
+        "id": "au-01_odp.08",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "au-1_prm_7"
+         },
+         {
+          "name": "label",
+          "value": "AU-01_ODP[08]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "events",
+        "guidelines": [
+         {
+          "prose": "events that would require audit and accountability procedures to be reviewed and updated are defined;"
+         }
+        ]
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "AU-01",
+        "class": "zero-padded"
+       },
+       {
+        "name": "label",
+        "value": "AU-1"
+       },
+       {
+        "name": "label",
+        "value": "AU-01",
+        "class": "sp800-53a"
+       },
+       {
+        "name": "sort-id",
+        "value": "au-01"
+       },
+       {
+        "name": "implementation-level",
+        "ns": "http://csrc.nist.gov/ns/rmf",
+        "value": "organization"
+       },
+       {
+        "name": "contributes-to-assurance",
+        "ns": "http://csrc.nist.gov/ns/rmf",
+        "value": "true"
+       }
+      ],
+      "parts": [
+       {
+        "id": "au-1_smt",
+        "name": "statement",
+        "parts": [
+         {
+          "id": "au-1_smt.a",
+          "name": "item",
+          "props": [
+           {
+            "name": "label",
+            "value": "a."
+           }
+          ],
+          "prose": "Develop, document, and disseminate to {{ insert: param, au-1_prm_1 }}:",
+          "parts": [
+           {
+            "id": "au-1_smt.a.1",
+            "name": "item",
+            "props": [
+             {
+              "name": "label",
+              "value": "1."
+             }
+            ],
+            "prose": "{{ insert: param, au-01_odp.03 }} audit and accountability policy that:",
+            "parts": [
+             {
+              "id": "au-1_smt.a.1.a",
+              "name": "item",
+              "props": [
+               {
+                "name": "label",
+                "value": "(a)"
+               }
+              ],
+              "prose": "Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and"
+             },
+             {
+              "id": "au-1_smt.a.1.b",
+              "name": "item",
+              "props": [
+               {
+                "name": "label",
+                "value": "(b)"
+               }
+              ],
+              "prose": "Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and"
+             }
+            ]
+           },
+           {
+            "id": "au-1_smt.a.2",
+            "name": "item",
+            "props": [
+             {
+              "name": "label",
+              "value": "2."
+             }
+            ],
+            "prose": "Procedures to facilitate the implementation of the audit and accountability policy and the associated audit and accountability controls;"
+           }
+          ]
+         },
+         {
+          "id": "au-1_smt.b",
+          "name": "item",
+          "props": [
+           {
+            "name": "label",
+            "value": "b."
+           }
+          ],
+          "prose": "Designate an {{ insert: param, au-01_odp.04 }} to manage the development, documentation, and dissemination of the audit and accountability policy and procedures; and"
+         },
+         {
+          "id": "au-1_smt.c",
+          "name": "item",
+          "props": [
+           {
+            "name": "label",
+            "value": "c."
+           }
+          ],
+          "prose": "Review and update the current audit and accountability:",
+          "parts": [
+           {
+            "id": "au-1_smt.c.1",
+            "name": "item",
+            "props": [
+             {
+              "name": "label",
+              "value": "1."
+             }
+            ],
+            "prose": "Policy {{ insert: param, au-01_odp.05 }} and following {{ insert: param, au-01_odp.06 }} ; and"
+           },
+           {
+            "id": "au-1_smt.c.2",
+            "name": "item",
+            "props": [
+             {
+              "name": "label",
+              "value": "2."
+             }
+            ],
+            "prose": "Procedures {{ insert: param, au-01_odp.07 }} and following {{ insert: param, au-01_odp.08 }}."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "au-1_obj",
+        "name": "assessment-objective",
+        "props": [
+         {
+          "name": "label",
+          "value": "AU-01",
+          "class": "sp800-53a"
+         }
+        ],
+        "parts": [
+         {
+          "id": "au-1_obj.a",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "AU-01a.",
+            "class": "sp800-53a"
+           }
+          ],
+          "parts": [
+           {
+            "id": "au-1_obj.a-1",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AU-01a.[01]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "an audit and accountability policy is developed and documented;",
+            "links": [
+             {
+              "href": "#au-1_smt.a",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "au-1_obj.a-2",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AU-01a.[02]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "the audit and accountability policy is disseminated to {{ insert: param, au-01_odp.01 }};",
+            "links": [
+             {
+              "href": "#au-1_smt.a",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "au-1_obj.a-3",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AU-01a.[03]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "audit and accountability procedures to facilitate the implementation of the audit and accountability policy and associated audit and accountability controls are developed and documented;",
+            "links": [
+             {
+              "href": "#au-1_smt.a",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "au-1_obj.a-4",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AU-01a.[04]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "the audit and accountability procedures are disseminated to {{ insert: param, au-01_odp.02 }};",
+            "links": [
+             {
+              "href": "#au-1_smt.a",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "au-1_obj.a.1",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AU-01a.01",
+              "class": "sp800-53a"
+             }
+            ],
+            "parts": [
+             {
+              "id": "au-1_obj.a.1.a",
+              "name": "assessment-objective",
+              "props": [
+               {
+                "name": "label",
+                "value": "AU-01a.01(a)",
+                "class": "sp800-53a"
+               }
+              ],
+              "parts": [
+               {
+                "id": "au-1_obj.a.1.a-1",
+                "name": "assessment-objective",
+                "props": [
+                 {
+                  "name": "label",
+                  "value": "AU-01a.01(a)[01]",
+                  "class": "sp800-53a"
+                 }
+                ],
+                "prose": "the {{ insert: param, au-01_odp.03 }} of the audit and accountability policy addresses purpose;",
+                "links": [
+                 {
+                  "href": "#au-1_smt.a.1.a",
+                  "rel": "assessment-for"
+                 }
+                ]
+               },
+               {
+                "id": "au-1_obj.a.1.a-2",
+                "name": "assessment-objective",
+                "props": [
+                 {
+                  "name": "label",
+                  "value": "AU-01a.01(a)[02]",
+                  "class": "sp800-53a"
+                 }
+                ],
+                "prose": "the {{ insert: param, au-01_odp.03 }} of the audit and accountability policy addresses scope;",
+                "links": [
+                 {
+                  "href": "#au-1_smt.a.1.a",
+                  "rel": "assessment-for"
+                 }
+                ]
+               },
+               {
+                "id": "au-1_obj.a.1.a-3",
+                "name": "assessment-objective",
+                "props": [
+                 {
+                  "name": "label",
+                  "value": "AU-01a.01(a)[03]",
+                  "class": "sp800-53a"
+                 }
+                ],
+                "prose": "the {{ insert: param, au-01_odp.03 }} of the audit and accountability policy addresses roles;",
+                "links": [
+                 {
+                  "href": "#au-1_smt.a.1.a",
+                  "rel": "assessment-for"
+                 }
+                ]
+               },
+               {
+                "id": "au-1_obj.a.1.a-4",
+                "name": "assessment-objective",
+                "props": [
+                 {
+                  "name": "label",
+                  "value": "AU-01a.01(a)[04]",
+                  "class": "sp800-53a"
+                 }
+                ],
+                "prose": "the {{ insert: param, au-01_odp.03 }} of the audit and accountability policy addresses responsibilities;",
+                "links": [
+                 {
+                  "href": "#au-1_smt.a.1.a",
+                  "rel": "assessment-for"
+                 }
+                ]
+               },
+               {
+                "id": "au-1_obj.a.1.a-5",
+                "name": "assessment-objective",
+                "props": [
+                 {
+                  "name": "label",
+                  "value": "AU-01a.01(a)[05]",
+                  "class": "sp800-53a"
+                 }
+                ],
+                "prose": "the {{ insert: param, au-01_odp.03 }} of the audit and accountability policy addresses management commitment;",
+                "links": [
+                 {
+                  "href": "#au-1_smt.a.1.a",
+                  "rel": "assessment-for"
+                 }
+                ]
+               },
+               {
+                "id": "au-1_obj.a.1.a-6",
+                "name": "assessment-objective",
+                "props": [
+                 {
+                  "name": "label",
+                  "value": "AU-01a.01(a)[06]",
+                  "class": "sp800-53a"
+                 }
+                ],
+                "prose": "the {{ insert: param, au-01_odp.03 }} of the audit and accountability policy addresses coordination among organizational entities;",
+                "links": [
+                 {
+                  "href": "#au-1_smt.a.1.a",
+                  "rel": "assessment-for"
+                 }
+                ]
+               },
+               {
+                "id": "au-1_obj.a.1.a-7",
+                "name": "assessment-objective",
+                "props": [
+                 {
+                  "name": "label",
+                  "value": "AU-01a.01(a)[07]",
+                  "class": "sp800-53a"
+                 }
+                ],
+                "prose": "the {{ insert: param, au-01_odp.03 }} of the audit and accountability policy addresses compliance;",
+                "links": [
+                 {
+                  "href": "#au-1_smt.a.1.a",
+                  "rel": "assessment-for"
+                 }
+                ]
+               }
+              ],
+              "links": [
+               {
+                "href": "#au-1_smt.a.1.a",
+                "rel": "assessment-for"
+               }
+              ]
+             },
+             {
+              "id": "au-1_obj.a.1.b",
+              "name": "assessment-objective",
+              "props": [
+               {
+                "name": "label",
+                "value": "AU-01a.01(b)",
+                "class": "sp800-53a"
+               }
+              ],
+              "prose": "the {{ insert: param, au-01_odp.03 }} of the audit and accountability policy is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines;",
+              "links": [
+               {
+                "href": "#au-1_smt.a.1.b",
+                "rel": "assessment-for"
+               }
+              ]
+             }
+            ],
+            "links": [
+             {
+              "href": "#au-1_smt.a.1",
+              "rel": "assessment-for"
+             }
+            ]
+           }
+          ],
+          "links": [
+           {
+            "href": "#au-1_smt.a",
+            "rel": "assessment-for"
+           }
+          ]
+         },
+         {
+          "id": "au-1_obj.b",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "AU-01b.",
+            "class": "sp800-53a"
+           }
+          ],
+          "prose": "the {{ insert: param, au-01_odp.04 }} is designated to manage the development, documentation, and dissemination of the audit and accountability policy and procedures;",
+          "links": [
+           {
+            "href": "#au-1_smt.b",
+            "rel": "assessment-for"
+           }
+          ]
+         },
+         {
+          "id": "au-1_obj.c",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "AU-01c.",
+            "class": "sp800-53a"
+           }
+          ],
+          "parts": [
+           {
+            "id": "au-1_obj.c.1",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AU-01c.01",
+              "class": "sp800-53a"
+             }
+            ],
+            "parts": [
+             {
+              "id": "au-1_obj.c.1-1",
+              "name": "assessment-objective",
+              "props": [
+               {
+                "name": "label",
+                "value": "AU-01c.01[01]",
+                "class": "sp800-53a"
+               }
+              ],
+              "prose": "the current audit and accountability policy is reviewed and updated {{ insert: param, au-01_odp.05 }};",
+              "links": [
+               {
+                "href": "#au-1_smt.c.1",
+                "rel": "assessment-for"
+               }
+              ]
+             },
+             {
+              "id": "au-1_obj.c.1-2",
+              "name": "assessment-objective",
+              "props": [
+               {
+                "name": "label",
+                "value": "AU-01c.01[02]",
+                "class": "sp800-53a"
+               }
+              ],
+              "prose": "the current audit and accountability policy is reviewed and updated following {{ insert: param, au-01_odp.06 }};",
+              "links": [
+               {
+                "href": "#au-1_smt.c.1",
+                "rel": "assessment-for"
+               }
+              ]
+             }
+            ],
+            "links": [
+             {
+              "href": "#au-1_smt.c.1",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "au-1_obj.c.2",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "AU-01c.02",
+              "class": "sp800-53a"
+             }
+            ],
+            "parts": [
+             {
+              "id": "au-1_obj.c.2-1",
+              "name": "assessment-objective",
+              "props": [
+               {
+                "name": "label",
+                "value": "AU-01c.02[01]",
+                "class": "sp800-53a"
+               }
+              ],
+              "prose": "the current audit and accountability procedures are reviewed and updated {{ insert: param, au-01_odp.07 }};",
+              "links": [
+               {
+                "href": "#au-1_smt.c.2",
+                "rel": "assessment-for"
+               }
+              ]
+             },
+             {
+              "id": "au-1_obj.c.2-2",
+              "name": "assessment-objective",
+              "props": [
+               {
+                "name": "label",
+                "value": "AU-01c.02[02]",
+                "class": "sp800-53a"
+               }
+              ],
+              "prose": "the current audit and accountability procedures are reviewed and updated following {{ insert: param, au-01_odp.08 }}.",
+              "links": [
+               {
+                "href": "#au-1_smt.c.2",
+                "rel": "assessment-for"
+               }
+              ]
+             }
+            ],
+            "links": [
+             {
+              "href": "#au-1_smt.c.2",
+              "rel": "assessment-for"
+             }
+            ]
+           }
+          ],
+          "links": [
+           {
+            "href": "#au-1_smt.c",
+            "rel": "assessment-for"
+           }
+          ]
+         }
+        ],
+        "links": [
+         {
+          "href": "#au-1_smt",
+          "rel": "assessment-for"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "pm",
+    "class": "family",
+    "title": "Program Management",
+    "controls": [
+     {
+      "id": "pm-1",
+      "class": "SP800-53",
+      "title": "Information Security Program Plan",
+      "params": [
+       {
+        "id": "pm-01_odp.01",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "pm-1_prm_1"
+         },
+         {
+          "name": "label",
+          "value": "PM-01_ODP[01]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "frequency",
+        "guidelines": [
+         {
+          "prose": "the frequency at which to review and update the organization-wide information security program plan is defined;"
+         }
+        ]
+       },
+       {
+        "id": "pm-01_odp.02",
+        "props": [
+         {
+          "name": "alt-identifier",
+          "value": "pm-1_prm_2"
+         },
+         {
+          "name": "label",
+          "value": "PM-01_ODP[02]",
+          "class": "sp800-53a"
+         }
+        ],
+        "label": "events",
+        "guidelines": [
+         {
+          "prose": "events that trigger the review and update of the organization-wide information security program plan are defined;"
+         }
+        ]
+       }
+      ],
+      "props": [
+       {
+        "name": "label",
+        "value": "PM-01",
+        "class": "zero-padded"
+       },
+       {
+        "name": "label",
+        "value": "PM-1"
+       },
+       {
+        "name": "label",
+        "value": "PM-01",
+        "class": "sp800-53a"
+       },
+       {
+        "name": "sort-id",
+        "value": "pm-01"
+       },
+       {
+        "name": "implementation-level",
+        "ns": "http://csrc.nist.gov/ns/rmf",
+        "value": "organization"
+       }
+      ],
+      "parts": [
+       {
+        "id": "pm-1_smt",
+        "name": "statement",
+        "parts": [
+         {
+          "id": "pm-1_smt.a",
+          "name": "item",
+          "props": [
+           {
+            "name": "label",
+            "value": "a."
+           }
+          ],
+          "prose": "Develop and disseminate an organization-wide information security program plan that:",
+          "parts": [
+           {
+            "id": "pm-1_smt.a.1",
+            "name": "item",
+            "props": [
+             {
+              "name": "label",
+              "value": "1."
+             }
+            ],
+            "prose": "Provides an overview of the requirements for the security program and a description of the security program management controls and common controls in place or planned for meeting those requirements;"
+           },
+           {
+            "id": "pm-1_smt.a.2",
+            "name": "item",
+            "props": [
+             {
+              "name": "label",
+              "value": "2."
+             }
+            ],
+            "prose": "Includes the identification and assignment of roles, responsibilities, management commitment, coordination among organizational entities, and compliance;"
+           },
+           {
+            "id": "pm-1_smt.a.3",
+            "name": "item",
+            "props": [
+             {
+              "name": "label",
+              "value": "3."
+             }
+            ],
+            "prose": "Reflects the coordination among organizational entities responsible for information security; and"
+           },
+           {
+            "id": "pm-1_smt.a.4",
+            "name": "item",
+            "props": [
+             {
+              "name": "label",
+              "value": "4."
+             }
+            ],
+            "prose": "Is approved by a senior official with responsibility and accountability for the risk being incurred to organizational operations (including mission, functions, image, and reputation), organizational assets, individuals, other organizations, and the Nation;"
+           }
+          ]
+         },
+         {
+          "id": "pm-1_smt.b",
+          "name": "item",
+          "props": [
+           {
+            "name": "label",
+            "value": "b."
+           }
+          ],
+          "prose": "Review and update the organization-wide information security program plan {{ insert: param, pm-01_odp.01 }} and following {{ insert: param, pm-01_odp.02 }} ; and"
+         },
+         {
+          "id": "pm-1_smt.c",
+          "name": "item",
+          "props": [
+           {
+            "name": "label",
+            "value": "c."
+           }
+          ],
+          "prose": "Protect the information security program plan from unauthorized disclosure and modification."
+         }
+        ]
+       },
+       {
+        "id": "pm-1_obj",
+        "name": "assessment-objective",
+        "props": [
+         {
+          "name": "label",
+          "value": "PM-01",
+          "class": "sp800-53a"
+         }
+        ],
+        "parts": [
+         {
+          "id": "pm-1_obj.a",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "PM-01a.",
+            "class": "sp800-53a"
+           }
+          ],
+          "parts": [
+           {
+            "id": "pm-1_obj.a-1",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "PM-01a.[01]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "an organization-wide information security program plan is developed;",
+            "links": [
+             {
+              "href": "#pm-1_smt.a",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "pm-1_obj.a-2",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "PM-01a.[02]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "the information security program plan is disseminated;",
+            "links": [
+             {
+              "href": "#pm-1_smt.a",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "pm-1_obj.a.1",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "PM-01a.01",
+              "class": "sp800-53a"
+             }
+            ],
+            "parts": [
+             {
+              "id": "pm-1_obj.a.1-1",
+              "name": "assessment-objective",
+              "props": [
+               {
+                "name": "label",
+                "value": "PM-01a.01[01]",
+                "class": "sp800-53a"
+               }
+              ],
+              "prose": "the information security program plan provides an overview of the requirements for the security program;",
+              "links": [
+               {
+                "href": "#pm-1_smt.a.1",
+                "rel": "assessment-for"
+               }
+              ]
+             },
+             {
+              "id": "pm-1_obj.a.1-2",
+              "name": "assessment-objective",
+              "props": [
+               {
+                "name": "label",
+                "value": "PM-01a.01[02]",
+                "class": "sp800-53a"
+               }
+              ],
+              "prose": "the information security program plan provides a description of the security program management controls in place or planned for meeting those requirements;",
+              "links": [
+               {
+                "href": "#pm-1_smt.a.1",
+                "rel": "assessment-for"
+               }
+              ]
+             },
+             {
+              "id": "pm-1_obj.a.1-3",
+              "name": "assessment-objective",
+              "props": [
+               {
+                "name": "label",
+                "value": "PM-01a.01[03]",
+                "class": "sp800-53a"
+               }
+              ],
+              "prose": "the information security program plan provides a description of the common controls in place or planned for meeting those requirements;",
+              "links": [
+               {
+                "href": "#pm-1_smt.a.1",
+                "rel": "assessment-for"
+               }
+              ]
+             }
+            ],
+            "links": [
+             {
+              "href": "#pm-1_smt.a.1",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "pm-1_obj.a.2",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "PM-01a.02",
+              "class": "sp800-53a"
+             }
+            ],
+            "parts": [
+             {
+              "id": "pm-1_obj.a.2-1",
+              "name": "assessment-objective",
+              "props": [
+               {
+                "name": "label",
+                "value": "PM-01a.02[01]",
+                "class": "sp800-53a"
+               }
+              ],
+              "prose": "the information security program plan includes the identification and assignment of roles;",
+              "links": [
+               {
+                "href": "#pm-1_smt.a.2",
+                "rel": "assessment-for"
+               }
+              ]
+             },
+             {
+              "id": "pm-1_obj.a.2-2",
+              "name": "assessment-objective",
+              "props": [
+               {
+                "name": "label",
+                "value": "PM-01a.02[02]",
+                "class": "sp800-53a"
+               }
+              ],
+              "prose": "the information security program plan includes the identification and assignment of responsibilities;",
+              "links": [
+               {
+                "href": "#pm-1_smt.a.2",
+                "rel": "assessment-for"
+               }
+              ]
+             },
+             {
+              "id": "pm-1_obj.a.2-3",
+              "name": "assessment-objective",
+              "props": [
+               {
+                "name": "label",
+                "value": "PM-01a.02[03]",
+                "class": "sp800-53a"
+               }
+              ],
+              "prose": "the information security program plan addresses management commitment;",
+              "links": [
+               {
+                "href": "#pm-1_smt.a.2",
+                "rel": "assessment-for"
+               }
+              ]
+             },
+             {
+              "id": "pm-1_obj.a.2-4",
+              "name": "assessment-objective",
+              "props": [
+               {
+                "name": "label",
+                "value": "PM-01a.02[04]",
+                "class": "sp800-53a"
+               }
+              ],
+              "prose": "the information security program plan addresses coordination among organizational entities;",
+              "links": [
+               {
+                "href": "#pm-1_smt.a.2",
+                "rel": "assessment-for"
+               }
+              ]
+             },
+             {
+              "id": "pm-1_obj.a.2-5",
+              "name": "assessment-objective",
+              "props": [
+               {
+                "name": "label",
+                "value": "PM-01a.02[05]",
+                "class": "sp800-53a"
+               }
+              ],
+              "prose": "the information security program plan addresses compliance;",
+              "links": [
+               {
+                "href": "#pm-1_smt.a.2",
+                "rel": "assessment-for"
+               }
+              ]
+             }
+            ],
+            "links": [
+             {
+              "href": "#pm-1_smt.a.2",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "pm-1_obj.a.3",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "PM-01a.03",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "the information security program plan reflects the coordination among the organizational entities responsible for information security;",
+            "links": [
+             {
+              "href": "#pm-1_smt.a.3",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "pm-1_obj.a.4",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "PM-01a.04",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "the information security program plan is approved by a senior official with responsibility and accountability for the risk being incurred to organizational operations (including mission, functions, image, and reputation), organizational assets, individuals, other organizations, and the Nation;",
+            "links": [
+             {
+              "href": "#pm-1_smt.a.4",
+              "rel": "assessment-for"
+             }
+            ]
+           }
+          ],
+          "links": [
+           {
+            "href": "#pm-1_smt.a",
+            "rel": "assessment-for"
+           }
+          ]
+         },
+         {
+          "id": "pm-1_obj.b",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "PM-01b.",
+            "class": "sp800-53a"
+           }
+          ],
+          "parts": [
+           {
+            "id": "pm-1_obj.b-1",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "PM-01b.[01]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "the information security program plan is reviewed and updated {{ insert: param, pm-01_odp.01 }};",
+            "links": [
+             {
+              "href": "#pm-1_smt.b",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "pm-1_obj.b-2",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "PM-01b.[02]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "the information security program plan is reviewed and updated following {{ insert: param, pm-01_odp.02 }};",
+            "links": [
+             {
+              "href": "#pm-1_smt.b",
+              "rel": "assessment-for"
+             }
+            ]
+           }
+          ],
+          "links": [
+           {
+            "href": "#pm-1_smt.b",
+            "rel": "assessment-for"
+           }
+          ]
+         },
+         {
+          "id": "pm-1_obj.c",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "PM-01c.",
+            "class": "sp800-53a"
+           }
+          ],
+          "parts": [
+           {
+            "id": "pm-1_obj.c-1",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "PM-01c.[01]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "the information security program plan is protected from unauthorized disclosure;",
+            "links": [
+             {
+              "href": "#pm-1_smt.c",
+              "rel": "assessment-for"
+             }
+            ]
+           },
+           {
+            "id": "pm-1_obj.c-2",
+            "name": "assessment-objective",
+            "props": [
+             {
+              "name": "label",
+              "value": "PM-01c.[02]",
+              "class": "sp800-53a"
+             }
+            ],
+            "prose": "the information security program plan is protected from unauthorized modification.",
+            "links": [
+             {
+              "href": "#pm-1_smt.c",
+              "rel": "assessment-for"
+             }
+            ]
+           }
+          ],
+          "links": [
+           {
+            "href": "#pm-1_smt.c",
+            "rel": "assessment-for"
+           }
+          ]
+         }
+        ],
+        "links": [
+         {
+          "href": "#pm-1_smt",
+          "rel": "assessment-for"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "pm-2",
+      "class": "SP800-53",
+      "title": "Information Security Program Leadership Role",
+      "props": [
+       {
+        "name": "label",
+        "value": "PM-02",
+        "class": "zero-padded"
+       },
+       {
+        "name": "label",
+        "value": "PM-2"
+       },
+       {
+        "name": "label",
+        "value": "PM-02",
+        "class": "sp800-53a"
+       },
+       {
+        "name": "sort-id",
+        "value": "pm-02"
+       },
+       {
+        "name": "implementation-level",
+        "ns": "http://csrc.nist.gov/ns/rmf",
+        "value": "organization"
+       }
+      ],
+      "parts": [
+       {
+        "id": "pm-2_smt",
+        "name": "statement",
+        "prose": "Appoint a senior agency information security officer with the mission and resources to coordinate, develop, implement, and maintain an organization-wide information security program."
+       },
+       {
+        "id": "pm-2_obj",
+        "name": "assessment-objective",
+        "props": [
+         {
+          "name": "label",
+          "value": "PM-02",
+          "class": "sp800-53a"
+         }
+        ],
+        "parts": [
+         {
+          "id": "pm-2_obj-1",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "PM-02[01]",
+            "class": "sp800-53a"
+           }
+          ],
+          "prose": "a senior agency information security officer is appointed;",
+          "links": [
+           {
+            "href": "#pm-2_smt",
+            "rel": "assessment-for"
+           }
+          ]
+         },
+         {
+          "id": "pm-2_obj-2",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "PM-02[02]",
+            "class": "sp800-53a"
+           }
+          ],
+          "prose": "the senior agency information security officer is provided with the mission and resources to coordinate an organization-wide information security program;",
+          "links": [
+           {
+            "href": "#pm-2_smt",
+            "rel": "assessment-for"
+           }
+          ]
+         },
+         {
+          "id": "pm-2_obj-3",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "PM-02[03]",
+            "class": "sp800-53a"
+           }
+          ],
+          "prose": "the senior agency information security officer is provided with the mission and resources to develop an organization-wide information security program;",
+          "links": [
+           {
+            "href": "#pm-2_smt",
+            "rel": "assessment-for"
+           }
+          ]
+         },
+         {
+          "id": "pm-2_obj-4",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "PM-02[04]",
+            "class": "sp800-53a"
+           }
+          ],
+          "prose": "the senior agency information security officer is provided with the mission and resources to implement an organization-wide information security program;",
+          "links": [
+           {
+            "href": "#pm-2_smt",
+            "rel": "assessment-for"
+           }
+          ]
+         },
+         {
+          "id": "pm-2_obj-5",
+          "name": "assessment-objective",
+          "props": [
+           {
+            "name": "label",
+            "value": "PM-02[05]",
+            "class": "sp800-53a"
+           }
+          ],
+          "prose": "the senior agency information security officer is provided with the mission and resources to maintain an organization-wide information security program.",
+          "links": [
+           {
+            "href": "#pm-2_smt",
+            "rel": "assessment-for"
+           }
+          ]
+         }
+        ],
+        "links": [
+         {
+          "href": "#pm-2_smt",
+          "rel": "assessment-for"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

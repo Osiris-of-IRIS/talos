@@ -16,6 +16,10 @@ export const MESSAGE_CODES = [
   'csv-row-too-long',
   'csv-field-missing',
   'assets-json-shape',
+  // People and their answers
+  'people-file-invalid',
+  'answer-file-invalid',
+  'answer-file-newer',
   // Results of a tool
   'result-date',
   // Assets

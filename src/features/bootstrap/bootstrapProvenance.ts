@@ -29,6 +29,9 @@ export function catalogCorrelationKey(catalogUuid: string): string {
   return `catalog:${catalogUuid}`;
 }
 
+/** Correlation key of the profile that holds the responsibilities on top of a picked baseline (ADR-0099 §2). */
+export const RESPONSIBILITIES_PREFIX = 'responsibilities:';
+
 /** Set (replacing any existing TALOS one) the `bootstrap-source` prop. */
 export function withBootstrapSource(props: Prop[] | undefined, correlationKey: string): Prop[] {
   return withTalosProp(props, TALOS_PROP.bootstrapSource, correlationKey);
