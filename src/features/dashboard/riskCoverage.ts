@@ -4,7 +4,7 @@
  * system and unaddressed by another — a global "OK anywhere" number would hide that gap); the
  * workspace-wide figure is an average across SSPs, not a raw sum or a global best-case bucket.
  */
-import { indexCatalogControls, uniqueCatalogControlEntries } from '@/data/catalogResolution';
+import { controlIdKeys, indexCatalogControls, normalizeControlIdKey, uniqueCatalogControlEntries } from '@/data/catalogResolution';
 import { isWithdrawn } from '@/models/controlDiff';
 import { controlStatus } from '@/models/implementationStatus';
 import { SECURITY_LEVEL_NORMAL, attributeValues } from '@/models/controlAttributes';
@@ -40,6 +40,8 @@ export interface ThreatCoverage {
   catalogs: { uuid: string; title: string }[];
   /** SSPs per bucket. */
   ssps: RiskCounts;
+  /** The same SSPs by name (ADR-0035 §4b). */
+  systems: Record<RiskBucket, { uuid: string; title: string }[]>;
 }
 
 export interface RiskCoverageSummary {
@@ -52,7 +54,8 @@ export interface RiskCoverageSummary {
 }
 
 interface TaggedControl {
-  id: string;
+  /** What an SSP can call it: its id, or its alt-identifier (ADR-0021). */
+  keys: string[];
   secLevel: string | undefined;
 }
 
@@ -80,7 +83,7 @@ function buildThreatToControlsIndex(catalogs: StoredArtifact<Catalog>[]): Threat
       for (const id of threatIds) named.add(id);
       if (controlsById.has(control.id)) continue; // already recorded from another catalog
       const [secLevel] = attributeValues(control, 'securityLevel');
-      controlsById.set(control.id, { id: control.id, secLevel, threatIds });
+      controlsById.set(control.id, { keys: controlIdKeys(control), secLevel, threatIds });
     }
     for (const id of named) catalogsOf.set(id, [...(catalogsOf.get(id) ?? []), record]);
   }
@@ -89,7 +92,7 @@ function buildThreatToControlsIndex(catalogs: StoredArtifact<Catalog>[]): Threat
   for (const control of controlsById.values()) {
     for (const threatId of control.threatIds) {
       const list = index.get(threatId) ?? [];
-      list.push({ id: control.id, secLevel: control.secLevel });
+      list.push({ keys: control.keys, secLevel: control.secLevel });
       index.set(threatId, list);
     }
   }
@@ -105,33 +108,34 @@ function worstFirst(a: ThreatCoverage, b: ThreatCoverage): number {
   return a.id.localeCompare(b.id, 'de', { numeric: true });
 }
 
-/** True if this control-id's implemented-requirement in one SSP reduces (ADR-0034's
+/** True if this control's implemented-requirement in one SSP reduces (ADR-0034's
  * controlStatus) to "implemented" or "alternative" — the OSCAL statuses that mean a real,
  * concrete mitigation is in place, not just planned or partially done. */
 function isOkInSsp(
-  controlId: string,
-  requirementsByControlId: Map<string, SspImplementedRequirement>,
+  control: TaggedControl,
+  requirementsByKey: Map<string, SspImplementedRequirement>,
 ): boolean {
-  const requirement = requirementsByControlId.get(controlId);
-  if (!requirement) return false;
-  const bucket = controlStatus(requirement);
-  return bucket === 'implemented' || bucket === 'alternative';
+  return control.keys.some((key) => {
+    const requirement = requirementsByKey.get(key);
+    const bucket = requirement && controlStatus(requirement);
+    return bucket === 'implemented' || bucket === 'alternative';
+  });
 }
 
 /** One threat's bucket within one SSP (ADR-0035's fixed priority order). */
 function threatBucketForSsp(
   tagged: TaggedControl[],
-  requirementsByControlId: Map<string, SspImplementedRequirement>,
+  requirementsByKey: Map<string, SspImplementedRequirement>,
 ): RiskBucket {
   if (tagged.length === 0) return 'unmapped';
 
-  const okControls = tagged.filter((c) => isOkInSsp(c.id, requirementsByControlId));
+  const okControls = tagged.filter((c) => isOkInSsp(c, requirementsByKey));
   if (okControls.length === tagged.length) return 'full';
 
   const normalLevelControls = tagged.filter((c) => c.secLevel === SECURITY_LEVEL_NORMAL);
   if (
     normalLevelControls.length > 0 &&
-    normalLevelControls.every((c) => isOkInSsp(c.id, requirementsByControlId))
+    normalLevelControls.every((c) => isOkInSsp(c, requirementsByKey))
   ) {
     return 'baseline';
   }
@@ -154,20 +158,22 @@ export function computeRiskCoverage(
       controls: index.controls.get(threat.id)?.length ?? 0,
       catalogs: (index.catalogs.get(threat.id) ?? []).map((c) => ({ uuid: c.uuid, title: c.artifact.metadata.title })),
       ssps: zeroCounts(),
+      systems: { unmapped: [], uncovered: [], partial: [], baseline: [], full: [] },
     }),
   );
 
   const bySsp: SspRiskCoverage[] = ssps.map((record) => {
-    const requirementsByControlId = new Map<string, SspImplementedRequirement>();
+    const requirementsByKey = new Map<string, SspImplementedRequirement>();
     for (const requirement of record.artifact.controlImplementation?.implementedRequirements ??
       []) {
-      requirementsByControlId.set(requirement.controlId, requirement);
+      requirementsByKey.set(normalizeControlIdKey(requirement.controlId), requirement);
     }
     const counts = zeroCounts();
     for (const threat of byThreat) {
-      const bucket = threatBucketForSsp(index.controls.get(threat.id) ?? [], requirementsByControlId);
+      const bucket = threatBucketForSsp(index.controls.get(threat.id) ?? [], requirementsByKey);
       counts[bucket] += 1;
       threat.ssps[bucket] += 1;
+      threat.systems[bucket].push({ uuid: record.uuid, title: record.artifact.metadata.title });
     }
     return {
       uuid: record.uuid,

@@ -1,6 +1,6 @@
 // SSP read page (ADR-0047): Metadata · Import profile · System characteristics · System implementation ·
 // Control implementation · Back-Matter. Decision IDs: ADR-0003, ADR-0009, ADR-0008, ADR-0016, ADR-0023,
-// ADR-0028, ADR-0047, ADR-0055, ADR-0063, ADR-0078 (feature IMPL-002).
+// ADR-0028, ADR-0047, ADR-0055, ADR-0063, ADR-0078, ADR-0097 (feature IMPL-002).
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MarkupView } from '@/shared/MarkupView';
@@ -30,6 +30,12 @@ import { MissingLibraryCatalogs } from '@/features/shared/references/MissingLibr
 import { StatusLabel } from '@/shared/StatusLabel';
 import type { StoredArtifact } from '@/data/db';
 import { Icon } from '@/shared/icon/Icon';
+import { AttributeFilterBar } from '@/features/shared/controlFilter/AttributeFilterBar';
+import { catalogControlsPath } from '@/features/shared/controlFilter/catalogControlsPath';
+import { useAttributeFilter } from '@/features/shared/controlFilter/useAttributeFilter';
+import type { Control } from '@/models/control';
+import { activeAttributes, filterByAttributes } from '@/models/controlAttributes';
+import { controlsOutside } from './controlsOutside';
 import { filterStatusOf } from './filterStatus';
 import { SspStatePanel } from './SspStatePanel';
 import { StatusFilter } from './StatusFilter';
@@ -237,6 +243,7 @@ function ImplementationView({
 function ControlImplementationView({ ssp, refreshKey }: { ssp: SystemSecurityPlan; refreshKey: number }) {
   const { t } = useI18n();
   const [selected, select] = useStatusFilter();
+  const [attributes, setAttributes] = useAttributeFilter();
   const catalogIndex = useCatalogIndex(refreshKey);
   // Through the SSP's import profile first, so its tailoring shows (ADR-0050 §5); a control that is
   // withdrawn or gone stays, greyed out (ADR-0055 §3).
@@ -251,13 +258,37 @@ function ControlImplementationView({ ssp, refreshKey }: { ssp: SystemSecurityPla
   });
   // Without the catalogs nobody knows what is still required: no counts and no filtered rows that would change at once.
   const ready = catalogIndex !== null;
-  const shown = selected ? rows.filter((r) => ready && r.status === selected) : rows;
+  const filtered = activeAttributes(attributes).length > 0;
+  // By requirement, as nothing keeps an SSP from naming a control twice; one nobody knows has no values (ADR-0097 §10).
+  const entriesOf = (some: typeof rows) =>
+    some.map(({ ir, resolved }): [string, Control] => [ir.uuid, resolved.control ?? { id: ir.controlId, title: ir.controlId }]);
+  const matching = (some: typeof rows) => {
+    const result = filterByAttributes(entriesOf(some), attributes);
+    const uuids = new Set(result.shown.map(([uuid]) => uuid));
+    return { result, rows: some.filter((r) => uuids.has(r.ir.uuid)) };
+  };
+  // Each filter counts what the other one leaves.
+  const { result, rows: shown } = matching(selected ? rows.filter((r) => r.status === selected) : rows);
+  const visible = ready || !(selected || filtered) ? shown : [];
+  const outside = ready ? controlsOutside(requirements.map((r) => r.controlId), catalogIndex, attributes) : undefined;
   return (
     <section data-testid="ssp-section-control-impl">
       <div className="status-filter-place">
-        {ready && <StatusFilter statuses={rows.map((r) => r.status)} selected={selected} onSelect={select} />}
+        {ready && <AttributeFilterBar entries={entriesOf(rows)} filter={attributes} onChange={setAttributes} result={result} />}
+        {ready && <StatusFilter statuses={matching(rows).rows.map((r) => r.status)} selected={selected} onSelect={select} />}
       </div>
-      {ready && shown.length === 0 && <EmptyTab>{t('ssp_filter_none')}</EmptyTab>}
+      {outside && outside.count > 0 && (
+        <p data-testid="ssp-controls-outside">
+          <Icon name="tip" /> {t('ssp_controls_outside', { count: outside.count })}{' '}
+          {outside.catalogs.map(({ uuid, title }, i) => (
+            <span key={uuid}>
+              {i > 0 && ', '}
+              <Link to={catalogControlsPath(uuid, attributes.chosen)}>{title}</Link>
+            </span>
+          ))}
+        </p>
+      )}
+      {ready && visible.length === 0 && <EmptyTab>{t(filtered ? 'ssp_filter_none_attributes' : 'ssp_filter_none')}</EmptyTab>}
       <table className="control-requirements-table" data-testid="ssp-requirements-table">
         <colgroup>
           <col className="control-requirements-col-control" />
@@ -270,7 +301,7 @@ function ControlImplementationView({ ssp, refreshKey }: { ssp: SystemSecurityPla
           </tr>
         </thead>
         <tbody>
-          {shown.map(({ ir, resolved: { state, control, catalogLibraryPath } }) => {
+          {visible.map(({ ir, resolved: { state, control, catalogLibraryPath } }) => {
             return (
               <tr
                 key={ir.uuid}
