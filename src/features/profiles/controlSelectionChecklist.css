@@ -12,3 +12,9 @@
   flex-shrink: 0;
   margin-top: 0.3rem;
 }
+
+.control-checklist-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

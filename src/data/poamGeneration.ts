@@ -23,6 +23,7 @@ import { newDocumentId } from '@/models/artifactIdentity';
 import { CREATOR_ROLE_ID } from '@/models/creator';
 import { getDocumentKeywords, withDocumentKeywords } from '@/models/documentProps';
 import { ensureArtifactResource } from '@/models/backMatter';
+import { attributeValues } from '@/models/controlAttributes';
 import { TALOS_PROP, getTalosProp, withTalosProp } from '@/models/talosProps';
 import { applyDefaultCreator } from './defaultCreator';
 import { initialVersion, type VersionStrategy } from '@/models/documentVersion';
@@ -42,9 +43,8 @@ export interface ControlFacts {
 }
 
 export function controlFacts(control: Control): ControlFacts {
-  const effortText = control.props?.find((p) => p.name === 'effort_level')?.value;
-  const effort =
-    effortText !== undefined && /^[0-5]$/.test(effortText.trim()) ? Number(effortText) : undefined;
+  const [effortText] = attributeValues(control, 'effort');
+  const effort = effortText !== undefined && /^[0-5]$/.test(effortText) ? Number(effortText) : undefined;
   const targets = (rel: string) =>
     (control.links ?? [])
       .filter((l) => l.rel === rel && l.href.startsWith('#'))

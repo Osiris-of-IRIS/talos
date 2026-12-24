@@ -111,9 +111,8 @@ first, then a new approval (Claude Code and Codex through a local companion, Oll
 
 ## Backlog / Tech Debt
 
-### [ ] #13 Tailoring by BSI attributes (M)
-- **Scope:** filter profile tailoring by Grundschutz++ `sec_level` and the Threats, with modal verb (MUSS/SOLLTE/KANN) and effort as secondary filters.
-- **PO decisions:** Q9.
+### [x] #13 Tailoring by BSI attributes (M)
+- **Done** (ADR-0097, v0.52.0): filter by security level, threats, modal verb, effort and protection goals; all shown controls are selected at once. TEST-ATTR-01/02, TEST-ATTR-E2E-01.
 
 ### [x] #14 Required remarks (S)
 - **Done** (ADR-0081 entry step, ADR-0086 profile assistant, v0.49.0 component-definition assistant).
@@ -176,6 +175,5 @@ first, then a new approval (Claude Code and Codex through a local companion, Oll
 
 | Date | Topic | Decision | ADR goes with |
 |------|-------|----------|---------------|
-| 2026-11-16 | Tailoring | `sec_level` + CIA levels first; modal verb + effort secondary | #9 |
 | 2026-11-16 | Assessment MVP | Generator + table editor | #11 |
 | 2026-11-18 | BSI 1.1.x version warning | Show on every adopt, like uploads | (implemented in #2) |

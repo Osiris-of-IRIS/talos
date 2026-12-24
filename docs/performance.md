@@ -26,6 +26,11 @@ Decision IDs: ADR-0002, ADR-0074.
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
 
+## Release 0.52.0 (ADR-0097, 2026-12-24)
+- Checklist with the 1,014 controls of Grundschutz++ (dev build, Chromium): a key press in the search 373 → **150 ms**, one tick 285 → **198 ms**, as
+  only changed rows are drawn again. A filter about 0.15 s, "Select all shown" for 784 controls 0.4 s, back to the whole list 0.7 s.
+- Names of the threats load only when their list is opened. Reading and filtering 1,000 controls < 0.1 s (TEST-ATTR-01).
+
 ## Release 0.51.0 (ADR-0092 §17, 2026-12-24)
 - Requirement and preview of a proposal load only when they are opened; the list itself is as fast as before.
 

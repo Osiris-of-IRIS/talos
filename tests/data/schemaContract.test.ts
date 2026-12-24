@@ -27,6 +27,7 @@ const INVALID_DIR = join(DATA, 'schema', 'invalid');
 const VALID_FIXTURES = [
   'catalog-minimal.json',
   'mapping-collection-minimal.json',
+  'catalog-bsi-attributes.json',
   'catalog-target-object-categories.json',
   'component-definition-minimal.json',
   'component-definition-referencing.json',

@@ -1,7 +1,7 @@
 # ADR-0032: OSCAL Profile CRUD, Tailoring Model & the Profile Creation Assistant
 
 - **Status:** Approved — §1/§5/§6 amended 2026-12-13 by ADR-0047 (merge structures and alters editable); §5 amended 2026-12-13 by ADR-0050 (modify applied at resolution)
-  — amended by ADR-0086 (§4: required fields)
+  — amended by ADR-0086 (§4: required fields) and ADR-0097 (§3, §4: filter by BSI's attributes)
 - **Date:** 2026-07-10 (revised 2026-07-10: §4's product-tag correction and dedup fix, §6a nav
   listing; revised 2026-07-11: §7, SSP `import-profile` picker; revised 2026-07-11: §5, recursive
   profile-of-profile control resolution (T-206); revised 2026-07-11: §8,
