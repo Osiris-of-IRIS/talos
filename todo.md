@@ -78,6 +78,11 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 - [x] **Required and optional fields in the component-definition assistant (S).** **Done** (ADR-0086 §6, v0.49.0): remarks are new. TEST-CDA-01.
 - [x] **Bootstrap warnings in the language files (S).** **Done** (ADR-0095, v0.50.0). TEST-MSG-01.
 
+**Reports of users about the companion** (accepted 2026-12-24, PO):
+
+- [x] **Claude Code found TALOS in one folder only (S).** **Done** (ADR-0092 §18, v0.51.0, companion 1.0.1). TEST-AUTO-01.
+- [x] **Where to check what an AI proposes (M).** **Done** (ADR-0092 §17, v0.51.0): requirement, preview, FAQ, and the AI names the place. TEST-AUTO-05.
+
 **Follow-ups from v0.49.0** (accepted 2026-12-24, PO):
 
 - [x] **Remember the focus between pages (M).** **Done** (ADR-0096 §3, v0.50.0). TEST-FOCUS-01, TEST-LEAVE-E2E-01.

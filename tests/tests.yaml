@@ -1936,7 +1936,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0092]
 
   - id: TEST-AUTO-05
-    title: "Automation page: decide one by one, tool results at once, sharing, file of a tool, sign in the top bar"
+    title: "Automation page: decide one by one, tool results at once, sharing, file of a tool, sign in the top bar; what the control requires, preview of a new plan or POA&M"
     file: tests/features/automation/automationPage.test.tsx
     type: component
     runner: vitest

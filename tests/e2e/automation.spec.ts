@@ -55,6 +55,10 @@ test('a tool proposes through the companion', async ({ page, baseURL }) => {
     expect(await tool('propose_implementation', { ssp: 'S001', reason: 'Read the group policy', changes: [{ control: result.controls[0]!.id, status: 'implemented' }] })).toMatchObject({ result: { proposed: 1 } });
 
     await page.getByTestId('automation-status').click();
+    const requires = page.getByTestId('automation-requires');
+    await requires.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(requires).toContainText(/does not know this control|MUSS|SOLLTE/);
     await page.getByTestId('automation-accept').click();
     await expect(page.getByTestId('automation-none')).toBeVisible();
     await page.getByTestId('automation-decided').locator('summary').first().click();

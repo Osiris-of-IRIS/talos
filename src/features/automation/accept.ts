@@ -1,23 +1,17 @@
 // Writes what the user accepted (ADR-0092), and into the document's history where it came from. Refuses when the document is no longer
 // as it was when the change was proposed. Texts in documents are not translated. Decision IDs: ADR-0092, ADR-0040, ADR-0072.
 import { ArtifactRepository } from '@/data/artifactRepository';
-import { generateAssessmentPlan } from '@/data/assessmentPlanGeneration';
 import { createAssessmentResults, withResultRow } from '@/data/assessmentResultsGeneration';
 import { gateRecord } from '@/data/complianceCheck';
-import type { StoredArtifact } from '@/data/db';
 import { loadUserSettings } from '@/data/userSettingsStore';
-import { loadWorkspaceIndex } from '@/data/workspaceIndex';
-import { createPoamsForResults } from '@/features/poams/createPoams';
 import type { AssessmentPlan } from '@/models/assessmentPlan';
 import type { AssessmentResults } from '@/models/assessmentResults';
-import type { Catalog } from '@/models/catalog';
 import { setImplementationStatus, type ImplementationStatus } from '@/models/implementationStatus';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
-import type { Profile } from '@/models/profile';
 import { withRevision } from '@/models/revision';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import { logger } from '@/shared/logger';
-import { controlFactsOf } from './facts';
+import { planOf, poamOf } from './drafts';
 import { claim, settle, type DocumentProposal, type ImplementationProposal, type Proposal, type ResultProposal } from './store';
 
 const ssps = () => ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan');
@@ -64,28 +58,16 @@ async function applyResults(all: ResultProposal[]): Promise<boolean> {
 }
 
 async function applyPlan(p: DocumentProposal): Promise<boolean> {
-  const ssp = await ssps().get(p.document.uuid);
-  if (!ssp || !(await gateRecord(ssp, 'assessment-plan-ssp')).usable) return false;
-  const [index, catalogs, profiles, { creator, documents }] = await Promise.all([
-    loadWorkspaceIndex(),
-    ArtifactRepository.forType<Catalog>('catalog').getAll(),
-    ArtifactRepository.forType<Profile>('profile').getAll(),
-    loadUserSettings(),
-  ]);
-  const { plan, empty } = generateAssessmentPlan({ ssp, index, catalogs, profiles, filters: {}, keyword: p.title, title: p.title, creator, versioning: documents.versioning });
-  if (empty) return false;
+  const plan = await planOf(p);
+  if (!plan) return false;
   await plans().create({ uuid: plan.uuid, type: 'assessmentPlan', origin: 'user', artifact: { ...plan, metadata: withRevision(plan.metadata, `Plan ${origin(p)}`) } });
   return true;
 }
 
 async function applyPoam(p: DocumentProposal): Promise<boolean> {
-  const record = await results().get(p.document.uuid);
-  if (!record) return false;
-  const [allPlans, allSsps, index] = await Promise.all([plans().getAll(), ssps().getAll(), loadWorkspaceIndex()]);
-  const { created } = await createPoamsForResults([record], { plans: allPlans, ssps: allSsps, factsOf: controlFactsOf(index) });
-  const poam: StoredArtifact<PlanOfActionAndMilestones> | undefined = created[0];
+  const poam = await poamOf(p);
   if (!poam) return false;
-  await poams().put({ ...poam, artifact: { ...poam.artifact, metadata: withRevision(poam.artifact.metadata, `POA&M ${origin(p)}`) } });
+  await poams().create({ uuid: poam.uuid, type: 'planOfActionAndMilestones', origin: 'user', artifact: { ...poam, metadata: withRevision(poam.metadata, `POA&M ${origin(p)}`) } });
   return true;
 }
 

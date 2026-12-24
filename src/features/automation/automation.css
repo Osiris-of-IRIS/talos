@@ -53,3 +53,13 @@
 .automation-state [data-done='true'] .icon {
   color: var(--color-ok);
 }
+
+/* A plan can have hundreds of controls. */
+.automation-preview {
+  max-height: 24rem;
+  overflow-y: auto;
+}
+
+.automation-preview li {
+  margin-bottom: 0.5rem;
+}

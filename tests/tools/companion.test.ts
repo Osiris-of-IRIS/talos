@@ -243,7 +243,12 @@ describe('the file users download', () => {
     await expect.poll(() => said).toMatch(/code: +\S+/i);
     alone.kill();
     expect(said).toContain(`TALOS companion ${version}`);
-    expect(said).toContain(`claude mcp add talos -- node "${file}" mcp`);
+    // Without a scope, Claude Code knows TALOS only in the folder the command was run in.
+    expect(said).toContain(`claude mcp add --scope user talos -- node "${file}" mcp`);
+    expect(said).not.toContain('claude mcp add talos');
+    expect(said).toContain('claude mcp remove --scope local talos');
+    expect(said).toMatch(/in every folder/);
+    expect(said).toMatch(/Leave this file where it is/);
     expect(said).toContain(`codex mcp add talos -- node "${file}" mcp`);
   });
 });

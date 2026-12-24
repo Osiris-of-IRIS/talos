@@ -91,7 +91,9 @@ const call = (record: StoredArtifact<{ metadata: { title: string } }>, reason: s
   document: { uuid: record.uuid, title: record.artifact.metadata.title },
   state: 'open' as const,
 });
-const NOTE = 'The user of TALOS decides about each proposal.';
+/** A program passes it on: users ask it where the drafts are. With the names of the page in both languages. */
+const NOTE =
+  'Nothing has changed yet. Tell the user to check each proposal in TALOS under "Settings" > "Automation" > "Proposals" (in German "Einstellungen" > "Automatisierung" > "Vorschläge") and to accept or reject it there.';
 
 interface Change {
   control: string;
