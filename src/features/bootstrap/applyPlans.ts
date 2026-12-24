@@ -9,7 +9,8 @@
  *    user's default creator (ADR-0033) and — when the setting is on — the `this-system` component
  *    (ADR-0041). An existing one is changed according to `mode` (PO Q7, 2026-11-16; Q3/Q4, 2026-12-13):
  *    - `update` (default): control-implementation merged by control-id (`mergeControlImplementation`),
- *      system-characteristics and inventory-items regenerated, everything else kept;
+ *      system-characteristics merged (`mergeSystemCharacteristics`: what was typed stays), inventory-items regenerated,
+ *      everything else kept;
  *    - `recreate`: content reset to a freshly generated SSP in place — uuid, document-ids, system ids
  *      and metadata (creator, parties, version) are kept so references to the SSP still resolve.
  *    Both are saved as a new version (ADR-0072).
@@ -20,6 +21,7 @@
 import { withGeneratedAssessmentAlters } from '@/models/assessmentObjectives';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { loadProfileWorkspace, saveProfile, type ProfileWorkspace } from '@/data/saveProfile';
+import { resolveSspImportProfile } from '@/data/talosRules';
 import type { StoredArtifact } from '@/data/db';
 import { loadUserSettings } from '@/data/userSettingsStore';
 import { applyDocumentDefaults } from '@/data/documentDefaults';
@@ -45,6 +47,7 @@ import {
 } from './bootstrapProvenance';
 import { createPlannedGroups, joinPlannedGroups } from './groupPlans';
 import { mergeControlImplementation } from './mergeControlImplementation';
+import { hasGeneratedName, mergeSystemCharacteristics } from './mergeSystemCharacteristics';
 import { withKnownInventoryUuids, type BaselineRef, type BootstrapProfilePlan, type BootstrapSspPlan } from './planBuilders';
 
 export const BOOTSTRAP_APPLY_DECISION_IDS = ['ADR-0053', 'ADR-0026', 'ADR-0087', 'ADR-0088'];
@@ -160,8 +163,6 @@ async function applySspPlan(
   profile: ProfileRef | undefined,
   groupUuids: readonly string[] | undefined,
 ): Promise<{ outcome: 'created' | 'updated'; kept: number }> {
-  // metadata.title mirrors system-characteristics.system-name (no user types a separate one for a
-  // generated SSP); set on update too, so a re-run heals a drifted or never-set title.
   const title = plan.systemCharacteristics.systemName;
   const connect = (ssp: SystemSecurityPlan) => {
     if (profile) setImportProfile(ssp, profile);
@@ -178,9 +179,9 @@ async function applySspPlan(
     );
     const next: SystemSecurityPlan = structuredClone({
       ...current,
-      metadata: { ...current.metadata, title },
+      metadata: { ...current.metadata, title: hasGeneratedName(current) ? title : current.metadata.title },
       systemCharacteristics: withSystemIds(
-        plan.systemCharacteristics,
+        mergeSystemCharacteristics(current, plan.systemCharacteristics),
         current.systemCharacteristics?.systemIds,
         match.uuid,
       ),
@@ -242,11 +243,42 @@ async function applySspPlan(
   return { outcome: 'created', kept: 0 };
 }
 
-/** How many stored SSPs a run of these plans would change (drives the re-run question, §3). */
-export async function countExistingBootstrapSsps(plans: BootstrapSspPlan[]): Promise<number> {
-  const existing =
-    await ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').getAll();
-  return plans.filter((p) => findSspByCorrelationKey(existing, p.correlationKey)).length;
+export interface ExistingSsps {
+  /** How many stored SSPs a run of these plans would change (drives the re-run question, §3). */
+  existing: number;
+  /** Those of them that follow another profile today: their requirements and figures will change (§3a). */
+  otherBaseline: { ssp: string; from: string; to: string }[];
+}
+
+export async function existingBootstrapSsps(
+  plans: readonly BootstrapSspPlan[],
+  profilePlans: readonly BootstrapProfilePlan[],
+): Promise<ExistingSsps> {
+  const [ssps, profiles] = await Promise.all([
+    ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').getAll(),
+    ArtifactRepository.forType<Profile>('profile').getAll(),
+  ]);
+  /** The profile a plan's SSP will import: a stored one, or the title of one still to be made. */
+  const next = (baseline: BaselineRef): { uuid?: string; title: string } => {
+    if (baseline.kind === 'profile') return { uuid: baseline.profileUuid, title: baseline.title };
+    const stored = findProfileByCorrelationKey(profiles, baseline.correlationKey);
+    return stored
+      ? { uuid: stored.uuid, title: stored.artifact.metadata.title }
+      : { title: profilePlans.find((p) => p.correlationKey === baseline.correlationKey)?.title ?? '' };
+  };
+  const found: ExistingSsps = { existing: 0, otherBaseline: [] };
+  for (const plan of plans) {
+    const match = findSspByCorrelationKey(ssps, plan.correlationKey);
+    if (!match) continue;
+    found.existing++;
+    const today = resolveSspImportProfile(match.artifact.importProfile, match.artifact.backMatter, profiles, match.identity?.libraryPath);
+    if (!plan.baseline || today.status !== 'workspace') continue;
+    const to = next(plan.baseline);
+    if (to.uuid !== today.profile.uuid) {
+      found.otherBaseline.push({ ssp: match.artifact.metadata.title, from: today.profile.artifact.metadata.title, to: to.title });
+    }
+  }
+  return found;
 }
 
 export async function applyBootstrapPlans(

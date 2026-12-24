@@ -35,7 +35,7 @@ import { allControlIdOptions, type CatalogIndex } from '@/data/catalogResolution
 import { ControlRef } from '@/features/shared/ControlRef';
 import { getControlLabel } from '@/models/controlDisplay';
 import { ApplyToControl } from './ApplyToControl';
-import type { PropagationScope, PropagationResult } from './propagateChange';
+import type { PropagationPreview, PropagationScope, PropagationResult } from './propagateChange';
 import type { StoredArtifact } from '@/data/db';
 import type { ComponentDefinition } from '@/models/componentDefinition';
 import type {
@@ -52,6 +52,15 @@ import { Field } from '@/shared/form/Field';
 function uuid(): string {
   return globalThis.crypto.randomUUID();
 }
+
+export type ApplyArguments = [
+  scope: PropagationScope,
+  component: SystemComponent,
+  controlId: string,
+  status: ImplementationStatusField | undefined,
+  description: string,
+  controlLabel: string,
+];
 
 interface Props {
   value: SspControlImplementation;
@@ -70,13 +79,9 @@ interface Props {
    * SSPs to have already been matched to it, so the control is hidden entirely rather than shown
    * disabled. */
   applyToScopes: PropagationScope[] | null;
-  onApplyByComponentField?: (
-    scope: PropagationScope,
-    component: SystemComponent,
-    controlId: string,
-    status: ImplementationStatusField | undefined,
-    description: string,
-  ) => Promise<PropagationResult>;
+  onApplyByComponentField?: (...args: ApplyArguments) => Promise<PropagationResult>;
+  /** What that would overwrite (ADR-0037 §5a). */
+  onPreviewByComponentField?: (...args: ApplyArguments) => Promise<PropagationPreview>;
 }
 
 export function SspControlImplementationEditor({
@@ -89,6 +94,7 @@ export function SspControlImplementationEditor({
   workspaceComponentDefs,
   applyToScopes,
   onApplyByComponentField,
+  onPreviewByComponentField,
 }: Props) {
   const { t } = useI18n();
   const expanded = useExpandedSet();
@@ -308,13 +314,14 @@ export function SspControlImplementationEditor({
                         )}
                         {applyToScopes && onApplyByComponentField && (() => {
                           const component = systemComponents.find((c) => c.uuid === bc.componentUuid);
+                          const label = irControl ? getControlLabel(irControl) : ir.controlId;
+                          const args = (scope: PropagationScope, c: SystemComponent): ApplyArguments => [scope, c, ir.controlId, bc.implementationStatus, bc.description, label];
                           return component ? (
                             <ApplyToControl
                               scopes={applyToScopes}
-                              controlLabel={irControl ? getControlLabel(irControl) : ir.controlId}
-                              onApply={(scope) =>
-                                onApplyByComponentField(scope, component, ir.controlId, bc.implementationStatus, bc.description)
-                              }
+                              controlLabel={label}
+                              onPreview={onPreviewByComponentField && ((scope) => onPreviewByComponentField(...args(scope, component)))}
+                              onApply={(scope) => onApplyByComponentField(...args(scope, component))}
                             />
                           ) : null;
                         })()}

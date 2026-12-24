@@ -8,6 +8,7 @@ import { ArtifactRepository } from '@/data/artifactRepository';
 import {
   propagationScopesFor,
   resolveScopeTargets,
+  previewByComponentField,
   propagateByComponentField,
   propagateComponentImport,
 } from '@/features/ssps/propagateChange';
@@ -180,6 +181,40 @@ describe('propagateByComponentField', () => {
 
     expect(result.updated).toEqual([]);
     expect(result.skipped[0]?.reason).toBe('source-not-imported');
+  });
+});
+
+describe('before "Apply to…" writes (ADR-0037 §5a)', () => {
+  const store = (ssp: SystemSecurityPlan) => sspRepo().create({ uuid: ssp.uuid, type: 'systemSecurityPlan', origin: 'user', artifact: ssp });
+  const source = sspWithWiredComponent('s1', 'Source', 'CTRL-1');
+  const from = source.systemImplementation.components[0]!;
+
+  it('names each change, old and new, and writes nothing', async () => {
+    const target = await store(sspWithWiredComponent('s2', 'Target', 'CTRL-1', 'partial'));
+    const preview = await previewByComponentField(from, 'CTRL-1', { state: 'implemented' }, 'new', [target]);
+    expect(preview).toEqual({
+      changes: [{ title: 'Target', before: { status: 'partial', description: 'old description' }, after: { status: 'implemented', description: 'new' } }],
+      skipped: [],
+    });
+    expect((await sspRepo().get('s2'))!.artifact).toEqual(target.artifact);
+  });
+
+  it('leaves out an SSP that already says the same', async () => {
+    const target = await store(sspWithWiredComponent('s2', 'Target', 'CTRL-1', 'implemented'));
+    expect(await previewByComponentField(from, 'CTRL-1', { state: 'implemented' }, 'old description', [target])).toEqual({ changes: [], skipped: [{ title: 'Target', reason: 'already-the-same' }] });
+    expect((await propagateByComponentField(from, 'CTRL-1', { state: 'implemented' }, 'old description', [target])).updated).toEqual([]);
+    expect((await sspRepo().get('s2'))!.updatedAt).toBe(target.updatedAt);
+  });
+
+  it('writes on the stored SSP, not on the copy the page loaded, and into its history', async () => {
+    const loaded = await store(sspWithWiredComponent('s2', 'Target', 'CTRL-1', 'partial'));
+    const meanwhile = structuredClone(loaded.artifact);
+    meanwhile.systemCharacteristics = { ...meanwhile.systemCharacteristics, description: 'edited in another tab' };
+    await sspRepo().update('s2', meanwhile);
+    await propagateByComponentField(from, 'CTRL-1', { state: 'implemented' }, 'new', [loaded], undefined, { sourceTitle: 'Source', controlLabel: 'BES.1' });
+    const { artifact } = (await sspRepo().get('s2'))!;
+    expect(artifact.systemCharacteristics.description).toBe('edited in another tab');
+    expect(artifact.metadata.revisions?.[0]?.remarks).toBe('Applied from "Source": BES.1 (Shared Firewall), status partial → implemented, new description. Before: old description');
   });
 });
 
