@@ -45,7 +45,8 @@ test('the checklist draws what is visible, and nothing is lost', async ({ page }
   await expect(rows).toHaveCount(COUNT);
   expect(await drawn(page, 'control-checklist-item')).toBeLessThan(100);
 
-  // The tooltip hangs over the rows below its own.
+  // No tooltip is built in advance (ADR-0016 §4). The one shown hangs over the rows below its own.
+  await expect(page.getByTestId('control-tooltip')).toHaveCount(0);
   const row = rows.nth(1);
   await row.scrollIntoViewIfNeeded();
   await row.getByTestId('control-headline').hover();
@@ -56,6 +57,11 @@ test('the checklist draws what is visible, and nothing is lost', async ({ page }
     return tip.contains(document.elementFromPoint(left + 20, Math.min(bottom, innerHeight) - 8));
   });
   expect(isOnTop).toBe(true);
+  // The mouse can move into it; Escape closes it.
+  await tooltip.hover({ position: { x: 40, y: 20 } });
+  await expect(page.getByTestId('control-tooltip')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(tooltip).toHaveCount(0);
 
   // By keyboard: focus the last box, choose it, and it is in view.
   const last = rows.last().getByRole('checkbox');

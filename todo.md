@@ -14,9 +14,9 @@ Effort: S / M / L
 Done 2026-12-24 by three experts who built and audited an ISMS in the app; list and answers accepted the same day (PO). Order: A → R → B → C → D.
 Focus: automate the management process; one solution for all three frameworks.
 
-- [x] **A. Figures one can rely on, nothing lost (M–L).** **Done** (ADR-0098, ADR-0026 §2a, ADR-0037 §5a, ADR-0053 §3a, ADR-0060 §3, v0.54.0). TEST-SSPREQ-01, TEST-HONEST-E2E-01.
+- [x] **A. Figures one can rely on, nothing lost (M–L).** **Done** (ADR-0098, ADR-0026 §2a, ADR-0037 §5a, ADR-0053 §3a, ADR-0060 §3, v0.55.0). TEST-SSPREQ-01, TEST-HONEST-E2E-01.
 
-**R. Responsibilities** (v0.55.0; a new ADR), with OSCAL's own fields:
+**R. Responsibilities** (v0.56.0; a new ADR), with OSCAL's own fields:
 - [ ] **R1. One "Responsible" field (M).** `responsible-parties` of metadata and system, `responsible-roles` of requirements, components and tasks, `origins.actors`
   of results. Role required, person optional; **profiles name roles only** (PO). OSCAL's role ids first (`asset-owner`, `system-owner`, `authorizing-official` …), plus `risk-owner`.
 - [ ] **R2. Assign in the bootstrap (M).** Optional step, one row per practice or family. BSI: parameter of `XXX.1.1.2` (14 practices) and GC.9.1.1 / GC.9.1.1.1 for the methodology;
@@ -54,10 +54,11 @@ Focus: automate the management process; one solution for all three frameworks.
 
 **Follow-ups from v0.53.0** (ADR-0097, ADR-0035; accepted 2026-12-24, PO):
 
-- [ ] **The dashboard on phones (S).** The table of `StandardsTile.tsx` is wider than the screen, so the whole page is. Use `<StackableTable>` (ADR-0079).
-- [ ] **Filter the controls of an SSP by threat (S–M).** Shows what that system still lacks; "Threats Addressed" could link there as well.
-- [ ] **Build the tooltip of a control only when it is shown (S–M).** Every row of a long list builds it in advance. Changes tests of ADR-0016 that expect it.
-- [ ] **Prerequisites and exclude lists (S).** Say when an excluded control is required by one that stays (ADR-0097 §11 leaves this out).
+- [x] **The dashboard on phones (S).** **Done** (ADR-0079 §5, v0.54.0): all five tables. TEST-DASH-06, TEST-MAPUSE-05.
+- [x] **Filter the controls of an SSP by threat (S–M).** **Done** (ADR-0097 §10a, ADR-0035 §4b, v0.54.0): by all attributes, linked from Risk Coverage. TEST-ATTR-04.
+- [x] **Build the tooltip of a control only when it is shown (S–M).** **Done** (ADR-0016 §4, v0.54.0): long lists open in half the time. TEST-CTRL-02.
+- [x] **Prerequisites and exclude lists (S).** **Done** (ADR-0097 §13, v0.54.0). TEST-PREREQ-01/02.
+- [x] **Bug: Risk Coverage missed controls named by alt-identifier (S).** **Done** (ADR-0035 §4b, v0.54.0). TEST-DASH-01.
 
 **Follow-ups from v0.50.0** (accepted 2026-12-24, PO):
 
@@ -105,7 +106,7 @@ first, then a new approval (Claude Code and Codex through a local companion, Oll
   - [ ] **Searchable keyword filter in the library (S).** Add a search field to its dropdown once BSI adds more keywords (11 today, 10 of them from one document).
   - [ ] **Owner action: report to BSI (S).** References in component-definitions that name no published file (`attachment:` links, old file names, internal URLs) and outdated property names (`Keywords`, `norm`, `product`). Mappings (added 2026-12-22): the source catalogs (ISO 27001 Annex A, IT-Grundschutz 2023) are not where the files point to; the ISO file has two provenance fields OSCAL does not know (`qa-reviewed`, `qa-note`); Kernel targets use old ids; `PERF.1.1.1`, `PERF.6.1.3`, `GC.10.1` (ISO 5.7, 5.37) and `VRB.1.2` name controls that no longer exist. Added 2026-12-24: BES.1.4, DET.4.13.1 and REA.2.5 are "erhöht" with SOLLTE, all others KANN.
 - [x] **Localization sweep (S–M).** **Done** (ADR-0095, v0.50.0), with a guard. TEST-MSG-01/02.
-- [x] **Keep SSP titles on a bootstrap re-run (S).** **Done** (ADR-0053 §3a, v0.54.0).
+- [x] **Keep SSP titles on a bootstrap re-run (S).** **Done** (ADR-0053 §3a, v0.55.0).
 - [x] **"App update available" (S)** (ADR-0004 amendment, v0.27.0): notice when another tab still runs an older release.
 - [x] **App size: trim it and review the budget.** **Done** (ADR-0074, v0.30.0): shell 243 → 135 KB, landing image 7.0 MB → 344 KB, checked in CI.
 - [ ] **Review the size budget and optimize existing content (S–M).** Accepted 2026-12-22 (PO), follow-up of ADR-0074.

@@ -3,7 +3,7 @@
 // rendered (large catalogs, e.g. Grundschutz++ ≈ 1,000 controls). Decision IDs: ADR-0047, ADR-0008,
 // ADR-0016, ADR-0038, ADR-0070 (BSI's taxonomy on the groups), ADR-0073 (controls of other standards), ADR-0080 (star clusters), ADR-0097 (filter by BSI's attributes, in the address).
 import { useMemo, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { practiceFocus } from '@/data/practices';
 import { StarchartLink } from '@/features/starchart/StarchartLink';
 import { groupStars } from '@/models/groupStars';
@@ -11,13 +11,14 @@ import type { PracticeFocus } from '@/models/practice';
 import { useI18n, type I18nContextValue } from '@/shared/i18n';
 import { useExpandedSet } from '@/shared/useExpandedSet';
 import { AttributeFilterBar } from '@/features/shared/controlFilter/AttributeFilterBar';
+import { useAttributeFilter } from '@/features/shared/controlFilter/useAttributeFilter';
 import { GroupHeading } from '@/features/shared/GroupHeading';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
 import { ArtifactPage, ArtifactNotFound } from '@/features/shared/artifactPage/ArtifactPage';
 import { EmptyTab } from '@/features/shared/artifactPage/ArtifactTabs';
 import { useArtifactRecord } from '@/features/shared/artifactPage/useArtifactRecord';
 import { indexCatalogControls, uniqueCatalogControlEntries } from '@/data/catalogResolution';
-import { attributeFilterFrom, filterByAttributes, withAttributeFilter, type AttributeFilter } from '@/models/controlAttributes';
+import { filterByAttributes } from '@/models/controlAttributes';
 import { controlMatchesSearch } from '@/models/controlDisplay';
 import { groupPaths, matchesTaxonomy, type Taxonomy } from '@/models/taxonomy';
 import { TaxonomyBadges, TaxonomyFilter, TaxonomyPaths } from './CatalogTaxonomy';
@@ -146,10 +147,7 @@ function GroupsTab({ catalog, relations }: { catalog: Catalog; relations?: Catal
 function ControlsTab({ entries, relations }: { entries: [string, Control][]; relations?: CatalogRelations }) {
   const { t } = useI18n();
   const [filter, setFilter] = useState('');
-  const [searchParams, setSearchParams] = useSearchParams();
-  const attributes = attributeFilterFrom(searchParams);
-  // Replaces: "back" leaves the page instead of taking back one tick after the other.
-  const setAttributes = (next: AttributeFilter) => setSearchParams((params) => withAttributeFilter(params, next), { replace: true });
+  const [attributes, setAttributes] = useAttributeFilter();
   if (entries.length === 0) return <EmptyTab>{t('catalog_controls_none')}</EmptyTab>;
   const result = filterByAttributes(entries.filter(([id, c]) => controlMatchesSearch(id, c, filter)), attributes);
   const rows = result.shown;

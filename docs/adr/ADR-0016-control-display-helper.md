@@ -1,6 +1,6 @@
 # ADR-0016: Reusable Control-Display Helper
 
-- **Status:** Approved; §2/§3 amended 2026-12-13 by ADR-0051 (full statements, param precedence, choices)
+- **Status:** Approved; §2/§3 amended 2026-12-13 by ADR-0051 (full statements, param precedence, choices); §4 amended 2026-12-24 (tooltip on demand)
 - **Date:** 2026-07-02
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0016 (references ADR-0008, ADR-0009, ADR-0010, ADR-0011)
@@ -90,6 +90,15 @@ Decided by: product owner (parameters: label instead of id, id on hover; message
   falls back to the id. *(engineering)*
 
 Tests: TEST-CTRL-07 (`tests/features/readableNames.test.tsx`).
+
+## Amendment (2026-12-24, v0.54.0): the tooltip is built when it is shown
+Decided by: product owner (plan of v0.54.0, Q5). Mechanics: engineering.
+
+§4's tooltip was built for every control in advance and only hidden: 80 % of the elements of a list of 1,000 controls. `useTooltip`
+(`src/shared/useTooltip.ts`) says when it is there: while the mouse is over the control or the tooltip, or the focus is in it, until
+Escape. While shown it describes the control for screen readers (`aria-describedby`).
+
+Tests: TEST-CTRL-02, TEST-LONGLIST-E2E-01.
 
 ## Consequences
 

@@ -60,6 +60,13 @@ test('example environment: dashboard, open references, import from the BSI libra
   await page.goBack();
   await expect(page.getByTestId('dashboard-threat-table')).toBeVisible();
 
+  // From the same threat to an SSP that leaves it open: only its controls against the threat (ADR-0035 §4b, ADR-0097 §10a).
+  await threat.getByTestId('threat-ssps-toggle').first().click();
+  await threat.getByTestId('threat-ssps').getByRole('link').first().click();
+  await expect(page.getByTestId('ssp-status-filter')).toBeVisible();
+  await expect(page.getByTestId('attribute-filter-reset')).toBeVisible();
+  expect(page.url()).toContain('threats=G+0.');
+
   await page.goto('/#/ssps');
   await page.getByRole('link', { name: STAFF }).click();
   await page.getByTestId('tab-control-implementation').click();

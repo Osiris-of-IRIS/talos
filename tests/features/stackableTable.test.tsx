@@ -35,3 +35,15 @@ it('compact: a control in the header moves above the blocks, where the header is
   expect(screen.getAllByRole('columnheader')[0]).toContainElement(screen.getByLabelText('Select all'));
   expect(screen.getByRole('button', { name: 'All' }).closest('.stackable-when-stacked')).not.toBeNull();
 });
+
+it('named rows: the first cell is the title of its block, every other one says its column (TEST-TABLE-01)', () => {
+  render(
+    <StackableTable testId="t" compact="named" columns={['SSP', 'Planned']}>
+      <StackRow>
+        <StackCell label="SSP">Mail</StackCell>
+        <StackCell label="Planned">3</StackCell>
+      </StackRow>
+    </StackableTable>,
+  );
+  expect(screen.getByTestId('t').closest('.stackable-frame')).toHaveClass('stackable-frame--compact', 'stackable-frame--named');
+});

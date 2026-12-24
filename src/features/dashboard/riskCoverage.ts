@@ -6,7 +6,7 @@
  */
 import type { FailedControls } from '@/data/assessedSsp';
 import type { SspRequirements } from '@/data/sspRequirements';
-import { indexCatalogControls, normalizeControlIdKey, uniqueCatalogControlEntries } from '@/data/catalogResolution';
+import { controlIdKeys, indexCatalogControls, normalizeControlIdKey, uniqueCatalogControlEntries } from '@/data/catalogResolution';
 import { isWithdrawn } from '@/models/controlDiff';
 import { controlStatus, isMet } from '@/models/implementationStatus';
 import { SECURITY_LEVEL_NORMAL, attributeValues } from '@/models/controlAttributes';
@@ -42,6 +42,8 @@ export interface ThreatCoverage {
   catalogs: { uuid: string; title: string }[];
   /** SSPs per bucket. */
   ssps: RiskCounts;
+  /** The same SSPs by name (ADR-0035 §4b). */
+  systems: Record<RiskBucket, { uuid: string; title: string }[]>;
 }
 
 export interface RiskCoverageSummary {
@@ -56,7 +58,8 @@ export interface RiskCoverageSummary {
 }
 
 interface TaggedControl {
-  id: string;
+  /** What an SSP can call it: its id, or its alt-identifier (ADR-0021). */
+  keys: string[];
   secLevel: string | undefined;
 }
 
@@ -84,7 +87,7 @@ function buildThreatToControlsIndex(catalogs: StoredArtifact<Catalog>[]): Threat
       for (const id of threatIds) named.add(id);
       if (controlsById.has(control.id)) continue; // already recorded from another catalog
       const [secLevel] = attributeValues(control, 'securityLevel');
-      controlsById.set(control.id, { id: control.id, secLevel, threatIds });
+      controlsById.set(control.id, { keys: controlIdKeys(control), secLevel, threatIds });
     }
     for (const id of named) catalogsOf.set(id, [...(catalogsOf.get(id) ?? []), record]);
   }
@@ -93,7 +96,7 @@ function buildThreatToControlsIndex(catalogs: StoredArtifact<Catalog>[]): Threat
   for (const control of controlsById.values()) {
     for (const threatId of control.threatIds) {
       const list = index.get(threatId) ?? [];
-      list.push({ id: control.id, secLevel: control.secLevel });
+      list.push({ keys: control.keys, secLevel: control.secLevel });
       index.set(threatId, list);
     }
   }
@@ -131,8 +134,8 @@ function threatBucketForSsp(
   all: TaggedControl[],
   met: MetControls,
 ): RiskBucket {
-  const isOk = (c: TaggedControl) => met.get(normalizeControlIdKey(c.id)) === true;
-  const tagged = all.filter((c) => met.has(normalizeControlIdKey(c.id)));
+  const isOk = (c: TaggedControl) => c.keys.some((key) => met.get(key));
+  const tagged = all.filter((c) => c.keys.some((key) => met.has(key)));
   if (tagged.length === 0) return 'unmapped';
 
   const okControls = tagged.filter(isOk);
@@ -166,6 +169,7 @@ export function computeRiskCoverage(
       controls: index.controls.get(threat.id)?.length ?? 0,
       catalogs: (index.catalogs.get(threat.id) ?? []).map((c) => ({ uuid: c.uuid, title: c.artifact.metadata.title })),
       ssps: zeroCounts(),
+      systems: { unmapped: [], uncovered: [], partial: [], baseline: [], full: [] },
     }),
   );
 
@@ -176,6 +180,7 @@ export function computeRiskCoverage(
       const bucket = threatBucketForSsp(index.controls.get(threat.id) ?? [], met);
       counts[bucket] += 1;
       threat.ssps[bucket] += 1;
+      threat.systems[bucket].push({ uuid: record.uuid, title: record.artifact.metadata.title });
     }
     return {
       uuid: record.uuid,

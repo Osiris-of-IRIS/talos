@@ -27,11 +27,14 @@ applicable". A figure from several documents led to the list of all SSPs. The ta
    a phone, so it becomes blocks at 560 px instead of 900, with the checkbox beside the name. "Select all" is in the header, which
    the blocks do not show; there it stands above them with its name (`whenStacked`), and only one of the two can be reached.
 
+5. **Dashboard (PO, 2026-12-24).** Its five tables use it as `compact="named"`: *(engineering)* blocks on a phone as in 4, but the first
+   cell says what the row is about, so it is the title of the block.
+
 ## Consequences
 
 **Positive:** both shares are of the same controls, but for the exception. **Negative:** shares assessed rise a little compared
 with earlier releases (example data: 36 → 37 %).
 
 ## Tests
-TEST-DASH-03 (count), TEST-LIST-02 (filter), TEST-LIST-03 (phone and desktop, assets, E2E), TEST-TABLE-01 (roles, column names),
+TEST-DASH-03 (count), TEST-DASH-06 and TEST-MAPUSE-05 (dashboard, six widths, both languages), TEST-LIST-02 (filter), TEST-LIST-03 (phone and desktop, assets, E2E), TEST-TABLE-01 (roles, column names),
 TEST-SSPSTATE-02/03 (links; importing the missing catalog, E2E).

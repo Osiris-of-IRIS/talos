@@ -30,7 +30,7 @@ and not saved. It is part of the settings file (download/upload). *(engineering)
 default: files without it load with 12, so the settings version stays 1; a value out of range is the
 new problem code `range`.
 
-### 3. Which finding is the latest (added 2026-12-24, v0.54.0, PO)
+### 3. Which finding is the latest (added 2026-12-24, v0.55.0, PO)
 
 Findings only have a day, so audits of one day are ordinary. "The later document" is the one made later; TALOS had taken the order of
 random ids. A date in the future is not saved, and tools get an error for it and for days that do not exist. *(engineering)* No finding is newer

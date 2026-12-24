@@ -51,7 +51,7 @@ upload **replaces** the whole list (re-upload = re-sync), matching "the asset li
 data. Cross-referencing problems (an asset naming an unknown `asset_type`) are non-blocking
 warnings, not upload failures (draft-friendly convention).
 
-### 2a. Several categories, and ids used twice (added 2026-12-24, v0.54.0, PO)
+### 2a. Several categories, and ids used twice (added 2026-12-24, v0.55.0, PO)
 
 `mappings.csv` may have several rows for an asset type, as BSI allows several categories (STM.2.1.3): its assets get the controls of all of
 them, in a profile of their own. *(engineering)* The first one stays in `targetObjectCategoryUuid`, the others are in

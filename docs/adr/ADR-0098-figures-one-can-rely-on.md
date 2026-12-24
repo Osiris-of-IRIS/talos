@@ -34,7 +34,7 @@ and a failed audit did not show in the compliance with other standards.
 
 ## Consequences
 
-**Positive:** no figure improves by leaving something out. **Negative:** percentages differ from v0.53.0; the example shows 70 instead of 68 %
+**Positive:** no figure improves by leaving something out. **Negative:** percentages differ from v0.54.0; the example shows 70 instead of 68 %
 once the catalog is loaded, because five optional controls of the server room are now apart.
 
 BSI's catalog has three controls of level "erhöht" with "SOLLTE" (BES.1.4, DET.4.13.1, REA.2.5), the others have "KANN". Reported to the PO.

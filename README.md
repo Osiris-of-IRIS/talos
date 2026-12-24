@@ -75,7 +75,7 @@ Search the library by title, description, keyword, target group or norm, and fil
 norm and keyword. Grundschutz++ comes first, then the documents other library documents use most (ADR-0065).
 The **Groups** tab of the Kernel and Grundschutz++ catalogs shows BSI's taxonomy and filters by it (ADR-0070).
 The **Controls** tab filters by security level, threats and BSI's other attributes; **Threats Addressed** on the dashboard links there for
-each threat (ADR-0097, ADR-0035).
+each threat, and to the controls of each SSP (ADR-0097, ADR-0035).
 
 BSI has rules of its own for OSCAL files. TALOS checks every library file, and every uploaded file with
 BSI properties, against BSI's current rules. Findings open after the import as a list you can search and
@@ -153,7 +153,7 @@ ADR-0059.
 
 The **Dashboard** opens with a ring of all SSPs: how much of each is implemented, and its open and overdue POA&M items as
 marks on the rim. With more than 24 SSPs it shows SSP groups; click one to open it. The ring can be saved as a PNG (ADR-0076).
-The page of an SSP begins with the same figures for that system; its controls can be filtered by status (ADR-0078).
+The page of an SSP begins with the same figures for that system; its controls can be filtered by status and BSI's attributes (ADR-0078, ADR-0097).
 
 The page of a **catalog** shows each group as a cluster of stars, one per control; BSI's practices have the colour of their type.
 **Show in the starchart** draws all its controls and their relationships (ADR-0080).

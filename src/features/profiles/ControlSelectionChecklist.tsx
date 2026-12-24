@@ -11,7 +11,7 @@ import { memo, useMemo, useRef, useState } from 'react';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
 import { getControlHeadline, controlMatchesSearch } from '@/models/controlDisplay';
 import type { MissingPrerequisites } from '@/data/prerequisites';
-import { uniqueCatalogControlEntries } from '@/data/catalogResolution';
+import { controlIdKeys, normalizeControlIdKey, uniqueCatalogControlEntries } from '@/data/catalogResolution';
 import { isWithdrawn } from '@/models/controlDiff';
 import { NO_ATTRIBUTE_FILTER, filterByAttributes, type AttributeFilter } from '@/models/controlAttributes';
 import { useI18n } from '@/shared/i18n';
@@ -32,6 +32,8 @@ interface Props {
   offerWithdrawn?: boolean;
   /** What the selection requires and lacks: named, with a button that selects it (ADR-0097 §11). */
   prerequisites?: MissingPrerequisites;
+  /** The list says what to leave out: the prerequisites are those it should not, and the button takes them off it (ADR-0097 §13). */
+  excluding?: boolean;
   /** For a page that needs to know the attribute filter; the list keeps it itself otherwise. */
   attributeFilter?: AttributeFilter;
   onAttributeFilterChange?: (next: AttributeFilter) => void;
@@ -44,6 +46,7 @@ export function ControlSelectionChecklist({
   dataTestId,
   offerWithdrawn = false,
   prerequisites,
+  excluding = false,
   attributeFilter,
   onAttributeFilterChange,
 }: Props) {
@@ -74,8 +77,12 @@ export function ControlSelectionChecklist({
     onChange(next);
   }
 
-  function addPrerequisites() {
-    onChange(new Set([...selectedIds, ...(prerequisites?.addable ?? []).map((p) => p.control.id)]));
+  function settlePrerequisites() {
+    const required = (prerequisites?.addable ?? []).map((p) => p.control);
+    if (excluding) {
+      const keys = new Set(required.flatMap(controlIdKeys));
+      onChange(new Set([...selectedIds].filter((id) => !keys.has(normalizeControlIdKey(id)))));
+    } else onChange(new Set([...selectedIds, ...required.map((c) => c.id)]));
     // The button is gone then.
     count.current?.focus();
   }
@@ -122,9 +129,10 @@ export function ControlSelectionChecklist({
       {prerequisites && (
         <MissingPrerequisitesNotice
           missing={prerequisites}
+          excluding={excluding}
           action={
-            <button type="button" data-testid="prerequisites-add" onClick={addPrerequisites}>
-              <Icon name="add" /> {t('prerequisites_add', { count: prerequisites.addable.length })}
+            <button type="button" data-testid="prerequisites-add" onClick={settlePrerequisites}>
+              <Icon name="add" /> {t(excluding ? 'prerequisites_keep' : 'prerequisites_add', { count: prerequisites.addable.length })}
             </button>
           }
         />

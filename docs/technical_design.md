@@ -358,7 +358,7 @@ flowchart LR
   other standards `[ADR-0073]`. Each has a pure aggregation module (no React or Recharts), a Recharts chart and a
   collapsed table per SSP. Control Coverage counts each control by its least complete status; Threats Addressed shows
   **averages** per SSP, since one system can handle a threat that another does not;
-  its table by threat links to the controls in the catalog. What counts (missing, additional, failed) comes from
+  its table by threat links to the controls in the catalog and in each SSP. What counts (missing, additional, failed) comes from
   `src/data/sspRequirements.ts` and `failedControls` `[ADR-0098]`.
 - **Document lists (ADR-0077):** `src/features/shared/artifactList/` is the page and row of all eight; `useSspPostures.ts` gives the SSP
   list the numbers of the ring.

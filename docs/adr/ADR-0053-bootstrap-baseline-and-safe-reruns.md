@@ -63,7 +63,7 @@ set `import-profile` and update `last-modified`. An inventory item keeps its uui
 (amended 2026-12-22, PO): assessment plans name items by uuid (ADR-0068 §3), and a new one broke them. Generated profiles (§1) are updated the same way in
 both modes.
 
-### 3a. "Update" keeps what was typed about the system (added 2026-12-24, v0.54.0, PO)
+### 3a. "Update" keeps what was typed about the system (added 2026-12-24, v0.55.0, PO)
 
 It emptied the scope and reset the description. Now authorization boundary, status, information types, and a title or description somebody
 changed stay; what nobody edited follows the asset. *(engineering)* A description counts as untouched while it is still the text of the

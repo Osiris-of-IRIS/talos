@@ -53,6 +53,17 @@ test('names what the selection requires and adds it', async ({ page }) => {
   await expect(page.getByTestId('profile-detail-include-control')).toHaveCount(5);
 });
 
+test('names what others require of the excluded controls, and takes it back (ADR-0097 §13)', async ({ page }) => {
+  await page.getByTestId('profile-import-mode-all').check();
+  await page.getByTestId('profile-import-exclude-toggle').check();
+  const list = page.getByTestId('profile-import-exclude-checklist');
+  await list.getByRole('checkbox', { name: /Shield cables/ }).check();
+  await expect(list.getByTestId('prerequisite')).toHaveText([/T\.4 .*T\.2/]);
+  await list.getByTestId('prerequisites-add').click();
+  await expect(list.getByTestId('prerequisites')).toHaveCount(0);
+  await expect(list.getByRole('checkbox', { name: /Shield cables/ })).not.toBeChecked();
+});
+
 test('narrows the catalog and the profile page too; a catalog keeps it in the address', async ({ page }) => {
   await page.getByTestId('control-checklist-select-shown').click();
   await page.getByTestId('save-profile').click();

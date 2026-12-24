@@ -1,7 +1,7 @@
 // Dashboard tile "Assessment State" (ADR-0060, ticket #11d): per SSP how many still-required controls
 // have a current satisfied / not-satisfied finding, an outdated one or none, the newest assessment
 // date and the open/overdue POA&M items. "Current" = the setting `assessment.currentForMonths`.
-// Decision IDs: ADR-0060, ADR-0034.
+// Decision IDs: ADR-0060, ADR-0034, ADR-0079.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -14,6 +14,7 @@ import {
   Cell,
   LabelList,
 } from 'recharts';
+import { StackCell, StackRow, StackableTable } from '@/features/shared/StackableTable';
 import { useI18n } from '@/shared/i18n';
 import { CollapsibleSection } from '@/shared/CollapsibleSection';
 import { Icon } from '@/shared/icon/Icon';
@@ -100,42 +101,39 @@ export function AssessmentStateTile({ state, months, hasResults }: Props) {
             onToggle={() => setOpen((o) => !o)}
             summary={t('dashboard_assessment_by_ssp_heading')}
           >
-            <table data-testid="dashboard-assessment-table">
-              <thead>
-                <tr>
-                  <th>{t('dashboard_table_col_ssp')}</th>
+            <StackableTable
+              compact="named"
+              testId="dashboard-assessment-table"
+              columns={[
+                t('dashboard_table_col_ssp'),
+                ...ASSESSMENT_BUCKETS.map((b) => t(LABEL_KEY[b])),
+                t('dashboard_assessment_col_current'),
+                t('dashboard_assessment_col_last'),
+                t('dashboard_assessment_col_poam'),
+              ]}
+            >
+              {state.bySsp.map((row) => (
+                <StackRow key={row.uuid} data-testid={`dashboard-assessment-row-${row.uuid}`}>
+                  <StackCell label={t('dashboard_table_col_ssp')}>
+                    <Link to={`/ssps/${row.uuid}`}>{row.title}</Link>
+                  </StackCell>
                   {ASSESSMENT_BUCKETS.map((b) => (
-                    <th key={b}>{t(LABEL_KEY[b])}</th>
+                    <StackCell key={b} label={t(LABEL_KEY[b])}>{row.counts[b]}</StackCell>
                   ))}
-                  <th>{t('dashboard_assessment_col_current')}</th>
-                  <th>{t('dashboard_assessment_col_last')}</th>
-                  <th>{t('dashboard_assessment_col_poam')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {state.bySsp.map((row) => (
-                  <tr key={row.uuid} data-testid={`dashboard-assessment-row-${row.uuid}`}>
-                    <td>
-                      <Link to={`/ssps/${row.uuid}`}>{row.title}</Link>
-                    </td>
-                    {ASSESSMENT_BUCKETS.map((b) => (
-                      <td key={b}>{row.counts[b]}</td>
-                    ))}
-                    <td>{row.currentPercent} %</td>
-                    <td>{row.lastAssessed || '—'}</td>
-                    <td>
-                      {t('poam_summary_open', { count: String(row.poam.open) })}
-                      {row.poam.overdue > 0 && (
-                        <strong>
-                          {' '}
-                          · <Icon name="overdue" /> {t('poam_summary_overdue', { count: String(row.poam.overdue) })}
-                        </strong>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                  <StackCell label={t('dashboard_assessment_col_current')}>{row.currentPercent} %</StackCell>
+                  <StackCell label={t('dashboard_assessment_col_last')}>{row.lastAssessed || '—'}</StackCell>
+                  <StackCell label={t('dashboard_assessment_col_poam')}>
+                    {t('poam_summary_open', { count: String(row.poam.open) })}
+                    {row.poam.overdue > 0 && (
+                      <strong>
+                        {' '}
+                        · <Icon name="overdue" /> {t('poam_summary_overdue', { count: String(row.poam.overdue) })}
+                      </strong>
+                    )}
+                  </StackCell>
+                </StackRow>
+              ))}
+            </StackableTable>
           </CollapsibleSection>
         </>
       )}

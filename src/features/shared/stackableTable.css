@@ -7,6 +7,12 @@
   container-name: stackable-compact;
 }
 
+/* Up to nine columns of numbers: long names of columns may break. */
+.stackable-frame--named th {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
 .stackable-when-stacked {
   display: none;
   margin-bottom: 0.4rem;
@@ -125,5 +131,31 @@
     content: attr(data-label) ': ';
     color: var(--color-text-muted);
     font-size: 0.85rem;
+  }
+
+  /* The name of the row as the title of its block, below it one line for each number. */
+  .stackable-frame--named .stackable tr {
+    grid-template-columns: 1fr;
+  }
+
+  .stackable-frame--named .stackable td {
+    grid-column: 1;
+    font-weight: inherit;
+  }
+
+  .stackable-frame--named .stackable td:first-child {
+    grid-row: auto;
+    font-weight: 600;
+  }
+
+  .stackable-frame--named .stackable td[data-label]:first-child::before {
+    content: none;
+  }
+
+  .stackable-frame--named .stackable td[data-label]:not(:first-child)::before {
+    content: attr(data-label) ': ';
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    font-weight: 400;
   }
 }

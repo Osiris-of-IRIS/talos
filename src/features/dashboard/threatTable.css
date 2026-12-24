@@ -1,0 +1,41 @@
+/* The SSPs behind a number of the table by threat (ADR-0035 §4b). */
+.threat-ssps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.threat-ssps li {
+  padding: 0.2rem 0;
+}
+
+[data-testid='dashboard-threat-table'] .popover-anchor {
+  display: inline-block;
+}
+
+[data-testid='dashboard-threat-table'] .popover {
+  width: 16rem;
+}
+
+[data-testid='threat-ssps-toggle'] {
+  min-width: 2.2rem;
+  padding: 0.1rem 0.5rem;
+}
+
+/* In a table the columns on the right open to the left; on a phone the list starts where its block does. */
+@container stackable-compact (min-width: 560.02px) {
+  [data-testid='dashboard-threat-table'] td:nth-child(n + 5) .popover {
+    right: 0;
+    left: auto;
+  }
+}
+
+@container stackable-compact (max-width: 560px) {
+  [data-testid='dashboard-threat-table'] td {
+    position: relative;
+  }
+
+  [data-testid='dashboard-threat-table'] .popover-anchor {
+    position: static;
+  }
+}

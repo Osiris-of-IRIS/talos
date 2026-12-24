@@ -26,7 +26,7 @@ import {
   unresolvedProfileImportHrefs,
   wouldCreateProfileCycle,
 } from '@/data/profileImportResolution';
-import { missingPrerequisites } from '@/data/prerequisites';
+import { excludedPrerequisites, missingPrerequisites } from '@/data/prerequisites';
 import { syncUnresolvedReferences } from '@/data/unresolvedReferences';
 import { useSeedDefaultCreator } from '@/features/shared/useSeedDefaultCreator';
 import { ControlSelectionChecklist } from './ControlSelectionChecklist';
@@ -302,15 +302,25 @@ export function ProfileEditorPage() {
 
   // A prerequisite another import brings is not missing, and one this import excludes is left out on purpose (ADR-0097 §11).
   const lookUpControl = (id: string) => [...catalogControlsByUuid.values()].find((controls) => controls.has(id))?.get(id);
+  const broughtElsewhere = (index: number) =>
+    imports.flatMap((imp, i) =>
+      i === index ? [] : [...resolveProfileImportControls(imp, draft, workspaceCatalogs, workspaceProfiles).controlsById.keys()],
+    );
   const prerequisitesOf = (index: number, source: Map<string, Control>) => {
     const { includeControls, excludeControls } = imports[index]!;
     const excluded = excludeControls?.[0]?.withIds ?? [];
-    const elsewhere = imports.flatMap((imp, i) =>
-      i === index ? [] : [...resolveProfileImportControls(imp, draft, workspaceCatalogs, workspaceProfiles).controlsById.keys()],
-    );
+    const elsewhere = broughtElsewhere(index);
     const selected = new Set(includeControls?.[0]?.withIds ?? []);
     for (const id of excluded) selected.delete(id);
     return missingPrerequisites(selected, source, new Set([...elsewhere, ...excluded]), lookUpControl);
+  };
+
+  /** The other way round: excluded, though a control that stays requires them (ADR-0097 §13). */
+  const excludedRequiredOf = (index: number, source: Map<string, Control>) => {
+    const { includeAll, includeControls, excludeControls } = imports[index]!;
+    const included = includeAll ? 'all' : new Set(includeControls?.[0]?.withIds ?? []);
+    const excluded = new Set(excludeControls?.[0]?.withIds ?? []);
+    return { addable: excludedPrerequisites(included, excluded, source, new Set(broughtElsewhere(index))), unavailable: [] };
   };
 
   const renderImports = () => (
@@ -465,6 +475,8 @@ export function ProfileEditorPage() {
                       selectedIds={new Set(imp.excludeControls[0]?.withIds ?? [])}
                       onChange={(ids) => setExcludeIds(i, ids)}
                       dataTestId="profile-import-exclude-checklist"
+                      prerequisites={excludedRequiredOf(i, controlsById)}
+                      excluding
                       offerWithdrawn
                     />
                   ) : (

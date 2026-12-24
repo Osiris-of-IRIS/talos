@@ -11,8 +11,10 @@ import { IDBFactory } from 'fake-indexeddb';
 import fixture from '../data/catalog-bsi-attributes.json';
 import { _resetDbForTests } from '@/data/db';
 import { ArtifactRepository } from '@/data/artifactRepository';
+import { indexControls } from '@/data/catalogResolution';
 import { updateUserSettings } from '@/data/userSettingsStore';
 import { ProfileCreationAssistantPage } from '@/features/profiles/ProfileCreationAssistantPage';
+import { ControlSelectionChecklist } from '@/features/profiles/ControlSelectionChecklist';
 import { ProfileEditorPage } from '@/features/profiles/ProfileEditorPage';
 import type { Catalog } from '@/models/catalog';
 import type { Profile, ProfileImport } from '@/models/profile';
@@ -103,7 +105,9 @@ describe('profile editor', () => {
     expect(screen.queryByTestId('prerequisites')).not.toBeInTheDocument();
     document.body.innerHTML = '';
     await edit(2);
-    expect(screen.queryByTestId('prerequisites')).not.toBeInTheDocument();
+    expect(within(screen.getByTestId('profile-import-include-checklist')).queryByTestId('prerequisites')).not.toBeInTheDocument();
+    // It is said once, where it is excluded (ADR-0097 §13).
+    expect(within(screen.getByTestId('profile-import-exclude-checklist')).getByTestId('prerequisite')).toHaveTextContent('T.4');
   });
 
   it('names one that the source does not have, without a button for it', async () => {
@@ -112,6 +116,55 @@ describe('profile editor', () => {
     await edit(2);
     expect(screen.getByTestId('prerequisites-unavailable')).toHaveTextContent('Shield cables');
     expect(screen.queryByTestId('prerequisites-add')).not.toBeInTheDocument();
+  });
+});
+
+describe('profile editor: controls left out (ADR-0097 §13)', () => {
+  const edit = async () => {
+    open(`/profiles/${id(1)}/edit?tab=imports`);
+    return within(await screen.findByTestId('profile-import-exclude-checklist'));
+  };
+  const all = (...withIds: string[]): Partial<ProfileImport> => ({ includeAll: {}, excludeControls: [{ withIds }] });
+
+  it('names the ones that controls that stay require, and takes them back at once', async () => {
+    const user = userEvent.setup();
+    await store(1, [all('T.1', 'T.4', 'T.5')]);
+    const list = await edit();
+    expect(list.getByTestId('prerequisites')).toHaveTextContent('Other controls require 2 of the excluded controls');
+    const found = list.getAllByTestId('prerequisite');
+    expect(found.map((e) => e.textContent)).toEqual([expect.stringMatching(/T\.4 .*T\.2/), expect.stringMatching(/T\.5 .*T\.4/)]);
+    await user.click(list.getByRole('button', { name: 'Do not exclude them (2)' }));
+    expect(list.queryByTestId('prerequisites')).not.toBeInTheDocument();
+    expect(list.getByTestId('control-checklist-count')).toHaveFocus();
+    await user.click(screen.getByTestId('save-profile'));
+    await screen.findByTestId('landed');
+    expect((await profiles().get(id(1)))!.artifact.imports[0]!.excludeControls![0]!.withIds).toEqual(['T.1']);
+  });
+
+  it('takes back one that is excluded by its alt-identifier (ADR-0021)', async () => {
+    const uuid = 'AAAAAAAA-0000-4000-8000-000000000001';
+    const required = { id: 'B', title: 'B', props: [{ name: 'alt-identifier', value: uuid }] };
+    const onChange = vi.fn();
+    render(
+      <ControlSelectionChecklist
+        excluding
+        controlsById={indexControls([required])}
+        selectedIds={new Set([`_${uuid}`, 'X'])}
+        onChange={onChange}
+        prerequisites={{ addable: [{ control: required, requiredBy: [] }], unavailable: [] }}
+      />,
+    );
+    await userEvent.setup().click(screen.getByTestId('prerequisites-add'));
+    expect(onChange).toHaveBeenCalledWith(new Set(['X']));
+  });
+
+  it('is silent where another import brings them, and never stops saving', async () => {
+    const user = userEvent.setup();
+    await store(1, [all('T.4', 'T.5'), include('T.4', 'T.5')]);
+    const list = await edit();
+    expect(list.queryByTestId('prerequisites')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('save-profile'));
+    await screen.findByTestId('landed');
   });
 });
 

@@ -113,3 +113,13 @@ body {
   white-space: nowrap;
   border: 0;
 }
+
+/* A long German word in a heading must not make a narrow window scroll sideways (ADR-0079). */
+@media (max-width: 480px) {
+  h1,
+  h2,
+  h3 {
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+}
