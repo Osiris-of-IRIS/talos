@@ -5,7 +5,7 @@
 // `onExternal`) — usually `bindReference` / `bindExternalUrl` on the referring document.
 // Ambiguous candidates show type, version and last-modified (PO 2026-12-14).
 // Decision IDs: ADR-0054, ADR-0064, ADR-0043, ADR-0012.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Modal } from '@/shared/Modal';
 import { formatVersionDate } from '@/models/publishedVersion';
 import { useI18n } from '@/shared/i18n';
@@ -53,6 +53,7 @@ const titleOf = (r: StoredArtifact) => (r.artifact as { metadata?: { title?: str
 export function ResolveReferenceDialog(props: ResolveReferenceDialogProps) {
   const { open, onClose, href, backMatter, baseLibraryPath, targetTypes, onResolved, onExternal, exclude, admit } = props;
   const { t, language } = useI18n();
+  const ids = useId();
   const { showToast } = useToast();
   const { adoptEntry, dialog: adoptDialog, busy: adopting } = useLibraryAdopt();
   const announceBsiFindings = useAnnounceBsiFindings();
@@ -287,10 +288,12 @@ export function ResolveReferenceDialog(props: ResolveReferenceDialogProps) {
           </section>
 
           <section>
-            <h4>{t('resolve_ref_url_heading')}</h4>
+            <h4 id={`${ids}-url`}>{t('resolve_ref_url_heading')}</h4>
             <input
               type="url"
               data-testid="resolve-ref-url"
+              aria-labelledby={`${ids}-url`}
+              aria-describedby={`${ids}-url-hint`}
               value={url}
               placeholder="https://"
               onChange={(e) => setUrl(e.target.value)}
@@ -299,7 +302,7 @@ export function ResolveReferenceDialog(props: ResolveReferenceDialogProps) {
               {t('resolve_ref_url_load')}
             </button>
             <p>
-              <small>{t('resolve_ref_url_hint')}</small>
+              <small id={`${ids}-url-hint`}>{t('resolve_ref_url_hint')}</small>
             </p>
           </section>
 

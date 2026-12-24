@@ -101,6 +101,14 @@ test('the Enter key opens a group and the focus stays in the ring, there and bac
   await page.getByTestId('ring-all').focus();
   await page.keyboard.press('Enter');
   await expect(ring.getByRole('link', { name: /^Webserver \(24/ })).toBeFocused();
+  // "Back" and "forward" of the browser go the same way.
+  await page.goBack();
+  await expect(ring.getByRole('link')).toHaveCount(24);
+  await expect(ring.getByRole('link').first()).toBeFocused();
+  await page.goBack();
+  await expect(ring.getByRole('link', { name: /^Webserver \(24/ })).toBeFocused();
+  await page.goForward();
+  await expect(ring.getByRole('link').first()).toBeFocused();
 });
 
 test('a narrow window, in both themes, without movement', async ({ page }) => {

@@ -1,5 +1,5 @@
 // Asset-list upload + overview — the SSP-bootstrap assistant's input data. Decision IDs: ADR-0026, ADR-0027, ADR-0031, ADR-0042, ADR-0063, ADR-0079, ADR-0081.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { KeepData } from './KeepData';
 import { useAssetsStore } from './store';
@@ -20,6 +20,7 @@ import { useEnvironmentActions } from './useEnvironmentActions';
 
 export function AssetsListPage() {
   const { t } = useI18n();
+  const hints = useId();
   const { showToast } = useToast();
   const {
     assets,
@@ -185,16 +186,16 @@ export function AssetsListPage() {
             })}
           </p>
           <p>
-            <button type="button" onClick={() => runLoadExample('merge', false)} data-testid="assets-example-merge">
+            <button type="button" onClick={() => runLoadExample('merge', false)} data-testid="assets-example-merge" aria-describedby={`${hints}-merge`}>
               {t('assets_example_merge')}
             </button>{' '}
-            <small>{t('assets_example_merge_hint')}</small>
+            <small id={`${hints}-merge`}>{t('assets_example_merge_hint')}</small>
           </p>
           <p>
-            <button type="button" onClick={() => runLoadExample('replace', false)} data-testid="assets-example-replace">
+            <button type="button" onClick={() => runLoadExample('replace', false)} data-testid="assets-example-replace" aria-describedby={`${hints}-replace`}>
               {t('assets_example_replace')}
             </button>{' '}
-            <small>{t('assets_example_replace_hint')}</small>
+            <small id={`${hints}-replace`}>{t('assets_example_replace_hint')}</small>
           </p>
           <p>
             <button type="button" onClick={() => setExampleDialogOpen(false)} data-testid="assets-example-cancel">

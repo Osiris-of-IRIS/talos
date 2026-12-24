@@ -45,10 +45,10 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 
 **Follow-ups from v0.41.0** (ADR-0076, ADR-0082, ADR-0084; accepted 2026-12-23, PO):
 
-- [ ] **Focus after the browser's "back" in the ring (S).** Opening a group and "All" keep the focus in the ring; "back" of the browser still loses it (ADR-0076 §6).
-- [ ] **Names that differ only in the middle (S).** Shortened in the middle, they can still look the same in the ring (ADR-0076 §3): keep the part that differs.
-- [ ] **Field hints outside `<Field>` (S).** Check the forms that do not use `<Field>` for hints a screen reader does not get (`aria-describedby`, ADR-0082).
-- [ ] **React version in the docs (S).** `docs/conventions.md` and `docs/technical_design.md` still say React 18 in places; the app runs on React 19 (ADR-0049).
+- [x] **Focus after the browser's "back" in the ring (S).** **Done** (ADR-0076 §6, v0.49.0): "back" and "forward". TEST-DASH-10/11.
+- [x] **Names that differ only in the middle (S).** **Done** (ADR-0076 §3, v0.49.0): they keep the part that differs. TEST-SHORTEN-01, TEST-DASH-10.
+- [x] **Field hints outside `<Field>` (S).** **Done** (ADR-0082 §2, v0.49.0): connected; the address field of "Resolve…" has a name. TEST-FIELD-02.
+- [x] **React version in the docs (S).** **Done** (v0.49.0).
 
 ## Medium Priority
 - [x] **Starchart.** **Done** (ADR-0075, v0.32.0): catalogs and profiles as galaxies, mappings and links between controls, from the mapping list and a mapping's page; PNG export. TEST-STAR-01…06.
@@ -75,7 +75,7 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 
 **Follow-ups from v0.42.0** (accepted 2026-12-23, PO):
 
-- [ ] **Required and optional fields in the component-definition assistant (S).** As in the profile assistant (ADR-0086): mark optional fields, name what is missing.
+- [x] **Required and optional fields in the component-definition assistant (S).** **Done** (ADR-0086 §6, v0.49.0): remarks are new. TEST-CDA-01.
 - [ ] **Bootstrap warnings in the language files (S).** The generators' warnings are English only (`planBuilders.ts`, `generateBsi.ts`, `generateNist.ts`, `generateSingleSystem.ts`,
   `informationTypes.ts`): make them codes with parameters, so that the rules of ADR-0085 cover the texts. Part of the localization sweep below.
 
@@ -99,10 +99,8 @@ first, then a new approval (Claude Code and Codex through a local companion, Oll
 - **Scope:** filter profile tailoring by Grundschutz++ `sec_level` and the Threats, with modal verb (MUSS/SOLLTE/KANN) and effort as secondary filters.
 - **PO decisions:** Q9.
 
-### [ ] #14 Required remarks (S)
-- **Scope:**
-  - (done with the homepage, ADR-0081: the entry step to the right assistant, B.1)
-  - `metadata.remarks` is required where the mission statement asks for it.
+### [x] #14 Required remarks (S)
+- **Done** (ADR-0081 entry step, ADR-0086 profile assistant, v0.49.0 component-definition assistant).
 
 - [ ] Show what changed in a newer published version (M), from ADR-0046. **Mostly done with #10a (ADR-0055):** the version dialog previews the changes; open: a preview before choosing to load, and the old and new wording side by side. Before "Update from the library" (or adopting a newer version), show what differs between the workspace copy and the library version: controls added, removed or retitled, and changed parameters; for profiles, changed selections. Lets the user judge the update before the ADR-0043 dialog replaces the content. Needs the library document loaded (cached, ADR-0039); compare by control id/label (ADR-0016).
 - [ ] Assessment layer from OSCAL assessment objectives and methods (M, with todo #11). OSCAL controls can carry assessment-objective and assessment-method parts. An assessment-plan generator can take its test steps from them instead of free text.

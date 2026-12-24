@@ -231,6 +231,8 @@ describe('editors and assistants produce compliant artifacts once required field
     ]);
 
     await user.type(screen.getByTestId('cdefa-component-title'), 'Firewall');
+    await user.type(screen.getByTestId('cdefa-component-description-textarea'), 'A firewall.');
+    await user.type(screen.getByTestId('cdefa-remarks-textarea'), 'For all sites.');
     await user.type(screen.getByTestId('cdefa-source-picker-input'), 'BSI');
     await user.click(await screen.findByText('BSI Kernel (excerpt)'));
     await waitFor(() =>

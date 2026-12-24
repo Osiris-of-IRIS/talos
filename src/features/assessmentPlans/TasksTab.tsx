@@ -1,6 +1,6 @@
 // Tasks of an assessment plan (ADR-0068 §3): title, type, timing, dependencies, responsible roles, subjects
 // and description. Read-only without `update`. Decision IDs: ADR-0068, ADR-0047, ADR-0025, ADR-0012.
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { EmptyTab } from '@/features/shared/artifactPage/ArtifactTabs';
 import type { AssessmentPlan } from '@/models/assessmentPlan';
 import {
@@ -122,6 +122,7 @@ function KeptParts({ task }: { task: AssessmentTask }) {
 
 function TaskEditor({ task, tasks, roles, options, update }: TaskProps & { update: Update }) {
   const { t } = useI18n();
+  const ids = useId();
   // An incomplete timing is not in the document yet; it is kept here while it is being entered.
   const [timing, setTiming] = useState<TaskTiming>(() => timingOf(task));
   const change = (patch: Partial<AssessmentTask>) => update((p) => withTask(p, { ...task, ...patch }));
@@ -189,8 +190,8 @@ function TaskEditor({ task, tasks, roles, options, update }: TaskProps & { updat
           ))}
         </div>
       )}
-      <div className="choices">
-        <strong>{t('ap_task_roles')}</strong>
+      <div role="group" aria-labelledby={`${ids}-roles`} aria-describedby={`${ids}-roles-hint`} className="choices">
+        <strong id={`${ids}-roles`}>{t('ap_task_roles')}</strong>
         {roles.map((r) => (
           <label key={r.id} className="ap-task-choice">
             <input
@@ -208,7 +209,7 @@ function TaskEditor({ task, tasks, roles, options, update }: TaskProps & { updat
             {r.title || r.id}
           </label>
         ))}{' '}
-        <small>{t('ap_task_roles_hint')}</small>
+        <small id={`${ids}-roles-hint`}>{t('ap_task_roles_hint')}</small>
       </div>
       <TaskSubjectFields
         title={task.title}

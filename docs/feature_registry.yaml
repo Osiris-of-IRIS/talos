@@ -20,7 +20,7 @@
   status: "Validated"
   scope_note: "ADR-0081: src/app/navigation.ts is the one source for homepage and sidebar; src/app/home/ holds the views, the pure rules (homeView, nextStep, recentDocuments) and what is loaded after the page (HomeState, NextStepCard, RecentDocuments). The hero image is resolved by src/app/heroBackground.ts from HERO_BACKGROUND (src/config.ts)."
   linked_adr_ids: ["ADR-0006", "ADR-0010", "ADR-0011", "ADR-0012", "ADR-0020", "ADR-0026", "ADR-0029", "ADR-0066", "ADR-0076", "ADR-0081", "ADR-0082", "ADR-0083"]
-  linked_test_ids: ["TEST-LAND-01", "TEST-LAND-02", "TEST-LAND-03", "TEST-LAND-04", "TEST-SIDEBAR-01", "TEST-HOME-01", "TEST-HOME-02", "TEST-ICON-01", "TEST-FIELD-01", "TEST-POLISH-E2E-01"]
+  linked_test_ids: ["TEST-LAND-01", "TEST-LAND-02", "TEST-LAND-03", "TEST-LAND-04", "TEST-SIDEBAR-01", "TEST-HOME-01", "TEST-HOME-02", "TEST-ICON-01", "TEST-FIELD-01", "TEST-FIELD-02", "TEST-POLISH-E2E-01"]
 
 - id: PLAT-002
   title: "BSI Stand-der-Technik library integration"
@@ -406,12 +406,13 @@
   user_story: "As a user, I want a guided flow to build a component-definition with one component: describe the component, pick a catalog or profile, and fill in a description per control."
   acceptance_criteria:
     - "Step 1: component title/type/description; derives metadata.title (\"Component definition for {title}\") and the creator (global default-creator setting, ADR-0033)."
+    - "Title, type, description, remarks and source are required; a line names what is missing. Without a creator in the settings a note leads there (ADR-0086 §6)."
     - "Step 2: picking a workspace catalog or profile creates a back-matter-mediated control-implementation (source + generated description) with one blank-description implemented-requirement per unique control in that source (ADR-0021 alt-identifier dedup, no double-counting)."
     - "Step 3: one table row per control (40% resolved ControlDisplay / 60% description field); a control with params gets a left-accent warning marker and a toggleable \"Set parameter\" action reusing the plain editor's set-parameter widget."
   status: "Implemented"
-  scope_note: "T-511 (ADR-0036, MVP Feedback \"component-definition assistant\"): new src/features/componentDefinitions/ComponentDefinitionAssistantPage.tsx, reusing ControlImplementationsEditor.SetParameterRow (now exported), ControlDisplay, the .control-requirements-table 40/60 CSS (ADR-0028), and catalogResolution.ts's source/dedup helpers verbatim — no second implementation of anything the plain editor already has, same precedent as the Profile Creation Assistant (ADR-0032). No metadata/creator UI (unlike the plain editor): both generated strings (title, control-implementation description) and the creator are derived/auto-applied, not user-edited in this flow; the two generated strings are i18n'd (cdefa_generated_title/cdefa_ci_description_template) rather than hardcoded so they follow the active UI language. Known v1 scope boundary, flagged not hidden: step 2 always generates a requirement for every control in the picked source (no inclusion-mode filter like the Profile Assistant's all/by-id/target-object choice) — against a large catalog this produces a correspondingly large table/document."
-  linked_adr_ids: ["ADR-0001", "ADR-0003", "ADR-0011", "ADR-0013", "ADR-0016", "ADR-0021", "ADR-0024", "ADR-0033", "ADR-0036"]
-  linked_test_ids: ["TEST-CDA-01"]
+  scope_note: "T-511 (ADR-0036, MVP Feedback \"component-definition assistant\"): new src/features/componentDefinitions/ComponentDefinitionAssistantPage.tsx, reusing ControlImplementationsEditor.SetParameterRow (now exported), ControlDisplay, the .control-requirements-table 40/60 CSS (ADR-0028), and catalogResolution.ts's source/dedup helpers verbatim — no second implementation of anything the plain editor already has, same precedent as the Profile Creation Assistant (ADR-0032). No metadata/creator UI but the remarks (ADR-0086 §6): both generated strings (title, control-implementation description) and the creator are derived/auto-applied, not user-edited in this flow; the two generated strings are i18n'd (cdefa_generated_title/cdefa_ci_description_template) rather than hardcoded so they follow the active UI language. Known v1 scope boundary, flagged not hidden: step 2 always generates a requirement for every control in the picked source (no inclusion-mode filter like the Profile Assistant's all/by-id/target-object choice) — against a large catalog this produces a correspondingly large table/document."
+  linked_adr_ids: ["ADR-0001", "ADR-0003", "ADR-0011", "ADR-0013", "ADR-0016", "ADR-0021", "ADR-0024", "ADR-0033", "ADR-0036", "ADR-0086"]
+  linked_test_ids: ["TEST-CDA-01", "TEST-CDEF-02"]
 
 - id: DASH-001
   title: "Dashboard: Risk Coverage"

@@ -1,7 +1,7 @@
 /**
  * Component-Definition creation assistant (T-511, ADR-0036): component fields + source pick +
  * generated-requirements-per-control flow, the has-param warning marker, and the reused
- * set-parameter widget. Covers TEST-CDA-01.
+ * set-parameter widget; required and optional fields (ADR-0086). Covers TEST-CDA-01.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
@@ -11,6 +11,7 @@ import { IDBFactory } from 'fake-indexeddb';
 import { _resetDbForTests } from '@/data/db';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { ComponentDefinitionAssistantPage } from '@/features/componentDefinitions/ComponentDefinitionAssistantPage';
+import { _resetUserSettingsForTests, updateUserSettings } from '@/data/userSettingsStore';
 import type { ComponentDefinition } from '@/models/componentDefinition';
 import type { Catalog } from '@/models/catalog';
 
@@ -69,10 +70,17 @@ async function seedOtherCatalog() {
 beforeEach(() => {
   globalThis.indexedDB = new IDBFactory();
   _resetDbForTests();
+  _resetUserSettingsForTests();
 });
 
+/** The other fields the assistant requires (ADR-0086). */
+async function fillTexts(user: ReturnType<typeof userEvent.setup>) {
+  await user.type(screen.getByTestId('cdefa-component-description-textarea'), 'A perimeter firewall.');
+  await user.type(screen.getByTestId('cdefa-remarks-textarea'), 'For all sites.');
+}
+
 describe('gating and empty state', () => {
-  it('disables create until a title and source are set', async () => {
+  it('disables create until everything required is there', async () => {
     await seedCatalog();
     renderAt('/component-definitions/assistant');
     expect(screen.getByTestId('cdefa-create')).toBeDisabled();
@@ -83,7 +91,9 @@ describe('gating and empty state', () => {
 
     await user.type(screen.getByTestId('cdefa-source-picker-input'), 'Grundschutz');
     await user.click(await screen.findByText('Grundschutz Test'));
-    expect(screen.getByTestId('cdefa-create')).not.toBeDisabled();
+    expect(screen.getByTestId('cdefa-create')).toBeDisabled();
+    await fillTexts(user);
+    expect(screen.getByTestId('cdefa-create')).toBeEnabled();
   });
 
   it('shows a hint when the workspace has no catalogs or profiles yet', async () => {
@@ -99,7 +109,7 @@ describe('requirement generation', () => {
     renderAt('/component-definitions/assistant');
 
     await user.type(screen.getByTestId('cdefa-component-title'), 'Firewall');
-    await user.type(screen.getByTestId('cdefa-component-description-textarea'), 'A perimeter firewall.');
+    await fillTexts(user);
     await user.type(screen.getByTestId('cdefa-source-picker-input'), 'Grundschutz');
     await user.click(await screen.findByText('Grundschutz Test'));
 
@@ -114,6 +124,7 @@ describe('requirement generation', () => {
 
     const rec = (await repo().getAll())[0]!;
     expect(rec.artifact.metadata.title).toBe('Component-definition for Firewall');
+    expect(rec.artifact.metadata.remarks).toBe('For all sites.');
     const component = rec.artifact.components![0]!;
     expect(component.title).toBe('Firewall');
     expect(component.description).toBe('A perimeter firewall.');
@@ -176,6 +187,7 @@ describe('has-param warning + set-parameter', () => {
     await user.click(await screen.findByText('Value'));
     await user.type(within(c2Row).getByTestId('sp-values'), '42');
 
+    await fillTexts(user);
     await user.click(screen.getByTestId('cdefa-create'));
     await waitFor(() => expect(screen.getByTestId('detail-landed')).toBeInTheDocument());
 
@@ -184,5 +196,45 @@ describe('has-param warning + set-parameter', () => {
       (r) => r.controlId === 'C2',
     );
     expect(c2?.setParameters).toEqual([{ paramId: 'p1', values: ['42'] }]);
+  });
+});
+
+describe('required and optional fields (ADR-0086)', () => {
+  const missing = () => screen.queryByTestId('cdefa-missing')?.textContent ?? '';
+
+  it('says what is still missing, also to a screen reader on the button', async () => {
+    await seedCatalog();
+    const user = userEvent.setup();
+    renderAt('/component-definitions/assistant');
+    expect(missing()).toMatch(/: Component title, Description, Remarks, Source$/);
+    expect(screen.getByTestId('cdefa-create')).toHaveAccessibleDescription(/Still missing/);
+    await user.type(screen.getByTestId('cdefa-component-title'), '   ');
+    expect(missing()).toMatch(/Component title/);
+    await user.type(screen.getByTestId('cdefa-component-title'), 'Firewall');
+    await user.type(screen.getByTestId('cdefa-component-type'), 'x{Backspace}');
+    expect(missing()).toMatch(/: Type, Description, Remarks, Source$/);
+    await user.type(screen.getByTestId('cdefa-component-type'), 'service');
+    await fillTexts(user);
+    expect(missing()).toMatch(/: Source$/);
+    await user.type(screen.getByTestId('cdefa-source-picker-input'), 'Grundschutz');
+    await user.click(await screen.findByText('Grundschutz Test'));
+    expect(missing()).toBe('');
+    expect(screen.getByTestId('cdefa-create')).toBeEnabled();
+    // One description per control stays optional: a catalog can have hundreds.
+    const description = (await screen.findAllByTestId('cdefa-requirement-description-textarea'))[0]!;
+    expect(description.closest('.field')).toHaveTextContent('(optional)');
+    for (const id of ['cdefa-component-title', 'cdefa-component-type', 'cdefa-component-description-textarea', 'cdefa-remarks-textarea'])
+      expect(screen.getByTestId(id).closest('.field')).not.toHaveTextContent('(optional)');
+  });
+
+  it('points to the settings while no creator is set there, and does not wait for one', async () => {
+    renderAt('/component-definitions/assistant');
+    const note = await screen.findByTestId('cdefa-no-creator');
+    expect(within(note).getByRole('link')).toHaveAttribute('href', '/settings');
+    // Before the form, as following the link loses what was typed.
+    expect(note.compareDocumentPosition(screen.getByTestId('cdefa-component-title')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(missing()).not.toMatch(/Creator/);
+    await updateUserSettings({ creator: { name: 'Mara', email: 'mara@example.org', uuid: '' } });
+    await waitFor(() => expect(screen.queryByTestId('cdefa-no-creator')).not.toBeInTheDocument());
   });
 });

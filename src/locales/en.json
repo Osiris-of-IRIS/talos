@@ -655,6 +655,8 @@
   "cdefa_step_source": "@common_2_source",
   "cdefa_source_label": "@common_source",
   "cdefa_source_hint": "Pick a {@workspace} {@catalog} or {@profile}",
+  "cdefa_remarks_hint": "What the document is for, e.g. where the solution is used",
+  "cdefa_no_creator": "No creator is set, so the document will not name one. You can enter one here:",
   "cdefa_generated_title": "{@^component_definition} for {title}",
   "cdefa_ci_description_template": "Describes how {title} implements the {@requirements} from {source}.",
   "cdefa_requirements_heading": "{@^requirements} ({count})",

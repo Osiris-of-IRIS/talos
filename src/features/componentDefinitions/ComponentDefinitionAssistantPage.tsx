@@ -8,9 +8,9 @@
  * second implementation of anything the editor already has (same precedent as
  * `ProfileCreationAssistantPage`).
  *
- * No metadata/creator UI is shown here (unlike the plain editor) — per the MVP Feedback spec, the
- * component-definition's title and creator are fully derived (title template) or auto-applied
- * (global default creator, ADR-0033) rather than user-edited in this flow.
+ * Of the metadata only the remarks are asked for (ADR-0036 §2): the title comes from a template, the
+ * creator from the settings (ADR-0033). It creates complete documents only: component title, type,
+ * description, remarks and source are required (ADR-0086).
  */
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -40,6 +40,8 @@ import { createBlankComponentDefinition } from './blank';
 import { viewerHref } from '@/config';
 import { OscalNote } from '@/shared/OscalNote';
 import { useI18n } from '@/shared/i18n';
+import { useUserSettingsState } from '@/shared/useUserSettings';
+import { hasDefaultCreator } from '@/models/userSettings';
 import { activeControlEntries } from '@/models/controlDiff';
 import type { ComponentDefinition, DefinedComponent, ImplementedRequirement } from '@/models/componentDefinition';
 import { Icon } from '@/shared/icon/Icon';
@@ -55,12 +57,14 @@ function uuid(): string {
 export function ComponentDefinitionAssistantPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const { settings, loaded } = useUserSettingsState();
   const catalogIndex = useCatalogIndex();
   const paramsExpanded = useExpandedSet();
 
   const [componentTitle, setComponentTitle] = useState('');
   const [componentType, setComponentType] = useState('software');
   const [componentDescription, setComponentDescription] = useState('');
+  const [remarks, setRemarks] = useState('');
   const [sourceUuid, setSourceUuid] = useState('');
   const [requirements, setRequirements] = useState<ImplementedRequirement[]>([]);
   /** Withdrawn controls of the source, left out of the requirements (ADR-0055). */
@@ -118,14 +122,24 @@ export function ComponentDefinitionAssistantPage() {
     });
   }
 
+  // Required here, not in the editor, where a draft may stay incomplete (ADR-0086).
+  const missing = [
+    !componentTitle.trim() && t('cdef_field_component_title'),
+    !componentType.trim() && t('cdef_component_type_label'),
+    !componentDescription.trim() && t('common_description'),
+    !remarks.trim() && t('md_remarks_label'),
+    !sourceEntry && t('cdefa_source_label'),
+  ].filter((name): name is string => Boolean(name));
+  const canCreate = missing.length === 0 && sourceUsable;
+
   async function onCreate() {
-    if (!componentTitle.trim() || !sourceEntry || !sourceUsable) return;
+    if (!canCreate || !sourceEntry) return;
     setSaving(true);
     try {
       let cd = createBlankComponentDefinition();
       cd.metadata.title = t('cdefa_generated_title', { title: componentTitle });
-      const settings = await loadUserSettings();
-      cd = applyDocumentDefaults(cd, settings);
+      cd.metadata.remarks = remarks;
+      cd = applyDocumentDefaults(cd, await loadUserSettings());
 
       const resourceUuid = ensureArtifactResource(cd, sourceEntry.uuid, sourceEntry.title);
       const component: DefinedComponent = {
@@ -151,8 +165,6 @@ export function ComponentDefinitionAssistantPage() {
     }
   }
 
-  const canCreate = !!componentTitle.trim() && !!sourceEntry && sourceUsable;
-
   return (
     <main data-testid="cdef-assistant">
       <p>
@@ -163,6 +175,12 @@ export function ComponentDefinitionAssistantPage() {
         <small>{t('cdefa_intro')}</small>
       </p>
       <OscalNote about="assistant_component_definition" />
+      {/* Above the form: whoever follows the link leaves the page and what was typed. */}
+      {loaded && !hasDefaultCreator(settings.creator) && (
+        <p data-testid="cdefa-no-creator">
+          <Icon name="tip" /> {t('cdefa_no_creator')} <Link to="/settings">{t('common_settings')}</Link>
+        </p>
+      )}
 
       <fieldset>
         <legend>{t('cdefa_step_component')}</legend>
@@ -194,6 +212,9 @@ export function ComponentDefinitionAssistantPage() {
             value={componentDescription}
             onChange={setComponentDescription}
           />
+        </Field>
+        <Field label={t('md_remarks_label')} hint={t('cdefa_remarks_hint')} composite wide>
+          <MarkupEditor dataTestId="cdefa-remarks" ariaLabel={t('md_remarks_label')} rows={3} value={remarks} onChange={setRemarks} />
         </Field>
       </fieldset>
 
@@ -299,7 +320,7 @@ export function ComponentDefinitionAssistantPage() {
                       )}
                     </td>
                     <td>
-                      <Field label={t('common_description')} composite wide>
+                      <Field label={t('common_description')} optional composite wide>
                         <MarkupEditor
                           dataTestId="cdefa-requirement-description"
                           ariaLabel={t('common_description')}
@@ -321,7 +342,12 @@ export function ComponentDefinitionAssistantPage() {
         </fieldset>
       )}
 
-      <button type="button" disabled={!canCreate || saving} onClick={() => void onCreate()} data-testid="cdefa-create">
+      {missing.length > 0 && (
+        <p id="cdefa-missing" data-testid="cdefa-missing" role="status">
+          <Icon name="tip" /> {t('form_still_missing', { fields: missing.join(', ') })}
+        </p>
+      )}
+      <button type="button" aria-describedby={missing.length > 0 ? 'cdefa-missing' : undefined} disabled={!canCreate || saving} onClick={() => void onCreate()} data-testid="cdefa-create">
         <Icon name="confirm" /> {t('cdefa_create_button')}
       </button>
     </main>

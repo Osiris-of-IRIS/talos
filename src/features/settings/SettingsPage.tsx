@@ -5,7 +5,7 @@
 // explicitly because they are free text. The tab "Views" holds what decides how much is shown (ADR-0081), "Automation" the programs that
 // work with TALOS (ADR-0092).
 // Decision IDs: ADR-0092, ADR-0041, ADR-0033, ADR-0012, ADR-0020, ADR-0081.
-import { lazy, Suspense, useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
   exportUserSettingsFile,
@@ -40,6 +40,7 @@ const LANGUAGE_LABEL: Record<SettingsLanguage, string> = { en: 'English', de: 'D
 
 export function SettingsPage() {
   const { t } = useI18n();
+  const hints = useId();
   const { showToast } = useToast();
   const { settings, loaded } = useUserSettingsState();
   const [name, setName] = useState('');
@@ -194,10 +195,10 @@ export function SettingsPage() {
         </p>
       </fieldset>
 
-      <fieldset>
+      <fieldset aria-describedby={`${hints}-creator`}>
         <legend>{t('settings_creator_legend')}</legend>
         <p>
-          <small>{t('settings_creator_hint')}</small>
+          <small id={`${hints}-creator`}>{t('settings_creator_hint')}</small>
         </p>
         <div className="fields">
         <Field label={t('settings_creator_name_label')}>
@@ -270,6 +271,7 @@ export function SettingsPage() {
           <input
             type="checkbox"
             data-testid="settings-ssp-this-system"
+            aria-describedby={`${hints}-this-system`}
             checked={settings.ssp.seedThisSystemComponent}
             onChange={(e) => {
               // Read now: React restores a controlled checkbox right after this handler returns.
@@ -280,13 +282,14 @@ export function SettingsPage() {
           {t('settings_ssp_this_system_label')}
         </label>
         <p>
-          <small>{t('settings_ssp_this_system_hint')}</small>
+          <small id={`${hints}-this-system`}>{t('settings_ssp_this_system_hint')}</small>
         </p>
       </fieldset>
 
       <fieldset>
         <legend>{t('settings_assessment_legend')}</legend>
         <AssessmentMonthsField
+          aria-describedby={`${hints}-months`}
           value={settings.assessment.currentForMonths}
           disabled={saving}
           onChange={(currentForMonths) =>
@@ -294,7 +297,7 @@ export function SettingsPage() {
           }
         />
         <p>
-          <small>{t('settings_assessment_months_hint')}</small>
+          <small id={`${hints}-months`}>{t('settings_assessment_months_hint')}</small>
         </p>
       </fieldset>
 
@@ -366,6 +369,7 @@ export function SettingsPage() {
           <input
             type="checkbox"
             data-testid="settings-oscal-expert"
+            aria-describedby={`${hints}-expert`}
             checked={settings.expert.showOscalDetails}
             onChange={(e) => {
               const showOscalDetails = e.target.checked;
@@ -375,7 +379,7 @@ export function SettingsPage() {
           {t('settings_expert_label')}
         </label>
         <p>
-          <small>{t('settings_expert_hint')}</small>
+          <small id={`${hints}-expert`}>{t('settings_expert_hint')}</small>
         </p>
       </fieldset>
     </>

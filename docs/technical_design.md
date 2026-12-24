@@ -66,9 +66,8 @@ flowchart TB
 | Concern | Choice | Notes |
 |---|---|---|
 | Language | TypeScript | Strict mode |
-| UI | React 18 | Function components + hooks |
+| UI | React 19 | Function components + hooks `[ADR-0049]` |
 | Build | Vite 8 | `base: '/talos/'` for Pages; Node ≥ 20.19 `[ADR-0049]` |
-| UI runtime | React 19 | `[ADR-0049]` |
 | Routing | React Router 7 **HashRouter** (declarative mode) | Static-host deep links `[ADR-0002, ADR-0049]` |
 | State | **Zustand** | Light stores, IndexedDB-synced (Q5) |
 | Schema validation | **Ajv 8 standalone code**, generated at build time (`tools/oscalValidators.mjs`, Vite/Vitest plugin, `virtual:oscal-validator/<type>`) — no runtime compilation (CSP) | Vendored NIST OSCAL v1.2.3 JSON schemas (draft-07), `schemas/oscal/1.2.3/` + `MANIFEST.json` (sha256) `[ADR-0040]` |
