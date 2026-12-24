@@ -74,6 +74,8 @@ it is never counted as fully covered (ADR-0073). The Grundschutz++ catalog is en
 Search the library by title, description, keyword, target group or norm, and filter by type, target group,
 norm and keyword. Grundschutz++ comes first, then the documents other library documents use most (ADR-0065).
 The **Groups** tab of the Kernel and Grundschutz++ catalogs shows BSI's taxonomy and filters by it (ADR-0070).
+The **Controls** tab filters by security level, threats and BSI's other attributes; **Risk Coverage** on the dashboard links there for
+each threat (ADR-0097, ADR-0035).
 
 BSI has rules of its own for OSCAL files. TALOS checks every library file, and every uploaded file with
 BSI properties, against BSI's current rules. Findings open after the import as a list you can search and

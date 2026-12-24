@@ -85,11 +85,10 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 
 **Follow-ups from v0.52.0** (ADR-0097; accepted 2026-12-24, PO; in this order):
 
-- [ ] **Filter by BSI's attributes on the catalog and profile read pages (S).** Reuse `<AttributeFilterBar>`; both pages only search text today.
-- [ ] **Say when a selection lacks prerequisites (S–M).** A filter by threat can leave out controls that a selected one requires (BSI's links with
-  `rel=required`). Name them and offer to add them.
-- [ ] **Draw only the visible rows of long control lists (M).** 1,014 controls take about 0.7 s to appear, also after "Reset filters".
-- [ ] **From a threat on the dashboard to its controls (S–M).** Risk Coverage links to the controls filtered by that threat.
+- [x] **Filter by BSI's attributes on the catalog and profile read pages (S).** **Done** (ADR-0097 §10, v0.53.0): a catalog keeps it in its address. TEST-ATTR-03.
+- [x] **Say when a selection lacks prerequisites (S–M).** **Done** (ADR-0097 §11, v0.53.0): named and added in one click, with chains. TEST-PREREQ-01/02.
+- [x] **Draw only the visible rows of long control lists (M).** **Done** (ADR-0097 §12, v0.53.0): 0.21 → 0.16 s to open, 0.14 → 0.09 s after "Reset filters" (production build). TEST-LONGLIST-E2E-01.
+- [x] **From a threat on the dashboard to its controls (S–M).** **Done** (ADR-0035 §4a, v0.53.0): table by threat. TEST-DASH-01/06.
 
 **Follow-ups from v0.50.0** (accepted 2026-12-24, PO):
 

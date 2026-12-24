@@ -55,6 +55,17 @@ describe('missingPrerequisites', () => {
     expect(find(['A', `_${uuid.toLowerCase()}`], controls).addable).toEqual([]);
   });
 
+  it('finds it also in a source that knows its controls by their ids only, as a profile that selects by id does', () => {
+    const uuid = 'aaaaaaaa-0000-4000-8000-000000000001';
+    const a = control('A', [`_${uuid}`]);
+    const b = control('B', [], [{ name: 'alt-identifier', value: uuid }]);
+    const both = new Map([['A', a], ['B', b]]);
+    expect(missingPrerequisites(new Set(['A']), both).addable.map((p) => p.control.id)).toEqual(['B']);
+    const lookUp = (id: string) => indexControls([b]).get(id);
+    expect(missingPrerequisites(new Set(['A']), new Map([['A', a]]), new Set(['B']), lookUp).unavailable).toEqual([]);
+    expect(missingPrerequisites(new Set(['A']), new Map([['A', a]]), new Set(), lookUp).unavailable).toHaveLength(1);
+  });
+
   it('leaves out what is covered elsewhere and what it requires', () => {
     expect(find(['A'], [control('A', ['B']), control('B', ['C']), control('C')], ['B'])).toEqual({ addable: [], unavailable: [] });
   });

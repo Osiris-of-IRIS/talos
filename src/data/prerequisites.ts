@@ -4,6 +4,7 @@
  */
 import { isWithdrawn } from '@/models/controlDiff';
 import type { Control } from '@/models/control';
+import { getControlAltIdentifier } from '@/models/controlDisplay';
 import { normalizeControlIdKey } from './catalogResolution';
 
 /** The controls a control links to with this `rel`, as written, each once. */
@@ -22,7 +23,7 @@ export interface MissingPrerequisites {
 
 /**
  * What the selected controls require, directly or through another one, and the selection lacks. `covered`: ids that are taken care
- * of elsewhere; nothing is asked for them. Withdrawn controls are no requirement (ADR-0055). O(controls reached + their links).
+ * of elsewhere; nothing is asked for them. Withdrawn controls are no requirement (ADR-0055). O(source + links of the controls reached).
  */
 export function missingPrerequisites(
   selectedIds: ReadonlySet<string>,
@@ -30,8 +31,15 @@ export function missingPrerequisites(
   covered: ReadonlySet<string> = new Set(),
   lookUp: (key: string) => Control | undefined = () => undefined,
 ): MissingPrerequisites {
-  const inSource = (ids: ReadonlySet<string>) =>
-    new Set([...ids].flatMap((id) => source.get(normalizeControlIdKey(id)) ?? []));
+  // A profile that selects by id has its controls under their ids only; a link may use the alt-identifier (ADR-0021).
+  const byAltIdentifier = new Map(
+    [...source.values()].flatMap((control): [string, Control][] => {
+      const altId = getControlAltIdentifier(control);
+      return altId ? [[normalizeControlIdKey(`_${altId}`), control]] : [];
+    }),
+  );
+  const find = (key: string) => source.get(key) ?? byAltIdentifier.get(key);
+  const inSource = (ids: ReadonlySet<string>) => new Set([...ids].flatMap((id) => find(normalizeControlIdKey(id)) ?? []));
   const reached = inSource(selectedIds);
   const selected = new Set(reached);
   const coveredKeys = new Set([...covered].map(normalizeControlIdKey));
@@ -44,7 +52,7 @@ export function missingPrerequisites(
   for (const control of reached) {
     for (const id of requiredIds(control)) {
       const key = normalizeControlIdKey(id);
-      const required = source.get(key);
+      const required = find(key);
       if (!required) {
         if (!coveredKeys.has(key)) note(unavailable, key, control);
       } else if (!coveredControls.has(required) && !selected.has(required) && !isWithdrawn(required)) {
@@ -57,6 +65,6 @@ export function missingPrerequisites(
     addable: [...addable].map(([control, requiredBy]) => ({ control, requiredBy })),
     unavailable: [...unavailable]
       .map(([id, requiredBy]) => ({ id, control: lookUp(id), requiredBy }))
-      .filter(({ control }) => !control || !isWithdrawn(control)),
+      .filter(({ control }) => !control || !(isWithdrawn(control) || coveredKeys.has(control.id))),
   };
 }
