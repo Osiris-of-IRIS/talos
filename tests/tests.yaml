@@ -559,8 +559,53 @@ suites:
     feature: CTRL-001
     adr_refs: [ADR-0001, ADR-0097, ADR-0032, ADR-0039, ADR-0088]
 
+  - id: TEST-ATTR-03
+    title: "Attribute filter on the catalog and profile read pages: with the search, in the address, over all imports, unknown threats and ids"
+    file: tests/features/attributeFilterPages.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0097, ADR-0038, ADR-0047]
+
+  - id: TEST-PREREQ-01
+    title: "Prerequisites a selection lacks (BSI rel=required): chains, circles, covered elsewhere, withdrawn, not in the source, 1,000 controls"
+    file: tests/data/prerequisites.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0097, ADR-0055]
+
+  - id: TEST-PREREQ-02
+    title: "Notice of missing prerequisites in profile editor and assistant: names, adds in one click, respects other imports and exclusions, never blocks"
+    file: tests/features/prerequisites.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0097, ADR-0032]
+
+  - id: TEST-PREREQ-E2E-01
+    title: "E2E: what the selected controls require is named, added and saved"
+    file: tests/e2e/attributeFilter.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0097]
+
+  - id: TEST-LONGLIST-E2E-01
+    title: "E2E: 1,000 controls: rows out of sight are skipped, tooltip not cut off, keyboard and the browser's text search reach them"
+    file: tests/e2e/longLists.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0097, ADR-0016]
+
   - id: TEST-ATTR-E2E-01
-    title: "E2E: filter by level and threat, select what is shown, save the profile; the filter fits a phone"
+    title: "E2E: filter by level and threat, select what is shown, save the profile; the filter on the read pages and on a phone"
     file: tests/e2e/attributeFilter.spec.ts
     type: e2e
     runner: playwright
@@ -2166,7 +2211,7 @@ suites:
 
   # ---- Dashboard (DASH-00x) -------------------------------------------------------
   - id: TEST-DASH-01
-    title: "Dashboard Risk Coverage: threat->control reverse index, per-SSP bucket reduction (unmapped/uncovered/partial/baseline/full), workspace averages"
+    title: "Dashboard Risk Coverage: threat->control reverse index, per-SSP bucket reduction (unmapped/uncovered/partial/baseline/full), workspace averages, by threat with its catalogs, worst first"
     file: tests/features/riskCoverage.test.ts
     type: unit
     runner: vitest
@@ -2184,7 +2229,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0005, ADR-0035]
 
   - id: TEST-DASH-06
-    title: Dashboard page — Risk Coverage tile renders averaged pie chart + collapsed By-SSP bucket table
+    title: Dashboard page — Risk Coverage tile renders averaged pie chart + collapsed By-SSP bucket table + threats with links to their controls
     file: tests/features/dashboardPage.test.tsx
     type: component
     runner: vitest

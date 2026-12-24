@@ -87,6 +87,30 @@ export const NO_ATTRIBUTE_FILTER: AttributeFilter = { chosen: {}, includeUnassig
 export const activeAttributes = ({ chosen }: AttributeFilter): ControlAttribute[] =>
   CONTROL_ATTRIBUTES.filter((attribute) => (chosen[attribute]?.length ?? 0) > 0);
 
+const UNASSIGNED_PARAM = 'unassigned';
+
+/** The filter an address asks for: one parameter per value, e.g. `threats=G+0.18` (ADR-0097 §10). */
+export function attributeFilterFrom(params: URLSearchParams): AttributeFilter {
+  const chosen: AttributeFilter['chosen'] = {};
+  for (const attribute of CONTROL_ATTRIBUTES) {
+    const values = [...new Set(params.getAll(attribute))].filter(Boolean);
+    if (values.length > 0) chosen[attribute] = values;
+  }
+  return { chosen, includeUnassigned: params.get(UNASSIGNED_PARAM) === '1' };
+}
+
+/** `params` with this filter instead of the one they had. */
+export function withAttributeFilter(params: URLSearchParams, filter: AttributeFilter): URLSearchParams {
+  const next = new URLSearchParams(params);
+  for (const attribute of CONTROL_ATTRIBUTES) {
+    next.delete(attribute);
+    for (const value of filter.chosen[attribute] ?? []) next.append(attribute, value);
+  }
+  if (filter.includeUnassigned) next.set(UNASSIGNED_PARAM, '1');
+  else next.delete(UNASSIGNED_PARAM);
+  return next;
+}
+
 export interface AttributeFilterResult {
   shown: [string, Control][];
   /** Controls that only lack a value: hidden, unless the filter includes them. */

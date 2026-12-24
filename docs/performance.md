@@ -14,7 +14,7 @@ Decision IDs: ADR-0002, ADR-0074.
 
 ## Techniques
 - **Route-level code splitting:** every page but the landing page is a lazy chunk `[ADR-0074]`.
-- **Virtualized lists** for large catalogs / long requirement tables.
+- **Long lists:** class `skip-offscreen` on the content of a row; the browser skips it while it is out of sight, but finds it `[ADR-0097 §12]`.
 - **Memoized markup rendering**; optional cache for repeated markup fields `[ADR-0009]`.
 - **Incremental search index** rebuilt on store writes; avoid full re-index per keystroke
   `[ADR-0013]`.
@@ -25,6 +25,11 @@ Decision IDs: ADR-0002, ADR-0074.
 - App shell 242.8 → **135.2 KB** gzip: entry 112 KB (React DOM about 63 KB) + texts of one language (de 23.6, en 21.1 KB).
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
+
+## Release 0.53.0 (ADR-0097 §10–§12, ADR-0035 §4a, 2026-12-24)
+- Lists of 1,014 controls, **production build**, Chromium: checklist opens in 212 → **165 ms**, "Reset filters" 136 → **90 ms**, the tab "Controls" of
+  the catalog 212 → **160 ms**. The figures of 0.52.0 below are of the dev build, which needs about three times as long.
+- Prerequisites of 1,000 controls in one chain < 0.2 s, threats of 100 SSPs × 1,000 controls < 1 s (TEST-PREREQ-01, TEST-DASH-01).
 
 ## Release 0.52.0 (ADR-0097, 2026-12-24)
 - Checklist with the 1,014 controls of Grundschutz++ (dev build, Chromium): a key press in the search 373 → **150 ms**, one tick 285 → **198 ms**, as

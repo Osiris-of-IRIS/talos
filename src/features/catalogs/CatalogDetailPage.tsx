@@ -1,21 +1,23 @@
 // Catalog read page (ADR-0047 §5, amends ADR-0008): Metadata · Groups · Controls · Back-Matter.
 // Read-only; the Stand-der-Technik-Viewer hand-off stays in the header. Unopened tabs are not
 // rendered (large catalogs, e.g. Grundschutz++ ≈ 1,000 controls). Decision IDs: ADR-0047, ADR-0008,
-// ADR-0016, ADR-0038, ADR-0070 (BSI's taxonomy on the groups), ADR-0073 (controls of other standards), ADR-0080 (star clusters).
+// ADR-0016, ADR-0038, ADR-0070 (BSI's taxonomy on the groups), ADR-0073 (controls of other standards), ADR-0080 (star clusters), ADR-0097 (filter by BSI's attributes, in the address).
 import { useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { practiceFocus } from '@/data/practices';
 import { StarchartLink } from '@/features/starchart/StarchartLink';
 import { groupStars } from '@/models/groupStars';
 import type { PracticeFocus } from '@/models/practice';
 import { useI18n, type I18nContextValue } from '@/shared/i18n';
 import { useExpandedSet } from '@/shared/useExpandedSet';
+import { AttributeFilterBar } from '@/features/shared/controlFilter/AttributeFilterBar';
 import { GroupHeading } from '@/features/shared/GroupHeading';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
 import { ArtifactPage, ArtifactNotFound } from '@/features/shared/artifactPage/ArtifactPage';
 import { EmptyTab } from '@/features/shared/artifactPage/ArtifactTabs';
 import { useArtifactRecord } from '@/features/shared/artifactPage/useArtifactRecord';
 import { indexCatalogControls, uniqueCatalogControlEntries } from '@/data/catalogResolution';
+import { attributeFilterFrom, filterByAttributes, withAttributeFilter, type AttributeFilter } from '@/models/controlAttributes';
 import { controlMatchesSearch } from '@/models/controlDisplay';
 import { groupPaths, matchesTaxonomy, type Taxonomy } from '@/models/taxonomy';
 import { TaxonomyBadges, TaxonomyFilter, TaxonomyPaths } from './CatalogTaxonomy';
@@ -28,6 +30,7 @@ import { viewerHref } from '@/config';
 import type { Catalog, CatalogGroup } from '@/models/catalog';
 import type { Control } from '@/models/control';
 import { Field } from '@/shared/form/Field';
+import '@/shared/skipOffscreen.css';
 
 function ControlTree({ controls, relations }: { controls: Control[] | undefined; relations?: CatalogRelations }) {
   if (!controls?.length) return null;
@@ -143,8 +146,13 @@ function GroupsTab({ catalog, relations }: { catalog: Catalog; relations?: Catal
 function ControlsTab({ entries, relations }: { entries: [string, Control][]; relations?: CatalogRelations }) {
   const { t } = useI18n();
   const [filter, setFilter] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const attributes = attributeFilterFrom(searchParams);
+  // Replaces: "back" leaves the page instead of taking back one tick after the other.
+  const setAttributes = (next: AttributeFilter) => setSearchParams((params) => withAttributeFilter(params, next), { replace: true });
   if (entries.length === 0) return <EmptyTab>{t('catalog_controls_none')}</EmptyTab>;
-  const rows = entries.filter(([id, c]) => controlMatchesSearch(id, c, filter));
+  const result = filterByAttributes(entries.filter(([id, c]) => controlMatchesSearch(id, c, filter)), attributes);
+  const rows = result.shown;
   return (
     <>
       <Field label={t('control_checklist_filter_label')}>
@@ -156,11 +164,17 @@ function ControlsTab({ entries, relations }: { entries: [string, Control][]; rel
           onChange={(e) => setFilter(e.target.value)}
         />
       </Field>
+      <AttributeFilterBar entries={entries} filter={attributes} onChange={setAttributes} result={result} />
+      <p role="status" data-testid="catalog-controls-shown">
+        {rows.length < entries.length && t('controls_shown', { count: rows.length, total: entries.length })}
+      </p>
       <ul>
         {rows.map(([id, c]) => (
           <li key={id} data-testid="catalog-control">
-            <ControlDisplay control={c} full />
-            <RelatedControls control={c} relations={relations} />
+            <div className="skip-offscreen">
+              <ControlDisplay control={c} full />
+              <RelatedControls control={c} relations={relations} />
+            </div>
           </li>
         ))}
       </ul>

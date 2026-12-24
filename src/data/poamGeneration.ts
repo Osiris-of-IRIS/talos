@@ -28,6 +28,7 @@ import { TALOS_PROP, getTalosProp, withTalosProp } from '@/models/talosProps';
 import { applyDefaultCreator } from './defaultCreator';
 import { initialVersion, type VersionStrategy } from '@/models/documentVersion';
 import { nowTimestamp } from '@/models/timestamps';
+import { linkedControlIds, requiredIds } from './prerequisites';
 import { findReferencedById } from './referenceResolution';
 
 export const OWNER_ROLE_ID = 'poam-item-owner';
@@ -45,11 +46,7 @@ export interface ControlFacts {
 export function controlFacts(control: Control): ControlFacts {
   const [effortText] = attributeValues(control, 'effort');
   const effort = effortText !== undefined && /^[0-5]$/.test(effortText) ? Number(effortText) : undefined;
-  const targets = (rel: string) =>
-    (control.links ?? [])
-      .filter((l) => l.rel === rel && l.href.startsWith('#'))
-      .map((l) => l.href.slice(1));
-  return { effort, requires: targets('required'), related: targets('related') };
+  return { effort, requires: requiredIds(control), related: linkedControlIds(control, 'related') };
 }
 
 /** Effort rank: 0 first, then 1–5, no effort last (PO Q4). */

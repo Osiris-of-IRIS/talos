@@ -22,15 +22,18 @@ import { useWorkspaceProfiles } from '@/features/shared/useWorkspaceProfiles';
 import {
   resolveProfileImportSource,
   resolveProfileEffectiveControls,
+  resolveProfileImportControls,
   unresolvedProfileImportHrefs,
   wouldCreateProfileCycle,
 } from '@/data/profileImportResolution';
+import { missingPrerequisites } from '@/data/prerequisites';
 import { syncUnresolvedReferences } from '@/data/unresolvedReferences';
 import { useSeedDefaultCreator } from '@/features/shared/useSeedDefaultCreator';
 import { ControlSelectionChecklist } from './ControlSelectionChecklist';
 import { createBlankProfile } from './blank';
 import { useUnsavedChanges } from '@/shared/unsavedChanges';
 import { useI18n } from '@/shared/i18n';
+import type { Control } from '@/models/control';
 import type { Profile, ProfileImport, ProfileSetParameter } from '@/models/profile';
 import { applyInclusion, applyExclusion } from '@/models/profile';
 import { parseCommaList } from '@/data/commaList';
@@ -297,6 +300,19 @@ export function ProfileEditorPage() {
   /** Applies a pure tailoring helper (ADR-0047 §6) to the current draft. */
   const updateWith = (fn: (p: Profile) => Profile) => setDraft((prev) => (prev ? fn(prev) : prev));
 
+  // A prerequisite another import brings is not missing, and one this import excludes is left out on purpose (ADR-0097 §11).
+  const lookUpControl = (id: string) => [...catalogControlsByUuid.values()].find((controls) => controls.has(id))?.get(id);
+  const prerequisitesOf = (index: number, source: Map<string, Control>) => {
+    const { includeControls, excludeControls } = imports[index]!;
+    const excluded = excludeControls?.[0]?.withIds ?? [];
+    const elsewhere = imports.flatMap((imp, i) =>
+      i === index ? [] : [...resolveProfileImportControls(imp, draft, workspaceCatalogs, workspaceProfiles).controlsById.keys()],
+    );
+    const selected = new Set(includeControls?.[0]?.withIds ?? []);
+    for (const id of excluded) selected.delete(id);
+    return missingPrerequisites(selected, source, new Set([...elsewhere, ...excluded]), lookUpControl);
+  };
+
   const renderImports = () => (
     <fieldset>
       <legend>{t('profile_imports_heading', { count: imports.length })}</legend>
@@ -419,6 +435,7 @@ export function ProfileEditorPage() {
                       controlsById={controlsById}
                       selectedIds={new Set(imp.includeControls?.[0]?.withIds ?? [])}
                       onChange={(ids) => setIncludeIds(i, ids)}
+                      prerequisites={prerequisitesOf(i, controlsById)}
                       dataTestId="profile-import-include-checklist"
                     />
                   ) : (

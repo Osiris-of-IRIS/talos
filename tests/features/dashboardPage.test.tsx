@@ -4,9 +4,9 @@
  * Covers TEST-DASH-04, TEST-DASH-06.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, act, waitFor } from '@testing-library/react';
+import { render, screen, act, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { IDBFactory } from 'fake-indexeddb';
 import { _resetDbForTests } from '@/data/db';
 import { ArtifactRepository } from '@/data/artifactRepository';
@@ -29,6 +29,7 @@ beforeEach(() => {
   _resetDbForTests();
 });
 
+const Address = () => <output data-testid="address">{useLocation().search}</output>;
 function renderPage() {
   return render(
     <MemoryRouter>
@@ -207,5 +208,34 @@ describe('DashboardPage — Risk Coverage (ADR-0035)', () => {
     const rowB = screen.getByTestId('dashboard-risk-row-ssp-b');
     expect(rowB).toHaveTextContent('SSP B');
     expect(table).not.toHaveTextContent('No system security plans yet');
+  });
+
+  it('lists the threats, each with a link to its controls in every catalog that has some (ADR-0035 §4a)', async () => {
+    const tagged = (id: string) => ({ id, title: id, props: [{ name: 'threats', value: 'T1' }] });
+    await seedCatalog('cat-1', [tagged('C1')]);
+    await seedCatalog('cat-2', [tagged('C2')]);
+    await seedSsp('ssp-a', 'SSP A', { controlImplementation: { description: '', implementedRequirements: [] } });
+    renderPage();
+    await userEvent.setup().click(await screen.findByTestId('dashboard-risk-by-threat-toggle'));
+    const [first, second] = await screen.findAllByTestId('dashboard-threat-row');
+    expect(first).toHaveTextContent('T1 Threat One');
+    const links = within(first!).getAllByRole('link');
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([
+      '/catalogs/cat-1?tab=controls&threats=T1',
+      '/catalogs/cat-2?tab=controls&threats=T1',
+    ]);
+    expect(links[0]).toHaveAccessibleName('Catalog: controls for T1 Threat One');
+    expect(second).toHaveTextContent('T2 Threat Two');
+    expect(second).toHaveTextContent('Unmapped');
+    expect(within(second!).queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('opens the threats again when one comes back from the catalog: it is in the address', async () => {
+    await seedSsp('ssp-a', 'SSP A', { controlImplementation: { description: '', implementedRequirements: [] } });
+    render(<MemoryRouter initialEntries={['/dashboard?group=g1&open=threats']}><DashboardPage /><Address /></MemoryRouter>);
+    expect(await screen.findAllByTestId('dashboard-threat-row')).toHaveLength(2);
+    await userEvent.setup().click(screen.getByTestId('dashboard-risk-by-threat-toggle'));
+    expect(screen.queryByTestId('dashboard-threat-row')).not.toBeInTheDocument();
+    expect(screen.getByTestId('address')).toHaveTextContent('?group=g1');
   });
 });

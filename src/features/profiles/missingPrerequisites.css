@@ -1,0 +1,22 @@
+/* Controls a selection requires and lacks (ADR-0097 §11). Tokens only. */
+.prerequisites {
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--color-border-strong);
+  border-left: 4px solid var(--color-warning);
+  border-radius: var(--radius);
+}
+
+.prerequisites p {
+  margin: 0.2rem 0;
+}
+
+.prerequisites ul {
+  max-height: 14rem;
+  margin: 0.4rem 0;
+  overflow-y: auto;
+}
+
+.prerequisites small {
+  color: var(--color-text-muted);
+}

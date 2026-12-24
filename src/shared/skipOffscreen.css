@@ -1,0 +1,13 @@
+/* A row of a long list: the browser skips its content while it is out of sight. It stays in the page, so the text search, screen
+   readers and the keyboard find it (ADR-0097 §12). Goes on an element inside the <li>, or the list loses its bullets. */
+.skip-offscreen {
+  content-visibility: auto;
+  /* Until a row was drawn once; then the browser remembers its height. */
+  contain-intrinsic-size: auto 3.5rem;
+}
+
+/* A skipped row cuts off what hangs over its edge: the tooltip and the outline of the focus. */
+.skip-offscreen:hover,
+.skip-offscreen:focus-within {
+  content-visibility: visible;
+}
