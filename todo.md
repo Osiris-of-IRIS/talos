@@ -83,6 +83,12 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 - [x] **Claude Code found TALOS in one folder only (S).** **Done** (ADR-0092 §18, v0.51.0, companion 1.0.1). TEST-AUTO-01.
 - [x] **Where to check what an AI proposes (M).** **Done** (ADR-0092 §17, v0.51.0): requirement, preview, FAQ, and the AI names the place. TEST-AUTO-05.
 
+**Follow-ups from v0.50.0** (accepted 2026-12-24, PO):
+
+- [ ] **Texts TALOS writes into documents (S–M).** "Remediation: …", "Bootstrapped from …" and role titles are always English (`poamGeneration.ts`, the bootstrap generators,
+  the `blank.ts` files). Write them in the language of the document (ADR-0045, ADR-0095 §5).
+- [ ] **Half-filled rows as unsaved input (S).** A role, party or link that was typed but not yet added is lost without a question (ADR-0096 §1).
+
 **Follow-ups from v0.49.0** (accepted 2026-12-24, PO):
 
 - [x] **Remember the focus between pages (M).** **Done** (ADR-0096 §3, v0.50.0). TEST-FOCUS-01, TEST-LEAVE-E2E-01.
