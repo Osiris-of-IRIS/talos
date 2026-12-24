@@ -133,3 +133,21 @@ it("BSI's size (1,200 entries, 6,000 without counterpart, 90 SSPs) within a seco
   expect(performance.now() - start).toBeLessThan(1000);
   expect([c.mapped, c.counts['no-counterpart']]).toEqual([800, 6000]);
 });
+
+describe('what an SSP says is not all (ADR-0098 §5)', () => {
+  const mapping = mappingRecord([['5.1', 'equal-to', [T1]]]);
+  const coverage = (record: ReturnType<typeof sspRecord>, failed?: (ssp: string, control: string) => boolean) => computeCoverage(mapping.artifact, index, controlStatuses([record], index, failed)).controls[0]!;
+
+  it('a control that failed the last audit is covered partly at most', () => {
+    const record = sspRecord('s', { [id(1)]: 'implemented' });
+    expect(coverage(record).level).toBe('full');
+    expect(coverage(record, (ssp, control) => ssp === 's' && control === id(1))).toMatchObject({ level: 'partial', entries: [{ targets: [{ status: 'failed' }] }] });
+  });
+
+  it('"alternative" beside "partial" is partial', () => {
+    const record = sspRecord('s', { [id(1)]: 'alternative' });
+    const [requirement] = record.artifact.controlImplementation.implementedRequirements;
+    requirement!.byComponents!.push({ uuid: 'x', componentUuid: 'd', description: 'x', implementationStatus: { state: 'partial' } });
+    expect(coverage(record).level).toBe('partial');
+  });
+});

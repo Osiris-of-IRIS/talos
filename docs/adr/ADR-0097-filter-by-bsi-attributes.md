@@ -34,7 +34,7 @@ level meant 784 clicks. BSI's user catalog (1014 controls, 2026-12-24) has a sec
     id a profile's source does not know counts as a control without a value.
     **10a. So have the controls of an SSP** (v0.54.0, PO), beside the status and also in the address; each filter counts what the other
     leaves. If a threat is chosen, the page says how many controls against it the SSP does not have at all, and links to the catalog:
-    Risk Coverage counts them as open, but the SSP's own list cannot show them.
+    the SSP's own list cannot show them. (Since ADR-0098 they count as open only when the baseline asks for them.)
 11. **A selection says what it lacks (v0.53.0, PO).** BSI links controls that require others (`rel=required`). The include list of the
     profile editor and both ways of choosing in the assistant name the missing ones and who requires them, and take them along in one
     click, with everything they require in turn. In the target-object mode this is a checkbox, as the choice there is a rule.

@@ -6,6 +6,7 @@ import type { StoredArtifact } from '@/data/db';
 import { resolveSspImportProfile, type SspImportProfileResolution } from '@/data/talosRules';
 import { sspPostures, type SspPosture } from '@/features/dashboard/posture';
 import { useDashboardData } from '@/features/dashboard/useDashboardData';
+import type { Control } from '@/models/control';
 import type { Profile } from '@/models/profile';
 import { logger } from '@/shared/logger';
 
@@ -18,11 +19,14 @@ export interface SspState {
   baseline: SspImportProfileResolution;
   /** Titles. */
   groups: string[];
+  /** Controls of the baseline this SSP lacks, all of them, and what is above the level it needs (ADR-0098). */
+  missing: readonly Control[];
+  additional: { implemented: number; total: number };
 }
 
 /** `refreshKey`: change it when the SSP or something it builds on changed. */
 export function useSspState(uuid: string, refreshKey: number): SspState | null {
-  const { ready, ssps, groups, coverage, assessment } = useDashboardData({ refreshKey });
+  const { ready, ssps, groups, requirementsOf, coverage, assessment } = useDashboardData({ refreshKey });
   const [profiles, setProfiles] = useState<StoredArtifact<Profile>[] | null>(null);
   useEffect(() => {
     let active = true;
@@ -46,6 +50,8 @@ export function useSspState(uuid: string, refreshKey: number): SspState | null {
       documents: row?.documents ?? { results: [], poams: [] },
       baseline: resolveSspImportProfile(record.artifact.importProfile, record.artifact.backMatter, profiles, record.identity?.libraryPath),
       groups: groups.filter((g) => posture.groups.includes(g.uuid)).map((g) => g.title),
+      missing: requirementsOf(record)?.missing ?? [],
+      additional: coverage.bySsp.find((r) => r.uuid === uuid)?.additional ?? { implemented: 0, total: 0 },
     };
-  }, [ready, ssps, uuid, profiles, coverage, assessment, groups]);
+  }, [ready, ssps, uuid, profiles, requirementsOf, coverage, assessment, groups]);
 }

@@ -29,6 +29,24 @@ export function getLabel(props: readonly Prop[] | undefined): string | undefined
   return (candidates.find((p) => !p.class) ?? candidates[0])?.value.trim();
 }
 
+interface LabelledPart extends Identified {
+  parts?: readonly LabelledPart[];
+}
+
+/** The labels on the way to a statement ("a. 1."), else its id. */
+export function getStatementName(statementId: string, parts: readonly LabelledPart[] | undefined): string {
+  const path = (list: readonly LabelledPart[] | undefined, above: string[]): string[] | undefined => {
+    for (const part of list ?? []) {
+      const label = getLabel(part.props);
+      const here = label ? [...above, label] : above;
+      const found = part.id === statementId ? here : path(part.parts, here);
+      if (found) return found;
+    }
+    return undefined;
+  };
+  return path(parts, [])?.join(' ') || statementId;
+}
+
 /** Label, else id; undefined only for a group that has neither. */
 export function getReadableId(item: Identified & { id: string }): string;
 export function getReadableId(item: Identified): string | undefined;

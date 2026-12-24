@@ -55,7 +55,7 @@ describe('shipped example asset workspace (TEST-ASSET-05)', () => {
 
   it('maps every asset type exactly like the golden mappings.csv', () => {
     const mismatches = example.assetTypes
-      .filter((t) => goldenMappings.get(t.uuid) !== t.targetObjectCategoryUuid)
+      .filter((t) => goldenMappings.get(t.uuid)?.join() !== t.targetObjectCategoryUuid)
       .map((t) => `${t.uuid}: example ${t.targetObjectCategoryUuid}, golden ${goldenMappings.get(t.uuid)}`);
     expect(mismatches).toEqual([]);
   });

@@ -2,6 +2,7 @@
 // Coverage tab. Decision IDs: ADR-0073 §4, ADR-0034, ADR-0079.
 import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import type { FailedControls } from '@/data/assessedSsp';
 import type { CatalogIndex } from '@/data/catalogResolution';
 import type { StoredArtifact } from '@/data/db';
 import { mappingNames } from '@/data/mappingRelations';
@@ -16,9 +17,10 @@ import { Icon } from '@/shared/icon/Icon';
 interface Props {
   ssps: StoredArtifact<SystemSecurityPlan>[];
   index: CatalogIndex | null;
+  failed: FailedControls;
 }
 
-export function StandardsTile({ ssps, index }: Props) {
+export function StandardsTile({ ssps, index, failed }: Props) {
   const { t } = useI18n();
   const { items: mappings, load } = useMappingsStore();
   useEffect(() => {
@@ -26,14 +28,14 @@ export function StandardsTile({ ssps, index }: Props) {
   }, [load]);
   const rows = useMemo(() => {
     if (!index || mappings.length === 0) return [];
-    const statuses = controlStatuses(ssps, index);
+    const statuses = controlStatuses(ssps, index, failed);
     const names = mappingNames(mappings);
     return mappings.map(({ uuid, artifact }) => ({
       uuid,
       name: names.get(uuid),
       ...computeCoverage(artifact, index, statuses),
     }));
-  }, [ssps, index, mappings]);
+  }, [ssps, index, mappings, failed]);
 
   return (
     <section>

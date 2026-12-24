@@ -54,6 +54,16 @@ export function SspStatePanel({ state }: { state: SspState | null }) {
             <dt>{t('ssp_groups_heading')}</dt>
             <dd data-testid="ssp-fact-groups">{state ? state.groups.join(', ') || '—' : '…'}</dd>
           </dl>
+          {state && state.additional.total > 0 && (
+            <p data-testid="ssp-fact-additional">
+              <small>{t('ssp_additional', { part: state.additional.implemented, total: state.additional.total })}</small>
+            </p>
+          )}
+          {state && state.missing.length > 0 && (
+            <p className="ssp-state-alarm">
+              <Icon name="warning" /> <Link to="?tab=control-implementation">{t('ssp_missing_controls', { count: state.missing.length })}</Link>
+            </p>
+          )}
           {posture && posture.unplanned > 0 && <p className="ssp-state-alarm">✗ {t('ring_unplanned')}</p>}
         </div>
       </div>

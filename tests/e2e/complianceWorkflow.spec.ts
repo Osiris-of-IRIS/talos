@@ -128,8 +128,8 @@ test('from the BSI library to the dashboard: catalog, assets, SSP, plan, results
   const after = await dashboardRows(page);
   // One column per status, then the total: exactly the described control moved from "unspecified" to "implemented".
   const headers = await page.getByTestId('dashboard-control-table').locator('thead th').allInnerTexts();
-  const moved = Object.fromEntries(after.coverage.map((x, i) => [headers[i + 1], Number(x) - Number(before.coverage[i])]));
-  expect(Object.entries(moved).filter(([, n]) => n !== 0)).toEqual([
+  const moved = Object.fromEntries(after.coverage.map((x, i) => [headers[i + 1]!, Number(x) - Number(before.coverage[i])]));
+  expect(Object.entries(moved).filter(([name, n]) => n !== 0 && name !== 'Additional')).toEqual([
     ['Unspecified', -1],
     ['Implemented', 1],
   ]);

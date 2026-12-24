@@ -75,13 +75,36 @@ describe('Assessment Results pages (TEST-AR-02)', () => {
     await user.type(within(k1).getByTestId('ar-evidence-link'), 'https://tickets.example/7');
     // an outcome without a date gets today's; a date input is set as a whole
     expect(within(k1).getByTestId('ar-date')).toHaveValue(new Date().toISOString().slice(0, 10));
-    fireEvent.change(within(k1).getByTestId('ar-date'), { target: { value: '2027-01-15' } });
+    fireEvent.change(within(k1).getByTestId('ar-date'), { target: { value: '2026-12-15' } });
     expect(screen.getAllByTestId('ar-summary')[0]).toHaveTextContent('0 satisfied · ✗ 1 not satisfied · ○ 1 not assessed');
     await user.click(screen.getByTestId('save-ar'));
     await screen.findByTestId('ar-saved');
 
     const row = resultRowsOf((await resultsRepo().get(created!.uuid))!.artifact).find((r) => r.controlId === 'K1')!;
-    expect(row).toMatchObject({ state: 'not-satisfied', evidence: 'Function is off on two hosts.', evidenceHref: 'https://tickets.example/7', date: '2027-01-15' });
+    expect(row).toMatchObject({ state: 'not-satisfied', evidence: 'Function is off on two hosts.', evidenceHref: 'https://tickets.example/7', date: '2026-12-15' });
+  });
+
+  it('a date in the future is not saved, and the row says so (ADR-0060 §3)', async () => {
+    let uuid = '';
+    await act(async () => {
+      const { good } = await seed();
+      uuid = (await storedPlan('Run A', good.uuid)).uuid;
+    });
+    const user = userEvent.setup();
+    renderAt(`/assessment-plans/${uuid}`);
+    await user.click(await screen.findByTestId('ap-record-results'));
+    const row = (await screen.findAllByTestId('ar-row'))[0]!;
+    await user.selectOptions(within(row).getByTestId('ar-outcome'), 'satisfied');
+    fireEvent.change(within(row).getByTestId('ar-date'), { target: { value: '2999-01-01' } });
+    expect(within(row).getByRole('alert')).toHaveTextContent('future');
+    expect(within(row).getByTestId('ar-date')).toBeInvalid();
+    await user.click(screen.getByTestId('save-ar'));
+    expect(screen.queryByTestId('ar-saved')).toBeNull();
+    expect((await resultsRepo().getAll())[0]!.artifact.results[0]!.findings).toBeUndefined();
+    fireEvent.change(within(row).getByTestId('ar-date'), { target: { value: '2026-12-01' } });
+    expect(within(row).queryByRole('alert')).toBeNull();
+    await user.click(screen.getByTestId('save-ar'));
+    await screen.findByTestId('ar-saved');
   });
 
   it('a non-compliant plan gets no results (gate G10)', async () => {

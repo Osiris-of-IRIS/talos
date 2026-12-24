@@ -39,6 +39,8 @@ export interface AssetType {
   title: string;
   /** BSI target-object-category UUID this asset type maps to (`mappings.csv`), if any. */
   targetObjectCategoryUuid?: string;
+  /** More of them, comma-separated: BSI allows several (STM.2.1.3), and `mappings.csv` has one row for each (ADR-0026 §2a). */
+  furtherCategoryUuids?: string;
   /** NIST OSCAL `asset-type` prop enum value aligned to this type, where one clearly fits
    * (ADR-0031) — e.g. `network-router` → `router`. Absent when there's no honest equivalent;
    * generation then falls back to this type's own `title` (spec-legal: the enum allows other
@@ -101,7 +103,7 @@ function requireField(row: Record<string, string>, key: string, file: string, in
 
 /** Parse `asset_types.csv` (columns: `uuid,title`, optional `oscal-asset-type`). */
 export function parseAssetTypesCsv(text: string): AssetType[] {
-  return parseCsv(text).map((row, i) => {
+  return uniqueTypes(parseCsv(text).map((row, i) => {
     const file = 'asset_types.csv';
     const oscalAssetType = row['oscal-asset-type']?.trim();
     return {
@@ -109,7 +111,7 @@ export function parseAssetTypesCsv(text: string): AssetType[] {
       title: requireField(row, 'title', file, i),
       ...(oscalAssetType ? { oscalAssetType } : {}),
     };
-  });
+  }));
 }
 
 /** A blank/missing cell means the optional prop doesn't apply to this asset — `undefined`, not `''`. */
@@ -124,7 +126,7 @@ function optionalField(row: Record<string, string>, key: string): string | undef
  * see the `Asset` doc comment). Every optional column is fine to omit from the file entirely.
  */
 export function parseAssetsCsv(text: string): Asset[] {
-  return parseCsv(text).map((row, i) => {
+  return uniqueAssets(parseCsv(text).map((row, i) => {
     const file = 'assets.csv';
     return {
       assetId: requireField(row, 'asset-id', file, i),
@@ -148,7 +150,7 @@ export function parseAssetsCsv(text: string): Asset[] {
       connectedTo: optionalField(row, 'connected-to'),
       usedBy: optionalField(row, 'used-by'),
     };
-  });
+  }));
 }
 
 /** Serialize assets back to the `assets.csv` shape (the inverse of `parseAssetsCsv`) — used to download a selected subset (ADR-0027). */
@@ -181,24 +183,42 @@ export function serializeAssetsCsv(assets: Asset[]): string {
 }
 
 /** Parse `mappings.csv` (columns: `asset_type_uuid,targetobj_class_uuid`) into a lookup map. */
-export function parseAssetTypeMappingsCsv(text: string): Map<string, string> {
-  const map = new Map<string, string>();
+export function parseAssetTypeMappingsCsv(text: string): Map<string, string[]> {
+  const map = new Map<string, string[]>();
   parseCsv(text).forEach((row, i) => {
     const file = 'mappings.csv';
     const assetTypeUuid = requireField(row, 'asset_type_uuid', file, i);
     const categoryUuid = requireField(row, 'targetobj_class_uuid', file, i);
-    map.set(assetTypeUuid, categoryUuid);
+    map.set(assetTypeUuid, [...new Set([...(map.get(assetTypeUuid) ?? []), categoryUuid])]);
   });
   return map;
 }
 
-/** Merge a `mappings.csv` lookup into asset types, setting `targetObjectCategoryUuid`. */
-export function applyAssetTypeMappings(types: AssetType[], mappings: Map<string, string>): AssetType[] {
+/** Merge a `mappings.csv` lookup into asset types. */
+export function applyAssetTypeMappings(types: AssetType[], mappings: Map<string, string[]>): AssetType[] {
   return types.map((t) => {
-    const targetObjectCategoryUuid = mappings.get(t.uuid);
-    return targetObjectCategoryUuid ? { ...t, targetObjectCategoryUuid } : t;
+    const [first, ...further] = mappings.get(t.uuid) ?? [];
+    return first ? { ...t, targetObjectCategoryUuid: first, ...(further.length > 0 ? { furtherCategoryUuids: further.join(', ') } : {}) } : t;
   });
 }
+
+/** Every target-object category of an asset type. */
+export const categoryUuidsOf = (type: AssetType): string[] =>
+  type.targetObjectCategoryUuid ? [type.targetObjectCategoryUuid, ...parseCommaList(type.furtherCategoryUuids ?? '')] : [];
+
+/** An id is the key an entry is stored by: of two with the same one, the first would be lost. */
+function refuseTwice<T>(entries: T[], idOf: (entry: T) => string, code: 'asset-id-twice' | 'asset-type-twice'): T[] {
+  const seen = new Set<string>();
+  const twice = new Set<string>();
+  for (const id of entries.map(idOf)) (seen.has(id) ? twice : seen).add(id);
+  if (twice.size > 0) {
+    const ids = [...twice].join(', ');
+    throw new UserError(code, { ids }, `Used more than once: ${ids}`);
+  }
+  return entries;
+}
+const uniqueAssets = (assets: Asset[]) => refuseTwice(assets, (a) => a.assetId, 'asset-id-twice');
+const uniqueTypes = (types: AssetType[]) => refuseTwice(types, (t) => t.uuid, 'asset-type-twice');
 
 /** The ids an asset names for a relation. */
 export const relatedIds = (asset: Asset, relation: AssetRelation): string[] => parseCommaList(asset[relation] ?? '');
@@ -244,5 +264,5 @@ export function parseAssetWorkspaceJson(text: string): AssetWorkspace {
   if (!Array.isArray(assets)) {
     throw new UserError('assets-json-shape', {}, 'Asset workspace JSON is missing an "assets" array.');
   }
-  return { assetTypes, assets };
+  return { assetTypes: uniqueTypes(assetTypes), assets: uniqueAssets(assets) };
 }

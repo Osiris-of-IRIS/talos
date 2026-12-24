@@ -666,6 +666,13 @@ describe('apply to... propagation (T-512, ADR-0037)', () => {
     await user.click(screen.getByTestId('ir-summary'));
     await user.click(await screen.findByTestId('apply-to-scope-button'));
 
+    // It asks first; "Cancel" changes nothing (ADR-0037 §5a).
+    expect(await screen.findByTestId('apply-to-change')).toHaveTextContent('Target SSP');
+    await user.click(screen.getByTestId('apply-to-cancel'));
+    expect(screen.queryByTestId('apply-to-preview')).toBeNull();
+    expect((await sspRepo().get(targetUuid))!.artifact).toEqual(target);
+    await user.click(screen.getByTestId('apply-to-scope-button'));
+    await user.click(await screen.findByTestId('apply-to-confirm'));
     await waitFor(() => expect(screen.getByTestId('toast')).toHaveTextContent('Applied to 1 SSP(s).'));
 
     const rec = (await sspRepo().get(targetUuid))!;

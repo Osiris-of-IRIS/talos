@@ -1,6 +1,6 @@
 # ADR-0026: SSP Bootstrap Assistant — Asset Model, Target-Object-Category Hierarchy & Generation Methodology
 
-- **Status:** Approved
+- **Status:** Approved — §2a added 2026-12-24
   — amended 2026-12-07: the `bootstrap-source` correlation prop carries the TALOS `ns` (ADR-0044)
   — §1 and §7 superseded 2026-12-13 by ADR-0053 (baseline profiles; re-run asks update/recreate)
   — amended by ADR-0091 (relations of assets)
@@ -50,6 +50,13 @@ generation, never themselves imported/exported as OSCAL — so they get bespoke 
 upload **replaces** the whole list (re-upload = re-sync), matching "the asset list" as one unit of
 data. Cross-referencing problems (an asset naming an unknown `asset_type`) are non-blocking
 warnings, not upload failures (draft-friendly convention).
+
+### 2a. Several categories, and ids used twice (added 2026-12-24, v0.55.0, PO)
+
+`mappings.csv` may have several rows for an asset type, as BSI allows several categories (STM.2.1.3): its assets get the controls of all of
+them, in a profile of their own. *(engineering)* The first one stays in `targetObjectCategoryUuid`, the others are in
+`furtherCategoryUuids`, so older workspaces load. A file that uses the id of an asset or asset type twice is refused as a whole and the
+stored list stays: one of the two entries would be lost. TEST-ASSET-01, TEST-BOOTSTRAP-07.
 
 ### 3. Target-object-category hierarchy is live-fetched (like the BSI library, ADR-0005)
 Sourced from `Dokumentation/namespaces/target_object_categories.csv` in the BSI repo (a small,

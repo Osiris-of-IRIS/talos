@@ -24,7 +24,7 @@ const IT_SYSTEME = '427da6dd-d744-4b2b-88b7-f0a695f21e14';
 
 describe('golden community-institute mappings vs. BSI upstream hierarchy (TEST-TOC-05)', () => {
   it('references only target-object categories present upstream', () => {
-    const missing = [...mappings].filter(([, uuid]) => !byUuid.has(uuid)).map(([type]) => type);
+    const missing = [...mappings].filter(([, uuids]) => !uuids.every((uuid) => byUuid.has(uuid))).map(([type]) => type);
     expect(missing).toEqual([]);
   });
 
@@ -34,17 +34,17 @@ describe('golden community-institute mappings vs. BSI upstream hierarchy (TEST-T
   });
 
   it('maps laptops to "Mobile Endgeräte" but desktop PCs to the IT-Systeme parent, not to mobile devices', () => {
-    expect(mappings.get('laptop')).toBe(MOBILE_ENDGERAETE);
-    expect(mappings.get('client-pc')).toBe(IT_SYSTEME);
-    expect(categoryTitlesInChain(mappings.get('client-pc')!, byUuid)).toEqual(['IT-Systeme']);
+    expect(mappings.get('laptop')).toEqual([MOBILE_ENDGERAETE]);
+    expect(mappings.get('client-pc')).toEqual([IT_SYSTEME]);
+    expect(categoryTitlesInChain(mappings.get('client-pc')![0]!, byUuid)).toEqual(['IT-Systeme']);
   });
 
   it('maps the internal network, the internet connection and the staff to their own categories (ADR-0042)', () => {
-    const titleOf = (type: string) => byUuid.get(mappings.get(type)!)?.title;
+    const titleOf = (type: string) => byUuid.get(mappings.get(type)![0]!)?.title;
     expect(titleOf('network-internal')).toBe('Interne Netzsegmente');
     expect(titleOf('network-external')).toBe('Externe Netzanschlüsse');
     // Staff are employees: "Mitarbeitende" (child of "Nutzende"), so they get both levels' controls.
     expect(titleOf('users')).toBe('Mitarbeitende');
-    expect(categoryTitlesInChain(mappings.get('users')!, byUuid)).toEqual(['Mitarbeitende', 'Nutzende']);
+    expect(categoryTitlesInChain(mappings.get('users')![0]!, byUuid)).toEqual(['Mitarbeitende', 'Nutzende']);
   });
 });

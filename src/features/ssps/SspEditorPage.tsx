@@ -27,6 +27,7 @@ import { getSspAssetType } from './sspAssetType';
 import {
   propagationScopesFor,
   resolveScopeTargets,
+  previewByComponentField,
   propagateByComponentField,
   propagateComponentImport,
 } from './propagateChange';
@@ -44,12 +45,12 @@ import { withThisSystemComponent } from './thisSystem';
 import { SystemCharacteristicsEditor } from './SystemCharacteristicsEditor';
 import { withComponentFromDefinition } from './componentImport';
 import { SystemImplementationEditor } from './SystemImplementationEditor';
-import { SspControlImplementationEditor } from './SspControlImplementationEditor';
+import { SspControlImplementationEditor, type ApplyArguments } from './SspControlImplementationEditor';
 import { createBlankSsp } from './blank';
 import { useUnsavedChanges } from '@/shared/unsavedChanges';
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
-import type { ImplementationStatusField, SystemSecurityPlan, SystemComponent } from '@/models/ssp';
+import type { SystemSecurityPlan } from '@/models/ssp';
 import type { DefinedComponent } from '@/models/componentDefinition';
 import { stampNew } from '@/models/documentVersion';
 import { Icon } from '@/shared/icon/Icon';
@@ -221,24 +222,21 @@ export function SspEditorPage() {
     ? null
     : propagationScopesFor(draft, workspaceGroups);
 
-  function applyByComponentField(
-    scope: PropagationScope,
-    component: SystemComponent,
-    controlId: string,
-    status: ImplementationStatusField | undefined,
-    description: string,
-  ) {
-    const targets = resolveScopeTargets(scope, draft!.uuid, workspaceSsps, workspaceGroups);
-    return propagateByComponentField(component, controlId, status, description, targets, draft!.backMatter);
-  }
+  const targetsOf = (scope: PropagationScope) => resolveScopeTargets(scope, draft!.uuid, workspaceSsps, workspaceGroups);
+  const applyByComponentField = (...[scope, component, controlId, status, description, controlLabel]: ApplyArguments) =>
+    propagateByComponentField(component, controlId, status, description, targetsOf(scope), draft!.backMatter, {
+      sourceTitle: draft!.metadata.title,
+      controlLabel,
+    });
+  const previewApplying = (...[scope, component, controlId, status, description]: ApplyArguments) =>
+    previewByComponentField(component, controlId, status, description, targetsOf(scope), draft!.backMatter);
 
   function applyComponentImport(
     scope: PropagationScope,
     componentDefinitionUuid: string,
     component: DefinedComponent,
   ) {
-    const targets = resolveScopeTargets(scope, draft!.uuid, workspaceSsps, workspaceGroups);
-    return propagateComponentImport(componentDefinitionUuid, component, targets);
+    return propagateComponentImport(componentDefinitionUuid, component, targetsOf(scope));
   }
 
   function removeByComponentsReferencing(componentUuid: string) {
@@ -438,6 +436,7 @@ export function SspEditorPage() {
         workspaceComponentDefs={compliantComponentDefs}
         applyToScopes={applyToScopes}
         onApplyByComponentField={applyByComponentField}
+        onPreviewByComponentField={previewApplying}
       />
     </section>
   );

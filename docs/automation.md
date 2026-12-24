@@ -24,9 +24,10 @@ Works in every browser. Settings → "Automation" → "Assessment tools" → cho
 | `control` | Label or id of the control |
 | `state` | `satisfied` or `not-satisfied` |
 | `evidence` | What was found, as text |
-| `date` | Optional, `YYYY-MM-DD`; today if missing |
+| `date` | Optional, `YYYY-MM-DD`; today if missing. A day in the future or one that does not exist is refused |
 
-At most 500 results and 5 MB for each file. All results of one file become one new assessment.
+At most 500 results and 5 MB for each file. All results of one file become one new assessment. A control may come several times, for
+example once per rule: it is satisfied only if all of them are, and all evidence is kept. So keep the rules of a control in one file.
 
 ## The companion
 A web page cannot be called, so a small program on your computer passes calls on to the open tab. It needs Node.js 20.19 or newer and

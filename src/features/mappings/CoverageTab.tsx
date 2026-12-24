@@ -1,11 +1,14 @@
 // How far the chosen SSPs cover the source of a mapping: totals, filter, and the controls and SSPs behind each result.
 // Decision IDs: ADR-0073 §3–§4, ADR-0037 (groups with their subgroups).
-import { memo, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { failedControls } from '@/data/assessedSsp';
 import type { CatalogIndex } from '@/data/catalogResolution';
 import type { StoredArtifact } from '@/data/db';
 import { descendantChain } from '@/data/sspGroupHierarchy';
 import { getSspGroupIds } from '@/data/sspGroupMembership';
+import { useAssessmentPlansStore } from '@/features/assessmentPlans/store';
+import { useAssessmentResultsStore } from '@/features/assessmentResults/store';
 import { EmptyTab } from '@/features/shared/artifactPage/ArtifactTabs';
 import { ControlRef } from '@/features/shared/ControlRef';
 import { useWorkspaceSspGroups } from '@/features/shared/useWorkspaceSspGroups';
@@ -104,11 +107,17 @@ export function CoverageTab({ collection, index }: { collection: MappingCollecti
   const { t } = useI18n();
   const ssps = useWorkspaceSsps();
   const groups = useWorkspaceSspGroups();
+  const { items: plans, load: loadPlans } = useAssessmentPlansStore();
+  const { items: results, load: loadResults } = useAssessmentResultsStore();
+  useEffect(() => {
+    void loadPlans();
+    void loadResults();
+  }, [loadPlans, loadResults]);
   const [scope, setScope] = useState('');
   const [filter, setFilter] = useState('');
   const coverage = useMemo(
-    () => computeCoverage(collection, index, controlStatuses(inScope(scope, ssps, groups), index)),
-    [collection, index, scope, ssps, groups],
+    () => computeCoverage(collection, index, controlStatuses(inScope(scope, ssps, groups), index, failedControls(results, plans, ssps))),
+    [collection, index, scope, ssps, groups, results, plans],
   );
   if (ssps.length === 0) {
     return (

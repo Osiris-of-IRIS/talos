@@ -179,8 +179,10 @@ describe('management dashboard', () => {
     const threats = ['G 0.14', 'G 0.18', 'G 0.30', 'G 0.36'].map((id) => ({ id, title: id }) as never);
     expect(computeRiskCoverage(threats, [], ssps).bySsp.every((r) => r.counts.unmapped === 4)).toBe(true);
     const mapped = computeRiskCoverage(threats, [catalog], ssps);
-    expect(mapped.bySsp.every((r) => r.counts.unmapped === 0)).toBe(true);
+    // Only what an SSP has to meet counts (ADR-0098 §5), so some of them have no control for some threats.
+    expect(mapped.withoutThreats).toBe(0);
     expect(mapped.bySsp.some((r) => r.counts.partial > 0)).toBe(true);
+    expect(mapped.bySsp.some((r) => r.counts.full + r.counts.baseline > 0)).toBe(true);
   });
 
   it('tells one story: a failed control is partial or planned, a passed one implemented or alternative', () => {

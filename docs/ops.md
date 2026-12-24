@@ -31,7 +31,7 @@ then told to update (ADR-0092 §16). Try the commands it shows with the real Cla
 ## BSI library manifest `[ADR-0005, ADR-0039]`
 - TALOS follows BSI's **live `main`** (PO Q1). `src/data/library-index.json` is bundled; it lists
   every library path plus the namespace CSV paths, with the upstream commit it was generated from.
-- **Runbook — "library adopt / target-object picker / Risk Coverage shows HTTP 404":**
+- **Runbook — "library adopt / target-object picker / Threats Addressed shows HTTP 404":**
   1. `npm run check:library` — lists every indexed path/namespace URL with its HTTP status
      (`--json` for machine-readable lines with `decision_ids`).
   2. Regenerate: `npm run gen:library-index` (writes `library-index.json` and `library-remarks.json`; GitHub Trees

@@ -354,11 +354,12 @@ flowchart LR
   workspace catalogs.
 - **Shared widgets:** markup renderer `[ADR-0009]`, entity-search over IndexedDB `[ADR-0013]`.
 - **Management Dashboard** (`/dashboard`, `[ADR-0034]`): `useDashboardData.ts` loads everything once; the page shows
-  the ring and then one tile per file: Risk Coverage `[ADR-0035]`, Control Coverage, Assessment State `[ADR-0060]`,
+  the ring and then one tile per file: Threats Addressed (`riskCoverage.ts`) `[ADR-0035]`, Control Coverage, Assessment State `[ADR-0060]`,
   other standards `[ADR-0073]`. Each has a pure aggregation module (no React or Recharts), a Recharts chart and a
-  collapsed table per SSP. Control Coverage counts each control by its least complete status; Risk Coverage shows
+  collapsed table per SSP. Control Coverage counts each control by its least complete status; Threats Addressed shows
   **averages** per SSP, since one system can handle a threat that another does not;
-  its table by threat links to the controls in the catalog and in each SSP.
+  its table by threat links to the controls in the catalog and in each SSP. What counts (missing, additional, failed) comes from
+  `src/data/sspRequirements.ts` and `failedControls` `[ADR-0098]`.
 - **Document lists (ADR-0077):** `src/features/shared/artifactList/` is the page and row of all eight; `useSspPostures.ts` gives the SSP
   list the numbers of the ring.
 - **Ring (ADR-0076):** `posture.ts` (pure) turns coverage and assessment into segments (SSPs, above 24 SSP groups) and figures;

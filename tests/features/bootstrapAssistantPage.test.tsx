@@ -5,7 +5,7 @@
  * (baseline profile picker and re-run dialog, ADR-0053), TEST-BOOTSTRAP-12 (default information types, ADR-0056).
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, waitFor, act } from '@testing-library/react';
+import { render, screen, within, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { IDBFactory } from 'fake-indexeddb';
@@ -241,6 +241,35 @@ describe('BootstrapAssistantPage', () => {
     const all = await ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').getAll();
     expect(all).toHaveLength(2);
     expect(await ArtifactRepository.forType<Profile>('profile').getAll()).toHaveLength(2);
+  });
+
+  it('the re-run question names the SSPs whose baseline changes (ADR-0053 §3a)', async () => {
+    await act(async () => {
+      await seedAsset();
+      await seedCatalog();
+    });
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <BootstrapAssistantPage />
+      </MemoryRouter>,
+    );
+    await runBsi(user);
+    await screen.findByTestId('bootstrap-result');
+    await user.click(screen.getByTestId('bootstrap-generate'));
+    expect(within(await screen.findByTestId('bootstrap-rerun-dialog')).queryByTestId('bootstrap-rerun-baselines')).toBeNull();
+    await user.click(screen.getByTestId('bootstrap-rerun-cancel'));
+
+    // The user points one SSP at another profile.
+    const ssps = ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan');
+    const profiles = await ArtifactRepository.forType<Profile>('profile').getAll();
+    const isms = (await ssps.getAll()).find((s) => s.artifact.metadata.title === 'ISMS')!;
+    const other = (await ssps.getAll()).find((s) => s.uuid !== isms.uuid)!;
+    await ssps.update(isms.uuid, { ...isms.artifact, importProfile: other.artifact.importProfile, backMatter: other.artifact.backMatter });
+    await user.click(screen.getByTestId('bootstrap-generate'));
+    const note = await screen.findByTestId('bootstrap-rerun-baselines');
+    expect(note).toHaveTextContent('The baseline of 1 SSPs changes.');
+    for (const p of profiles) expect(note).toHaveTextContent(p.artifact.metadata.title);
   });
 
   it('re-run "recreate" also updates in place; "cancel" writes nothing', async () => {

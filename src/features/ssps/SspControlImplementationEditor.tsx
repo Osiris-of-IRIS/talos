@@ -25,6 +25,7 @@ import {
   controlStatus,
   getImplementationStatus,
   getImplementationStatusRemarks,
+  lacksReason,
   setImplementationStatus,
   setImplementationStatusRemarks,
   IMPLEMENTATION_STATUS_VALUES,
@@ -35,7 +36,7 @@ import { allControlIdOptions, type CatalogIndex } from '@/data/catalogResolution
 import { ControlRef } from '@/features/shared/ControlRef';
 import { getControlLabel } from '@/models/controlDisplay';
 import { ApplyToControl } from './ApplyToControl';
-import type { PropagationScope, PropagationResult } from './propagateChange';
+import type { PropagationPreview, PropagationScope, PropagationResult } from './propagateChange';
 import type { StoredArtifact } from '@/data/db';
 import type { ComponentDefinition } from '@/models/componentDefinition';
 import type {
@@ -52,6 +53,15 @@ import { Field } from '@/shared/form/Field';
 function uuid(): string {
   return globalThis.crypto.randomUUID();
 }
+
+export type ApplyArguments = [
+  scope: PropagationScope,
+  component: SystemComponent,
+  controlId: string,
+  status: ImplementationStatusField | undefined,
+  description: string,
+  controlLabel: string,
+];
 
 interface Props {
   value: SspControlImplementation;
@@ -70,13 +80,9 @@ interface Props {
    * SSPs to have already been matched to it, so the control is hidden entirely rather than shown
    * disabled. */
   applyToScopes: PropagationScope[] | null;
-  onApplyByComponentField?: (
-    scope: PropagationScope,
-    component: SystemComponent,
-    controlId: string,
-    status: ImplementationStatusField | undefined,
-    description: string,
-  ) => Promise<PropagationResult>;
+  onApplyByComponentField?: (...args: ApplyArguments) => Promise<PropagationResult>;
+  /** What that would overwrite (ADR-0037 §5a). */
+  onPreviewByComponentField?: (...args: ApplyArguments) => Promise<PropagationPreview>;
 }
 
 export function SspControlImplementationEditor({
@@ -89,6 +95,7 @@ export function SspControlImplementationEditor({
   workspaceComponentDefs,
   applyToScopes,
   onApplyByComponentField,
+  onPreviewByComponentField,
 }: Props) {
   const { t } = useI18n();
   const expanded = useExpandedSet();
@@ -186,7 +193,7 @@ export function SspControlImplementationEditor({
                   t('ci_untitled_requirement')
                 )}{' '}
                 <small>· {t('ssp_by_components_count', { count: (ir.byComponents ?? []).length })}</small>{' '}
-                {state === 'removed' || state === 'withdrawn' ? <RequirementStateBadge state={state} /> : <StatusLabel status={controlStatus(ir)} />}
+                {state === 'removed' || state === 'withdrawn' ? <RequirementStateBadge state={state} /> : <StatusLabel status={controlStatus(ir, irControl)} />}
               </button>
               {isOpen && (
                 <div className="collapsible-body" data-testid="ir-body">
@@ -197,6 +204,11 @@ export function SspControlImplementationEditor({
                   )}
                   {irControl && (
                     <ControlDisplay control={irControl} setParameters={ir.setParameters} removed={state === 'removed'} full />
+                  )}
+                  {(ir.statements ?? []).some((s) => s.byComponents?.length) && (
+                    <p role="note" data-testid="ir-statements-note">
+                      <small>{t('ssp_statements_note', { count: ir.statements!.length })}</small>
+                    </p>
                   )}
                   <Field label={t('ci_control_id_label')}>
                     <EntitySearchField
@@ -281,6 +293,13 @@ export function SspControlImplementationEditor({
                           ))}
                         </select>
                         </Field>
+                        {lacksReason(bc) && (
+                          <p role="note" data-testid="bc-no-reason">
+                            <small>
+                              <Icon name="warning" /> {t('bc_not_applicable_reason')}
+                            </small>
+                          </p>
+                        )}
                         <Field label={t('bc_status_remarks_label')} composite wide>
                         <MarkupEditor
                           dataTestId="bc-status-remarks"
@@ -308,13 +327,14 @@ export function SspControlImplementationEditor({
                         )}
                         {applyToScopes && onApplyByComponentField && (() => {
                           const component = systemComponents.find((c) => c.uuid === bc.componentUuid);
+                          const label = irControl ? getControlLabel(irControl) : ir.controlId;
+                          const args = (scope: PropagationScope, c: SystemComponent): ApplyArguments => [scope, c, ir.controlId, bc.implementationStatus, bc.description, label];
                           return component ? (
                             <ApplyToControl
                               scopes={applyToScopes}
-                              controlLabel={irControl ? getControlLabel(irControl) : ir.controlId}
-                              onApply={(scope) =>
-                                onApplyByComponentField(scope, component, ir.controlId, bc.implementationStatus, bc.description)
-                              }
+                              controlLabel={label}
+                              onPreview={onPreviewByComponentField && ((scope) => onPreviewByComponentField(...args(scope, component)))}
+                              onApply={(scope) => onApplyByComponentField(...args(scope, component))}
                             />
                           ) : null;
                         })()}

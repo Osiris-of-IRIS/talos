@@ -14,7 +14,7 @@ function bc(status?: string): ByComponent {
   return {
     componentUuid: 'comp-1',
     uuid: `bc-${Math.random()}`,
-    description: '',
+    description: status === 'not-applicable' ? 'There is none.' : '',
     ...(status !== undefined ? { implementationStatus: { state: status } } : {}),
   };
 }

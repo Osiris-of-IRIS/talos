@@ -15,7 +15,7 @@ import { logger } from '@/shared/logger';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import type { Profile } from '@/models/profile';
 import { getTalosProp, TALOS_PROP } from '@/models/talosProps';
-import { applyBootstrapPlans, countExistingBootstrapSsps } from '@/features/bootstrap/applyPlans';
+import { applyBootstrapPlans, existingBootstrapSsps } from '@/features/bootstrap/applyPlans';
 import {
   buildAssetInventoryItem,
   buildAssetSystemCharacteristics,
@@ -223,9 +223,9 @@ describe('applyBootstrapPlans — Single-System shared profile (ADR-0054 §6)', 
 
 describe('applyBootstrapPlans — re-run modes', () => {
   it('counts the SSPs a run would touch (for the re-run question)', async () => {
-    expect(await countExistingBootstrapSsps([sspPlan(['A.1'])])).toBe(0);
+    expect((await existingBootstrapSsps([sspPlan(['A.1'])], [])).existing).toBe(0);
     await applyBootstrapPlans([sspPlan(['A.1'])], { profiles: [profilePlan(['A.1'])] });
-    expect(await countExistingBootstrapSsps([sspPlan(['A.1'])])).toBe(1);
+    expect((await existingBootstrapSsps([sspPlan(['A.1'])], [])).existing).toBe(1);
   });
 
   it('"update" merges by control-id: keeps status and remarks, adds new, keeps edited orphans, updates last-modified', async () => {
@@ -254,6 +254,63 @@ describe('applyBootstrapPlans — re-run modes', () => {
     });
     expect(irs[2]!.remarks).toBe('Still relevant for us.');
     expect(after.artifact.metadata.lastModified).not.toBe('2020-01-01T00:00:00Z');
+  });
+
+  describe('"update" and what the user typed about the system (ADR-0053 §3a)', () => {
+    const run = (asset: Asset = ASSET) =>
+      applyBootstrapPlans([{ ...sspPlan(['A.1']), systemCharacteristics: buildAssetSystemCharacteristics(asset, SSP_KEY), inventoryItems: [buildAssetInventoryItem(asset, undefined)] }], {
+        profiles: [profilePlan(['A.1'])],
+      });
+    const edit = async (change: (ssp: SystemSecurityPlan) => void) => {
+      const next = structuredClone((await onlySsp()).artifact);
+      change(next);
+      await sspRepo().update(next.uuid, next);
+    };
+    const characteristics = async () => (await onlySsp()).artifact.systemCharacteristics;
+
+    it('keeps scope, description, status, title and information types', async () => {
+      await run();
+      await edit((ssp) => {
+        ssp.metadata.title = 'DC Bonn';
+        ssp.systemCharacteristics.description = 'Two servers, one per site.';
+        ssp.systemCharacteristics.authorizationBoundary = { description: 'Up to the firewall.' };
+        ssp.systemCharacteristics.status = { state: 'under-development', remarks: 'Until March.' };
+        ssp.systemCharacteristics.systemInformation.informationTypes.push({ title: 'Logs', description: 'Sign-ins of 90 days' });
+      });
+      await run({ ...ASSET, informationTypes: 'Identitätsdaten, Zertifikate', securitySensitivityLevel: 'normal' });
+      expect((await onlySsp()).artifact.metadata.title).toBe('DC Bonn');
+      const sc = await characteristics();
+      expect(sc).toMatchObject({
+        description: 'Two servers, one per site.',
+        authorizationBoundary: { description: 'Up to the firewall.' },
+        status: { state: 'under-development', remarks: 'Until March.' },
+        securitySensitivityLevel: 'normal',
+      });
+      expect(sc.systemInformation.informationTypes.map((i) => [i.title, i.description])).toEqual([
+        ['Identitätsdaten', 'Identitätsdaten'],
+        ['Logs', 'Sign-ins of 90 days'],
+        ['Zertifikate', 'Zertifikate'],
+      ]);
+      expect(getTalosProp(sc.props, TALOS_PROP.bootstrapSource)).toBe(SSP_KEY);
+    });
+
+    it('what nobody edited follows the asset', async () => {
+      await run();
+      await run({ ...ASSET, name: 'DC 1', description: 'Moved to the new hall' });
+      expect(await characteristics()).toMatchObject({ systemName: 'DC 1', description: 'Moved to the new hall' });
+      expect((await onlySsp()).artifact.metadata.title).toBe('DC 1');
+    });
+  });
+
+  it('says which SSPs of a run get another baseline (ADR-0053 §3a)', async () => {
+    const profiles = [profilePlan(['A.1'])];
+    await applyBootstrapPlans([sspPlan(['A.1'])], { profiles });
+    expect(await existingBootstrapSsps([sspPlan(['A.1'])], profiles)).toEqual({ existing: 1, otherBaseline: [] });
+    const picked = { ...sspPlan(['A.1']), baseline: { kind: 'profile' as const, profileUuid: 'bbbbbbbb-0000-4000-8000-0000000000b1', title: 'NIST moderate' } };
+    expect(await existingBootstrapSsps([picked], [])).toEqual({
+      existing: 1,
+      otherBaseline: [{ ssp: 'Domänen-Controller', from: 'Kernel — Hostsysteme', to: 'NIST moderate' }],
+    });
   });
 
   // Assessment plans name inventory items by uuid (ADR-0068 §3): a re-run must not give them new ones.

@@ -16,7 +16,11 @@ export const MESSAGE_CODES = [
   'csv-row-too-long',
   'csv-field-missing',
   'assets-json-shape',
+  // Results of a tool
+  'result-date',
   // Assets
+  'asset-id-twice',
+  'asset-type-twice',
   'asset-type-unknown',
   'asset-relation-unknown',
   // SSP bootstrap

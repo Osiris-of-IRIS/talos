@@ -39,7 +39,7 @@
   "bootstrap-style.a": "- **BSI:** for the whole organization. Each asset gets the {@controls} that fit its category, plus one {@ssp} for the ISMS.\n- **NIST:** all IT systems get the same {@profile}.\n- **Single system:** one {@ssp} for one asset.",
   "bootstrap-style.words": "methodology",
   "bootstrap-again.q": "Can I run the SSP bootstrap assistant again?",
-  "bootstrap-again.a": "Yes, for example after you added assets. TALOS asks whether to update existing {@ssps} or to recreate them.\n\nAn update keeps your texts, statuses and parameters. Recreating loses them.",
+  "bootstrap-again.a": "Yes, for example after you added assets. TALOS asks whether to update existing {@ssps} or to recreate them.\n\nAn update keeps your texts, scope, statuses and parameters. TALOS names {@ssps} that get another baseline. Recreating loses them.",
   "architecture.q": "How does the architecture know the connections?",
   "architecture.a": "From the relations of your assets: where something is, what it runs on, what it is connected to and who uses it. Enter them in the CSV files, or choose an asset in the drawing and change them there.\n\nWithout relations, TALOS arranges by location.",
   "architecture.words": "network diagram",

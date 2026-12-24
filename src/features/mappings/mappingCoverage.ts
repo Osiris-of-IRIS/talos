@@ -6,6 +6,7 @@
  * O(requirements) once per set of SSPs, then O(mapped items).
  * Decision IDs: ADR-0073, ADR-0034, ADR-0035, ADR-0055.
  */
+import type { FailedControls } from '@/data/assessedSsp';
 import { normalizeControlIdKey, type CatalogIndex } from '@/data/catalogResolution';
 import type { StoredArtifact } from '@/data/db';
 import {
@@ -16,7 +17,7 @@ import {
   type MappingSide,
 } from '@/data/mappingResolution';
 import { isNotRequired, requirementStateResolver } from '@/data/requirementState';
-import { controlStatus, type ControlStatus } from '@/models/implementationStatus';
+import { controlStatus, isMet, type ControlStatus } from '@/models/implementationStatus';
 import { isWithdrawn } from '@/models/controlDiff';
 import type { MappingCollection } from '@/models/mappingCollection';
 import type { SystemSecurityPlan } from '@/models/ssp';
@@ -36,10 +37,12 @@ export type CoverageLevel = (typeof COVERAGE_LEVELS)[number];
 export interface SspStatus {
   uuid: string;
   title: string;
-  bucket: ControlStatus;
+  /** `failed`: whatever the SSP says, the latest audit found it not satisfied (ADR-0098 §5). */
+  bucket: SspStatusBucket;
 }
+type SspStatusBucket = ControlStatus | 'failed';
 /** `gone`: withdrawn, or no longer in the catalog the mapping names. */
-export type TargetStatus = ControlStatus | 'not-in-ssp' | 'gone';
+export type TargetStatus = SspStatusBucket | 'not-in-ssp' | 'gone';
 
 export interface CoverageTarget extends MappedItem {
   status: TargetStatus;
@@ -69,6 +72,7 @@ export type ControlStatuses = ReadonlyMap<string, readonly SspStatus[]>;
 export function controlStatuses(
   ssps: readonly StoredArtifact<SystemSecurityPlan>[],
   index: CatalogIndex,
+  failed: FailedControls = () => false,
 ): ControlStatuses {
   const statuses = new Map<string, SspStatus[]>();
   for (const { uuid, artifact } of ssps) {
@@ -76,7 +80,9 @@ export function controlStatuses(
     for (const requirement of artifact.controlImplementation?.implementedRequirements ?? []) {
       const { state, control } = stateOf(requirement.controlId);
       if (isNotRequired(state)) continue;
-      const status = { uuid, title: artifact.metadata.title, bucket: controlStatus(requirement) };
+      const said = controlStatus(requirement, control);
+      const bucket: SspStatusBucket = failed(uuid, requirement.controlId) ? 'failed' : said === 'alternative' && !isMet(requirement, control) ? 'partial' : said;
+      const status = { uuid, title: artifact.metadata.title, bucket };
       const keys = new Set([
         normalizeControlIdKey(requirement.controlId),
         ...(control ? controlKeys(control) : []),
@@ -92,9 +98,10 @@ export function controlStatuses(
 }
 
 /** Least complete first. */
-const COMPLETENESS: readonly ControlStatus[] = [
+const COMPLETENESS: readonly SspStatusBucket[] = [
   'unspecified',
   'planned',
+  'failed',
   'alternative',
   'partial',
   'implemented',
@@ -117,7 +124,7 @@ function entryLevel(relationship: string, targets: readonly CoverageTarget[]): C
     if (relationship === 'equal-to' || relationship === 'equivalent-to') return 'full';
     return relationship === 'subset-of' ? 'broader' : 'partial';
   }
-  if (statuses.some((s) => isDone(s) || s === 'partial')) return 'partial';
+  if (statuses.some((s) => isDone(s) || s === 'partial' || s === 'failed')) return 'partial';
   return statuses.every((s) => s === 'not-in-ssp' || s === 'gone') ? 'not-in-ssp' : 'open';
 }
 

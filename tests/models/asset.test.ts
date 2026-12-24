@@ -11,6 +11,7 @@ import {
   parseAssetsCsv,
   parseAssetTypeMappingsCsv,
   applyAssetTypeMappings,
+  categoryUuidsOf,
   crossCheckAssets,
   serializeAssetsCsv,
   serializeAssetWorkspaceJson,
@@ -143,8 +144,8 @@ describe('parseAssetsCsv', () => {
 describe('parseAssetTypeMappingsCsv + applyAssetTypeMappings', () => {
   it('parses asset_type_uuid -> targetobj_class_uuid pairs into a map', () => {
     const map = parseAssetTypeMappingsCsv(MAPPINGS_CSV);
-    expect(map.get('client-pc')).toBe('837781a4-7b47-4695-9545-a3310eac7a66');
-    expect(map.get('server')).toBe('19c946fc-e991-44ee-87c5-7bbe5d5aaf55');
+    expect(map.get('client-pc')).toEqual(['837781a4-7b47-4695-9545-a3310eac7a66']);
+    expect(map.get('server')).toEqual(['19c946fc-e991-44ee-87c5-7bbe5d5aaf55']);
     expect(map.size).toBe(3);
   });
 
@@ -161,6 +162,22 @@ describe('parseAssetTypeMappingsCsv + applyAssetTypeMappings', () => {
       oscalAssetType: 'router',
       targetObjectCategoryUuid: 'a9521914-ccf9-4c20-8eef-2dd912fb815d',
     });
+  });
+
+  it('keeps every category of an asset type (BSI: one or more, ADR-0026 §2a)', () => {
+    const map = parseAssetTypeMappingsCsv('asset_type_uuid,targetobj_class_uuid\nnas,k1\nnas,k2\nnas,k1\n');
+    const [nas] = applyAssetTypeMappings([{ uuid: 'nas', title: 'NAS' }], map);
+    expect(nas).toEqual({ uuid: 'nas', title: 'NAS', targetObjectCategoryUuid: 'k1', furtherCategoryUuids: 'k2' });
+    expect(categoryUuidsOf(nas!)).toEqual(['k1', 'k2']);
+    expect(categoryUuidsOf({ uuid: 'x', title: 'X' })).toEqual([]);
+  });
+
+  it('refuses a file that uses an id twice: one of the two would be lost', () => {
+    const twice = `${ASSETS_CSV_HEADER}\nA1,One,t\nA2,Two,t\nA1,Three,t\n`;
+    expect(() => parseAssetsCsv(twice)).toThrow(expect.objectContaining({ code: 'asset-id-twice', params: { ids: 'A1' } }));
+    expect(() => parseAssetTypesCsv('uuid,title\nt,One\nt,Two\n')).toThrow(expect.objectContaining({ code: 'asset-type-twice', params: { ids: 't' } }));
+    const json = JSON.stringify({ assetTypes: [], assets: [{ assetId: 'A1' }, { assetId: 'A1' }] });
+    expect(() => parseAssetWorkspaceJson(json)).toThrow(expect.objectContaining({ code: 'asset-id-twice' }));
   });
 
   it('leaves an unmapped asset type with no targetObjectCategoryUuid', () => {

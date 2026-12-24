@@ -19,6 +19,9 @@ export function ControlCoverageTile({ coverage }: { coverage: ControlCoverageSum
     value: coverage.workspaceTotals[bucket],
   }));
 
+  const missing = coverage.bySsp.reduce((n, r) => n + r.missing, 0);
+  const extra = coverage.bySsp.reduce((n, r) => ({ implemented: n.implemented + r.additional.implemented, total: n.total + r.additional.total }), { implemented: 0, total: 0 });
+
   return (
     <section>
       <h2>{t('dashboard_control_heading')}</h2>
@@ -36,6 +39,18 @@ export function ControlCoverageTile({ coverage }: { coverage: ControlCoverageSum
               <small>
                 {t('dashboard_control_not_required', { count: coverage.notRequired })}
               </small>
+            </p>
+          )}
+          {missing > 0 && (
+            <p data-testid="dashboard-control-missing">
+              <small>
+                <Icon name="warning" /> {t('dashboard_control_missing', { count: missing })}
+              </small>
+            </p>
+          )}
+          {extra.total > 0 && (
+            <p data-testid="dashboard-control-additional">
+              <small>{t('ssp_additional', { part: extra.implemented, total: extra.total })}</small>
             </p>
           )}
           <div
@@ -68,7 +83,13 @@ export function ControlCoverageTile({ coverage }: { coverage: ControlCoverageSum
             <StackableTable
               compact="named"
               testId="dashboard-control-table"
-              columns={[t('dashboard_table_col_ssp'), ...CONTROL_STATUSES.map((s) => t(STATUS_LOOK[s].labelKey)), t('dashboard_table_col_total')]}
+              columns={[
+                t('dashboard_table_col_ssp'),
+                ...CONTROL_STATUSES.map((s) => t(STATUS_LOOK[s].labelKey)),
+                t('dashboard_table_col_total'),
+                ...(missing > 0 ? [t('dashboard_control_col_missing')] : []),
+                ...(extra.total > 0 ? [t('dashboard_control_col_additional')] : []),
+              ]}
             >
               {coverage.bySsp.map((row) => (
                 <StackRow key={row.uuid} data-testid={`dashboard-control-row-${row.uuid}`}>
@@ -77,6 +98,12 @@ export function ControlCoverageTile({ coverage }: { coverage: ControlCoverageSum
                     <StackCell key={bucket} label={t(STATUS_LOOK[bucket].labelKey)}>{row.counts[bucket]}</StackCell>
                   ))}
                   <StackCell label={t('dashboard_table_col_total')}>{row.total}</StackCell>
+                  {missing > 0 && <StackCell label={t('dashboard_control_col_missing')}>{row.missing}</StackCell>}
+                  {extra.total > 0 && (
+                    <StackCell label={t('dashboard_control_col_additional')}>
+                      {row.additional.total > 0 ? `${row.additional.implemented} / ${row.additional.total}` : '–'}
+                    </StackCell>
+                  )}
                 </StackRow>
               ))}
             </StackableTable>

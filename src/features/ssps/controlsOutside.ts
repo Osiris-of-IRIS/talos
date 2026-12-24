@@ -1,6 +1,6 @@
 /**
- * The controls against the chosen threats that an SSP does not have at all: Risk Coverage counts them as open, but the SSP's own
- * list cannot show them. Decision IDs: ADR-0097 §10a, ADR-0035, ADR-0021. Pure.
+ * The controls against the chosen threats that an SSP does not have at all, which its own list cannot show.
+ * They are no gap by themselves: those its baseline asks for are named as missing (ADR-0098 §1). Decision IDs: ADR-0097 §10a, ADR-0035, ADR-0021. Pure.
  */
 import { controlIdKeys, normalizeControlIdKey, uniqueCatalogControlEntries, type CatalogIndex } from '@/data/catalogResolution';
 import { filterByAttributes, type AttributeFilter } from '@/models/controlAttributes';

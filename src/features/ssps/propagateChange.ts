@@ -43,7 +43,8 @@ export type PropagationSkipReason =
   | 'source-not-imported'
   | 'control-missing'
   | 'component-not-wired'
-  | 'already-has-component';
+  | 'already-has-component'
+  | 'already-the-same';
 
 export interface PropagationResult {
   updated: string[];
@@ -101,64 +102,119 @@ const sameOrigin = (a: ComponentOrigin | undefined, b: ComponentOrigin): boolean
 const loadComponentDefinitions = () =>
   ArtifactRepository.forType<ComponentDefinition>('componentDefinition').getAll();
 
+/** What a by-component says, before and after. */
+export interface PropagationChange {
+  title: string;
+  before: { status: string | undefined; description: string };
+  after: { status: string | undefined; description: string };
+}
+export interface PropagationPreview {
+  changes: PropagationChange[];
+  skipped: PropagationResult['skipped'];
+}
+
+interface Match extends PropagationChange {
+  record: StoredArtifact<SystemSecurityPlan>;
+  byComponentUuid: string;
+}
+
 /**
- * Propagate one by-component's native `implementation-status` (state and remarks, ADR-0044) +
- * `description` to every target SSP that
- * already has a matching control-id wired to the same shared component. `sourceComponent` is the
- * *source* SSP's own SystemComponent (used only for its provenance props — its uuid is never
- * compared directly, since a per-SSP componentUuid never matches across two documents);
- * `sourceBackMatter` is that SSP's back-matter, which its `imported-from` link points into.
+ * The by-components a change reaches: every target SSP that already has a matching control-id wired to the same shared
+ * component. `sourceComponent` is the *source* SSP's own SystemComponent (used only for its provenance props — its uuid is
+ * never compared directly, since a per-SSP componentUuid never matches across two documents); `sourceBackMatter` is that
+ * SSP's back-matter, which its `imported-from` link points into. Targets are read again: the page may have loaded them long ago.
+ */
+async function matchesOf(
+  sourceComponent: SystemComponent,
+  controlId: string,
+  status: ImplementationStatusField | undefined,
+  description: string,
+  targets: readonly StoredArtifact<SystemSecurityPlan>[],
+  sourceBackMatter?: BackMatter,
+): Promise<{ matches: Match[]; skipped: PropagationResult['skipped'] }> {
+  const matches: Match[] = [];
+  const skipped: PropagationResult['skipped'] = [];
+  const componentDefinitions = await loadComponentDefinitions();
+  const origin = originOf(sourceComponent, { backMatter: sourceBackMatter }, componentDefinitions);
+  for (const target of targets) {
+    const record = (await repo().get(target.uuid)) ?? target;
+    const { artifact } = record;
+    const title = artifact.metadata.title;
+    const skip = (reason: PropagationSkipReason) => skipped.push({ title, reason });
+    if (!origin) {
+      skip('source-not-imported');
+      continue;
+    }
+    const ir = artifact.controlImplementation.implementedRequirements.find((r) => r.controlId === controlId);
+    if (!ir) {
+      skip('control-missing');
+      continue;
+    }
+    const wired = new Set(
+      artifact.systemImplementation.components.filter((c) => sameOrigin(originOf(c, artifact, componentDefinitions), origin)).map((c) => c.uuid),
+    );
+    const bc = (ir.byComponents ?? []).find((b) => wired.has(b.componentUuid));
+    if (!bc) {
+      skip('component-not-wired');
+      continue;
+    }
+    const now = bc.implementationStatus;
+    if (bc.description === description && (now?.state ?? '') === (status?.state ?? '') && (now?.remarks ?? '') === (status?.remarks ?? '')) {
+      skip('already-the-same');
+      continue;
+    }
+    matches.push({
+      title,
+      before: { status: now?.state, description: bc.description },
+      after: { status: status?.state, description },
+      record,
+      byComponentUuid: bc.uuid,
+    });
+  }
+  return { matches, skipped };
+}
+
+/** What `propagateByComponentField` would change, for the question before it (ADR-0037 §5a). Writes nothing. */
+export async function previewByComponentField(
+  ...args: [SystemComponent, string, ImplementationStatusField | undefined, string, readonly StoredArtifact<SystemSecurityPlan>[], BackMatter?]
+): Promise<PropagationPreview> {
+  const { matches, skipped } = await matchesOf(...args);
+  return { changes: matches.map(({ title, before, after }) => ({ title, before, after })), skipped };
+}
+
+/**
+ * Propagate one by-component's native `implementation-status` (state and remarks, ADR-0044) + `description` to every SSP
+ * `matchesOf` finds. Each gets an entry in its history with the text it had before.
  */
 export async function propagateByComponentField(
   sourceComponent: SystemComponent,
   controlId: string,
   status: ImplementationStatusField | undefined,
   description: string,
-  targets: StoredArtifact<SystemSecurityPlan>[],
+  targets: readonly StoredArtifact<SystemSecurityPlan>[],
   sourceBackMatter?: BackMatter,
+  /** For the history: the SSP the change comes from, and the control's readable name. */
+  { sourceTitle = '', controlLabel = controlId }: { sourceTitle?: string; controlLabel?: string } = {},
 ): Promise<PropagationResult> {
-  const result: PropagationResult = { updated: [], skipped: [] };
-  const componentDefinitions = await loadComponentDefinitions();
-  const origin = originOf(
-    sourceComponent,
-    { backMatter: sourceBackMatter },
-    componentDefinitions,
-  );
-  if (!origin) {
-    for (const t of targets) {
-      result.skipped.push({ title: t.artifact.metadata.title, reason: 'source-not-imported' });
-    }
-    return result;
+  const { matches, skipped } = await matchesOf(sourceComponent, controlId, status, description, targets, sourceBackMatter);
+  for (const { record, byComponentUuid, before, after } of matches) {
+    const next = structuredClone(record.artifact);
+    const bc = next.controlImplementation.implementedRequirements
+      .filter((r) => r.controlId === controlId)
+      .flatMap((r) => r.byComponents ?? [])
+      .find((b) => b.uuid === byComponentUuid)!;
+    bc.description = description;
+    if (status?.state) bc.implementationStatus = structuredClone(status);
+    else delete bc.implementationStatus;
+    const what = [
+      `${controlLabel} (${sourceComponent.title})`,
+      ...(before.status === after.status ? [] : [`status ${before.status ?? 'none'} → ${after.status ?? 'none'}`]),
+      ...(before.description === description ? [] : ['new description']),
+    ].join(', ');
+    const old = before.description.trim() && before.description !== description ? ` Before: ${before.description}` : '';
+    await repo().update(record.uuid, next, undefined, `Applied from "${sourceTitle}": ${what}.${old}`);
   }
-
-  for (const target of targets) {
-    const title = target.artifact.metadata.title;
-    const ir = target.artifact.controlImplementation.implementedRequirements.find((r) => r.controlId === controlId);
-    if (!ir) {
-      result.skipped.push({ title, reason: 'control-missing' });
-      continue;
-    }
-    const matchingComponentUuids = new Set(
-      target.artifact.systemImplementation.components
-        .filter((c) => sameOrigin(originOf(c, target.artifact, componentDefinitions), origin))
-        .map((c) => c.uuid),
-    );
-    const bc = (ir.byComponents ?? []).find((b) => matchingComponentUuids.has(b.componentUuid));
-    if (!bc) {
-      result.skipped.push({ title, reason: 'component-not-wired' });
-      continue;
-    }
-
-    const next = structuredClone(target.artifact);
-    const nextIr = next.controlImplementation.implementedRequirements.find((r) => r.controlId === controlId)!;
-    const nextBc = nextIr.byComponents!.find((b) => matchingComponentUuids.has(b.componentUuid))!;
-    nextBc.description = description;
-    if (status?.state) nextBc.implementationStatus = structuredClone(status);
-    else delete nextBc.implementationStatus;
-    await repo().update(target.uuid, next);
-    result.updated.push(title);
-  }
-  return result;
+  return { updated: matches.map((m) => m.title), skipped };
 }
 
 /**
@@ -176,7 +232,8 @@ export async function propagateComponentImport(
   const componentDefinitions = await loadComponentDefinitions();
   const record = componentDefinitions.find((r) => r.uuid === componentDefinitionUuid);
   const origin = { source: componentDefinitionUuid, componentUuid: component.uuid };
-  for (const target of targets) {
+  for (const loaded of targets) {
+    const target = (await repo().get(loaded.uuid)) ?? loaded;
     const title = target.artifact.metadata.title;
     const alreadyHas = target.artifact.systemImplementation.components.some((c) =>
       sameOrigin(originOf(c, target.artifact, componentDefinitions), origin),

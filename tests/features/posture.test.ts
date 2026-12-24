@@ -21,7 +21,7 @@ function ssp(uuid: string, statuses: (string | undefined)[], groups: string[] = 
       implementedRequirements: statuses.map((state, i) => ({
         uuid: `r${i}`,
         controlId: `C${i}`,
-        byComponents: state ? [{ componentUuid: 'c', uuid: 'b', description: '', implementationStatus: { state } }] : [],
+        byComponents: state ? [{ componentUuid: 'c', uuid: 'b', description: 'x', implementationStatus: { state } }] : [],
       })),
     },
   } as unknown as SystemSecurityPlan;

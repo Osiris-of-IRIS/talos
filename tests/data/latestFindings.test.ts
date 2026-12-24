@@ -74,6 +74,28 @@ describe('latestFindings', () => {
   });
 });
 
+describe('a date that cannot be true (ADR-0060 §3)', () => {
+  const saved = (lastModified: string, ...results: ReturnType<typeof audit>[]) => {
+    const doc = document(...results);
+    doc.metadata.lastModified = lastModified;
+    return doc;
+  };
+  it('no finding is newer than its document: a pass dated 2030 does not outrank a later failure', () => {
+    const future = saved('2026-06-01T09:00:00Z', audit(JAN, ['AC-1', 'satisfied', '2030-01-01T00:00:00Z']));
+    const real = saved('2026-06-10T09:00:00Z', audit(JUN, ['AC-1', 'not-satisfied', JUN]));
+    expect(states(future, real)).toEqual({ 'AC-1': 'not-satisfied' });
+    expect(states(real, future)).toEqual({ 'AC-1': 'not-satisfied' });
+  });
+  it('it counts from the day the document was saved', () => {
+    const [found] = latestFindings([saved('2026-06-01T09:00:00Z', audit(JAN, ['AC-1', 'satisfied', '2030-01-01T00:00:00Z']))]).values();
+    expect(found!.date).toBe('2026-06-01T00:00:00Z');
+  });
+  it('the calendar day of another time zone is no future', () => {
+    const [found] = latestFindings([saved('2026-06-01T18:00:00Z', audit(JAN, ['AC-1', 'satisfied', '2026-06-02T00:00:00Z']))]).values();
+    expect(found!.date).toBe('2026-06-02T00:00:00Z');
+  });
+});
+
 describe('POA&M from results with several audits', () => {
   const items = (...results: ReturnType<typeof audit>[]) => {
     const artifact = document(...results);

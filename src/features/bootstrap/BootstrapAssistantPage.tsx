@@ -20,15 +20,18 @@ import { generateBsi } from './generateBsi';
 import { generateSingleSystem, type SingleSystemSource } from './generateSingleSystem';
 import {
   applyBootstrapPlans,
-  countExistingBootstrapSsps,
+  existingBootstrapSsps,
   type ApplyMode,
   type ApplyResult,
+  type ExistingSsps,
 } from './applyPlans';
 import { useGatedSelection } from '@/features/shared/compliance/useInputGate';
 import { Icon } from '@/shared/icon/Icon';
 import { Field } from '@/shared/form/Field';
 
 const ISMS_SYSTEM_NAME = 'ISMS';
+/** Baseline changes the re-run question names one by one. */
+const SHOWN = 3;
 
 type Methodology = 'nist' | 'bsi' | 'single-system';
 
@@ -64,9 +67,7 @@ export function BootstrapAssistantPage() {
   const [warnings, setWarnings] = useState<AppMessage[]>([]);
   const [result, setResult] = useState<ApplyResult | null>(null);
   // A generated result waiting for the re-run answer (update / recreate / cancel, ADR-0053 §3).
-  const [pending, setPending] = useState<{ generated: GenerateResult; existing: number } | null>(
-    null,
-  );
+  const [pending, setPending] = useState<({ generated: GenerateResult } & ExistingSsps) | null>(null);
   // Compliance gate (ADR-0040, G8): the baseline (catalog, or catalog/profile for single-system)
   // must be OSCAL-compliant. Bootstrap *output* is not gated: generated SSPs are drafts, flagged.
   const catalogGate = useGatedSelection(catalogs, catalogUuid, 'bootstrap-baseline');
@@ -175,11 +176,11 @@ export function BootstrapAssistantPage() {
     setResult(null);
     if (!baselineGate.usable) return;
     let generated: GenerateResult | undefined;
-    let existing = 0;
+    let found: ExistingSsps = { existing: 0, otherBaseline: [] };
     setGenerating(true);
     try {
       generated = generate();
-      if (generated) existing = await countExistingBootstrapSsps(generated.plans);
+      if (generated) found = await existingBootstrapSsps(generated.plans, generated.profiles ?? []);
     } catch (e) {
       showToast(errorMessage(t, e), 'error');
       generated = undefined;
@@ -189,7 +190,7 @@ export function BootstrapAssistantPage() {
     if (!generated) return;
     setWarnings(generated.warnings);
     // Ask before touching SSPs an earlier run generated (PO decision Q7, 2026-11-16).
-    if (existing > 0) setPending({ generated, existing });
+    if (found.existing > 0) setPending({ generated, ...found });
     else await apply(generated, 'update');
   }
 
@@ -446,6 +447,19 @@ export function BootstrapAssistantPage() {
           >
             <div data-testid="bootstrap-rerun-dialog">
               <p>{t('bootstrap_rerun_dialog_intro', { count: String(pending?.existing ?? 0) })}</p>
+              {pending && pending.otherBaseline.length > 0 && (
+                <div role="note" data-testid="bootstrap-rerun-baselines">
+                  <p>
+                    <strong>{t('bootstrap_rerun_baseline', { count: pending.otherBaseline.length })}</strong> {t('bootstrap_rerun_baseline_effect')}
+                  </p>
+                  <ul>
+                    {pending.otherBaseline.slice(0, SHOWN).map((c, i) => (
+                      <li key={i}>{t('bootstrap_rerun_baseline_item', c)}</li>
+                    ))}
+                    {pending.otherBaseline.length > SHOWN && <li>{t('bootstrap_rerun_baseline_more', { count: pending.otherBaseline.length - SHOWN })}</li>}
+                  </ul>
+                </div>
+              )}
               <p>
                 <button
                   type="button"

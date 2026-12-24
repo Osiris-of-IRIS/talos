@@ -1,6 +1,6 @@
 # ADR-0037: SSP Groups & "Apply to..." Change Propagation
 
-- **Status:** Approved
+- **Status:** Approved — §5a added 2026-12-24
   — amended 2026-12-07: the `groups` prop carries the TALOS `ns`; Apply-to copies the native status with its remarks (ADR-0044)
   — amended by ADR-0087 (groups made by the bootstrap assistant)
 - **Date:** 2026-07-13
@@ -108,6 +108,13 @@ is a code (`source-not-imported`, `control-missing`, `component-not-wired`,
 `already-has-component`), no longer English text. `<ApplyToControl>` localizes it
 (`ssp_apply_skip_*`, de/en) and names the control by its label (ADR-0016 §6), passed in as
 `controlLabel`. Tests: TEST-SGRP-02, TEST-SGRP-03.
+
+### 5a. TALOS asks before it overwrites (added 2026-12-24, v0.55.0, PO)
+
+"Apply to…" on a component of a control first shows each SSP it would change, with old and new status and the old description, and those it
+skips. *(engineering)* It writes on the SSP as stored now, not as the page loaded it, and leaves one alone that already says the same. Each
+changed SSP gets an entry in its history with the text it had. Importing a component only adds and asks nothing. Still open, decided by the
+PO on the same day: creating missing links after the preview. TEST-SGRP-02, TEST-EDITOR-*.
 
 ## Consequences
 

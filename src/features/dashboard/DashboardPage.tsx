@@ -12,7 +12,7 @@ import { useDashboardData } from './useDashboardData';
 
 export function DashboardPage() {
   const { t } = useI18n();
-  const { ready, ssps, catalogs, groups, index, coverage, assessment, months, hasResults } = useDashboardData();
+  const { ready, ssps, catalogs, groups, index, requirementsOf, failed, coverage, assessment, months, hasResults } = useDashboardData();
 
   return (
     <main data-testid="dashboard-page">
@@ -24,10 +24,10 @@ export function DashboardPage() {
       {ready ? (
         <>
           {ssps.length > 0 && <RingTile ssps={ssps} groups={groups} coverage={coverage} assessment={assessment} />}
-          <RiskCoverageTile ssps={ssps} catalogs={catalogs} />
+          <RiskCoverageTile ssps={ssps} catalogs={catalogs} requirementsOf={requirementsOf} failed={failed} />
           <ControlCoverageTile coverage={coverage} />
           <AssessmentStateTile state={assessment} months={months} hasResults={hasResults} />
-          <StandardsTile ssps={ssps} index={index} />
+          <StandardsTile ssps={ssps} index={index} failed={failed} />
         </>
       ) : (
         <p>{t('common_loading')}</p>

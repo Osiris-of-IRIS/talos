@@ -17,6 +17,8 @@ import { DraftCompliancePanel } from '@/features/shared/compliance/DraftComplian
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
 import { resultRowsOf, resultSummary, withResultRow } from '@/data/assessmentResultsGeneration';
 import { Icon } from '@/shared/icon/Icon';
+import { useToast } from '@/shared/toast';
+import { isFutureDay } from '@/models/day';
 import { Field } from '@/shared/form/Field';
 import { ResultsTable } from './ResultsTable';
 import { ResultSummaryLine } from './ResultSummaryLine';
@@ -26,6 +28,7 @@ const toInstant = (date: string) => (date ? `${date}T00:00:00Z` : undefined);
 
 export function AssessmentResultsEditorPage() {
   const { t } = useI18n();
+  const { showToast } = useToast();
   const navigate = useNavigate();
   const { uuid = '' } = useParams();
   const { record } = useArtifactRecord<AssessmentResults>('assessmentResults', uuid);
@@ -68,6 +71,11 @@ export function AssessmentResultsEditorPage() {
 
   async function save() {
     if (!draft || !draft.metadata.title.trim()) return;
+    const future = rows.filter((r) => isFutureDay(r.date)).length;
+    if (future > 0) {
+      showToast(t('ar_date_future_count', { count: future }), 'error');
+      return;
+    }
     setSaving(true);
     try {
       const toSave = structuredClone(draft);

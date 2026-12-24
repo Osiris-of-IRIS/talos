@@ -3,6 +3,7 @@
  * Recharts import. A control counts by its least complete status (`controlStatus`). Requirements whose
  * control was removed or withdrawn are not counted (ADR-0055 §5).
  */
+import type { SspRequirements } from '@/data/sspRequirements';
 import type { StoredArtifact } from '@/data/db';
 import { CONTROL_STATUSES, controlStatus, type ControlStatus } from '@/models/implementationStatus';
 import type { SystemSecurityPlan, SspImplementedRequirement } from '@/models/ssp';
@@ -14,6 +15,10 @@ export interface SspControlCoverage {
   title: string;
   counts: CoverageCounts;
   total: number;
+  /** Controls the baseline asks for and the SSP lacks: counted as unspecified (ADR-0098 §1). */
+  missing: number;
+  /** Above the level this system needs; in no other number here (ADR-0098 §2). */
+  additional: { implemented: number; total: number };
 }
 
 export interface ControlCoverageSummary {
@@ -42,6 +47,7 @@ export function computeControlCoverage(
     ssp: StoredArtifact<SystemSecurityPlan>,
     requirement: SspImplementedRequirement,
   ) => boolean = () => true,
+  requirementsOf: (ssp: StoredArtifact<SystemSecurityPlan>) => SspRequirements | undefined = () => undefined,
 ): ControlCoverageSummary {
   const workspaceTotals = zeroCounts();
   let notRequired = 0;
@@ -50,13 +56,21 @@ export function computeControlCoverage(
     const all = record.artifact.controlImplementation?.implementedRequirements ?? [];
     const requirements = all.filter((r) => isRequired(record, r));
     notRequired += all.length - requirements.length;
+    const own = requirementsOf(record);
+    const additional = { implemented: 0, total: 0 };
     for (const requirement of requirements) {
-      const bucket = controlStatus(requirement);
-      counts[bucket] += 1;
-      workspaceTotals[bucket] += 1;
+      const bucket = own ? own.statusOf(requirement) : controlStatus(requirement);
+      if (own?.isAdditional(requirement.controlId)) {
+        if (bucket === 'not-applicable') continue;
+        additional.total += 1;
+        if (bucket === 'implemented') additional.implemented += 1;
+      } else counts[bucket] += 1;
     }
-    const total = requirements.length;
-    return { uuid: record.uuid, title: record.artifact.metadata.title, counts, total };
+    const missing = own?.missingCounted.length ?? 0;
+    counts.unspecified += missing;
+    for (const bucket of CONTROL_STATUSES) workspaceTotals[bucket] += counts[bucket];
+    const total = CONTROL_STATUSES.reduce((n, bucket) => n + counts[bucket], 0);
+    return { uuid: record.uuid, title: record.artifact.metadata.title, counts, total, missing, additional };
   });
 
   return { workspaceTotals, bySsp, notRequired };

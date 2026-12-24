@@ -122,24 +122,24 @@ it('asks which component is meant when several describe the control', async () =
 it('proposed results become results of the plan', async () => {
   const { controls }: { controls: { id: string }[] } = await run('get_ssp_controls', { ssp: 'S001' });
   const control = controls[0]!.id;
-  await run('propose_results', { plan: 'S001', tool: 'openscap 1.4', results: [{ control, state: 'not-satisfied', evidence: 'Port 445 is open', date: '2027-01-05' }] });
+  await run('propose_results', { plan: 'S001', tool: 'openscap 1.4', results: [{ control, state: 'not-satisfied', evidence: 'Port 445 is open', date: '2026-12-05' }] });
   const old = await ArtifactRepository.forType<AssessmentResults>('assessmentResults').getAll();
   await accept([proposals()[0]!.id]);
   const now = await ArtifactRepository.forType<AssessmentResults>('assessmentResults').getAll();
   expect(now).toHaveLength(old.length + 1); // a new assessment; what was assessed before stays as it was
   expect(now).toEqual(expect.arrayContaining(old));
   const rows = (await ArtifactRepository.forType<AssessmentResults>('assessmentResults').getAll()).flatMap((r) => resultRowsOf(r.artifact));
-  expect(rows.find((r) => r.controlId === control && r.date === '2027-01-05')).toMatchObject({ state: 'not-satisfied', evidence: 'Port 445 is open' });
+  expect(rows.find((r) => r.controlId === control && r.date === '2026-12-05')).toMatchObject({ state: 'not-satisfied', evidence: 'Port 445 is open' });
 });
 
 it('all results of one call are accepted at once, as one assessment by the user, which says where it comes from', async () => {
   const { controls }: { controls: { id: string }[] } = await run('get_ssp_controls', { ssp: 'S001' });
-  await run('propose_results', { plan: 'S001', tool: 'openscap 1.4', results: controls.map((c, i) => ({ control: c.id, state: i ? 'satisfied' : 'not-satisfied', evidence: `line ${i}`, date: '2027-01-05' })) });
+  await run('propose_results', { plan: 'S001', tool: 'openscap 1.4', results: controls.map((c, i) => ({ control: c.id, state: i ? 'satisfied' : 'not-satisfied', evidence: `line ${i}`, date: '2026-12-05' })) });
   await accept(proposals().map((p) => p.id));
   expect(proposals().every((p) => p.state === 'accepted')).toBe(true);
   const made = (await ArtifactRepository.forType<AssessmentResults>('assessmentResults').getAll()).filter((r) => r.artifact.metadata.title.includes('openscap'));
   expect(made).toHaveLength(1);
-  expect(resultRowsOf(made[0]!.artifact).filter((r) => r.date === '2027-01-05')).toHaveLength(18);
+  expect(resultRowsOf(made[0]!.artifact).filter((r) => r.date === '2026-12-05')).toHaveLength(18);
   expect(made[0]!.artifact.metadata.revisions).toHaveLength(1);
   expect(made[0]!.artifact.metadata.revisions![0]!.remarks).toMatch(/18 .*openscap 1\.4/);
   expect((await checkRecordCompliance(made[0]!)).status).toBe('compliant');
@@ -234,5 +234,33 @@ describe('what does not fit is refused', () => {
   });
   it('the write operations are the ones that propose', () => {
     expect(OPERATIONS.filter((o) => o.write).every((o) => o.name.startsWith('propose_'))).toBe(true);
+  });
+});
+
+describe('results a tool should not have sent like this', () => {
+  const firstControl = async () => ((await run('get_ssp_controls', { ssp: 'S001' })) as { controls: { id: string; label: string }[] }).controls[0]!;
+
+  it('several for one control are one proposal: a failure stays a failure, all evidence is kept', async () => {
+    const { id, label } = await firstControl();
+    const rule = (control: string, state: string, evidence: string, date: string) => ({ control, state, evidence, date });
+    await run('propose_results', {
+      plan: 'S001',
+      tool: 'many rules',
+      results: [rule(id, 'satisfied', 'rule 1', '2026-12-01'), rule(label, 'not-satisfied', 'rule 2', '2026-12-02'), rule(id, 'satisfied', 'rule 3', '2026-12-01')],
+    });
+    expect(proposals()).toHaveLength(1);
+    await accept(proposals().map((p) => p.id));
+    const made = (await ArtifactRepository.forType<AssessmentResults>('assessmentResults').getAll()).find((r) => r.artifact.metadata.title.includes('many rules'))!;
+    expect(resultRowsOf(made.artifact).find((r) => r.controlId === id)).toMatchObject({
+      state: 'not-satisfied',
+      date: '2026-12-02',
+      evidence: 'not-satisfied: rule 2\n\nsatisfied: rule 1\n\nsatisfied: rule 3',
+    });
+  });
+
+  it.each(['2030-02-31', '2999-01-01', '2026-02-30'])('the date %s is refused, and nothing is proposed', async (date) => {
+    const { id } = await firstControl();
+    await expect(run('propose_results', { plan: 'S001', tool: 't', results: [{ control: id, state: 'satisfied', evidence: 'e', date }] })).rejects.toMatchObject({ code: 'result-date', params: { date } });
+    expect(proposals()).toHaveLength(0);
   });
 });

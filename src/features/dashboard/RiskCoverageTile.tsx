@@ -1,9 +1,11 @@
-// Dashboard tile "Risk Coverage": how far the elementary threats are covered, on average per SSP, by SSP and by threat.
-// Decision IDs: ADR-0035, ADR-0034, ADR-0039, ADR-0079.
+// Dashboard tile "Threats addressed" (once "Risk Coverage"): how far the elementary threats are covered, on average per SSP, by SSP and by threat.
+// Decision IDs: ADR-0035, ADR-0034, ADR-0039, ADR-0079, ADR-0098.
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import type { StoredArtifact } from '@/data/db';
+import type { FailedControls } from '@/data/assessedSsp';
+import type { SspRequirements } from '@/data/sspRequirements';
 import { loadThreatCatalog } from '@/data/threatCatalogLoader';
 import { StackCell, StackRow, StackableTable } from '@/features/shared/StackableTable';
 import type { Catalog } from '@/models/catalog';
@@ -67,9 +69,11 @@ function renderPieValueLabel(props: {
 interface Props {
   ssps: StoredArtifact<SystemSecurityPlan>[];
   catalogs: StoredArtifact<Catalog>[];
+  requirementsOf: (ssp: StoredArtifact<SystemSecurityPlan>) => SspRequirements | undefined;
+  failed: FailedControls;
 }
 
-export function RiskCoverageTile({ ssps, catalogs }: Props) {
+export function RiskCoverageTile({ ssps, catalogs, requirementsOf, failed }: Props) {
   const { t } = useI18n();
   const { showToast } = useToast();
   const [threats, setThreats] = useState<ThreatCatalogEntry[]>([]);
@@ -106,12 +110,12 @@ export function RiskCoverageTile({ ssps, catalogs }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const coverage = useMemo(() => computeRiskCoverage(threats, catalogs, ssps), [threats, catalogs, ssps]);
-  const chartData = RISK_BUCKETS.map((bucket) => ({
-    bucket,
-    label: t(RISK_BUCKET_LABEL_KEY[bucket]),
-    value: Math.round(coverage.workspaceAverages[bucket] * 10) / 10,
-  }));
+  const coverage = useMemo(() => computeRiskCoverage(threats, catalogs, ssps, requirementsOf, failed), [threats, catalogs, ssps, requirementsOf, failed]);
+  const average = (bucket: RiskBucket) => Math.round(coverage.workspaceAverages[bucket] * 10) / 10;
+  // Most systems have no control for most threats: in the pie that would hide the rest, so it is said in words.
+  const concerned = RISK_BUCKETS.filter((bucket) => bucket !== 'unmapped');
+  const inPie = concerned.some((bucket) => average(bucket) > 0) ? concerned : RISK_BUCKETS;
+  const chartData = inPie.map((bucket) => ({ bucket, label: t(RISK_BUCKET_LABEL_KEY[bucket]), value: average(bucket) }));
 
   return (
     <section>
@@ -135,6 +139,16 @@ export function RiskCoverageTile({ ssps, catalogs }: Props) {
       {ssps.length > 0 && (
         <>
           <h3>{t('dashboard_risk_totals_heading')}</h3>
+          {inPie === concerned && average('unmapped') > 0 && (
+            <p data-testid="dashboard-risk-unmapped">
+              <small>{t('dashboard_risk_unmapped_note', { count: average('unmapped'), total: threats.length })}</small>
+            </p>
+          )}
+          {coverage.withoutThreats > 0 && (
+            <p data-testid="dashboard-risk-without">
+              <small>{t('dashboard_risk_without', { count: coverage.withoutThreats })}</small>
+            </p>
+          )}
           <div
             role="img"
             aria-label={t('dashboard_risk_chart_aria')}

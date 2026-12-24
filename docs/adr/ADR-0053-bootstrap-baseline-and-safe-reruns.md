@@ -1,6 +1,6 @@
 # ADR-0053: Bootstrap Baseline Profiles and Safe Re-runs (ticket #7)
 
-- **Status:** Approved
+- **Status:** Approved — §3a added 2026-12-24
   — amended by ADR-0087 (§3: SSP groups on a re-run)
 - **Date:** 2026-12-13
 - **Deciders:** Product owner (2026-11-16: Q6 baseline, Q7 re-run question; 2026-12-13: Q1–Q6 below,
@@ -62,6 +62,13 @@ Both modes regenerate `system-characteristics` and inventory-items as before (AD
 set `import-profile` and update `last-modified`. An inventory item keeps its uuid when its `asset-id` is the same
 (amended 2026-12-22, PO): assessment plans name items by uuid (ADR-0068 §3), and a new one broke them. Generated profiles (§1) are updated the same way in
 both modes.
+
+### 3a. "Update" keeps what was typed about the system (added 2026-12-24, v0.55.0, PO)
+
+It emptied the scope and reset the description. Now authorization boundary, status, information types, and a title or description somebody
+changed stay; what nobody edited follows the asset. *(engineering)* A description counts as untouched while it is still the text of the
+asset, a name while title and system name are the same. Information types are only added. The question before a re-run names SSPs that
+get another baseline, for example when a NIST-style run meets a BSI SSP. "Recreate" is unchanged. TEST-BOOTSTRAP-08/09.
 
 ### 4. Every generated SSP imports its baseline
 `import-profile.href` → `#<resource>`, a back-matter resource whose document-id is the profile uuid

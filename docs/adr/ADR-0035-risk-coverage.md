@@ -1,6 +1,6 @@
 # ADR-0035: Risk Coverage — Per-SSP Threat/Control Aggregation & Threat Catalog Loader
 
-- **Status:** Approved — amended by ADR-0097 (attributes read by `controlAttributes.ts`), §4a/§4b added 2026-12-24 (table by threat, its SSPs)
+- **Status:** Approved — amended by ADR-0097 (attributes read by `controlAttributes.ts`), §4a/§4b added 2026-12-24 (table by threat, its SSPs); amended by ADR-0098 (only controls the SSP has to meet; called "Threats Addressed")
 - **Date:** 2026-07-12
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0035 (references ADR-0004, ADR-0005, ADR-0023, ADR-0026, ADR-0034)

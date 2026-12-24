@@ -73,7 +73,7 @@ export function generateNist(params: GenerateNistParams): GenerateResult {
       warnings.push(resolved.warning);
       continue;
     }
-    if (resolved.category.typ !== SYSTEM_TYP) continue; // not a "system"-typed asset — not an error, just excluded
+    if (!resolved.categories.some((c) => c.typ === SYSTEM_TYP)) continue; // not a "system"-typed asset — not an error, just excluded
 
     const correlationKey = assetCorrelationKey(asset.assetId);
     plans.push({
