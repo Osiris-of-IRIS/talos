@@ -4,6 +4,7 @@
 import { useMemo } from 'react';
 import { Markup } from '@/shared/Markup';
 import { useI18n } from '@/shared/i18n';
+import { useTooltip } from '@/shared/useTooltip';
 import {
   getControlHeadline,
   getControlAltIdentifier,
@@ -37,9 +38,8 @@ const NO_LAYERS: ParamLayer[] = [];
 export function ControlDisplay({ control, setParameters, viewerUrl, statementMaxChars, full, layers = NO_LAYERS, removed = false }: Props) {
   const { t } = useI18n();
   const headline = getControlHeadline(control);
-  const altId = getControlAltIdentifier(control);
+  const tooltip = useTooltip();
   const segments = getStatementSegments(control, setParameters, statementMaxChars);
-  const allParts = flattenParts(control.parts);
 
   const allLayers = useMemo<ParamLayer[]>(
     () => (setParameters ? [...layers, { source: 'requirement', setParameters }] : layers),
@@ -51,7 +51,7 @@ export function ControlDisplay({ control, setParameters, viewerUrl, statementMax
   const className = ['control-display', full && 'control-display-full', notRequired && 'is-not-required'].filter(Boolean).join(' ');
 
   return (
-    <Root className={className} data-testid="control-display" tabIndex={0}>
+    <Root className={className} data-testid="control-display" tabIndex={0} {...tooltip.owner}>
       {viewerUrl ? (
         <a
           className="control-headline"
@@ -93,22 +93,29 @@ export function ControlDisplay({ control, setParameters, viewerUrl, statementMax
         </span>
       )}
 
-      <span className="control-tooltip" role="tooltip" data-testid="control-tooltip">
-        <div>
-          <strong>{t('control_tooltip_id_label')}</strong> {control.id}
-        </div>
-        <div>
-          <strong>{t('control_tooltip_uuid_label')}</strong> {altId ?? '—'}
-        </div>
-        <div>
-          <strong>{t('control_tooltip_class_label')}</strong> {control.class ?? '—'}
-        </div>
-        {allParts.map((p, i) => (
-          <div key={i} data-testid="control-tooltip-part">
-            <strong>{p.name}:</strong> <Markup value={p.prose} />
-          </div>
-        ))}
-      </span>
+      {tooltip.shown && <ControlTooltip id={tooltip.id} control={control} />}
     </Root>
+  );
+}
+
+function ControlTooltip({ id, control }: { id: string; control: Control }) {
+  const { t } = useI18n();
+  return (
+    <span className="control-tooltip" role="tooltip" id={id} data-testid="control-tooltip">
+      <div>
+        <strong>{t('control_tooltip_id_label')}</strong> {control.id}
+      </div>
+      <div>
+        <strong>{t('control_tooltip_uuid_label')}</strong> {getControlAltIdentifier(control) ?? '—'}
+      </div>
+      <div>
+        <strong>{t('control_tooltip_class_label')}</strong> {control.class ?? '—'}
+      </div>
+      {flattenParts(control.parts).map((p, i) => (
+        <div key={i} data-testid="control-tooltip-part">
+          <strong>{p.name}:</strong> <Markup value={p.prose} />
+        </div>
+      ))}
+    </span>
   );
 }
