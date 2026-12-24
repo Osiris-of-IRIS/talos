@@ -16,6 +16,8 @@ export const MESSAGE_CODES = [
   'csv-row-too-long',
   'csv-field-missing',
   'assets-json-shape',
+  // Results of a tool
+  'result-date',
   // Assets
   'asset-type-unknown',
   'asset-relation-unknown',

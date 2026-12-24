@@ -8,6 +8,7 @@ import { ControlRef } from '@/features/shared/ControlRef';
 import { StackableTable, StackCell, StackRow } from '@/features/shared/StackableTable';
 import { resolveControl, type CatalogIndex } from '@/data/catalogResolution';
 import { getReadableHeadline, getReadableId } from '@/models/readableId';
+import { isFutureDay, latestToday } from '@/models/day';
 import type { ResultRow, RowRecord, RowState } from '@/data/assessmentResultsGeneration';
 import { Icon } from '@/shared/icon/Icon';
 import { Field } from '@/shared/form/Field';
@@ -123,14 +124,24 @@ export function ResultsTable({ rows, index, onRecord }: Props) {
               </StackCell>
               <StackCell label={t('ar_col_date')}>
                 {onRecord ? (
+                  <>
                   <input
                     type="date"
                     aria-label={t('ar_date_aria', { control: name })}
                     value={r.date}
                     disabled={off}
                     onChange={(e) => record({ date: e.target.value })}
+                    max={latestToday()}
+                    aria-invalid={isFutureDay(r.date) || undefined}
+                    aria-describedby={isFutureDay(r.date) ? `ar-date-${r.controlId}` : undefined}
                     data-testid="ar-date"
                   />
+                  {isFutureDay(r.date) && (
+                    <small role="alert" id={`ar-date-${r.controlId}`}>
+                      {t('ar_date_future')}
+                    </small>
+                  )}
+                  </>
                 ) : (
                   r.date
                 )}

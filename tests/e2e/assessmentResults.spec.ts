@@ -34,14 +34,14 @@ test('record results for a plan and see the outcome counts', async ({ page }) =>
   await expect(row).toHaveCount(1);
   await row.getByTestId('ar-outcome').selectOption('not-satisfied');
   await row.getByTestId('ar-evidence').fill('The inventory misses the new printers.');
-  await row.getByTestId('ar-date').fill('2027-01-15');
+  await row.getByTestId('ar-date').fill('2026-12-15');
   await page.getByTestId('save-ar').click();
 
   await expect(page.getByTestId('ar-detail')).toBeVisible();
   await expect(page.getByTestId('ar-summary').first()).toContainText('0 satisfied · ✗ 1 not satisfied · ○ 0 not assessed');
   await page.getByTestId('tab-results').click();
   await expect(page.getByTestId('ar-outcome-view')).toHaveText('not satisfied');
-  await expect(page.getByTestId('ar-row')).toContainText('2027-01-15');
+  await expect(page.getByTestId('ar-row')).toContainText('2026-12-15');
 
   await page.goto('/#/assessment-results');
   await expect(page.getByTestId('ar-item')).toHaveCount(1);

@@ -18,7 +18,7 @@ import type { PlanOfActionAndMilestones } from '@/models/poam';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import { normalizeControlIdKey } from '@/data/catalogResolution';
 import { percentOf } from '@/shared/ring/geometry';
-import { latestFindings } from '@/data/latestFindings';
+import { inOrderMade, latestFindings } from '@/data/latestFindings';
 import { sspOfPoam, sspOfResults } from '@/data/assessedSsp';
 import { controlStatus } from '@/models/implementationStatus';
 import { poamSummary } from '@/data/poamGeneration';
@@ -76,7 +76,7 @@ export function computeAssessmentState(params: AssessmentStateParams): Assessmen
 
   // Latest finding per SSP and control.
   const documents = new Map<string, StoredArtifact<AssessmentResults>[]>();
-  for (const record of params.results) {
+  for (const record of inOrderMade(params.results)) {
     const ssp = sspOfResults(record.artifact, params.plans, params.ssps);
     if (ssp) documents.set(ssp.uuid, [...(documents.get(ssp.uuid) ?? []), record]);
   }

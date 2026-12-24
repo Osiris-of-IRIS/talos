@@ -63,6 +63,17 @@ describe('Assessment State (TEST-DASH-03)', () => {
     expect(monthsBefore('2027-01-15', 3)).toBe('2026-10-15');
   });
 
+  it('two audits on one day: the one made later counts, however the store returns them (ADR-0060 §1)', () => {
+    const web = ssp('aaaaaaaa-0000-4000-8000-000000000001', 'Web', ['C1']);
+    const p = plan(web, ['C1']);
+    const first = { ...results(p, { C1: ['satisfied', '2026-12-20'] }), createdAt: '2026-12-20T09:00:00.000Z' };
+    const second = { ...results(p, { C1: ['not-satisfied', '2026-12-20'] }), createdAt: '2026-12-20T15:00:00.000Z' };
+    const failed = (all: (typeof first)[]) =>
+      computeAssessmentState({ ssps: [web], isRequired: () => true, results: all, plans: [p], poams: [], months: 12, today: '2026-12-21' }).totals['not-satisfied'];
+    expect(failed([first, second])).toBe(1);
+    expect(failed([second, first])).toBe(1);
+  });
+
   it('buckets each required control by its latest finding; removed controls are not counted; POA&M counts per SSP', () => {
     const web = ssp('aaaaaaaa-0000-4000-8000-000000000001', 'Web', ['C1', 'C2', 'C3', 'C4', 'GONE']);
     const mail = ssp('aaaaaaaa-0000-4000-8000-000000000002', 'Mail', ['C1']);

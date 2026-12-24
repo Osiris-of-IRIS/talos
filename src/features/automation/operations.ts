@@ -9,7 +9,9 @@ import { latestFindings } from '@/data/latestFindings';
 import { requirementStateResolver } from '@/data/requirementState';
 import { loadWorkspaceIndex } from '@/data/workspaceIndex';
 import type { AssessmentPlan } from '@/models/assessmentPlan';
+import { UserError } from '@/models/appMessage';
 import { getControlLabel, getStatementProse } from '@/models/controlDisplay';
+import { isFutureDay, isRealDay } from '@/models/day';
 import { controlStatus } from '@/models/implementationStatus';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import { addProposals, type Proposal, type Sharing } from './store';
@@ -155,6 +157,17 @@ interface Result {
   evidence: string;
   date?: string;
 }
+/** Tools check a control with many rules. It is satisfied when all of them are; what failed stands first, nothing is dropped. */
+function outcomeOf(results: readonly Result[]): { state: Result['state']; evidence: string; date: string } {
+  const failed = results.filter((r) => r.state === 'not-satisfied');
+  const today = new Date().toISOString().slice(0, 10);
+  return {
+    state: failed.length > 0 ? 'not-satisfied' : 'satisfied',
+    evidence: results.length === 1 ? results[0]!.evidence : [...failed, ...results.filter((r) => r.state === 'satisfied')].map((r) => `${r.state}: ${r.evidence}`).join('\n\n'),
+    date: results.map((r) => r.date ?? today).sort().at(-1)!,
+  };
+}
+
 async function proposeResults({ plan, tool, results }: { plan: string; tool: string; results: Result[] }, asker: Asker) {
   const record = await findPlan(plan, asker);
   const resolve = requirementStateResolver(await loadWorkspaceIndex(), undefined, undefined);
@@ -162,22 +175,26 @@ async function proposeResults({ plan, tool, results }: { plan: string; tool: str
     const { control } = resolve(controlId);
     return { id: controlId, label: control ? getControlLabel(control) : controlId, title: control?.title ?? '' };
   });
+  for (const { control, date } of results) {
+    if (date === undefined || (isRealDay(date) && !isFutureDay(date))) continue;
+    throw new UserError('result-date', { control, date }, `The date ${date} of control ${control} is in the future or does not exist.`);
+  }
   const common = call(record, tool, asker);
-  const today = new Date().toISOString().slice(0, 10);
   const unknown = results.filter((r) => !named(controls, r.control)).map((r) => r.control);
-  const proposals = results.flatMap((r): Proposal[] => {
+  const byControl = new Map<(typeof controls)[number], Result[]>();
+  for (const r of results) {
     const control = named(controls, r.control);
-    if (!control) return [];
-    return [
-      {
-        kind: 'result',
-        ...common,
-        id: globalThis.crypto.randomUUID(),
-        control: { id: control.id, label: `${control.label} ${control.title}`.trim() },
-        after: { state: r.state, evidence: r.evidence, date: r.date ?? today },
-      },
-    ];
-  });
+    if (control) byControl.set(control, [...(byControl.get(control) ?? []), r]);
+  }
+  const proposals = [...byControl].map(
+    ([control, all]): Proposal => ({
+      kind: 'result',
+      ...common,
+      id: globalThis.crypto.randomUUID(),
+      control: { id: control.id, label: `${control.label} ${control.title}`.trim() },
+      after: outcomeOf(all),
+    }),
+  );
   await addProposals(proposals);
   return { proposed: proposals.length, unknown, note: NOTE };
 }
