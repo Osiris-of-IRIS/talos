@@ -1,8 +1,9 @@
-// Dashboard tile "Control Coverage": controls of all SSPs by implementation stage. Decision IDs: ADR-0034, ADR-0055, ADR-0078.
+// Dashboard tile "Control Coverage": controls of all SSPs by implementation stage. Decision IDs: ADR-0034, ADR-0055, ADR-0078, ADR-0079.
 import { useState } from 'react';
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { CollapsibleSection } from '@/shared/CollapsibleSection';
 import { CONTROL_STATUSES } from '@/models/implementationStatus';
+import { StackCell, StackRow, StackableTable } from '@/features/shared/StackableTable';
 import { useI18n } from '@/shared/i18n';
 import { STATUS_LOOK } from '@/shared/statusLook';
 import { Icon } from '@/shared/icon/Icon';
@@ -64,28 +65,21 @@ export function ControlCoverageTile({ coverage }: { coverage: ControlCoverageSum
             onToggle={() => setOpen((o) => !o)}
             summary={t('dashboard_control_by_ssp_heading')}
           >
-            <table data-testid="dashboard-control-table">
-              <thead>
-                <tr>
-                  <th>{t('dashboard_table_col_ssp')}</th>
+            <StackableTable
+              compact="named"
+              testId="dashboard-control-table"
+              columns={[t('dashboard_table_col_ssp'), ...CONTROL_STATUSES.map((s) => t(STATUS_LOOK[s].labelKey)), t('dashboard_table_col_total')]}
+            >
+              {coverage.bySsp.map((row) => (
+                <StackRow key={row.uuid} data-testid={`dashboard-control-row-${row.uuid}`}>
+                  <StackCell label={t('dashboard_table_col_ssp')}>{row.title}</StackCell>
                   {CONTROL_STATUSES.map((bucket) => (
-                    <th key={bucket}>{t(STATUS_LOOK[bucket].labelKey)}</th>
+                    <StackCell key={bucket} label={t(STATUS_LOOK[bucket].labelKey)}>{row.counts[bucket]}</StackCell>
                   ))}
-                  <th>{t('dashboard_table_col_total')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {coverage.bySsp.map((row) => (
-                  <tr key={row.uuid} data-testid={`dashboard-control-row-${row.uuid}`}>
-                    <td>{row.title}</td>
-                    {CONTROL_STATUSES.map((bucket) => (
-                      <td key={bucket}>{row.counts[bucket]}</td>
-                    ))}
-                    <td>{row.total}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                  <StackCell label={t('dashboard_table_col_total')}>{row.total}</StackCell>
+                </StackRow>
+              ))}
+            </StackableTable>
           </CollapsibleSection>
         </>
       )}

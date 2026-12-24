@@ -1,10 +1,11 @@
 // Dashboard tile "Risk Coverage": how far the elementary threats are covered, on average per SSP, by SSP and by threat.
-// Decision IDs: ADR-0035, ADR-0034, ADR-0039.
+// Decision IDs: ADR-0035, ADR-0034, ADR-0039, ADR-0079.
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import type { StoredArtifact } from '@/data/db';
 import { loadThreatCatalog } from '@/data/threatCatalogLoader';
+import { StackCell, StackRow, StackableTable } from '@/features/shared/StackableTable';
 import type { Catalog } from '@/models/catalog';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import type { ThreatCatalogEntry } from '@/models/threatCatalog';
@@ -167,28 +168,21 @@ export function RiskCoverageTile({ ssps, catalogs }: Props) {
             onToggle={() => setOpen((o) => !o)}
             summary={t('dashboard_risk_by_ssp_heading')}
           >
-            <table data-testid="dashboard-risk-table">
-              <thead>
-                <tr>
-                  <th>{t('dashboard_table_col_ssp')}</th>
+            <StackableTable
+              compact="named"
+              testId="dashboard-risk-table"
+              columns={[t('dashboard_table_col_ssp'), ...RISK_BUCKETS.map((b) => t(RISK_BUCKET_LABEL_KEY[b])), t('dashboard_table_col_total')]}
+            >
+              {coverage.bySsp.map((row) => (
+                <StackRow key={row.uuid} data-testid={`dashboard-risk-row-${row.uuid}`}>
+                  <StackCell label={t('dashboard_table_col_ssp')}>{row.title}</StackCell>
                   {RISK_BUCKETS.map((bucket) => (
-                    <th key={bucket}>{t(RISK_BUCKET_LABEL_KEY[bucket])}</th>
+                    <StackCell key={bucket} label={t(RISK_BUCKET_LABEL_KEY[bucket])}>{row.counts[bucket]}</StackCell>
                   ))}
-                  <th>{t('dashboard_table_col_total')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {coverage.bySsp.map((row) => (
-                  <tr key={row.uuid} data-testid={`dashboard-risk-row-${row.uuid}`}>
-                    <td>{row.title}</td>
-                    {RISK_BUCKETS.map((bucket) => (
-                      <td key={bucket}>{row.counts[bucket]}</td>
-                    ))}
-                    <td>{row.total}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                  <StackCell label={t('dashboard_table_col_total')}>{row.total}</StackCell>
+                </StackRow>
+              ))}
+            </StackableTable>
           </CollapsibleSection>
 
           {coverage.byThreat.length > 0 && (
