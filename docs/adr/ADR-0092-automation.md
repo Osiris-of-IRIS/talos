@@ -58,7 +58,7 @@ in the browser.
 
 **Positive:** AI and scanners do the reading and typing; no key, no server, nothing changes unseen.
 **Negative:** a program to start, and Node to install. Not in Safari. Name of a client is what it says itself.
-**Not tried:** a conversation with a real model, Codex, a real Ollama, Firefox, WSL; on Windows and macOS the companion without a browser.
+**Tried by the PO (2026-12-24):** Claude. **Not tried:** Codex, a real Ollama, Firefox, WSL; on Windows and macOS the companion without a browser.
 
 ## Alternatives
 

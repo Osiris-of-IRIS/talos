@@ -1,6 +1,6 @@
 # ADR-0060: Dashboard Assessment State — Latest Finding per Control, Current for N Months
 
-- **Status:** Approved — amended by ADR-0076 (a share of 100 % means all controls, 0 % none) and ADR-0079 ("not applicable" left out unless it currently fails)
+- **Status:** Approved — amended by ADR-0076 (a share of 100 % means all controls, 0 % none) and ADR-0079 ("not applicable" left out unless it currently fails), §3 added 2026-12-24
 - **Date:** 2026-12-21
 - **Deciders:** Product owner (2026-12-20, ticket #11 Q5: "make the assessment deadline configurable in
   settings (including their import/export) and use your default [12 months]; any number of months, a
@@ -29,6 +29,14 @@ counted. The tile shows the totals as a bar chart and, per SSP, the four counts,
 and not saved. It is part of the settings file (download/upload). *(engineering)* A new section with a
 default: files without it load with 12, so the settings version stays 1; a value out of range is the
 new problem code `range`.
+
+### 3. Which finding is the latest (added 2026-12-24, v0.54.0, PO)
+
+Findings only have a day, so audits of one day are ordinary. "The later document" is the one made later; TALOS had taken the order of
+random ids. A date in the future is not saved, and tools get an error for it and for days that do not exist. *(engineering)* No finding is newer
+than its document: a later date in a stored one counts as the day it was last saved, with one day of tolerance for time zones.
+Results of a tool for one control in one call become one proposal: a failure stays a failure, all evidence is kept, failures first.
+TEST-DATE-01, TEST-POAM-04, TEST-DASH-03, TEST-AR-02, TEST-AUTO-02.
 
 ## Consequences
 

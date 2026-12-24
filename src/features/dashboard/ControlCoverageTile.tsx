@@ -102,7 +102,7 @@ export function ControlCoverageTile({ coverage }: { coverage: ControlCoverageSum
                     {missing > 0 && <td>{row.missing}</td>}
                     {extra.total > 0 && (
                       <td>
-                        {row.additional.implemented} / {row.additional.total}
+                        {row.additional.total > 0 ? `${row.additional.implemented} / ${row.additional.total}` : '–'}
                       </td>
                     )}
                   </tr>

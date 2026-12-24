@@ -9,7 +9,7 @@ import { isHighNeed } from '@/models/protectionNeed';
 import { indexCatalogControls } from '@/data/catalogResolution';
 import type { Catalog } from '@/models/catalog';
 import type { Control } from '@/models/control';
-import type { Asset, AssetType } from '@/models/asset';
+import { categoryUuidsOf, type Asset, type AssetType } from '@/models/asset';
 import type { TargetObjectCategory } from '@/models/targetObjectCategory';
 import type { Prop } from '@/models/oscalBase';
 import type { InventoryItem, SspControlImplementation, SystemCharacteristics } from '@/models/ssp';
@@ -118,13 +118,13 @@ export function buildIsmsSystemCharacteristics(
 }
 
 export type AssetCategoryResolution =
-  { ok: true; category: TargetObjectCategory; type: AssetType } | { ok: false; warning: AppMessage };
+  { ok: true; category: TargetObjectCategory; categories: TargetObjectCategory[]; type: AssetType } | { ok: false; warning: AppMessage };
 
 /**
  * Resolve an asset's `assetType` to its mapped `TargetObjectCategory`, shared by both generators
  * (NIST/BSI) so the resolution rule and warning wording can't silently drift between them. Returns
  * a warning (asset skipped, not an error) when the type or its category mapping is missing or
- * doesn't resolve against the loaded hierarchy.
+ * doesn't resolve against the loaded hierarchy. `category` is the first of its `categories`.
  */
 export function resolveAssetCategory(
   asset: Asset,
@@ -132,15 +132,15 @@ export function resolveAssetCategory(
   byUuid: Map<string, TargetObjectCategory>,
 ): AssetCategoryResolution {
   const type = typeByUuid.get(asset.assetType);
-  const categoryUuid = type?.targetObjectCategoryUuid;
-  const category = categoryUuid ? byUuid.get(categoryUuid) : undefined;
-  if (!type || !categoryUuid || !category) {
+  const categories = type ? categoryUuidsOf(type).flatMap((uuid) => byUuid.get(uuid) ?? []) : [];
+  const [category] = categories;
+  if (!type || !category || categories.length < categoryUuidsOf(type).length) {
     return {
       ok: false,
       warning: { code: 'bootstrap-asset-no-category', params: { id: asset.assetId, name: asset.name } },
     };
   }
-  return { ok: true, category, type };
+  return { ok: true, category, categories, type };
 }
 
 /**

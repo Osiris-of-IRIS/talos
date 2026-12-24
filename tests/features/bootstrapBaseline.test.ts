@@ -192,6 +192,29 @@ describe('BSI-style baseline profiles', () => {
     expect(warnings.map(inEnglish).some((w) => w.includes('ISMS'))).toBe(true);
   });
 
+  it('an asset type with two categories gets the controls of both, in a profile of its own (ADR-0026 §2a)', () => {
+    const run = (type: AssetType) => generateBsi({ assets: [asset('S001', type.uuid)], assetTypes: [type], categoryRows: CATEGORY_ROWS, catalog, ismsSystemName: 'ISMS' });
+    const controlsOf = (type: AssetType) => run(type).plans.find((p) => p.correlationKey === assetCorrelationKey('S001'))!.controlImplementation.implementedRequirements.map((r) => r.controlId);
+    const host = { uuid: 'h', title: 'H', targetObjectCategoryUuid: HOSTSYSTEME };
+    const web = { uuid: 'w', title: 'W', targetObjectCategoryUuid: WEBANWENDUNGEN };
+    const both = { uuid: 'b', title: 'B', targetObjectCategoryUuid: HOSTSYSTEME, furtherCategoryUuids: WEBANWENDUNGEN };
+    expect(new Set(controlsOf(both))).toEqual(new Set([...controlsOf(host), ...controlsOf(web)]));
+    expect(controlsOf(both).length).toBeGreaterThan(controlsOf(host).length);
+    const key = categoryCorrelationKey([HOSTSYSTEME, WEBANWENDUNGEN].sort().join('+'));
+    expect(run(both).profiles.find((p) => p.correlationKey === key)).toMatchObject({ targetObjects: expect.stringContaining(', ') });
+    expect(run({ ...both, furtherCategoryUuids: 'unknown' }).warnings.map((w) => w.code)).toContain('bootstrap-asset-no-category');
+  });
+
+  it('the ISMS has the highest protection need of its assets (ADR-0098 §2)', () => {
+    const need = (...levels: string[]) =>
+      bsi(levels.map((securitySensitivityLevel, i) => ({ ...asset(`S${i}`, 'server'), securitySensitivityLevel }))).plans.find((p) => p.correlationKey === ISMS_CORRELATION_KEY)!.systemCharacteristics
+        .securitySensitivityLevel;
+    expect(need('normal', 'erhöht', 'hoch')).toBe('hoch');
+    expect(need('normal', 'erhöht')).toBe('erhöht');
+    expect(need('', 'normal')).toBe('normal');
+    expect(need('')).toBeUndefined();
+  });
+
   it('never mentions decision-record ids in generated document text (ADR-0052)', () => {
     const { plans } = bsi([asset('S001', 'server')]);
     for (const p of plans) expect(p.controlImplementation.description).not.toMatch(/ADR-\d{4}/);

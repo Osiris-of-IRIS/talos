@@ -111,7 +111,7 @@ export function generateBsi(params: GenerateBsiParams): GenerateResult {
     });
   }
 
-  // Controls per category, computed once per category rather than per asset: the ancestor chain is
+  // Controls per category (or set of them), computed once rather than per asset: the ancestor chain is
   // resolved once and controlMatchesAnyTitle checks against that precomputed set.
   const controlsByCategory = new Map<string, Control[]>();
   for (const asset of assets) {
@@ -120,24 +120,26 @@ export function generateBsi(params: GenerateBsiParams): GenerateResult {
       warnings.push(resolved.warning);
       continue;
     }
-    const category = resolved.category;
-    let matching = controlsByCategory.get(category.uuid);
+    const { category, categories } = resolved;
+    const key = categories.map((c) => c.uuid).sort().join('+');
+    const title = categories.map((c) => c.title).join(', ');
+    let matching = controlsByCategory.get(key);
     if (!matching) {
-      const eligibleTitles = new Set(categoryTitlesInChain(category.uuid, byUuid));
+      const eligibleTitles = new Set(categories.flatMap((c) => categoryTitlesInChain(c.uuid, byUuid)));
       matching = controls.filter((c) => controlMatchesAnyTitle(c, eligibleTitles));
-      controlsByCategory.set(category.uuid, matching);
+      controlsByCategory.set(key, matching);
     }
     if (matching.length === 0) {
       warnings.push({
         code: 'bootstrap-asset-no-control',
-        params: { id: asset.assetId, name: asset.name, title: catalogTitle, category: category.title },
+        params: { id: asset.assetId, name: asset.name, title: catalogTitle, category: title },
       });
       continue;
     }
     const correlationKey = assetCorrelationKey(asset.assetId);
     plans.push({
       correlationKey,
-      baseline: planProfile(categoryCorrelationKey(category.uuid), category.title, matching, category.title),
+      baseline: planProfile(categoryCorrelationKey(key), title, matching, title),
       systemCharacteristics: buildAssetSystemCharacteristics(asset, correlationKey, infoTypes.byAssetId.get(asset.assetId)),
       controlImplementation: buildControlImplementation(
         `Bootstrapped from catalog "${catalogTitle}" (BSI-style).`,

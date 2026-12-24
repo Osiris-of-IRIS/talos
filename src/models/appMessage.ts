@@ -19,6 +19,8 @@ export const MESSAGE_CODES = [
   // Results of a tool
   'result-date',
   // Assets
+  'asset-id-twice',
+  'asset-type-twice',
   'asset-type-unknown',
   'asset-relation-unknown',
   // SSP bootstrap

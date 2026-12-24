@@ -10,8 +10,41 @@ Effort: S / M / L
 
 ## High Priority
 
-### framework usage review:
-- [ ] use three subagents as experts, qualified for each of these three frameworks: BSI Grundschutz 300-1, NIST SP 800-53, ISO 27001 with a Risk-based management. Their job is to use the app to implement an ISMS for our example organization and audit it. Ask them for a review with the goal to find bugs or problems from the perspective of their framework, as well as ideas for features or improvements we could make. Then review the recommendations, cross-check conflicts between them or our existing ADRs and bring me a list of prioritised recommendations. Our focus is on (partial or full) automation of the cybersecurity management process, but let's be open about anything that helps implement these frameworks is should be fixed about the app in general.
+### Framework review: BSI-Standard 300-1, NIST SP 800-53, ISO/IEC 27001
+Done 2026-12-24 by three experts who built and audited an ISMS in the app; list and answers accepted the same day (PO). Order: A → R → B → C → D.
+Focus: automate the management process; one solution for all three frameworks.
+
+- [x] **A. Figures one can rely on, nothing lost (M–L).** **Done** (ADR-0098, ADR-0026 §2a, ADR-0037 §5a, ADR-0053 §3a, ADR-0060 §3, v0.54.0). TEST-SSPREQ-01, TEST-HONEST-E2E-01.
+
+**R. Responsibilities** (v0.55.0; a new ADR), with OSCAL's own fields:
+- [ ] **R1. One "Responsible" field (M).** `responsible-parties` of metadata and system, `responsible-roles` of requirements, components and tasks, `origins.actors`
+  of results. Role required, person optional; **profiles name roles only** (PO). OSCAL's role ids first (`asset-owner`, `system-owner`, `authorizing-official` …), plus `risk-owner`.
+- [ ] **R2. Assign in the bootstrap (M).** Optional step, one row per practice or family. BSI: parameter of `XXX.1.1.2` (14 practices) and GC.9.1.1 / GC.9.1.1.1 for the methodology;
+  NIST: official, recipients and level of each `XX-1` (not PM-1). Values into the BSI profiles, for NIST into a profile of its own on top of the chosen baseline (PO).
+  Parameter and `responsible-roles` together; re-runs keep changes; the status is only suggested.
+- [ ] **R3. Who is responsible for what (S–M).** An overview with gaps.
+- [ ] **R4. Responsible per asset (S).** Optional column of the asset import, passed on to the inventory item.
+- [ ] **R5. People (M)** (PO). Assign people (uuid, name, email) to roles; tell them their responsibilities, for example with a mailto link; import the updates they send back
+  (as proposals, ADR-0092 §6). A mailto link holds only short texts and no attachment: longer ones as a file.
+- [ ] **R6. The example uses all of it (S–M)** (PO).
+
+**B. Automation:**
+- [ ] **B1. Close the loop on actions (M).** Propose closing a POA&M item after a passed audit, reopen instead of a second item, ask for proof when closing, actions from known gaps without an audit.
+- [ ] **B2. Accept risks (S–M).** Who, why, until when (R1); not overdue meanwhile. For BSI never for MUSS (300-1, 4.1.2).
+- [ ] **B3. Evidence (S–M).** Auditor or tool as `origins`, the methods really used (amends ADR-0058 §2), a warning if the auditor implements the control as well (PERS.2.3.3).
+- [ ] **B4. Answer once (M).** Fill SSPs from component-definitions; "Apply to…" creates missing links after the preview (PO, amends ADR-0037 §5).
+- [ ] **B5. Check after the bootstrap (S–M).** Name categories no asset has, and their controls.
+
+**C. Foundations:**
+- [ ] **C1. Risk register (L).** Owner, likelihood, impact, treatment; scales in the settings; TALOS drafts risks (high need, SOLLTE never met, not covered assets). 300-1 annex 3.
+- [ ] **C2. Business processes and protection need (L).** Passed on to assets; FIPS 199 levels for NIST.
+- [ ] **C3. Approval and history (M).** `content-approver`, authorizing official; an entry per change.
+- [ ] **C4. Inherited controls (L).** `export`, `inherited`, `leveraged-authorizations`.
+
+**D. Outputs and connections:**
+- [ ] **D1.** Management report and Statement of Applicability to print (M). **D2.** ISO status proposed from Grundschutz++ (M). **D3.** Audit programme: what is due (M–L).
+- [ ] **D4.** Read XCCDF and SARIF (L). **D5.** Small ones (S each): parameter values in assessment objectives, NIST's aggregated parameters, NIST baselines find their
+  catalog by file name, scope and protection need on the page of the SSP, grades of findings. **D6.** Edit descriptions per statement (M).
 
 **Follow-ups from v0.44.0** (ADR-0091; accepted 2026-12-23, PO):
 
@@ -22,7 +55,7 @@ Effort: S / M / L
 **Follow-ups from v0.53.0** (ADR-0097, ADR-0035; accepted 2026-12-24, PO):
 
 - [ ] **The dashboard on phones (S).** The table of `StandardsTile.tsx` is wider than the screen, so the whole page is. Use `<StackableTable>` (ADR-0079).
-- [ ] **Filter the controls of an SSP by threat (S–M).** Shows what that system still lacks; Risk Coverage could link there as well.
+- [ ] **Filter the controls of an SSP by threat (S–M).** Shows what that system still lacks; "Threats Addressed" could link there as well.
 - [ ] **Build the tooltip of a control only when it is shown (S–M).** Every row of a long list builds it in advance. Changes tests of ADR-0016 that expect it.
 - [ ] **Prerequisites and exclude lists (S).** Say when an excluded control is required by one that stays (ADR-0097 §11 leaves this out).
 
@@ -70,9 +103,9 @@ first, then a new approval (Claude Code and Codex through a local companion, Oll
   - [ ] **Remove the `unresolvedReferences` store (S).** The profile and component-definition editors write it, nothing reads it; open references are derived from the documents (ADR-0064 §2). Amends ADR-0014.
   - [x] **One German wording for the assessment layer (S).** **Done** (ADR-0083, v0.40.0): Prüfplan, Prüfergebnisse, Prüfung.
   - [ ] **Searchable keyword filter in the library (S).** Add a search field to its dropdown once BSI adds more keywords (11 today, 10 of them from one document).
-  - [ ] **Owner action: report to BSI (S).** References in component-definitions that name no published file (`attachment:` links, old file names, internal URLs) and outdated property names (`Keywords`, `norm`, `product`). Mappings (added 2026-12-22): the source catalogs (ISO 27001 Annex A, IT-Grundschutz 2023) are not where the files point to; the ISO file has two provenance fields OSCAL does not know (`qa-reviewed`, `qa-note`); Kernel targets use old ids; `PERF.1.1.1`, `PERF.6.1.3`, `GC.10.1` (ISO 5.7, 5.37) and `VRB.1.2` name controls that no longer exist.
+  - [ ] **Owner action: report to BSI (S).** References in component-definitions that name no published file (`attachment:` links, old file names, internal URLs) and outdated property names (`Keywords`, `norm`, `product`). Mappings (added 2026-12-22): the source catalogs (ISO 27001 Annex A, IT-Grundschutz 2023) are not where the files point to; the ISO file has two provenance fields OSCAL does not know (`qa-reviewed`, `qa-note`); Kernel targets use old ids; `PERF.1.1.1`, `PERF.6.1.3`, `GC.10.1` (ISO 5.7, 5.37) and `VRB.1.2` name controls that no longer exist. Added 2026-12-24: BES.1.4, DET.4.13.1 and REA.2.5 are "erhöht" with SOLLTE, all others KANN.
 - [x] **Localization sweep (S–M).** **Done** (ADR-0095, v0.50.0), with a guard. TEST-MSG-01/02.
-- [ ] **Keep SSP titles on a bootstrap re-run (S).** Accepted 2026-12-22 (PO). A re-run sets the title to the asset name (`applySspPlan`), also over a title the user chose; it should only fill an empty one.
+- [x] **Keep SSP titles on a bootstrap re-run (S).** **Done** (ADR-0053 §3a, v0.54.0).
 - [x] **"App update available" (S)** (ADR-0004 amendment, v0.27.0): notice when another tab still runs an older release.
 - [x] **App size: trim it and review the budget.** **Done** (ADR-0074, v0.30.0): shell 243 → 135 KB, landing image 7.0 MB → 344 KB, checked in CI.
 - [ ] **Review the size budget and optimize existing content (S–M).** Accepted 2026-12-22 (PO), follow-up of ADR-0074.

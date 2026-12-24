@@ -59,6 +59,7 @@ describe('"not applicable" and descriptions per statement', () => {
     expect(controlStatus(requirement([by('not-applicable', '', 'No such device.')]))).toBe('not-applicable');
     expect(controlStatus(requirement([by('not-applicable', 'No such device.')]))).toBe('not-applicable');
     expect(controlStatus(requirement([by('not-applicable', ''), by('implemented')]))).toBe('implemented');
+    expect(controlStatus(requirement([by('not-applicable', 'No such device.'), by('not-applicable', '')]))).toBe('unspecified');
   });
 
   it('a control described statement by statement has a status', () => {

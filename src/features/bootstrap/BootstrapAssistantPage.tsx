@@ -31,7 +31,7 @@ import { Field } from '@/shared/form/Field';
 
 const ISMS_SYSTEM_NAME = 'ISMS';
 /** Baseline changes the re-run question names one by one. */
-const SHOWN = 5;
+const SHOWN = 3;
 
 type Methodology = 'nist' | 'bsi' | 'single-system';
 

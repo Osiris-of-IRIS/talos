@@ -110,11 +110,11 @@ export function RiskCoverageTile({ ssps, catalogs, requirementsOf, failed }: Pro
   }, []);
 
   const coverage = useMemo(() => computeRiskCoverage(threats, catalogs, ssps, requirementsOf, failed), [threats, catalogs, ssps, requirementsOf, failed]);
-  const chartData = RISK_BUCKETS.map((bucket) => ({
-    bucket,
-    label: t(RISK_BUCKET_LABEL_KEY[bucket]),
-    value: Math.round(coverage.workspaceAverages[bucket] * 10) / 10,
-  }));
+  const average = (bucket: RiskBucket) => Math.round(coverage.workspaceAverages[bucket] * 10) / 10;
+  // Most systems have no control for most threats: in the pie that would hide the rest, so it is said in words.
+  const concerned = RISK_BUCKETS.filter((bucket) => bucket !== 'unmapped');
+  const inPie = concerned.some((bucket) => average(bucket) > 0) ? concerned : RISK_BUCKETS;
+  const chartData = inPie.map((bucket) => ({ bucket, label: t(RISK_BUCKET_LABEL_KEY[bucket]), value: average(bucket) }));
 
   return (
     <section>
@@ -138,6 +138,11 @@ export function RiskCoverageTile({ ssps, catalogs, requirementsOf, failed }: Pro
       {ssps.length > 0 && (
         <>
           <h3>{t('dashboard_risk_totals_heading')}</h3>
+          {inPie === concerned && average('unmapped') > 0 && (
+            <p data-testid="dashboard-risk-unmapped">
+              <small>{t('dashboard_risk_unmapped_note', { count: average('unmapped'), total: threats.length })}</small>
+            </p>
+          )}
           {coverage.withoutThreats > 0 && (
             <p data-testid="dashboard-risk-without">
               <small>{t('dashboard_risk_without', { count: coverage.withoutThreats })}</small>
