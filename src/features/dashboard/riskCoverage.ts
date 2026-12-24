@@ -7,7 +7,7 @@
 import { indexCatalogControls, uniqueCatalogControlEntries } from '@/data/catalogResolution';
 import { isWithdrawn } from '@/models/controlDiff';
 import { controlStatus } from '@/models/implementationStatus';
-import { parseCommaList } from '@/data/commaList';
+import { SECURITY_LEVEL_NORMAL, attributeValues } from '@/models/controlAttributes';
 import type { StoredArtifact } from '@/data/db';
 import type { Catalog } from '@/models/catalog';
 import type { SystemSecurityPlan, SspImplementedRequirement } from '@/models/ssp';
@@ -40,8 +40,6 @@ function zeroCounts(): RiskCounts {
   return Object.fromEntries(RISK_BUCKETS.map((b) => [b, 0])) as RiskCounts;
 }
 
-const SEC_LEVEL_NORMAL = 'normal-SdT';
-
 /** Reverse index: threat id -> every workspace-catalog control tagged with it (deduped by
  * control-id across catalogs; a control's own catalog is irrelevant once indexed). */
 function buildThreatToControlsIndex(
@@ -53,9 +51,8 @@ function buildThreatToControlsIndex(
     for (const [, control] of entries) {
       if (controlsById.has(control.id)) continue; // already recorded from another catalog
       if (isWithdrawn(control)) continue; // asks nothing any more (ADR-0055 §5)
-      const secLevel = control.props?.find((p) => p.name === 'sec_level')?.value;
-      const threatsValue = control.props?.find((p) => p.name === 'threats')?.value;
-      const threatIds = threatsValue ? parseCommaList(threatsValue) : [];
+      const [secLevel] = attributeValues(control, 'securityLevel');
+      const threatIds = attributeValues(control, 'threats');
       controlsById.set(control.id, { id: control.id, secLevel, threatIds });
     }
   }
@@ -94,7 +91,7 @@ function threatBucketForSsp(
   const okControls = tagged.filter((c) => isOkInSsp(c.id, requirementsByControlId));
   if (okControls.length === tagged.length) return 'full';
 
-  const normalLevelControls = tagged.filter((c) => c.secLevel === SEC_LEVEL_NORMAL);
+  const normalLevelControls = tagged.filter((c) => c.secLevel === SECURITY_LEVEL_NORMAL);
   if (
     normalLevelControls.length > 0 &&
     normalLevelControls.every((c) => isOkInSsp(c.id, requirementsByControlId))

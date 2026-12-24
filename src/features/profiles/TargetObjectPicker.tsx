@@ -1,7 +1,7 @@
 /**
  * Target-object-category tree picker for the Profile Creation Assistant (ADR-0032 §4): nested
  * list colored by root-category subtree, click-to-select with ancestor-chain highlighting, an
- * optional "product description only" filter, and a live matched-control counter.
+ * optional "product description only" filter, the filter by BSI's attributes (ADR-0097), and a live matched-control counter.
  *
  * Selection & inclusion semantics (read literally from the MVP ticket): `selectedUuids` is the
  * explicit click set; every selection's ancestor chain (`ancestorChain`) is rendered with the
@@ -14,6 +14,8 @@ import { ancestorChain, categoryTitlesInChain, controlMatchesAnyTitle } from '@/
 import { uniqueCatalogControlEntries } from '@/data/catalogResolution';
 import { activeControlEntries } from '@/models/controlDiff';
 import { controlHasTag } from '@/models/controlTags';
+import { NO_ATTRIBUTE_FILTER, filterByAttributes, type AttributeFilter, type AttributeFilterResult } from '@/models/controlAttributes';
+import { AttributeFilterBar } from './AttributeFilterBar';
 import { colorForCategory, ROOT_CATEGORY_COLORS } from './targetObjectColors';
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
@@ -32,6 +34,8 @@ interface Props {
   onChange: (next: Set<string>) => void;
   productSpecOnly: boolean;
   onProductSpecOnlyChange: (next: boolean) => void;
+  attributeFilter?: AttributeFilter;
+  onAttributeFilterChange?: (next: AttributeFilter) => void;
 }
 
 interface TreeNode {
@@ -58,21 +62,30 @@ function buildTree(rows: TargetObjectCategory[]): TreeNode[] {
 }
 
 /** Every control (including nested sub-controls) matching `eligibleTitles`, optionally narrowed
- * to controls also tagged "Produktbeschreibung" — the same set the picker will write as
- * `includeControls[].withIds` when the assistant creates the profile. Withdrawn controls are left out
- * (ADR-0055). */
+ * to controls also tagged "Produktbeschreibung" and by BSI's attributes (ADR-0097). Withdrawn controls are left out (ADR-0055). */
+function matchControls(
+  controlsById: Map<string, Control>,
+  eligibleTitles: Set<string>,
+  productSpecOnly: boolean,
+  attributeFilter: AttributeFilter,
+): AttributeFilterResult {
+  // Each control exactly once (ADR-0021 dual-keying, see uniqueCatalogControlEntries) — without
+  // this, a matched control with an alt-identifier was written twice into includeControls[].withIds
+  // (once under its literal id, once under its `_{uuid}` form), duplicating it in the profile.
+  const matched = activeControlEntries(uniqueCatalogControlEntries(controlsById))
+    .filter(([, control]) => controlMatchesAnyTitle(control, eligibleTitles))
+    .filter(([, control]) => !productSpecOnly || controlHasTag(control, PRODUCT_SPEC_TAG));
+  return filterByAttributes(matched, attributeFilter);
+}
+
+/** Their ids: what the assistant writes as `includeControls[].withIds`. */
 export function matchedControlIds(
   controlsById: Map<string, Control>,
   eligibleTitles: Set<string>,
   productSpecOnly: boolean,
+  attributeFilter: AttributeFilter = NO_ATTRIBUTE_FILTER,
 ): string[] {
-  // Each control exactly once (ADR-0021 dual-keying, see uniqueCatalogControlEntries) — without
-  // this, a matched control with an alt-identifier was written twice into includeControls[].withIds
-  // (once under its literal id, once under its `_{uuid}` form), duplicating it in the profile.
-  return activeControlEntries(uniqueCatalogControlEntries(controlsById))
-    .filter(([, control]) => controlMatchesAnyTitle(control, eligibleTitles))
-    .filter(([, control]) => !productSpecOnly || controlHasTag(control, PRODUCT_SPEC_TAG))
-    .map(([id]) => id);
+  return matchControls(controlsById, eligibleTitles, productSpecOnly, attributeFilter).shown.map(([id]) => id);
 }
 
 export function TargetObjectPicker({
@@ -82,6 +95,8 @@ export function TargetObjectPicker({
   onChange,
   productSpecOnly,
   onProductSpecOnlyChange,
+  attributeFilter = NO_ATTRIBUTE_FILTER,
+  onAttributeFilterChange,
 }: Props) {
   const { t } = useI18n();
   const { showToast } = useToast();
@@ -123,7 +138,8 @@ export function TargetObjectPicker({
     return set;
   }, [selectedUuids, byUuid]);
 
-  const matchCount = matchedControlIds(controlsById, eligibleTitles, productSpecOnly).length;
+  const result = matchControls(controlsById, eligibleTitles, productSpecOnly, attributeFilter);
+  const entries = useMemo(() => activeControlEntries(uniqueCatalogControlEntries(controlsById)), [controlsById]);
 
   function toggle(uuid: string) {
     const next = new Set(selectedUuids);
@@ -170,7 +186,10 @@ export function TargetObjectPicker({
         />{' '}
         {t('target_object_product_spec_only')}
       </label>
-      <p data-testid="target-object-match-count">{t('target_object_match_count', { count: matchCount })}</p>
+      {onAttributeFilterChange && (
+        <AttributeFilterBar entries={entries} filter={attributeFilter} onChange={onAttributeFilterChange} result={result} />
+      )}
+      <p data-testid="target-object-match-count" role="status">{t('target_object_match_count', { count: result.shown.length })}</p>
     </div>
   );
 }

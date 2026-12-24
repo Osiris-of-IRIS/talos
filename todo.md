@@ -83,6 +83,14 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 - [x] **Claude Code found TALOS in one folder only (S).** **Done** (ADR-0092 §18, v0.51.0, companion 1.0.1). TEST-AUTO-01.
 - [x] **Where to check what an AI proposes (M).** **Done** (ADR-0092 §17, v0.51.0): requirement, preview, FAQ, and the AI names the place. TEST-AUTO-05.
 
+**Follow-ups from v0.52.0** (ADR-0097; accepted 2026-12-24, PO; in this order):
+
+- [ ] **Filter by BSI's attributes on the catalog and profile read pages (S).** Reuse `<AttributeFilterBar>`; both pages only search text today.
+- [ ] **Say when a selection lacks prerequisites (S–M).** A filter by threat can leave out controls that a selected one requires (BSI's links with
+  `rel=required`). Name them and offer to add them.
+- [ ] **Draw only the visible rows of long control lists (M).** 1,014 controls take about 0.7 s to appear, also after "Reset filters".
+- [ ] **From a threat on the dashboard to its controls (S–M).** Risk Coverage links to the controls filtered by that threat.
+
 **Follow-ups from v0.50.0** (accepted 2026-12-24, PO):
 
 - [ ] **Texts TALOS writes into documents (S–M).** "Remediation: …", "Bootstrapped from …" and role titles are always English (`poamGeneration.ts`, the bootstrap generators,
@@ -111,9 +119,8 @@ first, then a new approval (Claude Code and Codex through a local companion, Oll
 
 ## Backlog / Tech Debt
 
-### [ ] #13 Tailoring by BSI attributes (M)
-- **Scope:** filter profile tailoring by Grundschutz++ `sec_level` and the Threats, with modal verb (MUSS/SOLLTE/KANN) and effort as secondary filters.
-- **PO decisions:** Q9.
+### [x] #13 Tailoring by BSI attributes (M)
+- **Done** (ADR-0097, v0.52.0): filter by security level, threats, modal verb, effort and protection goals; all shown controls are selected at once. TEST-ATTR-01/02, TEST-ATTR-E2E-01.
 
 ### [x] #14 Required remarks (S)
 - **Done** (ADR-0081 entry step, ADR-0086 profile assistant, v0.49.0 component-definition assistant).
@@ -176,6 +183,5 @@ first, then a new approval (Claude Code and Codex through a local companion, Oll
 
 | Date | Topic | Decision | ADR goes with |
 |------|-------|----------|---------------|
-| 2026-11-16 | Tailoring | `sec_level` + CIA levels first; modal verb + effort secondary | #9 |
 | 2026-11-16 | Assessment MVP | Generator + table editor | #11 |
 | 2026-11-18 | BSI 1.1.x version warning | Show on every adopt, like uploads | (implemented in #2) |

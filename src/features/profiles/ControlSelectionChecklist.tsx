@@ -3,16 +3,19 @@
  * tree, filterable by id/alt-identifier/title/statement prose. Shared by the profile editor's
  * by-id/exclude inclusion mode (T-201) and the Profile Creation Assistant's step 3b — one
  * checklist, not two (ADR-0032 §3/§5). Withdrawn controls are not offered, but one that was selected when
- * the list opened stays, so it can be deselected (ADR-0055).
+ * the list opened stays, so it can be deselected (ADR-0055). BSI's attributes narrow the list as well; a filter never
+ * changes the selection, the two buttons do that for what is shown (ADR-0097).
  */
-import { useState } from 'react';
+import { memo, useMemo, useRef, useState } from 'react';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
 import { getControlHeadline, controlMatchesSearch } from '@/models/controlDisplay';
 import { uniqueCatalogControlEntries } from '@/data/catalogResolution';
 import { isWithdrawn } from '@/models/controlDiff';
+import { NO_ATTRIBUTE_FILTER, filterByAttributes, type AttributeFilter } from '@/models/controlAttributes';
 import { useI18n } from '@/shared/i18n';
 import type { Control } from '@/models/control';
 import { Field } from '@/shared/form/Field';
+import { AttributeFilterBar } from './AttributeFilterBar';
 import './controlSelectionChecklist.css';
 
 interface Props {
@@ -22,12 +25,25 @@ interface Props {
   dataTestId?: string;
   /** Offer withdrawn controls too: for lists that exclude instead of select. */
   offerWithdrawn?: boolean;
+  /** For a page that needs to know the attribute filter; the list keeps it itself otherwise. */
+  attributeFilter?: AttributeFilter;
+  onAttributeFilterChange?: (next: AttributeFilter) => void;
 }
 
-export function ControlSelectionChecklist({ controlsById, selectedIds, onChange, dataTestId, offerWithdrawn = false }: Props) {
+export function ControlSelectionChecklist({
+  controlsById,
+  selectedIds,
+  onChange,
+  dataTestId,
+  offerWithdrawn = false,
+  attributeFilter,
+  onAttributeFilterChange,
+}: Props) {
   const { t } = useI18n();
   const [filter, setFilter] = useState('');
   const [initialIds] = useState(selectedIds);
+  const [ownAttributeFilter, setOwnAttributeFilter] = useState(NO_ATTRIBUTE_FILTER);
+  const attributes = attributeFilter ?? ownAttributeFilter;
 
   function toggle(id: string) {
     const next = new Set(selectedIds);
@@ -35,16 +51,32 @@ export function ControlSelectionChecklist({ controlsById, selectedIds, onChange,
     else next.add(id);
     onChange(next);
   }
+  // Rows are drawn again only when they change: a catalog has 1,000 of them.
+  const latestToggle = useRef(toggle);
+  latestToggle.current = toggle;
+  const [onToggle] = useState(() => (id: string) => latestToggle.current(id));
+
+  function setShown(selected: boolean) {
+    const next = new Set(selectedIds);
+    for (const [id] of rows) {
+      if (selected) next.add(id);
+      else next.delete(id);
+    }
+    onChange(next);
+  }
 
   // Each control exactly once — controlsById dual-keys a control under both its literal id and
   // its `_{uuid}` alt-identifier form for lookup (ADR-0021); a raw `.entries()` iteration here
   // would show (and let a user pick) the same control twice.
-  const all = uniqueCatalogControlEntries(controlsById);
+  const all = useMemo(() => uniqueCatalogControlEntries(controlsById), [controlsById]);
   const offered = offerWithdrawn
     ? all
     : all.filter(([id, control]) => !isWithdrawn(control) || selectedIds.has(id) || initialIds.has(id));
   const withdrawnCount = all.length - offered.length;
-  const rows = offered.filter(([id, control]) => controlMatchesSearch(id, control, filter));
+  const result = filterByAttributes(offered.filter(([id, control]) => controlMatchesSearch(id, control, filter)), attributes);
+  const rows = result.shown;
+  const selectedShown = rows.filter(([id]) => selectedIds.has(id)).length;
+  const hiddenSelected = all.filter(([id]) => selectedIds.has(id)).length - selectedShown;
 
   return (
     <div data-testid={dataTestId ?? 'control-selection-checklist'}>
@@ -57,8 +89,20 @@ export function ControlSelectionChecklist({ controlsById, selectedIds, onChange,
           onChange={(e) => setFilter(e.target.value)}
         />
       </Field>
-      <p data-testid="control-checklist-count">
-        {t('control_checklist_selected_count', { count: selectedIds.size })}
+      <AttributeFilterBar entries={offered} filter={attributes} onChange={onAttributeFilterChange ?? setOwnAttributeFilter} result={result} />
+      <p role="status">
+        <span data-testid="control-checklist-count">{t('control_checklist_selected_count', { count: selectedIds.size })}</span>
+        {hiddenSelected > 0 && (
+          <> · <span data-testid="control-checklist-hidden">{t('control_checklist_hidden_count', { count: hiddenSelected })}</span></>
+        )}
+      </p>
+      <p className="control-checklist-actions">
+        <button type="button" data-testid="control-checklist-select-shown" disabled={selectedShown === rows.length} onClick={() => setShown(true)}>
+          {t('control_checklist_select_shown', { count: rows.length })}
+        </button>
+        <button type="button" data-testid="control-checklist-deselect-shown" disabled={selectedShown === 0} onClick={() => setShown(false)}>
+          {t('control_checklist_deselect_shown', { count: selectedShown })}
+        </button>
       </p>
       {withdrawnCount > 0 && (
         <p data-testid="control-checklist-withdrawn">
@@ -67,21 +111,28 @@ export function ControlSelectionChecklist({ controlsById, selectedIds, onChange,
       )}
       <ul data-testid="control-checklist-list">
         {rows.map(([id, control]) => (
-          <li key={id} data-testid="control-checklist-item">
-            <label className="control-checklist-row">
-              <input
-                type="checkbox"
-                checked={selectedIds.has(id)}
-                onChange={() => toggle(id)}
-                aria-label={t('control_checklist_item_aria', { title: getControlHeadline(control) })}
-                data-testid="control-checklist-checkbox"
-              />
-              <ControlDisplay control={control} />
-            </label>
-          </li>
+          <Row key={id} id={id} control={control} selected={selectedIds.has(id)} onToggle={onToggle} />
         ))}
         {rows.length === 0 && <li data-testid="control-checklist-empty">{t('control_checklist_empty')}</li>}
       </ul>
     </div>
   );
 }
+
+const Row = memo(function Row({ id, control, selected, onToggle }: { id: string; control: Control; selected: boolean; onToggle: (id: string) => void }) {
+  const { t } = useI18n();
+  return (
+    <li data-testid="control-checklist-item">
+      <label className="control-checklist-row">
+        <input
+          type="checkbox"
+          checked={selected}
+          onChange={() => onToggle(id)}
+          aria-label={t('control_checklist_item_aria', { title: getControlHeadline(control) })}
+          data-testid="control-checklist-checkbox"
+        />
+        <ControlDisplay control={control} />
+      </label>
+    </li>
+  );
+});

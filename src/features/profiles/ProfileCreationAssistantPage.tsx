@@ -5,6 +5,7 @@
  * editor (MetadataEditor, EntitySearchField, ControlSelectionChecklist) plus the new
  * <TargetObjectPicker> — the assistant's own contribution is the guided flow and the
  * target-object inclusion mode, not a second implementation of anything the editor already has.
+ * The filter by BSI's attributes narrows both ways of choosing controls (ADR-0097).
  * It creates complete profiles only: title, remarks, creator and source are required (ADR-0086).
  */
 import { useGatedSelection } from '@/features/shared/compliance/useInputGate';
@@ -35,6 +36,7 @@ import { useToast } from '@/shared/toast';
 import type { Profile, ProfileImport } from '@/models/profile';
 import { applyInclusion } from '@/models/profile';
 import type { Control } from '@/models/control';
+import { NO_ATTRIBUTE_FILTER, commonSecurityLevel } from '@/models/controlAttributes';
 import type { TargetObjectCategory } from '@/models/targetObjectCategory';
 import { describeStructure } from '@/models/profileTailoring';
 import { PROFILE_SCOPE, getScope, withScope } from '@/models/scopeProps';
@@ -64,9 +66,10 @@ export function ProfileCreationAssistantPage() {
   const [includeIds, setIncludeIds] = useState<Set<string>>(new Set());
   const [targetObjectUuids, setTargetObjectUuids] = useState<Set<string>>(new Set());
   const [productSpecOnly, setProductSpecOnly] = useState(false);
+  const [attributeFilter, setAttributeFilter] = useState(NO_ATTRIBUTE_FILTER);
   const [categoryRows, setCategoryRows] = useState<TargetObjectCategory[]>([]);
   const [saving, setSaving] = useState(false);
-  const saved = useUnsavedChanges({ draft, sourcePick, mode, includeIds: [...includeIds], targetObjectUuids: [...targetObjectUuids], productSpecOnly });
+  const saved = useUnsavedChanges({ draft, sourcePick, mode, includeIds: [...includeIds], targetObjectUuids: [...targetObjectUuids], productSpecOnly, attributeFilter });
   // Compliance gate (ADR-0040, G4): only an OSCAL-compliant catalog/profile can be the source.
   const sourceGate = useGatedSelection([...workspaceCatalogs, ...workspaceProfiles], sourcePick, 'profile-assistant-source');
 
@@ -142,6 +145,7 @@ export function ProfileCreationAssistantPage() {
   useEffect(() => {
     setIncludeIds(new Set());
     setTargetObjectUuids(new Set());
+    setAttributeFilter(NO_ATTRIBUTE_FILTER);
   }, [sourcePick]);
 
   // Required here, not in the editor, where a draft may stay incomplete (ADR-0086, ADR-0019).
@@ -165,17 +169,20 @@ export function ProfileCreationAssistantPage() {
         const titles = categoryRows.filter((c) => targetObjectUuids.has(c.uuid)).map((c) => c.title);
         toSave.metadata.props = withScope(toSave.metadata.props, 'targetObjects', titles.join(', '));
       }
+      const ids =
+        mode === 'targetObject' && controlsById
+          ? matchedControlIds(controlsById, eligibleTitles, productSpecOnly, attributeFilter)
+          : [...includeIds];
+      // Likewise the security level, if the filter left only one (ADR-0097 §5).
+      if (mode !== 'all' && !getScope(toSave.metadata.props, 'securityLevel')) {
+        const controls = ids.map((id) => controlsById?.get(id)).filter((c): c is Control => c !== undefined);
+        const level = commonSecurityLevel(attributeFilter, controls);
+        if (level) toSave.metadata.props = withScope(toSave.metadata.props, 'securityLevel', level);
+      }
       stampNew(toSave);
       const resourceUuid = ensureArtifactResource(toSave, target.uuid, target.artifact.metadata.title);
       const imp: ProfileImport = { href: `#${resourceUuid}` };
-      if (mode === 'all') {
-        applyInclusion(imp, { mode: 'all' });
-      } else if (mode === 'byId') {
-        applyInclusion(imp, { mode: 'byId', ids: [...includeIds] });
-      } else {
-        const ids = controlsById ? matchedControlIds(controlsById, eligibleTitles, productSpecOnly) : [];
-        applyInclusion(imp, { mode: 'byId', ids });
-      }
+      applyInclusion(imp, mode === 'all' ? { mode: 'all' } : { mode: 'byId', ids });
       toSave.imports = [imp];
       await repo().create({ uuid: toSave.uuid, type: 'profile', origin: 'user', artifact: describeStructure(toSave) });
       saved();
@@ -264,6 +271,8 @@ export function ProfileCreationAssistantPage() {
               selectedIds={includeIds}
               onChange={setIncludeIds}
               dataTestId="profile-assistant-checklist"
+              attributeFilter={attributeFilter}
+              onAttributeFilterChange={setAttributeFilter}
             />
           )}
 
@@ -275,6 +284,8 @@ export function ProfileCreationAssistantPage() {
               onChange={setTargetObjectUuids}
               productSpecOnly={productSpecOnly}
               onProductSpecOnlyChange={setProductSpecOnly}
+              attributeFilter={attributeFilter}
+              onAttributeFilterChange={setAttributeFilter}
             />
           )}
         </fieldset>

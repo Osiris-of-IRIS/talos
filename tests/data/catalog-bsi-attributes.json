@@ -1,0 +1,299 @@
+{
+  "catalog": {
+    "uuid": "cccccccc-0000-4000-8000-000000000097",
+    "metadata": {
+      "title": "Catalog with BSI attributes",
+      "last-modified": "2026-12-24T10:00:00Z",
+      "version": "1.0.0",
+      "oscal-version": "1.2.3"
+    },
+    "groups": [
+      {
+        "id": "T",
+        "title": "Test",
+        "controls": [
+          {
+            "id": "T.1",
+            "title": "Name a person in charge",
+            "class": "TALOS-Test",
+            "props": [
+              {
+                "name": "sec_level",
+                "value": "normal-SdT",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
+              },
+              {
+                "name": "effort_level",
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
+              }
+            ],
+            "parts": [
+              {
+                "id": "T.1_stm",
+                "name": "statement",
+                "prose": "Name a person in charge.",
+                "props": [
+                  {
+                    "name": "modal_verb",
+                    "value": "MUSS",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
+                  },
+                  {
+                    "name": "target_object_categories",
+                    "value": "IT-Systeme",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "T.2",
+            "title": "Encrypt disks",
+            "class": "TALOS-Test",
+            "props": [
+              {
+                "name": "sec_level",
+                "value": "normal-SdT",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
+              },
+              {
+                "name": "effort_level",
+                "value": "2",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
+              },
+              {
+                "name": "threats",
+                "value": "G 0.18, G 0.19",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv"
+              },
+              {
+                "name": "confidentiality",
+                "value": "2",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
+              },
+              {
+                "name": "integrity",
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
+              },
+              {
+                "name": "availability",
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
+              },
+              {
+                "name": "authenticity",
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
+              }
+            ],
+            "parts": [
+              {
+                "id": "T.2_stm",
+                "name": "statement",
+                "prose": "Encrypt disks.",
+                "props": [
+                  {
+                    "name": "modal_verb",
+                    "value": "SOLLTE",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
+                  },
+                  {
+                    "name": "target_object_categories",
+                    "value": "IT-Systeme",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "T.3",
+            "title": "Keep spare parts",
+            "class": "TALOS-Test",
+            "props": [
+              {
+                "name": "sec_level",
+                "value": "normal-SdT",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
+              },
+              {
+                "name": "effort_level",
+                "value": "3",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
+              },
+              {
+                "name": "threats",
+                "value": "G 0.1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv"
+              },
+              {
+                "name": "confidentiality",
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
+              },
+              {
+                "name": "integrity",
+                "value": "1",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
+              },
+              {
+                "name": "availability",
+                "value": "2",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
+              },
+              {
+                "name": "authenticity",
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
+              }
+            ],
+            "parts": [
+              {
+                "id": "T.3_stm",
+                "name": "statement",
+                "prose": "Keep spare parts.",
+                "props": [
+                  {
+                    "name": "modal_verb",
+                    "value": "SOLLTE",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
+                  },
+                  {
+                    "name": "target_object_categories",
+                    "value": "IT-Systeme",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "T.4",
+            "title": "Shield cables",
+            "class": "TALOS-Test",
+            "props": [
+              {
+                "name": "sec_level",
+                "value": "erhöht",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
+              },
+              {
+                "name": "effort_level",
+                "value": "4",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
+              },
+              {
+                "name": "threats",
+                "value": "G 0.19",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv"
+              },
+              {
+                "name": "confidentiality",
+                "value": "2",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
+              },
+              {
+                "name": "integrity",
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
+              },
+              {
+                "name": "availability",
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
+              },
+              {
+                "name": "authenticity",
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
+              }
+            ],
+            "parts": [
+              {
+                "id": "T.4_stm",
+                "name": "statement",
+                "prose": "Shield cables.",
+                "props": [
+                  {
+                    "name": "modal_verb",
+                    "value": "KANN",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
+                  },
+                  {
+                    "name": "target_object_categories",
+                    "value": "IT-Systeme",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "T.5",
+            "title": "Build a second data centre",
+            "class": "TALOS-Test",
+            "props": [
+              {
+                "name": "sec_level",
+                "value": "erhöht",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
+              },
+              {
+                "name": "effort_level",
+                "value": "5",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
+              },
+              {
+                "name": "threats",
+                "value": "G 0.1, G 0.18",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv"
+              },
+              {
+                "name": "confidentiality",
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
+              },
+              {
+                "name": "integrity",
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
+              },
+              {
+                "name": "availability",
+                "value": "2",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
+              },
+              {
+                "name": "authenticity",
+                "value": "0",
+                "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
+              }
+            ],
+            "parts": [
+              {
+                "id": "T.5_stm",
+                "name": "statement",
+                "prose": "Build a second data centre.",
+                "props": [
+                  {
+                    "name": "modal_verb",
+                    "value": "KANN",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
+                  },
+                  {
+                    "name": "target_object_categories",
+                    "value": "Standorte",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/target_object_categories.csv"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

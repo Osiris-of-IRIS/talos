@@ -36,10 +36,10 @@ the order decisions were made.
 | [ADR-0029](adr/ADR-0029-sidebar-navigation-branding.md) | Sidebar Navigation, Logo Branding, Configurable Hero Background | Approved — amended by ADR-0074 (WebP), 2026-12-22 (closed at the start in a narrow window); amended by ADR-0081; amended by ADR-0082 | ADR-0029 |
 | [ADR-0030](adr/ADR-0030-expanded-markup-rendering.md) | Expanded OSCAL Markup Rendering — Full Metaschema Subset | Approved | ADR-0030 |
 | [ADR-0031](adr/ADR-0031-asset-inventory-oscal-alignment.md) | Asset Inventory Data Structure — OSCAL Alignment & Inventory-Item Generation | Approved | ADR-0031 |
-| [ADR-0032](adr/ADR-0032-profile-tailoring.md) | OSCAL Profile CRUD, Tailoring Model & the Profile Creation Assistant | Approved — §1/§5/§6 amended by ADR-0047 (merge groups and alters editable); §5 amended by ADR-0050 (modify applied at resolution) | ADR-0032 |
+| [ADR-0032](adr/ADR-0032-profile-tailoring.md) | OSCAL Profile CRUD, Tailoring Model & the Profile Creation Assistant | Approved — §1/§5/§6 amended by ADR-0047 (merge groups and alters editable); §5 amended by ADR-0050 (modify applied at resolution); §3/§4 amended by ADR-0097 (filter by BSI attributes) | ADR-0032 |
 | [ADR-0033](adr/ADR-0033-global-default-creator-settings.md) | Global Default Creator Identity & Settings Page | Approved — amended by ADR-0041 (stored in the versioned user settings) | ADR-0033 |
 | [ADR-0034](adr/ADR-0034-management-dashboard-control-coverage.md) | Management Dashboard — Page Shell, Charting Dependency & Control Coverage Aggregation | Approved — amended by ADR-0044 (Control Coverage reads the native `implementation-status`); amended by ADR-0055 (removed and withdrawn controls are not counted) | ADR-0034 |
-| [ADR-0035](adr/ADR-0035-risk-coverage.md) | Risk Coverage — Per-SSP Threat/Control Aggregation & Threat Catalog Loader | Approved — amended by ADR-0055 (withdrawn controls ignored) | ADR-0035 |
+| [ADR-0035](adr/ADR-0035-risk-coverage.md) | Risk Coverage — Per-SSP Threat/Control Aggregation & Threat Catalog Loader | Approved — amended by ADR-0055 (withdrawn controls ignored), ADR-0097 (one reader) | ADR-0035 |
 | [ADR-0036](adr/ADR-0036-component-definition-assistant.md) | Component-Definition Creation Assistant (Single Component) | Approved — amended by ADR-0086 | ADR-0036 |
 | [ADR-0037](adr/ADR-0037-ssp-groups-apply-to-propagation.md) | SSP Groups & "Apply to..." Change Propagation | Approved — amended by ADR-0044 (namespaced `groups` prop; Apply-to copies the native status with remarks) and 2026-12-12 by the PO (skip reasons are codes, localized, naming the control by its label); amended by ADR-0063 | ADR-0037 |
 | [ADR-0038](adr/ADR-0038-profile-detail-control-filter.md) | Profile Detail Page Control Text Filter | Approved | ADR-0038 |
@@ -101,6 +101,7 @@ the order decisions were made.
 | [ADR-0094](adr/ADR-0094-keep-data.md) | Asking the Browser to Keep the Workspace | Approved — amends ADR-0004 | ADR-0094 |
 | [ADR-0095](adr/ADR-0095-messages-with-codes.md) | Messages Have Codes, the Language Files Have the Words | Approved — amends ADR-0012, ADR-0026, ADR-0053, ADR-0056 | ADR-0095 |
 | [ADR-0096](adr/ADR-0096-leaving-a-page.md) | Leaving a Page — Unsaved Input and the Keyboard Focus | Approved — amends ADR-0002, ADR-0049, ADR-0076 | ADR-0096 |
+| [ADR-0097](adr/ADR-0097-filter-by-bsi-attributes.md) | Tailoring by BSI's Attributes | Approved — amends ADR-0032, ADR-0035 | ADR-0097 |
 
 ## Notes
 

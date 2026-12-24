@@ -20,6 +20,7 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0097 # filter by BSI attributes
   - ADR-0094 # keep the workspace
   - ADR-0093 # FAQ
   - ADR-0092 # automation
@@ -135,6 +136,9 @@ golden_data:
     kind: oscal-document
     artifact_type: catalog
   - path: tests/data/bsi/kernel-labelled-excerpt.json
+    kind: oscal-document
+    artifact_type: catalog
+  - path: tests/data/catalog-bsi-attributes.json
     kind: oscal-document
     artifact_type: catalog
   - path: tests/data/catalog-target-object-categories.json
@@ -536,6 +540,33 @@ suites:
     status: implemented
     feature: CTRL-001
     adr_refs: [ADR-0001, ADR-0032]
+
+  - id: TEST-ATTR-01
+    title: "BSI attributes of a control: reading, options, OR/AND filter, controls without a value, common security level, 1,000 controls"
+    file: tests/models/controlAttributes.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0097]
+
+  - id: TEST-ATTR-02
+    title: "Attribute filter in checklist, target-object picker and profile assistant: select shown, hidden selection stays, threat names and their failure, scope field"
+    file: tests/features/attributeFilter.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0097, ADR-0032, ADR-0039, ADR-0088]
+
+  - id: TEST-ATTR-E2E-01
+    title: "E2E: filter by level and threat, select what is shown, save the profile; the filter fits a phone"
+    file: tests/e2e/attributeFilter.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0097]
 
   - id: TEST-PROF-07
     title: "Target-object subtree color ramp (7 pixel-sampled root hex values, depth-lightened)"
@@ -2298,6 +2329,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0040, ADR-0007, ADR-0018]
     golden:
       - tests/data/catalog-minimal.json
+      - tests/data/catalog-bsi-attributes.json
       - tests/data/catalog-target-object-categories.json
       - tests/data/component-definition-minimal.json
       - tests/data/component-definition-referencing.json

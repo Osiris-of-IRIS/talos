@@ -1,6 +1,6 @@
 # ADR-0035: Risk Coverage — Per-SSP Threat/Control Aggregation & Threat Catalog Loader
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0097 (attributes read by `controlAttributes.ts`)
 - **Date:** 2026-07-12
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0035 (references ADR-0004, ADR-0005, ADR-0023, ADR-0026, ADR-0034)
@@ -9,7 +9,7 @@
 
 T-400 (Risk Coverage, DASH-001) is the second Management Dashboard tile, landing into the page
 shell ADR-0034 built. The data source technical_design.md §14 flagged as unconfirmed is live:
-the BSI library's `Dokumentation/namespaces/basethreats.csv` (469 elementary threats: ID/Begriff/
+the BSI library's `Dokumentation/namespaces/basethreats.csv` (47 elementary threats: ID/Begriff/
 Definition/uuid) and `controls[].props[name="threats"]` (899/998 Grundschutz++ controls, a
 comma-separated list of threat IDs, `ns` pointing at that exact CSV).
 

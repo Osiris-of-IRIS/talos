@@ -1,0 +1,44 @@
+# ADR-0097: Tailoring by BSI's Attributes
+
+- **Status:** Approved
+- **Date:** 2026-12-24
+- **Deciders:** Product owner (ticket #13, answers Q1–Q6 of 2026-12-24, decision of 2026-11-16), engineering (marked)
+- **Amends:** ADR-0032 §3, §4 (checklist and target-object picker), ADR-0035 (threats are read in one place)
+- **Decision IDs:** ADR-0097 (references ADR-0039, ADR-0055, ADR-0057, ADR-0082, ADR-0086, ADR-0088)
+
+## Context
+
+Whoever tailors Grundschutz++ thinks in security levels and threats, but the checklist only searched text, and 784 controls of the normal
+level meant 784 clicks. BSI's user catalog (1014 controls, 2026-12-24) has a security level, a modal verb and an effort on every control.
+99 controls, 81 of them MUSS, have no threats and no protection goals: a filter by threat would hide them without a word.
+
+## Decision
+
+1. **Security level and threats first; modal verb, effort and protection goals under "More filters" (PO).** Values of one attribute are
+   combined with OR, attributes with AND. An attribute the source does not have is not offered.
+2. **A filter narrows the view, it does not select (PO).** "Select all shown" and "Deselect all shown" do that. What is selected stays so
+   when a filter hides it, and the page says how many that are.
+3. **Controls without a value are hidden, counted and named (PO)**, with a checkbox to show them. One that contradicts another chosen
+   attribute is not counted.
+4. **In the assistant's target-object mode the filter decides what goes into the profile (PO)**, as "Product description only" does.
+5. **The profile stores control ids, not the filter (PO).** The assistant fills an empty scope field "security level" (ADR-0088) if exactly
+   one level was filtered and every control it includes has that level.
+6. *(engineering)* **One reader:** `src/models/controlAttributes.ts` knows BSI's names and where they stand; risk coverage and POA&M use it
+   too. A prop in a foreign namespace is not BSI's.
+7. *(engineering)* **One place:** the filter belongs to `<ControlSelectionChecklist>`, so the profile editor (include and exclude) and "Add
+   controls" of a plan have it as well.
+8. *(engineering)* **Names of threats** load when the list of threats is opened first. Without them TALOS shows the ids and says why (ADR-0039).
+9. *(engineering)* Protection goals offer 1 ("contributes") and 2 ("central"), not 0 ("no effect"). BSI calls them legacy data.
+
+## Alternatives considered
+
+- **Store the filter in the profile:** OSCAL's `matching` only knows patterns of ids, and new controls would come in unseen.
+- **Show controls without a value always:** then a filter by one threat lists 99 controls that have nothing to do with it.
+
+## Consequences
+
+**Positive:** a profile of one security level takes three clicks. **Negative:** controls BSI adds later are not selected by themselves; the
+version dialog names them (ADR-0055).
+
+## Tests
+TEST-ATTR-01 (reading, filter, 1,000 controls), TEST-ATTR-02 (checklist, target objects, assistant), TEST-ATTR-E2E-01.

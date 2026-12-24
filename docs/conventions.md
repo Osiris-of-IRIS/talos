@@ -83,6 +83,9 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
   `<RequirementStateBadge>`; never disable its fields.
 - **Offer controls for a new selection through `activeControlEntries`** (`src/models/controlDiff.ts`) `[ADR-0055]`:
   withdrawn ones are left out with their number; never drop one that is already selected.
+- **BSI's attributes of a control** (security level, threats, modal verb, effort, protection goals) only through
+  `src/models/controlAttributes.ts` `[ADR-0097]`. A list where one picks controls is `<ControlSelectionChecklist>`: it has the filters and never drops a
+  selection a filter hides.
 - **BSI scope properties** only through `src/models/scopeProps.ts` `[ADR-0069, ADR-0088]`; which ones a type may have is said there. Whether a catalog
   is a resolved profile: `isResolvedCatalog` (`src/data/resolvedCatalog.ts`). A new OSCAL release goes into `OSCAL_RELEASES`.
 - **Assessment objectives and methods** `[ADR-0057]`: read and generate them only through

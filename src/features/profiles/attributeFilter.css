@@ -1,0 +1,42 @@
+/* Filter by BSI's attributes (ADR-0097). Tokens only. */
+.attribute-filter {
+  margin-bottom: 0.75rem;
+}
+
+.attribute-filter-row,
+.attribute-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+}
+
+.attribute-filter-more {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.attribute-filter small {
+  color: var(--color-text-muted);
+}
+
+/* The list of threats opens over the controls below and their hints (20), under the top bar (30). */
+.attribute-filter .popover {
+  z-index: 25;
+  background: var(--color-bg-elevated);
+}
+
+@media (max-width: 720px) {
+  .attribute-filter-row {
+    position: relative;
+  }
+
+  .attribute-filter-row .popover-anchor {
+    position: static;
+  }
+
+  .attribute-filter .popover {
+    width: 100%;
+  }
+}
