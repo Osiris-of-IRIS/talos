@@ -1,5 +1,5 @@
-// Says which controls a selection requires and lacks, and who requires them. How to take them along is up to the page (`action`); it
-// never stands in the way of saving. Decision IDs: ADR-0097 §11, ADR-0016.
+// Says which controls a selection requires and lacks, or excludes though others require them, and who requires them. How to take them along is up to the page (`action`); it
+// never stands in the way of saving. Decision IDs: ADR-0097 §11/§13, ADR-0016.
 import type { ReactNode } from 'react';
 import type { MissingPrerequisites } from '@/data/prerequisites';
 import { ControlRef } from '@/features/shared/ControlRef';
@@ -13,9 +13,11 @@ import './missingPrerequisites.css';
 interface Props {
   missing: MissingPrerequisites;
   action: ReactNode;
+  /** The list is one of controls to leave out. */
+  excluding?: boolean;
 }
 
-export function MissingPrerequisitesNotice({ missing: { addable, unavailable }, action }: Props) {
+export function MissingPrerequisitesNotice({ missing: { addable, unavailable }, action, excluding = false }: Props) {
   const { t } = useI18n();
   const by = (controls: readonly Control[]) => (
     <small>· {t('prerequisites_required_by', { controls: controls.map(getReadableId).join(', ') })}</small>
@@ -28,7 +30,7 @@ export function MissingPrerequisitesNotice({ missing: { addable, unavailable }, 
         <div className="prerequisites" data-testid="prerequisites">
           {addable.length > 0 && (
             <>
-              <p><Icon name="tip" /> {t('prerequisites_missing', { count: addable.length })}</p>
+              <p><Icon name="tip" /> {t(excluding ? 'prerequisites_excluded' : 'prerequisites_missing', { count: addable.length })}</p>
               <ul>
                 {addable.map(({ control, requiredBy }) => (
                   <li key={control.id} data-testid="prerequisite">{getControlHeadline(control)} {by(requiredBy)}</li>

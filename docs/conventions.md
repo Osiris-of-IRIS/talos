@@ -112,10 +112,11 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
 - **Canvas colours** come from CSS tokens (`readPalette` in `src/features/starchart/palette.ts`), never from code `[ADR-0075]`.
 - **A list of OSCAL documents** is an `<ArtifactListPage>` (`src/features/shared/artifactList/`); the page passes only what is special
   to its type. A share is a `<ProgressBar>`, rounded with `percentOf` `[ADR-0077]`.
-- **Table with many columns:** `<StackableTable>`, which fits a phone; `compact` for few short ones. **SSP of an assessment document:** `src/data/assessedSsp.ts` `[ADR-0079]`.
+- **Table with many columns:** `<StackableTable>`, which fits a phone; `compact` for few short ones, `compact="named"` if the first cell names the row. **SSP of an assessment document:** `src/data/assessedSsp.ts` `[ADR-0079]`.
 - **Charts and drawings:** `chartStyle.ts` (dashboard) for tooltips and axes of Recharts, `src/shared/ring/` for a share of controls,
   `<PngExportMenu>` for "Save as PNG" `[ADR-0034, ADR-0076]`.
-- **A list that can have hundreds of rows:** `skip-offscreen` (`src/shared/skipOffscreen.css`) inside the row `[ADR-0097]`.
+- **A list that can have hundreds of rows:** `skip-offscreen` (`src/shared/skipOffscreen.css`) inside the row `[ADR-0097]`; what shows on hover is built then (`useTooltip`) `[ADR-0016]`.
+- **Is this the same control?** Compare `controlIdKeys(control)` with `normalizeControlIdKey(id)`, never the ids as written `[ADR-0021]`.
 - **Link to the starchart:** `<StarchartLink>`. **Colour of a BSI practice:** `practiceFocus()` and `--color-practice-*` `[ADR-0080]`.
 - **FAQ:** who changes behaviour searches `src/locales/faq.*.json` for it. New questions: `src/features/faq/entries.ts`. `<FaqHint>` only where
   people hesitate or something can go wrong; at most six in the app `[ADR-0093]`.

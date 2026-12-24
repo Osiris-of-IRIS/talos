@@ -18,11 +18,10 @@
   color: var(--color-text-muted);
 }
 
-/* Hover/focus tooltip (ADR-0016 §4). Colors come from Tier 1 tokens (src/styles/tokens.css) —
+/* Hover/focus tooltip (ADR-0016 §4), in the page only while it is shown (useTooltip). Colors come from Tier 1 tokens (src/styles/tokens.css) —
    the single [data-theme="dark"] block there already flips these; no duplicate block here
    (ADR-0010 tier rule). */
 .control-tooltip {
-  display: none;
   position: absolute;
   z-index: 20;
   top: 100%;
@@ -35,11 +34,6 @@
   border-radius: var(--radius);
   box-shadow: 0 4px 16px var(--color-shadow);
   font-size: 0.85rem;
-}
-
-.control-display:hover > .control-tooltip,
-.control-display:focus-within > .control-tooltip {
-  display: block;
 }
 
 /* Full statement (ADR-0051 §4): items as a nested list with their OSCAL labels. */

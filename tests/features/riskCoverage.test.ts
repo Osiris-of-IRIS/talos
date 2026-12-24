@@ -189,6 +189,12 @@ describe('computeRiskCoverage — by threat (ADR-0035 §4a)', () => {
     expect(row('T3').ssps).toEqual({ unmapped: 0, uncovered: 2, partial: 0, baseline: 0, full: 0 });
   });
 
+  it('names the SSPs behind each number', () => {
+    expect(row('T1').systems.full).toEqual([{ uuid: 'b', title: 'B' }]);
+    expect(row('T1').systems.baseline).toEqual([{ uuid: 'a', title: 'A' }]);
+    for (const { ssps: counts, systems } of byThreat) for (const b of RISK_BUCKETS) expect(systems[b]).toHaveLength(counts[b]);
+  });
+
   it('counts each control once and names every catalog that has one', () => {
     expect(row('T1').controls).toBe(2);
     expect(row('T1').catalogs.map((c) => c.uuid)).toEqual(['cat-1', 'cat-2']);
@@ -211,5 +217,26 @@ describe('computeRiskCoverage — by threat (ADR-0035 §4a)', () => {
     const start = performance.now();
     computeRiskCoverage(Array.from({ length: 47 }, (_, i) => threat(`T${i}`)), [catalog('c', many)], all);
     expect(performance.now() - start).toBeLessThan(1000);
+  });
+});
+
+describe('computeRiskCoverage — a control named by its alt-identifier (ADR-0021, ADR-0035 §2)', () => {
+  const uuid = 'AAAAAAAA-0000-4000-8000-000000000001';
+  const known = control('C1', 'normal-SdT', 'T1');
+  known.props!.push({ name: 'alt-identifier', value: uuid });
+  const bucketOf = (...requirements: SspImplementedRequirement[]) => {
+    const { counts } = computeRiskCoverage([threat('T1')], [catalog('cat-1', [known])], [ssp('a', 'A', requirements)]).bySsp[0]!;
+    return RISK_BUCKETS.find((b) => counts[b] === 1);
+  };
+
+  it('counts like one named by its id, whatever the case', () => {
+    expect(bucketOf(requirement('C1', 'implemented'))).toBe('full');
+    expect(bucketOf(requirement(`_${uuid}`, 'implemented'))).toBe('full');
+    expect(bucketOf(requirement(`_${uuid.toLowerCase()}`, 'implemented'))).toBe('full');
+  });
+
+  it('is still open when it is only planned, or when the uuid is that of another control', () => {
+    expect(bucketOf(requirement(`_${uuid}`, 'planned'))).toBe('uncovered');
+    expect(bucketOf(requirement('_aaaaaaaa-0000-4000-8000-000000000002', 'implemented'))).toBe('uncovered');
   });
 });

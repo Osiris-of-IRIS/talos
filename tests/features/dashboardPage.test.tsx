@@ -239,3 +239,32 @@ describe('DashboardPage — Risk Coverage (ADR-0035)', () => {
     expect(screen.getByTestId('address')).toHaveTextContent('?group=g1');
   });
 });
+
+describe('DashboardPage — tables on a phone, and from a threat to the SSPs (ADR-0079, ADR-0035 §4b)', () => {
+  const tagged = { id: 'C1', title: 'C1', props: [{ name: 'threats', value: 'T1' }] };
+  beforeEach(async () => {
+    await seedCatalog('cat-1', [tagged]);
+    await seedSsp('ssp-a', 'SSP A', { controlImplementation: { description: '', implementedRequirements: [] } });
+  });
+
+  it.each(['control', 'risk', 'assessment'])('the table "%s" by SSP can become blocks: every cell names its column', async (name) => {
+    renderPage();
+    await userEvent.setup().click(await screen.findByTestId(`dashboard-${name}-by-ssp-toggle`));
+    const table = await screen.findByTestId(`dashboard-${name}-table`);
+    expect(table.closest('.stackable-frame')).toHaveClass('stackable-frame--named');
+    const headers = within(table).getAllByRole('columnheader').map((h) => h.textContent);
+    const cells = within(table).getAllByRole('row')[1]!.querySelectorAll('td');
+    expect([...cells].map((c) => c.dataset.label)).toEqual(headers);
+  });
+
+  it('a number lists its SSPs, each with a link to its controls against this threat; a zero is no button', async () => {
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(await screen.findByTestId('dashboard-risk-by-threat-toggle'));
+    const [row] = await screen.findAllByTestId('dashboard-threat-row');
+    const button = within(row!).getByRole('button');
+    expect(button).toHaveAccessibleName('1 – T1 Threat One: Uncovered');
+    await user.click(button);
+    expect(within(row!).getByRole('link', { name: 'SSP A' })).toHaveAttribute('href', '/ssps/ssp-a?tab=control-implementation&threats=T1');
+  });
+});

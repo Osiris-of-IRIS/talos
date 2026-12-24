@@ -2,8 +2,8 @@
 
 - **Status:** Approved
 - **Date:** 2026-12-24
-- **Deciders:** Product owner (ticket #13, answers Q1–Q6 of 2026-12-24, decision of 2026-11-16; v0.53.0: plan approved 2026-12-24), engineering (marked)
-- **Amends:** ADR-0032 §3, §4 (checklist and target-object picker), ADR-0035 (threats are read in one place), ADR-0038 (filter of the read pages)
+- **Deciders:** Product owner (ticket #13, answers Q1–Q6 of 2026-12-24, decision of 2026-11-16; v0.53.0 and v0.54.0: plans approved 2026-12-24), engineering (marked)
+- **Amends:** ADR-0032 §3, §4 (checklist and target-object picker), ADR-0035 (threats are read in one place), ADR-0038 (filter of the read pages), ADR-0078 §4 (filter of an SSP)
 - **Decision IDs:** ADR-0097 (references ADR-0039, ADR-0055, ADR-0057, ADR-0082, ADR-0086, ADR-0088)
 
 ## Context
@@ -32,13 +32,19 @@ level meant 784 clicks. BSI's user catalog (1014 controls, 2026-12-24) has a sec
 10. **The read pages of catalogs (tab "Controls") and profiles have the filter as well** (v0.53.0, PO). A catalog keeps it in its address
     (`?tab=controls&threats=G+0.18`), so a page can link to it. A value the catalog does not have is offered with 0, never ignored. An
     id a profile's source does not know counts as a control without a value.
+    **10a. So have the controls of an SSP** (v0.54.0, PO), beside the status and also in the address; each filter counts what the other
+    leaves. If a threat is chosen, the page says how many controls against it the SSP does not have at all, and links to the catalog:
+    Risk Coverage counts them as open, but the SSP's own list cannot show them.
 11. **A selection says what it lacks (v0.53.0, PO).** BSI links controls that require others (`rel=required`). The include list of the
     profile editor and both ways of choosing in the assistant name the missing ones and who requires them, and take them along in one
     click, with everything they require in turn. In the target-object mode this is a checkbox, as the choice there is a rule.
     It never blocks saving. What another import brings is not missing; what the import excludes, or was withdrawn, is not asked for.
-    Lists that exclude, groups and assessment plans have no notice: there a missing control is often intended.
+    Groups and assessment plans have no notice: there a missing control is often intended.
 12. **Long lists of controls stay whole; the browser skips the rows out of sight (v0.53.0, PO)** with `content-visibility`
     (`src/shared/skipOffscreen.css`). In the build users get, 1,014 controls appear in 0.16 instead of 0.21 s, and after "Reset filters" in 0.09 instead of 0.14 s.
+13. **A list that excludes says what others need (v0.54.0, PO).** It names the excluded controls that one that stays requires, also
+    along a chain of excluded ones, and takes them off the list in one click. It never blocks saving, and is silent about what another
+    import brings.
 
 ## Alternatives considered
 
@@ -53,4 +59,4 @@ level meant 784 clicks. BSI's user catalog (1014 controls, 2026-12-24) has a sec
 version dialog names them (ADR-0055).
 
 ## Tests
-TEST-ATTR-01 (reading, filter, 1,000 controls), TEST-ATTR-02 (checklist, target objects, assistant), TEST-ATTR-03 (read pages), TEST-PREREQ-01/02, TEST-PREREQ-E2E-01 (prerequisites), TEST-LONGLIST-E2E-01, TEST-ATTR-E2E-01.
+TEST-ATTR-01 (reading, filter, 1,000 controls), TEST-ATTR-02 (checklist, target objects, assistant), TEST-ATTR-03 (read pages), TEST-ATTR-04 (SSP), TEST-PREREQ-01/02, TEST-PREREQ-E2E-01 (prerequisites), TEST-LONGLIST-E2E-01, TEST-ATTR-E2E-01.

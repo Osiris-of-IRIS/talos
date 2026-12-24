@@ -32,6 +32,12 @@ export function normalizeControlIdKey(controlId: string): string {
   return ALT_ID_REF_RE.test(controlId) ? controlId.toLowerCase() : controlId;
 }
 
+/** Every key a control can be referred to by: its id and, if it has an alt-identifier, `_{uuid}` (ADR-0021). */
+export function controlIdKeys(control: Control): string[] {
+  const altId = getControlAltIdentifier(control);
+  return [control.id, ...(altId ? [normalizeControlIdKey(`_${altId}`)] : [])];
+}
+
 export interface ResolvedControl {
   control: Control;
   catalogUuid: string;
@@ -66,13 +72,7 @@ export function indexControls(controls: Control[]): Map<string, Control> {
 export function indexCatalogControls(catalog: Partial<Catalog>): Map<string, Control> {
   const index = new Map<string, Control>();
   const add = (c: Control) => {
-    if (!index.has(c.id)) index.set(c.id, c);
-    // ADR-0021: also index by the `_{uuid}` alt-identifier form, when the control carries one.
-    const altId = getControlAltIdentifier(c);
-    if (altId) {
-      const key = normalizeControlIdKey(`_${altId}`);
-      if (!index.has(key)) index.set(key, c);
-    }
+    for (const key of controlIdKeys(c)) if (!index.has(key)) index.set(key, c);
   };
   walkControls(catalog.controls, add);
   walkGroups(catalog.groups, add);

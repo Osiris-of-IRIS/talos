@@ -1,6 +1,6 @@
 # ADR-0035: Risk Coverage — Per-SSP Threat/Control Aggregation & Threat Catalog Loader
 
-- **Status:** Approved — amended by ADR-0097 (attributes read by `controlAttributes.ts`), §4a added 2026-12-24 (table by threat)
+- **Status:** Approved — amended by ADR-0097 (attributes read by `controlAttributes.ts`), §4a/§4b added 2026-12-24 (table by threat, its SSPs)
 - **Date:** 2026-07-12
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0035 (references ADR-0004, ADR-0005, ADR-0023, ADR-0026, ADR-0034)
@@ -82,6 +82,13 @@ A second collapsed table lists every threat with the number of its controls, how
 catalog that has such controls. The link opens the catalog's controls filtered by that threat (ADR-0097 §10). The threats most SSPs
 leave uncovered come first, those no control names last. It replaces neither the average nor the table by SSP: which SSP lacks what is
 still answered there. A withdrawn control is not counted here, though the catalog page lists it.
+
+### 4b. From a number to its SSPs (amended 2026-12-24, v0.54.0, PO)
+
+A number in the table by threat lists its SSPs. Each leads to that SSP's controls against the threat (ADR-0097 §10a).
+
+**Corrected with it:** an SSP may name a control by its alt-identifier (`_{uuid}`, ADR-0021). §2 compared ids as written, so such a
+control counted as not implemented; coverage was too low. Both forms count now.
 
 ## Consequences
 

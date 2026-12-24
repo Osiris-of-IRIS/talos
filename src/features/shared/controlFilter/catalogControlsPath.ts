@@ -1,6 +1,8 @@
-// Where a catalog shows its controls narrowed by BSI's attributes (ADR-0097 §10).
+// Where a catalog or an SSP shows its controls narrowed by BSI's attributes (ADR-0097 §10, §10a).
 import { withAttributeFilter, type AttributeFilter } from '@/models/controlAttributes';
 
-export function catalogControlsPath(catalogUuid: string, chosen: AttributeFilter['chosen']): string {
-  return `/catalogs/${catalogUuid}?${withAttributeFilter(new URLSearchParams({ tab: 'controls' }), { chosen, includeUnassigned: false })}`;
-}
+const path = (page: string, tab: string, chosen: AttributeFilter['chosen']) =>
+  `${page}?${withAttributeFilter(new URLSearchParams({ tab }), { chosen, includeUnassigned: false })}`;
+
+export const catalogControlsPath = (uuid: string, chosen: AttributeFilter['chosen']): string => path(`/catalogs/${uuid}`, 'controls', chosen);
+export const sspControlsPath = (uuid: string, chosen: AttributeFilter['chosen']): string => path(`/ssps/${uuid}`, 'control-implementation', chosen);

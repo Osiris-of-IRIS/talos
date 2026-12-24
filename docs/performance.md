@@ -26,6 +26,11 @@ Decision IDs: ADR-0002, ADR-0074.
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
 
+## Release 0.54.0 (ADR-0016 §4, 2026-12-24)
+- Tooltips built on demand, 1,000 controls in the tab "Controls", production build, Chromium: 41,278 → **8,280** elements, opens in about 100 → **48 ms**,
+  "Reset filters" 105 → **49 ms** (medians of 7, two rounds; a smaller catalog and another machine than below, so compare within a line only).
+- Excluded prerequisites of 1,000 controls < 0.2 s (TEST-PREREQ-01).
+
 ## Release 0.53.0 (ADR-0097 §10–§12, ADR-0035 §4a, 2026-12-24)
 - Lists of 1,014 controls, **production build**, Chromium: checklist opens in 212 → **165 ms**, "Reset filters" 136 → **90 ms**, the tab "Controls" of
   the catalog 212 → **160 ms**. The figures of 0.52.0 below are of the dev build, which needs about three times as long.

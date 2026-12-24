@@ -20,7 +20,7 @@ the order decisions were made.
 | [ADR-0013](adr/ADR-0013-entity-search-widget.md) | Shared Entity-Search Widget | Approved | ADR-0013 |
 | [ADR-0014](adr/ADR-0014-import-component-definition.md) | Import-Component-Definition Composition | Approved | ADR-0014 |
 | [ADR-0015](adr/ADR-0015-back-matter-resources.md) | Back-Matter Resource Management & Embedded-File Limits | Approved | ADR-0015 |
-| [ADR-0016](adr/ADR-0016-control-display-helper.md) | Reusable Control-Display Helper | Approved — amended 2026-12-12 by the PO (label rule: class-less OSCAL `label` first; `<ControlRef>` shows the label, id on hover) and 2026-12-19 (one rule for controls and groups, BSI-namespace labels); §2/§3 amended by ADR-0051 (full statements, param precedence) | ADR-0016 |
+| [ADR-0016](adr/ADR-0016-control-display-helper.md) | Reusable Control-Display Helper | Approved — amended 2026-12-12 by the PO (label rule: class-less OSCAL `label` first; `<ControlRef>` shows the label, id on hover) and 2026-12-19 (one rule for controls and groups, BSI-namespace labels); §2/§3 amended by ADR-0051 (full statements, param precedence); §4 amended 2026-12-24 (tooltip on demand) | ADR-0016 |
 | [ADR-0017](adr/ADR-0017-authoring-scope-phase1.md) | Authoring Scope & Cross-Artifact Reference-Picking (Phase 1) | Approved | ADR-0017 |
 | [ADR-0018](adr/ADR-0018-test-harness-scope.md) | Test-Harness Scope (Python contract & traceability checker) | Approved — amended by ADR-0040 (schema-snapshot check, invalid golden fixtures) | ADR-0018 |
 | [ADR-0019](adr/ADR-0019-mandatory-creator-identity.md) | Mandatory Creator Identity (name + email), enforced at export | Approved — amended by ADR-0040 and by the PO on 2026-12-05/06 (a missing creator is a warning: listed, never non-compliant, never blocks an input or a download) | ADR-0019 |
@@ -39,7 +39,7 @@ the order decisions were made.
 | [ADR-0032](adr/ADR-0032-profile-tailoring.md) | OSCAL Profile CRUD, Tailoring Model & the Profile Creation Assistant | Approved — §1/§5/§6 amended by ADR-0047 (merge groups and alters editable); §5 amended by ADR-0050 (modify applied at resolution); §3/§4 amended by ADR-0097 (filter by BSI attributes) | ADR-0032 |
 | [ADR-0033](adr/ADR-0033-global-default-creator-settings.md) | Global Default Creator Identity & Settings Page | Approved — amended by ADR-0041 (stored in the versioned user settings) | ADR-0033 |
 | [ADR-0034](adr/ADR-0034-management-dashboard-control-coverage.md) | Management Dashboard — Page Shell, Charting Dependency & Control Coverage Aggregation | Approved — amended by ADR-0044 (Control Coverage reads the native `implementation-status`); amended by ADR-0055 (removed and withdrawn controls are not counted) | ADR-0034 |
-| [ADR-0035](adr/ADR-0035-risk-coverage.md) | Risk Coverage — Per-SSP Threat/Control Aggregation & Threat Catalog Loader | Approved — amended by ADR-0055 (withdrawn controls ignored), ADR-0097 (one reader); §4a: table by threat | ADR-0035 |
+| [ADR-0035](adr/ADR-0035-risk-coverage.md) | Risk Coverage — Per-SSP Threat/Control Aggregation & Threat Catalog Loader | Approved — amended by ADR-0055 (withdrawn controls ignored), ADR-0097 (one reader); §4a/§4b: table by threat, its SSPs | ADR-0035 |
 | [ADR-0036](adr/ADR-0036-component-definition-assistant.md) | Component-Definition Creation Assistant (Single Component) | Approved — amended by ADR-0086 | ADR-0036 |
 | [ADR-0037](adr/ADR-0037-ssp-groups-apply-to-propagation.md) | SSP Groups & "Apply to..." Change Propagation | Approved — amended by ADR-0044 (namespaced `groups` prop; Apply-to copies the native status with remarks) and 2026-12-12 by the PO (skip reasons are codes, localized, naming the control by its label); amended by ADR-0063 | ADR-0037 |
 | [ADR-0038](adr/ADR-0038-profile-detail-control-filter.md) | Profile Detail Page Control Text Filter | Approved — amended by ADR-0097 (filter by BSI attributes) | ADR-0038 |
@@ -82,8 +82,8 @@ the order decisions were made.
 | [ADR-0075](adr/ADR-0075-starchart.md) | Starchart — Catalogs, Profiles and Mappings as a Night Sky | Approved — amends ADR-0071, ADR-0073; amended by ADR-0080 (entry points, colours of clusters) | ADR-0075 |
 | [ADR-0076](adr/ADR-0076-dashboard-ring.md) | The Guardian's Watch — a Ring of All SSPs on Top of the Dashboard | Approved — amends ADR-0034, ADR-0060; amended by ADR-0081, ADR-0096 | ADR-0076 |
 | [ADR-0077](adr/ADR-0077-one-list-design.md) | One Design for All Document Lists | Approved — amends ADR-0010, ADR-0027; amended by ADR-0079 (filter by SSP) | ADR-0077 |
-| [ADR-0078](adr/ADR-0078-ssp-page-state-first.md) | SSP Page — the State First | Approved — amends ADR-0011, ADR-0046, ADR-0047, ADR-0063; amended by ADR-0079 (links to the filtered lists) | ADR-0078 |
-| [ADR-0079](adr/ADR-0079-one-count-ssp-filter-stackable-tables.md) | One Count of Applicable Controls, Lists of One SSP, Tables That Fit a Phone | Approved — amends ADR-0060, ADR-0077, ADR-0078 | ADR-0079 |
+| [ADR-0078](adr/ADR-0078-ssp-page-state-first.md) | SSP Page — the State First | Approved — amends ADR-0011, ADR-0046, ADR-0047, ADR-0063; amended by ADR-0079 (links to the filtered lists), ADR-0097 (filter by BSI's attributes) | ADR-0078 |
+| [ADR-0079](adr/ADR-0079-one-count-ssp-filter-stackable-tables.md) | One Count of Applicable Controls, Lists of One SSP, Tables That Fit a Phone | Approved — amends ADR-0060, ADR-0077, ADR-0078; §5 dashboard tables (v0.54.0) | ADR-0079 |
 | [ADR-0080](adr/ADR-0080-catalog-star-clusters-practices.md) | Star Clusters on the Catalog Page, and the Colours of BSI's Practices | Approved — amends ADR-0010, ADR-0039, ADR-0047, ADR-0075 | ADR-0080 |
 | [ADR-0081](adr/ADR-0081-homepage-workflow-and-environment.md) | The Homepage — the Workflow, the State, and an Environment That Loads as a Whole | Approved — amends ADR-0006, ADR-0029, ADR-0041, ADR-0063, ADR-0066, ADR-0076; amended by ADR-0082, ADR-0083, ADR-0084 | ADR-0081 |
 | [ADR-0082](adr/ADR-0082-icons-forms-sidebar.md) | One Icon Set, One Form Field, and a Sidebar That Makes Room | Approved — amends ADR-0011, ADR-0029, ADR-0081 | ADR-0082 |
@@ -101,7 +101,7 @@ the order decisions were made.
 | [ADR-0094](adr/ADR-0094-keep-data.md) | Asking the Browser to Keep the Workspace | Approved — amends ADR-0004 | ADR-0094 |
 | [ADR-0095](adr/ADR-0095-messages-with-codes.md) | Messages Have Codes, the Language Files Have the Words | Approved — amends ADR-0012, ADR-0026, ADR-0053, ADR-0056 | ADR-0095 |
 | [ADR-0096](adr/ADR-0096-leaving-a-page.md) | Leaving a Page — Unsaved Input and the Keyboard Focus | Approved — amends ADR-0002, ADR-0049, ADR-0076 | ADR-0096 |
-| [ADR-0097](adr/ADR-0097-filter-by-bsi-attributes.md) | Tailoring by BSI's Attributes | Approved — amends ADR-0032, ADR-0035, ADR-0038; §10–§12 (read pages, prerequisites, long lists) added in v0.53.0 | ADR-0097 |
+| [ADR-0097](adr/ADR-0097-filter-by-bsi-attributes.md) | Tailoring by BSI's Attributes | Approved — amends ADR-0032, ADR-0035, ADR-0038, ADR-0078; §10–§12 (read pages, prerequisites, long lists) added in v0.53.0, §10a/§13 (SSP, excluded controls) in v0.54.0 | ADR-0097 |
 
 ## Notes
 

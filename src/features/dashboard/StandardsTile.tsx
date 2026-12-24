@@ -1,5 +1,5 @@
 // Dashboard section "Compliance with other standards": one line per mapping over all SSPs, details on the mapping's
-// Coverage tab. Decision IDs: ADR-0073 §4, ADR-0034.
+// Coverage tab. Decision IDs: ADR-0073 §4, ADR-0034, ADR-0079.
 import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import type { CatalogIndex } from '@/data/catalogResolution';
@@ -7,6 +7,7 @@ import type { StoredArtifact } from '@/data/db';
 import { mappingNames } from '@/data/mappingRelations';
 import { levelKey } from '@/features/mappings/coverageLabels';
 import { computeCoverage, controlStatuses, COVERAGE_LEVELS } from '@/features/mappings/mappingCoverage';
+import { StackCell, StackRow, StackableTable } from '@/features/shared/StackableTable';
 import { useMappingsStore } from '@/features/mappings/store';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import { useI18n } from '@/shared/i18n';
@@ -44,30 +45,23 @@ export function StandardsTile({ ssps, index }: Props) {
         </p>
       )}
       {rows.length > 0 && (
-        <table>
-          <thead>
-            <tr>
-              <th>{t('landing_feature_mappings')}</th>
-              <th>{t('coverage_mapped')}</th>
+        <StackableTable
+          compact="named"
+          testId="dashboard-standards-table"
+          columns={[t('landing_feature_mappings'), t('coverage_mapped'), ...COVERAGE_LEVELS.map((l) => t(levelKey(l)))]}
+        >
+          {rows.map((r) => (
+            <StackRow key={r.uuid} data-testid={`dashboard-standards-row-${r.uuid}`}>
+              <StackCell label={t('landing_feature_mappings')}>
+                <Link to={`/mappings/${r.uuid}?tab=coverage`}>{r.name}</Link>
+              </StackCell>
+              <StackCell label={t('coverage_mapped')}>{r.mapped}</StackCell>
               {COVERAGE_LEVELS.map((l) => (
-                <th key={l}>{t(levelKey(l))}</th>
+                <StackCell key={l} label={t(levelKey(l))}>{r.counts[l]}</StackCell>
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.uuid} data-testid={`dashboard-standards-row-${r.uuid}`}>
-                <td>
-                  <Link to={`/mappings/${r.uuid}?tab=coverage`}>{r.name}</Link>
-                </td>
-                <td>{r.mapped}</td>
-                {COVERAGE_LEVELS.map((l) => (
-                  <td key={l}>{r.counts[l]}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+            </StackRow>
+          ))}
+        </StackableTable>
       )}
     </section>
   );
