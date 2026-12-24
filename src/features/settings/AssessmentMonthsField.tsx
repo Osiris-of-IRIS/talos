@@ -1,7 +1,7 @@
 // "An assessment counts as current for N months" (ADR-0060, PO Q5 2026-12-20): a dropdown with
 // 1, 3, 6, 12 and "other …"; other opens a number field for any whole number from 1 to 120.
 // An invalid number is shown as such and not saved. Decision IDs: ADR-0060, ADR-0041.
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useI18n } from '@/shared/i18n';
 import {
   ASSESSMENT_MONTHS_MAX,
@@ -19,12 +19,15 @@ export function AssessmentMonthsField({
   value,
   disabled,
   onChange,
+  'aria-describedby': describedBy,
 }: {
   value: number;
   disabled?: boolean;
   onChange: (months: number) => void;
+  'aria-describedby'?: string;
 }) {
   const { t } = useI18n();
+  const problem = useId();
   const [other, setOther] = useState(!isPreset(value));
   const [text, setText] = useState(String(value));
   useEffect(() => {
@@ -41,6 +44,7 @@ export function AssessmentMonthsField({
           data-testid="settings-assessment-months-select"
           value={other ? 'other' : String(value)}
           disabled={disabled}
+          aria-describedby={describedBy}
           onChange={(e) => {
             if (e.target.value === 'other') {
               setOther(true);
@@ -68,6 +72,7 @@ export function AssessmentMonthsField({
             data-testid="settings-assessment-months-input"
             aria-label={t('settings_field_assessment_currentForMonths')}
             aria-invalid={!typedValid}
+            aria-describedby={typedValid ? describedBy : problem}
             value={text}
             disabled={disabled}
             onChange={(e) => {
@@ -78,7 +83,7 @@ export function AssessmentMonthsField({
           />{' '}
           {t('settings_assessment_months_unit')}
           {!typedValid && (
-            <small role="alert" data-testid="settings-assessment-months-invalid">
+            <small id={problem} role="alert" data-testid="settings-assessment-months-invalid">
               {' '}
               <Icon name="warning" />{' '}
               {t('settings_problem_range', {

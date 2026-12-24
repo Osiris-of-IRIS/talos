@@ -3,7 +3,7 @@
 Engineering conventions for TALOS. Decision IDs referenced inline.
 
 ## Language & structure
-- **TypeScript strict**; React 18 function components + hooks.
+- **TypeScript strict**; React 19 function components + hooks.
 - Directory layout: `src/app` (shell/router/landing), `src/features/<feature>`, `src/shared`,
   `src/models`, `src/data`, `src/stores`, `src/locales`, `public`.
 - One artifact type = one feature folder; each reuses the shared metadata/back-matter editors
@@ -118,7 +118,8 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
 - **Relations of assets** only through `relatedIds` and `withRelation`; what kind of thing an asset is: `kindResolver` `[ADR-0091]`.
 - **Implementation status:** shown with `<StatusLabel>`, coloured with `STATUS_LOOK`; a control as a whole has `controlStatus()` `[ADR-0078]`.
 - **Icons:** `<Icon name>`, alone on a button `<IconButton icon label>`; never an emoji. Which one, and how to add one from Lucide: `[ADR-0011]`.
-- **Form fields:** `<Field label hint>` (`composite` around a `<MarkupEditor>`), files `<FileField>`; a control of our own passes `aria-describedby` on; `fields` puts them side by side,
+- **Form fields:** `<Field label hint>` (`composite` around a `<MarkupEditor>`), files `<FileField>`; a control of our own passes `aria-describedby` on. A hint outside `<Field>` has an
+  id, and its control or group names it in `aria-describedby`; `fields` puts them side by side,
   `fields fields--bar` is a row with its button `[ADR-0082]`.
   In a form with required fields the others are `optional` and the button's description names what is missing `[ADR-0086]`.
 - Colors/tokens per `[ADR-0010]`; status signs and arrows are text `[ADR-0078]`. Theme via `data-theme`, never `@media (prefers-color-scheme)`.

@@ -1,5 +1,5 @@
 // Connect AI clients and tools: the companion, and Ollama straight from the page (ADR-0092). Decision IDs: ADR-0092, ADR-0085.
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { isNewerRelease } from '@/data/releaseCheck';
 import { FaqHint } from '@/features/faq/FaqHint';
@@ -54,12 +54,13 @@ function Download() {
 /** From the download to the code. `short`: it is there already and only has to be started. */
 function Steps({ short }: { short: boolean }) {
   const { t } = useI18n();
+  const hint = useId();
   const [detected] = useState(() => detectSystem(navigator));
   const [system, setSystem] = useState(detected);
   return (
     <>
       {!detected && <p data-testid="automation-no-computer">{t('auto_system_unknown')}</p>}
-      <fieldset>
+      <fieldset aria-describedby={hint}>
         <legend>{t('auto_system')}</legend>
         {SYSTEMS.map((s) => (
           <label key={s} className="automation-system">
@@ -67,7 +68,7 @@ function Steps({ short }: { short: boolean }) {
           </label>
         ))}
         <br />
-        <small>{t('auto_system_hint')}</small>
+        <small id={hint}>{t('auto_system_hint')}</small>
       </fieldset>
       <ol>
         {!short && (

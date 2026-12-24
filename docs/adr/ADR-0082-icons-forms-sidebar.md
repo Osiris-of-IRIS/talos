@@ -21,6 +21,8 @@ One set of line icons replaces the emoji. Which ones, the rules and how to add o
 `<Field>`: label above, hint below and connected to the control. Short fields stand side by side where there is room, on a
 phone below each other. *(engineering)* The text editor is a `composite` field: a `<label>` around it pressed its first button,
 so a click on "Remarks" made the text bold.
+Where a hint stands elsewhere (a checkbox, a group, a button that waits for something), it is connected with `aria-describedby`
+(PO, 2026-12-24).
 
 ### 3. File fields *(engineering)*
 `<FileField>`: a button in the language of the app, the name of the file, drop, remove. A dropped file of another kind is refused.
@@ -37,5 +39,5 @@ matter, ADR-0029).
 **Negative:** forms are taller than before.
 
 ## Tests
-TEST-ICON-01 (icons, source guard), TEST-FIELD-01 (fields), TEST-SIDEBAR-01, TEST-POLISH-E2E-01 (drawing, alignment, keyboard,
+TEST-ICON-01 (icons, source guard), TEST-FIELD-01 (fields), TEST-FIELD-02 (hints outside `<Field>`), TEST-SIDEBAR-01, TEST-POLISH-E2E-01 (drawing, alignment, keyboard,
 rail, phone).

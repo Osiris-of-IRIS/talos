@@ -1,13 +1,14 @@
 /**
  * The ring on top of the dashboard (ADR-0076): segments are links with a spoken name, hatched part, marks of different
  * shape, figures, opening a group and going back, names list, export menu, nothing without SSPs, and no figures before all is loaded.
- * Opening a group by keyboard keeps the focus in the ring; long names are shortened in the middle.
+ * Opening a group by keyboard keeps the focus in the ring, also with "back" and "forward" of the browser; long names are
+ * shortened in the middle, and keep the part that differs.
  * Covers TEST-DASH-10.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { IDBFactory } from 'fake-indexeddb';
 import { _resetDbForTests } from '@/data/db';
 import { ArtifactRepository } from '@/data/artifactRepository';
@@ -26,7 +27,9 @@ beforeEach(() => {
   _resetDbForTests();
 });
 
+let browser: ReturnType<typeof useNavigate>;
 function Address() {
+  browser = useNavigate();
   const { pathname, search } = useLocation();
   return <output data-testid="address">{pathname + search}</output>;
 }
@@ -172,6 +175,42 @@ describe('Dashboard ring', () => {
       expect(link(/^Servers/)).toHaveFocus();
     });
 
+    const go = (steps: number) => act(async () => void (await browser(steps)));
+
+    it('"back" and "forward" of the browser: to the group one came from, or into the group', async () => {
+      press(link(/^Servers/));
+      press(link(/^Web/));
+      await go(-1);
+      expect(link(/^Web/)).toHaveFocus(); // not "Mail", the first one
+      await go(-1);
+      expect(link(/^Servers/)).toHaveFocus();
+      await go(1);
+      expect(link(/^Mail/)).toHaveFocus();
+    });
+
+    it('"back" with the focus on the link to all, which goes with the ring', async () => {
+      press(link(/^Servers/));
+      act(() => screen.getByTestId('ring-all').focus());
+      await go(-1);
+      expect(link(/^Servers/)).toHaveFocus();
+    });
+
+    it('"back" leaves the focus alone when it was not in the part that went', async () => {
+      const user = userEvent.setup();
+      await user.click(link(/^Servers/));
+      await go(-1);
+      expect(document.body).toHaveFocus();
+      press(link(/^Servers/));
+      act(() => (document.activeElement as HTMLElement).blur());
+      await go(-1);
+      expect(document.body).toHaveFocus();
+      press(link(/^Servers/));
+      const outside = screen.getByTestId('ring-export-toggle');
+      act(() => outside.focus());
+      await go(-1);
+      expect(outside).toHaveFocus();
+    });
+
     it('by mouse: the middle keeps the figures of all', async () => {
       const user = userEvent.setup();
       await user.click(link(/^Servers/));
@@ -187,6 +226,17 @@ describe('Dashboard ring', () => {
     renderPage();
     const names = [...(await screen.findByTestId('ring')).querySelectorAll('.ring-title')].map((e) => e.textContent);
     expect(names).toEqual(['Webserver…ion Nr. 1', 'Webserver…ion Nr. 2']);
+  });
+
+  it('names that differ only in the middle keep that part, also in the middle of the ring', async () => {
+    await seedSsp('a', 'Webserver Produktion Nord Rechenzentrum', ['planned']);
+    await seedSsp('b', 'Webserver Produktion West Rechenzentrum', ['planned']);
+    renderPage();
+    const ring = await screen.findByTestId('ring');
+    const names = [...ring.querySelectorAll('.ring-title')].map((e) => e.textContent);
+    expect(names).toEqual(['Webserv…Nord…zentrum', 'Webserv…West…zentrum']);
+    act(() => within(ring).getAllByRole('link')[1]!.focus());
+    expect(screen.getByTestId('ring-middle')).toHaveTextContent('…West…');
   });
 
   it('the ones that do not fit are one segment that is no link', async () => {

@@ -26,6 +26,9 @@ Decision IDs: ADR-0002, ADR-0074.
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
 
+## Release 0.49.0 (2026-12-24)
+- No new dependency. Names of the ring are compared only where they would look the same; at most 24 of them.
+
 ## Release 0.48.0 (ADR-0092, 2026-12-23)
 - The tab "Automation" is a lazy chunk of its own, so the settings open as fast as before.
 

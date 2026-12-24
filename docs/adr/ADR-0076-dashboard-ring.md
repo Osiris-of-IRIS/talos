@@ -33,9 +33,9 @@ would remain, its content is shown instead.
 - **SVG**, not the canvas of the starchart: with at most 24 segments every one can be a real link with a spoken name, and
   the colours are the CSS tokens. No chart library, so other pages can use `src/shared/ring/` without loading Recharts.
 - **Names** stand in two columns beside the ring. Where there is little room they are a list below it.
-  A long name is shortened in the middle (PO, 2026-12-23), as names that start alike differ at the end. Names that differ only
-  in the middle can still look the same; the whole name is said, and shown as tooltip. The starchart keeps shortening at the
-  end: its long names are sentences.
+  A long name is shortened in the middle (PO, 2026-12-23), as names that start alike differ at the end. Names that would then
+  look the same keep the part that differs (PO, 2026-12-24): "Webserv…Nord…zentrum". The whole name is said, and shown as
+  tooltip. The starchart keeps shortening at the end: its long names are sentences.
 
 ### 4. Movement (PO: fills once, then one light circles it)
 *(engineering)* The light makes three rounds, as Talos did around Crete, and rests: movement that never ends would need a
@@ -48,7 +48,9 @@ always with names and figures.
 ### 6. Focus after opening a group (PO, 2026-12-23)
 The ring is replaced, and the focus went to the top of the page. Opened by keyboard, the focus now goes to the first segment; on the
 way back to the group one came from, or the one around it. *(engineering)* Only by keyboard: a segment in focus shows its own
-figure in the middle, and after a click with the mouse that should stay the figure of all. "Back" of the browser is not covered.
+figure in the middle, and after a click with the mouse that should stay the figure of all. "Back" and "forward" of the browser
+(PO, 2026-12-24) do the same, if the focus was in the part that went with the old ring. Coming back from the page of an SSP is not
+covered: no page of TALOS remembers its focus.
 
 ## Consequences
 

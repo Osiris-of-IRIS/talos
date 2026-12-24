@@ -1,7 +1,7 @@
 // Dashboard section "At a glance" (ADR-0076): the ring of all SSPs or SSP groups with four figures, and its PNG export.
 // The opened group is in the address. Decision IDs: ADR-0076, ADR-0037.
 import { useLayoutEffect, useMemo, useRef, type MouseEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigationType, useSearchParams } from 'react-router-dom';
 import { downloadBlob } from '@/data/fileIo';
 import type { StoredArtifact } from '@/data/db';
 import { ancestorGroups } from '@/data/sspGroupHierarchy';
@@ -42,19 +42,28 @@ export function RingTile({ ssps, groups, coverage, assessment }: Props) {
   const numbers = ringNumbers(figures, t);
 
   // Another group is another ring: without help a keyboard would start again at the top of the page (ADR-0076 §6).
-  const comingFrom = useRef<readonly string[] | null>(null);
+  const byKeyboard = useRef(false);
+  const focused = useRef<Element | null>(null);
+  const before = useRef(scope?.id);
+  const byHistory = useNavigationType() === 'POP';
   const noteKeyboard = (event: MouseEvent) => {
-    const link = (event.target as Element).closest('a');
     // A click without a count comes from the keyboard or a screen reader. A new tab leaves this ring as it is.
-    if (!link || event.detail > 0 || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    comingFrom.current = scope && link.dataset.testid === 'ring-all' ? [scope.id, ...ancestorGroups(scope.id, groups)] : [];
+    if (!(event.target as Element).closest('a') || event.detail > 0 || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    byKeyboard.current = true;
   };
   useLayoutEffect(() => {
-    if (!comingFrom.current) return;
+    const left = before.current;
+    // "Back" and "forward" are no clicks: they take the focus only if it went with the old ring.
+    const lost = byHistory && focused.current?.isConnected === false;
+    const move = left !== scope?.id && (byKeyboard.current || lost);
+    before.current = scope?.id;
+    byKeyboard.current = false;
+    focused.current = null;
+    if (!move) return;
+    const from = left ? [left, ...ancestorGroups(left, groups)] : [];
     const links = [...(ring.current?.querySelectorAll<SVGAElement>('a[data-segment]') ?? [])];
-    const left = links.find((l) => comingFrom.current!.includes(l.dataset.segment!));
-    comingFrom.current = null;
-    (left ?? links[0])?.focus();
+    (links.find((l) => from.includes(l.dataset.segment!)) ?? links[0])?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when another ring is shown
   }, [scope?.id]);
 
   const exportPng = async (background: PngBackground) => {
@@ -70,7 +79,7 @@ export function RingTile({ ssps, groups, coverage, assessment }: Props) {
   };
 
   return (
-    <section className="ring-frame" data-testid="dashboard-ring" onClick={noteKeyboard}>
+    <section className="ring-frame" data-testid="dashboard-ring" onClick={noteKeyboard} onFocus={(e) => (focused.current = e.target)} onBlur={() => (focused.current = null)}>
       <h2>{t('dashboard_ring_heading')}</h2>
       <p>{t(segments.some((s) => s.kind === 'group') ? 'dashboard_ring_desc_groups' : 'dashboard_ring_desc')}</p>
       <div className="ring-bar">

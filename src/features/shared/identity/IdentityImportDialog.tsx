@@ -1,5 +1,6 @@
 // The ADR-0043 identity dialog (see useIdentityResolver.tsx), with the ADR-0055 update preview.
 // Decision IDs: ADR-0043, ADR-0055, ADR-0012, ADR-0022.
+import { useId } from 'react';
 import { Modal } from '@/shared/Modal';
 import { useI18n } from '@/shared/i18n';
 import { UpdatePreview } from './UpdatePreview';
@@ -14,6 +15,7 @@ export function IdentityImportDialog({
   onChoose: (c: IdentityChoice) => void;
 }) {
   const { t } = useI18n();
+  const hints = useId();
   const unknown = t('identity_unknown');
   const v = (d: IdentityPromptDoc) => ({
     title: d.title,
@@ -76,20 +78,22 @@ export function IdentityImportDialog({
             autoFocus
             onClick={() => onChoose('update')}
             data-testid="identity-update"
+            aria-describedby={`${hints}-update`}
           >
             <strong>{t('identity_dialog_update')}</strong>
           </button>{' '}
-          <small>{t('identity_dialog_update_hint')}</small>
+          <small id={`${hints}-update`}>{t('identity_dialog_update_hint')}</small>
         </p>
         <p>
           <button
             type="button"
             onClick={() => onChoose('keep-both')}
             data-testid="identity-keep-both"
+            aria-describedby={`${hints}-keep-both`}
           >
             {t('identity_dialog_keep_both')}
           </button>{' '}
-          <small>{t('identity_dialog_keep_both_hint')}</small>
+          <small id={`${hints}-keep-both`}>{t('identity_dialog_keep_both_hint')}</small>
         </p>
         <p>
           <button type="button" onClick={cancel} data-testid="identity-cancel">

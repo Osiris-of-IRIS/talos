@@ -1,4 +1,5 @@
 // What programs may read: nothing at first, then the SSPs the user chooses, or everything (ADR-0092). Decision IDs: ADR-0092.
+import { useId } from 'react';
 import { FaqHint } from '@/features/faq/FaqHint';
 import { useWorkspaceSsps } from '@/features/shared/useWorkspaceSsps';
 import { useI18n } from '@/shared/i18n';
@@ -6,6 +7,7 @@ import { setSharing, useAutomation } from './store';
 
 export function SharingChoice() {
   const { t } = useI18n();
+  const hint = useId();
   const ssps = useWorkspaceSsps();
   const sharing = useAutomation((s) => s.sharing);
   const toggle = (uuid: string, on: boolean) => {
@@ -23,7 +25,7 @@ export function SharingChoice() {
           <input type="radio" name="sharing" data-testid="sharing-some" checked={!sharing.all} onChange={() => void setSharing({ ...sharing, all: false })} /> {t('auto_sharing_some')}
         </label>
       </p>
-      <fieldset disabled={sharing.all}>
+      <fieldset disabled={sharing.all} aria-describedby={hint}>
         <legend>{t('auto_sharing_legend')}</legend>
         {ssps.length === 0 && <p>{t('auto_sharing_no_ssp')}</p>}
         {[...ssps]
@@ -36,7 +38,7 @@ export function SharingChoice() {
             </p>
           ))}
         <p>
-          <small>{t('auto_sharing_belongs')}</small>
+          <small id={hint}>{t('auto_sharing_belongs')}</small>
         </p>
       </fieldset>
       <p>

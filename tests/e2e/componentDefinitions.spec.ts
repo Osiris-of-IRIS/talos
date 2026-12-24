@@ -1,5 +1,6 @@
 /**
- * E2E: component-definition major flow — upload → list → detail → download.
+ * E2E: component-definition major flow — upload → list → detail → download; the assistant names what is missing and creates
+ * a complete document (ADR-0086).
  * Decision IDs: ADR-0001, ADR-0004 (feature IMPL-001, TEST-CDEF-02).
  */
 import { test, expect } from '@playwright/test';
@@ -9,6 +10,7 @@ import { useEnglishUi } from './i18nHelpers';
 const fixture = fileURLToPath(
   new URL('../data/component-definition-minimal.json', import.meta.url),
 );
+const catalog = fileURLToPath(new URL('../data/catalog-minimal.json', import.meta.url));
 
 test('upload a component-definition, see it listed, open its detail', async ({ page }) => {
   await page.goto('/#/component-definitions');
@@ -33,6 +35,28 @@ test('upload a component-definition, see it listed, open its detail', async ({ p
   // Components are collapsed by default (item 3) — expand to see requirements.
   await page.getByTestId('compdef-component-summary').click();
   await expect(page.getByTestId('compdef-requirement')).toContainText('IA-5');
+});
+
+test('the assistant says what is missing until the component-definition is complete', async ({ page }) => {
+  await page.goto('/#/catalogs');
+  await useEnglishUi(page);
+  await page.getByTestId('catalog-upload-input').setInputFiles(catalog);
+  await expect(page.getByTestId('catalog-item')).toHaveCount(1);
+  await page.goto('/#/component-definitions/assistant');
+  const missing = page.getByTestId('cdefa-missing');
+  await expect(missing).toContainText('Component title, Description, Remarks, Source');
+  await expect(page.getByTestId('cdefa-no-creator')).toBeVisible();
+  await page.getByTestId('cdefa-component-title').fill('Firewall');
+  await page.getByTestId('cdefa-component-description-textarea').fill('A perimeter firewall.');
+  await page.getByTestId('cdefa-remarks-textarea').fill('For all sites.');
+  await expect(missing).toHaveText(/: Source$/);
+  await expect(page.getByTestId('cdefa-create')).toBeDisabled();
+  await page.getByTestId('cdefa-source-picker-input').fill('BSI');
+  await page.getByTestId('es-result').first().click();
+  await expect(missing).toHaveCount(0);
+  await page.getByTestId('cdefa-create').click();
+  await expect(page.getByTestId('compdef-detail')).toBeVisible();
+  await expect(page.getByText('For all sites.')).toBeVisible();
 });
 
 test('landing page links to component-definitions', async ({ page }) => {

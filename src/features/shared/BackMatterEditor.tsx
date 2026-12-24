@@ -1,5 +1,5 @@
 // Reusable back-matter (resources) editor. Decision IDs: ADR-0003, ADR-0015, ADR-0012.
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import {
   addFileResource,
   ensureUrlResource,
@@ -26,6 +26,7 @@ export function BackMatterEditor<T extends OscalArtifact>({
 }: Props<T>) {
   const { t } = useI18n();
   const { showToast } = useToast();
+  const sizeId = useId();
   const [url, setUrl] = useState('');
   const [title, setTitle] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
@@ -106,11 +107,11 @@ export function BackMatterEditor<T extends OscalArtifact>({
       </div>
 
       <div>
-        <button type="button" onClick={() => fileInput.current?.click()}>
+        <button type="button" aria-describedby={sizeId} onClick={() => fileInput.current?.click()}>
           <Icon name="file" /> {t('bm_embed_file')}
         </button>
         <input ref={fileInput} type="file" hidden data-testid="bm-file-input" onChange={onFile} />
-        <small> {t('bm_max_size', { mib: (maxEmbeddedFileBytes / (1024 * 1024)).toFixed(0) })}</small>
+        <small id={sizeId}> {t('bm_max_size', { mib: (maxEmbeddedFileBytes / (1024 * 1024)).toFixed(0) })}</small>
       </div>
 
     </fieldset>

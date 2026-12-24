@@ -177,6 +177,8 @@ describe('AssetsListPage — load example environment', () => {
     await user.click(await readyButton());
     const dialog = await screen.findByTestId('assets-example-dialog');
     expect(within(dialog).getByText(/1 assets and 1 asset types/)).toBeInTheDocument();
+    // What each button does is said with it (ADR-0082 §2).
+    for (const id of ['assets-example-merge', 'assets-example-replace']) expect(within(dialog).getByTestId(id)).toHaveAccessibleDescription(/\w/);
 
     await user.click(within(dialog).getByTestId('assets-example-cancel'));
     expect(screen.queryByTestId('assets-example-dialog')).not.toBeInTheDocument();

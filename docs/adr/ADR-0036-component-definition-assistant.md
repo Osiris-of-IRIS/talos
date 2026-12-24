@@ -1,6 +1,6 @@
 # ADR-0036: Component-Definition Creation Assistant (Single Component)
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0086 §6 (required fields; the remarks are asked for)
 - **Date:** 2026-07-13
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0036 (references ADR-0003, ADR-0011, ADR-0013, ADR-0016, ADR-0021,

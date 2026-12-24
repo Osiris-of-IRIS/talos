@@ -1,6 +1,6 @@
 // The switches for browser notifications (ADR-0090). The browser is asked when the first one is switched on, never before.
 // Decision IDs: ADR-0090, ADR-0041.
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { NotificationSettings as Value } from '@/models/userSettings';
 import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/icon/Icon';
@@ -13,6 +13,7 @@ const SWITCHES = [
 
 export function NotificationSettings({ value, onChange }: { value: Value; onChange: (next: Value) => void }) {
   const { t } = useI18n();
+  const hint = useId();
   const [problem, setProblem] = useState<string | null>(null);
   const supported = canNotify();
 
@@ -33,12 +34,12 @@ export function NotificationSettings({ value, onChange }: { value: Value; onChan
       {SWITCHES.map(([name, testId, label]) => (
         <p key={name}>
           <label>
-            <input type="checkbox" data-testid={testId} checked={value[name]} disabled={!supported && !value[name]} onChange={(e) => void toggle(name, e.target.checked)} /> {t(label)}
+            <input type="checkbox" data-testid={testId} aria-describedby={hint} checked={value[name]} disabled={!supported && !value[name]} onChange={(e) => void toggle(name, e.target.checked)} /> {t(label)}
           </label>
         </p>
       ))}
       <p>
-        <small>{t('settings_notify_hint')}</small>
+        <small id={hint}>{t('settings_notify_hint')}</small>
       </p>
       {message && (
         <p role="alert">

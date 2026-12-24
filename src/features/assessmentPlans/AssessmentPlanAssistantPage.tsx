@@ -4,7 +4,7 @@
 // component-definitions); preview per SSP, then one plan per SSP, all tagged with the run's keyword.
 // SSPs are a gated workflow input (ADR-0040 §6, G9): only compliant ones are planned.
 // Decision IDs: ADR-0057, ADR-0040, ADR-0037, ADR-0045.
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { OscalNote } from '@/shared/OscalNote';
 import { useI18n } from '@/shared/i18n';
@@ -46,6 +46,7 @@ const toggle = (list: string[], value: string, on: boolean) =>
 
 export function AssessmentPlanAssistantPage() {
   const { t } = useI18n();
+  const titleRequired = useId();
   const { showToast } = useToast();
   const ssps = useWorkspaceSsps();
   const groups = useWorkspaceSspGroups();
@@ -440,10 +441,11 @@ export function AssessmentPlanAssistantPage() {
         disabled={!canGenerate}
         onClick={() => void onGenerate()}
         data-testid="ap-generate"
+        aria-describedby={title.trim() ? undefined : titleRequired}
       >
         {generating ? t('ap_generating') : t('ap_generate', { count: String(plannable.length) })}
       </button>{' '}
-      {!title.trim() && <small>{t('ap_run_title_required')}</small>}
+      {!title.trim() && <small id={titleRequired}>{t('ap_run_title_required')}</small>}
       {gate.notice}
       {created && (
         <section data-testid="ap-result" role="status">

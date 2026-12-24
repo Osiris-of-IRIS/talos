@@ -655,6 +655,8 @@
   "cdefa_step_source": "@common_2_source",
   "cdefa_source_label": "@common_source",
   "cdefa_source_hint": "Arbeitsbereichskatalog oder -profil wählen",
+  "cdefa_remarks_hint": "Wofür das Dokument da ist, z. B. wo die Lösung eingesetzt wird",
+  "cdefa_no_creator": "Es ist keine erstellende Partei gesetzt, das Dokument nennt daher keine. Hier können Sie sie eintragen:",
   "cdefa_generated_title": "{@component_definition} für {title}",
   "cdefa_ci_description_template": "Beschreibt, wie {title} die {@requirements} aus {source} umsetzt.",
   "cdefa_requirements_heading": "{@requirements} ({count})",

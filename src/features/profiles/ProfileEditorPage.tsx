@@ -3,7 +3,7 @@
 import { useDraftCompliance } from '@/features/shared/compliance/useCompliance';
 import { DraftCompliancePanel } from '@/features/shared/compliance/DraftCompliancePanel';
 import { useInputGate } from '@/features/shared/compliance/useInputGate';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { saveProfile } from '@/data/saveProfile';
@@ -48,6 +48,7 @@ export function ProfileEditorPage() {
   const { uuid } = useParams();
   const navigate = useNavigate();
   const { t } = useI18n();
+  const titleRequired = useId();
   const isNew = !uuid;
   const [draft, setDraft] = useState<Profile | null>(isNew ? createBlankProfile() : null);
   const [notFound, setNotFound] = useState(false);
@@ -572,12 +573,13 @@ export function ProfileEditorPage() {
         <button
           type="button"
           data-testid="save-profile"
+          aria-describedby={draft.metadata.title.trim() ? undefined : titleRequired}
           onClick={() => void save()}
           disabled={saving}
         >
           <Icon name="save" /> {t('common_save')}
         </button>{' '}
-        {!draft.metadata.title.trim() && <small>{t('profile_title_required')}</small>}
+        {!draft.metadata.title.trim() && <small id={titleRequired}>{t('profile_title_required')}</small>}
         <DraftCompliancePanel report={draftCompliance} title={draft.metadata.title} />
       </div>
     </main>

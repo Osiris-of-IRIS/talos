@@ -1,5 +1,5 @@
 // Reusable metadata editor — used by every artifact type. Decision IDs: ADR-0003, ADR-0015, ADR-0017, ADR-0019, ADR-0012, ADR-0045, ADR-0069, ADR-0072, ADR-0086.
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { externalizeLink, isExternalUrl } from '@/models/backMatter';
 import { creatorProblems as getCreatorProblems } from '@/models/creator';
 import { formatCreatorProblem } from '@/shared/complianceMessages';
@@ -33,6 +33,7 @@ interface Props<T extends OscalArtifact> {
 
 export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, scopeFields = [], scopeExtra, markOptional = false }: Props<T>) {
   const { t } = useI18n();
+  const ids = useId();
   const [linkHref, setLinkHref] = useState('');
   const [linkText, setLinkText] = useState('');
   const [roleId, setRoleId] = useState('');
@@ -257,8 +258,8 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
         />
       </Field>
 
-      <div data-testid="md-roles">
-        <strong>{t('md_roles_heading')}</strong> {markOptional && <OptionalMark />} <small>{t('md_roles_hint')}</small>
+      <div role="group" aria-labelledby={`${ids}-roles`} aria-describedby={`${ids}-roles-hint`} data-testid="md-roles">
+        <strong id={`${ids}-roles`}>{t('md_roles_heading')}</strong> {markOptional && <OptionalMark />} <small id={`${ids}-roles-hint`}>{t('md_roles_hint')}</small>
         <ul className="icon-list">
           {roles.map((r) => (
             <li key={r.id} data-testid="md-role">
@@ -294,8 +295,8 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
         )}
       </div>
 
-      <div data-testid="md-parties">
-        <strong>{t('md_parties_heading')}</strong> <small>{t('md_parties_hint')}</small>
+      <div role="group" aria-labelledby={`${ids}-parties`} aria-describedby={`${ids}-parties-hint`} data-testid="md-parties">
+        <strong id={`${ids}-parties`}>{t('md_parties_heading')}</strong> <small id={`${ids}-parties-hint`}>{t('md_parties_hint')}</small>
         <ul className="icon-list">
           {parties.map((p) => (
             <li key={p.uuid} data-testid="md-party">
@@ -400,8 +401,8 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
         </div>
       </div>
 
-      <div data-testid="md-responsible-parties">
-        <strong>{t('md_responsible_parties_heading')}</strong> <small>{t('md_responsible_parties_hint')}</small>
+      <div role="group" aria-labelledby={`${ids}-responsible-parties`} aria-describedby={`${ids}-responsible-parties-hint`} data-testid="md-responsible-parties">
+        <strong id={`${ids}-responsible-parties`}>{t('md_responsible_parties_heading')}</strong> <small id={`${ids}-responsible-parties-hint`}>{t('md_responsible_parties_hint')}</small>
         {creatorProblems.length > 0 ? (
           <p role="status" data-testid="md-creator-status" style={{ color: 'var(--color-warning, #a15c00)' }}>
             <Icon name="warning" /> {t('md_creator_required', { problems: creatorProblems.join(' ') })}
@@ -473,8 +474,8 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
         )}
       </div>
 
-      <div data-testid="md-links">
-        <strong>{t('md_links_heading')}</strong> {markOptional && <OptionalMark />} <small>{t('md_links_hint')}</small>
+      <div role="group" aria-labelledby={`${ids}-links`} aria-describedby={`${ids}-links-hint`} data-testid="md-links">
+        <strong id={`${ids}-links`}>{t('md_links_heading')}</strong> {markOptional && <OptionalMark />} <small id={`${ids}-links-hint`}>{t('md_links_hint')}</small>
         <ul className="icon-list">
           {links.map((l, i) => (
             <li key={`${l.href}-${i}`} data-testid="md-link">
@@ -487,6 +488,7 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
         <Field label={t('md_link_href_label')} oscal="field_link_href">
         <input
           data-testid="md-link-href"
+          aria-describedby={isExternalUrl(linkHref) ? `${ids}-link-external` : undefined}
           placeholder={t('md_link_href_placeholder')}
           value={linkHref}
           onChange={(e) => setLinkHref(e.target.value)}
@@ -503,7 +505,7 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
           <Icon name="add" /> {t('md_add_link')}
         </button>
         </div>
-        {isExternalUrl(linkHref) && <small> {t('md_link_backmatter_hint')}</small>}
+        {isExternalUrl(linkHref) && <small id={`${ids}-link-external`}> {t('md_link_backmatter_hint')}</small>}
       </div>
     </fieldset>
   );

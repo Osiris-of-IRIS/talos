@@ -5,11 +5,11 @@ import { Link } from 'react-router-dom';
 import { useI18n } from '@/shared/i18n';
 import { arcPath, labelPlaces, marksOf, percentOf, pointAt, RING, segmentAngles, type Arc, type LabelPlace } from './geometry';
 import { RingFill, RingHatch, RingMark } from './parts';
-import { shortenMiddle } from '../shortenMiddle';
+import { shortenNames } from '../shortenMiddle';
 import { shareText, shortState, spokenState, type RingSegment, type RingState } from './state';
 import './ring.css';
 
-function Segment({ segment, arc, place, hatch, onPoint }: { segment: RingSegment; arc: Arc; place: LabelPlace; hatch: string; onPoint: (on: boolean) => void }) {
+function Segment({ segment, name, arc, place, hatch, onPoint }: { segment: RingSegment; name: string; arc: Arc; place: LabelPlace; hatch: string; onPoint: (on: boolean) => void }) {
   const { t } = useI18n();
   const middle = (arc.start + arc.end) / 2;
   const marks = marksOf(segment);
@@ -27,7 +27,7 @@ function Segment({ segment, arc, place, hatch, onPoint }: { segment: RingSegment
       <g className="ring-name">
         <path className="ring-leader" d={`M ${from.x} ${from.y} L ${side * (RING.names - 5)} ${place.y}`} />
         <text className="ring-title" x={side * RING.names} y={place.y - 4} textAnchor={place.side === 'right' ? 'start' : 'end'}>
-          {shortenMiddle(segment.title, 20)}
+          {name}
         </text>
         <text className="ring-detail" x={side * RING.names} y={place.y + 10} textAnchor={place.side === 'right' ? 'start' : 'end'}>
           {shortState(segment, t)}
@@ -75,7 +75,10 @@ export function AstrolabeRing({ segments, overall, label, guard = true, ref }: P
   const [pointed, setPointed] = useState<string | null>(null);
   const arcs = segmentAngles(segments.length);
   const places = labelPlaces(arcs);
-  const shown = segments.find((s) => s.id === pointed);
+  const titles = segments.map((s) => s.title);
+  const names = shortenNames(titles, 20);
+  const shownAt = segments.findIndex((s) => s.id === pointed);
+  const shown = segments[shownAt];
   const middle = shown ?? overall;
   return (
     <svg
@@ -97,6 +100,7 @@ export function AstrolabeRing({ segments, overall, label, guard = true, ref }: P
         <Segment
           key={s.id}
           segment={s}
+          name={names[i]!}
           arc={arcs[i]!}
           place={places[i]!}
           hatch={hatch}
@@ -112,7 +116,7 @@ export function AstrolabeRing({ segments, overall, label, guard = true, ref }: P
       <g data-testid="ring-middle" aria-hidden="true">
         {shown && (
           <text className="ring-middle-title" y="-42">
-            {shortenMiddle(shown.title, 24)}
+            {shortenNames(titles, 24)[shownAt]}
           </text>
         )}
         <text className="ring-middle-value" y="0">

@@ -40,7 +40,7 @@ the order decisions were made.
 | [ADR-0033](adr/ADR-0033-global-default-creator-settings.md) | Global Default Creator Identity & Settings Page | Approved — amended by ADR-0041 (stored in the versioned user settings) | ADR-0033 |
 | [ADR-0034](adr/ADR-0034-management-dashboard-control-coverage.md) | Management Dashboard — Page Shell, Charting Dependency & Control Coverage Aggregation | Approved — amended by ADR-0044 (Control Coverage reads the native `implementation-status`); amended by ADR-0055 (removed and withdrawn controls are not counted) | ADR-0034 |
 | [ADR-0035](adr/ADR-0035-risk-coverage.md) | Risk Coverage — Per-SSP Threat/Control Aggregation & Threat Catalog Loader | Approved — amended by ADR-0055 (withdrawn controls ignored) | ADR-0035 |
-| [ADR-0036](adr/ADR-0036-component-definition-assistant.md) | Component-Definition Creation Assistant (Single Component) | Approved | ADR-0036 |
+| [ADR-0036](adr/ADR-0036-component-definition-assistant.md) | Component-Definition Creation Assistant (Single Component) | Approved — amended by ADR-0086 | ADR-0036 |
 | [ADR-0037](adr/ADR-0037-ssp-groups-apply-to-propagation.md) | SSP Groups & "Apply to..." Change Propagation | Approved — amended by ADR-0044 (namespaced `groups` prop; Apply-to copies the native status with remarks) and 2026-12-12 by the PO (skip reasons are codes, localized, naming the control by its label); amended by ADR-0063 | ADR-0037 |
 | [ADR-0038](adr/ADR-0038-profile-detail-control-filter.md) | Profile Detail Page Control Text Filter | Approved | ADR-0038 |
 | [ADR-0039](adr/ADR-0039-bsi-upstream-live-main-resilience.md) | BSI Upstream — Follow Live `main`, Layout-Aware Index, Non-Silent Failures (PO Q1) | Approved; amended by ADR-0080 (practices in the index) | ADR-0039 |
@@ -90,7 +90,7 @@ the order decisions were made.
 | [ADR-0083](adr/ADR-0083-one-word-for-one-thing.md) | One Word for One Thing — Terms Written Once | Approved — amends ADR-0012, ADR-0052, ADR-0081 | ADR-0083 |
 | [ADR-0084](adr/ADR-0084-oscal-explained-where-one-works.md) | OSCAL Explained Where One Works | Approved — amends ADR-0047, ADR-0066, ADR-0081 | ADR-0084 |
 | [ADR-0085](adr/ADR-0085-plain-language.md) | Plain Language — the Rules of the KERN UX Standard | Approved — amends ADR-0012, ADR-0083 | ADR-0085 |
-| [ADR-0086](adr/ADR-0086-required-fields-in-assistants.md) | Required and Optional Fields in the Profile Assistant | Approved — amends ADR-0019, ADR-0032, ADR-0069 | ADR-0086 |
+| [ADR-0086](adr/ADR-0086-required-fields-in-assistants.md) | Required and Optional Fields in the Assistants for Profiles and Component-Definitions | Approved — amends ADR-0019, ADR-0032, ADR-0036, ADR-0069 | ADR-0086 |
 | [ADR-0087](adr/ADR-0087-bootstrap-ssp-groups.md) | SSP Groups Made by the Bootstrap Assistant | Approved — amends ADR-0037, ADR-0053, ADR-0063 | ADR-0087 |
 | [ADR-0088](adr/ADR-0088-bsi-data-model.md) | BSI's Data Model — the Missing Scope Fields, Unique Ids, Released OSCAL Versions | Approved — amends ADR-0007, ADR-0040, ADR-0069 | ADR-0088 |
 | [ADR-0089](adr/ADR-0089-capabilities-and-all-alters.md) | Capabilities Are Edited, and Every OSCAL Alter | Approved — amends ADR-0047 | ADR-0089 |
