@@ -128,8 +128,38 @@ describe('state panel (TEST-SSPSTATE-02)', () => {
     expect(screen.getByTestId('ssp-state')).not.toHaveTextContent(/\d/);
     view.unmount();
     await save();
+    const empty = open();
+    await figure('implemented', '0 of 2 controls'); // its baseline asks for two (ADR-0098 §1)
+    empty.unmount();
+    ssp = { ...ssp, importProfile: { href: '#nowhere' } };
+    await save();
     open();
     await figure('implemented', '—');
+  });
+
+  it('names the controls of the baseline it lacks, and adds them (ADR-0098 §1)', async () => {
+    await save(requirement('K1', 'implemented'));
+    open('?tab=control-implementation');
+    await figure('implemented', '1 of 2 controls');
+    expect(screen.getByRole('link', { name: '1 controls of the baseline are missing' })).toBeInTheDocument();
+    expect(screen.getAllByTestId('ssp-missing-control').map((li) => li.textContent)).toEqual([expect.stringContaining('K2')]);
+    await userEvent.setup().click(screen.getByTestId('ssp-missing-add'));
+    await waitFor(() => expect(screen.queryByTestId('ssp-missing')).toBeNull());
+    expect(await screen.findAllByTestId('ssp-requirement')).toHaveLength(2);
+    const stored = (await ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').get(ssp.uuid))!.artifact;
+    expect(stored.controlImplementation.implementedRequirements.map((r) => r.controlId)).toEqual(['K1', 'K2']);
+  });
+
+  it('shows what is described statement by statement, and asks for the reason of "not applicable" (ADR-0098 §3–§4)', async () => {
+    const [by] = requirement('K1', 'implemented').byComponents!;
+    await save(
+      { uuid: crypto.randomUUID(), controlId: 'K1', statements: [{ uuid: crypto.randomUUID(), statementId: 'K1_stm', byComponents: [by!] }] },
+      { ...requirement('K2', 'not-applicable'), byComponents: requirement('K2', 'not-applicable').byComponents!.map((b) => ({ ...b, description: '' })) },
+    );
+    open('?tab=control-implementation');
+    expect(await screen.findByTestId('ssp-statement')).toHaveTextContent('How K1 is done');
+    expect(screen.getByTestId('ssp-by-component-no-reason')).toBeInTheDocument();
+    await figure('implemented', '1 of 2 controls');
   });
 
   it('technical ids are in the Metadata tab only', async () => {

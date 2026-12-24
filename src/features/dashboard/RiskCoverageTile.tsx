@@ -1,9 +1,11 @@
-// Dashboard tile "Risk Coverage": how far the elementary threats are covered, on average per SSP, by SSP and by threat.
-// Decision IDs: ADR-0035, ADR-0034, ADR-0039.
+// Dashboard tile "Threats addressed" (once "Risk Coverage"): how far the elementary threats are covered, on average per SSP, by SSP and by threat.
+// Decision IDs: ADR-0035, ADR-0034, ADR-0039, ADR-0098.
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import type { StoredArtifact } from '@/data/db';
+import type { FailedControls } from '@/data/assessedSsp';
+import type { SspRequirements } from '@/data/sspRequirements';
 import { loadThreatCatalog } from '@/data/threatCatalogLoader';
 import type { Catalog } from '@/models/catalog';
 import type { SystemSecurityPlan } from '@/models/ssp';
@@ -66,9 +68,11 @@ function renderPieValueLabel(props: {
 interface Props {
   ssps: StoredArtifact<SystemSecurityPlan>[];
   catalogs: StoredArtifact<Catalog>[];
+  requirementsOf: (ssp: StoredArtifact<SystemSecurityPlan>) => SspRequirements | undefined;
+  failed: FailedControls;
 }
 
-export function RiskCoverageTile({ ssps, catalogs }: Props) {
+export function RiskCoverageTile({ ssps, catalogs, requirementsOf, failed }: Props) {
   const { t } = useI18n();
   const { showToast } = useToast();
   const [threats, setThreats] = useState<ThreatCatalogEntry[]>([]);
@@ -105,7 +109,7 @@ export function RiskCoverageTile({ ssps, catalogs }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const coverage = useMemo(() => computeRiskCoverage(threats, catalogs, ssps), [threats, catalogs, ssps]);
+  const coverage = useMemo(() => computeRiskCoverage(threats, catalogs, ssps, requirementsOf, failed), [threats, catalogs, ssps, requirementsOf, failed]);
   const chartData = RISK_BUCKETS.map((bucket) => ({
     bucket,
     label: t(RISK_BUCKET_LABEL_KEY[bucket]),
@@ -134,6 +138,11 @@ export function RiskCoverageTile({ ssps, catalogs }: Props) {
       {ssps.length > 0 && (
         <>
           <h3>{t('dashboard_risk_totals_heading')}</h3>
+          {coverage.withoutThreats > 0 && (
+            <p data-testid="dashboard-risk-without">
+              <small>{t('dashboard_risk_without', { count: coverage.withoutThreats })}</small>
+            </p>
+          )}
           <div
             role="img"
             aria-label={t('dashboard_risk_chart_aria')}

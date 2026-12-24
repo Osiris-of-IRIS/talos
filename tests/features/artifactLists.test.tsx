@@ -116,7 +116,7 @@ describe('What a row says (TEST-LIST-02)', () => {
   const requirement = (i: number, state: string) => ({
     uuid: `r${i}`,
     controlId: `C${i}`,
-    byComponents: [{ componentUuid: 'c', uuid: 'b', description: '', implementationStatus: { state } }],
+    byComponents: [{ componentUuid: 'c', uuid: 'b', description: 'x', implementationStatus: { state } }],
   });
   const ssp = (...states: string[]) => ({ controlImplementation: { description: '', implementedRequirements: states.map((s, i) => requirement(i, s)) } });
 

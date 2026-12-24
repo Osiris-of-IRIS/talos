@@ -63,7 +63,7 @@ export function sspRecord(uuid: string, statuses: Record<string, string>): Store
       implementedRequirements: Object.entries(statuses).map(([controlId, state], i) => ({
         uuid: `${uuid}-${i}`,
         controlId,
-        byComponents: state ? [{ uuid: `${uuid}-${i}-c`, componentUuid: 'c', description: '', implementationStatus: { state } }] : [],
+        byComponents: state ? [{ uuid: `${uuid}-${i}-c`, componentUuid: 'c', description: 'x', implementationStatus: { state } }] : [],
       })),
     },
   } as unknown as SystemSecurityPlan);

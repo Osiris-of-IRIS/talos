@@ -50,7 +50,7 @@ async function seedSsp(uuid: string, title: string, statuses: string[], groups: 
       implementedRequirements: statuses.map((state, i) => ({
         uuid: `r${i}`,
         controlId: `C-${i}`,
-        byComponents: [{ componentUuid: 'c', uuid: 'b', description: '', implementationStatus: { state } }],
+        byComponents: [{ componentUuid: 'c', uuid: 'b', description: 'x', implementationStatus: { state } }],
       })),
     },
   } as unknown as SystemSecurityPlan;

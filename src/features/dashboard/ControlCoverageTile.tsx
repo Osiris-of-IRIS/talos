@@ -18,6 +18,9 @@ export function ControlCoverageTile({ coverage }: { coverage: ControlCoverageSum
     value: coverage.workspaceTotals[bucket],
   }));
 
+  const missing = coverage.bySsp.reduce((n, r) => n + r.missing, 0);
+  const extra = coverage.bySsp.reduce((n, r) => ({ implemented: n.implemented + r.additional.implemented, total: n.total + r.additional.total }), { implemented: 0, total: 0 });
+
   return (
     <section>
       <h2>{t('dashboard_control_heading')}</h2>
@@ -35,6 +38,18 @@ export function ControlCoverageTile({ coverage }: { coverage: ControlCoverageSum
               <small>
                 {t('dashboard_control_not_required', { count: coverage.notRequired })}
               </small>
+            </p>
+          )}
+          {missing > 0 && (
+            <p data-testid="dashboard-control-missing">
+              <small>
+                <Icon name="warning" /> {t('dashboard_control_missing', { count: missing })}
+              </small>
+            </p>
+          )}
+          {extra.total > 0 && (
+            <p data-testid="dashboard-control-additional">
+              <small>{t('ssp_additional', { part: extra.implemented, total: extra.total })}</small>
             </p>
           )}
           <div
@@ -72,6 +87,8 @@ export function ControlCoverageTile({ coverage }: { coverage: ControlCoverageSum
                     <th key={bucket}>{t(STATUS_LOOK[bucket].labelKey)}</th>
                   ))}
                   <th>{t('dashboard_table_col_total')}</th>
+                  {missing > 0 && <th>{t('dashboard_control_col_missing')}</th>}
+                  {extra.total > 0 && <th>{t('dashboard_control_col_additional')}</th>}
                 </tr>
               </thead>
               <tbody>
@@ -82,6 +99,12 @@ export function ControlCoverageTile({ coverage }: { coverage: ControlCoverageSum
                       <td key={bucket}>{row.counts[bucket]}</td>
                     ))}
                     <td>{row.total}</td>
+                    {missing > 0 && <td>{row.missing}</td>}
+                    {extra.total > 0 && (
+                      <td>
+                        {row.additional.implemented} / {row.additional.total}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

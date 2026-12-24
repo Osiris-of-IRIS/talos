@@ -7,6 +7,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { computeRiskCoverage, RISK_BUCKETS } from '@/features/dashboard/riskCoverage';
+import type { SspRequirements } from '@/data/sspRequirements';
 import type { StoredArtifact } from '@/data/db';
 import type { Catalog } from '@/models/catalog';
 import type { Control } from '@/models/control';
@@ -103,8 +104,8 @@ describe('computeRiskCoverage — per-SSP bucketing', () => {
     const rowA = summary.bySsp.find((r) => r.uuid === 'ssp-a')!;
     const rowB = summary.bySsp.find((r) => r.uuid === 'ssp-b')!;
 
-    // SSP A: T1=baseline, T2=full, T3=uncovered (no requirement for C3), T4=unmapped.
-    expect(rowA.counts).toEqual({ unmapped: 1, uncovered: 1, partial: 0, baseline: 1, full: 1 });
+    // SSP A: T1=baseline, T2=full, T3=unmapped (it does not have to meet C3, ADR-0098 §5), T4=unmapped.
+    expect(rowA.counts).toEqual({ unmapped: 2, uncovered: 0, partial: 0, baseline: 1, full: 1 });
     expect(rowA.total).toBe(4);
 
     // SSP B: T1=partial, T2=uncovered, T3=full, T4=unmapped.
@@ -121,16 +122,16 @@ describe('computeRiskCoverage — per-SSP bucketing', () => {
     ]);
 
     const summary = computeRiskCoverage(threats, catalogs, [sspA, sspB]);
-    // unmapped identical in both SSPs (1 each) -> average unchanged at 1.
-    expect(summary.workspaceAverages.unmapped).toBe(1);
+    // unmapped: 2 (A) + 1 (B) = 3 / 2 = 1.5.
+    expect(summary.workspaceAverages.unmapped).toBe(1.5);
     // baseline: 1 (A) + 0 (B) = 1 / 2 SSPs = 0.5.
     expect(summary.workspaceAverages.baseline).toBe(0.5);
     // partial: 0 (A) + 1 (B) = 1 / 2 = 0.5.
     expect(summary.workspaceAverages.partial).toBe(0.5);
     // full: 1 (A) + 1 (B) = 2 / 2 = 1.
     expect(summary.workspaceAverages.full).toBe(1);
-    // uncovered: 1 (A) + 1 (B) = 2 / 2 = 1.
-    expect(summary.workspaceAverages.uncovered).toBe(1);
+    // uncovered: 0 (A) + 1 (B) = 1 / 2 = 0.5.
+    expect(summary.workspaceAverages.uncovered).toBe(0.5);
   });
 
   it('does not divide by zero when there are no SSPs — all averages are zero', () => {
@@ -185,8 +186,8 @@ describe('computeRiskCoverage — by threat (ADR-0035 §4a)', () => {
   const row = (id: string) => byThreat.find((r) => r.id === id)!;
 
   it('counts the SSPs in each state', () => {
-    expect(row('T1').ssps).toEqual({ unmapped: 0, uncovered: 0, partial: 0, baseline: 1, full: 1 });
-    expect(row('T3').ssps).toEqual({ unmapped: 0, uncovered: 2, partial: 0, baseline: 0, full: 0 });
+    expect(row('T1').ssps).toEqual({ unmapped: 0, uncovered: 0, partial: 0, baseline: 0, full: 2 });
+    expect(row('T3').ssps).toEqual({ unmapped: 2, uncovered: 0, partial: 0, baseline: 0, full: 0 });
   });
 
   it('counts each control once and names every catalog that has one', () => {
@@ -200,9 +201,10 @@ describe('computeRiskCoverage — by threat (ADR-0035 §4a)', () => {
   });
 
   it('lists the worst first, then in the order of BSI, and at the end what no control names', () => {
-    expect(byThreat.map((r) => r.id)).toEqual(['T3', 'T10', 'T1', 'T2', 'T4']);
+    const open = computeRiskCoverage(threats, catalogs, [...ssps, ssp('c', 'C', [requirement('C3', 'planned'), requirement('D1', 'planned')])]).byThreat;
+    expect(open.map((r) => r.id)).toEqual(['T3', 'T10', 'T1', 'T2', 'T4']);
     const shuffled = computeRiskCoverage([...threats].reverse(), catalogs, ssps).byThreat;
-    expect(shuffled.map((r) => r.id)).toEqual(['T3', 'T10', 'T1', 'T2', 'T4']);
+    expect(shuffled.map((r) => r.id)).toEqual(byThreat.map((r) => r.id));
   });
 
   it('is fast for 47 threats, 1,000 controls and 100 SSPs', () => {
@@ -211,5 +213,39 @@ describe('computeRiskCoverage — by threat (ADR-0035 §4a)', () => {
     const start = performance.now();
     computeRiskCoverage(Array.from({ length: 47 }, (_, i) => threat(`T${i}`)), [catalog('c', many)], all);
     expect(performance.now() - start).toBeLessThan(1000);
+  });
+});
+
+describe('only what the SSP has to meet counts (ADR-0098 §5)', () => {
+  const catalogs = [catalog('cat-1', [control('C1', 'normal-SdT', 'T1'), control('C2', 'normal-SdT', 'T1'), control('N1', undefined, undefined)])];
+  const threats = [threat('T1')];
+  const own = (patch: Partial<SspRequirements>): SspRequirements => ({
+    resolve: () => ({ state: 'required' }),
+    isRequired: () => true,
+    isAdditional: () => false,
+    statusOf: () => 'unspecified',
+    missing: [],
+    missingCounted: [],
+    ...patch,
+  });
+  const buckets = (statuses: Record<string, string>, requirements?: SspRequirements, failed?: (ssp: string, id: string) => boolean) =>
+    computeRiskCoverage(threats, catalogs, [ssp('a', 'A', Object.entries(statuses).map(([id, s]) => requirement(id, s)))], () => requirements, failed).bySsp[0]!.counts;
+
+  it('a system that meets all it has to meet is fully covered', () => {
+    expect(buckets({ C1: 'implemented' }).full).toBe(1);
+  });
+  it('a control of the baseline the SSP lacks stays open', () => {
+    expect(buckets({ C1: 'implemented' }, own({ missing: [control('C2', 'normal-SdT', 'T1')] })).partial).toBe(1);
+  });
+  it('one that is no requirement any more does not count', () => {
+    expect(buckets({ C1: 'implemented', C2: 'planned' }, own({ isRequired: (id) => id !== 'C2' })).full).toBe(1);
+  });
+  it('what failed the last audit is not met, whatever the SSP says', () => {
+    expect(buckets({ C1: 'implemented', C2: 'implemented' }, undefined, (_, id) => id === 'C2').partial).toBe(1);
+  });
+  it('an SSP without any threat is left out of the average', () => {
+    const { workspaceAverages, withoutThreats } = computeRiskCoverage(threats, catalogs, [ssp('a', 'A', [requirement('C1', 'implemented')]), ssp('n', 'NIST', [requirement('N1', 'implemented')])]);
+    expect(workspaceAverages).toMatchObject({ full: 1, unmapped: 0 });
+    expect(withoutThreats).toBe(1);
   });
 });

@@ -1,6 +1,6 @@
 // SSP read page (ADR-0047): Metadata · Import profile · System characteristics · System implementation ·
 // Control implementation · Back-Matter. Decision IDs: ADR-0003, ADR-0009, ADR-0008, ADR-0016, ADR-0023,
-// ADR-0028, ADR-0047, ADR-0055, ADR-0063, ADR-0078 (feature IMPL-002).
+// ADR-0028, ADR-0047, ADR-0055, ADR-0063, ADR-0078, ADR-0098 (feature IMPL-002).
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MarkupView } from '@/shared/MarkupView';
@@ -8,7 +8,8 @@ import { useExpandedSet } from '@/shared/useExpandedSet';
 import { useI18n } from '@/shared/i18n';
 import { useWorkspaceComponentDefinitions } from '@/features/shared/useWorkspaceComponentDefinitions';
 import { componentStaleness } from './componentImport';
-import { getImplementationStatus, getImplementationStatusRemarks } from '@/models/implementationStatus';
+import { getStatementName } from '@/models/readableId';
+import { getImplementationStatus, getImplementationStatusRemarks, lacksReason } from '@/models/implementationStatus';
 import { ComponentDefinitionReferences } from './ComponentDefinitionReferences';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
 import { Statement } from '@/features/shared/Statement';
@@ -17,7 +18,8 @@ import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
 import { RequirementStateBadge } from '@/features/shared/RequirementStateBadge';
 import { isNotRequired, requirementStateResolver } from '@/data/requirementState';
 import { viewerHref } from '@/config';
-import type { SystemSecurityPlan } from '@/models/ssp';
+import type { Control } from '@/models/control';
+import type { ByComponent, SspImplementedRequirement, SystemSecurityPlan } from '@/models/ssp';
 import { useWorkspaceProfiles } from '@/features/shared/useWorkspaceProfiles';
 import { resolveSspImportProfile } from '@/data/talosRules';
 import { ArtifactPage, ArtifactNotFound } from '@/features/shared/artifactPage/ArtifactPage';
@@ -30,6 +32,7 @@ import { MissingLibraryCatalogs } from '@/features/shared/references/MissingLibr
 import { StatusLabel } from '@/shared/StatusLabel';
 import type { StoredArtifact } from '@/data/db';
 import { Icon } from '@/shared/icon/Icon';
+import { MissingControls } from './MissingControls';
 import { filterStatusOf } from './filterStatus';
 import { SspStatePanel } from './SspStatePanel';
 import { StatusFilter } from './StatusFilter';
@@ -234,7 +237,49 @@ function ImplementationView({
   );
 }
 
-function ControlImplementationView({ ssp, refreshKey }: { ssp: SystemSecurityPlan; refreshKey: number }) {
+function ByComponentItem({ by, title, control, requirement }: { by: ByComponent; title: string; control?: Control; requirement: SspImplementedRequirement }) {
+  const { t } = useI18n();
+  const statusRemarks = getImplementationStatusRemarks(by);
+  return (
+    <li data-testid="ssp-by-component">
+      <strong>{title}</strong> <StatusLabel status={getImplementationStatus(by)} />{' '}
+      <MarkupView value={by.description} label={t('common_description')} />
+      {control && (by.setParameters ?? []).length > 0 && (
+        // This component's own values (ADR-0051 §8): by-component first, then the requirement.
+        <div data-testid="ssp-by-component-statement">
+          <Statement
+            control={control}
+            layers={[
+              { source: 'by-component', setParameters: by.setParameters },
+              { source: 'requirement', setParameters: requirement.setParameters },
+            ]}
+          />
+        </div>
+      )}
+      {lacksReason(by) && (
+        <div data-testid="ssp-by-component-no-reason">
+          <small>
+            <Icon name="warning" /> {t('bc_not_applicable_reason')}
+          </small>
+        </div>
+      )}
+      {statusRemarks ? (
+        <div data-testid="ssp-by-component-status-remarks">
+          <small>
+            <Icon name="remarks" />{' '}
+            <MarkupView
+              value={statusRemarks}
+              label={t('bc_status_remarks_label')}
+            />
+          </small>
+        </div>
+      ) : null}
+    </li>
+  );
+}
+
+function ControlImplementationView({ record, missing, refreshKey, onChanged }: { record: StoredArtifact<SystemSecurityPlan>; missing: readonly Control[]; refreshKey: number; onChanged: () => void }) {
+  const ssp = record.artifact;
   const { t } = useI18n();
   const [selected, select] = useStatusFilter();
   const catalogIndex = useCatalogIndex(refreshKey);
@@ -244,16 +289,19 @@ function ControlImplementationView({ ssp, refreshKey }: { ssp: SystemSecurityPla
   const stateOf = useMemo(() => requirementStateResolver(catalogIndex, href, ssp.backMatter), [catalogIndex, href, ssp.backMatter]);
   const components = ssp.systemImplementation?.components ?? [];
   const requirements = ssp.controlImplementation?.implementedRequirements ?? [];
-  if (requirements.length === 0) return <EmptyTab>{t('ssp_requirements_none')}</EmptyTab>;
+  const gaps = <MissingControls ssp={record} missing={missing} onAdded={onChanged} />;
+  if (requirements.length === 0) return <>{gaps}<EmptyTab>{t('ssp_requirements_none')}</EmptyTab></>;
+  const titleOf = (bc: ByComponent) => components.find((c) => c.uuid === bc.componentUuid)?.title ?? bc.componentUuid;
   const rows = requirements.map((ir) => {
     const resolved = stateOf(ir.controlId);
-    return { ir, resolved, status: filterStatusOf(ir, resolved.state) };
+    return { ir, resolved, status: filterStatusOf(ir, resolved) };
   });
   // Without the catalogs nobody knows what is still required: no counts and no filtered rows that would change at once.
   const ready = catalogIndex !== null;
   const shown = selected ? rows.filter((r) => ready && r.status === selected) : rows;
   return (
     <section data-testid="ssp-section-control-impl">
+      {gaps}
       <div className="status-filter-place">
         {ready && <StatusFilter statuses={rows.map((r) => r.status)} selected={selected} onSelect={select} />}
       </div>
@@ -297,42 +345,23 @@ function ControlImplementationView({ ssp, refreshKey }: { ssp: SystemSecurityPla
                   )}
                 </td>
                 <td>
-                  {(ir.byComponents ?? []).length === 0 && !isNotRequired(state) && <StatusLabel />}
+                  {(ir.byComponents ?? []).length === 0 && !(ir.statements ?? []).some((st) => st.byComponents?.length) && !isNotRequired(state) && <StatusLabel />}
                   <ul className="by-components" data-testid="ssp-by-components">
-                    {(ir.byComponents ?? []).map((bc) => {
-                      const comp = components.find((c) => c.uuid === bc.componentUuid);
-                      const statusRemarks = getImplementationStatusRemarks(bc);
-                      return (
-                        <li key={bc.uuid} data-testid="ssp-by-component">
-                          <strong>{comp?.title ?? bc.componentUuid}</strong> <StatusLabel status={getImplementationStatus(bc)} />{' '}
-                          <MarkupView value={bc.description} label={t('common_description')} />
-                          {control && (bc.setParameters ?? []).length > 0 && (
-                            // This component's own values (ADR-0051 §8): by-component first, then the requirement.
-                            <div data-testid="ssp-by-component-statement">
-                              <Statement
-                                control={control}
-                                layers={[
-                                  { source: 'by-component', setParameters: bc.setParameters },
-                                  { source: 'requirement', setParameters: ir.setParameters },
-                                ]}
-                              />
-                            </div>
-                          )}
-                          {statusRemarks ? (
-                            <div data-testid="ssp-by-component-status-remarks">
-                              <small>
-                                <Icon name="remarks" />{' '}
-                                <MarkupView
-                                  value={statusRemarks}
-                                  label={t('bc_status_remarks_label')}
-                                />
-                              </small>
-                            </div>
-                          ) : null}
-                        </li>
-                      );
-                    })}
+                    {(ir.byComponents ?? []).map((bc) => (
+                      <ByComponentItem key={bc.uuid} by={bc} title={titleOf(bc)} control={control} requirement={ir} />
+                    ))}
                   </ul>
+                  {(ir.statements ?? []).map((statement) => (
+                    <div key={statement.uuid} data-testid="ssp-statement">
+                      <small>{t('ssp_statement', { statement: getStatementName(statement.statementId, control?.parts) })}</small>
+                      {statement.remarks ? <MarkupView value={statement.remarks} label={t('md_remarks_label')} /> : null}
+                      <ul className="by-components">
+                        {(statement.byComponents ?? []).map((bc) => (
+                          <ByComponentItem key={bc.uuid} by={bc} title={titleOf(bc)} control={control} requirement={ir} />
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
                   {ir.remarks ? (
                     <div data-testid="ssp-requirement-remarks">
                       <small>
@@ -415,7 +444,7 @@ export function SspDetailPage() {
           id: 'control-implementation',
           label: t('tab_control_implementation'),
           count: ssp.controlImplementation?.implementedRequirements?.length ?? 0,
-          render: () => <ControlImplementationView ssp={ssp} refreshKey={refreshKey} />,
+          render: () => <ControlImplementationView record={record} missing={state?.missing ?? []} refreshKey={refreshKey} onChanged={changed} />,
         },
       ]}
     />

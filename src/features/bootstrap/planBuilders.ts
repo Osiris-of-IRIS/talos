@@ -5,6 +5,7 @@
  * the same object reference).
  */
 import type { AppMessage } from '@/models/appMessage';
+import { isHighNeed } from '@/models/protectionNeed';
 import { indexCatalogControls } from '@/data/catalogResolution';
 import type { Catalog } from '@/models/catalog';
 import type { Control } from '@/models/control';
@@ -99,7 +100,11 @@ export function buildIsmsSystemCharacteristics(
   systemName: string,
   correlationKey: string,
   informationTypes: readonly string[] = [],
+  /** Those of the assets in scope: the highest one is the need of the whole (ADR-0098 §2). */
+  needs: readonly (string | undefined)[] = [],
 ): SystemCharacteristics {
+  const high = needs.filter((n) => isHighNeed(n));
+  const need = high.find((n) => /hoch|high/i.test(n ?? '')) ?? high[0] ?? needs.find((n) => n?.trim());
   return {
     systemIds: [],
     systemName,
@@ -108,6 +113,7 @@ export function buildIsmsSystemCharacteristics(
     systemInformation: { informationTypes: informationTypesOf(informationTypes) },
     status: { state: 'operational' },
     authorizationBoundary: { description: '' },
+    ...(need ? { securitySensitivityLevel: need } : {}),
   };
 }
 

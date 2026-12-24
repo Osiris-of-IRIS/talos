@@ -102,7 +102,7 @@ export function generateBsi(params: GenerateBsiParams): GenerateResult {
     plans.push({
       correlationKey: ISMS_CORRELATION_KEY,
       baseline: planProfile(ISMS_CORRELATION_KEY, ismsSystemName, ismsControls),
-      systemCharacteristics: buildIsmsSystemCharacteristics(ismsSystemName, ISMS_CORRELATION_KEY, unionInformationTypes([...infoTypes.byAssetId.values()])),
+      systemCharacteristics: buildIsmsSystemCharacteristics(ismsSystemName, ISMS_CORRELATION_KEY, unionInformationTypes([...infoTypes.byAssetId.values()]), assets.map((a) => a.securitySensitivityLevel)),
       controlImplementation: buildControlImplementation(
         `Bootstrapped from catalog "${catalogTitle}" (BSI-style, ISMS-wide).`,
         ismsControls,

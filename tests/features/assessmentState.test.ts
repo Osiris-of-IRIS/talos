@@ -113,7 +113,7 @@ describe('Assessment State (TEST-DASH-03)', () => {
   it('"not applicable" is left out, as in the share implemented, unless an audit currently says otherwise', () => {
     const web = ssp('aaaaaaaa-0000-4000-8000-000000000001', 'Web', ['C1', 'C2', 'C3', 'C4', 'C5']);
     web.artifact.controlImplementation.implementedRequirements.forEach((r, i) => {
-      r.byComponents = [{ uuid: `b${i}`, componentUuid: 'c', description: '', implementationStatus: { state: i === 0 ? 'implemented' : 'not-applicable' } }];
+      r.byComponents = [{ uuid: `b${i}`, componentUuid: 'c', description: 'x', implementationStatus: { state: i === 0 ? 'implemented' : 'not-applicable' } }];
     });
     const p = plan(web, ['C1', 'C2', 'C3', 'C4', 'C5']);
     // C2 passed, C3 failed long ago, C4 never assessed: left out. C5 failed now: the audit doubts "not applicable".

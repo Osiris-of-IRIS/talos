@@ -1,16 +1,18 @@
 /**
  * Management Dashboard — Risk Coverage aggregation (ADR-0035, DASH-001). Pure, no React/Recharts
  * import. Coverage is computed independently per SSP (a threat can be fully handled by one
- * system and unaddressed by another — a global "OK anywhere" number would hide that gap); the
- * workspace-wide figure is an average across SSPs, not a raw sum or a global best-case bucket.
+ * system and unaddressed by another — a global "OK anywhere" number would hide that gap), and only from the controls that
+ * SSP has to meet (ADR-0098 §5); the workspace-wide figure is an average across SSPs, not a raw sum or a global best-case bucket.
  */
-import { indexCatalogControls, uniqueCatalogControlEntries } from '@/data/catalogResolution';
+import type { FailedControls } from '@/data/assessedSsp';
+import type { SspRequirements } from '@/data/sspRequirements';
+import { indexCatalogControls, normalizeControlIdKey, uniqueCatalogControlEntries } from '@/data/catalogResolution';
 import { isWithdrawn } from '@/models/controlDiff';
-import { controlStatus } from '@/models/implementationStatus';
+import { controlStatus, isMet } from '@/models/implementationStatus';
 import { SECURITY_LEVEL_NORMAL, attributeValues } from '@/models/controlAttributes';
 import type { StoredArtifact } from '@/data/db';
 import type { Catalog } from '@/models/catalog';
-import type { SystemSecurityPlan, SspImplementedRequirement } from '@/models/ssp';
+import type { SystemSecurityPlan } from '@/models/ssp';
 import type { ThreatCatalogEntry } from '@/models/threatCatalog';
 
 export const RISK_BUCKETS = ['unmapped', 'uncovered', 'partial', 'baseline', 'full'] as const;
@@ -46,6 +48,8 @@ export interface RiskCoverageSummary {
   /** sum(per-SSP count) / number of SSPs, per bucket — an average risk posture per SSP, not a
    * raw sum (ADR-0035). Zero when there are no SSPs. */
   workspaceAverages: RiskCounts;
+  /** SSPs left out of the average: none of their controls names a threat. */
+  withoutThreats: number;
   bySsp: SspRiskCoverage[];
   /** The worst first; at the end the threats no control names (ADR-0035 §4a). */
   byThreat: ThreatCoverage[];
@@ -105,33 +109,39 @@ function worstFirst(a: ThreatCoverage, b: ThreatCoverage): number {
   return a.id.localeCompare(b.id, 'de', { numeric: true });
 }
 
-/** True if this control-id's implemented-requirement in one SSP reduces (ADR-0034's
- * controlStatus) to "implemented" or "alternative" — the OSCAL statuses that mean a real,
- * concrete mitigation is in place, not just planned or partially done. */
-function isOkInSsp(
-  controlId: string,
-  requirementsByControlId: Map<string, SspImplementedRequirement>,
-): boolean {
-  const requirement = requirementsByControlId.get(controlId);
-  if (!requirement) return false;
-  const bucket = controlStatus(requirement);
-  return bucket === 'implemented' || bucket === 'alternative';
+/** Per control the SSP has to meet: is it met? What does not apply is not in it. */
+type MetControls = ReadonlyMap<string, boolean>;
+
+function metControls(record: StoredArtifact<SystemSecurityPlan>, own: SspRequirements | undefined, failed: FailedControls): MetControls {
+  const met = new Map<string, boolean>();
+  for (const requirement of record.artifact.controlImplementation?.implementedRequirements ?? []) {
+    const { controlId } = requirement;
+    const control = own?.resolve(controlId).control;
+    if (own && !own.isRequired(controlId)) continue;
+    const fails = failed(record.uuid, controlId);
+    if (!fails && controlStatus(requirement, control) === 'not-applicable') continue;
+    met.set(normalizeControlIdKey(control?.id ?? controlId), !fails && isMet(requirement, control));
+  }
+  for (const control of own?.missing ?? []) met.set(normalizeControlIdKey(control.id), false);
+  return met;
 }
 
 /** One threat's bucket within one SSP (ADR-0035's fixed priority order). */
 function threatBucketForSsp(
-  tagged: TaggedControl[],
-  requirementsByControlId: Map<string, SspImplementedRequirement>,
+  all: TaggedControl[],
+  met: MetControls,
 ): RiskBucket {
+  const isOk = (c: TaggedControl) => met.get(normalizeControlIdKey(c.id)) === true;
+  const tagged = all.filter((c) => met.has(normalizeControlIdKey(c.id)));
   if (tagged.length === 0) return 'unmapped';
 
-  const okControls = tagged.filter((c) => isOkInSsp(c.id, requirementsByControlId));
+  const okControls = tagged.filter(isOk);
   if (okControls.length === tagged.length) return 'full';
 
   const normalLevelControls = tagged.filter((c) => c.secLevel === SECURITY_LEVEL_NORMAL);
   if (
     normalLevelControls.length > 0 &&
-    normalLevelControls.every((c) => isOkInSsp(c.id, requirementsByControlId))
+    normalLevelControls.every(isOk)
   ) {
     return 'baseline';
   }
@@ -145,6 +155,8 @@ export function computeRiskCoverage(
   threats: ThreatCatalogEntry[],
   catalogs: StoredArtifact<Catalog>[],
   ssps: StoredArtifact<SystemSecurityPlan>[],
+  requirementsOf: (ssp: StoredArtifact<SystemSecurityPlan>) => SspRequirements | undefined = () => undefined,
+  failed: FailedControls = () => false,
 ): RiskCoverageSummary {
   const index = buildThreatToControlsIndex(catalogs);
   const byThreat = threats.map(
@@ -158,14 +170,10 @@ export function computeRiskCoverage(
   );
 
   const bySsp: SspRiskCoverage[] = ssps.map((record) => {
-    const requirementsByControlId = new Map<string, SspImplementedRequirement>();
-    for (const requirement of record.artifact.controlImplementation?.implementedRequirements ??
-      []) {
-      requirementsByControlId.set(requirement.controlId, requirement);
-    }
+    const met = metControls(record, requirementsOf(record), failed);
     const counts = zeroCounts();
     for (const threat of byThreat) {
-      const bucket = threatBucketForSsp(index.controls.get(threat.id) ?? [], requirementsByControlId);
+      const bucket = threatBucketForSsp(index.controls.get(threat.id) ?? [], met);
       counts[bucket] += 1;
       threat.ssps[bucket] += 1;
     }
@@ -177,13 +185,16 @@ export function computeRiskCoverage(
     };
   });
 
+  // An SSP whose controls name no threat at all (NIST, ISO) says nothing about threats: it would only pull the average down.
+  const speaking = bySsp.filter((row) => row.counts.unmapped < row.total);
+  const averaged = speaking.length > 0 ? speaking : bySsp;
   const workspaceAverages = zeroCounts();
-  if (bySsp.length > 0) {
-    for (const row of bySsp) {
+  if (averaged.length > 0) {
+    for (const row of averaged) {
       for (const bucket of RISK_BUCKETS) workspaceAverages[bucket] += row.counts[bucket];
     }
-    for (const bucket of RISK_BUCKETS) workspaceAverages[bucket] /= bySsp.length;
+    for (const bucket of RISK_BUCKETS) workspaceAverages[bucket] /= averaged.length;
   }
 
-  return { workspaceAverages, bySsp, byThreat: byThreat.sort(worstFirst) };
+  return { workspaceAverages, withoutThreats: bySsp.length - averaged.length, bySsp, byThreat: byThreat.sort(worstFirst) };
 }

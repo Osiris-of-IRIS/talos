@@ -1,9 +1,10 @@
 // Everything the dashboard shows, loaded once for ring and tiles so their numbers cannot disagree. `ready` only when all of
 // it is there: half of the data would show wrong figures. Decision IDs: ADR-0076, ADR-0034, ADR-0055, ADR-0060.
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CatalogIndex } from '@/data/catalogResolution';
 import type { StoredArtifact } from '@/data/db';
-import { isNotRequired, requirementStateResolver } from '@/data/requirementState';
+import { failedControls } from '@/data/assessedSsp';
+import { sspRequirements } from '@/data/sspRequirements';
 import { getAllSspGroups } from '@/data/sspGroupRepository';
 import { loadWorkspaceIndex } from '@/data/workspaceIndex';
 import { useAssessmentPlansStore } from '@/features/assessmentPlans/store';
@@ -58,17 +59,17 @@ export function useDashboardData({ loadSsps: withSsps = true, refreshKey = 0 } =
   }, [refreshKey, withSsps, loadSsps, loadCatalogs, loadPlans, loadResults, loadPoams]);
 
   // Removed and withdrawn controls are no requirements any more: not counted anywhere here (ADR-0055 §5).
-  const isRequired = useMemo(() => {
-    const resolvers = new Map(
-      ssps.map((s) => [s.uuid, requirementStateResolver(index, s.artifact.importProfile?.href, s.artifact.backMatter)]),
-    );
-    return (s: StoredArtifact<SystemSecurityPlan>, controlId: string) => !isNotRequired(resolvers.get(s.uuid)!(controlId).state);
+  const requirementsOf = useMemo(() => {
+    const all = new Map(ssps.map((s) => [s.uuid, sspRequirements(index, s.artifact)]));
+    return (s: StoredArtifact<SystemSecurityPlan>) => all.get(s.uuid);
   }, [ssps, index]);
-  const coverage = useMemo(() => computeControlCoverage(ssps, (s, r) => isRequired(s, r.controlId)), [ssps, isRequired]);
+  const isRequired = useCallback((s: StoredArtifact<SystemSecurityPlan>, controlId: string) => requirementsOf(s)?.isRequired(controlId) ?? true, [requirementsOf]);
+  const failed = useMemo(() => failedControls(results, plans, ssps), [results, plans, ssps]);
+  const coverage = useMemo(() => computeControlCoverage(ssps, (s, r) => isRequired(s, r.controlId), requirementsOf), [ssps, isRequired, requirementsOf]);
   const today = new Date().toISOString().slice(0, 10);
   const assessment = useMemo(
-    () => computeAssessmentState({ ssps, isRequired, results, plans, poams, months, today }),
-    [ssps, isRequired, results, plans, poams, months, today],
+    () => computeAssessmentState({ ssps, isRequired, requirementsOf, results, plans, poams, months, today }),
+    [ssps, isRequired, requirementsOf, results, plans, poams, months, today],
   );
-  return { ready, ssps, catalogs, groups, index, coverage, assessment, months, hasResults: results.length > 0 };
+  return { ready, ssps, catalogs, groups, index, requirementsOf, failed, coverage, assessment, months, hasResults: results.length > 0 };
 }

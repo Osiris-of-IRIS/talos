@@ -64,7 +64,7 @@ async function controlsOf({ artifact }: StoredArtifact<SystemSecurityPlan>) {
       known: control !== undefined,
       requires: control ? getStatementProse(control) : '',
       noLongerRequired: state === 'removed' || state === 'withdrawn',
-      status: controlStatus(requirement),
+      status: controlStatus(requirement, control),
       descriptions: (requirement.byComponents ?? []).map((b) => ({ component: titles.get(b.componentUuid) ?? b.componentUuid, status: b.implementationStatus?.state, description: b.description })),
       byComponents: requirement.byComponents ?? [],
       componentTitle: (uuid: string) => titles.get(uuid) ?? uuid,

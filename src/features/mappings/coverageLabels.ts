@@ -7,6 +7,6 @@ export const levelKey = (level: CoverageLevel) =>
 export const targetStatusKey = (status: TargetStatus) =>
   status === 'unspecified'
     ? 'dashboard_status_unspecified'
-    : status === 'not-in-ssp' || status === 'gone'
+    : status === 'not-in-ssp' || status === 'gone' || status === 'failed'
       ? `coverage_${status}`
       : `implementation_status_${status}`;

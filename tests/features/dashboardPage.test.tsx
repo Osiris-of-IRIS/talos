@@ -169,7 +169,7 @@ describe('DashboardPage — Risk Coverage (ADR-0035)', () => {
     renderPage();
     expect(await screen.findByTestId('dashboard-risk-chart')).toHaveAttribute(
       'aria-label',
-      'Average risk coverage per SSP, by category',
+      'Threats addressed on average per SSP, by category',
     );
   });
 
@@ -204,7 +204,8 @@ describe('DashboardPage — Risk Coverage (ADR-0035)', () => {
     // SSP A: T1 fully implemented -> full; T2 untagged by any control -> unmapped.
     const rowA = screen.getByTestId('dashboard-risk-row-ssp-a');
     expect(rowA).toHaveTextContent('SSP A');
-    // SSP B: T1 tagged but not implemented here -> uncovered; T2 -> unmapped.
+    // SSP B does not have to meet C1: both unmapped, and it is left out of the average (ADR-0098 §5).
+    expect(screen.getByTestId('dashboard-risk-without')).toHaveTextContent('1');
     const rowB = screen.getByTestId('dashboard-risk-row-ssp-b');
     expect(rowB).toHaveTextContent('SSP B');
     expect(table).not.toHaveTextContent('No system security plans yet');
@@ -226,7 +227,7 @@ describe('DashboardPage — Risk Coverage (ADR-0035)', () => {
     ]);
     expect(links[0]).toHaveAccessibleName('Catalog: controls for T1 Threat One');
     expect(second).toHaveTextContent('T2 Threat Two');
-    expect(second).toHaveTextContent('Unmapped');
+    expect(second).toHaveTextContent('No control');
     expect(within(second!).queryByRole('link')).not.toBeInTheDocument();
   });
 

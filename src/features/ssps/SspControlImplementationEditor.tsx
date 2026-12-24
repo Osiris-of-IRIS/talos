@@ -25,6 +25,7 @@ import {
   controlStatus,
   getImplementationStatus,
   getImplementationStatusRemarks,
+  lacksReason,
   setImplementationStatus,
   setImplementationStatusRemarks,
   IMPLEMENTATION_STATUS_VALUES,
@@ -192,7 +193,7 @@ export function SspControlImplementationEditor({
                   t('ci_untitled_requirement')
                 )}{' '}
                 <small>· {t('ssp_by_components_count', { count: (ir.byComponents ?? []).length })}</small>{' '}
-                {state === 'removed' || state === 'withdrawn' ? <RequirementStateBadge state={state} /> : <StatusLabel status={controlStatus(ir)} />}
+                {state === 'removed' || state === 'withdrawn' ? <RequirementStateBadge state={state} /> : <StatusLabel status={controlStatus(ir, irControl)} />}
               </button>
               {isOpen && (
                 <div className="collapsible-body" data-testid="ir-body">
@@ -203,6 +204,11 @@ export function SspControlImplementationEditor({
                   )}
                   {irControl && (
                     <ControlDisplay control={irControl} setParameters={ir.setParameters} removed={state === 'removed'} full />
+                  )}
+                  {(ir.statements ?? []).some((s) => s.byComponents?.length) && (
+                    <p role="note" data-testid="ir-statements-note">
+                      <small>{t('ssp_statements_note', { count: ir.statements!.length })}</small>
+                    </p>
                   )}
                   <Field label={t('ci_control_id_label')}>
                     <EntitySearchField
@@ -287,6 +293,13 @@ export function SspControlImplementationEditor({
                           ))}
                         </select>
                         </Field>
+                        {lacksReason(bc) && (
+                          <p role="note" data-testid="bc-no-reason">
+                            <small>
+                              <Icon name="warning" /> {t('bc_not_applicable_reason')}
+                            </small>
+                          </p>
+                        )}
                         <Field label={t('bc_status_remarks_label')} composite wide>
                         <MarkupEditor
                           dataTestId="bc-status-remarks"
