@@ -1,11 +1,10 @@
 /**
- * Controls that others require: BSI's links `rel=required` (ADR-0097 §11). The only place that reads them for a selection and for
+ * Controls that others require: BSI's links `rel=required` (ADR-0097 §11, §13). The only place that reads them for a selection and for
  * the order of a POA&M (ADR-0059). Pure.
  */
 import { isWithdrawn } from '@/models/controlDiff';
 import type { Control } from '@/models/control';
-import { getControlAltIdentifier } from '@/models/controlDisplay';
-import { normalizeControlIdKey } from './catalogResolution';
+import { controlIdKeys, normalizeControlIdKey } from './catalogResolution';
 
 /** The controls a control links to with this `rel`, as written, each once. */
 export function linkedControlIds(control: Control, rel: 'required' | 'related'): string[] {
@@ -21,6 +20,14 @@ export interface MissingPrerequisites {
   unavailable: { id: string; control?: Control; requiredBy: Control[] }[];
 }
 
+/** Controls of a source by any id they go by. A profile that selects by id has them under their ids only (ADR-0021). */
+function finder(source: ReadonlyMap<string, Control>) {
+  const byKey = new Map([...source.values()].flatMap((control) => controlIdKeys(control).map((key): [string, Control] => [key, control])));
+  const find = (key: string) => source.get(key) ?? byKey.get(key);
+  const inSource = (ids: Iterable<string>) => new Set([...ids].flatMap((id) => find(normalizeControlIdKey(id)) ?? []));
+  return { find, inSource };
+}
+
 /**
  * What the selected controls require, directly or through another one, and the selection lacks. `covered`: ids that are taken care
  * of elsewhere; nothing is asked for them. Withdrawn controls are no requirement (ADR-0055). O(source + links of the controls reached).
@@ -31,15 +38,7 @@ export function missingPrerequisites(
   covered: ReadonlySet<string> = new Set(),
   lookUp: (key: string) => Control | undefined = () => undefined,
 ): MissingPrerequisites {
-  // A profile that selects by id has its controls under their ids only; a link may use the alt-identifier (ADR-0021).
-  const byAltIdentifier = new Map(
-    [...source.values()].flatMap((control): [string, Control][] => {
-      const altId = getControlAltIdentifier(control);
-      return altId ? [[normalizeControlIdKey(`_${altId}`), control]] : [];
-    }),
-  );
-  const find = (key: string) => source.get(key) ?? byAltIdentifier.get(key);
-  const inSource = (ids: ReadonlySet<string>) => new Set([...ids].flatMap((id) => find(normalizeControlIdKey(id)) ?? []));
+  const { find, inSource } = finder(source);
   const reached = inSource(selectedIds);
   const selected = new Set(reached);
   const coveredKeys = new Set([...covered].map(normalizeControlIdKey));
@@ -67,4 +66,24 @@ export function missingPrerequisites(
       .map(([id, requiredBy]) => ({ id, control: lookUp(id), requiredBy }))
       .filter(({ control }) => !control || !(isWithdrawn(control) || coveredKeys.has(control.id))),
   };
+}
+
+/**
+ * The excluded controls that one that stays requires, directly or through another excluded one (ADR-0097 §13). Not excluding any of
+ * them leaves none. `elsewhere`: ids another import brings. A control that is neither included nor excluded is not followed: that the
+ * selection lacks it is said there.
+ */
+export function excludedPrerequisites(
+  included: ReadonlySet<string> | 'all',
+  excluded: ReadonlySet<string>,
+  source: ReadonlyMap<string, Control>,
+  elsewhere: ReadonlySet<string> = new Set(),
+): MissingPrerequisites['addable'] {
+  const { inSource } = finder(source);
+  const all = new Set(source.values());
+  const leftOut = inSource(excluded);
+  const staying = [...(included === 'all' ? all : inSource(included))].filter((c) => !leftOut.has(c) && !isWithdrawn(c));
+  const others = [...all].filter((c) => !leftOut.has(c));
+  const ids = (controls: readonly Control[]) => controls.map((c) => c.id);
+  return missingPrerequisites(new Set(ids(staying)), source, new Set([...elsewhere, ...ids(others)])).addable;
 }

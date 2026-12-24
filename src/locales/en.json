@@ -385,6 +385,8 @@
   "prerequisites_add": "Add required {@controls} ({count})",
   "prerequisites_include": "Include required {@controls} too ({count})",
   "prerequisites_unavailable": "{count} required {@control}(s) are not in this source:",
+  "prerequisites_excluded": "Other {@controls} require {count} of the excluded {@controls}:",
+  "prerequisites_keep": "Do not exclude them ({count})",
   "profile_assistant_link": "@common_profile_creation_assistant",
   "profile_assistant_heading": "@common_profile_creation_assistant",
   "profile_assistant_intro": "A {@profile} is the selection of {@controls} for a system or solution. Pick a source, choose what to include, and tailor it in the new {@profile}.",

@@ -3,7 +3,7 @@
  * source does not have. Decision IDs: ADR-0001, ADR-0097. Covers TEST-PREREQ-01.
  */
 import { describe, expect, it } from 'vitest';
-import { missingPrerequisites, requiredIds } from '@/data/prerequisites';
+import { excludedPrerequisites, missingPrerequisites, requiredIds } from '@/data/prerequisites';
 import { indexControls } from '@/data/catalogResolution';
 import type { Control } from '@/models/control';
 
@@ -88,6 +88,48 @@ describe('missingPrerequisites', () => {
     const controls = Array.from({ length: 1000 }, (_, i) => control(`C${i}`, i < 999 ? [`C${i + 1}`] : []));
     const start = performance.now();
     expect(find(['C0'], controls).addable).toHaveLength(999);
+    expect(performance.now() - start).toBeLessThan(200);
+  });
+});
+
+describe('excludedPrerequisites', () => {
+  const find = (included: string[] | 'all', excluded: string[], controls: Control[], elsewhere: string[] = []) =>
+    excludedPrerequisites(included === 'all' ? included : new Set(included), new Set(excluded), indexControls(controls), new Set(elsewhere)).map(
+      (p) => `${p.control.id}<${p.requiredBy.map((c) => c.id).join('+')}`,
+    );
+  const chain = [control('A', ['B']), control('B', ['C']), control('C'), control('D')];
+
+  it('names an excluded control that one that stays requires, along the chain', () => {
+    expect(find('all', ['B', 'C'], chain)).toEqual(['B<A', 'C<B']);
+    expect(find('all', ['C'], chain)).toEqual(['C<B']);
+    expect(find('all', ['D'], chain)).toEqual([]);
+  });
+
+  it('says nothing when who requires it is excluded as well, or not included', () => {
+    expect(find('all', ['A', 'B', 'C'], chain)).toEqual([]);
+    expect(find(['D'], ['C'], chain)).toEqual([]);
+    // B is neither included nor excluded: that A lacks it is said at the included controls.
+    expect(find(['A'], ['C'], chain)).toEqual([]);
+    expect(find(['A', 'B'], ['C'], chain)).toEqual(['C<B']);
+  });
+
+  it('says nothing about what another import brings, or what is withdrawn', () => {
+    expect(find('all', ['B', 'C'], chain, ['B'])).toEqual([]);
+    const withdrawn = [{ name: 'status', value: 'withdrawn' }];
+    expect(find('all', ['B'], [control('A', ['B']), control('B', [], withdrawn)])).toEqual([]);
+    expect(find('all', ['B'], [control('A', ['B'], withdrawn), control('B')])).toEqual([]);
+  });
+
+  it('finds an excluded control by its alt-identifier', () => {
+    const uuid = 'AAAAAAAA-0000-4000-8000-000000000001';
+    const controls = [control('A', ['B']), control('B', [], [{ name: 'alt-identifier', value: uuid }])];
+    expect(find('all', [`_${uuid}`], controls)).toEqual(['B<A']);
+  });
+
+  it('is fast for 1,000 controls', () => {
+    const many = Array.from({ length: 1000 }, (_, i) => control(`C${i}`, [`C${i + 1}`]));
+    const start = performance.now();
+    expect(find('all', many.slice(500).map((c) => c.id), many)).toHaveLength(500);
     expect(performance.now() - start).toBeLessThan(200);
   });
 });

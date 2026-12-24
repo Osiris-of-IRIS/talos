@@ -385,6 +385,8 @@
   "prerequisites_add": "Vorausgesetzte {@controls} hinzufügen ({count})",
   "prerequisites_include": "Vorausgesetzte {@controls} ebenfalls aufnehmen ({count})",
   "prerequisites_unavailable": "{count} vorausgesetzte {@control}(en) fehlen in dieser Quelle:",
+  "prerequisites_excluded": "Andere {@controls} setzen {count} der ausgeschlossenen {@controls} voraus:",
+  "prerequisites_keep": "Nicht ausschließen ({count})",
   "profile_assistant_link": "@common_profile_creation_assistant",
   "profile_assistant_heading": "@common_profile_creation_assistant",
   "profile_assistant_intro": "Ein {@profile} ist die Auswahl der {@controls} für ein System oder eine Lösung. Wählen Sie eine Quelle und was dazugehört, und passen Sie es im neuen {@profile} an.",
