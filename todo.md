@@ -83,6 +83,12 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 - [x] **Claude Code found TALOS in one folder only (S).** **Done** (ADR-0092 §18, v0.51.0, companion 1.0.1). TEST-AUTO-01.
 - [x] **Where to check what an AI proposes (M).** **Done** (ADR-0092 §17, v0.51.0): requirement, preview, FAQ, and the AI names the place. TEST-AUTO-05.
 
+**Follow-ups from v0.50.0** (accepted 2026-12-24, PO):
+
+- [ ] **Texts TALOS writes into documents (S–M).** "Remediation: …", "Bootstrapped from …" and role titles are always English (`poamGeneration.ts`, the bootstrap generators,
+  the `blank.ts` files). Write them in the language of the document (ADR-0045, ADR-0095 §5).
+- [ ] **Half-filled rows as unsaved input (S).** A role, party or link that was typed but not yet added is lost without a question (ADR-0096 §1).
+
 **Follow-ups from v0.49.0** (accepted 2026-12-24, PO):
 
 - [x] **Remember the focus between pages (M).** **Done** (ADR-0096 §3, v0.50.0). TEST-FOCUS-01, TEST-LEAVE-E2E-01.
@@ -117,7 +123,7 @@ first, then a new approval (Claude Code and Codex through a local companion, Oll
 
 ### Smaller items
 
-- [ ] **Gate tests G2c/G2d (S).** "Apply to…" propagation and by-component prefill are gated (ADR-0040 §6) but only code-reviewed; add dedicated tests.
+- [x] **Gate tests G2c/G2d (S).** **Done** (ADR-0040 §6). TEST-SCHEMA-08.
 - [ ] **Follow-ups from the example data (ADR-0063; accepted by the PO 2026-12-21):**
   - [x] **Bug: a chosen version does not stick (S).** **Done** with ADR-0064 §4. With two stored versions of one document, choosing one under "Resolve…" leaves the reference ambiguous: `bindReference` only adds document-ids, which both versions share. Confirmed for an SSP's `import-profile`; profile imports, component-definition imports and control sources bind the same way (check them). Component sources of SSPs already remember the choice (`bindComponentSource`, in the provenance). Contradicts ADR-0054 §3.
   - [x] **POA&M from results with several audits (S).** **Done** (ADR-0059 amendment, v0.23.0): the latest finding per control counts.

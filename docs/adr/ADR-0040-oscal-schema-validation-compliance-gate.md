@@ -104,8 +104,8 @@ lists the non-compliant fields and links to the artifact.
 | G1 | SSP editor › import-profile picker | profile → SSP baseline (and the "add its controls" offer) | `useInputGate.admit` before committing |
 | G2 | SSP editor › system-implementation › import component | component-definition → SSP component | `useGatedSelection`, import disabled |
 | G2b | SSP editor › refresh a stale imported component | component-definition (re-read) | `admit` before refresh |
-| G2c | SSP editor › "Apply to…" component import (ADR-0037) | component-definition → other SSPs | control hidden unless source compliant |
-| G2d | SSP editor › by-component description prefill (ADR-0028) | component-definition requirement text | only compliant component-definitions are offered |
+| G2c | SSP editor › "Apply to…" component import (ADR-0037) | component-definition → other SSPs | control hidden unless source compliant (TEST-SCHEMA-08) |
+| G2d | SSP editor › by-component description prefill (ADR-0028) | component-definition requirement text | only compliant component-definitions are offered (TEST-SCHEMA-08) |
 | G3 | Profile editor › add import | catalog or profile → profile | `admit` |
 | G4 | Profile Creation Assistant › source | catalog or profile | `useGatedSelection`, inclusion steps hidden, Create disabled |
 | G5 | Component-definition editor › add / resolve import-component-definition | component-definition → component-definition | `admit` |
