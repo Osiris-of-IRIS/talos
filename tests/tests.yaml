@@ -568,6 +568,33 @@ suites:
     feature: CTRL-001
     adr_refs: [ADR-0001, ADR-0097, ADR-0038, ADR-0047]
 
+  - id: TEST-PREREQ-01
+    title: "Prerequisites a selection lacks (BSI rel=required): chains, circles, covered elsewhere, withdrawn, not in the source, 1,000 controls"
+    file: tests/data/prerequisites.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0097, ADR-0055]
+
+  - id: TEST-PREREQ-02
+    title: "Notice of missing prerequisites in profile editor and assistant: names, adds in one click, respects other imports and exclusions, never blocks"
+    file: tests/features/prerequisites.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0097, ADR-0032]
+
+  - id: TEST-PREREQ-E2E-01
+    title: "E2E: what the selected controls require is named, added and saved"
+    file: tests/e2e/attributeFilter.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0097]
+
   - id: TEST-ATTR-E2E-01
     title: "E2E: filter by level and threat, select what is shown, save the profile; the filter on the read pages and on a phone"
     file: tests/e2e/attributeFilter.spec.ts

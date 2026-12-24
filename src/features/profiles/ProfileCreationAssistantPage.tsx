@@ -6,6 +6,7 @@
  * <TargetObjectPicker> — the assistant's own contribution is the guided flow and the
  * target-object inclusion mode, not a second implementation of anything the editor already has.
  * The filter by BSI's attributes narrows both ways of choosing controls (ADR-0097).
+ * What the choice requires and lacks is named and can be taken along (ADR-0097 §11).
  * It creates complete profiles only: title, remarks, creator and source are required (ADR-0086).
  */
 import { useGatedSelection } from '@/features/shared/compliance/useInputGate';
@@ -20,6 +21,7 @@ import { useCatalogControlsByUuid } from '@/features/shared/useCatalogControlsBy
 import { useWorkspaceCatalogs } from '@/features/shared/useWorkspaceCatalogs';
 import { useWorkspaceProfiles } from '@/features/shared/useWorkspaceProfiles';
 import { resolveProfileEffectiveControls } from '@/data/profileImportResolution';
+import { missingPrerequisites } from '@/data/prerequisites';
 import { loadUserSettings } from '@/data/userSettingsStore';
 import { applyDocumentDefaults } from '@/data/documentDefaults';
 import { loadTargetObjectCategories } from '@/data/targetObjectCategoryLoader';
@@ -27,6 +29,7 @@ import { errorMessage } from '@/shared/messages';
 import { upstreamWarningMessage } from '@/shared/upstreamMessages';
 import { categoryTitlesInChain } from '@/data/targetObjectHierarchy';
 import { ControlSelectionChecklist } from './ControlSelectionChecklist';
+import { MissingPrerequisitesNotice } from './MissingPrerequisitesNotice';
 import { TargetObjectPicker, matchedControlIds } from './TargetObjectPicker';
 import { createBlankProfile } from './blank';
 import { OscalNote } from '@/shared/OscalNote';
@@ -67,9 +70,10 @@ export function ProfileCreationAssistantPage() {
   const [targetObjectUuids, setTargetObjectUuids] = useState<Set<string>>(new Set());
   const [productSpecOnly, setProductSpecOnly] = useState(false);
   const [attributeFilter, setAttributeFilter] = useState(NO_ATTRIBUTE_FILTER);
+  const [withPrerequisites, setWithPrerequisites] = useState(false);
   const [categoryRows, setCategoryRows] = useState<TargetObjectCategory[]>([]);
   const [saving, setSaving] = useState(false);
-  const saved = useUnsavedChanges({ draft, sourcePick, mode, includeIds: [...includeIds], targetObjectUuids: [...targetObjectUuids], productSpecOnly, attributeFilter });
+  const saved = useUnsavedChanges({ draft, sourcePick, mode, includeIds: [...includeIds], targetObjectUuids: [...targetObjectUuids], productSpecOnly, attributeFilter, withPrerequisites });
   // Compliance gate (ADR-0040, G4): only an OSCAL-compliant catalog/profile can be the source.
   const sourceGate = useGatedSelection([...workspaceCatalogs, ...workspaceProfiles], sourcePick, 'profile-assistant-source');
 
@@ -120,6 +124,14 @@ export function ProfileCreationAssistantPage() {
     for (const title of categoryTitlesInChain(uuid, byUuid)) eligibleTitles.add(title);
   }
 
+  const chosenIds =
+    mode === 'targetObject' && controlsById
+      ? matchedControlIds(controlsById, eligibleTitles, productSpecOnly, attributeFilter)
+      : [...includeIds];
+  const lookUpControl = (id: string) => [...catalogControlsByUuid.values()].find((controls) => controls.has(id))?.get(id);
+  const missingControls =
+    mode !== 'all' && controlsById ? missingPrerequisites(new Set(chosenIds), controlsById, undefined, lookUpControl) : undefined;
+
   const sourceSearchItems: SearchItem[] = [
     ...[...workspaceCatalogs, ...workspaceProfiles].map(
       (r): SearchItem => ({
@@ -146,6 +158,7 @@ export function ProfileCreationAssistantPage() {
     setIncludeIds(new Set());
     setTargetObjectUuids(new Set());
     setAttributeFilter(NO_ATTRIBUTE_FILTER);
+    setWithPrerequisites(false);
   }, [sourcePick]);
 
   // Required here, not in the editor, where a draft may stay incomplete (ADR-0086, ADR-0019).
@@ -169,10 +182,8 @@ export function ProfileCreationAssistantPage() {
         const titles = categoryRows.filter((c) => targetObjectUuids.has(c.uuid)).map((c) => c.title);
         toSave.metadata.props = withScope(toSave.metadata.props, 'targetObjects', titles.join(', '));
       }
-      const ids =
-        mode === 'targetObject' && controlsById
-          ? matchedControlIds(controlsById, eligibleTitles, productSpecOnly, attributeFilter)
-          : [...includeIds];
+      const taken = mode === 'targetObject' && withPrerequisites ? (missingControls?.addable ?? []) : [];
+      const ids = [...chosenIds, ...taken.map((p) => p.control.id)];
       // Likewise the security level, if the filter left only one (ADR-0097 §5).
       if (mode !== 'all' && !getScope(toSave.metadata.props, 'securityLevel')) {
         const controls = ids.map((id) => controlsById?.get(id)).filter((c): c is Control => c !== undefined);
@@ -270,6 +281,7 @@ export function ProfileCreationAssistantPage() {
               controlsById={controlsById}
               selectedIds={includeIds}
               onChange={setIncludeIds}
+              prerequisites={missingControls}
               dataTestId="profile-assistant-checklist"
               attributeFilter={attributeFilter}
               onAttributeFilterChange={setAttributeFilter}
@@ -286,6 +298,23 @@ export function ProfileCreationAssistantPage() {
               onProductSpecOnlyChange={setProductSpecOnly}
               attributeFilter={attributeFilter}
               onAttributeFilterChange={setAttributeFilter}
+            />
+          )}
+
+          {mode === 'targetObject' && missingControls && (
+            <MissingPrerequisitesNotice
+              missing={missingControls}
+              action={
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={withPrerequisites}
+                    onChange={(e) => setWithPrerequisites(e.target.checked)}
+                    data-testid="prerequisites-include"
+                  />{' '}
+                  {t('prerequisites_include', { count: missingControls.addable.length })}
+                </label>
+              }
             />
           )}
         </fieldset>

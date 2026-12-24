@@ -32,6 +32,11 @@ level meant 784 clicks. BSI's user catalog (1014 controls, 2026-12-24) has a sec
 10. **The read pages of catalogs (tab "Controls") and profiles have the filter as well** (v0.53.0, PO). A catalog keeps it in its address
     (`?tab=controls&threats=G+0.18`), so a page can link to it. A value the catalog does not have is offered with 0, never ignored. An
     id a profile's source does not know counts as a control without a value.
+11. **A selection says what it lacks (v0.53.0, PO).** BSI links controls that require others (`rel=required`). The include list of the
+    profile editor and both ways of choosing in the assistant name the missing ones and who requires them, and take them along in one
+    click, with everything they require in turn. In the target-object mode this is a checkbox, as the choice there is a rule.
+    It never blocks saving. What another import brings is not missing; what the import excludes, or was withdrawn, is not asked for.
+    Lists that exclude, groups and assessment plans have no notice: there a missing control is often intended.
 
 ## Alternatives considered
 
@@ -44,4 +49,4 @@ level meant 784 clicks. BSI's user catalog (1014 controls, 2026-12-24) has a sec
 version dialog names them (ADR-0055).
 
 ## Tests
-TEST-ATTR-01 (reading, filter, 1,000 controls), TEST-ATTR-02 (checklist, target objects, assistant), TEST-ATTR-03 (read pages), TEST-ATTR-E2E-01.
+TEST-ATTR-01 (reading, filter, 1,000 controls), TEST-ATTR-02 (checklist, target objects, assistant), TEST-ATTR-03 (read pages), TEST-PREREQ-01/02, TEST-PREREQ-E2E-01 (prerequisites), TEST-ATTR-E2E-01.

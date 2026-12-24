@@ -87,6 +87,7 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
   `src/models/controlAttributes.ts` `[ADR-0097]`. The filter is
   `<AttributeFilterBar>` (`src/features/shared/controlFilter/`). A list where one picks controls is `<ControlSelectionChecklist>`: it has the filters and never drops a
   selection a filter hides.
+- **Links between controls** (`rel=required`, `related`) of a selection or POA&M only through `src/data/prerequisites.ts` `[ADR-0097]`.
 - **BSI scope properties** only through `src/models/scopeProps.ts` `[ADR-0069, ADR-0088]`; which ones a type may have is said there. Whether a catalog
   is a resolved profile: `isResolvedCatalog` (`src/data/resolvedCatalog.ts`). A new OSCAL release goes into `OSCAL_RELEASES`.
 - **Assessment objectives and methods** `[ADR-0057]`: read and generate them only through

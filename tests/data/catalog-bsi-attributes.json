@@ -89,6 +89,12 @@
                 "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
               }
             ],
+            "links": [
+              {
+                "href": "#T.4",
+                "rel": "required"
+              }
+            ],
             "parts": [
               {
                 "id": "T.2_stm",
@@ -209,6 +215,12 @@
                 "name": "authenticity",
                 "value": "0",
                 "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv"
+              }
+            ],
+            "links": [
+              {
+                "href": "#T.5",
+                "rel": "required"
               }
             ],
             "parts": [
