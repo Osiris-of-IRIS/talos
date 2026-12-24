@@ -15,6 +15,13 @@ import type { ThreatCatalogEntry } from '@/models/threatCatalog';
 
 export const RISK_BUCKETS = ['unmapped', 'uncovered', 'partial', 'baseline', 'full'] as const;
 export type RiskBucket = (typeof RISK_BUCKETS)[number];
+export const RISK_BUCKET_LABEL_KEY: Record<RiskBucket, string> = {
+  unmapped: 'dashboard_risk_status_unmapped',
+  uncovered: 'dashboard_risk_status_uncovered',
+  partial: 'dashboard_risk_status_partial',
+  baseline: 'dashboard_risk_status_baseline',
+  full: 'dashboard_risk_status_full',
+};
 export type RiskCounts = Record<RiskBucket, number>;
 
 export interface SspRiskCoverage {
@@ -24,11 +31,24 @@ export interface SspRiskCoverage {
   total: number;
 }
 
+export interface ThreatCoverage {
+  id: string;
+  title: string;
+  /** Controls that name it, each once over all catalogs. */
+  controls: number;
+  /** Every catalog that has one of them. */
+  catalogs: { uuid: string; title: string }[];
+  /** SSPs per bucket. */
+  ssps: RiskCounts;
+}
+
 export interface RiskCoverageSummary {
   /** sum(per-SSP count) / number of SSPs, per bucket — an average risk posture per SSP, not a
    * raw sum (ADR-0035). Zero when there are no SSPs. */
   workspaceAverages: RiskCounts;
   bySsp: SspRiskCoverage[];
+  /** The worst first; at the end the threats no control names (ADR-0035 §4a). */
+  byThreat: ThreatCoverage[];
 }
 
 interface TaggedControl {
@@ -40,21 +60,29 @@ function zeroCounts(): RiskCounts {
   return Object.fromEntries(RISK_BUCKETS.map((b) => [b, 0])) as RiskCounts;
 }
 
-/** Reverse index: threat id -> every workspace-catalog control tagged with it (deduped by
- * control-id across catalogs; a control's own catalog is irrelevant once indexed). */
-function buildThreatToControlsIndex(
-  catalogs: StoredArtifact<Catalog>[],
-): Map<string, TaggedControl[]> {
+interface ThreatIndex {
+  /** Deduped by control-id across catalogs. */
+  controls: Map<string, TaggedControl[]>;
+  /** The catalogs that have such controls, also where another one had the same control first. */
+  catalogs: Map<string, StoredArtifact<Catalog>[]>;
+}
+
+/** Reverse index: threat id -> every workspace-catalog control tagged with it. */
+function buildThreatToControlsIndex(catalogs: StoredArtifact<Catalog>[]): ThreatIndex {
   const controlsById = new Map<string, TaggedControl & { threatIds: string[] }>();
+  const catalogsOf = new Map<string, StoredArtifact<Catalog>[]>();
   for (const record of catalogs) {
     const entries = uniqueCatalogControlEntries(indexCatalogControls(record.artifact));
+    const named = new Set<string>();
     for (const [, control] of entries) {
-      if (controlsById.has(control.id)) continue; // already recorded from another catalog
       if (isWithdrawn(control)) continue; // asks nothing any more (ADR-0055 §5)
-      const [secLevel] = attributeValues(control, 'securityLevel');
       const threatIds = attributeValues(control, 'threats');
+      for (const id of threatIds) named.add(id);
+      if (controlsById.has(control.id)) continue; // already recorded from another catalog
+      const [secLevel] = attributeValues(control, 'securityLevel');
       controlsById.set(control.id, { id: control.id, secLevel, threatIds });
     }
+    for (const id of named) catalogsOf.set(id, [...(catalogsOf.get(id) ?? []), record]);
   }
 
   const index = new Map<string, TaggedControl[]>();
@@ -65,7 +93,16 @@ function buildThreatToControlsIndex(
       index.set(threatId, list);
     }
   }
-  return index;
+  return { controls: index, catalogs: catalogsOf };
+}
+
+/** The more SSPs leave it open, the further up; then BSI's numbers. */
+function worstFirst(a: ThreatCoverage, b: ThreatCoverage): number {
+  if ((a.controls === 0) !== (b.controls === 0)) return a.controls === 0 ? 1 : -1;
+  for (const bucket of ['uncovered', 'partial', 'baseline'] as const) {
+    if (a.ssps[bucket] !== b.ssps[bucket]) return b.ssps[bucket] - a.ssps[bucket];
+  }
+  return a.id.localeCompare(b.id, 'de', { numeric: true });
 }
 
 /** True if this control-id's implemented-requirement in one SSP reduces (ADR-0034's
@@ -109,7 +146,16 @@ export function computeRiskCoverage(
   catalogs: StoredArtifact<Catalog>[],
   ssps: StoredArtifact<SystemSecurityPlan>[],
 ): RiskCoverageSummary {
-  const threatToControls = buildThreatToControlsIndex(catalogs);
+  const index = buildThreatToControlsIndex(catalogs);
+  const byThreat = threats.map(
+    (threat): ThreatCoverage => ({
+      id: threat.id,
+      title: threat.title,
+      controls: index.controls.get(threat.id)?.length ?? 0,
+      catalogs: (index.catalogs.get(threat.id) ?? []).map((c) => ({ uuid: c.uuid, title: c.artifact.metadata.title })),
+      ssps: zeroCounts(),
+    }),
+  );
 
   const bySsp: SspRiskCoverage[] = ssps.map((record) => {
     const requirementsByControlId = new Map<string, SspImplementedRequirement>();
@@ -118,9 +164,10 @@ export function computeRiskCoverage(
       requirementsByControlId.set(requirement.controlId, requirement);
     }
     const counts = zeroCounts();
-    for (const threat of threats) {
-      const tagged = threatToControls.get(threat.id) ?? [];
-      counts[threatBucketForSsp(tagged, requirementsByControlId)] += 1;
+    for (const threat of byThreat) {
+      const bucket = threatBucketForSsp(index.controls.get(threat.id) ?? [], requirementsByControlId);
+      counts[bucket] += 1;
+      threat.ssps[bucket] += 1;
     }
     return {
       uuid: record.uuid,
@@ -138,5 +185,5 @@ export function computeRiskCoverage(
     for (const bucket of RISK_BUCKETS) workspaceAverages[bucket] /= bySsp.length;
   }
 
-  return { workspaceAverages, bySsp };
+  return { workspaceAverages, bySsp, byThreat: byThreat.sort(worstFirst) };
 }

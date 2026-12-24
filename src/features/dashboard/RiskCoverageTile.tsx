@@ -1,6 +1,7 @@
-// Dashboard tile "Risk Coverage": how far the elementary threats are covered, on average per SSP.
+// Dashboard tile "Risk Coverage": how far the elementary threats are covered, on average per SSP, by SSP and by threat.
 // Decision IDs: ADR-0035, ADR-0034, ADR-0039.
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import type { StoredArtifact } from '@/data/db';
 import { loadThreatCatalog } from '@/data/threatCatalogLoader';
@@ -14,15 +15,8 @@ import { errorMessage } from '@/shared/messages';
 import { upstreamWarningMessage } from '@/shared/upstreamMessages';
 import { Icon } from '@/shared/icon/Icon';
 import { TOOLTIP_STYLE } from './chartStyle';
-import { computeRiskCoverage, RISK_BUCKETS, type RiskBucket } from './riskCoverage';
-
-const RISK_BUCKET_LABEL_KEY: Record<RiskBucket, string> = {
-  unmapped: 'dashboard_risk_status_unmapped',
-  uncovered: 'dashboard_risk_status_uncovered',
-  partial: 'dashboard_risk_status_partial',
-  baseline: 'dashboard_risk_status_baseline',
-  full: 'dashboard_risk_status_full',
-};
+import { ThreatTable } from './ThreatTable';
+import { computeRiskCoverage, RISK_BUCKETS, RISK_BUCKET_LABEL_KEY, type RiskBucket } from './riskCoverage';
 
 // Distinct from Control Coverage's palette on purpose (ADR-0035): uncovered is the one true
 // "risk exists, nothing addresses it" alarm signal (error/red); unmapped is a data/tooling gap
@@ -81,6 +75,15 @@ export function RiskCoverageTile({ ssps, catalogs }: Props) {
   // Non-silent failure (ADR-0039): an empty Risk chart must say *why* it is empty.
   const [loadFailed, setLoadFailed] = useState(false);
   const [open, setOpen] = useState(false);
+  // In the address, so that the way back from a catalog leads to the open table.
+  const [params, setParams] = useSearchParams();
+  const threatsOpen = params.get('open') === 'threats';
+  const toggleThreats = () => {
+    const next = new URLSearchParams(params);
+    if (threatsOpen) next.delete('open');
+    else next.set('open', 'threats');
+    setParams(next, { replace: true });
+  };
 
   useEffect(() => {
     let active = true;
@@ -187,6 +190,17 @@ export function RiskCoverageTile({ ssps, catalogs }: Props) {
               </tbody>
             </table>
           </CollapsibleSection>
+
+          {coverage.byThreat.length > 0 && (
+            <CollapsibleSection
+              testId="dashboard-risk-by-threat"
+              isOpen={threatsOpen}
+              onToggle={toggleThreats}
+              summary={t('dashboard_threat_heading')}
+            >
+              <ThreatTable rows={coverage.byThreat} />
+            </CollapsibleSection>
+          )}
         </>
       )}
     </section>

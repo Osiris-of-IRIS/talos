@@ -171,3 +171,45 @@ describe('computeRiskCoverage — withdrawn controls (ADR-0055 §5)', () => {
     expect(summary.bySsp[0]!.counts).toMatchObject({ full: 1, unmapped: 1, partial: 0 });
   });
 });
+
+describe('computeRiskCoverage — by threat (ADR-0035 §4a)', () => {
+  const second = catalog('cat-2', [control('C1', 'normal-SdT', 'T1'), control('D1', undefined, 'T10')]);
+  const gone: Control = { id: 'W', title: 'W', props: [{ name: 'threats', value: 'T4' }, { name: 'status', value: 'withdrawn' }] };
+  const catalogs = [catalog('cat-1', [control('C1', 'normal-SdT', 'T1, T2'), control('C2', 'erhöht', 'T1'), control('C3', 'normal-SdT', 'T3'), gone]), second];
+  const threats = ['T1', 'T2', 'T10', 'T3', 'T4'].map(threat);
+  const ssps = [
+    ssp('a', 'A', [requirement('C1', 'implemented')]),
+    ssp('b', 'B', [requirement('C1', 'implemented'), requirement('C2', 'implemented')]),
+  ];
+  const { byThreat } = computeRiskCoverage(threats, catalogs, ssps);
+  const row = (id: string) => byThreat.find((r) => r.id === id)!;
+
+  it('counts the SSPs in each state', () => {
+    expect(row('T1').ssps).toEqual({ unmapped: 0, uncovered: 0, partial: 0, baseline: 1, full: 1 });
+    expect(row('T3').ssps).toEqual({ unmapped: 0, uncovered: 2, partial: 0, baseline: 0, full: 0 });
+  });
+
+  it('counts each control once and names every catalog that has one', () => {
+    expect(row('T1').controls).toBe(2);
+    expect(row('T1').catalogs.map((c) => c.uuid)).toEqual(['cat-1', 'cat-2']);
+    expect(row('T2').catalogs.map((c) => c.uuid)).toEqual(['cat-1']);
+  });
+
+  it('has no control and no catalog for a threat only a withdrawn control names', () => {
+    expect(row('T4')).toMatchObject({ controls: 0, catalogs: [], ssps: { unmapped: 2 } });
+  });
+
+  it('lists the worst first, then in the order of BSI, and at the end what no control names', () => {
+    expect(byThreat.map((r) => r.id)).toEqual(['T3', 'T10', 'T1', 'T2', 'T4']);
+    const shuffled = computeRiskCoverage([...threats].reverse(), catalogs, ssps).byThreat;
+    expect(shuffled.map((r) => r.id)).toEqual(['T3', 'T10', 'T1', 'T2', 'T4']);
+  });
+
+  it('is fast for 47 threats, 1,000 controls and 100 SSPs', () => {
+    const many = Array.from({ length: 1000 }, (_, i) => control(`C${i}`, 'normal-SdT', `T${i % 47}, T${(i + 7) % 47}`));
+    const all = Array.from({ length: 100 }, (_, i) => ssp(`s${i}`, `S${i}`, many.slice(0, i * 10).map((c) => requirement(c.id, 'implemented'))));
+    const start = performance.now();
+    computeRiskCoverage(Array.from({ length: 47 }, (_, i) => threat(`T${i}`)), [catalog('c', many)], all);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+});

@@ -1,6 +1,6 @@
 # ADR-0035: Risk Coverage — Per-SSP Threat/Control Aggregation & Threat Catalog Loader
 
-- **Status:** Approved — amended by ADR-0097 (attributes read by `controlAttributes.ts`)
+- **Status:** Approved — amended by ADR-0097 (attributes read by `controlAttributes.ts`), §4a added 2026-12-24 (table by threat)
 - **Date:** 2026-07-12
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0035 (references ADR-0004, ADR-0005, ADR-0023, ADR-0026, ADR-0034)
@@ -75,6 +75,13 @@ Same collapsed-by-default `<CollapsibleSection>` pattern as Control Coverage's "
 — one row per SSP, one column per bucket, a Total column. A named-risk-per-SSP list (which
 specific threats are uncovered where) was considered and deferred (human supervisor decision) —
 more UI/scope than a first version needs; the bucket table already answers "which SSP has gaps."
+
+### 4a. By threat: what is open, and its controls (amended 2026-12-24, v0.53.0, PO)
+
+A second collapsed table lists every threat with the number of its controls, how many SSPs are in each bucket, and one link per
+catalog that has such controls. The link opens the catalog's controls filtered by that threat (ADR-0097 §10). The threats most SSPs
+leave uncovered come first, those no control names last. It replaces neither the average nor the table by SSP: which SSP lacks what is
+still answered there. A withdrawn control is not counted here, though the catalog page lists it.
 
 ## Consequences
 

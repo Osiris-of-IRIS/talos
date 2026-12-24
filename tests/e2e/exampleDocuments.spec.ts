@@ -50,6 +50,16 @@ test('example environment: dashboard, open references, import from the BSI libra
   await page.getByTestId('dashboard-risk-by-ssp').getByRole('button').click();
   await expect(page.getByTestId('dashboard-risk-table').getByRole('row').filter({ hasText: STAFF })).toContainText(/0\s*0\s*2/);
 
+  // From a threat to its controls: the catalog opens with the filter set (ADR-0035 §4a).
+  await page.getByTestId('dashboard-risk-by-threat').getByRole('button').click();
+  const threat = page.getByTestId('dashboard-threat-row').first();
+  const controls = await threat.getByTestId('dashboard-threat-controls').innerText();
+  await threat.getByRole('link').first().click();
+  await expect(page.getByTestId('catalog-control')).toHaveCount(Number(controls));
+  await expect(page.getByTestId('attribute-filter-reset')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByTestId('dashboard-threat-table')).toBeVisible();
+
   await page.goto('/#/ssps');
   await page.getByRole('link', { name: STAFF }).click();
   await page.getByTestId('tab-control-implementation').click();

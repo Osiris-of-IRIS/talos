@@ -2211,7 +2211,7 @@ suites:
 
   # ---- Dashboard (DASH-00x) -------------------------------------------------------
   - id: TEST-DASH-01
-    title: "Dashboard Risk Coverage: threat->control reverse index, per-SSP bucket reduction (unmapped/uncovered/partial/baseline/full), workspace averages"
+    title: "Dashboard Risk Coverage: threat->control reverse index, per-SSP bucket reduction (unmapped/uncovered/partial/baseline/full), workspace averages, by threat with its catalogs, worst first"
     file: tests/features/riskCoverage.test.ts
     type: unit
     runner: vitest
@@ -2229,7 +2229,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0005, ADR-0035]
 
   - id: TEST-DASH-06
-    title: Dashboard page — Risk Coverage tile renders averaged pie chart + collapsed By-SSP bucket table
+    title: Dashboard page — Risk Coverage tile renders averaged pie chart + collapsed By-SSP bucket table + threats with links to their controls
     file: tests/features/dashboardPage.test.tsx
     type: component
     runner: vitest
