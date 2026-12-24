@@ -36,7 +36,7 @@ in the browser.
 11. **CSP** *(engineering)*: two fixed addresses, `http://127.0.0.1:4747` and `http://localhost:11434`.
 12. **Systems (PO):** Debian, Ubuntu, Windows 11, macOS. On Windows without WSL *(engineering)*: browser, Claude Code and Codex run there
     natively, and one network and one home folder are simpler than two. CI tests the companion on Debian 12 and 13, Ubuntu 22.04 and
-    latest, Windows 11, Windows Server and macOS (Apple and Intel), but not before a deploy.
+    latest, Windows 11, Windows Server and macOS (Intel; Apple only when the companion has changed, ADR-0048), but not before a deploy.
 13. **A tab of the settings (PO)**, with tabs of its own. The top bar leads there while a program is connected or a proposal waits.
 14. **One file for all systems, steps for each (PO):** the page recognizes the system from what the browser says and shows its steps first;
     the others can be chosen. A phone is told that it needs a computer.

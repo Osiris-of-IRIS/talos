@@ -46,6 +46,7 @@ import { withComponentFromDefinition } from './componentImport';
 import { SystemImplementationEditor } from './SystemImplementationEditor';
 import { SspControlImplementationEditor } from './SspControlImplementationEditor';
 import { createBlankSsp } from './blank';
+import { useUnsavedChanges } from '@/shared/unsavedChanges';
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
 import type { ImplementationStatusField, SystemSecurityPlan, SystemComponent } from '@/models/ssp';
@@ -86,6 +87,7 @@ export function SspEditorPage() {
   );
   const [notFound, setNotFound] = useState(false);
   const [saving, setSaving] = useState(false);
+  const saved = useUnsavedChanges(draft);
   useSeedDefaultCreator(isNew, setDraft);
   // A new SSP gets the `this-system` component when the user setting is on (default; ADR-0041,
   // ADR-0023 amendment). Idempotent, so StrictMode's double effect cannot add two.
@@ -269,6 +271,7 @@ export function SspEditorPage() {
       } else {
         await repo().update(toSave.uuid, toSave);
       }
+      saved();
       navigate(`/ssps/${toSave.uuid}`);
     } finally {
       setSaving(false);

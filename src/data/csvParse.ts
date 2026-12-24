@@ -4,6 +4,8 @@
  * namespace CSV (ADR-0026). No external dependency — the inputs are small (tens to low hundreds
  * of rows) and the quoting rules are the only real complexity.
  */
+import { UserError } from '@/models/appMessage';
+
 
 interface RawRow {
   fields: string[];
@@ -92,14 +94,16 @@ export function parseCsv(text: string): Record<string, string>[] {
   const seen = new Set<string>();
   for (const key of header) {
     if (seen.has(key)) {
-      throw new Error(`CSV header has a duplicate column "${key}" (header: ${header.join(', ')}).`);
+      throw new UserError('csv-column-twice', { column: key, header: header.join(', ') }, `CSV header has a duplicate column "${key}" (header: ${header.join(', ')}).`);
     }
     seen.add(key);
   }
 
   return dataRows.map(({ fields: row, line }) => {
     if (row.length > header.length) {
-      throw new Error(
+      throw new UserError(
+        'csv-row-too-long',
+        { row: line, columns: row.length, expected: header.length, header: header.join(', ') },
         `CSV row ${line} has ${row.length} columns, expected ${header.length} (header: ${header.join(', ')}).`,
       );
     }

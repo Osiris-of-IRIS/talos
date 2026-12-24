@@ -5,6 +5,7 @@
 // explicitly because they are free text. The tab "Views" holds what decides how much is shown (ADR-0081), "Automation" the programs that
 // work with TALOS (ADR-0092).
 // Decision IDs: ADR-0092, ADR-0041, ADR-0033, ADR-0012, ADR-0020, ADR-0081.
+import { errorDetail } from '@/shared/messages';
 import { lazy, Suspense, useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -22,6 +23,7 @@ import {
   type SettingsProblem,
   type SettingsTheme,
 } from '@/models/userSettings';
+import { useUnsavedChanges } from '@/shared/unsavedChanges';
 import { useI18n } from '@/shared/i18n';
 import { Tabs } from '@/shared/Tabs';
 import { useToast } from '@/shared/toast';
@@ -47,6 +49,7 @@ export function SettingsPage() {
   const [email, setEmail] = useState('');
   const [uuid, setUuid] = useState('');
   const [saving, setSaving] = useState(false);
+  useUnsavedChanges([name, email, uuid], [settings.creator.name, settings.creator.email, settings.creator.uuid]);
   const [creatorErrors, setCreatorErrors] = useState<SettingsProblem[]>([]);
   const [uploadErrors, setUploadErrors] = useState<SettingsProblem[]>([]);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -113,7 +116,7 @@ export function SettingsPage() {
       downloadTextFile(text, filename);
     } catch (e) {
       showToast(
-        t('settings_download_failed', { error: e instanceof Error ? e.message : String(e) }),
+        t('settings_download_failed', { error: errorDetail(t, e) }),
         'error',
       );
     }
@@ -149,7 +152,7 @@ export function SettingsPage() {
       setUploadErrors([]);
       showToast(
         t('settings_upload_read_failed', {
-          error: err instanceof Error ? err.message : String(err),
+          error: errorDetail(t, err),
         }),
         'error',
       );
@@ -303,10 +306,10 @@ export function SettingsPage() {
 
       <NotificationSettings value={settings.notifications} onChange={(notifications) => void change((s) => ({ ...s, notifications }))} />
 
-      <fieldset>
+      <fieldset aria-describedby={`${hints}-file`}>
         <legend>{t('settings_file_legend')}</legend>
         <p>
-          <small>{t('settings_file_hint')}</small>
+          <small id={`${hints}-file`}>{t('settings_file_hint')}</small>
         </p>
         <button type="button" data-testid="settings-download" onClick={onDownload}>
           <Icon name="download" /> {t('settings_download_button')}

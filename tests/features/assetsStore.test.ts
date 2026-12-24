@@ -66,7 +66,7 @@ describe('useAssetsStore', () => {
     const state = useAssetsStore.getState();
     expect(state.assets).toHaveLength(1); // stored anyway (draft-friendly, non-blocking)
     expect(state.warnings).toHaveLength(1);
-    expect(state.warnings[0]).toMatch(/phantom/);
+    expect(state.warnings[0]).toMatchObject({ code: 'asset-type-unknown', params: { type: 'phantom' } });
   });
 
   it('replaces (not merges) the asset list on re-upload', async () => {
@@ -189,6 +189,6 @@ describe('useAssetsStore', () => {
     await useAssetsStore.getState().importJson(json);
     const state = useAssetsStore.getState();
     expect(state.warnings).toHaveLength(1);
-    expect(state.warnings[0]).toMatch(/phantom/);
+    expect(state.warnings[0]).toMatchObject({ code: 'asset-type-unknown', params: { type: 'phantom' } });
   });
 });

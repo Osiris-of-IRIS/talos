@@ -70,15 +70,36 @@ jobs:
           path: test-results/junit.xml
           if-no-files-found: ignore
 
+  # Apple silicon (macos-latest) only when the companion or this workflow has changed: GitHub often has no machine for it (ADR-0048).
+  companion-systems:
+    name: Systems for the companion
+    if: ${{ !inputs.pages-artifact }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      os: ${{ steps.systems.outputs.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: systems
+        run: |
+          systems='"ubuntu-latest", "ubuntu-22.04", "windows-latest", "windows-11-arm", "macos-15-intel"'
+          if ! git diff --quiet "origin/${GITHUB_BASE_REF:-main}...HEAD" -- tools/companion tools/companionFile.mjs tests/tools/companion.test.ts .github/workflows/ci.yml; then
+            systems="$systems, \"macos-latest\""
+          fi
+          echo "os=[$systems]" >> "$GITHUB_OUTPUT"
+
   # The local program of ADR-0092, on every system it is for. Not before a deploy: it is no part of the page, and a system GitHub
   # has no machine for would hold it up.
   companion:
     name: Companion (${{ matrix.container || matrix.os }})
+    needs: companion-systems
     if: ${{ !inputs.pages-artifact }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-22.04, windows-latest, windows-11-arm, macos-latest, macos-15-intel]
+        os: ${{ fromJSON(needs.companion-systems.outputs.os) }}
         container: ['']
         include:
           - os: ubuntu-latest

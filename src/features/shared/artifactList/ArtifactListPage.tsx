@@ -1,5 +1,6 @@
 // The list page of every OSCAL document type (ADR-0077): upload, run filter, selection with bulk actions, and rows of one
 // design. A list page passes what is special to its type. Decision IDs: ADR-0077, ADR-0004, ADR-0027, ADR-0040, ADR-0043, ADR-0057, ADR-0079.
+import { errorMessage } from '@/shared/messages';
 import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { StoreApi, UseBoundStore } from 'zustand';
@@ -67,7 +68,7 @@ export function ArtifactListPage<T extends OscalArtifact>(props: Props<T>) {
   }, [load]);
   // The store's own error and warnings, so that one set by any caller surfaces. Both are new values every time.
   useEffect(() => {
-    if (error) showToast(error, 'error');
+    if (error) showToast(errorMessage(tRef.current, error), 'error');
   }, [error, showToast]);
   useEffect(() => {
     if (warnings.length > 0) showToast(formatImportWarnings(tRef.current, warnings), 'warning');

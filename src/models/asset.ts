@@ -6,6 +6,7 @@
  * (`tests/data/golden/community-institute`), which is itself the canonical three-file CSV format:
  * `asset_types.csv`, `assets.csv`, `mappings.csv` — plus a bespoke combined-JSON alternative.
  */
+import { UserError, type AppMessage } from './appMessage';
 import { parseCommaList } from '@/data/commaList';
 import { parseCsv } from '@/data/csvParse';
 import { stringifyCsv } from '@/data/csvStringify';
@@ -89,10 +90,11 @@ export interface AssetWorkspace {
   assets: Asset[];
 }
 
-function requireField(row: Record<string, string>, key: string, rowLabel: string): string {
+function requireField(row: Record<string, string>, key: string, file: string, index: number): string {
   const value = row[key];
   if (!value || value.trim() === '') {
-    throw new Error(`${rowLabel} is missing required field "${key}".`);
+    const line = index + 2; // behind the header, counted from 1
+    throw new UserError('csv-field-missing', { file, row: line, field: key }, `${file} row ${line} is missing required field "${key}".`);
   }
   return value;
 }
@@ -100,11 +102,11 @@ function requireField(row: Record<string, string>, key: string, rowLabel: string
 /** Parse `asset_types.csv` (columns: `uuid,title`, optional `oscal-asset-type`). */
 export function parseAssetTypesCsv(text: string): AssetType[] {
   return parseCsv(text).map((row, i) => {
-    const label = `asset_types.csv row ${i + 2}`;
+    const file = 'asset_types.csv';
     const oscalAssetType = row['oscal-asset-type']?.trim();
     return {
-      uuid: requireField(row, 'uuid', label),
-      title: requireField(row, 'title', label),
+      uuid: requireField(row, 'uuid', file, i),
+      title: requireField(row, 'title', file, i),
       ...(oscalAssetType ? { oscalAssetType } : {}),
     };
   });
@@ -123,11 +125,11 @@ function optionalField(row: Record<string, string>, key: string): string | undef
  */
 export function parseAssetsCsv(text: string): Asset[] {
   return parseCsv(text).map((row, i) => {
-    const label = `assets.csv row ${i + 2} (asset-id "${row['asset-id'] || '?'}")`;
+    const file = 'assets.csv';
     return {
-      assetId: requireField(row, 'asset-id', label),
-      name: requireField(row, 'name', label),
-      assetType: requireField(row, 'asset-type', label),
+      assetId: requireField(row, 'asset-id', file, i),
+      name: requireField(row, 'name', file, i),
+      assetType: requireField(row, 'asset-type', file, i),
       description: row.description ?? '',
       securitySensitivityLevel: row['security-sensitivity-level'] ?? '',
       informationTypes: row['information-types'] ?? '',
@@ -182,9 +184,9 @@ export function serializeAssetsCsv(assets: Asset[]): string {
 export function parseAssetTypeMappingsCsv(text: string): Map<string, string> {
   const map = new Map<string, string>();
   parseCsv(text).forEach((row, i) => {
-    const label = `mappings.csv row ${i + 2}`;
-    const assetTypeUuid = requireField(row, 'asset_type_uuid', label);
-    const categoryUuid = requireField(row, 'targetobj_class_uuid', label);
+    const file = 'mappings.csv';
+    const assetTypeUuid = requireField(row, 'asset_type_uuid', file, i);
+    const categoryUuid = requireField(row, 'targetobj_class_uuid', file, i);
     map.set(assetTypeUuid, categoryUuid);
   });
   return map;
@@ -201,17 +203,17 @@ export function applyAssetTypeMappings(types: AssetType[], mappings: Map<string,
 /** The ids an asset names for a relation. */
 export const relatedIds = (asset: Asset, relation: AssetRelation): string[] => parseCommaList(asset[relation] ?? '');
 
-/** Cross-check every asset references a known asset type and known assets; returns human-readable problem strings. */
-export function crossCheckAssets(assets: Asset[], types: AssetType[]): string[] {
+/** Cross-check every asset references a known asset type and known assets; returns what is wrong. */
+export function crossCheckAssets(assets: Asset[], types: AssetType[]): AppMessage[] {
   const known = new Set(types.map((t) => t.uuid));
   const ids = new Set(assets.map((a) => a.assetId));
-  const relations = assets.flatMap((a) => {
+  const relations = assets.flatMap((a): AppMessage[] => {
     const unknown = ASSET_RELATIONS.flatMap((r) => relatedIds(a, r)).filter((id) => !ids.has(id));
-    return unknown.length > 0 ? [`Asset "${a.assetId}" (${a.name}) is related to unknown assets: ${unknown.join(', ')}.`] : [];
+    return unknown.length > 0 ? [{ code: 'asset-relation-unknown', params: { id: a.assetId, name: a.name, unknown: unknown.join(', ') } }] : [];
   });
   const unknownTypes = assets
     .filter((a) => !known.has(a.assetType))
-    .map((a) => `Asset "${a.assetId}" (${a.name}) references unknown asset type "${a.assetType}".`);
+    .map((a): AppMessage => ({ code: 'asset-type-unknown', params: { id: a.assetId, name: a.name, type: a.assetType } }));
   return [...unknownTypes, ...relations];
 }
 
@@ -230,17 +232,17 @@ export function parseAssetWorkspaceJson(text: string): AssetWorkspace {
   try {
     json = JSON.parse(text);
   } catch {
-    throw new Error('Asset workspace file is not valid JSON.');
+    throw new UserError('json-invalid', {}, 'Asset workspace file is not valid JSON.');
   }
   if (json === null || typeof json !== 'object') {
-    throw new Error('Asset workspace JSON must be an object with "assetTypes" and "assets" arrays.');
+    throw new UserError('assets-json-shape', {}, 'Asset workspace JSON must be an object with "assetTypes" and "assets" arrays.');
   }
   const { assetTypes, assets } = json as Partial<AssetWorkspace>;
   if (!Array.isArray(assetTypes)) {
-    throw new Error('Asset workspace JSON is missing an "assetTypes" array.');
+    throw new UserError('assets-json-shape', {}, 'Asset workspace JSON is missing an "assetTypes" array.');
   }
   if (!Array.isArray(assets)) {
-    throw new Error('Asset workspace JSON is missing an "assets" array.');
+    throw new UserError('assets-json-shape', {}, 'Asset workspace JSON is missing an "assets" array.');
   }
   return { assetTypes, assets };
 }

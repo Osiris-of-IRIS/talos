@@ -34,7 +34,7 @@ read-only fetch of the BSI library `[ADR-0005]`. User data stays on-device in **
 ```mermaid
 flowchart TB
   subgraph Browser
-    UI[React UI / HashRouter]
+    UI[React UI / hash router]
     Shared[Shared: markup render, entity-search, i18n, theme]
     Models[OSCAL models + schema compliance\nbuild-time Ajv validators]
     Store[Persistence service]
@@ -68,7 +68,7 @@ flowchart TB
 | Language | TypeScript | Strict mode |
 | UI | React 19 | Function components + hooks `[ADR-0049]` |
 | Build | Vite 8 | `base: '/talos/'` for Pages; Node ≥ 20.19 `[ADR-0049]` |
-| Routing | React Router 7 **HashRouter** (declarative mode) | Static-host deep links `[ADR-0002, ADR-0049]` |
+| Routing | React Router 7 **`createHashRouter`**, one route around `<Routes>` | Static-host deep links; can stop a navigation `[ADR-0002, ADR-0096]` |
 | State | **Zustand** | Light stores, IndexedDB-synced (Q5) |
 | Schema validation | **Ajv 8 standalone code**, generated at build time (`tools/oscalValidators.mjs`, Vite/Vitest plugin, `virtual:oscal-validator/<type>`) — no runtime compilation (CSP) | Vendored NIST OSCAL v1.2.3 JSON schemas (draft-07), `schemas/oscal/1.2.3/` + `MANIFEST.json` (sha256) `[ADR-0040]` |
 | Persistence | **IndexedDB** (`idb` wrapper) | `[ADR-0004]` |
@@ -314,7 +314,7 @@ flowchart LR
 
 ## 7. UI & navigation `[ADR-0006, ADR-0010, ADR-0011, ADR-0012]`
 
-- **Shell:** HashRouter, top nav, theme toggle (`data-theme`, no media queries), i18n provider
+- **Shell:** hash router, top nav, theme toggle (`data-theme`, no media queries), i18n provider
   (**default German**, en available — Q9), toast/error surface.
 - **Homepage** `[ADR-0081]`: `src/app/navigation.ts` puts every feature in one of three steps, for homepage and sidebar.
   `src/app/home/`: pure rules (`homeView`, `nextStep`, `recentDocuments`); start doors, workflow and first steps need only
@@ -363,6 +363,8 @@ flowchart LR
 - **Ring (ADR-0076):** `posture.ts` (pure) turns coverage and assessment into segments (SSPs, above 24 SSP groups) and figures;
   `src/shared/ring/` draws them as SVG (`geometry.ts` pure, `AstrolabeRing.tsx`, `exportPng.ts`), without Recharts, so other
   pages can use it.
+- **Leaving a page (ADR-0096):** `src/shared/unsavedChanges.ts` (what pages report), `src/app/LeaveGuard.tsx` (asks), `src/app/keepFocus.ts`
+  (focus between pages).
 - **Keeping the workspace (ADR-0094):** `src/data/persistence.ts`, asked from `main.tsx` after the first render; shown by `KeepData.tsx`.
 - **FAQ (ADR-0093):** `src/features/faq/`: `entries.ts` (categories, order, links), texts in `src/locales/faq.{de,en}.json`, loaded with the page.
 - **Automation (ADR-0092):** `src/features/automation/`: `companion.ts` (handshake, connection) or `ollama.ts` → `operations.ts` (checks, reads through

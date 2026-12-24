@@ -57,7 +57,7 @@ describe('store', () => {
   it('rejects a non-SSP document', async () => {
     const cd = JSON.stringify({ 'component-definition': { uuid: 'x', metadata: { title: 't' } } });
     await expect(useSspsStore.getState().importFromText(cd)).rejects.toThrow(
-      /Expected a system security plan/,
+      /Expected systemSecurityPlan/,
     );
   });
 });

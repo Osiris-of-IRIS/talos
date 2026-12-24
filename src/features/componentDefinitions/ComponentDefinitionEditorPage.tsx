@@ -18,6 +18,7 @@ import { ControlImplementationsEditor } from './ControlImplementationsEditor';
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
 import { createBlankComponentDefinition } from './blank';
 import { componentTypeOptions } from '@/models/componentTypes';
+import { useUnsavedChanges } from '@/shared/unsavedChanges';
 import { useI18n } from '@/shared/i18n';
 import { useExpandedSet } from '@/shared/useExpandedSet';
 import { MarkupEditor } from '@/shared/MarkupEditor';
@@ -54,6 +55,7 @@ export function ComponentDefinitionEditorPage() {
   );
   const [notFound, setNotFound] = useState(false);
   const [saving, setSaving] = useState(false);
+  const saved = useUnsavedChanges(draft);
   // Which components render their full editor vs. a collapsed summary row (item 2). A newly
   // added component auto-opens; an existing/loaded one starts collapsed.
   const expanded = useExpandedSet();
@@ -283,6 +285,7 @@ export function ComponentDefinitionEditorPage() {
           workspaceComponentDefs,
         ),
       );
+      saved();
       navigate(`/component-definitions/${toSave.uuid}`);
     } finally {
       setSaving(false);

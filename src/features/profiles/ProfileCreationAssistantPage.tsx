@@ -22,12 +22,14 @@ import { resolveProfileEffectiveControls } from '@/data/profileImportResolution'
 import { loadUserSettings } from '@/data/userSettingsStore';
 import { applyDocumentDefaults } from '@/data/documentDefaults';
 import { loadTargetObjectCategories } from '@/data/targetObjectCategoryLoader';
-import { upstreamErrorMessage, upstreamWarningMessage } from '@/shared/upstreamMessages';
+import { errorMessage } from '@/shared/messages';
+import { upstreamWarningMessage } from '@/shared/upstreamMessages';
 import { categoryTitlesInChain } from '@/data/targetObjectHierarchy';
 import { ControlSelectionChecklist } from './ControlSelectionChecklist';
 import { TargetObjectPicker, matchedControlIds } from './TargetObjectPicker';
 import { createBlankProfile } from './blank';
 import { OscalNote } from '@/shared/OscalNote';
+import { useUnsavedChanges } from '@/shared/unsavedChanges';
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
 import type { Profile, ProfileImport } from '@/models/profile';
@@ -64,6 +66,7 @@ export function ProfileCreationAssistantPage() {
   const [productSpecOnly, setProductSpecOnly] = useState(false);
   const [categoryRows, setCategoryRows] = useState<TargetObjectCategory[]>([]);
   const [saving, setSaving] = useState(false);
+  const saved = useUnsavedChanges({ draft, sourcePick, mode, includeIds: [...includeIds], targetObjectUuids: [...targetObjectUuids], productSpecOnly });
   // Compliance gate (ADR-0040, G4): only an OSCAL-compliant catalog/profile can be the source.
   const sourceGate = useGatedSelection([...workspaceCatalogs, ...workspaceProfiles], sourcePick, 'profile-assistant-source');
 
@@ -78,7 +81,7 @@ export function ProfileCreationAssistantPage() {
         if (warning) showToast(warning, 'warning');
       })
       .catch((e: unknown) => {
-        if (active) showToast(upstreamErrorMessage(tRef.current, e), 'error');
+        if (active) showToast(errorMessage(tRef.current, e), 'error');
       });
     return () => {
       active = false;
@@ -175,6 +178,7 @@ export function ProfileCreationAssistantPage() {
       }
       toSave.imports = [imp];
       await repo().create({ uuid: toSave.uuid, type: 'profile', origin: 'user', artifact: describeStructure(toSave) });
+      saved();
       navigate(`/profiles/${toSave.uuid}`);
     } finally {
       setSaving(false);

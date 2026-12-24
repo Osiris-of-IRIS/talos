@@ -4,9 +4,11 @@
 // component-definitions); preview per SSP, then one plan per SSP, all tagged with the run's keyword.
 // SSPs are a gated workflow input (ADR-0040 §6, G9): only compliant ones are planned.
 // Decision IDs: ADR-0057, ADR-0040, ADR-0037, ADR-0045.
+import { errorMessage } from '@/shared/messages';
 import { useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { OscalNote } from '@/shared/OscalNote';
+import { useUnsavedChanges } from '@/shared/unsavedChanges';
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
 import { useWorkspaceSsps } from '@/features/shared/useWorkspaceSsps';
@@ -71,6 +73,7 @@ export function AssessmentPlanAssistantPage() {
   const [cdefUuids, setCdefUuids] = useState<string[]>([]);
   const [generating, setGenerating] = useState(false);
   const [created, setCreated] = useState<StoredArtifact<AssessmentPlan>[] | null>(null);
+  const saved = useUnsavedChanges({ title, keyword, mode, sspUuid, groupUuid, assetType, sourceUuid, includeNested, methods, objectiveIds, roleIds, actionWords, cdefUuids });
 
   const assetTypes = useMemo(
     () =>
@@ -186,9 +189,10 @@ export function AssessmentPlanAssistantPage() {
         filters: Object.keys(filters),
         durationMs: Math.round(performance.now() - started),
       });
+      saved();
       setCreated(stored);
     } catch (e) {
-      showToast(e instanceof Error ? e.message : String(e), 'error');
+      showToast(errorMessage(t, e), 'error');
     } finally {
       setGenerating(false);
     }

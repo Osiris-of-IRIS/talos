@@ -61,14 +61,12 @@ export function generateBsi(params: GenerateBsiParams): GenerateResult {
   const allControls = uniqueCatalogControls(catalog);
   const controls = allControls.filter((c) => !isWithdrawn(c));
   const withdrawnControlIds = allControls.filter(isWithdrawn).map((c) => c.id);
-  const warnings: string[] = withdrawnControlsWarning(`Catalog "${catalogTitle}"`, withdrawnControlIds.length);
+  const warnings = withdrawnControlsWarning('catalog', catalogTitle, withdrawnControlIds.length);
   const infoTypes = resolveInformationTypes(assets, params.defaultInformationTypes);
 
   const unknownTitles = unknownCategoryTitles(controls, categoryRows);
   if (unknownTitles.length > 0) {
-    warnings.push(
-      `Catalog "${catalogTitle}" tags controls with target-object categories that are not in the current BSI hierarchy: ${unknownTitles.join(', ')}. Those controls cannot be matched to any asset. The catalog may be older or newer than the live hierarchy — re-adopt it from the library.`,
-    );
+    warnings.push({ code: 'bootstrap-categories-unknown', params: { title: catalogTitle, categories: unknownTitles.join(', ') } });
     logger.warn(
       'Catalog uses target-object categories unknown to the BSI hierarchy',
       ['ADR-0039', 'ADR-0026'],
@@ -99,9 +97,7 @@ export function generateBsi(params: GenerateBsiParams): GenerateResult {
   const plans: BootstrapSspPlan[] = [];
   const ismsControls = controls.filter(hasNoTargetObjectCategory);
   if (ismsControls.length === 0) {
-    warnings.push(
-      `Catalog "${catalogTitle}" has no control without a target-object category; no ${ismsSystemName} SSP was generated.`,
-    );
+    warnings.push({ code: 'bootstrap-no-isms', params: { title: catalogTitle, system: ismsSystemName } });
   } else {
     plans.push({
       correlationKey: ISMS_CORRELATION_KEY,
@@ -132,9 +128,10 @@ export function generateBsi(params: GenerateBsiParams): GenerateResult {
       controlsByCategory.set(category.uuid, matching);
     }
     if (matching.length === 0) {
-      warnings.push(
-        `Asset "${asset.assetId}" (${asset.name}): catalog "${catalogTitle}" has no control for its target-object category "${category.title}" or its parents; skipped.`,
-      );
+      warnings.push({
+        code: 'bootstrap-asset-no-control',
+        params: { id: asset.assetId, name: asset.name, title: catalogTitle, category: category.title },
+      });
       continue;
     }
     const correlationKey = assetCorrelationKey(asset.assetId);

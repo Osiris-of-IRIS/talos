@@ -5,6 +5,7 @@
  * unit of data rather than individually-authored records. The shipped example workspace is the
  * one source that can also be *merged* in (ADR-0042, `loadExample`).
  */
+import type { AppMessage } from '@/models/appMessage';
 import { create } from 'zustand';
 import { getDb } from '@/data/db';
 import { replaceAssetLists } from '@/data/assetLists';
@@ -35,9 +36,9 @@ export interface AssetsState extends SelectionSlice {
   assets: Asset[];
   assetTypes: AssetType[];
   loading: boolean;
-  error: string | null;
+  error: unknown;
   /** Non-blocking cross-check warnings from the most recent import (e.g. unknown asset_type refs). */
-  warnings: string[];
+  warnings: AppMessage[];
   load: () => Promise<void>;
   /** Replace the whole asset list from the three golden-data-shaped CSV files. */
   importCsvTrio: (assetTypesText: string, assetsText: string, mappingsText: string) => Promise<void>;
@@ -78,7 +79,7 @@ export const useAssetsStore = create<AssetsState>((set, get) => ({
       assetTypes.sort((a, b) => a.title.localeCompare(b.title));
       set({ assets, assetTypes, loading: false });
     } catch (e) {
-      set({ loading: false, error: e instanceof Error ? e.message : String(e) });
+      set({ loading: false, error: e });
     }
   },
 

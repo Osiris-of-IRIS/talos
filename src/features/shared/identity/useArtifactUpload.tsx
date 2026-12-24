@@ -5,7 +5,7 @@
 // Decision IDs: ADR-0043, ADR-0040, ADR-0007, ADR-0012, ADR-0061.
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
-import { importErrorMessage } from '@/shared/importMessages';
+import { errorMessage } from '@/shared/messages';
 import { readFileAsText } from '@/data/fileIo';
 import { identityOutcomeToast } from '@/shared/identityMessages';
 import { useImportComplianceWarning } from '@/features/shared/compliance/useCompliance';
@@ -42,7 +42,7 @@ export function useArtifactUpload(
       if (toast) showToast(toast.text, toast.level);
       if (identityWroteRecord(result) && result.uuid) await warnImportCompliance(type, result.uuid);
     } catch (err) {
-      showToast(importErrorMessage(t, err), 'error');
+      showToast(errorMessage(t, err), 'error');
     } finally {
       input.value = '';
     }

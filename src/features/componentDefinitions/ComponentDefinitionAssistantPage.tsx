@@ -39,6 +39,7 @@ import { SetParameterRow } from './ControlImplementationsEditor';
 import { createBlankComponentDefinition } from './blank';
 import { viewerHref } from '@/config';
 import { OscalNote } from '@/shared/OscalNote';
+import { useUnsavedChanges } from '@/shared/unsavedChanges';
 import { useI18n } from '@/shared/i18n';
 import { useUserSettingsState } from '@/shared/useUserSettings';
 import { hasDefaultCreator } from '@/models/userSettings';
@@ -70,6 +71,7 @@ export function ComponentDefinitionAssistantPage() {
   /** Withdrawn controls of the source, left out of the requirements (ADR-0055). */
   const [withdrawnCount, setWithdrawnCount] = useState(0);
   const [saving, setSaving] = useState(false);
+  const saved = useUnsavedChanges({ componentTitle, componentType, componentDescription, remarks, sourceUuid, requirements });
   // Compliance gate (ADR-0040, G7): only an OSCAL-compliant catalog/profile can be the source.
   const workspaceCatalogs = useWorkspaceCatalogs();
   const workspaceProfiles = useWorkspaceProfiles();
@@ -159,6 +161,7 @@ export function ComponentDefinitionAssistantPage() {
       cd.components = [component];
 
       await repo().create({ uuid: cd.uuid, type: 'componentDefinition', origin: 'user', artifact: cd });
+      saved();
       navigate(`/component-definitions/${cd.uuid}`);
     } finally {
       setSaving(false);

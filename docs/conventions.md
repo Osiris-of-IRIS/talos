@@ -25,9 +25,9 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
   never a literal (TEST-VER-02). Import any 1.x: other 1.2.x silently (info log), 1.0/1.1/other
   minors with a warning; upload and library adopt both go through `applyImportVersionPolicy`
   `[ADR-0007]`.
-- Data-layer import warnings/errors are **structured** (`ImportWarning`, `OscalVersionError`:
-  code + params); the UI renders them with `src/shared/importMessages.ts` — never toast the
-  English `message` `[ADR-0007, ADR-0012]`.
+- **Messages** below the pages are codes with params: an `AppMessage`, or a thrown `UserError` (`src/models/appMessage.ts`), with
+  `message_<code>` in both language files. Pages show errors with `errorMessage(t, e)`, or `errorDetail(t, e)` inside a text that says what
+  failed; never `e.message` `[ADR-0095]`. Versions: `src/shared/importMessages.ts` `[ADR-0007]`.
 - Preserve unknown-but-allowed fields; keep unresolved refs verbatim `[ADR-0003, ADR-0014]`.
 - **Use OSCAL's own field before inventing a prop** `[ADR-0044]`: e.g. a by-component's status is
   the native `implementation-status` (`{state, remarks?}`), never a prop.
@@ -121,6 +121,7 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
 - **Form fields:** `<Field label hint>` (`composite` around a `<MarkupEditor>`), files `<FileField>`; a control of our own passes `aria-describedby` on. A hint outside `<Field>` has an
   id, and its control or group names it in `aria-describedby`; `fields` puts them side by side,
   `fields fields--bar` is a row with its button `[ADR-0082]`.
+  A page where one types reports it with `useUnsavedChanges(value)` and calls what it returns after saving, before `navigate` `[ADR-0096]`.
   In a form with required fields the others are `optional` and the button's description names what is missing `[ADR-0086]`.
 - Colors/tokens per `[ADR-0010]`; status signs and arrows are text `[ADR-0078]`. Theme via `data-theme`, never `@media (prefers-color-scheme)`.
 - **Pages are loaded on demand** `[ADR-0074]`: add a route with `page(() => import(…), 'Name')` in `src/app/App.tsx`, never with
@@ -179,7 +180,7 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
   `src/config.ts`, wired in `main.tsx` (T-025).
 - Anything fetched from the BSI upstream goes through `fetchUpstream` (`src/data/upstreamFetch.ts`);
   every such promise chain ends in a `.catch` that shows a toast formatted by
-  `src/shared/upstreamMessages.ts` — never a bare `.then` `[ADR-0039]`.
+  `errorMessage` — never a bare `.then` `[ADR-0039]`.
 - New import paths pass the file as received as `document` to `importWithIdentity` and its result to
   `useAnnounceBsiFindings()` `[ADR-0061]`.
 

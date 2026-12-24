@@ -89,7 +89,7 @@ describe('store', () => {
   it('rejects a non-component-definition document', async () => {
     const ssp = JSON.stringify({ 'system-security-plan': { uuid: 'x', metadata: { title: 't' } } });
     await expect(useComponentDefinitionsStore.getState().importFromText(ssp)).rejects.toThrow(
-      /Expected a component-definition/,
+      /Expected componentDefinition/,
     );
   });
 

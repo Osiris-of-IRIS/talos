@@ -7,6 +7,7 @@
  * Covers TEST-BOOTSTRAP-12.
  */
 import { describe, it, expect } from 'vitest';
+import { inEnglish } from '../messageTexts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -117,11 +118,11 @@ describe('information types (TEST-BOOTSTRAP-12)', () => {
   it('warns once, naming every asset left without information types (and the ISMS SSP if it has none)', () => {
     const assetTypes = [{ uuid: 'x', title: 'X', targetObjectCategoryUuid: '427da6dd-d744-4b2b-88b7-f0a695f21e14' }];
     const { warnings } = generateBsi({ assets: [asset('X1', ''), asset('X2', '')], assetTypes, categoryRows, catalog, ismsSystemName: 'ISMS' });
-    const w = warnings.filter((x) => x.includes('information type'));
+    const w = warnings.map(inEnglish).filter((x) => x.includes('information type'));
     expect(w).toHaveLength(1);
     expect(w[0]).toContain('X1');
     expect(w[0]).toContain('X2');
     const isms = generateBsi({ assets: [asset('X1', '')], assetTypes, categoryRows, catalog, ismsSystemName: 'ISMS' });
-    expect(isms.warnings.find((x) => x.includes('information type'))).toContain('ISMS');
+    expect(isms.warnings.map(inEnglish).find((x) => x.includes('information type'))).toContain('ISMS');
   });
 });

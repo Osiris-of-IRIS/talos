@@ -2,6 +2,7 @@
  * OSCAL file I/O — parse uploaded documents and serialize for download. Pure functions are
  * separated from the DOM download trigger for testability. Decision IDs: ADR-0004, ADR-0003.
  */
+import { UserError } from '@/models/appMessage';
 import { parseOscalDocument } from '@/models/envelope';
 import { type ImportWarning, type OscalArtifactType } from '@/models/oscalBase';
 import { buildExportDocument } from '@/models/exportDocument';
@@ -23,15 +24,15 @@ export function parseOscalUpload<T = unknown>(text: string, origin: Origin = 'im
   try {
     json = JSON.parse(text);
   } catch {
-    throw new Error('File is not valid JSON.');
+    throw new UserError('json-invalid', {}, 'File is not valid JSON.');
   }
   const { type, artifact } = parseOscalDocument<T>(json);
   const a = artifact as { uuid?: unknown; metadata?: { title?: unknown; oscalVersion?: unknown } };
   if (typeof a.uuid !== 'string' || a.uuid.length === 0) {
-    throw new Error('OSCAL document is missing a top-level uuid.');
+    throw new UserError('oscal-uuid-missing', {}, 'OSCAL document is missing a top-level uuid.');
   }
   if (!a.metadata || typeof a.metadata.title !== 'string') {
-    throw new Error('OSCAL document is missing metadata.title.');
+    throw new UserError('oscal-title-missing', {}, 'OSCAL document is missing metadata.title.');
   }
   // ADR-0007: accept any 1.x (silent for 1.2.x patches, warn for other versions); throw on
   // non-1.x. The document is stored as-is, preserving its declared oscal-version.

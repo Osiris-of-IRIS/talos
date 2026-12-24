@@ -5,6 +5,7 @@
 // `onExternal`) — usually `bindReference` / `bindExternalUrl` on the referring document.
 // Ambiguous candidates show type, version and last-modified (PO 2026-12-14).
 // Decision IDs: ADR-0054, ADR-0064, ADR-0043, ADR-0012.
+import { errorMessage } from '@/shared/messages';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Modal } from '@/shared/Modal';
 import { formatVersionDate } from '@/models/publishedVersion';
@@ -113,11 +114,11 @@ export function ResolveReferenceDialog(props: ResolveReferenceDialogProps) {
       await action();
     } catch (e) {
       if (e instanceof ReferenceImportError && e.code === 'wrong-type') {
-        setError(t('resolve_ref_error_wrong_type', { got: e.params.got ?? '' }));
+        setError(t('resolve_ref_error_wrong_type', { got: t(`document_type_${e.params.got ?? ''}`) }));
       } else if (e instanceof ReferenceImportError) {
         setError(t('resolve_ref_error_not_imported'));
       } else {
-        setError(e instanceof Error ? e.message : String(e));
+        setError(errorMessage(t, e));
       }
     } finally {
       setBusy(false);
@@ -144,7 +145,7 @@ export function ResolveReferenceDialog(props: ResolveReferenceDialogProps) {
     } catch (e) {
       if (e instanceof ReferenceImportError) {
         setError(
-          e.code === 'wrong-type' ? t('resolve_ref_error_wrong_type', { got: e.params.got ?? '' }) : t('resolve_ref_error_not_imported'),
+          e.code === 'wrong-type' ? t('resolve_ref_error_wrong_type', { got: t(`document_type_${e.params.got ?? ''}`) }) : t('resolve_ref_error_not_imported'),
         );
       } else {
         // Could not download (network, CORS, HTTP error, not JSON): record it as a link (PO Q1).

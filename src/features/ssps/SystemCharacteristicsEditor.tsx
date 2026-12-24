@@ -2,6 +2,7 @@
 // required OSCAL field of an SSP can be filled in TALOS (ADR-0040) — system IDs and information
 // types (title + description). Deferred: security-impact-level, information-type categorizations
 // and impact levels. Decision IDs: ADR-0003, ADR-0017, ADR-0024, ADR-0040.
+import { useId } from 'react';
 import { useI18n } from '@/shared/i18n';
 import { MarkupEditor } from '@/shared/MarkupEditor';
 import { DatalistInput } from '@/shared/DatalistInput';
@@ -24,6 +25,7 @@ interface Props {
 
 export function SystemCharacteristicsEditor({ value, onChange }: Props) {
   const { t } = useI18n();
+  const typesHint = useId();
 
   function patch(mutator: (draft: SystemCharacteristics) => void) {
     const draft = structuredClone(value);
@@ -95,10 +97,10 @@ export function SystemCharacteristicsEditor({ value, onChange }: Props) {
           <Icon name="add" /> {t('sc_add_system_id')}
         </button>
       </fieldset>
-      <fieldset data-testid="sc-information-types">
+      <fieldset aria-describedby={typesHint} data-testid="sc-information-types">
         <legend>{t('sc_information_types_heading')}</legend>
         <p>
-          <small>{t('sc_information_types_hint')}</small>
+          <small id={typesHint}>{t('sc_information_types_hint')}</small>
         </p>
         {(value.systemInformation?.informationTypes ?? []).map((it, i) => (
           <div key={it.uuid ?? i} className="form-item" data-testid="sc-information-type-row">

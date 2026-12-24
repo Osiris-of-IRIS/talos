@@ -1,4 +1,5 @@
 // Connect AI clients and tools: the companion, and Ollama straight from the page (ADR-0092). Decision IDs: ADR-0092, ADR-0085.
+import { errorDetail } from '@/shared/messages';
 import { useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { isNewerRelease } from '@/data/releaseCheck';
@@ -205,7 +206,7 @@ function Ollama() {
       setQuestion('');
       setStatus('');
     } catch (error) {
-      setStatus(t('auto_ollama_failed', { error: error instanceof Error ? error.message : String(error) }));
+      setStatus(t('auto_ollama_failed', { error: errorDetail(t, error) }));
     }
     setBusy(false);
   }

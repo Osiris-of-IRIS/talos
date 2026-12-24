@@ -1,7 +1,7 @@
 # ADR-0002: Static Client-Side Architecture (React + Vite + TypeScript on GitHub Pages)
 
 - **Status:** Approved — toolchain versions updated 2026-12-13 by ADR-0049 (Vite 8, React Router 7)
-  — amended by ADR-0092 (a companion program beside the app)
+  — amended by ADR-0092 (a companion program beside the app), ADR-0096 (data router)
 - **Date:** 2026-07-02
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0002

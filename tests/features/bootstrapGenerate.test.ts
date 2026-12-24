@@ -6,6 +6,7 @@
  * Covers TEST-BOOTSTRAP-01, TEST-TOC-04.
  */
 import { describe, it, expect } from 'vitest';
+import { inEnglish } from '../messageTexts';
 import { generateNist } from '@/features/bootstrap/generateNist';
 import { generateBsi } from '@/features/bootstrap/generateBsi';
 import { ISMS_CORRELATION_KEY, assetCorrelationKey, getBootstrapSource } from '@/features/bootstrap/bootstrapProvenance';
@@ -72,7 +73,7 @@ describe('generateNist', () => {
       const ids = plan.controlImplementation.implementedRequirements.map((r) => r.controlId).sort();
       expect(ids).toEqual([...ALL_CONTROL_IDS].sort());
     }
-    expect(warnings.some((w) => w.includes('D001'))).toBe(true); // unresolved category
+    expect(warnings.map(inEnglish).some((w) => w.includes('D001'))).toBe(true); // unresolved category
   });
 
   it('tags each generated SSP with a correlation key for idempotent re-run', () => {
@@ -161,7 +162,7 @@ describe('generateBsi', () => {
       ismsSystemName: 'ISMS',
     });
     expect(plans.some((p) => p.correlationKey === assetCorrelationKey('D001'))).toBe(false);
-    expect(warnings.some((w) => w.includes('D001'))).toBe(true);
+    expect(warnings.map(inEnglish).some((w) => w.includes('D001'))).toBe(true);
   });
 
   // ADR-0039: BSI renamed "Endgeräte" -> "Mobile Endgeräte" in place. A workspace catalog adopted
@@ -186,7 +187,7 @@ describe('generateBsi', () => {
       catalog: staleCatalog,
       ismsSystemName: 'ISMS',
     });
-    expect(warnings.some((w) => w.includes('Clients') && /not in the current BSI/i.test(w))).toBe(true);
+    expect(warnings.map(inEnglish).some((w) => w.includes('Clients') && /not in the current BSI/i.test(w))).toBe(true);
   });
 
   it('emits no unknown-category warning when every tag resolves', () => {
@@ -197,6 +198,6 @@ describe('generateBsi', () => {
       catalog,
       ismsSystemName: 'ISMS',
     });
-    expect(warnings.some((w) => /not in the current BSI/i.test(w))).toBe(false);
+    expect(warnings.map(inEnglish).some((w) => /not in the current BSI/i.test(w))).toBe(false);
   });
 });

@@ -2,6 +2,7 @@
  * Generic workspace-store factory shared by every artifact feature (component-definitions,
  * SSPs, …). Wraps the artifact repository so views stay declarative. Decision IDs: ADR-0002, ADR-0004, ADR-0043.
  */
+import { UserError } from '@/models/appMessage';
 import { create, type StoreApi, type UseBoundStore } from 'zustand';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { parseOscalUpload } from '@/data/fileIo';
@@ -24,7 +25,7 @@ export interface ArtifactLike {
 export interface ArtifactStoreState<T extends ArtifactLike> extends SelectionSlice {
   items: StoredArtifact<T>[];
   loading: boolean;
-  error: string | null;
+  error: unknown;
   /** Non-blocking warnings from the most recent import (e.g. off-version OSCAL, ADR-0007);
    *  structured so the list page can localize them (ADR-0012, src/shared/importMessages.ts). */
   warnings: ImportWarning[];
@@ -43,11 +44,9 @@ export interface ArtifactStoreState<T extends ArtifactLike> extends SelectionSli
 /**
  * Build a Zustand store bound to one artifact type.
  * @param type      OSCAL artifact type (selects the object store).
- * @param typeLabel human-readable label used in error messages (e.g. "component-definition").
  */
 export function createArtifactStore<T extends ArtifactLike>(
   type: OscalArtifactType,
-  typeLabel: string,
 ): UseBoundStore<StoreApi<ArtifactStoreState<T>>> {
   const repo = (): ArtifactRepository<T> => ArtifactRepository.forType<T>(type);
 
@@ -65,7 +64,7 @@ export function createArtifactStore<T extends ArtifactLike>(
         items.sort((a, b) => a.artifact.metadata.title.localeCompare(b.artifact.metadata.title));
         set({ items, loading: false });
       } catch (e) {
-        set({ loading: false, error: e instanceof Error ? e.message : String(e) });
+        set({ loading: false, error: e });
       }
     },
 
@@ -73,7 +72,7 @@ export function createArtifactStore<T extends ArtifactLike>(
       set({ warnings: [] });
       const parsed = parseOscalUpload<T>(text);
       if (parsed.type !== type) {
-        throw new Error(`Expected a ${typeLabel}, got ${parsed.type}.`);
+        throw new UserError('oscal-type-wrong', { expected: type, got: parsed.type }, `Expected ${type}, got ${parsed.type}.`);
       }
       const result = await importWithIdentity(
         { type, artifact: parsed.record.artifact, origin: parsed.record.origin, source: 'upload', document: parsed.document },

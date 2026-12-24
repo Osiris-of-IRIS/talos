@@ -2,6 +2,7 @@
  * Back-matter resource helpers: externalize links into back-matter resources and embed files
  * as base64 with a size limit. Pure functions (no DOM). Decision IDs: ADR-0015, ADR-0003.
  */
+import { UserError } from './appMessage';
 import type { BackMatter, Link, OscalArtifact, Resource } from './oscalBase';
 
 /** Hard limit for an embedded (base64) file, raw bytes before encoding (5 MiB). */
@@ -85,7 +86,9 @@ export function addFileResource(
 ): string {
   if (file.bytes.length > maxBytes) {
     const mb = (maxBytes / (1024 * 1024)).toFixed(0);
-    throw new Error(
+    throw new UserError(
+      'file-too-large',
+      { file: file.filename, size: (file.bytes.length / (1024 * 1024)).toFixed(1), max: mb },
       `File "${file.filename}" is ${(file.bytes.length / (1024 * 1024)).toFixed(1)} MiB, exceeding the ${mb} MiB embed limit. Reference it by URL instead.`,
     );
   }

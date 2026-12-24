@@ -5,7 +5,9 @@
  * ADR-0018. Covers TEST-CI-01.
  */
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const root = join(__dirname, '..', '..');
@@ -50,18 +52,44 @@ describe('ci.yml', () => {
   });
 
   it('every job has a timeout', () => {
-    for (const name of ['static', 'unit', 'companion', 'e2e', 'build', 'audit']) {
+    for (const name of ['static', 'unit', 'companion-systems', 'companion', 'e2e', 'build', 'audit']) {
       expect(job(ci, name), name).toMatch(/timeout-minutes: \d+/);
     }
   });
 
   it('the companion is tested on every system it is for (ADR-0092)', () => {
     const companion = job(ci, 'companion');
-    for (const system of ['ubuntu-latest', 'ubuntu-22.04', 'windows-latest', 'windows-11-arm', 'macos-latest', 'macos-15-intel', 'debian']) expect(companion, system).toContain(system);
+    const systems = job(ci, 'companion-systems');
+    for (const system of ['ubuntu-latest', 'ubuntu-22.04', 'windows-latest', 'windows-11-arm', 'macos-15-intel']) expect(systems, system).toContain(`"${system}"`);
+    expect(companion).toContain('debian');
+    expect(companion).toContain('needs: companion-systems');
+    expect(companion).toContain('os: ${{ fromJSON(needs.companion-systems.outputs.os) }}');
     expect(companion).toContain('run: npx vitest run tests/tools/companion.test.ts');
     expect(companion).toContain('fail-fast: false');
     // It is no part of the page: a system GitHub has no machine for must not hold up a deploy.
     expect(companion).toContain('if: ${{ !inputs.pages-artifact }}');
+  });
+
+  it('on Apple silicon only when the companion or this workflow has changed: GitHub often has no such machine (ADR-0048)', () => {
+    const script = /run: \|\n([\s\S]*)$/.exec(job(ci, 'companion-systems'))![1]!;
+    const files = ['tools/companion', 'tools/companionFile.mjs', 'tests/tools/companion.test.ts', '.github/workflows/ci.yml'];
+    for (const file of files) {
+      expect(script).toContain(file);
+      expect(existsSync(join(root, file)), file).toBe(true);
+    }
+    // The script itself, with a git that says whether something changed.
+    const systems = (differs: number) => {
+      const home = mkdtempSync(join(tmpdir(), 'talos-ci-'));
+      writeFileSync(join(home, 'git'), `#!/bin/sh\nexit ${differs}\n`, { mode: 0o755 });
+      const output = join(home, 'output');
+      execFileSync('bash', ['-e', '-c', script], { env: { PATH: `${home}:${process.env.PATH}`, GITHUB_OUTPUT: output }, stdio: 'pipe' });
+      return JSON.parse(readFileSync(output, 'utf8').replace(/^os=/, '')) as string[];
+    };
+    expect(systems(0)).not.toContain('macos-latest');
+    expect(systems(0)).toHaveLength(5);
+    expect(systems(1)).toEqual([...systems(0), 'macos-latest']);
+    // When git cannot tell, it is tested.
+    expect(systems(128)).toContain('macos-latest');
   });
 
   it('the dependency audit only reports', () => {

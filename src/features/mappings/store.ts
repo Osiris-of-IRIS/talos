@@ -2,7 +2,4 @@
 import { createArtifactStore } from '@/features/shared/createArtifactStore';
 import type { MappingCollection } from '@/models/mappingCollection';
 
-export const useMappingsStore = createArtifactStore<MappingCollection>(
-  'mappingCollection',
-  'mapping-collection',
-);
+export const useMappingsStore = createArtifactStore<MappingCollection>('mappingCollection');

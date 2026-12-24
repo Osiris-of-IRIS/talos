@@ -4,6 +4,7 @@
  * (a control can be indexed twice — literal id + `_uuid` alt-identifier form, ADR-0021 — under
  * the same object reference).
  */
+import type { AppMessage } from '@/models/appMessage';
 import { indexCatalogControls } from '@/data/catalogResolution';
 import type { Catalog } from '@/models/catalog';
 import type { Control } from '@/models/control';
@@ -62,8 +63,8 @@ export function uniqueCatalogControls(catalog: Catalog): Control[] {
 }
 
 /** The warning about controls a generator left out as withdrawn (ADR-0055); none for none. */
-export function withdrawnControlsWarning(source: string, count: number): string[] {
-  return count === 0 ? [] : [`${source} has ${count} withdrawn control(s); no new requirements were created for them.`];
+export function withdrawnControlsWarning(kind: 'catalog' | 'profile', title: string, count: number): AppMessage[] {
+  return count === 0 ? [] : [{ code: `bootstrap-${kind}-withdrawn`, params: { title, count } }];
 }
 
 /** One OSCAL information type per name (title and description are the name, ADR-0026). */
@@ -111,7 +112,7 @@ export function buildIsmsSystemCharacteristics(
 }
 
 export type AssetCategoryResolution =
-  { ok: true; category: TargetObjectCategory; type: AssetType } | { ok: false; warning: string };
+  { ok: true; category: TargetObjectCategory; type: AssetType } | { ok: false; warning: AppMessage };
 
 /**
  * Resolve an asset's `assetType` to its mapped `TargetObjectCategory`, shared by both generators
@@ -130,7 +131,7 @@ export function resolveAssetCategory(
   if (!type || !categoryUuid || !category) {
     return {
       ok: false,
-      warning: `Asset "${asset.assetId}" (${asset.name}) has no resolvable target-object-category; skipped.`,
+      warning: { code: 'bootstrap-asset-no-category', params: { id: asset.assetId, name: asset.name } },
     };
   }
   return { ok: true, category, type };

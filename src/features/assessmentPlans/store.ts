@@ -2,7 +2,4 @@
 import { createArtifactStore } from '@/features/shared/createArtifactStore';
 import type { AssessmentPlan } from '@/models/assessmentPlan';
 
-export const useAssessmentPlansStore = createArtifactStore<AssessmentPlan>(
-  'assessmentPlan',
-  'assessment plan',
-);
+export const useAssessmentPlansStore = createArtifactStore<AssessmentPlan>('assessmentPlan');

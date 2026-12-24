@@ -11,6 +11,7 @@
  * The ISMS-wide SSP gets the union over every asset in scope (`unionInformationTypes`).
  * Pure. Decision IDs: ADR-0056, ADR-0026, ADR-0040.
  */
+import type { AppMessage } from '@/models/appMessage';
 import { parseCommaList } from '@/data/commaList';
 import type { Asset } from '@/models/asset';
 
@@ -77,9 +78,7 @@ export function resolveInformationTypes(
 }
 
 /** The bootstrap warning for assets left without information types, or none. */
-export function missingInformationTypesWarning(missing: readonly string[]): string[] {
+export function missingInformationTypesWarning(missing: readonly string[]): AppMessage[] {
   if (missing.length === 0) return [];
-  return [
-    `${missing.length} SSP(s) have no information type, none at the same location and no default was entered (asset ids or the ISMS SSP): ${missing.join(', ')}. Their SSPs are not OSCAL-compliant until an information type is added.`,
-  ];
+  return [{ code: 'bootstrap-no-information-types', params: { count: missing.length, ids: missing.join(', ') } }];
 }

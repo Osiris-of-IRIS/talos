@@ -3,6 +3,7 @@
  * camelCase app model, and maps the single-key document wrapper to/from an artifact type.
  * This is the one place case-conversion happens (ADR-0003).
  */
+import { UserError } from './appMessage';
 import { OSCAL_WRAPPER_KEYS, type OscalArtifactType } from './oscalBase';
 
 export function kebabToCamel(key: string): string {
@@ -54,20 +55,22 @@ export function parseOscalDocument<T = Record<string, unknown>>(
   json: unknown,
 ): ParsedOscalDocument<T> {
   if (json === null || typeof json !== 'object' || Array.isArray(json)) {
-    throw new Error('Not an OSCAL document: expected a JSON object with a single wrapper key.');
+    throw new UserError('oscal-not-object', {}, 'Not an OSCAL document: expected a JSON object with a single wrapper key.');
   }
   // A root "$schema" (JSON-Schema pointer, e.g. in BSI's ITGS mapping collection) is not part of
   // the OSCAL model; ignore it rather than reject the document (ADR-0039). Not re-emitted on export.
   const keys = Object.keys(json as Record<string, unknown>).filter((k) => k !== '$schema');
   if (keys.length !== 1) {
-    throw new Error(
+    throw new UserError(
+      'oscal-wrapper-count',
+      { count: keys.length, keys: keys.join(', ') },
       `Not an OSCAL document: expected exactly one top-level wrapper key, found ${keys.length} (${keys.join(', ')}).`,
     );
   }
   const wrapperKey = keys[0]!;
   const type = JSON_KEY_TO_TYPE[wrapperKey];
   if (!type) {
-    throw new Error(`Unsupported OSCAL document type: "${wrapperKey}".`);
+    throw new UserError('oscal-type-unknown', { type: wrapperKey }, `Unsupported OSCAL document type: "${wrapperKey}".`);
   }
   const body = (json as Record<string, unknown>)[wrapperKey];
   const artifact = deepTransformKeys(body, kebabToCamel) as T;

@@ -2,4 +2,4 @@
 import { createArtifactStore } from '@/features/shared/createArtifactStore';
 import type { Catalog } from '@/models/catalog';
 
-export const useCatalogsStore = createArtifactStore<Catalog>('catalog', 'catalog');
+export const useCatalogsStore = createArtifactStore<Catalog>('catalog');

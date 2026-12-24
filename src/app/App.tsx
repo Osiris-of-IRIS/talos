@@ -1,6 +1,6 @@
-// App shell: HashRouter + sidebar + routes. Decision IDs: ADR-0002, ADR-0006, ADR-0020, ADR-0012, ADR-0029, ADR-0033, ADR-0041, ADR-0074.
-import { lazy, Suspense, type ComponentType } from 'react';
-import { HashRouter, Routes, Route } from 'react-router-dom';
+// App shell: router + sidebar + routes. Decision IDs: ADR-0002, ADR-0006, ADR-0020, ADR-0012, ADR-0029, ADR-0033, ADR-0041, ADR-0074, ADR-0096.
+import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
+import { createHashRouter, Route, RouterProvider, Routes, useNavigate, useRouteError } from 'react-router-dom';
 import { ThemeToggle } from '@/shared/ThemeToggle';
 import { useApplyTheme } from '@/shared/theme';
 import { LanguageSwitcher } from '@/shared/LanguageSwitcher';
@@ -11,6 +11,9 @@ import { PageLoadBoundary } from './PageLoadBoundary';
 import { UpdateNotice } from './UpdateNotice';
 import { AutomationStatus } from '@/features/automation/AutomationStatus';
 import { NotificationWatch } from '@/features/notifications/NotificationWatch';
+import { setPageOpener } from '@/shared/openPage';
+import { useKeepFocus } from './keepFocus';
+import { LeaveGuard } from './LeaveGuard';
 import { Sidebar } from './Sidebar';
 import { FaqLink } from './FaqLink';
 import { SettingsLink } from './SettingsLink';
@@ -57,9 +60,86 @@ const FaqPage = page(() => import('@/features/faq/FaqPage'), 'FaqPage');
 const ArchitecturePage = page(() => import('@/features/architecture/ArchitecturePage'), 'ArchitecturePage');
 const DashboardPage = page(() => import('@/features/dashboard/DashboardPage'), 'DashboardPage');
 
-export function App() {
+function Shell() {
+  const navigate = useNavigate();
+  useEffect(() => setPageOpener((path) => void navigate(path)), [navigate]);
+  useKeepFocus();
+  return (
+    <>
+      <LeaveGuard />
+      <div className="app-shell">
+        <Sidebar />
+        <div className="app-content">
+          <div className="app-topbar">
+            <AutomationStatus />
+            <FaqLink />
+            <SettingsLink />
+            <LanguageSwitcher />
+            <ThemeToggle />
+          </div>
+          <PageLoadBoundary>
+            <Suspense fallback={<main aria-busy="true" />}>
+              <Routes>
+                <Route path="/" element={<LandingPage />} />
+                <Route path="/component-definitions" element={<ComponentDefinitionsListPage />} />
+                <Route path="/component-definitions/new" element={<ComponentDefinitionEditorPage />} />
+                <Route path="/component-definitions/assistant" element={<ComponentDefinitionAssistantPage />} />
+                <Route path="/component-definitions/:uuid" element={<ComponentDefinitionDetailPage />} />
+                <Route path="/component-definitions/:uuid/edit" element={<ComponentDefinitionEditorPage />} />
+                <Route path="/assessment-plans" element={<AssessmentPlansListPage />} />
+                <Route path="/assessment-plans/assistant" element={<AssessmentPlanAssistantPage />} />
+                <Route path="/assessment-plans/:uuid" element={<AssessmentPlanDetailPage />} />
+                <Route path="/assessment-plans/:uuid/edit" element={<AssessmentPlanEditorPage />} />
+                <Route path="/assessment-results" element={<AssessmentResultsListPage />} />
+                <Route path="/assessment-results/:uuid" element={<AssessmentResultsDetailPage />} />
+                <Route path="/assessment-results/:uuid/edit" element={<AssessmentResultsEditorPage />} />
+                <Route path="/poams" element={<PoamsListPage />} />
+                <Route path="/poams/:uuid" element={<PoamDetailPage />} />
+                <Route path="/poams/:uuid/edit" element={<PoamEditorPage />} />
+                <Route path="/mappings" element={<MappingsListPage />} />
+                <Route path="/mappings/:uuid" element={<MappingDetailPage />} />
+                <Route path="/starchart" element={<StarchartPage />} />
+                <Route path="/ssps" element={<SspListPage />} />
+                <Route path="/ssps/new" element={<SspEditorPage />} />
+                <Route path="/ssps/:uuid" element={<SspDetailPage />} />
+                <Route path="/ssps/:uuid/edit" element={<SspEditorPage />} />
+                <Route path="/ssp-groups" element={<SspGroupsPage />} />
+                <Route path="/catalogs" element={<CatalogsListPage />} />
+                <Route path="/catalogs/:uuid" element={<CatalogDetailPage />} />
+                <Route path="/profiles" element={<ProfilesListPage />} />
+                <Route path="/profiles/new" element={<ProfileEditorPage />} />
+                <Route path="/profiles/assistant" element={<ProfileCreationAssistantPage />} />
+                <Route path="/profiles/:uuid" element={<ProfileDetailPage />} />
+                <Route path="/profiles/:uuid/edit" element={<ProfileEditorPage />} />
+                <Route path="/library" element={<LibraryPage />} />
+                <Route path="/assets" element={<AssetsListPage />} />
+                <Route path="/bootstrap" element={<BootstrapAssistantPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/faq" element={<FaqPage />} />
+                <Route path="/architecture" element={<ArchitecturePage />} />
+                <Route path="/dashboard" element={<DashboardPage />} />
+              </Routes>
+            </Suspense>
+          </PageLoadBoundary>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** The router would show an error page of its own, in English; the error goes on to where the app reports it. */
+function PassError(): never {
+  throw useRouteError();
+}
+
+/** The addresses stay those of a hash router (ADR-0002). Only a data router can stop someone from leaving (ADR-0096 §2). */
+export const createAppRouter = () => createHashRouter([{ path: '*', element: <Shell />, errorElement: <PassError /> }]);
+
+/** `router`: made once outside of React, as strict mode would make a second one that listens as well. */
+export function App({ router: given }: { router?: ReturnType<typeof createAppRouter> }) {
   // Theme is a user setting (ADR-0041): follow it live, wherever it is changed.
   useApplyTheme();
+  const [router] = useState(() => given ?? createAppRouter());
   return (
     <I18nProvider>
       <UpdateNotice />
@@ -67,64 +147,7 @@ export function App() {
       <ToastProvider>
         <BsiFindingsProvider>
           {/* No transitions: while a page loads, the previous one must not stay clickable (ADR-0074 §3). */}
-          <HashRouter useTransitions={false}>
-            <div className="app-shell">
-              <Sidebar />
-              <div className="app-content">
-                <div className="app-topbar">
-                  <AutomationStatus />
-                  <FaqLink />
-                  <SettingsLink />
-                  <LanguageSwitcher />
-                  <ThemeToggle />
-                </div>
-                <PageLoadBoundary>
-                  <Suspense fallback={<main aria-busy="true" />}>
-                    <Routes>
-                      <Route path="/" element={<LandingPage />} />
-                      <Route path="/component-definitions" element={<ComponentDefinitionsListPage />} />
-                      <Route path="/component-definitions/new" element={<ComponentDefinitionEditorPage />} />
-                      <Route path="/component-definitions/assistant" element={<ComponentDefinitionAssistantPage />} />
-                      <Route path="/component-definitions/:uuid" element={<ComponentDefinitionDetailPage />} />
-                      <Route path="/component-definitions/:uuid/edit" element={<ComponentDefinitionEditorPage />} />
-                      <Route path="/assessment-plans" element={<AssessmentPlansListPage />} />
-                      <Route path="/assessment-plans/assistant" element={<AssessmentPlanAssistantPage />} />
-                      <Route path="/assessment-plans/:uuid" element={<AssessmentPlanDetailPage />} />
-                      <Route path="/assessment-plans/:uuid/edit" element={<AssessmentPlanEditorPage />} />
-                      <Route path="/assessment-results" element={<AssessmentResultsListPage />} />
-                      <Route path="/assessment-results/:uuid" element={<AssessmentResultsDetailPage />} />
-                      <Route path="/assessment-results/:uuid/edit" element={<AssessmentResultsEditorPage />} />
-                      <Route path="/poams" element={<PoamsListPage />} />
-                      <Route path="/poams/:uuid" element={<PoamDetailPage />} />
-                      <Route path="/poams/:uuid/edit" element={<PoamEditorPage />} />
-                      <Route path="/mappings" element={<MappingsListPage />} />
-                      <Route path="/mappings/:uuid" element={<MappingDetailPage />} />
-                      <Route path="/starchart" element={<StarchartPage />} />
-                      <Route path="/ssps" element={<SspListPage />} />
-                      <Route path="/ssps/new" element={<SspEditorPage />} />
-                      <Route path="/ssps/:uuid" element={<SspDetailPage />} />
-                      <Route path="/ssps/:uuid/edit" element={<SspEditorPage />} />
-                      <Route path="/ssp-groups" element={<SspGroupsPage />} />
-                      <Route path="/catalogs" element={<CatalogsListPage />} />
-                      <Route path="/catalogs/:uuid" element={<CatalogDetailPage />} />
-                      <Route path="/profiles" element={<ProfilesListPage />} />
-                      <Route path="/profiles/new" element={<ProfileEditorPage />} />
-                      <Route path="/profiles/assistant" element={<ProfileCreationAssistantPage />} />
-                      <Route path="/profiles/:uuid" element={<ProfileDetailPage />} />
-                      <Route path="/profiles/:uuid/edit" element={<ProfileEditorPage />} />
-                      <Route path="/library" element={<LibraryPage />} />
-                      <Route path="/assets" element={<AssetsListPage />} />
-                      <Route path="/bootstrap" element={<BootstrapAssistantPage />} />
-                      <Route path="/settings" element={<SettingsPage />} />
-                      <Route path="/faq" element={<FaqPage />} />
-                      <Route path="/architecture" element={<ArchitecturePage />} />
-                      <Route path="/dashboard" element={<DashboardPage />} />
-                    </Routes>
-                  </Suspense>
-                </PageLoadBoundary>
-              </div>
-            </div>
-          </HashRouter>
+          <RouterProvider router={router} useTransitions={false} />
         </BsiFindingsProvider>
       </ToastProvider>
     </I18nProvider>

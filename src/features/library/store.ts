@@ -31,9 +31,8 @@ export interface LibraryState {
   warningProblem: UpstreamProblem | null;
   /** ADR-0007 version-policy warnings of the last adopted file (localized by the page). */
   versionWarnings: ImportWarning[];
-  error: string | null;
+  error: unknown;
   /** the error as thrown (e.g. `UpstreamLoadError`), for a localized toast (ADR-0039). */
-  errorCause: unknown;
   /** Title of the last adopt that added a new record (outcome `new`; ADR-0043 outcomes in `identityResult`). */
   adoptedTitle: string | null;
   /** Workspace type + uuid of the last adopt that wrote a record — new, updated or kept both (for the compliance warning, ADR-0040). */
@@ -53,7 +52,6 @@ export const useLibraryStore = create<LibraryState>((set) => ({
   warningProblem: null,
   versionWarnings: [],
   error: null,
-  errorCause: null,
   adoptedTitle: null,
   adoptedRef: null,
   identityResult: null,
@@ -64,7 +62,6 @@ export const useLibraryStore = create<LibraryState>((set) => ({
     set({
       busyPath: entry.path,
       error: null,
-      errorCause: null,
       warning: null,
       warningProblem: null,
       versionWarnings: [],
@@ -87,7 +84,7 @@ export const useLibraryStore = create<LibraryState>((set) => ({
         versionWarnings: wrote ? loaded.versionWarnings : [],
       });
     } catch (e) {
-      set({ busyPath: null, error: e instanceof Error ? e.message : String(e), errorCause: e });
+      set({ busyPath: null, error: e });
     }
   },
 }));

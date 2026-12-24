@@ -93,7 +93,7 @@ describe('data', () => {
   it('relations survive CSV, and an unknown one is reported', () => {
     const list = [asset('S1', { locatedIn: 'R1' }), asset('A1', { runsOn: 'S1, S2', usedBy: 'U1' })];
     expect(parseAssetsCsv(serializeAssetsCsv(list))).toMatchObject(list);
-    expect(crossCheckAssets([list[0]!], [{ uuid: 't', title: 'T' }])).toEqual([expect.stringContaining('R1')]);
+    expect(crossCheckAssets([list[0]!], [{ uuid: 't', title: 'T' }])).toEqual([{ code: 'asset-relation-unknown', params: { id: list[0]!.assetId, name: list[0]!.name, unknown: 'R1' } }]);
   });
 
   it('the example: two buildings and the sales offices, every system in a place, all relations known', () => {

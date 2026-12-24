@@ -182,8 +182,7 @@ describe('crossCheckAssets', () => {
     const assets = parseAssetsCsv(`${ASSETS_CSV_HEADER}\nX001,Ghost,unknown-type\n`);
     const problems = crossCheckAssets(assets, types);
     expect(problems).toHaveLength(1);
-    expect(problems[0]).toMatch(/X001/);
-    expect(problems[0]).toMatch(/unknown-type/);
+    expect(problems[0]).toEqual({ code: 'asset-type-unknown', params: { id: 'X001', name: 'Ghost', type: 'unknown-type' } });
   });
 });
 

@@ -2,7 +2,4 @@
 import { createArtifactStore } from '@/features/shared/createArtifactStore';
 import type { ComponentDefinition } from '@/models/componentDefinition';
 
-export const useComponentDefinitionsStore = createArtifactStore<ComponentDefinition>(
-  'componentDefinition',
-  'component-definition',
-);
+export const useComponentDefinitionsStore = createArtifactStore<ComponentDefinition>('componentDefinition');

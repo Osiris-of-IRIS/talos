@@ -6,6 +6,7 @@
  * picked profile is imported as it is; a picked catalog gets one shared include-all profile per
  * catalog ("<catalog> — all controls", correlation key `catalog:<uuid>`), which the SSP imports.
  */
+import type { AppMessage } from '@/models/appMessage';
 import type { Asset, AssetType } from '@/models/asset';
 import type { Catalog } from '@/models/catalog';
 import type { Profile } from '@/models/profile';
@@ -47,35 +48,31 @@ export interface GenerateSingleSystemParams {
 
 export function generateSingleSystem(params: GenerateSingleSystemParams): GenerateResult {
   const { asset, assetType, source, catalogs, profiles } = params;
-  const warnings: string[] = [];
+  const warnings: AppMessage[] = [];
   const infoTypes = resolveInformationTypes(params.workspaceAssets ?? [asset], params.defaultInformationTypes);
   const assetInfoTypes = infoTypes.byAssetId.get(asset.assetId) ?? [];
   warnings.push(...missingInformationTypesWarning(assetInfoTypes.length === 0 ? [asset.assetId] : []));
 
+  const sourceTitle = (source.type === 'catalog' ? source.catalog : source.profile).metadata.title;
   let controlIds: string[];
   let withdrawnControlIds: string[];
-  let sourceLabel: string;
   if (source.type === 'catalog') {
     const controls = uniqueCatalogControls(source.catalog);
     controlIds = controls.map((c) => c.id);
     withdrawnControlIds = controls.filter(isWithdrawn).map((c) => c.id);
-    sourceLabel = `catalog "${source.catalog.metadata.title}"`;
   } else {
     const resolution = resolveProfileControlIds(source.profile, catalogs, profiles);
     controlIds = resolution.controlIds;
     withdrawnControlIds = resolution.withdrawnIds;
-    sourceLabel = `profile "${source.profile.metadata.title}"`;
     if (resolution.hasUnresolvedAll) {
-      warnings.push(
-        `Profile "${source.profile.metadata.title}" has an import (possibly nested inside another profile) that could not be fully resolved — a dangling reference or a profile-of-profile cycle; some controls may be missing.`,
-      );
+      warnings.push({ code: 'bootstrap-profile-unresolved', params: { title: sourceTitle } });
     }
   }
   const withdrawn = new Set(withdrawnControlIds);
   controlIds = controlIds.filter((id) => !withdrawn.has(id));
-  warnings.push(...withdrawnControlsWarning(`The chosen ${sourceLabel}`, withdrawn.size));
+  warnings.push(...withdrawnControlsWarning(source.type, sourceTitle, withdrawn.size));
   if (controlIds.length === 0) {
-    warnings.push(`The chosen ${sourceLabel} resolves to no controls.`);
+    warnings.push({ code: `bootstrap-${source.type}-empty`, params: { title: sourceTitle } });
   }
 
   const profilePlans: BootstrapProfilePlan[] = [];
@@ -103,7 +100,7 @@ export function generateSingleSystem(params: GenerateSingleSystemParams): Genera
     baseline,
     systemCharacteristics: buildAssetSystemCharacteristics(asset, correlationKey, assetInfoTypes),
     controlImplementation: buildControlImplementationFromIds(
-      `Bootstrapped from ${sourceLabel} (Single-System style).`,
+      `Bootstrapped from ${source.type} "${sourceTitle}" (Single-System style).`,
       controlIds,
     ),
     withdrawnControlIds,

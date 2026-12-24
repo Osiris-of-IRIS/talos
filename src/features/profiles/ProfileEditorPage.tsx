@@ -29,6 +29,7 @@ import { syncUnresolvedReferences } from '@/data/unresolvedReferences';
 import { useSeedDefaultCreator } from '@/features/shared/useSeedDefaultCreator';
 import { ControlSelectionChecklist } from './ControlSelectionChecklist';
 import { createBlankProfile } from './blank';
+import { useUnsavedChanges } from '@/shared/unsavedChanges';
 import { useI18n } from '@/shared/i18n';
 import type { Profile, ProfileImport, ProfileSetParameter } from '@/models/profile';
 import { applyInclusion, applyExclusion } from '@/models/profile';
@@ -53,6 +54,7 @@ export function ProfileEditorPage() {
   const [draft, setDraft] = useState<Profile | null>(isNew ? createBlankProfile() : null);
   const [notFound, setNotFound] = useState(false);
   const [saving, setSaving] = useState(false);
+  const saved = useUnsavedChanges(draft);
   const [importPick, setImportPick] = useState('');
   const [importError, setImportError] = useState<string | null>(null);
   // Stable per-row identity for set-parameters, kept in lockstep with
@@ -245,6 +247,7 @@ export function ProfileEditorPage() {
           workspaceProfiles.find((p) => p.uuid === toSave.uuid)?.identity?.libraryPath,
         ),
       );
+      saved();
       navigate(`/profiles/${toSave.uuid}`);
     } finally {
       setSaving(false);

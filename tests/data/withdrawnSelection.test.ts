@@ -3,6 +3,7 @@
  * amendment 2026-12-22): pickers, generators, bootstrap re-runs. Covers TEST-WITHDRAWN-01.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
+import { inEnglish } from '../messageTexts';
 import { IDBFactory } from 'fake-indexeddb';
 import { _resetDbForTests, type StoredArtifact } from '@/data/db';
 import { ArtifactRepository } from '@/data/artifactRepository';
@@ -74,8 +75,8 @@ describe('new selections', () => {
     expect(plans.map((p) => idsOf(p.controlImplementation))).toEqual([['I1', 'I3'], ['S1', 'S3']]);
     expect(profiles.map((p) => p.controlIds)).toEqual([['I1', 'I3'], ['S1', 'S3']]);
     expect(profiles.flatMap((p) => p.assessmentControls ?? []).map((c) => c.id)).not.toContain('S2');
-    expect(warnings.filter((w) => /2 withdrawn/.test(w))).toHaveLength(1);
-    expect(bsi([]).warnings.filter((w) => /withdrawn/.test(w))).toEqual([]);
+    expect(warnings.map(inEnglish).filter((w) => /2 withdrawn/.test(w))).toHaveLength(1);
+    expect(bsi([]).warnings.map(inEnglish).filter((w) => /withdrawn/.test(w))).toEqual([]);
   });
 
   it('BSI-style: a category with only withdrawn controls gets no profile that selects nothing', () => {
@@ -93,7 +94,7 @@ describe('new selections', () => {
     ];
     for (const r of results) {
       expect(idsOf(r.plans[0]!.controlImplementation)).toEqual(['I1', 'I2', 'I3', 'S1', 'S3']);
-      expect(r.warnings.some((w) => /1 withdrawn/.test(w))).toBe(true);
+      expect(r.warnings.map(inEnglish).some((w) => /1 withdrawn/.test(w))).toBe(true);
     }
   });
 });
