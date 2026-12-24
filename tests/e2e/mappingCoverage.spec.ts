@@ -60,13 +60,19 @@ test('from the catalog to the coverage of ISO 27001', async ({ page }) => {
     await page.reload();
     for (const name of ['control-by-ssp', 'risk-by-ssp', 'risk-by-threat', 'assessment-by-ssp']) await page.getByTestId(`dashboard-${name}-toggle`).click();
     await expect(page.locator('.stackable')).toHaveCount(5);
+    // Fonts differ between systems: a wide one, which the CI has as well.
+    await page.addStyleTag({ content: '* { font-family: "DejaVu Sans", Verdana, sans-serif !important; }' });
     for (const width of [360, 600, 700, 800, 1000, 1280]) {
       await page.setViewportSize({ width, height: 780 });
-      const over = await page.evaluate(() => [
-        document.documentElement.scrollWidth - innerWidth,
-        ...[...document.querySelectorAll('.stackable')].map((e) => e.scrollWidth - e.parentElement!.clientWidth),
-      ]);
-      expect(Math.max(...over), `${language} ${width}: ${over}`).toBeLessThanOrEqual(0);
+      const over = () =>
+        page.evaluate(() =>
+          Math.max(
+            document.documentElement.scrollWidth - innerWidth,
+            ...[...document.querySelectorAll('.stackable')].map((e) => e.scrollWidth - e.parentElement!.clientWidth),
+          ),
+        );
+      // Charts take a moment to follow the window.
+      await expect.poll(over, `${language} ${width}`).toBeLessThanOrEqual(0);
       // The list of SSPs behind a number stays in the window, in every column.
       for (const button of await page.getByTestId('threat-ssps-toggle').all()) {
         await button.click();
