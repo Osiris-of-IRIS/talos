@@ -20,6 +20,7 @@ import { Icon } from '@/shared/icon/Icon';
 import { Field } from '@/shared/form/Field';
 import { AttributeFilterBar } from '@/features/shared/controlFilter/AttributeFilterBar';
 import { MissingPrerequisitesNotice } from './MissingPrerequisitesNotice';
+import '@/shared/skipOffscreen.css';
 import './controlSelectionChecklist.css';
 
 interface Props {
@@ -147,7 +148,7 @@ const Row = memo(function Row({ id, control, selected, onToggle }: { id: string;
   const { t } = useI18n();
   return (
     <li data-testid="control-checklist-item">
-      <label className="control-checklist-row">
+      <label className="control-checklist-row skip-offscreen">
         <input
           type="checkbox"
           checked={selected}

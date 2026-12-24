@@ -30,6 +30,7 @@ import { viewerHref } from '@/config';
 import type { Catalog, CatalogGroup } from '@/models/catalog';
 import type { Control } from '@/models/control';
 import { Field } from '@/shared/form/Field';
+import '@/shared/skipOffscreen.css';
 
 function ControlTree({ controls, relations }: { controls: Control[] | undefined; relations?: CatalogRelations }) {
   if (!controls?.length) return null;
@@ -170,8 +171,10 @@ function ControlsTab({ entries, relations }: { entries: [string, Control][]; rel
       <ul>
         {rows.map(([id, c]) => (
           <li key={id} data-testid="catalog-control">
-            <ControlDisplay control={c} full />
-            <RelatedControls control={c} relations={relations} />
+            <div className="skip-offscreen">
+              <ControlDisplay control={c} full />
+              <RelatedControls control={c} relations={relations} />
+            </div>
           </li>
         ))}
       </ul>

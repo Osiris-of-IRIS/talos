@@ -115,6 +115,7 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
 - **Table with many columns:** `<StackableTable>`, which fits a phone; `compact` for few short ones. **SSP of an assessment document:** `src/data/assessedSsp.ts` `[ADR-0079]`.
 - **Charts and drawings:** `chartStyle.ts` (dashboard) for tooltips and axes of Recharts, `src/shared/ring/` for a share of controls,
   `<PngExportMenu>` for "Save as PNG" `[ADR-0034, ADR-0076]`.
+- **A list that can have hundreds of rows:** `skip-offscreen` (`src/shared/skipOffscreen.css`) inside the row `[ADR-0097]`.
 - **Link to the starchart:** `<StarchartLink>`. **Colour of a BSI practice:** `practiceFocus()` and `--color-practice-*` `[ADR-0080]`.
 - **FAQ:** who changes behaviour searches `src/locales/faq.*.json` for it. New questions: `src/features/faq/entries.ts`. `<FaqHint>` only where
   people hesitate or something can go wrong; at most six in the app `[ADR-0093]`.

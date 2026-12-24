@@ -595,6 +595,15 @@ suites:
     feature: CTRL-001
     adr_refs: [ADR-0001, ADR-0097]
 
+  - id: TEST-LONGLIST-E2E-01
+    title: "E2E: 1,000 controls: rows out of sight are skipped, tooltip not cut off, keyboard and the browser's text search reach them"
+    file: tests/e2e/longLists.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0097, ADR-0016]
+
   - id: TEST-ATTR-E2E-01
     title: "E2E: filter by level and threat, select what is shown, save the profile; the filter on the read pages and on a phone"
     file: tests/e2e/attributeFilter.spec.ts

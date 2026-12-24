@@ -32,6 +32,7 @@ import { ResolveReferenceButton } from '@/features/shared/references/ResolveRefe
 import { saveResolvedReference, type ReferenceBinder } from '@/features/shared/references/binding';
 import { Icon } from '@/shared/icon/Icon';
 import { Field } from '@/shared/form/Field';
+import '@/shared/skipOffscreen.css';
 import { ProfileGroupsTab } from './ProfileGroupsTab';
 import { ProfileModifyTab } from './ProfileModifyTab';
 
@@ -68,15 +69,15 @@ function controlListsOf(
 
 function ControlList({ entries, isKnown, testId }: { entries: readonly [string, Control][]; isKnown: (id: string) => boolean; testId: string }) {
   return entries.map(([id, control]) => (
-    <span key={id} data-testid={testId}>
+    <div key={id} className="skip-offscreen" data-testid={testId}>
       {isKnown(id) ? (
         <ControlDisplay control={control} full />
       ) : (
         <code>
           <ControlRef reference={id} />
         </code>
-      )}{' '}
-    </span>
+      )}
+    </div>
   ));
 }
 
@@ -169,7 +170,9 @@ function ProfileImportsView({ profile, workspaceCatalogs, workspaceProfiles, bas
                 <ul data-testid="profile-detail-effective-controls">
                   {included.map(([id, c]) => (
                     <li key={id} data-testid="profile-detail-include-control">
-                      <ControlDisplay control={c} full />
+                      <div className="skip-offscreen">
+                        <ControlDisplay control={c} full />
+                      </div>
                     </li>
                   ))}
                   {included.length === 0 && (

@@ -14,7 +14,7 @@ Decision IDs: ADR-0002, ADR-0074.
 
 ## Techniques
 - **Route-level code splitting:** every page but the landing page is a lazy chunk `[ADR-0074]`.
-- **Virtualized lists** for large catalogs / long requirement tables.
+- **Long lists:** class `skip-offscreen` on the content of a row; the browser skips it while it is out of sight, but finds it `[ADR-0097 §12]`.
 - **Memoized markup rendering**; optional cache for repeated markup fields `[ADR-0009]`.
 - **Incremental search index** rebuilt on store writes; avoid full re-index per keystroke
   `[ADR-0013]`.
