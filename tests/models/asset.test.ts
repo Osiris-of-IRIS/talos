@@ -1,6 +1,6 @@
 /**
  * Asset / asset-type / mapping CSV+JSON ingestion for the SSP-bootstrap assistant
- * (ADR-0026, ADR-0031). Fixtures mirror tests/data/golden/recplast (the golden asset-list dataset).
+ * (ADR-0026, ADR-0031). Fixtures mirror tests/data/golden/community-institute (the golden asset-list dataset).
  * Covers TEST-ASSET-01.
  */
 import { describe, it, expect } from 'vitest';
@@ -18,7 +18,7 @@ import {
   type Asset,
 } from '@/models/asset';
 
-const GOLDEN_DIR = join(__dirname, '../data/golden/recplast');
+const GOLDEN_DIR = join(__dirname, '../data/golden/community-institute');
 function readGolden(name: string): string {
   return readFileSync(join(GOLDEN_DIR, name), 'utf-8');
 }
@@ -37,7 +37,7 @@ const ASSETS_CSV =
   'C001,Clients der Finanzbuchhaltung,client-pc,Desktop-PCs für Finanzbuchhaltung,erhöht,Finanzdaten,' +
   '10.10.1.11,,,PC-FIBU-01,AA:BB:CC:00:01:11,,Bad Godesberg,Dell,,yes\n' +
   'S001,Domänen-Controller,server,Active Directory Domänen-Controller,hoch,Identitätsdaten,' +
-  '10.10.9.11,,dc01.recplast.internal,DC01,AA:BB:CC:00:09:11,SN-DC01,Bad Godesberg,Dell PowerEdge,,yes\n';
+  '10.10.9.11,,dc01.community-institute.internal,DC01,AA:BB:CC:00:09:11,SN-DC01,Bad Godesberg,Dell PowerEdge,,yes\n';
 const MAPPINGS_CSV =
   'asset_type_uuid,targetobj_class_uuid\n' +
   'client-pc,837781a4-7b47-4695-9545-a3310eac7a66\n' +
@@ -113,7 +113,7 @@ describe('parseAssetsCsv', () => {
         securitySensitivityLevel: 'hoch',
         informationTypes: 'Identitätsdaten',
         ipv4Address: '10.10.9.11',
-        fqdn: 'dc01.recplast.internal',
+        fqdn: 'dc01.community-institute.internal',
         netbiosName: 'DC01',
         macAddress: 'AA:BB:CC:00:09:11',
         serialNumber: 'SN-DC01',
@@ -187,8 +187,8 @@ describe('crossCheckAssets', () => {
   });
 });
 
-describe('golden data (tests/data/golden/recplast)', () => {
-  it('parses the real Recplast asset-list trio cleanly, fully cross-referenced', () => {
+describe('golden data (tests/data/golden/community-institute)', () => {
+  it('parses the real Community Institute Auckland asset-list trio cleanly, fully cross-referenced', () => {
     const types = applyAssetTypeMappings(
       parseAssetTypesCsv(readGolden('asset_types.csv')),
       parseAssetTypeMappingsCsv(readGolden('mappings.csv')),
@@ -241,13 +241,13 @@ describe('serializeAssetsCsv', () => {
     expect(csv).toContain('"Finance, Süd"');
   });
 
-  it('round-trips the full golden Recplast dataset', () => {
+  it('round-trips the full golden Community Institute Auckland dataset', () => {
     const assets = parseAssetsCsv(readGolden('assets.csv'));
     expect(parseAssetsCsv(serializeAssetsCsv(assets))).toEqual(assets);
   });
 
   it('produces an empty-body CSV (header only) for an empty selection', () => {
-    expect(serializeAssetsCsv([])).toBe(`${ASSETS_CSV_HEADER}\n`);
+    expect(serializeAssetsCsv([])).toBe(`${ASSETS_CSV_HEADER},located-in,runs-on,connected-to,used-by\n`);
   });
 });
 

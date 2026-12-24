@@ -12,6 +12,7 @@ import type { TargetObjectCategory } from '@/models/targetObjectCategory';
 import type { Prop } from '@/models/oscalBase';
 import type { InventoryItem, SspControlImplementation, SystemCharacteristics } from '@/models/ssp';
 import { withBootstrapSource } from './bootstrapProvenance';
+import type { PlannedGroup } from './groupPlans';
 import { parseInformationTypes } from './informationTypes';
 
 /** The profile a generated SSP imports (ADR-0053): a picked workspace profile (NIST-style) or a
@@ -28,6 +29,8 @@ export interface BootstrapProfilePlan {
   catalogUuid: string;
   catalogTitle: string;
   controlIds: string[];
+  /** The target-object category it is for, as BSI's scope of the profile (ADR-0088); absent for the ISMS and for all controls. */
+  targetObjects?: string;
   /** Include all controls of the catalog instead of `controlIds` (Single System, ADR-0054 §6). */
   includeAll?: boolean;
   /** The selected catalog controls: those without their own assessment objectives get generated
@@ -44,6 +47,8 @@ export interface BootstrapSspPlan {
   baseline?: BaselineRef;
   systemCharacteristics: SystemCharacteristics;
   controlImplementation: SspControlImplementation;
+  /** The SSP groups it belongs to, the outer one first (ADR-0087); absent = memberships stay as they are. */
+  groups?: PlannedGroup[];
   /** One inventory-item for the source asset (ADR-0031); absent for the BSI ISMS-wide plan, which
    * isn't itself an asset. */
   inventoryItems?: InventoryItem[];
@@ -106,7 +111,7 @@ export function buildIsmsSystemCharacteristics(
 }
 
 export type AssetCategoryResolution =
-  { ok: true; category: TargetObjectCategory } | { ok: false; warning: string };
+  { ok: true; category: TargetObjectCategory; type: AssetType } | { ok: false; warning: string };
 
 /**
  * Resolve an asset's `assetType` to its mapped `TargetObjectCategory`, shared by both generators
@@ -128,7 +133,7 @@ export function resolveAssetCategory(
       warning: `Asset "${asset.assetId}" (${asset.name}) has no resolvable target-object-category; skipped.`,
     };
   }
-  return { ok: true, category };
+  return { ok: true, category, type };
 }
 
 /**

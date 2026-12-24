@@ -17,6 +17,16 @@ export async function createSspGroup(group: SspGroup): Promise<void> {
   await db.add('sspGroups', group);
 }
 
+/** Adds the groups that are not there yet, in one transaction, and leaves the others as they are. Returns how many it added. */
+export async function ensureSspGroups(groups: readonly SspGroup[]): Promise<number> {
+  if (groups.length === 0) return 0;
+  const tx = (await getDb()).transaction('sspGroups', 'readwrite');
+  const known = new Set(await tx.store.getAllKeys());
+  const missing = groups.filter((g) => !known.has(g.uuid));
+  await Promise.all([...missing.map((g) => tx.store.add(g)), tx.done]);
+  return missing.length;
+}
+
 export async function updateSspGroup(group: SspGroup): Promise<void> {
   const db = await getDb();
   await db.put('sspGroups', group);

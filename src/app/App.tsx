@@ -9,7 +9,10 @@ import { ToastProvider } from '@/shared/toast';
 import { BsiFindingsProvider } from '@/features/shared/bsiRules/BsiFindingsProvider';
 import { PageLoadBoundary } from './PageLoadBoundary';
 import { UpdateNotice } from './UpdateNotice';
+import { AutomationStatus } from '@/features/automation/AutomationStatus';
+import { NotificationWatch } from '@/features/notifications/NotificationWatch';
 import { Sidebar } from './Sidebar';
+import { FaqLink } from './FaqLink';
 import { SettingsLink } from './SettingsLink';
 import { LandingPage } from './LandingPage';
 import './app.css';
@@ -50,6 +53,8 @@ const PoamEditorPage = page(() => import('@/features/poams/PoamEditorPage'), 'Po
 const MappingsListPage = page(() => import('@/features/mappings/MappingsListPage'), 'MappingsListPage');
 const MappingDetailPage = page(() => import('@/features/mappings/MappingDetailPage'), 'MappingDetailPage');
 const StarchartPage = page(() => import('@/features/starchart/StarchartPage'), 'StarchartPage');
+const FaqPage = page(() => import('@/features/faq/FaqPage'), 'FaqPage');
+const ArchitecturePage = page(() => import('@/features/architecture/ArchitecturePage'), 'ArchitecturePage');
 const DashboardPage = page(() => import('@/features/dashboard/DashboardPage'), 'DashboardPage');
 
 export function App() {
@@ -58,6 +63,7 @@ export function App() {
   return (
     <I18nProvider>
       <UpdateNotice />
+      <NotificationWatch />
       <ToastProvider>
         <BsiFindingsProvider>
           {/* No transitions: while a page loads, the previous one must not stay clickable (ADR-0074 §3). */}
@@ -66,6 +72,8 @@ export function App() {
               <Sidebar />
               <div className="app-content">
                 <div className="app-topbar">
+                  <AutomationStatus />
+                  <FaqLink />
                   <SettingsLink />
                   <LanguageSwitcher />
                   <ThemeToggle />
@@ -108,6 +116,8 @@ export function App() {
                       <Route path="/assets" element={<AssetsListPage />} />
                       <Route path="/bootstrap" element={<BootstrapAssistantPage />} />
                       <Route path="/settings" element={<SettingsPage />} />
+                      <Route path="/faq" element={<FaqPage />} />
+                      <Route path="/architecture" element={<ArchitecturePage />} />
                       <Route path="/dashboard" element={<DashboardPage />} />
                     </Routes>
                   </Suspense>

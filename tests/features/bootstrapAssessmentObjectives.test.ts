@@ -80,7 +80,7 @@ describe('bootstrap generated assessment objectives (TEST-AP-03)', () => {
   it('BSI-style plans name the selected catalog controls', () => {
     const example = parseAssetWorkspaceJson(
       readFileSync(
-        join(__dirname, '../../src/data/examples/recplast-asset-workspace.json'),
+        join(__dirname, '../../src/data/examples/community-institute-asset-workspace.json'),
         'utf-8',
       ),
     );

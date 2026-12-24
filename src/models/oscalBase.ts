@@ -167,7 +167,7 @@ export type OscalArtifactType = keyof typeof OSCAL_WRAPPER_KEYS;
 export const OSCAL_AUTHORING_VERSION = '1.2.3';
 
 /** Codes for non-blocking import warnings; the UI renders them via `t()` (ADR-0012). */
-export type ImportWarningCode = 'oscal-version-missing' | 'oscal-version-other';
+export type ImportWarningCode = 'oscal-version-missing' | 'oscal-version-other' | 'oscal-version-unknown';
 
 /**
  * A non-blocking import warning. `code` + `params` are what the UI localizes
@@ -205,6 +205,13 @@ export type OscalVersionCheck =
   | { level: 'info'; version: string }
   | { level: 'warning'; warning: ImportWarning };
 
+/** What NIST has released (https://github.com/usnistgov/OSCAL/releases, 2026-12-23). Extend it with the authoring version. */
+const OSCAL_RELEASES: readonly string[] = [
+  ...['1.0.0', '1.0.1', '1.0.2', '1.0.3', '1.0.4', '1.0.5', '1.0.6'],
+  ...['1.1.0', '1.1.1', '1.1.2', '1.1.3'],
+  ...['1.2.0', '1.2.1', '1.2.2', '1.2.3'],
+];
+
 /** `major.minor` of a version string (`'1.2.3'` → `'1.2'`). */
 function majorMinor(version: string): string {
   return version.split('.').slice(0, 2).join('.');
@@ -217,6 +224,7 @@ function majorMinor(version: string): string {
  *  - another patch of the same major.minor (1.2.x) → `info` (no warning; patch releases are
  *    structurally compatible).
  *  - any other `1.x` (1.0, 1.1, 1.3, …) → `warning` (export normalizes to the authoring version).
+ *  - a 1.x that NIST never released (as far as this TALOS knows) → `warning` (ADR-0088): a typing mistake, or a newer OSCAL.
  *  - missing/empty → `warning` (assume the authoring version).
  *  - non-1.x (2.x, 0.x) → **throws** `OscalVersionError` (TALOS imports OSCAL 1.x only).
  *  - unparseable → **throws** `OscalVersionError`.
@@ -250,6 +258,16 @@ export function checkImportOscalVersion(version: unknown): OscalVersionCheck {
     );
   }
   if (version === target) return { level: 'none' };
+  if (!OSCAL_RELEASES.includes(version)) {
+    return {
+      level: 'warning',
+      warning: {
+        code: 'oscal-version-unknown',
+        params: { version, target },
+        message: `OSCAL ${version} is no release this TALOS knows; reading it like ${target}.`,
+      },
+    };
+  }
   if (majorMinor(version) === majorMinor(target)) return { level: 'info', version };
   return {
     level: 'warning',

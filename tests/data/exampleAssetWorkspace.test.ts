@@ -1,7 +1,7 @@
 /**
  * Contract: the example asset workspace shipped with the app (the "Load example environment"
- * button on #/assets, ADR-0042) must agree with the PO-approved golden RecPlast data
- * (tests/data/golden/recplast/) and reference only target-object categories that exist in the BSI
+ * button on #/assets, ADR-0042) must agree with the PO-approved golden Community Institute Auckland data
+ * (tests/data/golden/community-institute/) and reference only target-object categories that exist in the BSI
  * upstream snapshot (tests/data/bsi/, commit 685defc) — in particular desktop PCs map to
  * "IT-Systeme", not to "Mobile Endgeräte" (ADR-0039).
  * Decision IDs: ADR-0001, ADR-0026, ADR-0031, ADR-0039, ADR-0042.
@@ -25,11 +25,11 @@ import { buildCategoryIndex } from '@/data/targetObjectHierarchy';
 const read = (rel: string) => readFileSync(join(__dirname, rel), 'utf-8');
 
 const example = parseAssetWorkspaceJson(
-  readFileSync(join(__dirname, '../../src/data/examples/recplast-asset-workspace.json'), 'utf-8'),
+  readFileSync(join(__dirname, '../../src/data/examples/community-institute-asset-workspace.json'), 'utf-8'),
 );
-const goldenMappings = parseAssetTypeMappingsCsv(read('golden/recplast/mappings.csv'));
-const goldenTypes = applyAssetTypeMappings(parseAssetTypesCsv(read('golden/recplast/asset_types.csv')), goldenMappings);
-const goldenAssets = parseAssetsCsv(read('golden/recplast/assets.csv'));
+const goldenMappings = parseAssetTypeMappingsCsv(read('golden/community-institute/mappings.csv'));
+const goldenTypes = applyAssetTypeMappings(parseAssetTypesCsv(read('golden/community-institute/asset_types.csv')), goldenMappings);
+const goldenAssets = parseAssetsCsv(read('golden/community-institute/assets.csv'));
 const categories = buildCategoryIndex(parseTargetObjectCategoriesCsv(read('bsi/target_object_categories.csv')));
 
 const MOBILE_ENDGERAETE = '837781a4-7b47-4695-9545-a3310eac7a66';
@@ -39,7 +39,7 @@ const EXTERNE_NETZANSCHLUESSE = 'a9521914-ccf9-4c20-8eef-2dd912fb815d';
 const MITARBEITENDE = '9d0465aa-a31f-465f-99c8-7a383322b2a4';
 
 describe('shipped example asset workspace (TEST-ASSET-05)', () => {
-  it('is the RecPlast workspace: 26 asset types, 97 assets, unique ids, no dangling types', () => {
+  it('is the Community Institute Auckland workspace: 26 asset types, 97 assets, unique ids, no dangling types', () => {
     expect(example.assetTypes).toHaveLength(26);
     expect(example.assets).toHaveLength(97);
     expect(new Set(example.assetTypes.map((t) => t.uuid)).size).toBe(26);
@@ -109,7 +109,7 @@ describe('shipped example asset workspace (TEST-ASSET-05)', () => {
       expect(a.informationTypes, `${id} information types`).not.toBe('');
       expect(a.physicalLocation, `${id} location`).toBeTruthy();
     }
-    expect(byId.get('N902')?.vendorName).toBe('Telfcom'); // the RecPlast telecom provider (D004)
+    expect(byId.get('N902')?.vendorName).toBe('Telfcom'); // the Community Institute Auckland telecom provider (D004)
     const typeByUuid = new Map(example.assetTypes.map((t) => [t.uuid, t]));
     expect(typeByUuid.get('network-internal')?.targetObjectCategoryUuid).toBe(INTERNE_NETZSEGMENTE);
     expect(typeByUuid.get('network-external')?.targetObjectCategoryUuid).toBe(EXTERNE_NETZANSCHLUESSE);

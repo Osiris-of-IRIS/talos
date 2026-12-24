@@ -5,6 +5,7 @@
  * Covers TEST-PROF-08.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { assignCreator } from './metadataHelpers';
 import { fileURLToPath } from 'node:url';
 import { useEnglishUi } from './i18nHelpers';
 import { TARGET_OBJECT_CATEGORIES_URL } from '../../src/config';
@@ -77,7 +78,10 @@ test('Profile creation assistant: target-object hierarchy picks the right contro
   await expect(page.getByTestId('catalog-item')).toHaveCount(1);
 
   await page.goto('/#/profiles/assistant');
+  await expect(page.getByTestId('profile-assistant-missing')).toBeVisible();
   await page.getByTestId('md-title').fill('Assistant E2E Profile');
+  await page.getByTestId('md-remarks-textarea').fill('What it is for');
+  await assignCreator(page);
 
   await page.getByTestId('profile-assistant-source-picker-input').fill('BSI Kernel');
   await page.getByText('BSI Kernel (target-object-category excerpt)').click();
@@ -87,6 +91,7 @@ test('Profile creation assistant: target-object hierarchy picks the right contro
   await page.getByText('Hostsysteme', { exact: true }).click();
   await expect(page.getByTestId('target-object-match-count')).toContainText('1');
 
+  await expect(page.getByTestId('profile-assistant-missing')).toHaveCount(0);
   await page.getByTestId('profile-assistant-create').click();
 
   await expect(page.getByTestId('profile-detail')).toBeVisible();

@@ -22,7 +22,7 @@ import { ToastProvider } from '@/shared/toast';
 
 const data = (name: string) => readFileSync(join(process.cwd(), 'tests/data', name), 'utf8');
 const FILES: Record<string, string> = {
-  'Grundschutz++-resolved_catalog.json': data('bsi/grundschutz-plusplus-recplast-excerpt.json'),
+  'Grundschutz++-resolved_catalog.json': data('bsi/grundschutz-plusplus-community-institute-excerpt.json'),
   'Passwortrichtlinie-component_definition.json': data('bsi/passwortrichtlinie-component_definition.json'),
   'ISO27001-AnnexA-to-GS++-mapping_collection.json': data('bsi/iso27001-mapping-excerpt.json'),
   'ITGS-to-GS++-mapping_collection.json': data('mapping-collection-minimal.json'),

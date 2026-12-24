@@ -1,0 +1,55 @@
+/* Automation (ADR-0092). */
+.automation-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.automation-text del {
+  color: var(--color-text-muted);
+}
+
+.automation-text ins {
+  text-decoration-color: var(--color-ok);
+}
+
+.automation-note {
+  border-left: 4px solid var(--color-warning);
+  padding: 0.5rem 0.75rem;
+  background: var(--color-bg-elevated);
+}
+
+.automation-checksum {
+  overflow-wrap: anywhere;
+}
+
+.automation-talk dd {
+  margin: 0 0 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.automation-talk dt {
+  font-weight: 700;
+}
+
+.automation-system {
+  display: inline-block;
+  margin-right: 1.25rem;
+}
+
+.automation-state {
+  list-style: none;
+  padding: 0;
+}
+
+.automation-state li {
+  margin: 0.25rem 0;
+}
+
+.automation-state [data-done='true'] {
+  font-weight: 600;
+}
+
+.automation-state [data-done='true'] .icon {
+  color: var(--color-ok);
+}

@@ -39,6 +39,7 @@ import {
   type BootstrapSspPlan,
 } from './planBuilders';
 import type { GenerateResult } from './generateNist';
+import { bsiGroups } from './groupPlans';
 import { missingInformationTypesWarning, resolveInformationTypes, unionInformationTypes } from './informationTypes';
 
 export interface GenerateBsiParams {
@@ -79,7 +80,7 @@ export function generateBsi(params: GenerateBsiParams): GenerateResult {
   }
 
   const profilePlans = new Map<string, BootstrapProfilePlan>();
-  const planProfile = (correlationKey: string, label: string, selected: Control[]) => {
+  const planProfile = (correlationKey: string, label: string, selected: Control[], targetObjects?: string) => {
     if (!profilePlans.has(correlationKey)) {
       profilePlans.set(correlationKey, {
         correlationKey,
@@ -89,6 +90,7 @@ export function generateBsi(params: GenerateBsiParams): GenerateResult {
         controlIds: selected.map((c) => c.id),
         assessmentControls: selected,
         withdrawnControlIds,
+        ...(targetObjects ? { targetObjects } : {}),
       });
     }
     return { kind: 'generated' as const, correlationKey };
@@ -138,13 +140,14 @@ export function generateBsi(params: GenerateBsiParams): GenerateResult {
     const correlationKey = assetCorrelationKey(asset.assetId);
     plans.push({
       correlationKey,
-      baseline: planProfile(categoryCorrelationKey(category.uuid), category.title, matching),
+      baseline: planProfile(categoryCorrelationKey(category.uuid), category.title, matching, category.title),
       systemCharacteristics: buildAssetSystemCharacteristics(asset, correlationKey, infoTypes.byAssetId.get(asset.assetId)),
       controlImplementation: buildControlImplementation(
         `Bootstrapped from catalog "${catalogTitle}" (BSI-style).`,
         matching,
       ),
       withdrawnControlIds,
+      groups: bsiGroups(resolved.type, category, byUuid),
       inventoryItems: [buildAssetInventoryItem(asset, typeByUuid.get(asset.assetType))],
     });
   }

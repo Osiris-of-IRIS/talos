@@ -1,6 +1,8 @@
 # ADR-0069: Scope and Review Status of a Document
 
 - **Status:** Approved
+  — amended by ADR-0086 (scope fields in one group)
+  — amended by ADR-0088 (security level, target objects, reference catalog)
 - **Date:** 2026-12-22
 - **Deciders:** Product owner (ticket #10d; answers of 2026-12-22), engineering (marked)
 - **Decision IDs:** ADR-0069 (references ADR-0044, ADR-0045, ADR-0061, ADR-0065)

@@ -28,6 +28,8 @@ import {
   categoryCorrelationKey,
 } from '@/features/bootstrap/bootstrapProvenance';
 import type { Asset } from '@/models/asset';
+import { BSI_PROPERTY_NS } from '@/models/bsiFindings';
+import { getScope, withScope } from '@/models/scopeProps';
 
 // adr_refs: ["ADR-0053", "ADR-0026", "ADR-0043", "ADR-0044"]
 
@@ -163,6 +165,24 @@ describe('applyBootstrapPlans — baseline profiles', () => {
     expect(resolution.status === 'workspace' && resolution.profile.uuid).toBe(
       'bbbbbbbb-0000-4000-8000-0000000000b1',
     );
+  });
+
+  it('says which target objects the profile is for, and keeps what the user wrote there (ADR-0088)', async () => {
+    const plan = { ...profilePlan(['A.1']), targetObjects: 'Hostsysteme' };
+    const only = async () => (await profileRepo().getAll())[0]!;
+    const scope = async () => getScope((await only()).artifact.metadata.props, 'targetObjects');
+    // A profile of an earlier run without it gets it.
+    await applyBootstrapPlans([], { profiles: [profilePlan(['A.1'])] });
+    expect(await scope()).toBe('');
+    await applyBootstrapPlans([], { profiles: [plan] });
+    expect(await scope()).toBe('Hostsysteme');
+    expect((await only()).artifact.metadata.props).toContainEqual({ name: 'chapters-structure', value: 'AS-IS', ns: BSI_PROPERTY_NS });
+
+    const edited = structuredClone((await only()).artifact);
+    edited.metadata.props = withScope(edited.metadata.props, 'targetObjects', 'Hostsysteme, Webserver');
+    await profileRepo().update((await only()).uuid, edited);
+    await applyBootstrapPlans([], { profiles: [plan] });
+    expect(await scope()).toBe('Hostsysteme, Webserver');
   });
 
   it('on re-run updates the generated profile in place: new selection, tailoring and title kept, no duplicate', async () => {

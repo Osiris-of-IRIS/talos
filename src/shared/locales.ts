@@ -38,6 +38,12 @@ export function resolveTexts(raw: Texts): Texts {
   return Object.fromEntries(Object.keys(raw).map((key) => [key, textOf(key, key)]));
 }
 
+/** The texts of a page that has files of its own, which may refer to the common ones. `language` has to be loaded. */
+export function resolveOwnTexts(language: Language, raw: Texts): Texts {
+  const resolved = resolveTexts({ ...texts[language], ...raw });
+  return Object.fromEntries(Object.keys(raw).map((key) => [key, resolved[key]!]));
+}
+
 const LOADERS: Loaders = {
   de: () => import('@/locales/de.json').then((m) => m.default),
   en: () => import('@/locales/en.json').then((m) => m.default),

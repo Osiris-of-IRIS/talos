@@ -23,7 +23,7 @@ test('from the selected mapping to a control', async ({ page }) => {
   await page.route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
   await page.goto('/#/catalogs');
   await useEnglishUi(page);
-  await page.getByTestId('catalog-upload-input').setInputFiles(bsi('grundschutz-plusplus-recplast-excerpt.json'));
+  await page.getByTestId('catalog-upload-input').setInputFiles(bsi('grundschutz-plusplus-community-institute-excerpt.json'));
   await expect(page.getByTestId('catalog-item')).toHaveCount(1);
   await page.goto('/#/mappings');
   await page.getByTestId('mapping-upload-input').setInputFiles(bsi('iso27001-mapping-excerpt.json'));

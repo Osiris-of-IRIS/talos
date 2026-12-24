@@ -19,7 +19,7 @@ import type { Catalog } from '@/models/catalog';
 import excerptDoc from '../data/bsi/grundschutz-plusplus-excerpt.json';
 
 const read = (rel: string) => readFileSync(join(__dirname, rel), 'utf-8');
-const example = parseAssetWorkspaceJson(read('../../src/data/examples/recplast-asset-workspace.json'));
+const example = parseAssetWorkspaceJson(read('../../src/data/examples/community-institute-asset-workspace.json'));
 const categoryRows = parseTargetObjectCategoriesCsv(read('../data/bsi/target_object_categories.csv'));
 const catalog = excerptDoc.catalog as unknown as Catalog;
 

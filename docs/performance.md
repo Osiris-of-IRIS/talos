@@ -26,6 +26,28 @@ Decision IDs: ADR-0002, ADR-0074.
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
 
+## Release 0.48.0 (ADR-0092, 2026-12-23)
+- The tab "Automation" is a lazy chunk of its own, so the settings open as fast as before.
+
+## Release 0.47.0 (ADR-0093, ADR-0094, 2026-12-23)
+- The search in the sidebar loads the texts of the FAQ with the first search and keeps them. The browser is asked to keep the data after the
+  first render; the workspace is only counted for it.
+
+## Release 0.46.0 (ADR-0093, 2026-12-23)
+- Page and texts of the FAQ are lazy chunks, one per language. The search runs over all texts at each key: some 25 questions, far below a
+  frame.
+
+## Release 0.45.0 (ADR-0092, 2026-12-23)
+- The automation page is a lazy chunk; the shell only has the sign in the top bar and the store. All results of one call are written at
+  once. Limits: 1 MB per call, 500 results, 1,000 open proposals.
+
+## Release 0.44.0 (ADR-0090, ADR-0091, 2026-12-23)
+- Architecture page and the watch for news are lazy chunks. Tree and dependents of 5,000 assets < 0.4 s (TEST-ARCH-01); the lines are
+  measured once per layout, linear in assets and connections.
+
+## Release 0.42.0 (ADR-0085–0087, 2026-12-23)
+- **App shell** 152.9 → **153.0 KB** gzip. SSP groups of a run: one SHA-1 per group and one transaction; linear in the SSPs.
+
 ## OSCAL explanations (ADR-0084, v0.41.0, 2026-12-23)
 - **App shell** 150.7 → **152.9 KB** gzip: 48 texts of one language and what shows them.
 
@@ -87,8 +109,8 @@ Decision IDs: ADR-0002, ADR-0074.
   same-origin workers) — a follow-up, not needed at today's sizes.
 
 ## Example asset workspace (ADR-0042)
-- Production build 2026-12-05 (gzip): the RecPlast example is its own lazy chunk
-  `recplast-asset-workspace-*.js`, **5.2 KB** (31 KB minified; 97 assets since the PO answer of
+- Production build 2026-12-05 (gzip): the Community Institute Auckland example is its own lazy chunk
+  `community-institute-asset-workspace-*.js`, **5.2 KB** (31 KB minified; 97 assets since the PO answer of
   2026-12-05), fetched from the app's origin only
   when "Load example environment" is clicked. App shell `index-*.js` 143.7 → **145.6 KB** (+1.8 KB:
   button, dialog, merge logic, 12 locale keys per language).

@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { _resetDbForTests } from '@/data/db';
 import { ArtifactRepository } from '@/data/artifactRepository';
-import exampleList from '@/data/examples/recplast-library-documents.json';
+import exampleList from '@/data/examples/community-institute-library-documents.json';
 import { isUnchangedLibraryRecord, libraryDocumentRef, libraryEntryOf, loadLibraryDocuments } from '@/data/libraryDocuments';
 import { getLibraryManifest } from '@/data/libraryManifest';
 import { parseLibraryDocumentList, serializeLibraryDocumentList } from '@/models/libraryDocumentList';
@@ -27,7 +27,7 @@ const server = (files: Record<string, string>) =>
   }) as unknown as typeof fetch;
 const CATALOG = 'Grundschutz++-resolved_catalog.json';
 const POLICY = 'Passwortrichtlinie-component_definition.json';
-const some = { [CATALOG]: file('bsi/grundschutz-plusplus-recplast-excerpt.json'), [POLICY]: file('bsi/passwortrichtlinie-component_definition.json') };
+const some = { [CATALOG]: file('bsi/grundschutz-plusplus-community-institute-excerpt.json'), [POLICY]: file('bsi/passwortrichtlinie-component_definition.json') };
 
 beforeEach(() => {
   globalThis.indexedDB = new IDBFactory();

@@ -5,6 +5,7 @@
  * editor (MetadataEditor, EntitySearchField, ControlSelectionChecklist) plus the new
  * <TargetObjectPicker> — the assistant's own contribution is the guided flow and the
  * target-object inclusion mode, not a second implementation of anything the editor already has.
+ * It creates complete profiles only: title, remarks, creator and source are required (ADR-0086).
  */
 import { useGatedSelection } from '@/features/shared/compliance/useInputGate';
 import { useEffect, useState, useRef } from 'react';
@@ -33,6 +34,9 @@ import type { Profile, ProfileImport } from '@/models/profile';
 import { applyInclusion } from '@/models/profile';
 import type { Control } from '@/models/control';
 import type { TargetObjectCategory } from '@/models/targetObjectCategory';
+import { describeStructure } from '@/models/profileTailoring';
+import { PROFILE_SCOPE, getScope, withScope } from '@/models/scopeProps';
+import { hasValidCreator } from '@/models/creator';
 import { stampNew } from '@/models/documentVersion';
 import { Icon } from '@/shared/icon/Icon';
 import { Field } from '@/shared/form/Field';
@@ -137,13 +141,27 @@ export function ProfileCreationAssistantPage() {
     setTargetObjectUuids(new Set());
   }, [sourcePick]);
 
+  // Required here, not in the editor, where a draft may stay incomplete (ADR-0086, ADR-0019).
+  const missing = [
+    !draft.metadata.title.trim() && t('md_title_label'),
+    !draft.metadata.remarks?.trim() && t('md_remarks_label'),
+    !hasValidCreator(draft.metadata) && t('md_creator_label'),
+    !(sourceCatalog ?? sourceProfile) && t('ci_source_label'),
+  ].filter((name): name is string => Boolean(name));
+  const canCreate = missing.length === 0 && sourceGate.usable;
+
   async function onCreate() {
-    if (!draft.metadata.title.trim() || !sourcePick || !sourceGate.usable) return;
+    if (!canCreate) return;
     const target = sourceCatalog ?? sourceProfile;
     if (!target) return;
     setSaving(true);
     try {
       const toSave = structuredClone(draft);
+      // The target objects chosen below are BSI's scope of the profile, unless one was typed (ADR-0088).
+      if (mode === 'targetObject' && !getScope(toSave.metadata.props, 'targetObjects')) {
+        const titles = categoryRows.filter((c) => targetObjectUuids.has(c.uuid)).map((c) => c.title);
+        toSave.metadata.props = withScope(toSave.metadata.props, 'targetObjects', titles.join(', '));
+      }
       stampNew(toSave);
       const resourceUuid = ensureArtifactResource(toSave, target.uuid, target.artifact.metadata.title);
       const imp: ProfileImport = { href: `#${resourceUuid}` };
@@ -156,14 +174,12 @@ export function ProfileCreationAssistantPage() {
         applyInclusion(imp, { mode: 'byId', ids });
       }
       toSave.imports = [imp];
-      await repo().create({ uuid: toSave.uuid, type: 'profile', origin: 'user', artifact: toSave });
+      await repo().create({ uuid: toSave.uuid, type: 'profile', origin: 'user', artifact: describeStructure(toSave) });
       navigate(`/profiles/${toSave.uuid}`);
     } finally {
       setSaving(false);
     }
   }
-
-  const canCreate = !!draft.metadata.title.trim() && !!sourcePick && sourceGate.usable;
 
   return (
     <main data-testid="profile-assistant">
@@ -178,7 +194,7 @@ export function ProfileCreationAssistantPage() {
 
       <fieldset>
         <legend>{t('profile_assistant_step_metadata')}</legend>
-        <MetadataEditor artifact={draft} onChange={setDraft} scopeFields />
+        <MetadataEditor artifact={draft} onChange={setDraft} scopeFields={PROFILE_SCOPE} markOptional />
       </fieldset>
 
       <fieldset>
@@ -264,7 +280,12 @@ export function ProfileCreationAssistantPage() {
         <small>{t('profile_assistant_merge_note')}</small>
       </p>
 
-      <button type="button" disabled={!canCreate || saving} onClick={() => void onCreate()} data-testid="profile-assistant-create">
+      {missing.length > 0 && (
+        <p id="profile-assistant-missing" data-testid="profile-assistant-missing" role="status">
+          <Icon name="tip" /> {t('form_still_missing', { fields: missing.join(', ') })}
+        </p>
+      )}
+      <button type="button" aria-describedby={missing.length > 0 ? 'profile-assistant-missing' : undefined} disabled={!canCreate || saving} onClick={() => void onCreate()} data-testid="profile-assistant-create">
         <Icon name="confirm" /> {t('profile_assistant_create_button')}
       </button>
     </main>

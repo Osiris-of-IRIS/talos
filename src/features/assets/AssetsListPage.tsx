@@ -1,6 +1,7 @@
 // Asset-list upload + overview — the SSP-bootstrap assistant's input data. Decision IDs: ADR-0026, ADR-0027, ADR-0031, ADR-0042, ADR-0063, ADR-0079, ADR-0081.
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { KeepData } from './KeepData';
 import { useAssetsStore } from './store';
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
@@ -11,6 +12,7 @@ import { StackableTable, StackCell, StackRow } from '@/features/shared/Stackable
 import { MissingLibraryCatalogs } from '@/features/shared/references/MissingLibraryCatalogs';
 import type { WorkspaceLoadMode } from '@/models/assetWorkspaceMerge';
 import { FileField } from '@/shared/form/FileField';
+import { FaqHint } from '@/features/faq/FaqHint';
 import { Icon } from '@/shared/icon/Icon';
 import { EnvironmentStatus } from './EnvironmentStatus';
 import { useEnvironmentStore } from './environmentStore';
@@ -205,7 +207,7 @@ export function AssetsListPage() {
       <fieldset>
         <legend>{t('environment_legend')}</legend>
         <p>
-          <small>{t('environment_hint')}</small>
+          <small>{t('environment_hint')}</small> <FaqHint about="data-lost" />
         </p>
         <button type="button" data-testid="environment-save" disabled={environment.busy} onClick={() => void environment.save()}>
           <Icon name="download" /> {t('environment_save')}
@@ -225,6 +227,7 @@ export function AssetsListPage() {
             if (file) void environment.loadFile(file);
           }}
         />
+        <KeepData />
       </fieldset>
 
       <fieldset>
@@ -258,6 +261,9 @@ export function AssetsListPage() {
             {t('assets_count', { count: String(assets.length), typeCount: String(assetTypes.length) })}
           </p>
           <div className="button-row">
+          <Link to="/architecture" className="button-link" data-testid="assets-architecture">
+            <Icon name="architecture" /> {t('assets_architecture')}
+          </Link>
           <button type="button" onClick={onClear} data-testid="assets-clear">
             <Icon name="delete" /> {t('assets_clear_button')}
           </button>

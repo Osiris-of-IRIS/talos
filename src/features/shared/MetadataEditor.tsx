@@ -1,5 +1,5 @@
-// Reusable metadata editor — used by every artifact type. Decision IDs: ADR-0003, ADR-0015, ADR-0017, ADR-0019, ADR-0012, ADR-0045, ADR-0069, ADR-0072.
-import { useState } from 'react';
+// Reusable metadata editor — used by every artifact type. Decision IDs: ADR-0003, ADR-0015, ADR-0017, ADR-0019, ADR-0012, ADR-0045, ADR-0069, ADR-0072, ADR-0086.
+import { useState, type ReactNode } from 'react';
 import { externalizeLink, isExternalUrl } from '@/models/backMatter';
 import { creatorProblems as getCreatorProblems } from '@/models/creator';
 import { formatCreatorProblem } from '@/shared/complianceMessages';
@@ -11,22 +11,27 @@ import {
   withDocumentKeywords,
   withDocumentLanguage,
 } from '@/models/documentProps';
-import { withScope } from '@/models/scopeProps';
+import { withScope, type ScopeField } from '@/models/scopeProps';
 import { ScopeFields } from './ScopeFields';
 import { VersionField } from './VersionField';
 import type { OscalArtifact, Party } from '@/models/oscalBase';
 import { Icon } from '@/shared/icon/Icon';
 import { IconButton } from '@/shared/icon/IconButton';
 import { Field } from '@/shared/form/Field';
+import { OptionalMark } from '@/shared/form/OptionalMark';
 
 interface Props<T extends OscalArtifact> {
   artifact: T;
   onChange: (next: T) => void;
-  /** Offer BSI's scope fields: profiles and component-definitions (ADR-0069). */
-  scopeFields?: boolean;
+  /** Offer these scope fields of BSI: profiles and component-definitions (ADR-0069, ADR-0088). */
+  scopeFields?: readonly ScopeField[];
+  /** More fields in the group of the scope. */
+  scopeExtra?: ReactNode;
+  /** In a form that requires title, remarks and creator: mark everything else as optional (ADR-0086). */
+  markOptional?: boolean;
 }
 
-export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, scopeFields = false }: Props<T>) {
+export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, scopeFields = [], scopeExtra, markOptional = false }: Props<T>) {
   const { t } = useI18n();
   const [linkHref, setLinkHref] = useState('');
   const [linkText, setLinkText] = useState('');
@@ -202,9 +207,10 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
         />
       </Field>
 
-      <VersionField version={md.version} onChange={(version) => patch((d) => (d.metadata.version = version))} />
+      <VersionField optional={markOptional} version={md.version} onChange={(version) => patch((d) => (d.metadata.version = version))} />
 
-      <Field label={t('md_language_label')} oscal="field_language" hint={t('md_language_hint')}>
+      <div className="fields field--wide">
+      <Field label={t('md_language_label')} optional={markOptional} oscal="field_language" hint={t('md_language_hint')}>
         <input
           data-testid="md-language"
           value={getDocumentLanguage(md.props) ?? ''}
@@ -212,7 +218,7 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
         />
       </Field>
 
-      <Field label={t('md_keywords_label')} oscal="field_keywords" hint={t('md_keywords_hint')}>
+      <Field label={t('md_keywords_label')} optional={markOptional} oscal="field_keywords" hint={t('md_keywords_hint')}>
         <input
           data-testid="md-keywords"
           value={keywordsDraft ?? getDocumentKeywords(md.props).join(', ')}
@@ -227,12 +233,17 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
           }}
         />
       </Field>
+      </div>
 
-      {scopeFields && (
+      {scopeFields.length > 0 && (
         <ScopeFields
+          fields={scopeFields}
+          optional={markOptional}
           props={md.props}
           onChange={(field, value) => patch((d) => (d.metadata.props = withScope(d.metadata.props, field, value)))}
-        />
+        >
+          {scopeExtra}
+        </ScopeFields>
       )}
       </div>
 
@@ -247,7 +258,7 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
       </Field>
 
       <div data-testid="md-roles">
-        <strong>{t('md_roles_heading')}</strong> <small>{t('md_roles_hint')}</small>
+        <strong>{t('md_roles_heading')}</strong> {markOptional && <OptionalMark />} <small>{t('md_roles_hint')}</small>
         <ul className="icon-list">
           {roles.map((r) => (
             <li key={r.id} data-testid="md-role">
@@ -462,8 +473,8 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
         )}
       </div>
 
-      <div>
-        <strong>{t('md_links_heading')}</strong> <small>{t('md_links_hint')}</small>
+      <div data-testid="md-links">
+        <strong>{t('md_links_heading')}</strong> {markOptional && <OptionalMark />} <small>{t('md_links_hint')}</small>
         <ul className="icon-list">
           {links.map((l, i) => (
             <li key={`${l.href}-${i}`} data-testid="md-link">

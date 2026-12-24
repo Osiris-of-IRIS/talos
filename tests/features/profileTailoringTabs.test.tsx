@@ -290,6 +290,57 @@ describe('editor: Modify tab', () => {
     expect(within(panel).getAllByTestId('profile-sp-unresolved')).toHaveLength(1);
   });
 
+  it('adds every kind of item and removes by item and namespace; the list says what each does (ADR-0089)', async () => {
+    await seed();
+    const user = userEvent.setup();
+    renderAt(`/profiles/${profileUuid}/edit?tab=modify`);
+    const panel = await screen.findByTestId('tabpanel-modify');
+    const row = within(await openControl(panel, 'ac-1', user));
+    await user.click(row.getByTestId('alter-remove-delete'));
+    await user.selectOptions(row.getByTestId('alter-remove-kind'), 'by-item-name');
+    await user.selectOptions(row.getByTestId('alter-remove-item-name'), 'prop');
+    await user.type(row.getByTestId('alter-remove-ns'), 'https://example.org/ns');
+    await user.click(row.getByTestId('alter-remove-add'));
+
+    const kind = (k: string) => user.selectOptions(row.getByTestId('alter-add-kind'), k);
+    await kind('prop');
+    expect(row.getByTestId('alter-add-submit')).toBeDisabled();
+    expect(within(row.getByTestId('alter-add-position')).getAllByRole('option')).toHaveLength(2);
+    await user.type(row.getByTestId('alter-add-name'), 'tags');
+    await user.type(row.getByTestId('alter-add-value'), 'a, b');
+    await user.click(row.getByTestId('alter-add-submit'));
+    await kind('link');
+    await user.type(row.getByTestId('alter-add-href'), 'https://nist.gov/x');
+    await user.type(row.getByTestId('alter-add-title'), 'NIST');
+    await user.click(row.getByTestId('alter-add-submit'));
+    await kind('param');
+    await user.type(row.getByTestId('alter-add-name'), 'p2');
+    await user.click(row.getByTestId('alter-add-submit'));
+    await kind('title');
+    expect(row.queryByTestId('alter-add-position')).not.toBeInTheDocument();
+    await user.type(row.getByTestId('alter-add-title'), 'Renamed');
+    await user.click(row.getByTestId('alter-add-submit'));
+
+    expect(row.getByTestId('alter-remove-item')).toHaveTextContent('by-item-name: prop, by-ns: https://example.org/ns');
+    expect(row.getAllByTestId('alter-add-item').map((e) => e.textContent)).toEqual([
+      expect.stringContaining('tags = a, b'),
+      expect.stringContaining('NIST'),
+      expect.stringContaining('p2'),
+      expect.stringContaining('Renamed'),
+    ]);
+    await user.click(screen.getByTestId('save-profile'));
+    const profile = await saved();
+    const alter = profile.modify!.alters!.find((a) => a.controlId === 'ac-1')!;
+    expect(alter.removes).toEqual([{ byItemName: 'prop', byNs: 'https://example.org/ns' }]);
+    const resource = profile.backMatter!.resources!.find((r) => r.rlinks?.[0]?.href === 'https://nist.gov/x')!;
+    expect(alter.adds).toEqual([
+      { position: 'ending', props: [{ name: 'tags', value: 'a, b' }] },
+      { position: 'ending', links: [{ href: `#${resource.uuid}`, rel: 'reference', text: 'NIST' }] },
+      { position: 'ending', params: [{ id: 'p2' }] },
+      { title: 'Renamed' },
+    ]);
+  });
+
   it('adds and removes alters on a resolved control', async () => {
     await seed();
     const user = userEvent.setup();

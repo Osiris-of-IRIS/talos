@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useI18n } from '@/shared/i18n';
 import { getAllSspGroups, createSspGroup, updateSspGroup, deleteSspGroup } from '@/data/sspGroupRepository';
-import { descendantChain, groupDepth } from '@/data/sspGroupHierarchy';
+import { descendantChain, groupDepth, inTreeOrder } from '@/data/sspGroupHierarchy';
 import type { SspGroup } from '@/models/sspGroup';
 import { Icon } from '@/shared/icon/Icon';
 import { IconButton } from '@/shared/icon/IconButton';
@@ -27,7 +27,7 @@ export function SspGroupsPage() {
   const [newParentUuid, setNewParentUuid] = useState('');
 
   async function refresh() {
-    setGroups(await getAllSspGroups());
+    setGroups(inTreeOrder(await getAllSspGroups()));
     setLoading(false);
   }
 

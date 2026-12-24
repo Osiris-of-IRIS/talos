@@ -15,6 +15,7 @@
  *    Both are saved as a new version (ADR-0072).
  * 3. Every SSP with a baseline gets `import-profile` → a back-matter resource naming the profile
  *    (ADR-0032 §7 convention), so it resolves in TALOS and passes the import-profile rule (ADR-0040).
+ * 4. SSP groups the plans name are created once; SSPs join them (ADR-0087).
  */
 import { withGeneratedAssessmentAlters } from '@/models/assessmentObjectives';
 import { ArtifactRepository } from '@/data/artifactRepository';
@@ -25,6 +26,8 @@ import { applyDocumentDefaults } from '@/data/documentDefaults';
 import type { UserSettings } from '@/models/userSettings';
 import { ensureArtifactResource } from '@/models/backMatter';
 import { applyInclusion, type Profile } from '@/models/profile';
+import { describeStructure } from '@/models/profileTailoring';
+import { getScope, withScope } from '@/models/scopeProps';
 import { withThisSystemComponent } from '@/features/ssps/thisSystem';
 import {
   uuidSystemId,
@@ -40,10 +43,11 @@ import {
   findSspByCorrelationKey,
   withBootstrapSource,
 } from './bootstrapProvenance';
+import { createPlannedGroups, joinPlannedGroups } from './groupPlans';
 import { mergeControlImplementation } from './mergeControlImplementation';
 import { withKnownInventoryUuids, type BaselineRef, type BootstrapProfilePlan, type BootstrapSspPlan } from './planBuilders';
 
-export const BOOTSTRAP_APPLY_DECISION_IDS = ['ADR-0053', 'ADR-0026'];
+export const BOOTSTRAP_APPLY_DECISION_IDS = ['ADR-0053', 'ADR-0026', 'ADR-0087', 'ADR-0088'];
 
 /** What to do with SSPs a previous run generated (PO decision Q7, 2026-11-16). */
 export type ApplyMode = 'update' | 'recreate';
@@ -61,6 +65,7 @@ export interface ApplyResult {
   profilesUpdated: number;
   /** Requirements kept although their control left the baseline (hand-entered content), all SSPs. */
   keptControls: number;
+  groupsCreated: number;
 }
 
 interface ProfileRef {
@@ -93,7 +98,7 @@ async function applyProfilePlan(
   settings: UserSettings,
 ): Promise<{ outcome: 'created' | 'updated'; ref: ProfileRef }> {
   const match = findProfileByCorrelationKey(workspace.profiles, plan.correlationKey);
-  const profile = match
+  let profile = match
     ? structuredClone(match.artifact)
     : applyDocumentDefaults(createBlankProfile(), settings);
   if (!match) {
@@ -114,6 +119,12 @@ async function applyProfilePlan(
     if (modify.alters || modify.setParameters) profile.modify = modify;
     else delete profile.modify;
   }
+
+  // Like the title, the scope is the user's once it is there (ADR-0088).
+  if (plan.targetObjects && !getScope(profile.metadata.props, 'targetObjects')) {
+    profile.metadata.props = withScope(profile.metadata.props, 'targetObjects', plan.targetObjects);
+  }
+  profile = describeStructure(profile);
 
   if (match) {
     await saveProfile(match.uuid, profile, workspace);
@@ -147,10 +158,15 @@ async function applySspPlan(
   settings: UserSettings,
   mode: ApplyMode,
   profile: ProfileRef | undefined,
+  groupUuids: readonly string[] | undefined,
 ): Promise<{ outcome: 'created' | 'updated'; kept: number }> {
   // metadata.title mirrors system-characteristics.system-name (no user types a separate one for a
   // generated SSP); set on update too, so a re-run heals a drifted or never-set title.
   const title = plan.systemCharacteristics.systemName;
+  const connect = (ssp: SystemSecurityPlan) => {
+    if (profile) setImportProfile(ssp, profile);
+    if (groupUuids) joinPlannedGroups(ssp, groupUuids);
+  };
   const match = findSspByCorrelationKey(existing, plan.correlationKey);
 
   if (match && mode === 'update') {
@@ -176,7 +192,7 @@ async function applySspPlan(
         inventoryItems: withKnownInventoryUuids(plan.inventoryItems, current.systemImplementation?.inventoryItems),
       },
     });
-    if (profile) setImportProfile(next, profile);
+    connect(next);
     await repo.update(match.uuid, next);
     return { outcome: 'updated', kept: merged.keptControlIds.length };
   }
@@ -200,7 +216,7 @@ async function applySspPlan(
         inventoryItems: withKnownInventoryUuids(plan.inventoryItems, current.systemImplementation?.inventoryItems),
       },
     };
-    if (profile) setImportProfile(next, profile);
+    connect(next);
     await repo.update(match.uuid, next);
     return { outcome: 'updated', kept: 0 };
   }
@@ -216,7 +232,7 @@ async function applySspPlan(
     controlImplementation: plan.controlImplementation,
     systemImplementation: { ...blank.systemImplementation, inventoryItems: plan.inventoryItems },
   };
-  if (profile) setImportProfile(next, profile);
+  connect(next);
   await repo.create({
     uuid: blank.uuid,
     type: 'systemSecurityPlan',
@@ -254,6 +270,7 @@ export async function applyBootstrapPlans(
       ...(await applyProfilePlan(profileRepo, profileWorkspace, p, settings)),
     })),
   );
+  const groups = await createPlannedGroups(plans.flatMap((p) => (p.groups ? [p.groups] : [])));
   const generated = new Map(profileOutcomes.map((o) => [o.key, o.ref]));
 
   const sspOutcomes = await Promise.all(
@@ -264,7 +281,7 @@ export async function applyBootstrapPlans(
           `Bootstrap plan "${plan.correlationKey}" names baseline profile "${plan.baseline.kind === 'generated' ? plan.baseline.correlationKey : plan.baseline.profileUuid}", which was not planned.`,
         );
       }
-      return applySspPlan(sspRepo, existingSsps, plan, settings, mode, profile);
+      return applySspPlan(sspRepo, existingSsps, plan, settings, mode, profile, plan.groups?.map((g) => groups.byKey.get(g.key)!.uuid));
     }),
   );
 
@@ -274,6 +291,7 @@ export async function applyBootstrapPlans(
     profilesCreated: profileOutcomes.filter((o) => o.outcome === 'created').length,
     profilesUpdated: profileOutcomes.filter((o) => o.outcome === 'updated').length,
     keptControls: sspOutcomes.reduce((sum, o) => sum + o.kept, 0),
+    groupsCreated: groups.created,
   };
   logger.info('Bootstrap plans applied', BOOTSTRAP_APPLY_DECISION_IDS, {
     mode,

@@ -15,8 +15,12 @@ hand-offs** (library fetch, external viewer).
   use; malformed/oversized files are rejected with a clear error `[ADR-0003, ADR-0004]`.
 - **External links & hand-off:** new tabs use `rel="noopener noreferrer"`; the external viewer
   receives only public URLs; no user data is sent off-device `[ADR-0008]`.
-- **Network egress:** only the read-only BSI fetches over HTTPS `[ADR-0005, ADR-0061, ADR-0070]`; no telemetry, no
+- **Notifications (ADR-0090):** opt-in; they name no weakness, as others may see the screen.
+- **Programs on this computer (ADR-0092):** read only what the user shares and can only propose; threats in
+  `docs/automation_threat_model.md`. Two more addresses in `connect-src`, both on this computer.
+- **Network egress:** nothing leaves the computer except through a program the user connects. Otherwise only TALOS's own `version.json` and the read-only BSI fetches over HTTPS `[ADR-0005, ADR-0061, ADR-0070]`; no telemetry, no
   third-party analytics.
+- **Loss of data (ADR-0094):** TALOS asks the browser to keep the workspace when space runs out; the backup stays necessary.
 - **Data privacy:** all user artifacts stay in the browser (IndexedDB); users are advised to
   export backups; no cloud sync `[ADR-0004]`.
 - **Supply chain:** icons are copied as path data, checked in `[ADR-0082]`; pinned lockfile; `npm audit` in CI; minimal dependencies (prefer the

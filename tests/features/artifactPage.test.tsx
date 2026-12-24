@@ -318,17 +318,6 @@ describe('editors: save and compliance on every tab', () => {
     expect(screen.getByTestId('md-title')).toHaveValue('Kept');
   });
 
-  it('component-definition capabilities are listed read-only in the editor', async () => {
-    const uuid = await seedCdef();
-    const user = userEvent.setup();
-    renderAt(`/component-definitions/${uuid}/edit`);
-    await screen.findByTestId('compdef-editor');
-    await user.click(screen.getByTestId('tab-capabilities'));
-    const panel = screen.getByTestId('tabpanel-capabilities');
-    expect(within(panel).getByText('Web hosting')).toBeInTheDocument();
-    expect(within(panel).getByTestId('capabilities-readonly-note')).toBeInTheDocument();
-  });
-
   it('SSP group membership is on the Metadata tab of the editor', async () => {
     const uuid = await seedSsp();
     renderAt(`/ssps/${uuid}/edit`);

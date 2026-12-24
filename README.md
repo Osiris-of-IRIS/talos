@@ -22,7 +22,7 @@ npm run dev        # start the dev server (http://localhost:5173)
 
 ### Try it
 
-Click **Load the example** ("Beispiel laden") on the homepage: it loads the RecPlast example organization shipped with the
+Click **Load the example** ("Beispiel laden") on the homepage: it loads the Community Institute Auckland example organization shipped with the
 app — 97 assets, six SSPs with their profiles, and assessment plans, results and POA&Ms for three of them (in German) — and
 fetches the Grundschutz++ catalog, two mappings and the Passwortrichtlinie from the BSI library (about 8 MB, ADR-0081). The homepage
 then leads to the **Management Dashboard** and the **star chart**. The same button is on the **Assets** page, which also saves and
@@ -159,6 +159,10 @@ The page of a **catalog** shows each group as a cluster of stars, one per contro
 The Assessment State tile shows, per SSP, how many required controls were satisfied or
 not satisfied in their latest assessment within the last N months (set in ⚙️ Settings; "not applicable" ones are left
 out unless they fail), how many are outdated or never assessed, and the open and overdue POA&M items. Details: ADR-0060.
+
+## AI clients and assessment tools
+Claude Code, Codex and scanners can look things up in TALOS and propose changes; you accept or reject them in the settings, tab "Automation". They read
+only what you share. Ollama works too. See [docs/automation.md](docs/automation.md) (ADR-0092).
 
 ## Settings
 

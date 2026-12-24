@@ -20,6 +20,16 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0094 # keep the workspace
+  - ADR-0093 # FAQ
+  - ADR-0092 # automation
+  - ADR-0091 # architecture view
+  - ADR-0090 # browser notifications
+  - ADR-0089 # capabilities and all alters
+  - ADR-0088 # BSI's data model
+  - ADR-0087 # SSP groups made by the bootstrap assistant
+  - ADR-0086 # required and optional fields in the profile assistant
+  - ADR-0085 # plain language
   - ADR-0084 # OSCAL explained
   - ADR-0083 # terms written once
   - ADR-0082 # form fields, file fields, sidebar
@@ -75,7 +85,7 @@ adr_coverage_required:
   - ADR-0039 # BSI upstream: follow live main, layout-aware index, non-silent upstream errors
   - ADR-0040 # OSCAL schema validation (build-time validators), draft export, compliance gate
   - ADR-0041 # user settings module: typed schema, versioned + migrated, validated upload/download, live
-  - ADR-0042 # shipped example asset workspace: lazy-loaded RecPlast data, replace/merge semantics
+  - ADR-0042 # shipped example asset workspace: lazy-loaded Community Institute Auckland data, replace/merge semantics
   - ADR-0043 # artifact identity + versioning: one entry per document on upload/adopt, update in place
   - ADR-0045 # document language + keywords: any-ns reading, TALOS-ns export, language note, library keyword filter
   - ADR-0046 # document-ids by identifier, RFC 9562 TALOS ids, newer-version-published detection
@@ -121,7 +131,7 @@ golden_data:
   - path: tests/data/control-sample.json
     kind: fragment
     id_field: id
-  - path: tests/data/bsi/grundschutz-plusplus-recplast-excerpt.json
+  - path: tests/data/bsi/grundschutz-plusplus-community-institute-excerpt.json
     kind: oscal-document
     artifact_type: catalog
   - path: tests/data/bsi/kernel-labelled-excerpt.json
@@ -537,13 +547,13 @@ suites:
     adr_refs: [ADR-0001, ADR-0010, ADR-0026, ADR-0032]
 
   - id: TEST-PROF-06
-    title: "Profile Creation Assistant: metadata/source gating, by-id mode, target-object mode (ancestor-inclusive matching, product-spec filter, deselect), global default-creator auto-seed"
+    title: "Profile Creation Assistant: metadata/source gating, by-id mode, target-object mode (ancestor-inclusive matching, product-spec filter, deselect), global default-creator auto-seed, required and optional fields"
     file: tests/features/profileCreationAssistant.test.tsx
     type: component
     runner: vitest
     status: implemented
     feature: CTRL-001
-    adr_refs: [ADR-0001, ADR-0013, ADR-0016, ADR-0026, ADR-0032, ADR-0033]
+    adr_refs: [ADR-0001, ADR-0013, ADR-0016, ADR-0026, ADR-0032, ADR-0033, ADR-0086]
 
   - id: TEST-PROF-08
     title: "E2E profile major flows: upload -> list -> detail; create via editor (catalog import, by-id mode); Profile Creation Assistant target-object picker; landing link"
@@ -643,6 +653,15 @@ suites:
     status: implemented
     feature: PLAT-004
     adr_refs: [ADR-0001, ADR-0012, ADR-0052, ADR-0083]
+
+  - id: TEST-LANG-01
+    title: "Plain German after KERN: at most 20 words a sentence, people without a gender, no office German, \"Sie\""
+    file: tests/shared/plainLanguage.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0012, ADR-0085]
 
   - id: TEST-CTRLID-01
     title: "Control-id resolution: literal id vs. \"_{uuid}\" alt-identifier reference"
@@ -1512,7 +1531,7 @@ suites:
     status: implemented
     feature: ASST-002
     adr_refs: [ADR-0001, ADR-0026, ADR-0031]
-    golden: [tests/data/golden/recplast/asset_types.csv, tests/data/golden/recplast/assets.csv, tests/data/golden/recplast/mappings.csv]
+    golden: [tests/data/golden/community-institute/asset_types.csv, tests/data/golden/community-institute/assets.csv, tests/data/golden/community-institute/mappings.csv]
 
   - id: TEST-ASSET-02
     title: CSV parser (RFC4180-ish quoting/escaping)
@@ -1542,14 +1561,14 @@ suites:
     adr_refs: [ADR-0001, ADR-0012, ADR-0026, ADR-0027, ADR-0031]
 
   - id: TEST-ASSET-05
-    title: "Shipped example asset workspace (RecPlast, 26 types / 97 assets) is field-for-field identical to the golden data, references only upstream target-object categories (snapshot @ 685defc); desktop PCs -> IT-Systeme; N901/N902/U001 fully modeled"
+    title: "Shipped example asset workspace (Community Institute Auckland, 26 types / 97 assets) is field-for-field identical to the golden data, references only upstream target-object categories (snapshot @ 685defc); desktop PCs -> IT-Systeme; N901/N902/U001 fully modeled"
     file: tests/data/exampleAssetWorkspace.test.ts
     type: contract
     runner: vitest
     status: implemented
     feature: ASST-002
     adr_refs: [ADR-0001, ADR-0026, ADR-0031, ADR-0039, ADR-0042]
-    golden: [tests/data/bsi/target_object_categories.csv, tests/data/golden/recplast/mappings.csv, tests/data/golden/recplast/asset_types.csv, tests/data/golden/recplast/assets.csv]
+    golden: [tests/data/bsi/target_object_categories.csv, tests/data/golden/community-institute/mappings.csv, tests/data/golden/community-institute/asset_types.csv, tests/data/golden/community-institute/assets.csv]
 
   - id: TEST-ASSET-06
     title: "Asset-workspace replace/merge semantics (pure): merge adds missing ids and keeps the user's entries (incl. edited ones), replace = exactly the incoming workspace; idempotent, never duplicates; added/updated/skipped/removed/keptUserEdits counts"
@@ -1616,14 +1635,14 @@ suites:
     adr_refs: [ADR-0001, ADR-0026, ADR-0039]
 
   - id: TEST-TOC-05
-    title: "Golden recplast mappings reference only upstream target-object categories (snapshot @ 685defc); desktop PCs not mapped to Mobile Endgeräte; networks/staff mapped to Interne Netzsegmente / Externe Netzanschlüsse / Mitarbeitende"
+    title: "Golden community-institute mappings reference only upstream target-object categories (snapshot @ 685defc); desktop PCs not mapped to Mobile Endgeräte; networks/staff mapped to Interne Netzsegmente / Externe Netzanschlüsse / Mitarbeitende"
     file: tests/data/goldenTargetObjectMappings.test.ts
     type: unit
     runner: vitest
     status: implemented
     feature: ASST-002
     adr_refs: [ADR-0001, ADR-0026, ADR-0039, ADR-0042]
-    golden: [tests/data/bsi/target_object_categories.csv, tests/data/golden/recplast/mappings.csv]
+    golden: [tests/data/bsi/target_object_categories.csv, tests/data/golden/community-institute/mappings.csv]
 
   - id: TEST-BOOTSTRAP-01
     title: "NIST-style and BSI-style SSP generation (pure) against target-object-category-tagged fixtures; per-asset inventory-item generation with NIST asset-type alignment (ADR-0031)"
@@ -1717,6 +1736,186 @@ suites:
     status: implemented
     feature: ASST-002
     adr_refs: [ADR-0001, ADR-0053, ADR-0054]
+
+  - id: TEST-BOOTSTRAP-13
+    title: "SSP groups of a bootstrap run: category or profile, asset type within; same uuid every time; a re-run keeps names, places and memberships of the user"
+    file: tests/features/bootstrapGroups.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0037, ADR-0053, ADR-0087]
+
+  - id: TEST-TALOSRULE-03
+    title: "Ids that occur twice are a warning, except in resolved catalogs, which are recognised by document-id, path or NIST's markers"
+    file: tests/data/duplicateIds.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0040, ADR-0088]
+
+  - id: TEST-CDEF-CAP-01
+    title: "Capabilities: add, edit, remove, components, valid OSCAL, unknown content kept; reference catalog"
+    file: tests/features/capabilitiesEditor.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-001
+    adr_refs: [ADR-0001, ADR-0047, ADR-0088, ADR-0089]
+
+  - id: TEST-CDEF-CAP-E2E-01
+    title: "E2E: a capability of two components; a control tailored by title and kind of item, scope of the profile"
+    file: tests/e2e/capabilities.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: IMPL-001
+    adr_refs: [ADR-0001, ADR-0088, ADR-0089]
+
+  - id: TEST-NOTIFY-01
+    title: "Notifications: off by default, permission, a newer release, overdue POA&M items, each told once also with two tabs, no weakness named"
+    file: tests/features/notifications.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0004, ADR-0041, ADR-0090]
+
+  - id: TEST-NOTIFY-E2E-01
+    title: "E2E: switch on, the server tells its version, a new release is told once and shown"
+    file: tests/e2e/notifications.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0090]
+
+  - id: TEST-ARCH-01
+    title: "Architecture: tree of places and hosts without losing an asset, dependents, state by SSP, relations edited and in CSV, example, speed"
+    file: tests/features/architecture/model.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0031, ADR-0091]
+
+  - id: TEST-ARCH-02
+    title: "Architecture page: example, chosen asset and what depends on it, network, data search, three views, relations stored"
+    file: tests/features/architecture/architecturePage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0091]
+
+  - id: TEST-ARCH-E2E-01
+    title: "E2E: from the example to a server, its dependents and its SSP; fits a phone"
+    file: tests/e2e/architecture.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0091]
+
+  - id: TEST-AUTO-01
+    title: "Companion: proves who it is; refuses web pages, wrong keys, other hosts, forms and floods; passes calls to the tab; MCP server"
+    file: tests/tools/companion.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0092]
+
+  - id: TEST-AUTO-02
+    title: "Automation: find, read and propose within what is shared; nothing written before it is accepted, nothing overwritten"
+    file: tests/features/automation/operations.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0092]
+
+  - id: TEST-AUTO-03
+    title: "Automation: conversation with Ollama runs operations and ends"
+    file: tests/features/automation/ollama.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0092]
+
+  - id: TEST-AUTO-04
+    title: "Automation: the tab answers only a companion that knows the code"
+    file: tests/features/automation/companionTab.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0092]
+
+  - id: TEST-AUTO-05
+    title: "Automation page: decide one by one, tool results at once, sharing, file of a tool, sign in the top bar"
+    file: tests/features/automation/automationPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0092]
+
+  - id: TEST-AUTO-06
+    title: "Automation: the steps for the companion are for the system of this computer first"
+    file: tests/features/automation/system.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0092]
+
+  - id: TEST-AUTO-E2E-01
+    title: "E2E: downloaded companion, connect, share, propose, accept, history; a question to Ollama"
+    file: tests/e2e/automation.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0092]
+
+  - id: TEST-FAQ-01
+    title: "FAQ: every question in both languages and plain German, working links, search, one open answer, few hints"
+    file: tests/features/faq.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-016
+    adr_refs: [ADR-0001, ADR-0093, ADR-0085]
+
+  - id: TEST-FAQ-E2E-01
+    title: "E2E: from a hint to its answer, search in both languages"
+    file: tests/e2e/faq.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-016
+    adr_refs: [ADR-0001, ADR-0093]
+
+  - id: TEST-PERSIST-01
+    title: "Keeping the workspace: when the browser is asked, Firefox only on a click, browsers that cannot"
+    file: tests/data/persistence.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-017
+    adr_refs: [ADR-0001, ADR-0094]
+
+  - id: TEST-PERSIST-02
+    title: "Keeping the workspace: state, button and refusal beside the backup"
+    file: tests/features/keepData.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-017
+    adr_refs: [ADR-0001, ADR-0094]
 
   - id: TEST-REF-01
     title: "Shared reference resolver (pure, real BSI shapes + bundled index): tiers document-id, root uuid, path (relative rlink vs. library path, BSI raw URL, file name), title; workspace before library; ambiguity listed; media-type narrows profile/catalog sharing a document-id; external and unresolved"
@@ -2639,7 +2838,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0063, ADR-0054, ADR-0012]
 
   - id: TEST-EXDOC-01
-    title: "Shipped RecPlast documents: OSCAL-valid without findings, references resolve, Passwortrichtlinie open until imported, exact dashboard numbers, no drift from the generator"
+    title: "Shipped Community Institute Auckland documents: OSCAL-valid without findings, references resolve, Passwortrichtlinie open until imported, exact dashboard numbers, no drift from the generator"
     file: tests/data/exampleDocuments.test.ts
     type: contract
     runner: vitest

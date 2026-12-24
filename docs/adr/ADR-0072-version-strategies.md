@@ -1,6 +1,7 @@
 # ADR-0072: BSI's Version Strategies — Timestamp, Autosemver, Manual
 
 - **Status:** Approved
+  — amended by ADR-0092 (entries in the history of a document)
 - **Date:** 2026-12-22
 - **Deciders:** Product owner (backlog ticket; answers of 2026-12-22), engineering (mechanics, marked)
 - **Decided by:** product owner (§1, §2, §3 rules, §5), engineering (everything marked)

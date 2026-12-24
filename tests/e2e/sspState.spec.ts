@@ -39,7 +39,7 @@ test('the state first, with the numbers of list and dashboard, and where they le
 
 test('imports the catalog its baseline lacks: controls get their names, the figures stay', async ({ page }) => {
   await useEnglishUi(page);
-  const body = readFileSync(new URL('../data/bsi/grundschutz-plusplus-recplast-excerpt.json', import.meta.url), 'utf8');
+  const body = readFileSync(new URL('../data/bsi/grundschutz-plusplus-community-institute-excerpt.json', import.meta.url), 'utf8');
   await page.route(
     (url) => decodeURIComponent(url.pathname).endsWith('/Grundschutz++-resolved_catalog.json'),
     (route) => route.fulfill({ body, contentType: 'application/json' }),

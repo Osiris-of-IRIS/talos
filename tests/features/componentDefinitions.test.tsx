@@ -159,7 +159,7 @@ describe('list page', () => {
     });
     const toast = await screen.findByTestId('toast');
     expect(toast).toHaveAttribute('data-level', 'warning');
-    expect(toast).toHaveTextContent('Als OSCAL 1.1.2 importiert; beim Export wird auf 1.2.3 normalisiert.');
+    expect(toast).toHaveTextContent('Als OSCAL 1.1.2 importiert. Beim Export schreibt TALOS OSCAL 1.2.3.');
   });
 
   it('imports a 1.2.2 file (another 1.2.x patch) without any warning toast (ADR-0007 amendment)', async () => {

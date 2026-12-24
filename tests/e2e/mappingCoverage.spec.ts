@@ -14,7 +14,7 @@ test('from the catalog to the coverage of ISO 27001', async ({ page }) => {
   await page.route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
   await page.goto('/#/catalogs');
   await useEnglishUi(page);
-  await page.getByTestId('catalog-upload-input').setInputFiles(bsi('grundschutz-plusplus-recplast-excerpt.json'));
+  await page.getByTestId('catalog-upload-input').setInputFiles(bsi('grundschutz-plusplus-community-institute-excerpt.json'));
   await expect(page.getByTestId('catalog-item')).toHaveCount(1);
   await page.goto('/#/assets');
   await page.getByTestId('assets-load-example').click();

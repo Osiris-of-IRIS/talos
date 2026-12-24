@@ -83,7 +83,8 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
   `<RequirementStateBadge>`; never disable its fields.
 - **Offer controls for a new selection through `activeControlEntries`** (`src/models/controlDiff.ts`) `[ADR-0055]`:
   withdrawn ones are left out with their number; never drop one that is already selected.
-- **BSI scope properties** only through `src/models/scopeProps.ts` `[ADR-0069]`.
+- **BSI scope properties** only through `src/models/scopeProps.ts` `[ADR-0069, ADR-0088]`; which ones a type may have is said there. Whether a catalog
+  is a resolved profile: `isResolvedCatalog` (`src/data/resolvedCatalog.ts`). A new OSCAL release goes into `OSCAL_RELEASES`.
 - **Assessment objectives and methods** `[ADR-0057]`: read and generate them only through
   `src/models/assessmentObjectives.ts`, edit them only through `src/models/assessmentParts.ts` and show them with
   the fields of `src/features/shared/assessment/AssessmentFields.tsx` `[ADR-0068]`; a generated part carries the `generated-by` TALOS prop and
@@ -110,16 +111,24 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
 - **Charts and drawings:** `chartStyle.ts` (dashboard) for tooltips and axes of Recharts, `src/shared/ring/` for a share of controls,
   `<PngExportMenu>` for "Save as PNG" `[ADR-0034, ADR-0076]`.
 - **Link to the starchart:** `<StarchartLink>`. **Colour of a BSI practice:** `practiceFocus()` and `--color-practice-*` `[ADR-0080]`.
+- **FAQ:** who changes behaviour searches `src/locales/faq.*.json` for it. New questions: `src/features/faq/entries.ts`. `<FaqHint>` only where
+  people hesitate or something can go wrong; at most six in the app `[ADR-0093]`.
+- **Programs** reach documents only through `runOperation`; what it reads comes from `visibleWorkspace`. A new operation goes into
+  `operations.json`; one that writes is a proposal, and never deletes `[ADR-0092]`.
+- **Relations of assets** only through `relatedIds` and `withRelation`; what kind of thing an asset is: `kindResolver` `[ADR-0091]`.
 - **Implementation status:** shown with `<StatusLabel>`, coloured with `STATUS_LOOK`; a control as a whole has `controlStatus()` `[ADR-0078]`.
 - **Icons:** `<Icon name>`, alone on a button `<IconButton icon label>`; never an emoji. Which one, and how to add one from Lucide: `[ADR-0011]`.
 - **Form fields:** `<Field label hint>` (`composite` around a `<MarkupEditor>`), files `<FileField>`; a control of our own passes `aria-describedby` on; `fields` puts them side by side,
   `fields fields--bar` is a row with its button `[ADR-0082]`.
+  In a form with required fields the others are `optional` and the button's description names what is missing `[ADR-0086]`.
 - Colors/tokens per `[ADR-0010]`; status signs and arrows are text `[ADR-0078]`. Theme via `data-theme`, never `@media (prefers-color-scheme)`.
 - **Pages are loaded on demand** `[ADR-0074]`: add a route with `page(() => import(…), 'Name')` in `src/app/App.tsx`, never with
   a static import. Images: WebP of at most 400 KB in `src/assets/`, the original in `resources/`.
 - All user-facing strings via `t('key')` `[ADR-0012]`; no hard-coded copy. Default language `de`.
 - **Terms and repeated texts are written once** `[ADR-0083]`: write `{@control}`, `{@^profiles}` or `"@common_title"` instead of the
   word; TEST-TERMS-01 names the one to use. Tests that need the texts import `tests/resolvedTexts.ts`, not the JSON files.
+- **Plain language** `[ADR-0085]`: say who acts ("Sie", "TALOS"), use verbs, at most 20 words in a German sentence, no masculine forms
+  (TEST-LANG-01). English follows in spirit.
 - **Artifact pages are tabbed** `[ADR-0047]`: a read page is `<ArtifactPage>`, an editor wraps its
   sections in `<ArtifactTabs>` (Metadata first, Back-Matter last, list tabs carry a count, empty tabs
   show `<EmptyTab>`). Tab ids are lower-case and stable — they are URLs (`?tab=<id>`); never reuse a

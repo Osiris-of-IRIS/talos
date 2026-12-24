@@ -1,0 +1,133 @@
+// What programs proposed, by call, and the user's decision (ADR-0092). A change of an SSP is accepted one by one; only the results of a
+// tool all at once. What a program wrote is plain text here: no markup, no links. Decision IDs: ADR-0092, ADR-0079.
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { StackableTable, StackCell, StackRow } from '@/features/shared/StackableTable';
+import { useI18n } from '@/shared/i18n';
+import { Icon } from '@/shared/icon/Icon';
+import { StatusLabel } from '@/shared/StatusLabel';
+import { accept } from './accept';
+import { reject, useAutomation, type Proposal } from './store';
+
+const PAGE: Record<Proposal['kind'], (p: Proposal) => string> = {
+  implementation: () => '/ssps',
+  result: () => '/assessment-plans',
+  document: (p) => (p.kind === 'document' && p.type === 'assessmentPlan' ? '/ssps' : '/assessment-results'),
+};
+
+function Change({ p }: { p: Proposal }) {
+  const { t } = useI18n();
+  if (p.kind === 'document') return <>{t(p.type === 'assessmentPlan' ? 'auto_new_plan' : 'auto_new_poam', { title: p.title, count: p.size })}</>;
+  if (p.kind === 'result')
+    return (
+      <>
+        <strong>{t(p.after.state === 'satisfied' ? 'common_satisfied' : 'common_not_satisfied')}</strong> <small>{p.after.date}</small>
+        <div className="automation-text">{p.after.evidence}</div>
+      </>
+    );
+  return (
+    <>
+      {p.after.status !== p.before.status && (
+        <div>
+          <StatusLabel status={p.before.status} /> → <StatusLabel status={p.after.status} />
+        </div>
+      )}
+      {p.after.description !== p.before.description && (
+        <div className="automation-text">
+          {p.before.description && <del>{p.before.description}</del>} <ins>{p.after.description}</ins>
+        </div>
+      )}
+      <small>{p.component.title}</small>
+    </>
+  );
+}
+
+function Call({ proposals }: { proposals: Proposal[] }) {
+  const { t, language } = useI18n();
+  const [busy, setBusy] = useState(false);
+  const [first] = proposals as [Proposal];
+  const open = proposals.filter((p) => p.state === 'open').map((p) => p.id);
+  const decide = async (action: (ids: readonly string[]) => Promise<void>, ids: readonly string[]) => {
+    setBusy(true);
+    await action(ids);
+    setBusy(false);
+  };
+  return (
+    <section data-testid="automation-call">
+      <h2>
+        <Link to={`${PAGE[first.kind](first)}/${first.document.uuid}`}>{first.document.title}</Link>
+      </h2>
+      <p className="automation-text">
+        {first.reason}
+        <br />
+        <small>
+          {first.source} · {new Date(first.created).toLocaleString(language)}
+        </small>
+      </p>
+      {open.length > 1 && (
+        <p className="button-row">
+          {first.kind === 'result' && (
+            <button type="button" disabled={busy} data-testid="automation-accept-all" onClick={() => void decide(accept, open)}>
+              <Icon name="confirm" /> {t('auto_accept_all', { count: open.length })}
+            </button>
+          )}
+          <button type="button" disabled={busy} data-testid="automation-reject-all" onClick={() => void decide(reject, open)}>
+            <Icon name="close" /> {t('auto_reject_all', { count: open.length })}
+          </button>
+        </p>
+      )}
+      <StackableTable testId="automation-proposals" columns={[t('auto_col_what'), t('auto_col_change'), t('auto_col_decision')]}>
+        {proposals.map((p) => (
+          <StackRow key={p.id} data-testid="automation-proposal" data-state={p.state}>
+            <StackCell label={t('auto_col_what')}>{p.kind === 'document' ? t(p.type === 'assessmentPlan' ? 'auto_kind_plan' : 'auto_kind_poam') : p.control.label}</StackCell>
+            <StackCell label={t('auto_col_change')}>
+              <Change p={p} />
+            </StackCell>
+            <StackCell label={t('auto_col_decision')}>
+              {p.state === 'open' ? (
+                <span className="button-row">
+                  <button type="button" disabled={busy} data-testid="automation-accept" onClick={() => void decide(accept, [p.id])}>
+                    <Icon name="confirm" /> {t('auto_accept')}
+                  </button>
+                  <button type="button" disabled={busy} data-testid="automation-reject" onClick={() => void decide(reject, [p.id])}>
+                    <Icon name="close" /> {t('auto_reject')}
+                  </button>
+                </span>
+              ) : (
+                t(`auto_state_${p.state}`)
+              )}
+            </StackCell>
+          </StackRow>
+        ))}
+      </StackableTable>
+    </section>
+  );
+}
+
+export function Proposals() {
+  const { t } = useI18n();
+  const proposals = useAutomation((s) => s.proposals);
+  const calls = new Map<string, Proposal[]>();
+  for (const p of proposals) calls.set(p.run, [...(calls.get(p.run) ?? []), p]);
+  const isOpen = (call: Proposal[]) => call.some((p) => p.state === 'open');
+  const newest = [...calls.values()].reverse();
+  return (
+    <>
+      <p>{t('auto_proposals_intro')}</p>
+      {!newest.some(isOpen) && <p data-testid="automation-none">{t('auto_proposals_none')}</p>}
+      {newest.filter(isOpen).map((call) => (
+        <Call key={call[0]!.run} proposals={call} />
+      ))}
+      {newest.some((c) => !isOpen(c)) && (
+        <details data-testid="automation-decided">
+          <summary>{t('auto_proposals_decided')}</summary>
+          {newest
+            .filter((c) => !isOpen(c))
+            .map((call) => (
+              <Call key={call[0]!.run} proposals={call} />
+            ))}
+        </details>
+      )}
+    </>
+  );
+}

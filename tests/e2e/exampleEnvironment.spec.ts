@@ -1,5 +1,5 @@
 /**
- * E2E: "Load example environment" on #/assets — the shipped RecPlast workspace loads on an empty
+ * E2E: "Load example environment" on #/assets — the shipped Community Institute Auckland workspace loads on an empty
  * workspace without any upload, also when BSI cannot be reached, and loading it again (merge) never duplicates.
  * Follows the E2E convention in docs/testing.md.
  * Decision IDs: ADR-0001, ADR-0042 (feature ASST-002).

@@ -22,6 +22,7 @@ import {
   type BootstrapProfilePlan,
   type BootstrapSspPlan,
 } from './planBuilders';
+import { nistGroups } from './groupPlans';
 import { missingInformationTypesWarning, resolveInformationTypes } from './informationTypes';
 
 const SYSTEM_TYP = 'IT-Systeme';
@@ -85,6 +86,7 @@ export function generateNist(params: GenerateNistParams): GenerateResult {
         controlIds,
       ),
       withdrawnControlIds: resolution.withdrawnIds,
+      groups: nistGroups(resolved.type, { uuid: profile.uuid, title }),
       inventoryItems: [buildAssetInventoryItem(asset, typeByUuid.get(asset.assetType))],
     });
   }

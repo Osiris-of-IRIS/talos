@@ -52,34 +52,46 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 
 ## Medium Priority
 - [x] **Starchart.** **Done** (ADR-0075, v0.32.0): catalogs and profiles as galaxies, mappings and links between controls, from the mapping list and a mapping's page; PNG export. TEST-STAR-01…06.
-- [ ] automatically creating SSP groups: When using the SSP bootstrap assistant, automatically create or idempotently update fitting SSP groups:
-    (1) for NIST-style, create one group named after the catalog or profile attached and put all SSPs into that. then create a group per asset type and put all SSPs created or updated that are assigned to an asset with that asset type into the group.
-    (2) for BSI-style, create one group per asset type and put all SSPs created or updated that are assigned to an asset with that asset type into the group. then create a group per target object root category (IT-Systeme, Anwendungen, etc.) and put all SSPs assigned to assets with that root into that group. Please also update the example data accordingly.
-- [ ] in https://osiris-of-iris.github.io/talos/#/profiles/assistant, align the edit fields in metadata section before remarks. group the scope fields together. clearly mark optional fields with (optional) (only title, remarks, responsible party and source are required).
-- [ ] Organisational Architecture visualization (L): We save information about rooms, the systems in them, the applications on them, the network between them, the personel groups and the data. The goal is to create a beautiful visualization that users can use to explore their organizations architecture and their security stance (from SSP implementations and assessment results).   
-- [ ] use browser notification system to notify on
-  (1) app updates
-  (2) on overdue artifacts (only notify once)
-- [ ] LLM integration: The goal is to integrate LLM use into the app. User should be able to use Claude, Codex or local Ollama to
-      (1) search and find existing artifacts and their data, including assets
-      (2) CRUD and update artifacts content
-      (3) check and update the implementation status on the system based on an SSP
-      (4) create and execute an assessment (plan, results and POAM)
-      This can go into a new "automation" tab in the app config as an "AI" section.
-- [ ] assessment tool integration: on the market exists a variety of tools to check the status of a system. We need an API that can be used to
-      (1) check and update the implementation status and description on SSPs
-      (2) check and update assessment results and POAM based on an existing assessment plan
-      This can go into the automation tab in the app config.
-- [ ] KERN language: Add an ADR to use direct and process-oriented language, with the details taken from the KERN Design Recommendations: https://www.kern-ux.de/design-system/sprache_und_tonalitaet/. Then align existing language with these, especially in german.
+- [x] **Example organization renamed (S).** **Done** (ADR-0042, v0.42.0; PO 2026-12-23): RECPLAST is the name of BSI's own example; ours is the Community Institute Auckland.
+- [x] **Automatic SSP groups (M).** **Done** (ADR-0087, v0.42.0): BSI-style by top category, NIST-style by profile, asset types within; re-runs keep what the user changed; the example has them too. TEST-BOOTSTRAP-13.
+- [x] **Profile assistant (S).** **Done** (ADR-0086, v0.42.0): aligned fields, scope in one group, "(optional)", the button names what is missing. TEST-PROF-06.
+- [x] **Architecture view (L).** **Done** (ADR-0091, v0.44.0): relations of assets, buildings with what is in them, state of the SSPs, what depends on an asset, where data is. TEST-ARCH-01/02.
+- [x] **Browser notifications (S–M).** **Done** (ADR-0090, v0.44.0): new release and overdue POA&M items, each once, opt-in. TEST-NOTIFY-01.
+- [x] **AI clients (L).** **Done** (ADR-0092, v0.45.0): Claude Code and Codex through a companion, Ollama directly; search, read, propose changes, plans, results and POA&Ms. No deleting. TEST-AUTO-01…05.
+- [x] **FAQ (S–M).** **Done** (ADR-0093, v0.46.0): 25 questions in six categories, search, five hints. TEST-FAQ-01.
+- [x] **Assessment tools (L).** **Done** (ADR-0092, v0.45.0): results over HTTP or as a file. TEST-AUTO-01/02/05.
+- [x] **KERN language (M).** **Done** (ADR-0085, v0.42.0): plain German with a guard test, people without a gender; English in spirit. TEST-LANG-01.
+
+**Follow-ups from v0.46.0** (ADR-0093; accepted 2026-12-23, PO):
+
+- [x] **Ask the browser to keep TALOS data permanently (S).** **Done** (ADR-0094, v0.47.0): quietly at the start, in Firefox on a click; state beside the backup. TEST-PERSIST-01/02.
+- [x] **The FAQ in the search of the sidebar (S).** **Done** (ADR-0093 §6, v0.47.0): up to three questions below the documents. TEST-SEARCH-03.
+
+**Follow-ups from v0.44.0** (ADR-0091; accepted 2026-12-23, PO):
+
+- [ ] **Departments as staff groups in the example (S).** Today there is only "Mitarbeitende (alle Standorte)". BSI's description says who uses which application; the
+  number of assets (97) is written in texts and tests.
+- [ ] **The architecture view as PNG (S–M).** Like ring and starchart; it is made of page elements, so it needs a drawing of its own.
+
+**Follow-ups from v0.42.0** (accepted 2026-12-23, PO):
+
+- [ ] **Required and optional fields in the component-definition assistant (S).** As in the profile assistant (ADR-0086): mark optional fields, name what is missing.
+- [ ] **Bootstrap warnings in the language files (S).** The generators' warnings are English only (`planBuilders.ts`, `generateBsi.ts`, `generateNist.ts`, `generateSingleSystem.ts`,
+  `informationTypes.ts`): make them codes with parameters, so that the rules of ADR-0085 cover the texts. Part of the localization sweep below.
+
+**Order and answers** (PO, 2026-12-23): v0.43.0 (done) BSI data model (without changing the TALOS namespace of ADR-0045: BSI will relax its rule), duplicate ids and
+`oscal-version` (rest of "validator's rules"), capability editor, OSCAL alters · v0.44.0 (done) notifications (opt-in, POA&M deadlines, only while TALOS is open),
+architecture view (relations of assets by import and small editor; older environment zips need not load) · v0.45.0 (done) AI and assessment tools: prototype and threat model
+first, then a new approval (Claude Code and Codex through a local companion, Ollama directly; proposals only; one documented format).
 
 ### older, please check before implementing
 - [x] **Cull ADR mentions from the frontend (S).** **Done** (ADR-0052, ADR-0083, v0.40.0): the texts explain, a guard keeps ids out. TEST-TERMS-01.
-- [ ] **Capability editor for component-definitions (S–M).** Accepted 2026-12-13. Edit `capabilities` (name, description, incorporates-components, control-implementations) on the editor's Capabilities tab, which is read-only today (ADR-0047 §7).
-- [ ] **Cover the rest of OSCAL alters in the Modify editor (S).** Accepted 2026-12-13. Removes by item name / namespace; adds with params, props, links and title (kept read-only today, ADR-0047 §6).
+- [x] **Capability editor for component-definitions (S–M).** **Done** (ADR-0089, v0.43.0). TEST-CDEF-CAP-01.
+- [x] **Cover the rest of OSCAL alters in the Modify editor (S).** **Done** (ADR-0089, v0.43.0). TEST-TAILOR-01/02.
 - [x] **Owner action: protect `main`.** **Done** (seen on GitHub 2026-12-22): `main` requires Static, Unit, E2E and Build (ADR-0048 §4).
 - [x] **Parameters (L).** **Done** (ADR-0051; PR A v0.4.0 rendering, PR B v0.5.0 SSP editing; PO answers 2026-12-13 Q1–Q7, full OSCAL support): full statements with items and markup; param precedence by-component → requirement → param values (catalog/profile) → choices (nested params) → label; constraints and guidelines; SSP by-components set open params (dropdown / checkboxes / text), profile values read-only; out-of-range values are a compliance warning; SSP read page shows each by-component's statement. TEST-PARAM-01/02, TEST-SSPPARAM-01/02, TEST-SSPPARAM-E2E-01.
-- [ ] Reuse the validator's rules (M). TALOS's open "metaschema constraints" item overlaps BSIs published checks (allowed prop names, id uniqueness, released oscal-version). A shared rule file, or running the same checks in a Web Worker, avoids two tools disagreeing on what is valid.
-- [ ] BSI published its data model documentation in https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/datamodel and a json overlay schema in https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/schemas. Check the documentation for things we (1) need to update in existing features and (2) suggest possible new features / enhancements to existing features based on them. (3) We should use the overlay schema for validation when importing BSI OSCAL artifacts. Make sure we always use their latest version.
+- [x] **Reuse the validator's rules (M).** **Done** (ADR-0061 names and namespaces; ADR-0088, v0.43.0: ids that occur twice, released OSCAL versions). TEST-TALOSRULE-03, TEST-VER-01.
+- [x] **BSI's data model.** **Done** (ADR-0088, v0.43.0): scope fields (also in profiles of a BSI-style bootstrap), structure, reference catalog; overlay on import since ADR-0061. TEST-SCOPE-01/02.
 
 ## Backlog / Tech Debt
 

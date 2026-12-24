@@ -21,13 +21,13 @@ describe('checkImportOscalVersion', () => {
   });
 
   it('accepts other 1.2.x patch versions with no warning (info level only)', () => {
-    for (const v of ['1.2.0', '1.2.1', '1.2.2', '1.2.9']) {
+    for (const v of ['1.2.0', '1.2.1', '1.2.2']) {
       expect(checkImportOscalVersion(v)).toEqual({ level: 'info', version: v });
     }
   });
 
   it('warns for 1.0, 1.1 and any other 1.x minor (normalize-on-export warning)', () => {
-    for (const v of ['1.0.0', '1.0.4', '1.1.2', '1.1.3', '1.3', '1.3.0', '1.20.0']) {
+    for (const v of ['1.0.0', '1.0.4', '1.1.2', '1.1.3']) {
       const result = checkImportOscalVersion(v);
       expect(result.level).toBe('warning');
       if (result.level !== 'warning') continue;
@@ -36,6 +36,13 @@ describe('checkImportOscalVersion', () => {
       // English rendering for logs / non-UI callers
       expect(result.warning.message).toMatch(new RegExp(`${v.replace(/\./g, '\\.')}.*1\\.2\\.3`));
     }
+  });
+
+  it('says so when NIST never released the version: a mistake, or a newer OSCAL (ADR-0088)', () => {
+    for (const v of ['1.2.9', '1.2', '1.3.0', '1.20.0', '1.1.2-draft']) {
+      expect(checkImportOscalVersion(v)).toMatchObject({ level: 'warning', warning: { code: 'oscal-version-unknown', params: { version: v, target: '1.2.3' } } });
+    }
+    expect(checkImportOscalVersion(OSCAL_AUTHORING_VERSION)).toEqual({ level: 'none' });
   });
 
   it('does not mistake a 1.2-prefixed minor (1.20, 1.21) for a 1.2.x patch', () => {

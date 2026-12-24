@@ -118,7 +118,7 @@ export function ArtifactPage<T extends OscalArtifact>({
       )}
       <ArtifactTabs
         type={type}
-        metadata={() => <MetadataView metadata={md} uuid={record.versionUuid ?? record.uuid} origin={record.origin} />}
+        metadata={() => <MetadataView metadata={md} backMatter={(record.artifact as OscalArtifact).backMatter} uuid={record.versionUuid ?? record.uuid} origin={record.origin} />}
         tabs={
           bsiCheck
             ? [

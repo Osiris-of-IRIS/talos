@@ -12,7 +12,7 @@ import { replaceAssetLists } from '@/data/assetLists';
 import { serializeAssetWorkspaceJson } from '@/models/asset';
 import type { AssetType } from '@/models/asset';
 
-const GOLDEN_DIR = join(__dirname, '../data/golden/recplast');
+const GOLDEN_DIR = join(__dirname, '../data/golden/community-institute');
 function readGolden(name: string): string {
   return readFileSync(join(GOLDEN_DIR, name), 'utf-8');
 }
@@ -43,7 +43,7 @@ async function seedThreeAssets() {
 }
 
 describe('useAssetsStore', () => {
-  it('imports the golden Recplast CSV trio with no warnings', async () => {
+  it('imports the golden Community Institute Auckland CSV trio with no warnings', async () => {
     const store = useAssetsStore.getState();
     await store.importCsvTrio(
       readGolden('asset_types.csv'),

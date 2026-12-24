@@ -100,7 +100,7 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   errors into issues (JSON pointer, OSCAL path with numbered items + hints, reason code + params),
   `src/data/complianceCheck.ts` runs and memoizes checks, adds the **TALOS rules** on top of the
   schema (`src/data/talosRules.ts`: every import must name a document that can be found — an error, ADR-0067 §3; creator for every
-  model — a *warning* that never affects compliance or the gate; ADR-0040 §1a, PO 2026-12-05/06;
+  model and ids that occur twice, except in resolved catalogs (ADR-0088) — *warnings* that never affect compliance or the gate; ADR-0040 §1a, PO 2026-12-05/06;
   issues tagged `source: schema|talos` and `severity`), logs and counts them; the UI
   (`src/features/shared/compliance/`) renders badges, issue lists, the draft-export dialog and the
   blocked-input notice, all localized (`src/shared/complianceMessages.ts`). Uploads/adoptions are
@@ -149,7 +149,7 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   Coverage and "Apply to…". Data OSCAL has no field for is a prop with `ns` =
   `https://osiris-of-iris.github.io/talos/ns`: `source-component-definition-uuid`,
   `source-component-uuid`, `source-snapshot` (imported SSP component), `bootstrap-source`
-  (`system-characteristics`; generated profile `metadata`, ADR-0053), `groups` (SSP `metadata`).
+  (`system-characteristics`; generated profile `metadata`, ADR-0053), `groups` (SSP `metadata`), `bootstrap-groups` (the ones the last bootstrap run chose, ADR-0087).
   `src/models/talosProps.ts` is the only
   module that names them; readers ignore same-named props without that `ns` and keep them. NIST- and
   BSI-defined props keep no `ns`.
@@ -241,11 +241,13 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   `talos-settings-<date>.json` `[ADR-0041]` (§11a).
 - *Asset list* → CSV-trio or workspace-JSON upload **replaces** `assets` + `assetTypes` in one
   transaction `[ADR-0026, ADR-0031]`. *Load example environment* (`#/assets`) lazy-loads the
-  shipped RecPlast workspace (`src/data/examples/`, own chunk, no network) and, on a non-empty
+  shipped Community Institute Auckland workspace (`src/data/examples/`, own chunk, no network) and, on a non-empty
   workspace, asks: **merge** (add missing `assetId` / asset-type `uuid`, keep every existing
   entry incl. edits) or **replace** (exactly the example); never duplicates `[ADR-0042]`. The example's profiles, SSPs and assessments come with it
-  (`src/data/exampleDocuments.ts`, dates relative to today; built by `tools/gen-recplast-example.mjs` from
-  `tools/recplast-example/content.ts`) `[ADR-0063]`.
+  (`src/data/exampleDocuments.ts`, dates relative to today; built by `tools/gen-community-institute-example.mjs` from
+  `tools/community-institute-example/content.ts`) `[ADR-0063]`.
+- *Bootstrap SSP groups* `[ADR-0087]` → `src/features/bootstrap/groupPlans.ts`: category or profile, asset type within; the uuid is
+  computed from the key, so runs and workspaces share a group.
 - *Bootstrap information types* → an asset's comma-separated `information-types`, else those of
   the assets at its location, else the assistant's default; the ISMS-wide SSP gets the union, so
   every SSP can pass the compliance gate `[ADR-0056]`.
@@ -326,10 +328,10 @@ flowchart LR
 - **Common artifact page** `[ADR-0047]`: every read page and editor is `<ArtifactPage>` /
   `<ArtifactTabs>` (`src/features/shared/artifactPage/`) — shared header, then tabs: Metadata first,
   Back-Matter last, the type's own between (catalog: Groups · Controls; profile: Imports · Groups ·
-  Modify; component-definition: Imports · Components · Capabilities; SSP: Import profile · System
+  Modify; component-definition: Imports · Components · Capabilities (edited, ADR-0089); SSP: Import profile · System
   characteristics · System implementation · Control implementation). Opens on Metadata; `?tab=<id>`
   deep-links; panels mount on first open and stay mounted. Profile Groups/Modify edit `merge` and
-  `modify` through the pure helpers in `src/models/profileTailoring.ts`.
+  `modify` through the pure helpers in `src/models/profileTailoring.ts`; all of OSCAL's alters `[ADR-0089]`.
 - **Cross-artifact references** `[ADR-0067]`: found by `src/data/referenceResolution.ts` (§ above). Open ones offer
   `<ResolveReferenceButton>` (adopt / choose / pick / upload / URL, with `exclude`/`admit` guards for cycles and the
   compliance gate; `src/features/shared/references/`), which binds the choice into the back-matter resource
@@ -362,6 +364,15 @@ flowchart LR
 - **Ring (ADR-0076):** `posture.ts` (pure) turns coverage and assessment into segments (SSPs, above 24 SSP groups) and figures;
   `src/shared/ring/` draws them as SVG (`geometry.ts` pure, `AstrolabeRing.tsx`, `exportPng.ts`), without Recharts, so other
   pages can use it.
+- **Keeping the workspace (ADR-0094):** `src/data/persistence.ts`, asked from `main.tsx` after the first render; shown by `KeepData.tsx`.
+- **FAQ (ADR-0093):** `src/features/faq/`: `entries.ts` (categories, order, links), texts in `src/locales/faq.{de,en}.json`, loaded with the page.
+- **Automation (ADR-0092):** `src/features/automation/`: `companion.ts` (handshake, connection) or `ollama.ts` → `operations.ts` (checks, reads through
+  `visible.ts`) → `store.ts` (proposals, sharing; row `automation` in `settings`) → `accept.ts` (writes, with an entry in `metadata.revisions`).
+  The companion: `tools/companion/`, made one file by `tools/companionFile.mjs`. For users: `docs/automation.md`.
+- **Architecture (ADR-0091):** `src/features/architecture/`: `model.ts` (pure: assets → tree of places and hosts, connections, dependents, state)
+  → `Drawing.tsx` (elements), `Connections.tsx` (SVG lines, measured), `AssetPanel.tsx` (facts, relations and their editor). Kinds: `src/data/assetKinds.ts`.
+- **Notifications (ADR-0090):** `src/features/notifications/watch.ts` looks for a newer `version.json` and overdue POA&M items while TALOS is open;
+  `src/data/notificationLog.ts` remembers what was told.
 - **Star clusters (ADR-0080):** `groupStars.ts` counts, `src/shared/starCluster.ts` draws for catalog page and starchart; `src/data/practices.ts`
   says which of BSI's practices a group is; `<StarchartLink>` opens the starchart from a page and remembers the way back.
 - **State of an SSP (ADR-0078):** `useSspState.ts` takes the numbers of one SSP from `useDashboardData`; `<SspStatePanel>` shows them above
@@ -493,6 +504,7 @@ interface UserSettings {            // src/models/userSettings.ts, USER_SETTINGS
   expert: { showOscalDetails: boolean };     // default false                        (ADR-0066)
   documents: { versioning: 'timestamp' | 'autosemver' | 'manual' };               // (ADR-0072)
   views: { homepage: 'auto' | 'path' | 'state' }; // default 'auto'                  (ADR-0081)
+  notifications: { appUpdates: boolean; overdue: boolean }; // default false         (ADR-0090)
 }
 ```
 
@@ -559,7 +571,7 @@ catalog page), `src/features/mappings/mappingCoverage.ts` (pure: SSP status → 
 3. **Multi-version OSCAL conversion** — deferred; revisit if BSI/user files diverge from 1.2.3
    materially `[ADR-0007]`.
 4. ~~**Assistant SSP-bootstrap input format**~~ — **Resolved (ADR-0026, T-301):** 3-file CSV asset
-   list matching the golden `recplast` shape; target-object-category hierarchy live-fetched from
+   list matching the golden `community-institute` shape; target-object-category hierarchy live-fetched from
    the BSI namespace CSV.
 
 ---

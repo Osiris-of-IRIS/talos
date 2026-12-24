@@ -46,7 +46,7 @@ the order decisions were made.
 | [ADR-0039](adr/ADR-0039-bsi-upstream-live-main-resilience.md) | BSI Upstream — Follow Live `main`, Layout-Aware Index, Non-Silent Failures (PO Q1) | Approved; amended by ADR-0080 (practices in the index) | ADR-0039 |
 | [ADR-0040](adr/ADR-0040-oscal-schema-validation-compliance-gate.md) | OSCAL Schema Validation, Draft Export and the Compliance Gate for Workflow Inputs (PO Q4, `$schema`) | Approved — amends ADR-0003, ADR-0007, ADR-0018, ADR-0019; amended 2026-12-05/06 by the PO (§1a TALOS rules: SSP import-profile = error, creator = warning; drafts never blocked, `-draft` suffix; `this-system`); §1a import-profile resolution refined by ADR-0054 | ADR-0040 |
 | [ADR-0041](adr/ADR-0041-user-settings-module.md) | User Settings Module — Typed, Versioned, Validated, Downloadable (PO backlog #3b) | Approved — amends ADR-0012, ADR-0020, ADR-0033; amended by ADR-0081 | ADR-0041 |
-| [ADR-0042](adr/ADR-0042-shipped-example-asset-workspace.md) | Shipped Example Asset Workspace — Bundled RecPlast Data, Replace/Merge Semantics (ticket #4) | Approved — amends ADR-0026 §2 (example can be merged, uploads still replace); amended by ADR-0063; amended by ADR-0081 | ADR-0042 |
+| [ADR-0042](adr/ADR-0042-shipped-example-asset-workspace.md) | Shipped Example Asset Workspace — Bundled Community Institute Auckland Data, Replace/Merge Semantics (ticket #4) | Approved — amends ADR-0026 §2 (example can be merged, uploads still replace); amended by ADR-0063; amended by ADR-0081 | ADR-0042 |
 | [ADR-0043](adr/ADR-0043-artifact-identity-and-versioning.md) | Artifact Identity and Versioning — One Entry per OSCAL Document (ticket #5) | Approved — amends ADR-0005 (adopt once per document) and the upload uuid-collision rule (ADR-0004, technical design §5); §3 amended by ADR-0055 (update preview, removed controls) | ADR-0043 |
 | [ADR-0044](adr/ADR-0044-native-implementation-status-and-talos-namespace.md) | Native OSCAL Implementation Status and TALOS-Namespaced Props (ticket #6) | Approved — amends ADR-0023 §2/§4, ADR-0026, ADR-0034, ADR-0037 | ADR-0044 |
 | [ADR-0045](adr/ADR-0045-document-language-and-keywords.md) | Document Language and Keywords — BSI Props Read in Any Namespace, Written in the TALOS Namespace | Approved — amends ADR-0039 (index fields), ADR-0040 (export normalization), ADR-0044 (two shared names) | ADR-0045 |
@@ -89,6 +89,16 @@ the order decisions were made.
 | [ADR-0082](adr/ADR-0082-icons-forms-sidebar.md) | One Icon Set, One Form Field, and a Sidebar That Makes Room | Approved — amends ADR-0011, ADR-0029, ADR-0081 | ADR-0082 |
 | [ADR-0083](adr/ADR-0083-one-word-for-one-thing.md) | One Word for One Thing — Terms Written Once | Approved — amends ADR-0012, ADR-0052, ADR-0081 | ADR-0083 |
 | [ADR-0084](adr/ADR-0084-oscal-explained-where-one-works.md) | OSCAL Explained Where One Works | Approved — amends ADR-0047, ADR-0066, ADR-0081 | ADR-0084 |
+| [ADR-0085](adr/ADR-0085-plain-language.md) | Plain Language — the Rules of the KERN UX Standard | Approved — amends ADR-0012, ADR-0083 | ADR-0085 |
+| [ADR-0086](adr/ADR-0086-required-fields-in-assistants.md) | Required and Optional Fields in the Profile Assistant | Approved — amends ADR-0019, ADR-0032, ADR-0069 | ADR-0086 |
+| [ADR-0087](adr/ADR-0087-bootstrap-ssp-groups.md) | SSP Groups Made by the Bootstrap Assistant | Approved — amends ADR-0037, ADR-0053, ADR-0063 | ADR-0087 |
+| [ADR-0088](adr/ADR-0088-bsi-data-model.md) | BSI's Data Model — the Missing Scope Fields, Unique Ids, Released OSCAL Versions | Approved — amends ADR-0007, ADR-0040, ADR-0069 | ADR-0088 |
+| [ADR-0089](adr/ADR-0089-capabilities-and-all-alters.md) | Capabilities Are Edited, and Every OSCAL Alter | Approved — amends ADR-0047 | ADR-0089 |
+| [ADR-0090](adr/ADR-0090-browser-notifications.md) | Browser Notifications — a New Release and Overdue POA&M Items | Approved — amends ADR-0004, ADR-0041 | ADR-0090 |
+| [ADR-0091](adr/ADR-0091-architecture-view.md) | The Architecture View — the Organization as a Drawing | Approved — amends ADR-0011, ADR-0026, ADR-0031, ADR-0042, ADR-0081 | ADR-0091 |
+| [ADR-0092](adr/ADR-0092-automation.md) | Automation — AI Clients and Assessment Tools through a Local Companion | Approved — amends ADR-0002, ADR-0004, ADR-0011, ADR-0041, ADR-0048, ADR-0072 | ADR-0092 |
+| [ADR-0093](adr/ADR-0093-faq.md) | Frequently Asked Questions, and Hints where They Come Up | Approved — amends ADR-0011, ADR-0013, ADR-0074 | ADR-0093 |
+| [ADR-0094](adr/ADR-0094-keep-data.md) | Asking the Browser to Keep the Workspace | Approved — amends ADR-0004 | ADR-0094 |
 
 ## Notes
 

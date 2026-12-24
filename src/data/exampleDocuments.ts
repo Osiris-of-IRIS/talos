@@ -1,12 +1,14 @@
 /**
- * The RecPlast example documents shipped with the app (ADR-0063 §3–§4): six SSPs with their profiles,
- * and plan, results and POA&M for three of them. Built by tools/gen-recplast-example.mjs; a lazy chunk,
+ * The Community Institute Auckland example documents shipped with the app (ADR-0063 §3–§4): six SSPs with their profiles,
+ * and plan, results and POA&M for three of them. Built by tools/gen-community-institute-example.mjs; a lazy chunk,
  * no network. Dates are moved so that the example's reference day is the day it is loaded.
  *
  * Identity is the document's own fixed uuid: `merge` adds what is missing and never touches a stored
  * document (edited or not); `replace` resets the example's own documents. Documents of the user are
- * never changed or deleted by either. Decision IDs: ADR-0063, ADR-0042.
+ * never changed or deleted by either. The SSP groups of the example come along; one that exists stays as it is (ADR-0087).
+ * Decision IDs: ADR-0063, ADR-0042, ADR-0087.
  */
+import { ensureSspGroups } from './sspGroupRepository';
 import { TYPE_TO_STORE } from './artifactRepository';
 import { artifactsWritten, getDb, type StoredArtifact } from './db';
 import { parseOscalDocument } from '@/models/envelope';
@@ -31,7 +33,7 @@ export interface ExampleDocumentsResult {
 export async function loadExampleDocuments(
   today = new Date().toISOString().slice(0, 10),
 ): Promise<ExampleDocument[]> {
-  const { referenceDate, documents } = (await import('@/data/examples/recplast-documents.json')).default;
+  const { referenceDate, documents } = (await import('@/data/examples/community-institute-documents.json')).default;
   const days = daysBetween(referenceDate, today);
   return documents.map((document) => {
     const { type, artifact } = parseOscalDocument<OscalArtifact>(document);
@@ -39,12 +41,14 @@ export async function loadExampleDocuments(
   });
 }
 
-/** All or nothing: one transaction over the stores involved. */
+/** All or nothing: one transaction over the stores involved; before it the groups, which do no harm without members. */
 export async function storeExampleDocuments(
   documents: readonly ExampleDocument[],
   mode: WorkspaceLoadMode,
 ): Promise<ExampleDocumentsResult> {
   const result: ExampleDocumentsResult = { added: 0, kept: 0, reset: 0 };
+  const { groups } = (await import('@/data/examples/community-institute-documents.json')).default;
+  await ensureSspGroups(groups);
   const db = await getDb();
   const tx = db.transaction([...new Set(documents.map((d) => TYPE_TO_STORE[d.type]))], 'readwrite');
   const now = new Date().toISOString();

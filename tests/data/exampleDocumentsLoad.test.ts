@@ -11,6 +11,8 @@ import { ArtifactRepository } from '@/data/artifactRepository';
 import { loadExampleDocuments, storeExampleDocuments } from '@/data/exampleDocuments';
 import { shiftDocumentDates } from '@/models/documentDates';
 import { applyBootstrapPlans } from '@/features/bootstrap/applyPlans';
+import { bsiGroups } from '@/features/bootstrap/groupPlans';
+import type { TargetObjectCategory } from '@/models/targetObjectCategory';
 import { createBlankSsp } from '@/features/ssps/blank';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import type { AssessmentResults } from '@/models/assessmentResults';
@@ -83,11 +85,17 @@ describe('storeExampleDocuments', () => {
     const r = await applyBootstrapPlans([
       {
         correlationKey: 'asset:S001',
+        groups: bsiGroups(
+          { uuid: 'server', title: 'Server (Hostsystem)' },
+          { uuid: '427da6dd-d744-4b2b-88b7-f0a695f21e14', title: 'IT-Systeme' } as TargetObjectCategory,
+          new Map(),
+        ),
         systemCharacteristics: { ...before.artifact.systemCharacteristics, systemIds: [] },
         controlImplementation: { description: 'x', implementedRequirements: [{ uuid: 'n1', controlId: controls[0]!.controlId }, { uuid: 'n2', controlId: 'NEW' }] },
       },
     ]);
-    expect(r).toMatchObject({ created: 0, updated: 1 });
+    // Its groups are the ones the example brought (ADR-0087).
+    expect(r).toMatchObject({ created: 0, updated: 1, groupsCreated: 0 });
     expect(await sspRepo().count()).toBe(6);
     const after = (await sspRepo().get(before.uuid))!.artifact;
     expect(after.controlImplementation.implementedRequirements).toHaveLength(controls.length + 1);

@@ -127,6 +127,12 @@ describe('BSI-style baseline profiles', () => {
         categoryCorrelationKey(WEBANWENDUNGEN),
       ].sort(),
     );
+    // Each names its category as target object; the ISMS has none (ADR-0088).
+    expect(Object.fromEntries(profiles.map((p) => [p.correlationKey, p.targetObjects]))).toEqual({
+      [ISMS_CORRELATION_KEY]: undefined,
+      [categoryCorrelationKey(HOSTSYSTEME)]: 'Hostsysteme',
+      [categoryCorrelationKey(WEBANWENDUNGEN)]: 'Webanwendungen',
+    });
   });
 
   it('selects the same controls the SSP gets (category + ancestors), from the chosen catalog', () => {

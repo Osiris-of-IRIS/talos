@@ -33,10 +33,12 @@ import {
   type ComplianceReport,
   type GateDecision,
 } from '@/models/compliance';
-import { OSCAL_AUTHORING_VERSION, type OscalArtifactType } from '@/models/oscalBase';
+import { OSCAL_AUTHORING_VERSION, type Metadata, type OscalArtifactType } from '@/models/oscalBase';
 import { logger } from '@/shared/logger';
 import { workspaceDocuments } from './workspaceDocuments';
-import { ruleContextTypes, talosRuleFindings, type TalosRuleContext } from './talosRules';
+import { duplicateIdFindings } from './duplicateIds';
+import { isResolvedCatalog } from './resolvedCatalog';
+import { ruleContextTypes, talosRuleFindings, type TalosRuleContext, type TalosRuleFinding } from './talosRules';
 import type { StoredArtifact } from './db';
 
 export const COMPLIANCE_DECISION_IDS = ['ADR-0040'];
@@ -81,6 +83,8 @@ export function getComplianceStats(): ComplianceStats {
 interface SchemaResult {
   report: ComplianceReport;
   doc: unknown;
+  /** Depends on the document alone, so it is found once per revision like the schema issues (ADR-0088). */
+  duplicateIds: TalosRuleFinding[];
 }
 
 const RECORD_CACHE_LIMIT = 500;
@@ -134,7 +138,7 @@ async function runSchemaCheck(type: OscalArtifactType, artifact: unknown): Promi
   const doc = buildExportDocument(type, artifact);
   const report = await checkDocumentCompliance(type, doc);
   stats.totalMs += Math.round(now() - t0);
-  return { report, doc };
+  return { report, doc, duplicateIds: duplicateIdFindings(doc) };
 }
 
 /** Workspace context the TALOS rules need for `type`, and a signature of it for the cache key. */
@@ -176,7 +180,10 @@ function compose(
 ): ComplianceReport {
   // The rules read the document TALOS would export (same as the schema), back in model form — so
   // they see exactly what is validated and downloaded, whatever shape the stored record has.
-  const talos: ComplianceIssue[] = talosRuleFindings(type, exportedModel(schema.doc, artifact), context).map((f) => ({
+  const model = exportedModel(schema.doc, artifact);
+  const mayRepeatIds = type === 'catalog' && isResolvedCatalog((model as { metadata?: Metadata }).metadata, context);
+  const findings = [...talosRuleFindings(type, model, context), ...(mayRepeatIds ? [] : schema.duplicateIds)];
+  const talos: ComplianceIssue[] = findings.map((f) => ({
     pointer: f.pointer,
     path: pathFor(schema.doc, f.pointer),
     code: f.code,

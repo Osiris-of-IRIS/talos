@@ -3,6 +3,7 @@
 - **Status:** Approved — amended 2026-12-05 by the product owner (backlog #3b: §1a TALOS rules —
   creator and SSP import-profile; §5 drafts never blocked, `-draft` filename suffix; §8 `this-system`)
   and 2026-12-06 (the missing creator is a warning only — never non-compliant, never a gate block)
+  — amended by ADR-0088 (ids that occur twice)
 - **Amended by ADR-0066:** badges other than "not compliant" show only with the OSCAL expert option on.
 - **Date:** 2026-11-19
 - **Deciders:** Product owner (Q4 "schema errors at export", 2026-11-16; "`$schema` in exports",

@@ -65,7 +65,7 @@ export const useEnvironmentStore = create<EnvironmentState>((set, get) => {
 
     loadExample: (mode) =>
       load('example', async () => {
-        const list = await import('@/data/examples/recplast-library-documents.json');
+        const list = await import('@/data/examples/community-institute-library-documents.json');
         return { result: await useAssetsStore.getState().loadExample(mode), library: parseLibraryDocumentList(JSON.stringify(list.default)) };
       }),
 

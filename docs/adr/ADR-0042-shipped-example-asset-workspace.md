@@ -1,6 +1,8 @@
-# ADR-0042: Shipped Example Asset Workspace — Bundled RecPlast Data, Replace/Merge Semantics
+# ADR-0042: Shipped Example Asset Workspace — Bundled Community Institute Auckland Data, Replace/Merge Semantics
 
 - **Status:** Approved — amended by ADR-0081 (the example fetches documents from the BSI library)
+  — amended on 2026-12-23 by the PO (the example organization is called Community Institute Auckland; RECPLAST is the name of BSI's own example)
+  — amended by ADR-0091 (the example has relations)
 - **Date:** 2026-12-05
 - **Deciders:** Product owner (ticket #4: button, shipped file, "ask replace or merge", no
   duplicates, align with the golden mapping), engineering (merge semantics, packaging,
@@ -20,7 +22,7 @@ for a button on `#/assets` that loads it — shipped with the app, no network, l
 locale files — and, when the workspace already holds data, a choice between replacing and merging,
 without ever duplicating anything.
 
-Checked against the golden data (`tests/data/golden/recplast/`) before shipping:
+Checked against the golden data (`tests/data/golden/community-institute/`) before shipping:
 
 - The provided file holds **23 asset types and 94 assets** (the ticket text says 97 assets). All
   23 types and all 94 assets are field-for-field identical to the golden data. The golden set has
@@ -36,7 +38,7 @@ Checked against the golden data (`tests/data/golden/recplast/`) before shipping:
 
 
 ### 1. Ship the PO file, aligned to the golden mapping, as a lazy chunk
-`src/data/examples/recplast-asset-workspace.json` is the PO file with `client-pc` →
+`src/data/examples/community-institute-asset-workspace.json` is the PO file with `client-pc` →
 `427da6dd-d744-4b2b-88b7-f0a695f21e14` (IT-Systeme), plus the three entries of §1a: **26 asset
 types, 97 assets**, field-for-field identical to the golden data.
 
@@ -48,7 +50,7 @@ three golden-only placeholders are now complete, in the shipped example and in t
 | Asset | Type → category (uuid) | Example data (engineering choice, from `Beschreibung_Recplast.txt`) |
 |---|---|---|
 | N901 Internes Netz | `network-internal` → Interne Netzsegmente (`8ef347e7`, parent Netze) | LAN of both sites, coupled by leased line, 10.10.0.0/16 (in the description; `ipv4-address` holds single addresses only); `hoch` (carries the `hoch` data of the servers); Netzwerk-Verkehr; Bad Godesberg und Beuel; scanned |
-| N902 Internetanschluss | `network-external` → Externe Netzanschlüsse (`a9521914`, parent Netze) | DSL uplink behind N001/N002, VPN for sales offices and mobile staff; `erhöht`; Netzwerk-Verkehr; WAN address `203.0.113.10` (RFC 5737 documentation range); provider `Telfcom` (the RecPlast telecom provider D004); Technikraum Bad Godesberg; not scanned |
+| N902 Internetanschluss | `network-external` → Externe Netzanschlüsse (`a9521914`, parent Netze) | DSL uplink behind N001/N002, VPN for sales offices and mobile staff; `erhöht`; Netzwerk-Verkehr; WAN address `203.0.113.10` (RFC 5737 documentation range); provider `Telfcom` (the Community Institute Auckland telecom provider D004); Technikraum Bad Godesberg; not scanned |
 | U001 Mitarbeitende (alle Standorte) | `users` → **Mitarbeitende** (`9d0465aa`, parent Nutzende) | ~500 staff: 175 Bad Godesberg, 310 Beuel, 3 per sales office; `normal`; Personaldaten; all sites |
 
 `users` previously mapped to the root category **Nutzende** (`38125c38`), which also covers
@@ -128,7 +130,7 @@ entries come from a JSON/CSV round-trip.
 ## References
 - ADR-0026 (asset model, replace-on-upload), ADR-0031 (asset-id, workspace JSON), ADR-0039
   (`client-pc` → IT-Systeme), ADR-0012 (locale files), ADR-0002 (logging/metrics).
-- Implementation: `src/data/examples/recplast-asset-workspace.json`,
+- Implementation: `src/data/examples/community-institute-asset-workspace.json`,
   `src/models/assetWorkspaceMerge.ts`, `src/features/assets/{exampleWorkspace.ts,store.ts,AssetsListPage.tsx}`.
 - Tests: TEST-ASSET-05 (`tests/data/exampleAssetWorkspace.test.ts`), TEST-BOOTSTRAP-04
   (`tests/features/bootstrapExampleBsiModeling.test.ts`), TEST-TOC-05, TEST-ASSET-06

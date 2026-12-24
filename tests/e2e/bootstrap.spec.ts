@@ -11,10 +11,10 @@ import { useEnglishUi } from './i18nHelpers';
 import { TARGET_OBJECT_CATEGORIES_URL } from '../../src/config';
 
 const assetTypesCsv = fileURLToPath(
-  new URL('../data/golden/recplast/asset_types.csv', import.meta.url),
+  new URL('../data/golden/community-institute/asset_types.csv', import.meta.url),
 );
-const assetsCsv = fileURLToPath(new URL('../data/golden/recplast/assets.csv', import.meta.url));
-const mappingsCsv = fileURLToPath(new URL('../data/golden/recplast/mappings.csv', import.meta.url));
+const assetsCsv = fileURLToPath(new URL('../data/golden/community-institute/assets.csv', import.meta.url));
+const mappingsCsv = fileURLToPath(new URL('../data/golden/community-institute/mappings.csv', import.meta.url));
 const catalogFixture = fileURLToPath(
   new URL('../data/catalog-target-object-categories.json', import.meta.url),
 );
@@ -23,7 +23,7 @@ const profileFixture = fileURLToPath(
   new URL('../data/profile-bootstrap-baseline.json', import.meta.url),
 );
 
-// Real BSI rows for the categories the golden recplast mappings reference (client-pc -> IT-Systeme,
+// Real BSI rows for the categories the golden community-institute mappings reference (client-pc -> IT-Systeme,
 // laptop -> Mobile Endgeräte, server -> Hostsysteme, all Typ="IT-Systeme"; titles as on BSI main
 // @ c3f3785, ADR-0039). Mocked so generation is deterministic
 // and doesn't depend on live network access in CI — same reasoning PLAT-002 documents for why the
@@ -157,6 +157,13 @@ test('BSI-style generates baseline profiles; a re-run with "update" keeps a hand
     timeout: 30_000,
   });
 
+  // The SSP groups: top categories with the asset types within (ADR-0087).
+  await expect(page.getByTestId('bootstrap-result')).toContainText('SSP group(s) created');
+  await page.goto('/#/ssp-groups');
+  await expect(page.getByTestId('ssp-group-row').first()).toBeVisible();
+  const groupCount = await page.getByTestId('ssp-group-row').count();
+  expect(await page.getByTestId('ssp-group-title').evaluateAll((all) => all.map((e) => (e as HTMLInputElement).value))).toContain('IT-Systeme');
+
   // The generated profiles are ordinary workspace profiles.
   await page.goto('/#/profiles');
   await expect(page.getByTestId('profile-item').first()).toBeVisible();
@@ -204,6 +211,10 @@ test('BSI-style generates baseline profiles; a re-run with "update" keeps a hand
     timeout: 30_000,
   });
 
+  await expect(page.getByTestId('bootstrap-result')).not.toContainText('group(s) created');
+
+  await page.goto('/#/ssp-groups');
+  await expect(page.getByTestId('ssp-group-row')).toHaveCount(groupCount);
   await page.goto('/#/profiles');
   await expect(page.getByTestId('profile-item')).toHaveCount(profileCount);
 

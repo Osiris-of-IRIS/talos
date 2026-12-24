@@ -5,6 +5,7 @@ import { Modal } from '@/shared/Modal';
 import { OSCAL_AUTHORING_VERSION } from '@/models/oscalBase';
 import type { ComplianceReport } from '@/models/compliance';
 import type { StoredArtifact } from '@/data/db';
+import { FaqHint } from '@/features/faq/FaqHint';
 import { Icon } from '@/shared/icon/Icon';
 import { ComplianceIssueList } from './ComplianceIssueList';
 
@@ -50,6 +51,9 @@ export function ExportDraftDialog({
         ))}
         <p>
           <small data-testid="export-dialog-draft-filename">{t('export_dialog_draft_filename')}</small>
+        </p>
+        <p>
+          <FaqHint about="compliance" newTab />
         </p>
         <p>
           <button type="button" data-testid="export-draft-download" onClick={onConfirm}>

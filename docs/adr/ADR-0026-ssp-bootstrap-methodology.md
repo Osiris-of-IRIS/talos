@@ -3,6 +3,7 @@
 - **Status:** Approved
   — amended 2026-12-07: the `bootstrap-source` correlation prop carries the TALOS `ns` (ADR-0044)
   — §1 and §7 superseded 2026-12-13 by ADR-0053 (baseline profiles; re-run asks update/recreate)
+  — amended by ADR-0091 (relations of assets)
 - **Date:** 2026-07-08 (revised 2026-07-11: §9, Single-System variant, below)
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0026 (references ADR-0003, ADR-0004, ADR-0005, ADR-0006, ADR-0012, ADR-0017, ADR-0023, ADR-0032)
@@ -32,7 +33,7 @@ part of this revision.
 ### 2. Asset list is a three-file CSV trio, matching the golden data exactly
 `asset_types.csv` (`uuid,title`), `assets.csv` (`uuid,name,asset_type,description,
 security-sensitivity-level,information-types`), `mappings.csv` (`asset_type_uuid,
-targetobj_class_uuid`) — the exact shape of `tests/data/golden/recplast`, so that golden dataset
+targetobj_class_uuid`) — the exact shape of `tests/data/golden/community-institute`, so that golden dataset
 works unmodified as the reference fixture. `mappings.csv` is folded into `AssetType
 .targetObjectCategoryUuid` at parse time rather than kept as a third IndexedDB store, since the
 relation is 1:1. A new RFC4180-ish parser (`src/data/csvParse.ts`) handles quoted fields, embedded

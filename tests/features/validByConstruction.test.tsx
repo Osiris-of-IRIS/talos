@@ -263,13 +263,14 @@ describe('editors and assistants produce compliant artifacts once required field
     expect(report.issues).toEqual([]);
   });
 
-  it('profile assistant: title + compliant source', async () => {
+  it('profile assistant: required fields + compliant source', async () => {
     await seedValidCatalog();
     const user = userEvent.setup();
     renderRoutes('/profiles/assistant', [
       ['/profiles/assistant', <ProfileCreationAssistantPage />],
     ]);
     await user.type(screen.getByTestId('md-title'), 'Mein Profil');
+    await user.type(screen.getByTestId('md-remarks-textarea'), 'Wozu es dient');
     await user.type(screen.getByTestId('profile-assistant-source-picker-input'), 'BSI');
     await user.click(await screen.findByText('BSI Kernel (excerpt)'));
     await waitFor(() => expect(screen.getByTestId('profile-assistant-create')).toBeEnabled());

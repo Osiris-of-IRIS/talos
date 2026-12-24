@@ -1,0 +1,83 @@
+# Connecting Programs to TALOS
+
+Decision IDs: ADR-0092. For people who want to connect an AI client or an assessment tool. Threats: `docs/automation_threat_model.md`.
+
+Programs **read what you share and propose changes**. You accept or reject them in the settings of TALOS, tab "Automation".
+
+## Results as a file
+Works in every browser. Settings → "Automation" → "Assessment tools" → choose the file:
+
+```json
+{
+  "plan": "S001",
+  "tool": "OpenSCAP 1.4",
+  "results": [
+    { "control": "ARCH.2.1", "state": "not-satisfied", "evidence": "Port 445 is open", "date": "2027-01-05" }
+  ]
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `plan` | Uuid of the assessment plan, or id of the asset whose SSP it assesses |
+| `tool` | Name and version of the tool; becomes part of the title of the results |
+| `control` | Label or id of the control |
+| `state` | `satisfied` or `not-satisfied` |
+| `evidence` | What was found, as text |
+| `date` | Optional, `YYYY-MM-DD`; today if missing |
+
+At most 500 results and 5 MB for each file. All results of one file become one new assessment.
+
+## The companion
+A web page cannot be called, so a small program on your computer passes calls on to the open tab. It needs Node.js 20.19 or newer and
+runs on Windows 11 (no WSL needed), macOS, Debian and Ubuntu.
+
+1. In TALOS under Settings → "Automation" → "Connect", download `talos-companion.mjs`.
+2. Start it, and leave the window open:
+```bash
+node talos-companion.mjs serve
+```
+3. The first time, run the command it shows for Claude Code or Codex.
+4. Enter the code it shows in TALOS. Chrome and Edge ask once whether TALOS may reach programs on your computer.
+5. Under "Sharing", choose what programs may read. At first it is nothing.
+
+The same page shows whether the companion is installed, connected and up to date. To update, replace the old file and start it again.
+
+**Browsers:** Chrome, Edge and Firefox. Safari does not allow the connection; use files there. A company can forbid it for all its
+computers.
+
+**WSL:** whoever has Claude Code or Codex inside WSL starts the companion there too. Not tested.
+
+**Keep the permission prompts** of Claude Code and Codex on. Texts in documents come from many authors, and one could try to give the AI
+instructions. In TALOS it can only propose; on your computer these prompts are what protects you.
+
+## Tools over HTTP
+Port and key are in `companion.json` in the folder `.talos` of your home folder. The key changes with each start.
+
+```bash
+KEY=$(node -p "require(require('os').homedir() + '/.talos/companion.json').key")
+curl http://127.0.0.1:4747/operations/propose_results -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' -H 'X-TALOS-Client: my scanner 1.0' -d @results.json
+```
+
+`GET /operations` lists all operations with their JSON schema (source: `tools/companion/operations.json`):
+
+| Operation | |
+| --- | --- |
+| `search` | Documents and assets by words |
+| `get_ssp_controls` | Controls of an SSP: what is required, status, description |
+| `propose_implementation` | Status or description of controls |
+| `propose_results` | Results for a plan, in the format above |
+| `propose_plan` | An assessment plan for an SSP |
+| `propose_poam` | A POA&M for the controls that failed |
+
+An answer is `{ "result": … }` or `{ "error": "…" }`: 401 wrong key, 422 TALOS refused it and says why, 429 too many wrong keys,
+503 no TALOS connected, 504 no answer.
+
+## Ollama
+TALOS talks to it directly. Allow the address of TALOS, not `*`, which would open Ollama to every website:
+
+```bash
+OLLAMA_ORIGINS=https://osiris-of-iris.github.io ollama serve
+```
+
+Not every model can use operations. Models with "cloud" in their name run on servers of Ollama.

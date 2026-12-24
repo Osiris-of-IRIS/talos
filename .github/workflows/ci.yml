@@ -70,6 +70,32 @@ jobs:
           path: test-results/junit.xml
           if-no-files-found: ignore
 
+  # The local program of ADR-0092, on every system it is for. Not before a deploy: it is no part of the page, and a system GitHub
+  # has no machine for would hold it up.
+  companion:
+    name: Companion (${{ matrix.container || matrix.os }})
+    if: ${{ !inputs.pages-artifact }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-22.04, windows-latest, windows-11-arm, macos-latest, macos-15-intel]
+        container: ['']
+        include:
+          - os: ubuntu-latest
+            container: debian:12
+          - os: ubuntu-latest
+            container: debian:13
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx vitest run tests/tools/companion.test.ts
+
   e2e:
     name: E2E tests (Playwright)
     runs-on: ubuntu-latest

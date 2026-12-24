@@ -52,6 +52,8 @@ export interface AssetsState extends SelectionSlice {
    */
   loadExample: (mode: WorkspaceLoadMode) => Promise<ExampleLoadResult>;
   clear: () => Promise<void>;
+  /** Store changed assets (ADR-0091). */
+  saveAssets: (changed: readonly Asset[]) => Promise<void>;
   /** Bulk delete (ADR-0027): removes only the given assets (never asset-types, which would orphan
    * other assets); one reload afterward, not one per item; clears the selection. */
   removeMany: (assetIds: string[]) => Promise<void>;
@@ -139,6 +141,12 @@ export const useAssetsStore = create<AssetsState>((set, get) => ({
     await tx.done;
     await get().load();
     set({ selected: new Set() });
+  },
+
+  saveAssets: async (changed) => {
+    const tx = (await getDb()).transaction('assets', 'readwrite');
+    await Promise.all([...changed.map((a) => tx.store.put(a)), tx.done]);
+    await get().load();
   },
 
   removeMany: async (assetIds) => {

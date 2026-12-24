@@ -1,7 +1,9 @@
 // Component-definition editor (create + edit), tabbed like the read page (ADR-0047): Metadata · Imports ·
-// Components · Capabilities (read-only) · Back-Matter. Decision IDs: ADR-0003, ADR-0015, ADR-0047 (feature IMPL-001, T-101).
+// Components · Capabilities · Back-Matter. Decision IDs: ADR-0003, ADR-0015, ADR-0047, ADR-0088, ADR-0089 (feature IMPL-001, T-101).
 import { ArtifactTabs } from '@/features/shared/artifactPage/ArtifactTabs';
-import { CapabilitiesView } from './CapabilitiesView';
+import { CapabilitiesEditor } from './CapabilitiesEditor';
+import { ReferenceCatalogField } from './ReferenceCatalogField';
+import { COMPONENT_DEFINITION_SCOPE } from '@/models/scopeProps';
 import { useDraftCompliance } from '@/features/shared/compliance/useCompliance';
 import { DraftCompliancePanel } from '@/features/shared/compliance/DraftCompliancePanel';
 import { useInputGate } from '@/features/shared/compliance/useInputGate';
@@ -33,7 +35,7 @@ import {
 } from '@/data/componentImportResolution';
 import { syncUnresolvedReferences } from '@/data/unresolvedReferences';
 import { useSeedDefaultCreator } from '@/features/shared/useSeedDefaultCreator';
-import type { ComponentDefinition, DefinedComponent } from '@/models/componentDefinition';
+import type { Capability, ComponentDefinition, DefinedComponent } from '@/models/componentDefinition';
 import { stampNew } from '@/models/documentVersion';
 import { Icon } from '@/shared/icon/Icon';
 import { Field } from '@/shared/form/Field';
@@ -143,9 +145,34 @@ export function ComponentDefinitionEditorPage() {
       if (!prev) return prev;
       const next = structuredClone(prev);
       next.components!.splice(idx, 1);
+      // A capability cannot build on a component that is gone.
+      for (const c of next.capabilities ?? []) {
+        const left = c.incorporatesComponents?.filter((ic) => ic.componentUuid !== removedUuid);
+        if (left?.length) c.incorporatesComponents = left;
+        else delete c.incorporatesComponents;
+      }
       return next;
     });
     expanded.collapse(removedUuid);
+  }
+
+  function patchCapabilities(change: (list: Capability[]) => Capability[]) {
+    setDraft((prev) => {
+      if (!prev) return prev;
+      const next = structuredClone(prev);
+      const list = change(next.capabilities ?? []);
+      if (list.length > 0) next.capabilities = list;
+      else delete next.capabilities;
+      return next;
+    });
+  }
+
+  function patchCapability(uuid: string, change: (c: Capability) => void) {
+    patchCapabilities((list) => {
+      const capability = list.find((c) => c.uuid === uuid);
+      if (capability) change(capability);
+      return list;
+    });
   }
 
   function requirementCount(c: DefinedComponent): number {
@@ -278,6 +305,20 @@ export function ComponentDefinitionEditorPage() {
     draft.backMatter,
     workspaceComponentDefs,
   ).length;
+
+  const implementationsContext = {
+    catalogIndex,
+    backMatter: draft.backMatter,
+    onEnsureSource: ensureSource,
+    admitSource,
+    onBindSource: bindSource,
+    sourceMarker: sourceGate.markerFor,
+    sourceNotice: sourceGate.notice,
+  };
+  const componentOptions = [
+    ...components,
+    ...imports.flatMap((imp) => resolveImport(imp, draft.backMatter, workspaceComponentDefs)?.artifact.components ?? []),
+  ].map(({ uuid, title }) => ({ uuid, title }));
 
   const renderImports = () => (
     <>
@@ -434,13 +475,7 @@ export function ComponentDefinitionEditorPage() {
                   <ControlImplementationsEditor
                     value={c}
                     onChange={(next) => patchComponent(i, (cc) => Object.assign(cc, next))}
-                    catalogIndex={catalogIndex}
-                    backMatter={draft.backMatter}
-                    onEnsureSource={ensureSource}
-                    admitSource={admitSource}
-                    onBindSource={bindSource}
-                    sourceMarker={sourceGate.markerFor}
-                    sourceNotice={sourceGate.notice}
+                    {...implementationsContext}
                   />
                   <button
                     type="button"
@@ -472,7 +507,7 @@ export function ComponentDefinitionEditorPage() {
 
       <ArtifactTabs
         type="componentDefinition"
-        metadata={() => <MetadataEditor artifact={draft} onChange={update} scopeFields />}
+        metadata={() => <MetadataEditor artifact={draft} onChange={update} scopeFields={COMPONENT_DEFINITION_SCOPE} scopeExtra={<ReferenceCatalogField cd={draft} onChange={update} />} />}
         backMatter={() => <BackMatterEditor artifact={draft} onChange={update} />}
         backMatterCount={draft.backMatter?.resources?.length ?? 0}
         tabs={[
@@ -487,7 +522,22 @@ export function ComponentDefinitionEditorPage() {
             id: 'capabilities',
             label: t('tab_capabilities'),
             count: draft.capabilities?.length ?? 0,
-            render: () => <CapabilitiesView cd={draft} readOnlyNote />,
+            render: () => (
+              <CapabilitiesEditor
+                capabilities={draft.capabilities ?? []}
+                components={componentOptions}
+                onAdd={(c) => patchCapabilities((list) => [...list, c])}
+                onChange={patchCapability}
+                onRemove={(uuid) => patchCapabilities((list) => list.filter((c) => c.uuid !== uuid))}
+                renderImplementations={(capability) => (
+                  <ControlImplementationsEditor
+                    value={capability}
+                    onChange={(next) => patchCapability(capability.uuid, (c) => Object.assign(c, next))}
+                    {...implementationsContext}
+                  />
+                )}
+              />
+            ),
           },
         ]}
       />

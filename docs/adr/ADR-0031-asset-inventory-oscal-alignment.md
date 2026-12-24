@@ -1,6 +1,7 @@
 # ADR-0031: Asset Inventory Data Structure — OSCAL Alignment & Inventory-Item Generation
 
 - **Status:** Approved
+  — amended by ADR-0091 (relations of assets)
 - **Date:** 2026-07-09
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0031 (references ADR-0003, ADR-0004, ADR-0007, ADR-0017, ADR-0023, ADR-0026, ADR-0027)
@@ -167,6 +168,6 @@ but a gap if a future ticket wants richer SSP generation.
   `usnistgov/OSCAL`), `shared-constraints/allowed-values-property-name-asset-type-values.ent`.
 - Implementation: `src/models/{asset,ssp}.ts`, `src/data/db.ts`, `src/features/bootstrap/
   {planBuilders,generateNist,generateBsi,applyPlans}.ts`, `src/features/ssps/SspDetailPage.tsx`,
-  `src/features/assets/{AssetsListPage.tsx,store.ts}`, `tests/data/golden/recplast/`.
+  `src/features/assets/{AssetsListPage.tsx,store.ts}`, `tests/data/golden/community-institute/`.
 - Tests: `tests/models/asset.test.ts`, `tests/features/{assetsStore,assetsListPage,
   bootstrapGenerate,bootstrapApplyPlans}.test.ts(x)`, `tests/app/sspDetail*.test.tsx`.

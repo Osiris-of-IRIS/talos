@@ -4,6 +4,7 @@
   target is now **OSCAL v1.2.3**; other 1.2.x patch versions import without a warning; library loads
   apply the same policy as uploads. Where the original text and the amendment disagree, the
   amendment wins. Schema validation + bundling implemented by **ADR-0040** (2026-11-19).
+  — amended by ADR-0088 (versions NIST never released)
 - **Date:** 2026-07-02 (amended 2026-11-16)
 - **Deciders:** Human supervisor (Q1 of technical-design clarification), engineering; amendment:
   product owner (backlog #2, PO decisions Q2 + Q3 of 2026-11-16)

@@ -3,6 +3,14 @@
 Decision IDs: ADR-0002 (deploy), ADR-0005 (library), ADR-0001 (CI). TALOS is a static site —
 "operations" means build/deploy, the library manifest, and client-side observability.
 
+## A new release
+The build writes `version.json` from `package.json`; open tabs compare it with their own version (ADR-0090). Raise the version with every
+release, or nobody is told.
+
+## A change of the companion
+Raise `version` in `tools/companion/release.json` and write the new checksum there; the failing test shows it. Users of the older one are
+then told to update (ADR-0092 §16).
+
 ## Build & deploy
 - **Dedicated `talos` GitHub repo**, GitHub Pages, Vite `base: '/talos/'`.
 - GitHub Actions (ADR-0048): `.github/workflows/ci.yml` checks every pull request and branch
@@ -14,7 +22,7 @@ Decision IDs: ADR-0002 (deploy), ADR-0005 (library), ADR-0001 (CI). TALOS is a s
 - **Runbook — "CI is red":** open the failing job; download `harness-report`, `vitest-junit` or
   `playwright-report` from the run's artifacts. The audit job never fails the run; read its log.
 - **Runbook — "the example lacks BSI documents":** the log says which one failed (`ADR-0081`, `ADR-0039`). If BSI moved or renamed
-  it, regenerate the library index; if its document-id changed, correct `src/data/examples/recplast-library-documents.json`.
+  it, regenerate the library index; if its document-id changed, correct `src/data/examples/community-institute-library-documents.json`.
 - **Recommended:** protect `main` (Settings → Branches) and require the CI jobs Static, Unit, E2E and
   Build (owner action, not configured by the workflows).
 - `404.html` = copy of `index.html` for non-hash path fallback `[ADR-0002]`.

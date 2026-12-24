@@ -1,6 +1,7 @@
 # ADR-0013: Shared Entity-Search Widget
 
 - **Status:** Approved
+  — amended by ADR-0093 (the search of the app also finds questions of the FAQ)
 - **Date:** 2026-07-02 (revised 2026-07-10: picker replacement + app-wide search)
 - **Decision IDs:** ADR-0013
 

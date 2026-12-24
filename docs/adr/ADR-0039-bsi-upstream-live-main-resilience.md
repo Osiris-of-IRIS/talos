@@ -123,9 +123,9 @@ Assets reach their category by uuid and the ancestor chain is walked by uuid; on
 `target_object_categories`. uuid matching of controls is therefore not possible with upstream data.
 Mitigations: comma-joined tags are split, titles are compared trimmed + NFC-normalised, and
 BSI-style bootstrap warns (and logs) when catalog tags name categories absent from the live
-hierarchy (e.g. a workspace catalog adopted before a rename). The golden recplast mapping moves
+hierarchy (e.g. a workspace catalog adopted before a rename). The golden community-institute mapping moves
 `client-pc` from "Mobile Endgeräte" to its parent "IT-Systeme" (justification in
-`tests/data/golden/recplast/README.md`; TEST-TOC-05).
+`tests/data/golden/community-institute/README.md`; TEST-TOC-05).
 
 ## Alternatives considered
 
@@ -160,7 +160,7 @@ hierarchy (e.g. a workspace catalog adopted before a rename). The golden recplas
 
 ## Product-owner decisions on review (2026-11-16)
 
-- **Golden data:** accepted — `client-pc` in `tests/data/golden/recplast/mappings.csv` maps to
+- **Golden data:** accepted — `client-pc` in `tests/data/golden/community-institute/mappings.csv` maps to
   "IT-Systeme" (`427da6dd`) now that BSI's `837781a4` is "Mobile Endgeräte" (no stationary
   end-device category upstream).
 - **Library cache freshness:** approved as follow-up — revalidate cached library files against

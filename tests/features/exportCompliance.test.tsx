@@ -164,6 +164,8 @@ describe('single-artifact export', () => {
     await user.click(screen.getByTestId('download-artifact'));
 
     const dialog = await screen.findByTestId('export-dialog');
+    // The answer opens beside it: what is typed or open here stays (ADR-0093).
+    expect(within(dialog).getByTestId('faq-hint-compliance')).toHaveAttribute('target', '_blank');
     const items = within(dialog).getAllByTestId('compliance-issue');
     expect(items.map((li) => li.textContent)).toEqual([
       'System characteristics › System name: Must not be empty.',

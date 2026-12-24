@@ -67,13 +67,15 @@ describe('loading it', () => {
     freshDatabase();
     const environment = readEnvironmentZip(bytes);
     expect(environment.library).toEqual([expect.objectContaining(POLICY)]);
-    expect(await storeEnvironment(environment)).toEqual({ added: 21, kept: 0, failed: [], assets: 1, groups: 1 });
+    expect(await storeEnvironment(environment)).toEqual({ added: 21, kept: 0, failed: [], assets: 1, groups: 11 });
 
     const ssps = await ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').getAll();
     const profiles = await ArtifactRepository.forType('profile').getAll();
     expect(ssps).toHaveLength(6);
     for (const { artifact } of ssps) expect(findReferenced({ href: artifact.importProfile.href, backMatter: artifact.backMatter }, profiles)).toBeDefined();
-    expect(await getAllSspGroups()).toEqual([{ uuid: 'g1', title: 'Bonn' }]);
+    const groups = await getAllSspGroups();
+    expect(groups).toHaveLength(11); // one of its own, ten of the example (ADR-0087)
+    expect(groups).toContainEqual({ uuid: 'g1', title: 'Bonn' });
   });
 
   it('adds nothing twice and leaves what was changed since alone', async () => {
