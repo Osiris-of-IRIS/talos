@@ -83,6 +83,13 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 - [x] **Claude Code found TALOS in one folder only (S).** **Done** (ADR-0092 §18, v0.51.0, companion 1.0.1). TEST-AUTO-01.
 - [x] **Where to check what an AI proposes (M).** **Done** (ADR-0092 §17, v0.51.0): requirement, preview, FAQ, and the AI names the place. TEST-AUTO-05.
 
+**Follow-ups from v0.53.0** (ADR-0097, ADR-0035; accepted 2026-12-24, PO):
+
+- [ ] **The dashboard on phones (S).** The table of `StandardsTile.tsx` is wider than the screen, so the whole page is. Use `<StackableTable>` (ADR-0079).
+- [ ] **Filter the controls of an SSP by threat (S–M).** Shows what that system still lacks; Risk Coverage could link there as well.
+- [ ] **Build the tooltip of a control only when it is shown (S–M).** Every row of a long list builds it in advance. Changes tests of ADR-0016 that expect it.
+- [ ] **Prerequisites and exclude lists (S).** Say when an excluded control is required by one that stays (ADR-0097 §11 leaves this out).
+
 **Follow-ups from v0.52.0** (ADR-0097; accepted 2026-12-24, PO; in this order):
 
 - [x] **Filter by BSI's attributes on the catalog and profile read pages (S).** **Done** (ADR-0097 §10, v0.53.0): a catalog keeps it in its address. TEST-ATTR-03.
