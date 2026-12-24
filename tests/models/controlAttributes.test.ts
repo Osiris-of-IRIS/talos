@@ -5,10 +5,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   NO_ATTRIBUTE_FILTER,
+  attributeFilterFrom,
   attributeOptions,
   attributeValues,
   commonSecurityLevel,
   filterByAttributes,
+  withAttributeFilter,
   type AttributeFilter,
 } from '@/models/controlAttributes';
 import type { Control } from '@/models/control';
@@ -108,4 +110,26 @@ describe('commonSecurityLevel', () => {
     ['another level is in the selection', filter({ securityLevel: ['normal-SdT'] }), controls],
     ['nothing is selected', filter({ securityLevel: ['normal-SdT'] }), []],
   ])('is not said when %s', (_, f, selection) => expect(commonSecurityLevel(f, selection)).toBeUndefined());
+});
+
+describe('in the address (ADR-0097 §10)', () => {
+  const filter = { chosen: { threats: ['G 0.18', 'G 0.19'], securityLevel: ['erhöht'] }, includeUnassigned: true };
+
+  it('is written and read back, and leaves other parameters alone', () => {
+    const params = withAttributeFilter(new URLSearchParams('tab=controls'), filter);
+    expect(params.get('tab')).toBe('controls');
+    expect(attributeFilterFrom(new URLSearchParams(params.toString()))).toEqual(filter);
+  });
+
+  it('is gone from the address once nothing is chosen', () => {
+    const params = withAttributeFilter(new URLSearchParams('tab=controls'), filter);
+    expect(withAttributeFilter(params, NO_ATTRIBUTE_FILTER).toString()).toBe('tab=controls');
+  });
+
+  it('ignores empty and repeated values', () => {
+    expect(attributeFilterFrom(new URLSearchParams('threats=&threats=G+0.18&threats=G+0.18&x=1'))).toEqual({
+      chosen: { threats: ['G 0.18'] },
+      includeUnassigned: false,
+    });
+  });
 });

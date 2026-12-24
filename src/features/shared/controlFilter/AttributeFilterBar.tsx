@@ -6,6 +6,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { loadThreatCatalog } from '@/data/threatCatalogLoader';
 import type { Control } from '@/models/control';
 import {
+  CONTROL_ATTRIBUTES,
   NO_ATTRIBUTE_FILTER,
   activeAttributes,
   attributeOptions,
@@ -33,6 +34,9 @@ const VALUE_LABELS: Partial<Record<ControlAttribute, Record<string, string>>> = 
   authenticity: GOAL_LABELS,
 };
 
+/** So many chosen threats are named on the button, more are counted. */
+const NAMED_THREATS = 2;
+
 interface Props {
   /** The controls that can be chosen, before any filter. */
   entries: readonly [string, Control][];
@@ -48,10 +52,12 @@ export function AttributeFilterBar({ entries, filter, onChange, result }: Props)
   const [open, setOpen] = useState(false);
   const { titles, load } = useThreatTitles();
   const options = useMemo(() => attributeOptions(entries), [entries]);
-  if (options.size === 0) return null;
-
   const active = activeAttributes(filter);
-  const others = [...options.keys()].filter((attribute) => attribute !== 'securityLevel' && attribute !== 'threats');
+  // An attribute the filter uses is offered even if no control has it: an address can ask for anything.
+  const offered = CONTROL_ATTRIBUTES.filter((attribute) => options.has(attribute) || active.includes(attribute));
+  if (offered.length === 0) return null;
+
+  const others = offered.filter((attribute) => attribute !== 'securityLevel' && attribute !== 'threats');
   const othersInUse = others.filter((attribute) => active.includes(attribute)).length;
   const count = (n: number) => (n > 0 ? ` (${n})` : '');
 
@@ -60,14 +66,21 @@ export function AttributeFilterBar({ entries, filter, onChange, result }: Props)
     if (key) return t(key);
     return attribute === 'threats' ? [value, titles.get(value)].filter(Boolean).join(' ') : value;
   };
-  const choices = (attribute: ControlAttribute) => (
-    <Choices
-      options={options.get(attribute) ?? []}
-      chosen={filter.chosen[attribute] ?? []}
-      label={(value) => label(attribute, value)}
-      onChange={(values) => onChange({ ...filter, chosen: { ...filter.chosen, [attribute]: values } })}
-    />
-  );
+  const choices = (attribute: ControlAttribute) => {
+    const known = options.get(attribute) ?? [];
+    const chosen = filter.chosen[attribute] ?? [];
+    const unknown = chosen.filter((value) => !known.some((o) => o.value === value)).map((value) => ({ value, count: 0 }));
+    return (
+      <Choices
+        options={[...known, ...unknown]}
+        chosen={chosen}
+        label={(value) => label(attribute, value)}
+        onChange={(values) => onChange({ ...filter, chosen: { ...filter.chosen, [attribute]: values } })}
+      />
+    );
+  };
+  const threats = filter.chosen.threats ?? [];
+  const threatsInUse = threats.length > NAMED_THREATS ? count(threats.length) : threats.length > 0 ? `: ${threats.join(', ')}` : '';
   const group = (attribute: ControlAttribute) => (
     <div key={attribute} role="group" aria-label={t(`attribute_${attribute}`)} className="attribute-group" data-testid={`attribute-${attribute}`}>
       <strong>{t(`attribute_${attribute}`)}</strong>
@@ -78,9 +91,9 @@ export function AttributeFilterBar({ entries, filter, onChange, result }: Props)
   return (
     <div className="attribute-filter" role="group" aria-label={t('attribute_filter_label')} data-testid="attribute-filter">
       <div className="attribute-filter-row">
-        {options.has('securityLevel') && group('securityLevel')}
-        {options.has('threats') && (
-          <Popover name="attribute-threats" label={`${t('attribute_threats')}${count(filter.chosen.threats?.length ?? 0)}`}>
+        {offered.includes('securityLevel') && group('securityLevel')}
+        {offered.includes('threats') && (
+          <Popover name="attribute-threats" label={`${t('attribute_threats')}${threatsInUse}`}>
             {() => (
               <OnOpen run={load}>
                 <div role="group" aria-label={t('attribute_threats')}>{choices('threats')}</div>

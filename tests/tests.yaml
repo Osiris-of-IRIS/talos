@@ -559,8 +559,17 @@ suites:
     feature: CTRL-001
     adr_refs: [ADR-0001, ADR-0097, ADR-0032, ADR-0039, ADR-0088]
 
+  - id: TEST-ATTR-03
+    title: "Attribute filter on the catalog and profile read pages: with the search, in the address, over all imports, unknown threats and ids"
+    file: tests/features/attributeFilterPages.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: CTRL-001
+    adr_refs: [ADR-0001, ADR-0097, ADR-0038, ADR-0047]
+
   - id: TEST-ATTR-E2E-01
-    title: "E2E: filter by level and threat, select what is shown, save the profile; the filter fits a phone"
+    title: "E2E: filter by level and threat, select what is shown, save the profile; the filter on the read pages and on a phone"
     file: tests/e2e/attributeFilter.spec.ts
     type: e2e
     runner: playwright

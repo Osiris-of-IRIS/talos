@@ -2,8 +2,8 @@
 
 - **Status:** Approved
 - **Date:** 2026-12-24
-- **Deciders:** Product owner (ticket #13, answers Q1–Q6 of 2026-12-24, decision of 2026-11-16), engineering (marked)
-- **Amends:** ADR-0032 §3, §4 (checklist and target-object picker), ADR-0035 (threats are read in one place)
+- **Deciders:** Product owner (ticket #13, answers Q1–Q6 of 2026-12-24, decision of 2026-11-16; v0.53.0: plan approved 2026-12-24), engineering (marked)
+- **Amends:** ADR-0032 §3, §4 (checklist and target-object picker), ADR-0035 (threats are read in one place), ADR-0038 (filter of the read pages)
 - **Decision IDs:** ADR-0097 (references ADR-0039, ADR-0055, ADR-0057, ADR-0082, ADR-0086, ADR-0088)
 
 ## Context
@@ -29,6 +29,9 @@ level meant 784 clicks. BSI's user catalog (1014 controls, 2026-12-24) has a sec
    controls" of a plan have it as well.
 8. *(engineering)* **Names of threats** load when the list of threats is opened first. Without them TALOS shows the ids and says why (ADR-0039).
 9. *(engineering)* Protection goals offer 1 ("contributes") and 2 ("central"), not 0 ("no effect"). BSI calls them legacy data.
+10. **The read pages of catalogs (tab "Controls") and profiles have the filter as well** (v0.53.0, PO). A catalog keeps it in its address
+    (`?tab=controls&threats=G+0.18`), so a page can link to it. A value the catalog does not have is offered with 0, never ignored. An
+    id a profile's source does not know counts as a control without a value.
 
 ## Alternatives considered
 
@@ -41,4 +44,4 @@ level meant 784 clicks. BSI's user catalog (1014 controls, 2026-12-24) has a sec
 version dialog names them (ADR-0055).
 
 ## Tests
-TEST-ATTR-01 (reading, filter, 1,000 controls), TEST-ATTR-02 (checklist, target objects, assistant), TEST-ATTR-E2E-01.
+TEST-ATTR-01 (reading, filter, 1,000 controls), TEST-ATTR-02 (checklist, target objects, assistant), TEST-ATTR-03 (read pages), TEST-ATTR-E2E-01.

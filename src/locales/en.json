@@ -379,6 +379,7 @@
   "attribute_goal_contributes": "contributes",
   "attribute_goal_central": "central",
   "control_checklist_empty": "No {@controls} match this filter.",
+  "controls_shown": "{count} of {total} {@controls} shown",
   "profile_assistant_link": "@common_profile_creation_assistant",
   "profile_assistant_heading": "@common_profile_creation_assistant",
   "profile_assistant_intro": "A {@profile} is the selection of {@controls} for a system or solution. Pick a source, choose what to include, and tailor it in the new {@profile}.",

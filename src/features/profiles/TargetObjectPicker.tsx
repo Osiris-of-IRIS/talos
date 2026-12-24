@@ -15,7 +15,7 @@ import { uniqueCatalogControlEntries } from '@/data/catalogResolution';
 import { activeControlEntries } from '@/models/controlDiff';
 import { controlHasTag } from '@/models/controlTags';
 import { NO_ATTRIBUTE_FILTER, filterByAttributes, type AttributeFilter, type AttributeFilterResult } from '@/models/controlAttributes';
-import { AttributeFilterBar } from './AttributeFilterBar';
+import { AttributeFilterBar } from '@/features/shared/controlFilter/AttributeFilterBar';
 import { colorForCategory, ROOT_CATEGORY_COLORS } from './targetObjectColors';
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';

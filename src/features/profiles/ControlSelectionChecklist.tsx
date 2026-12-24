@@ -15,7 +15,7 @@ import { NO_ATTRIBUTE_FILTER, filterByAttributes, type AttributeFilter } from '@
 import { useI18n } from '@/shared/i18n';
 import type { Control } from '@/models/control';
 import { Field } from '@/shared/form/Field';
-import { AttributeFilterBar } from './AttributeFilterBar';
+import { AttributeFilterBar } from '@/features/shared/controlFilter/AttributeFilterBar';
 import './controlSelectionChecklist.css';
 
 interface Props {

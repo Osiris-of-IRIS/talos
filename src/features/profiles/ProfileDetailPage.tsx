@@ -1,8 +1,9 @@
 // Profile read page (ADR-0047 §1/§6): Metadata · Imports · Groups · Modify · Back-Matter.
 // An unresolved import offers "Resolve…" (ADR-0054 §2); the choice is saved into the profile.
-// Decision IDs: ADR-0003, ADR-0009, ADR-0032, ADR-0038, ADR-0047, ADR-0054 (feature CTRL-001).
+// Decision IDs: ADR-0003, ADR-0009, ADR-0032, ADR-0038, ADR-0047, ADR-0054, ADR-0097 (feature CTRL-001).
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { AttributeFilterBar } from '@/features/shared/controlFilter/AttributeFilterBar';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
 import { ControlRef } from '@/features/shared/ControlRef';
 import { useWorkspaceCatalogs } from '@/features/shared/useWorkspaceCatalogs';
@@ -18,12 +19,14 @@ import {
   wouldCreateProfileCycle,
 } from '@/data/profileImportResolution';
 import { useInputGate } from '@/features/shared/compliance/useInputGate';
+import { NO_ATTRIBUTE_FILTER, filterByAttributes } from '@/models/controlAttributes';
+import type { Control } from '@/models/control';
 import { controlMatchesSearch } from '@/models/controlDisplay';
 import { uniqueCatalogControlEntries } from '@/data/catalogResolution';
 import { StarchartLink } from '@/features/starchart/StarchartLink';
 import { useI18n } from '@/shared/i18n';
 import type { StoredArtifact } from '@/data/db';
-import type { Profile } from '@/models/profile';
+import type { Profile, ProfileImport } from '@/models/profile';
 import type { Catalog } from '@/models/catalog';
 import { ResolveReferenceButton } from '@/features/shared/references/ResolveReferenceButton';
 import { saveResolvedReference, type ReferenceBinder } from '@/features/shared/references/binding';
@@ -44,12 +47,54 @@ interface ImportsProps {
   profileUuid: string;
 }
 
+/** The controls an import takes over and leaves out, from a catalog or, recursively, a profile (T-206). An unknown id stays in the
+ * list as a control nothing is known about, so the filter counts it among those without a value. */
+function controlListsOf(
+  imp: ProfileImport,
+  profile: Profile,
+  catalogs: StoredArtifact<Catalog>[],
+  profiles: StoredArtifact<Profile>[],
+): { sourceControlsById: Map<string, Control>; included: [string, Control][]; excluded: [string, Control][] } {
+  const { controlsById, sourceControlsById } = resolveProfileImportControls(imp, profile, catalogs, profiles);
+  const entryOf = (id: string): [string, Control] => [id, sourceControlsById.get(id) ?? { id, title: id }];
+  return {
+    sourceControlsById,
+    included: imp.includeAll
+      ? uniqueCatalogControlEntries(controlsById)
+      : (imp.includeControls?.[0]?.withIds ?? []).map(entryOf),
+    excluded: (imp.excludeControls?.[0]?.withIds ?? []).map(entryOf),
+  };
+}
+
+function ControlList({ entries, isKnown, testId }: { entries: readonly [string, Control][]; isKnown: (id: string) => boolean; testId: string }) {
+  return entries.map(([id, control]) => (
+    <span key={id} data-testid={testId}>
+      {isKnown(id) ? (
+        <ControlDisplay control={control} full />
+      ) : (
+        <code>
+          <ControlRef reference={id} />
+        </code>
+      )}{' '}
+    </span>
+  ));
+}
+
 function ProfileImportsView({ profile, workspaceCatalogs, workspaceProfiles, baseLibraryPath, onBindImport, profileUuid }: ImportsProps) {
   // Same compliance gate as the editor's import picker (ADR-0040 G2).
   const importGate = useInputGate([...workspaceCatalogs, ...workspaceProfiles], 'profile-import');
   const { t } = useI18n();
   const [filter, setFilter] = useState('');
+  const [attributes, setAttributes] = useState(NO_ATTRIBUTE_FILTER);
   const imports = profile.imports;
+  const lists = useMemo(
+    () => imports.map((imp) => controlListsOf(imp, profile, workspaceCatalogs, workspaceProfiles)),
+    [imports, profile, workspaceCatalogs, workspaceProfiles],
+  );
+  // One filter for all imports (ADR-0038 §3): it offers what any of them has, each control once.
+  const all = useMemo(() => [...new Map(lists.flatMap((l) => [...l.included, ...l.excluded]))], [lists]);
+  const narrowed = (entries: readonly [string, Control][]) =>
+    filterByAttributes(entries.filter(([id, c]) => controlMatchesSearch(id, c, filter)), attributes);
   if (imports.length === 0) return <EmptyTab>{t('profile_imports_none')}</EmptyTab>;
   return (
     <>
@@ -63,6 +108,7 @@ function ProfileImportsView({ profile, workspaceCatalogs, workspaceProfiles, bas
           onChange={(e) => setFilter(e.target.value)}
         />
       </Field>
+      <AttributeFilterBar entries={all} filter={attributes} onChange={setAttributes} result={narrowed(all)} />
       {imports.map((imp, i) => {
         const resolved = resolveProfileImportSource(
           imp,
@@ -71,21 +117,9 @@ function ProfileImportsView({ profile, workspaceCatalogs, workspaceProfiles, bas
           workspaceProfiles,
           baseLibraryPath,
         );
-        // Resolves both catalog- and profile-sourced imports (recursively, T-206) — not just
-        // catalog sources like the old `catalogControlsByUuid`-only lookup did.
-        const importResolution = resolveProfileImportControls(
-          imp,
-          profile,
-          workspaceCatalogs,
-          workspaceProfiles,
-        );
-        const includeIds = imp.includeControls?.[0]?.withIds ?? [];
-        const excludeIds = imp.excludeControls?.[0]?.withIds ?? [];
-        // The full resolved set for an includeAll import (T-513) — previously nothing was shown
-        // here at all, only the "All controls" mode label.
-        const effectiveEntries = uniqueCatalogControlEntries(importResolution.controlsById).filter(
-          ([id, c]) => controlMatchesSearch(id, c, filter),
-        );
+        const included = narrowed(lists[i]!.included).shown;
+        const excluded = narrowed(lists[i]!.excluded).shown;
+        const isKnown = (id: string) => lists[i]!.sourceControlsById.has(id);
         return (
           <section
             key={`${imp.href}-${i}`}
@@ -133,64 +167,30 @@ function ProfileImportsView({ profile, workspaceCatalogs, workspaceProfiles, bas
               {imp.includeAll ? t('profile_imports_mode_all') : t('profile_imports_mode_by_id')}
               {imp.includeAll && (
                 <ul data-testid="profile-detail-effective-controls">
-                  {effectiveEntries.map(([id, c]) => (
+                  {included.map(([id, c]) => (
                     <li key={id} data-testid="profile-detail-include-control">
                       <ControlDisplay control={c} full />
                     </li>
                   ))}
-                  {effectiveEntries.length === 0 && (
+                  {included.length === 0 && (
                     <li data-testid="profile-detail-controls-empty">
                       {t('control_checklist_empty')}
                     </li>
                   )}
                 </ul>
               )}
-              {!imp.includeAll && includeIds.length > 0 && (
+              {!imp.includeAll && lists[i]!.included.length > 0 && (
                 <>
                   {': '}
-                  {includeIds
-                    .filter((id) =>
-                      controlMatchesSearch(id, importResolution.sourceControlsById.get(id), filter),
-                    )
-                    .map((id) => {
-                      const c = importResolution.sourceControlsById.get(id);
-                      return (
-                        <span key={id} data-testid="profile-detail-include-control">
-                          {c ? (
-                            <ControlDisplay control={c} full />
-                          ) : (
-                            <code>
-                              <ControlRef reference={id} />
-                            </code>
-                          )}{' '}
-                        </span>
-                      );
-                    })}
+                  <ControlList entries={included} isKnown={isKnown} testId="profile-detail-include-control" />
                 </>
               )}
             </div>
-            {excludeIds.length > 0 && (
+            {lists[i]!.excluded.length > 0 && (
               <div>
                 {t('profile_imports_exclude_toggle')}
                 {': '}
-                {excludeIds
-                  .filter((id) =>
-                    controlMatchesSearch(id, importResolution.sourceControlsById.get(id), filter),
-                  )
-                  .map((id) => {
-                    const c = importResolution.sourceControlsById.get(id);
-                    return (
-                      <span key={id} data-testid="profile-detail-exclude-control">
-                        {c ? (
-                          <ControlDisplay control={c} full />
-                        ) : (
-                          <code>
-                            <ControlRef reference={id} />
-                          </code>
-                        )}{' '}
-                      </span>
-                    );
-                  })}
+                <ControlList entries={excluded} isKnown={isKnown} testId="profile-detail-exclude-control" />
               </div>
             )}
           </section>

@@ -1,6 +1,6 @@
 /**
  * E2E: tailoring by BSI's attributes — filter by level and threat in the profile editor, select what is shown, save; the
- * filter fits a phone. Decision IDs: ADR-0001, ADR-0097. Covers TEST-ATTR-E2E-01.
+ * same filter on the read pages; it fits a phone. Decision IDs: ADR-0001, ADR-0097. Covers TEST-ATTR-E2E-01.
  */
 import { test, expect } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
@@ -39,6 +39,22 @@ test('selects the controls of one level and one threat', async ({ page }) => {
   await expect(page.getByTestId('profile-detail')).toBeVisible();
   await page.getByTestId('tab-imports').click();
   await expect(page.getByTestId('profile-detail-include-control')).toHaveCount(2);
+});
+
+test('narrows the catalog and the profile page too; a catalog keeps it in the address', async ({ page }) => {
+  await page.getByTestId('control-checklist-select-shown').click();
+  await page.getByTestId('save-profile').click();
+  await page.getByTestId('tab-imports').click();
+  await expect(page.getByTestId('profile-detail-include-control')).toHaveCount(5);
+  await page.getByRole('checkbox', { name: /^Normal/ }).check();
+  await expect(page.getByTestId('profile-detail-include-control')).toHaveCount(3);
+  await page.getByTestId('profile-detail-import').getByRole('link', { name: 'Catalog with BSI attributes' }).click();
+  await page.getByTestId('tab-controls').click();
+  await page.getByRole('checkbox', { name: /^Elevated/ }).check();
+  await expect(page.getByTestId('catalog-control')).toHaveCount(2);
+  await page.reload();
+  await expect(page.getByTestId('catalog-control')).toHaveCount(2);
+  await expect(page.getByRole('checkbox', { name: /^Elevated/ })).toBeChecked();
 });
 
 test('fits a phone', async ({ page }) => {
