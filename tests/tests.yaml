@@ -691,8 +691,26 @@ suites:
     feature: PLAT-004
     adr_refs: [ADR-0001, ADR-0007, ADR-0002]
 
+  - id: TEST-MSG-01
+    title: "Messages with codes: texts in both languages with the same parameters; every kind of error is worded"
+    file: tests/shared/messages.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0012, ADR-0039, ADR-0095]
+
+  - id: TEST-MSG-02
+    title: "Guard: no words in JSX or toasts, no raw error on a page"
+    file: tests/shared/noHardcodedText.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-004
+    adr_refs: [ADR-0001, ADR-0012, ADR-0095]
+
   - id: TEST-IMPORTMSG-01
-    title: "Localized (de/en) OSCAL import version warnings and version errors from structured codes; upstream errors delegated, other errors passed through"
+    title: "Localized (de/en) OSCAL import version warnings from structured codes"
     file: tests/shared/importMessages.test.ts
     type: unit
     runner: vitest
@@ -1074,6 +1092,60 @@ suites:
     status: implemented
     feature: PLAT-001
     adr_refs: [ADR-0001, ADR-0082]
+
+  - id: TEST-FIELD-03
+    title: "Guard: every hint is connected to a control or group, or is on the list of introductions"
+    file: tests/shared/unconnectedHints.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-001
+    adr_refs: [ADR-0001, ADR-0082]
+
+  - id: TEST-FIELD-E2E-01
+    title: "E2E: every visible field on every tab of the main pages has a name"
+    file: tests/e2e/leaving.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-001
+    adr_refs: [ADR-0001, ADR-0082]
+
+  - id: TEST-LEAVE-01
+    title: "Unsaved input: what the user changed, not what the page fills in; nothing after saving"
+    file: tests/shared/unsavedChanges.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-001
+    adr_refs: [ADR-0001, ADR-0096]
+
+  - id: TEST-LEAVE-02
+    title: "Leaving a page asks: links, notifications, closing the tab; not for tabs of a page or after saving; errors are passed on"
+    file: tests/app/leaveAndFocus.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-001
+    adr_refs: [ADR-0001, ADR-0002, ADR-0096]
+
+  - id: TEST-FOCUS-01
+    title: "Focus between pages: heading, the same link again, slow pages, a link that is gone, not after a click"
+    file: tests/app/keepFocus.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-001
+    adr_refs: [ADR-0001, ADR-0096]
+
+  - id: TEST-LEAVE-E2E-01
+    title: "E2E: back and reloading ask before input is lost; focus goes to the heading and back to the link"
+    file: tests/e2e/leaving.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-001
+    adr_refs: [ADR-0001, ADR-0096]
 
   - id: TEST-POLISH-E2E-01
     title: "E2E: every icon fits its square, controls of a row on one line, file field with the keyboard, sidebar as rail and as menu on a phone"
@@ -2489,7 +2561,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0047, ADR-0008]
 
   - id: TEST-CI-01
-    title: "CI workflow contract: ci.yml triggers (pull_request, non-main push, workflow_call), every gate command in its job, read-only permissions, cancel superseded runs, job timeouts, report-only audit, uploaded reports, Pages artifact on request; deploy.yml reuses ci.yml and repeats no gate step"
+    title: "CI workflow contract: ci.yml triggers (pull_request, non-main push, workflow_call), every gate command in its job, read-only permissions, cancel superseded runs, job timeouts, report-only audit, uploaded reports, Pages artifact on request; Apple silicon only when the companion has changed; deploy.yml reuses ci.yml and repeats no gate step"
     file: tests/tools/ciWorkflow.test.ts
     type: contract
     runner: vitest

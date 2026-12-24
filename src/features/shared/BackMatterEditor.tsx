@@ -1,4 +1,5 @@
 // Reusable back-matter (resources) editor. Decision IDs: ADR-0003, ADR-0015, ADR-0012.
+import { errorMessage } from '@/shared/messages';
 import { useId, useRef, useState } from 'react';
 import {
   addFileResource,
@@ -69,7 +70,7 @@ export function BackMatterEditor<T extends OscalArtifact>({
         ),
       );
     } catch (err) {
-      showToast(err instanceof Error ? err.message : String(err), 'error');
+      showToast(errorMessage(t, err), 'error');
     } finally {
       e.target.value = '';
     }

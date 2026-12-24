@@ -4,6 +4,7 @@
  * BSI-style's job). Covers TEST-BOOTSTRAP-03.
  */
 import { describe, it, expect } from 'vitest';
+import { inEnglish } from '../messageTexts';
 import { generateSingleSystem } from '@/features/bootstrap/generateSingleSystem';
 import { assetCorrelationKey, getBootstrapSource } from '@/features/bootstrap/bootstrapProvenance';
 import type { Asset, AssetType } from '@/models/asset';
@@ -142,7 +143,7 @@ describe('generateSingleSystem', () => {
       profiles: [stored('p1', p1), stored('p2', p2)],
     });
     expect(plans[0]!.controlImplementation.implementedRequirements).toEqual([]);
-    expect(warnings.some((w) => w.includes('Baseline Profile'))).toBe(true);
+    expect(warnings.map(inEnglish).some((w) => w.includes('Baseline Profile'))).toBe(true);
   });
 
   it('warns when the chosen catalog resolves to no controls', () => {
@@ -158,6 +159,6 @@ describe('generateSingleSystem', () => {
       catalogs: [],
       profiles: [],
     });
-    expect(warnings.some((w) => w.includes('Empty Catalog'))).toBe(true);
+    expect(warnings.map(inEnglish).some((w) => w.includes('Empty Catalog'))).toBe(true);
   });
 });

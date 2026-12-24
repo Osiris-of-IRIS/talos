@@ -26,6 +26,10 @@ Decision IDs: ADR-0002, ADR-0074.
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
 
+## Release 0.50.0 (ADR-0095, ADR-0096, 2026-12-24)
+- App shell 159.9 → **179.9 KB** gzip: about 17 KB for the data router, the rest for the leave dialog, the focus and new texts.
+- Unsaved input is compared only when somebody leaves a page, not while typing.
+
 ## Release 0.49.0 (2026-12-24)
 - No new dependency. Names of the ring are compared only where they would look the same; at most 24 of them.
 

@@ -120,6 +120,11 @@ h1 {
   overflow-wrap: anywhere;
 }
 
+/* A new page puts the keyboard here (ADR-0096 §3); it is no control, so it needs no frame. */
+h1[tabindex='-1']:focus {
+  outline: none;
+}
+
 h1::before {
   content: '';
   position: absolute;

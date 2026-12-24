@@ -2,7 +2,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/tokens.css';
-import { App } from './app/App';
+import { App, createAppRouter } from './app/App';
 import { renderBootError } from './app/bootError';
 import { TALOS_CONFIG, validateConfig } from './config';
 import { logger } from './shared/logger';
@@ -42,9 +42,10 @@ if (configErrors.length > 0) {
     })
     .then(
       () => {
+        const router = createAppRouter();
         createRoot(rootEl).render(
           <StrictMode>
-            <App />
+            <App router={router} />
           </StrictMode>,
         );
         keepQuietly().catch((error: unknown) => logger.warn('Workspace could not be counted', ['ADR-0094'], { error: String(error) }));

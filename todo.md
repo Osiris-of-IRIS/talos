@@ -76,8 +76,13 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 **Follow-ups from v0.42.0** (accepted 2026-12-23, PO):
 
 - [x] **Required and optional fields in the component-definition assistant (S).** **Done** (ADR-0086 §6, v0.49.0): remarks are new. TEST-CDA-01.
-- [ ] **Bootstrap warnings in the language files (S).** The generators' warnings are English only (`planBuilders.ts`, `generateBsi.ts`, `generateNist.ts`, `generateSingleSystem.ts`,
-  `informationTypes.ts`): make them codes with parameters, so that the rules of ADR-0085 cover the texts. Part of the localization sweep below.
+- [x] **Bootstrap warnings in the language files (S).** **Done** (ADR-0095, v0.50.0). TEST-MSG-01.
+
+**Follow-ups from v0.49.0** (accepted 2026-12-24, PO):
+
+- [x] **Remember the focus between pages (M).** **Done** (ADR-0096 §3, v0.50.0). TEST-FOCUS-01, TEST-LEAVE-E2E-01.
+- [x] **Warn before input is lost (S–M).** **Done** (ADR-0096 §1, v0.50.0): assistants and editors. TEST-LEAVE-01/02, TEST-LEAVE-E2E-01.
+- [x] **Guard test for unconnected hints (S).** **Done** (ADR-0082 §2, v0.50.0). TEST-FIELD-03, TEST-FIELD-E2E-01.
 
 **Order and answers** (PO, 2026-12-23): v0.43.0 (done) BSI data model (without changing the TALOS namespace of ADR-0045: BSI will relax its rule), duplicate ids and
 `oscal-version` (rest of "validator's rules"), capability editor, OSCAL alters · v0.44.0 (done) notifications (opt-in, POA&M deadlines, only while TALOS is open),
@@ -119,12 +124,7 @@ first, then a new approval (Claude Code and Codex through a local companion, Oll
   - [x] **One German wording for the assessment layer (S).** **Done** (ADR-0083, v0.40.0): Prüfplan, Prüfergebnisse, Prüfung.
   - [ ] **Searchable keyword filter in the library (S).** Add a search field to its dropdown once BSI adds more keywords (11 today, 10 of them from one document).
   - [ ] **Owner action: report to BSI (S).** References in component-definitions that name no published file (`attachment:` links, old file names, internal URLs) and outdated property names (`Keywords`, `norm`, `product`). Mappings (added 2026-12-22): the source catalogs (ISO 27001 Annex A, IT-Grundschutz 2023) are not where the files point to; the ISO file has two provenance fields OSCAL does not know (`qa-reviewed`, `qa-note`); Kernel targets use old ids; `PERF.1.1.1`, `PERF.6.1.3`, `GC.10.1` (ISO 5.7, 5.37) and `VRB.1.2` name controls that no longer exist.
-- [ ] **Localization sweep (S–M).** Move every remaining hard-coded user-facing string into `src/locales/de.json` / `en.json`, and add a harness check that fails on new ones. Known strings:
-  - the store's type-mismatch message;
-  - the `fileIo` errors (invalid JSON, missing uuid/title);
-  - the library loader's "not supported", type-mismatch and offline warnings;
-  - the bootstrap generator warnings (incl. the new ADR-0053 ones: empty category, no untagged controls, unresolved profile);
-  - (done in #3: the ADR-0019 creator problems in the metadata editor and on export are now localized.)
+- [x] **Localization sweep (S–M).** **Done** (ADR-0095, v0.50.0), with a guard. TEST-MSG-01/02.
 - [ ] **Keep SSP titles on a bootstrap re-run (S).** Accepted 2026-12-22 (PO). A re-run sets the title to the asset name (`applySspPlan`), also over a title the user chose; it should only fill an empty one.
 - [x] **"App update available" (S)** (ADR-0004 amendment, v0.27.0): notice when another tab still runs an older release.
 - [x] **App size: trim it and review the budget.** **Done** (ADR-0074, v0.30.0): shell 243 → 135 KB, landing image 7.0 MB → 344 KB, checked in CI.
@@ -168,4 +168,3 @@ first, then a new approval (Claude Code and Codex through a local companion, Oll
 | 2026-11-16 | Tailoring | `sec_level` + CIA levels first; modal verb + effort secondary | #9 |
 | 2026-11-16 | Assessment MVP | Generator + table editor | #11 |
 | 2026-11-18 | BSI 1.1.x version warning | Show on every adopt, like uploads | (implemented in #2) |
-| 2026-11-16 | Localization | All user-facing text from the central de/en files | Localization sweep |

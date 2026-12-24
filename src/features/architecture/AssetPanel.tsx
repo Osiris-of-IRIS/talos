@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { SspPosture } from '@/features/dashboard/posture';
 import { ASSET_RELATIONS, type Asset, type AssetRelation, type AssetType } from '@/models/asset';
+import { useUnsavedChanges } from '@/shared/unsavedChanges';
 import { useI18n } from '@/shared/i18n';
 import { Field } from '@/shared/form/Field';
 import { Icon } from '@/shared/icon/Icon';
@@ -129,6 +130,7 @@ function RelationsForm({ asset, architecture, onSave, onCancel }: { asset: Asset
     usedBy: node.usedBy,
   }));
   const [saving, setSaving] = useState(false);
+  useUnsavedChanges(draft);
   const others = [...architecture.nodes.values()].filter((n) => n.asset.assetId !== asset.assetId).sort((a, b) => a.asset.name.localeCompare(b.asset.name));
   const name = (id: string) => architecture.nodes.get(id)?.asset.name ?? id;
   const set = (relation: AssetRelation, ids: string[]) => setDraft((d) => ({ ...d, [relation]: ids }));

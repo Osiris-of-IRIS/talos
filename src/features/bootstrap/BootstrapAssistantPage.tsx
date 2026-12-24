@@ -1,8 +1,11 @@
 // SSP Bootstrap Assistant: generate/update SSPs from an uploaded asset list, each importing a baseline
 // profile; a re-run asks whether to update or recreate. Decision IDs: ADR-0026, ADR-0053, ADR-0006.
-import { useCallback, useEffect, useState, useRef } from 'react';
+import type { AppMessage } from '@/models/appMessage';
+import { errorMessage, messageText } from '@/shared/messages';
+import { useCallback, useEffect, useId, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { OscalNote } from '@/shared/OscalNote';
+import { useUnsavedChanges } from '@/shared/unsavedChanges';
 import { useI18n } from '@/shared/i18n';
 import { Modal } from '@/shared/Modal';
 import { useToast } from '@/shared/toast';
@@ -10,7 +13,7 @@ import { useAssetsStore } from '@/features/assets/store';
 import { useCatalogsStore } from '@/features/catalogs/store';
 import { useWorkspaceProfiles } from '@/features/shared/useWorkspaceProfiles';
 import { loadTargetObjectCategories } from '@/data/targetObjectCategoryLoader';
-import { upstreamErrorMessage, upstreamWarningMessage } from '@/shared/upstreamMessages';
+import { upstreamWarningMessage } from '@/shared/upstreamMessages';
 import type { TargetObjectCategory } from '@/models/targetObjectCategory';
 import { generateNist, type GenerateResult } from './generateNist';
 import { generateBsi } from './generateBsi';
@@ -35,6 +38,7 @@ type CategoryState =
 
 export function BootstrapAssistantPage() {
   const { t } = useI18n();
+  const hints = useId();
   // `t` is not memoized (I18nProvider): read it via a ref so the one-shot namespace load
   // effect below does not re-fire on every render (ADR-0039 localized upstream errors).
   const tRef = useRef(t);
@@ -54,8 +58,10 @@ export function BootstrapAssistantPage() {
   const [singleSourceUuid, setSingleSourceUuid] = useState('');
   // Comma-separated information types for assets without any (ADR-0056); not a setting: per run.
   const [defaultInformationTypes, setDefaultInformationTypes] = useState('');
+  // The choices are two or three clicks; only what was typed is worth a question.
+  const saved = useUnsavedChanges(defaultInformationTypes);
   const [generating, setGenerating] = useState(false);
-  const [warnings, setWarnings] = useState<string[]>([]);
+  const [warnings, setWarnings] = useState<AppMessage[]>([]);
   const [result, setResult] = useState<ApplyResult | null>(null);
   // A generated result waiting for the re-run answer (update / recreate / cancel, ADR-0053 §3).
   const [pending, setPending] = useState<{ generated: GenerateResult; existing: number } | null>(
@@ -98,7 +104,7 @@ export function BootstrapAssistantPage() {
       .catch((e: unknown) => {
         if (!mounted.current) return;
         setCategoryState({ status: 'error', error: e });
-        showToast(upstreamErrorMessage(tRef.current, e), 'error');
+        showToast(errorMessage(tRef.current, e), 'error');
       });
   }, [showToast]);
 
@@ -157,8 +163,9 @@ export function BootstrapAssistantPage() {
     setGenerating(true);
     try {
       setResult(await applyBootstrapPlans(generated.plans, { profiles: generated.profiles, mode }));
+      saved();
     } catch (e) {
-      showToast(e instanceof Error ? e.message : String(e), 'error');
+      showToast(errorMessage(t, e), 'error');
     } finally {
       setGenerating(false);
     }
@@ -174,7 +181,7 @@ export function BootstrapAssistantPage() {
       generated = generate();
       if (generated) existing = await countExistingBootstrapSsps(generated.plans);
     } catch (e) {
-      showToast(e instanceof Error ? e.message : String(e), 'error');
+      showToast(errorMessage(t, e), 'error');
       generated = undefined;
     } finally {
       setGenerating(false);
@@ -242,11 +249,12 @@ export function BootstrapAssistantPage() {
                 checked={methodology === 'nist'}
                 onChange={() => setMethodology('nist')}
                 data-testid="bootstrap-methodology-nist"
+                aria-describedby={`${hints}-nist`}
               />{' '}
               {t('bootstrap_methodology_nist_label')}
             </label>
             <p>
-              <small>{t('bootstrap_methodology_nist_hint')}</small>
+              <small id={`${hints}-nist`}>{t('bootstrap_methodology_nist_hint')}</small>
             </p>
             <label>
               <input
@@ -256,11 +264,12 @@ export function BootstrapAssistantPage() {
                 checked={methodology === 'bsi'}
                 onChange={() => setMethodology('bsi')}
                 data-testid="bootstrap-methodology-bsi"
+                aria-describedby={`${hints}-bsi`}
               />{' '}
               {t('bootstrap_methodology_bsi_label')}
             </label>
             <p>
-              <small>{t('bootstrap_methodology_bsi_hint')}</small>
+              <small id={`${hints}-bsi`}>{t('bootstrap_methodology_bsi_hint')}</small>
             </p>
             <label>
               <input
@@ -270,11 +279,12 @@ export function BootstrapAssistantPage() {
                 checked={methodology === 'single-system'}
                 onChange={() => setMethodology('single-system')}
                 data-testid="bootstrap-methodology-single-system"
+                aria-describedby={`${hints}-single`}
               />{' '}
               {t('bootstrap_methodology_single_label')}
             </label>
             <p>
-              <small>{t('bootstrap_methodology_single_hint')}</small>
+              <small id={`${hints}-single`}>{t('bootstrap_methodology_single_hint')}</small>
             </p>
           </fieldset>
 
@@ -388,7 +398,7 @@ export function BootstrapAssistantPage() {
           )}
           {needsCategories && categoryState.status === 'error' && (
             <p data-testid="bootstrap-categories-error" role="alert">
-              <Icon name="warning" /> {upstreamErrorMessage(t, categoryState.error)}{' '}
+              <Icon name="warning" /> {errorMessage(t, categoryState.error)}{' '}
               <button
                 type="button"
                 onClick={loadCategories}
@@ -422,8 +432,8 @@ export function BootstrapAssistantPage() {
             <div data-testid="bootstrap-warnings">
               <strong>{t('bootstrap_warnings_heading')}</strong>
               <ul>
-                {warnings.map((w) => (
-                  <li key={w}><Icon name="warning" /> {w}</li>
+                {warnings.map((w) => messageText(t, w)).map((text) => (
+                  <li key={text}><Icon name="warning" /> {text}</li>
                 ))}
               </ul>
             </div>
@@ -441,20 +451,22 @@ export function BootstrapAssistantPage() {
                   type="button"
                   onClick={() => pending && void apply(pending.generated, 'update')}
                   data-testid="bootstrap-rerun-update"
+                  aria-describedby={`${hints}-update`}
                 >
                   {t('bootstrap_rerun_update')}
                 </button>{' '}
-                <small>{t('bootstrap_rerun_update_hint')}</small>
+                <small id={`${hints}-update`}>{t('bootstrap_rerun_update_hint')}</small>
               </p>
               <p>
                 <button
                   type="button"
                   onClick={() => pending && void apply(pending.generated, 'recreate')}
                   data-testid="bootstrap-rerun-recreate"
+                  aria-describedby={`${hints}-recreate`}
                 >
                   {t('bootstrap_rerun_recreate')}
                 </button>{' '}
-                <small>{t('bootstrap_rerun_recreate_hint')}</small>
+                <small id={`${hints}-recreate`}>{t('bootstrap_rerun_recreate_hint')}</small>
               </p>
               <p>
                 <button

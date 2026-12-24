@@ -11,6 +11,7 @@
  *
  * Decision IDs: ADR-0005, ADR-0039, ADR-0002, ADR-0003, ADR-0004, ADR-0043.
  */
+import { UserError } from '@/models/appMessage';
 import { getDb, type LibraryCacheEntry } from './db';
 import { importWithIdentity, type IdentityImportResult, type IdentityResolver } from './identityImport';
 import {
@@ -66,7 +67,9 @@ async function putCached(entry: LibraryCacheEntry): Promise<void> {
 function parseAndCheck(entry: LibraryManifestEntry, document: unknown) {
   const { type, artifact } = parseOscalDocument(document);
   if (OSCAL_WRAPPER_KEYS[type] !== entry.artifactType) {
-    throw new Error(
+    throw new UserError(
+      'library-type-wrong',
+      { path: entry.path, got: OSCAL_WRAPPER_KEYS[type], expected: entry.artifactType },
       `Library file ${entry.path} is a ${OSCAL_WRAPPER_KEYS[type]}, expected ${entry.artifactType}.`,
     );
   }
@@ -95,7 +98,7 @@ async function loadLibraryArtifactBody(
 ): Promise<Omit<LoadedLibraryArtifact, 'versionWarnings'>> {
   const now = deps.now ?? (() => new Date().toISOString());
   if (!isAdoptableLibraryEntry(entry)) {
-    throw new Error(`TALOS does not support "${entry.artifactType}" library files yet.`);
+    throw new UserError('library-type-unsupported', { type: entry.artifactType }, `TALOS does not support "${entry.artifactType}" library files yet.`);
   }
   const cached = await getCached(entry.path);
   if (cached && cached.sha === entry.sha) {

@@ -3,7 +3,7 @@
  * return a structured `UpstreamProblem`; every UI surface formats it here so a moved file reads the
  * same everywhere: what failed, why (moved upstream vs. unreachable), the URL, and what helps.
  */
-import { UpstreamLoadError, type UpstreamProblem } from '@/data/upstreamFetch';
+import type { UpstreamProblem } from '@/data/upstreamFetch';
 import type { TranslateParams } from './i18n';
 
 type T = (key: string, params?: TranslateParams) => string;
@@ -46,17 +46,6 @@ export function formatUpstreamProblem(
   return t(moved ? 'upstream_error_moved' : 'upstream_error_unreachable', params);
 }
 
-/** Toast text for any error a loader threw: localized for upstream failures, raw message otherwise. */
-export function upstreamErrorMessage(t: T, err: unknown): string {
-  if (err instanceof UpstreamLoadError) return formatUpstreamProblem(t, err.problem, false);
-  return err instanceof Error ? err.message : String(err);
-}
-
-/** Toast text for a loader result that fell back to cache (localized when structured). */
-export function upstreamWarningMessage(
-  t: T,
-  loaded: { warning?: string; problem?: UpstreamProblem },
-): string | undefined {
-  if (loaded.problem) return formatUpstreamProblem(t, loaded.problem, true);
-  return loaded.warning;
-}
+/** Toast text for a loader result that fell back to cache. */
+export const upstreamWarningMessage = (t: T, loaded: { problem?: UpstreamProblem }): string | undefined =>
+  loaded.problem && formatUpstreamProblem(t, loaded.problem, true);

@@ -6,7 +6,7 @@ the order decisions were made.
 | ADR | Title | Status | Decision IDs |
 |-----|-------|--------|--------------|
 | [ADR-0001](adr/ADR-0001-tdd-methodology.md) | Test-Driven Development Methodology | Approved | ADR-0001 |
-| [ADR-0002](adr/ADR-0002-static-clientside-architecture.md) | Static Client-Side Architecture (React + Vite + TS, GitHub Pages) | Approved — toolchain versions updated by ADR-0049 | ADR-0002 |
+| [ADR-0002](adr/ADR-0002-static-clientside-architecture.md) | Static Client-Side Architecture (React + Vite + TS, GitHub Pages) | Approved — toolchain versions updated by ADR-0049; amended by ADR-0096 | ADR-0002 |
 | [ADR-0003](adr/ADR-0003-oscal-artifact-data-model.md) | Reusable OSCAL Artifact Data Model | Approved — validation section implemented by ADR-0040 | ADR-0003 |
 | [ADR-0004](adr/ADR-0004-clientside-persistence.md) | Client-Side Persistence (IndexedDB + File I/O) | Approved — amended 2026-12-22 by the PO (notice when two tabs run different releases) | ADR-0004 |
 | [ADR-0005](adr/ADR-0005-bsi-library-integration.md) | BSI Stand-der-Technik-Bibliothek Integration | Approved — amended by ADR-0039 (layout, manifest semantics, refresh policy, errors) and ADR-0043 (adopt once per document) | ADR-0005 |
@@ -16,7 +16,7 @@ the order decisions were made.
 | [ADR-0009](adr/ADR-0009-oscal-markdown-rendering.md) | OSCAL Markdown Rendering Strategy | Approved | ADR-0009 |
 | [ADR-0010](adr/ADR-0010-color-palette.md) | Color Palette (OSCAL layers) | Approved; amended by ADR-0080 (colours of the practices) | ADR-0010 |
 | [ADR-0011](adr/ADR-0011-ui-symbol-conventions.md) | Symbols — the Icons and Signs TALOS Uses | Approved — rewritten 2026-12-23 as the one ADR about symbols | ADR-0011 |
-| [ADR-0012](adr/ADR-0012-i18n.md) | Internationalization (de/en) | Approved — amended by ADR-0041 (language in the user settings); amended by ADR-0052 (no internal references in UI text), ADR-0074 (texts loaded per language), ADR-0083 (terms written once) | ADR-0012 |
+| [ADR-0012](adr/ADR-0012-i18n.md) | Internationalization (de/en) | Approved — amended by ADR-0041 (language in the user settings); amended by ADR-0052 (no internal references in UI text), ADR-0074 (texts loaded per language), ADR-0083 (terms written once), ADR-0095 (messages with codes) | ADR-0012 |
 | [ADR-0013](adr/ADR-0013-entity-search-widget.md) | Shared Entity-Search Widget | Approved | ADR-0013 |
 | [ADR-0014](adr/ADR-0014-import-component-definition.md) | Import-Component-Definition Composition | Approved | ADR-0014 |
 | [ADR-0015](adr/ADR-0015-back-matter-resources.md) | Back-Matter Resource Management & Embedded-File Limits | Approved | ADR-0015 |
@@ -53,7 +53,7 @@ the order decisions were made.
 | [ADR-0046](adr/ADR-0046-document-ids-and-published-versions.md) | Document-ids Matched by Identifier, RFC 9562 TALOS Ids, "Newer Version Published" | Approved — amends ADR-0043 §1/§3/§5, ADR-0039/ADR-0045 (index fields); amended by ADR-0078 (identity line) | ADR-0046 |
 | [ADR-0047](adr/ADR-0047-common-artifact-page-tabs.md) | Common Artifact Page with Tabs — Read Pages and Editors, Catalog Page, Profile Groups/Modify | Approved — amends ADR-0008, ADR-0028, ADR-0032; §6 amended by ADR-0050 (alters applied); amended by ADR-0078 (header); amended by ADR-0080 (Groups tab); amended by ADR-0084 (OSCAL explained) | ADR-0047 |
 | [ADR-0048](adr/ADR-0048-ci-checks-pull-requests.md) | CI Checks on Pull Requests and Branches, Shared with the Deploy Gate | Approved — amends ADR-0002 (deploy reuses the CI gate); amended by ADR-0049 (Dependabot), ADR-0074 (size check) | ADR-0048 |
-| [ADR-0049](adr/ADR-0049-toolchain-upgrade-dependency-hygiene.md) | Toolchain Upgrade (Vite 8, Vitest 5, React Router 7) and Dependency Hygiene | Approved — amends ADR-0002, ADR-0048; amended 2026-12-13 (React 19, ESLint 10 batch) | ADR-0049 |
+| [ADR-0049](adr/ADR-0049-toolchain-upgrade-dependency-hygiene.md) | Toolchain Upgrade (Vite 8, Vitest 5, React Router 7) and Dependency Hygiene | Approved — amends ADR-0002, ADR-0048; amended 2026-12-13 (React 19, ESLint 10 batch); amended by ADR-0096 (data router) | ADR-0049 |
 | [ADR-0050](adr/ADR-0050-apply-profile-modify-at-resolution.md) | Apply a Profile's Modify (Alters and Set-Parameters) at Resolution | Approved — amends ADR-0032 §5, ADR-0047 §6; §2 amended by ADR-0051 (constraints, guidelines) | ADR-0050 |
 | [ADR-0051](adr/ADR-0051-parameter-rendering.md) | Parameter Rendering — Full Statements, Value Precedence, Choices, Nested Params, Constraints | Approved — amends ADR-0016 §2/§3, ADR-0050 §2 | ADR-0051 |
 | [ADR-0052](adr/ADR-0052-no-internal-references-in-ui.md) | No Decision Records or Other Internal References in User-Facing Text | Approved — implemented with ADR-0083; amends ADR-0012 | ADR-0052 |
@@ -80,7 +80,7 @@ the order decisions were made.
 | [ADR-0073](adr/ADR-0073-using-mapping-collections.md) | Using Mapping Collections — Related Controls, Compliance with Other Standards (ticket #15) | Approved — amends ADR-0034, ADR-0071; amended by ADR-0075 | ADR-0073 |
 | [ADR-0074](adr/ADR-0074-size-budget.md) | Size Budget of the First Load | Approved — amends ADR-0012, ADR-0029, ADR-0048 | ADR-0074 |
 | [ADR-0075](adr/ADR-0075-starchart.md) | Starchart — Catalogs, Profiles and Mappings as a Night Sky | Approved — amends ADR-0071, ADR-0073; amended by ADR-0080 (entry points, colours of clusters) | ADR-0075 |
-| [ADR-0076](adr/ADR-0076-dashboard-ring.md) | The Guardian's Watch — a Ring of All SSPs on Top of the Dashboard | Approved — amends ADR-0034, ADR-0060; amended by ADR-0081 | ADR-0076 |
+| [ADR-0076](adr/ADR-0076-dashboard-ring.md) | The Guardian's Watch — a Ring of All SSPs on Top of the Dashboard | Approved — amends ADR-0034, ADR-0060; amended by ADR-0081, ADR-0096 | ADR-0076 |
 | [ADR-0077](adr/ADR-0077-one-list-design.md) | One Design for All Document Lists | Approved — amends ADR-0010, ADR-0027; amended by ADR-0079 (filter by SSP) | ADR-0077 |
 | [ADR-0078](adr/ADR-0078-ssp-page-state-first.md) | SSP Page — the State First | Approved — amends ADR-0011, ADR-0046, ADR-0047, ADR-0063; amended by ADR-0079 (links to the filtered lists) | ADR-0078 |
 | [ADR-0079](adr/ADR-0079-one-count-ssp-filter-stackable-tables.md) | One Count of Applicable Controls, Lists of One SSP, Tables That Fit a Phone | Approved — amends ADR-0060, ADR-0077, ADR-0078 | ADR-0079 |
@@ -99,6 +99,8 @@ the order decisions were made.
 | [ADR-0092](adr/ADR-0092-automation.md) | Automation — AI Clients and Assessment Tools through a Local Companion | Approved — amends ADR-0002, ADR-0004, ADR-0011, ADR-0041, ADR-0048, ADR-0072 | ADR-0092 |
 | [ADR-0093](adr/ADR-0093-faq.md) | Frequently Asked Questions, and Hints where They Come Up | Approved — amends ADR-0011, ADR-0013, ADR-0074 | ADR-0093 |
 | [ADR-0094](adr/ADR-0094-keep-data.md) | Asking the Browser to Keep the Workspace | Approved — amends ADR-0004 | ADR-0094 |
+| [ADR-0095](adr/ADR-0095-messages-with-codes.md) | Messages Have Codes, the Language Files Have the Words | Approved — amends ADR-0012, ADR-0026, ADR-0053, ADR-0056 | ADR-0095 |
+| [ADR-0096](adr/ADR-0096-leaving-a-page.md) | Leaving a Page — Unsaved Input and the Keyboard Focus | Approved — amends ADR-0002, ADR-0049, ADR-0076 | ADR-0096 |
 
 ## Notes
 

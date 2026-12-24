@@ -9,7 +9,8 @@ import { useLibraryStore } from './store';
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
 import { formatUpstreamProblem } from '@/shared/upstreamMessages';
-import { formatImportWarnings, importErrorMessage } from '@/shared/importMessages';
+import { formatImportWarnings } from '@/shared/importMessages';
+import { errorMessage } from '@/shared/messages';
 import { identityOutcomeToast } from '@/shared/identityMessages';
 import { useIdentityResolver } from '@/features/shared/identity/useIdentityResolver';
 import { useAnnounceBsiFindings } from '@/features/shared/bsiRules/BsiFindingsProvider';
@@ -33,15 +34,14 @@ export function useLibraryAdopt(): {
   const adoptEntry = useCallback(
     async (entry: LibraryManifestEntry) => {
       await adopt(entry, resolve);
-      const { error, errorCause, warning, warningProblem, versionWarnings, adoptedTitle, adoptedRef, identityResult } =
+      const { error, warningProblem, versionWarnings, adoptedTitle, adoptedRef, identityResult } =
         useLibraryStore.getState();
       if (error) {
-        showToast(importErrorMessage(t, errorCause ?? new Error(error)), 'error');
+        showToast(errorMessage(t, error), 'error');
         return null;
       }
       if (identityResult) void announceBsiFindings(identityResult);
       if (warningProblem) showToast(formatUpstreamProblem(t, warningProblem, true), 'warning');
-      else if (warning) showToast(warning, 'warning');
       // ADR-0007: same version policy and wording as a file upload.
       if (versionWarnings.length > 0) showToast(formatImportWarnings(t, versionWarnings), 'warning');
       if (adoptedTitle) showToast(t('library_adopted_status', { title: adoptedTitle }), 'success');

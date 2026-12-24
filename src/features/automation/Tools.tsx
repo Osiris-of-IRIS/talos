@@ -1,4 +1,5 @@
 // Results of assessment tools: from a file, or over the companion (ADR-0092). Decision IDs: ADR-0092, ADR-0058.
+import { errorDetail } from '@/shared/messages';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FileField } from '@/shared/form/FileField';
@@ -27,7 +28,7 @@ export function Tools() {
       const missing = unknown.length > 0 ? ` ${t('auto_file_unknown', { controls: unknown.slice(0, 10).join(', ') })}` : '';
       setOutcome({ ok: proposed > 0, text: t('auto_file_done', { count: proposed }) + missing });
     } catch (error) {
-      setOutcome({ ok: false, text: t('auto_file_failed', { error: error instanceof Error ? error.message : String(error) }) });
+      setOutcome({ ok: false, text: t('auto_file_failed', { error: errorDetail(t, error) }) });
     }
   }
   return (

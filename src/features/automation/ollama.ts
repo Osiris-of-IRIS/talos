@@ -1,5 +1,6 @@
 // A conversation with an Ollama on this computer, straight from the page (ADR-0092). Ollama only writes text and names
 // operations; TALOS runs them, with the same checks as for every other program. Decision IDs: ADR-0092.
+import { UserError } from '@/models/appMessage';
 import { OPERATIONS } from './operations';
 
 export const OLLAMA = 'http://localhost:11434';
@@ -42,7 +43,10 @@ export async function askOllama({ model, question, history, run, onCall, fetcher
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ model, stream: false, messages: [INSTRUCTIONS, ...messages], tools }),
     });
-    if (!response.ok) throw new Error(`Ollama answers ${response.status}: ${(await response.text()).slice(0, 300)}`);
+    if (!response.ok) {
+      const detail = (await response.text()).slice(0, 300);
+      throw new UserError('ollama-status', { status: response.status, detail }, `Ollama answers ${response.status}: ${detail}`);
+    }
     const { message } = (await response.json()) as { message: Message };
     messages.push(message);
     if (!message.tool_calls?.length) return { answer: message.content, history: messages };
@@ -55,5 +59,5 @@ export async function askOllama({ model, question, history, run, onCall, fetcher
       messages.push({ role: 'tool', tool_name: call.name, content });
     }
   }
-  throw new Error(`No answer after ${MAX_STEPS} steps.`);
+  throw new UserError('ollama-no-answer', { count: MAX_STEPS }, `No answer after ${MAX_STEPS} steps.`);
 }

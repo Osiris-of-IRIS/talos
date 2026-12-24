@@ -43,9 +43,9 @@ describe('BSI-style modeling of the shipped example (TEST-BOOTSTRAP-04)', () => 
   // upstream catalog every one of the 97 assets gets an SSP without warnings (checked on
   // 2026-12-13 against BSI main @ 685defc, the same commit as the excerpt).
   it('generates an SSP for every asset the excerpt covers plus the ISMS SSP; warns for each other asset', () => {
-    const skipped = example.assets.filter((a) => warnings.some((w) => w.includes(`"${a.assetId}"`)));
+    const skipped = example.assets.filter((a) => warnings.some((w) => w.params.id === a.assetId));
     expect(warnings).toHaveLength(skipped.length);
-    expect(warnings.every((w) => w.includes('has no control for its target-object category'))).toBe(true);
+    expect(warnings.every((w) => w.code === 'bootstrap-asset-no-control')).toBe(true);
     expect(plans).toHaveLength(example.assets.length - skipped.length + 1);
     expect(plans.filter((p) => p.correlationKey === ISMS_CORRELATION_KEY)).toHaveLength(1);
     for (const id of ['N901', 'N902', 'U001', 'C001', 'L001']) expect(skipped.map((a) => a.assetId)).not.toContain(id);

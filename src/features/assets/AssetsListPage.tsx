@@ -1,4 +1,5 @@
 // Asset-list upload + overview — the SSP-bootstrap assistant's input data. Decision IDs: ADR-0026, ADR-0027, ADR-0031, ADR-0042, ADR-0063, ADR-0079, ADR-0081.
+import { errorMessage, messageText } from '@/shared/messages';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { KeepData } from './KeepData';
@@ -44,6 +45,8 @@ export function AssetsListPage() {
   // something to replace or merge with.
   const [exampleDialogOpen, setExampleDialogOpen] = useState(false);
   const environment = useEnvironmentActions();
+  const tRef = useRef(t); // a new language does not say old messages again
+  tRef.current = t;
   const { phase, loads } = useEnvironmentStore();
   const environmentInput = useRef<HTMLInputElement>(null);
   // Cross-page deep link (ADR-0031): an SSP detail page's inventory-item links here with
@@ -59,11 +62,11 @@ export function AssetsListPage() {
   // surfaces. Both fields are freshly-created values whenever the store sets them (a new array,
   // or reset to null/[] first), so this never misses a repeated identical result.
   useEffect(() => {
-    if (error) showToast(error, 'error');
+    if (error) showToast(errorMessage(tRef.current, error), 'error');
   }, [error, showToast]);
 
   useEffect(() => {
-    if (warnings.length > 0) showToast(warnings.join(' '), 'warning');
+    if (warnings.length > 0) showToast(warnings.map((w) => messageText(tRef.current, w)).join(' '), 'warning');
   }, [warnings, showToast]);
 
   async function onUpload() {
@@ -80,7 +83,7 @@ export function AssetsListPage() {
       ]);
       await importCsvTrio(typesText, assetsText, mappingsText);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : String(err), 'error');
+      showToast(errorMessage(t, err), 'error');
     } finally {
       setFiles((f) => ({ ...f, types: null, assets: null, mappings: null }));
     }
@@ -95,7 +98,7 @@ export function AssetsListPage() {
     try {
       await importJson(await file.text());
     } catch (err) {
-      showToast(err instanceof Error ? err.message : String(err), 'error');
+      showToast(errorMessage(t, err), 'error');
     } finally {
       choose('json')(null);
     }
@@ -168,10 +171,11 @@ export function AssetsListPage() {
           onClick={onLoadExample}
           disabled={environment.busy || loading}
           data-testid="assets-load-example"
+          aria-describedby={`${hints}-example`}
         >
           <Icon name="upload" /> {t('assets_example_button')}
         </button>{' '}
-        <small>{t('assets_example_hint')}</small>
+        <small id={`${hints}-example`}>{t('assets_example_hint')}</small>
       </p>
       <EnvironmentStatus />
       {/* While they are loaded anyway, there is nothing to import. */}
@@ -205,10 +209,10 @@ export function AssetsListPage() {
         </div>
       </Modal>
 
-      <fieldset>
+      <fieldset aria-describedby={`${hints}-environment`}>
         <legend>{t('environment_legend')}</legend>
         <p>
-          <small>{t('environment_hint')}</small> <FaqHint about="data-lost" />
+          <small id={`${hints}-environment`}>{t('environment_hint')}</small> <FaqHint about="data-lost" />
         </p>
         <button type="button" data-testid="environment-save" disabled={environment.busy} onClick={() => void environment.save()}>
           <Icon name="download" /> {t('environment_save')}
@@ -241,10 +245,10 @@ export function AssetsListPage() {
         </button>
       </fieldset>
 
-      <fieldset>
+      <fieldset aria-describedby={`${hints}-json`}>
         <legend>{t('assets_upload_json_button')}</legend>
         <p>
-          <small>{t('assets_upload_json_hint')}</small>
+          <small id={`${hints}-json`}>{t('assets_upload_json_hint')}</small>
         </p>
         <FileField label={t('assets_upload_json_label')} accept=".json,application/json" file={files.json} onFile={choose('json')} disabled={environment.busy} dataTestId="assets-upload-json" />
         <button type="button" onClick={() => void onUploadJson()} data-testid="assets-upload-json-submit">

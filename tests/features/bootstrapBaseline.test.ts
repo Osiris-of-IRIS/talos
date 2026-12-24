@@ -8,6 +8,7 @@
  */
 import { uniqueCatalogControls } from '@/features/bootstrap/planBuilders';
 import { describe, it, expect } from 'vitest';
+import { inEnglish } from '../messageTexts';
 import { generateBsi } from '@/features/bootstrap/generateBsi';
 import { generateNist } from '@/features/bootstrap/generateNist';
 import { generateSingleSystem } from '@/features/bootstrap/generateSingleSystem';
@@ -170,7 +171,7 @@ describe('BSI-style baseline profiles', () => {
     expect(profiles.some((p) => p.correlationKey === categoryCorrelationKey(ENDGERAETE))).toBe(
       false,
     );
-    expect(warnings.some((w) => w.includes('C001') && w.includes('Endgeräte'))).toBe(true);
+    expect(warnings.map(inEnglish).some((w) => w.includes('C001') && w.includes('Endgeräte'))).toBe(true);
   });
 
   it('skips the ISMS SSP and profile when no control is untagged, with a warning', () => {
@@ -188,7 +189,7 @@ describe('BSI-style baseline profiles', () => {
     });
     expect(plans.map((p) => p.correlationKey)).toEqual([assetCorrelationKey('S001')]);
     expect(profiles.map((p) => p.correlationKey)).toEqual([categoryCorrelationKey(HOSTSYSTEME)]);
-    expect(warnings.some((w) => w.includes('ISMS'))).toBe(true);
+    expect(warnings.map(inEnglish).some((w) => w.includes('ISMS'))).toBe(true);
   });
 
   it('never mentions decision-record ids in generated document text (ADR-0052)', () => {
@@ -261,7 +262,7 @@ describe('NIST-style baseline profile', () => {
       catalogs: [catalogRecord],
       profiles: [empty],
     });
-    expect(warnings.some((w) => w.includes('Host baseline'))).toBe(true);
+    expect(warnings.map(inEnglish).some((w) => w.includes('Host baseline'))).toBe(true);
   });
 });
 

@@ -2,7 +2,4 @@
 import { createArtifactStore } from '@/features/shared/createArtifactStore';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
 
-export const usePoamsStore = createArtifactStore<PlanOfActionAndMilestones>(
-  'planOfActionAndMilestones',
-  'POA&M',
-);
+export const usePoamsStore = createArtifactStore<PlanOfActionAndMilestones>('planOfActionAndMilestones');

@@ -5,6 +5,7 @@
  * control the picked baseline profile resolves to (NIST style does not filter by
  * target-object-category). Every SSP imports that profile.
  */
+import type { AppMessage } from '@/models/appMessage';
 import type { Asset, AssetType } from '@/models/asset';
 import type { TargetObjectCategory } from '@/models/targetObjectCategory';
 import type { Catalog } from '@/models/catalog';
@@ -44,7 +45,7 @@ export interface GenerateResult {
   plans: BootstrapSspPlan[];
   /** Baseline profiles to create or update before the SSPs (BSI-style only, ADR-0053 §1). */
   profiles: BootstrapProfilePlan[];
-  warnings: string[];
+  warnings: AppMessage[];
 }
 
 export function generateNist(params: GenerateNistParams): GenerateResult {
@@ -55,16 +56,14 @@ export function generateNist(params: GenerateNistParams): GenerateResult {
   const resolution = resolveProfileControlIds(profile.artifact, catalogs, profiles);
   const withdrawn = new Set(resolution.withdrawnIds);
   const controlIds = resolution.controlIds.filter((id) => !withdrawn.has(id));
-  const warnings: string[] = withdrawnControlsWarning(`Profile "${title}"`, withdrawn.size);
+  const warnings = withdrawnControlsWarning('profile', title, withdrawn.size);
   const infoTypes = resolveInformationTypes(assets, params.defaultInformationTypes);
 
   if (resolution.hasUnresolvedAll) {
-    warnings.push(
-      `Profile "${title}" has an import that could not be fully resolved (a missing catalog or profile, or a cycle); some controls may be missing.`,
-    );
+    warnings.push({ code: 'bootstrap-profile-unresolved', params: { title } });
   }
   if (controlIds.length === 0) {
-    warnings.push(`Profile "${title}" resolves to no controls.`);
+    warnings.push({ code: 'bootstrap-profile-empty', params: { title } });
   }
 
   const plans: BootstrapSspPlan[] = [];

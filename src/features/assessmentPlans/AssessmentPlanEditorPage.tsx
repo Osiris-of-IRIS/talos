@@ -3,6 +3,7 @@
 // assistant. Decision IDs: ADR-0057, ADR-0068, ADR-0047, ADR-0040.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useUnsavedChanges } from '@/shared/unsavedChanges';
 import { useI18n } from '@/shared/i18n';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import type { Part } from '@/models/control';
@@ -31,6 +32,7 @@ export function AssessmentPlanEditorPage() {
   const { record } = useArtifactRecord<AssessmentPlan>('assessmentPlan', uuid);
   const [draft, setDraft] = useState<AssessmentPlan | null>(null);
   const [saving, setSaving] = useState(false);
+  const saved = useUnsavedChanges(draft);
   const index = useCatalogIndex();
   const draftCompliance = useDraftCompliance('assessmentPlan', draft);
   const rows = useMemo(() => (draft ? assessmentRowsOf(draft) : []), [draft]);
@@ -70,6 +72,7 @@ export function AssessmentPlanEditorPage() {
         toSave.uuid,
         toSave,
       );
+      saved();
       navigate(`/assessment-plans/${toSave.uuid}`);
     } finally {
       setSaving(false);

@@ -2,6 +2,7 @@
 // Decision IDs: ADR-0059, ADR-0047, ADR-0040.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useUnsavedChanges } from '@/shared/unsavedChanges';
 import { useI18n } from '@/shared/i18n';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
@@ -31,6 +32,7 @@ export function PoamEditorPage() {
   );
   const [draft, setDraft] = useState<PlanOfActionAndMilestones | null>(null);
   const [saving, setSaving] = useState(false);
+  const saved = useUnsavedChanges(draft);
   const index = useCatalogIndex();
   const { factsOf } = usePoamFacts();
   const draftCompliance = useDraftCompliance('planOfActionAndMilestones', draft);
@@ -67,6 +69,7 @@ export function PoamEditorPage() {
       await ArtifactRepository.forType<PlanOfActionAndMilestones>(
         'planOfActionAndMilestones',
       ).update(toSave.uuid, toSave);
+      saved();
       navigate(`/poams/${toSave.uuid}`);
     } finally {
       setSaving(false);

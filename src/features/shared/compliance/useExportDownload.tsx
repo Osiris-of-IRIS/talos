@@ -11,6 +11,7 @@
  * written, so what is checked is what is downloaded; the stored record is unchanged.
  * Decision IDs: ADR-0040, ADR-0019, ADR-0027, ADR-0054, ADR-0012.
  */
+import { errorMessage } from '@/shared/messages';
 import { useState, type ReactNode } from 'react';
 import { useToast } from '@/shared/toast';
 import { useI18n } from '@/shared/i18n';
@@ -60,7 +61,7 @@ export function useExportDownload(): {
         );
       }
     } catch (e) {
-      showToast(e instanceof Error ? e.message : String(e), 'error');
+      showToast(errorMessage(t, e), 'error');
     }
   }
 

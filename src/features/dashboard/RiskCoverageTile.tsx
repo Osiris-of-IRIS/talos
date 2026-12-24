@@ -10,7 +10,8 @@ import type { ThreatCatalogEntry } from '@/models/threatCatalog';
 import { CollapsibleSection } from '@/shared/CollapsibleSection';
 import { useI18n } from '@/shared/i18n';
 import { useToast } from '@/shared/toast';
-import { upstreamErrorMessage, upstreamWarningMessage } from '@/shared/upstreamMessages';
+import { errorMessage } from '@/shared/messages';
+import { upstreamWarningMessage } from '@/shared/upstreamMessages';
 import { Icon } from '@/shared/icon/Icon';
 import { TOOLTIP_STYLE } from './chartStyle';
 import { computeRiskCoverage, RISK_BUCKETS, type RiskBucket } from './riskCoverage';
@@ -93,7 +94,7 @@ export function RiskCoverageTile({ ssps, catalogs }: Props) {
       .catch((e: unknown) => {
         if (!active) return;
         setLoadFailed(true);
-        showToast(upstreamErrorMessage(t, e), 'error');
+        showToast(errorMessage(t, e), 'error');
       });
     return () => {
       active = false;

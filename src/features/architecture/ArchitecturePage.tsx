@@ -1,5 +1,6 @@
 // The architecture of the organization and its state (ADR-0091): places, systems, applications, the network between them, people
 // and data. The chosen asset is in the address. Decision IDs: ADR-0091, ADR-0076, ADR-0034.
+import { errorMessage } from '@/shared/messages';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { kindResolver } from '@/data/assetKinds';
@@ -88,7 +89,7 @@ export function ArchitecturePage() {
     try {
       await saveAssets(changed);
     } catch (e) {
-      showToast(e instanceof Error ? e.message : String(e), 'error');
+      showToast(errorMessage(t, e), 'error');
       throw e;
     }
   }

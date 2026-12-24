@@ -2,4 +2,4 @@
 import { createArtifactStore } from '@/features/shared/createArtifactStore';
 import type { Profile } from '@/models/profile';
 
-export const useProfilesStore = createArtifactStore<Profile>('profile', 'profile');
+export const useProfilesStore = createArtifactStore<Profile>('profile');

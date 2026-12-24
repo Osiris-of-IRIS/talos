@@ -2,6 +2,7 @@
 // evidence, link, date per control), back-matter. Decision IDs: ADR-0058, ADR-0047, ADR-0040.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useUnsavedChanges } from '@/shared/unsavedChanges';
 import { useI18n } from '@/shared/i18n';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import type { AssessmentResults } from '@/models/assessmentResults';
@@ -30,6 +31,7 @@ export function AssessmentResultsEditorPage() {
   const { record } = useArtifactRecord<AssessmentResults>('assessmentResults', uuid);
   const [draft, setDraft] = useState<AssessmentResults | null>(null);
   const [saving, setSaving] = useState(false);
+  const saved = useUnsavedChanges(draft);
   const index = useCatalogIndex();
   const draftCompliance = useDraftCompliance('assessmentResults', draft);
   const rows = useMemo(() => (draft ? resultRowsOf(draft) : []), [draft]);
@@ -73,6 +75,7 @@ export function AssessmentResultsEditorPage() {
         toSave.uuid,
         toSave,
       );
+      saved();
       navigate(`/assessment-results/${toSave.uuid}`);
     } finally {
       setSaving(false);

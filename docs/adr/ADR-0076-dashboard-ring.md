@@ -1,6 +1,6 @@
 # ADR-0076: The Guardian's Watch — a Ring of All SSPs on Top of the Dashboard
 
-- **Status:** Approved — amended by ADR-0081 (the ring on the homepage, without the light)
+- **Status:** Approved — amended by ADR-0096 (focus between pages), ADR-0081 (the ring on the homepage, without the light)
 - **Date:** 2026-12-22
 - **Deciders:** Product owner (ticket "Beautification 1", answers Q1–Q6), engineering (marked)
 - **Amends:** ADR-0034 (page layout), ADR-0060 (rounding of the share assessed)
@@ -49,8 +49,8 @@ always with names and figures.
 The ring is replaced, and the focus went to the top of the page. Opened by keyboard, the focus now goes to the first segment; on the
 way back to the group one came from, or the one around it. *(engineering)* Only by keyboard: a segment in focus shows its own
 figure in the middle, and after a click with the mouse that should stay the figure of all. "Back" and "forward" of the browser
-(PO, 2026-12-24) do the same, if the focus was in the part that went with the old ring. Coming back from the page of an SSP is not
-covered: no page of TALOS remembers its focus.
+(PO, 2026-12-24) do the same, if the focus was in the part that went with the old ring. Coming back from the page of an SSP:
+ADR-0096.
 
 ## Consequences
 
