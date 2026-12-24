@@ -85,10 +85,11 @@ in the ring and the starchart; editors and long tables stay calm. Check the dark
 
 **Follow-ups from v0.53.0** (ADR-0097, ADR-0035; accepted 2026-12-24, PO):
 
-- [ ] **The dashboard on phones (S).** The table of `StandardsTile.tsx` is wider than the screen, so the whole page is. Use `<StackableTable>` (ADR-0079).
-- [ ] **Filter the controls of an SSP by threat (S–M).** Shows what that system still lacks; Risk Coverage could link there as well.
-- [ ] **Build the tooltip of a control only when it is shown (S–M).** Every row of a long list builds it in advance. Changes tests of ADR-0016 that expect it.
-- [ ] **Prerequisites and exclude lists (S).** Say when an excluded control is required by one that stays (ADR-0097 §11 leaves this out).
+- [x] **The dashboard on phones (S).** **Done** (ADR-0079 §5, v0.54.0): all five tables. TEST-DASH-06, TEST-MAPUSE-05.
+- [x] **Filter the controls of an SSP by threat (S–M).** **Done** (ADR-0097 §10a, ADR-0035 §4b, v0.54.0): by all attributes, linked from Risk Coverage. TEST-ATTR-04.
+- [x] **Build the tooltip of a control only when it is shown (S–M).** **Done** (ADR-0016 §4, v0.54.0): long lists open in half the time. TEST-CTRL-02.
+- [x] **Prerequisites and exclude lists (S).** **Done** (ADR-0097 §13, v0.54.0). TEST-PREREQ-01/02.
+- [x] **Bug: Risk Coverage missed controls named by alt-identifier (S).** **Done** (ADR-0035 §4b, v0.54.0). TEST-DASH-01.
 
 **Follow-ups from v0.52.0** (ADR-0097; accepted 2026-12-24, PO; in this order):
 

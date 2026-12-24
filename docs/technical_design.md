@@ -358,7 +358,7 @@ flowchart LR
   other standards `[ADR-0073]`. Each has a pure aggregation module (no React or Recharts), a Recharts chart and a
   collapsed table per SSP. Control Coverage counts each control by its least complete status; Risk Coverage shows
   **averages** per SSP, since one system can handle a threat that another does not;
-  its table by threat links to the controls in the catalog.
+  its table by threat links to the controls in the catalog and in each SSP.
 - **Document lists (ADR-0077):** `src/features/shared/artifactList/` is the page and row of all eight; `useSspPostures.ts` gives the SSP
   list the numbers of the ring.
 - **Ring (ADR-0076):** `posture.ts` (pure) turns coverage and assessment into segments (SSPs, above 24 SSP groups) and figures;
