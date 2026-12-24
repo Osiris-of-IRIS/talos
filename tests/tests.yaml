@@ -2366,7 +2366,7 @@ suites:
     golden: [tests/data/ssp-minimal.json]
 
   - id: TEST-SCHEMA-08
-    title: "Compliance gate at every workflow-input consumption point (G1–G8): non-compliant inputs (schema or TALOS error rule) marked, refused, explained with the fields to fix; compliant inputs accepted, including a catalog without a creator (warning only, PO 2026-12-06)"
+    title: "Compliance gate at every workflow-input consumption point (G1–G8, with G2c \"Apply to…\" and G2d suggested descriptions): non-compliant inputs (schema or TALOS error rule) marked, refused, explained with the fields to fix; compliant inputs accepted, including a catalog without a creator (warning only, PO 2026-12-06)"
     file: tests/features/complianceGate.test.tsx
     type: component
     runner: vitest

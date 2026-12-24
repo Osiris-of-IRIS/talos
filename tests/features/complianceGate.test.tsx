@@ -7,18 +7,21 @@
  *   G2 SSP editor › component import (+refresh, G2b) G6 component-definition editor › control-implementation source
  *   G3 profile editor › add import             G7 component-definition assistant › source
  *   G4 profile assistant › source              G8 bootstrap assistant › baseline (catalog / profile)
+ *   G2c SSP editor › "Apply to…" of a component  G2d SSP editor › suggested description of a by-component
  * Decision IDs: ADR-0001, ADR-0040, ADR-0032, ADR-0036, ADR-0026, ADR-0014, ADR-0023.
  * Covers TEST-SCHEMA-08.
  */
 import type React from 'react';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, waitFor, act } from '@testing-library/react';
+import { render, screen, waitFor, act, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { IDBFactory } from 'fake-indexeddb';
 import { _resetDbForTests } from '@/data/db';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { _resetComplianceForTests, getComplianceStats } from '@/data/complianceCheck';
+import { createSspGroup } from '@/data/sspGroupRepository';
+import { setSspGroupIds } from '@/data/sspGroupMembership';
 import { ToastProvider } from '@/shared/toast';
 import { SspEditorPage } from '@/features/ssps/SspEditorPage';
 import { ProfileEditorPage } from '@/features/profiles/ProfileEditorPage';
@@ -261,6 +264,113 @@ describe('G2b SSP editor › refresh a stale imported component', () => {
     await user.click(await screen.findByTestId('si-refresh-component'));
     await expectBlocked('Good CD');
     expect(screen.getByTestId('si-component-description-textarea')).toHaveValue('A component.');
+  });
+});
+
+/** An SSP with a component of the good and one of the broken component-definition, and what their sources say about CTRL-1. */
+describe('an SSP with imported components', () => {
+  const GROUP = '4d4d4d4d-0000-4000-8000-000000000001';
+  const ssps = () => ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan');
+  const describing = (uuid: string, title: string, lastModified?: string) => {
+    const cd = cdef(uuid, title, lastModified);
+    cd.components![0]!.controlImplementations = [
+      {
+        uuid: uuid.replace(/1$|2$/, '7'),
+        source: `#${GOOD_CATALOG}`,
+        description: '',
+        implementedRequirements: [{ uuid: uuid.replace(/1$|2$/, '8'), controlId: 'CTRL-1', description: `As ${title} says.` }],
+      },
+    ];
+    return cd;
+  };
+  const seedSsp = async (title: string, components: SystemSecurityPlan['systemImplementation']['components'] = []) => {
+    const ssp = createBlankSsp();
+    ssp.metadata.title = title;
+    ssp.systemImplementation.components.push(...components);
+    ssp.controlImplementation.implementedRequirements = [{ uuid: crypto.randomUUID(), controlId: 'CTRL-1', byComponents: [] }];
+    setSspGroupIds(ssp, [GROUP]);
+    await ssps().create({ uuid: ssp.uuid, type: 'systemSecurityPlan', origin: 'user', artifact: ssp });
+    return ssp.uuid;
+  };
+
+  let source: string;
+  let target: string;
+  beforeEach(async () => {
+    const definitions = ArtifactRepository.forType<ComponentDefinition>('componentDefinition');
+    const good = describing(GOOD_CDEF, 'Good CD', LM);
+    const bad = describing(BAD_CDEF, 'Broken CD');
+    // As imports: a save in TALOS would set last-modified (ADR-0072).
+    await definitions.replaceContent(GOOD_CDEF, good, {}, crypto.randomUUID());
+    await definitions.replaceContent(BAD_CDEF, bad, {}, crypto.randomUUID());
+    await createSspGroup({ uuid: GROUP, title: 'Servers' });
+    source = await seedSsp('Source SSP', [importComponentFromDefinition(GOOD_CDEF, good.components![0]!), importComponentFromDefinition(BAD_CDEF, bad.components![0]!)]);
+    target = await seedSsp('Target SSP');
+  });
+
+  async function openEditor() {
+    const user = userEvent.setup();
+    renderAt(`/ssps/${source}/edit`, '/ssps/:uuid/edit', <SspEditorPage />);
+    await user.click(await screen.findByTestId('tab-implementation'));
+    // Both checks are done: what is missing from here on is refused, not just late.
+    await waitFor(() => expect(within(screen.getByTestId('si-cd-select')).getByRole('option', { name: /Broken CD/ })).toHaveTextContent('not OSCAL-compliant'));
+    return user;
+  }
+  const openComponent = async (user: ReturnType<typeof userEvent.setup>, title: string) => {
+    await user.click(screen.getAllByTestId('si-component-summary').find((s) => s.textContent!.includes(title))!);
+    return within(screen.getByTestId('si-component-body'));
+  };
+
+  it('G2c "Apply to…": offered for a component of a compliant source, which other SSPs then get', async () => {
+    const user = await openEditor();
+    const body = await openComponent(user, 'Good CD component');
+    await user.click(await body.findByTestId('apply-to-scope-button'));
+    await waitFor(async () => expect((await ssps().get(target))!.artifact.systemImplementation.components.map((c) => c.title)).toContain('Good CD component'));
+  });
+
+  it('G2c: not offered for a component whose source is not compliant', async () => {
+    const user = await openEditor();
+    const body = await openComponent(user, 'Broken CD component');
+    expect(body.getByTestId('si-remove-component')).toBeInTheDocument();
+    expect(body.queryByTestId('apply-to-control')).not.toBeInTheDocument();
+  });
+
+  it('G2c: not offered any more once the source has become non-compliant', async () => {
+    await ArtifactRepository.forType<ComponentDefinition>('componentDefinition').replaceContent(GOOD_CDEF, describing(GOOD_CDEF, 'Good CD'), {}, crypto.randomUUID());
+    const user = await openEditor();
+    await waitFor(() => expect(within(screen.getByTestId('si-cd-select')).getByRole('option', { name: /Good CD/ })).toHaveTextContent('not OSCAL-compliant'));
+    const body = await openComponent(user, 'Good CD component');
+    expect(body.queryByTestId('apply-to-control')).not.toBeInTheDocument();
+  });
+
+  describe('G2d the description of a component for a control', () => {
+    async function addByComponent() {
+      const user = await openEditor();
+      await user.click(screen.getByTestId('tab-control-implementation'));
+      await user.click(await screen.findByTestId('ir-summary'));
+      await user.click(screen.getByTestId('ci-add-by-component'));
+      return user;
+    }
+    const description = () => screen.getByTestId('bc-description-textarea');
+
+    it('is suggested from a compliant source', async () => {
+      const user = await addByComponent();
+      await user.selectOptions(screen.getByTestId('bc-component-select'), 'Good CD component');
+      expect(description()).toHaveValue('As Good CD says.');
+    });
+
+    it('is not suggested from a source that is not compliant; the component can still be chosen', async () => {
+      const user = await addByComponent();
+      await user.selectOptions(screen.getByTestId('bc-component-select'), 'Broken CD component');
+      expect(screen.getByTestId('bc-component-select')).toHaveDisplayValue('Broken CD component');
+      expect(description()).toHaveValue('');
+    });
+
+    it('never replaces what was typed', async () => {
+      const user = await addByComponent();
+      await user.type(description(), 'Mine');
+      await user.selectOptions(screen.getByTestId('bc-component-select'), 'Good CD component');
+      expect(description()).toHaveValue('Mine');
+    });
   });
 });
 

@@ -123,7 +123,7 @@ first, then a new approval (Claude Code and Codex through a local companion, Oll
 
 ### Smaller items
 
-- [ ] **Gate tests G2c/G2d (S).** "Apply to…" propagation and by-component prefill are gated (ADR-0040 §6) but only code-reviewed; add dedicated tests.
+- [x] **Gate tests G2c/G2d (S).** **Done** (ADR-0040 §6). TEST-SCHEMA-08.
 - [ ] **Follow-ups from the example data (ADR-0063; accepted by the PO 2026-12-21):**
   - [x] **Bug: a chosen version does not stick (S).** **Done** with ADR-0064 §4. With two stored versions of one document, choosing one under "Resolve…" leaves the reference ambiguous: `bindReference` only adds document-ids, which both versions share. Confirmed for an SSP's `import-profile`; profile imports, component-definition imports and control sources bind the same way (check them). Component sources of SSPs already remember the choice (`bindComponentSource`, in the provenance). Contradicts ADR-0054 §3.
   - [x] **POA&M from results with several audits (S).** **Done** (ADR-0059 amendment, v0.23.0): the latest finding per control counts.
