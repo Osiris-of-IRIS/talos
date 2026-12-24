@@ -1,5 +1,5 @@
 /**
- * The automation page (ADR-0092): proposals and the decision about them, what is shared, results from a file, the sign in the top bar.
+ * The automation page (ADR-0092): proposals, what one needs to decide about them, and the decision; what is shared, results from a file, the sign in the top bar.
  * Decision IDs: ADR-0001, ADR-0092. Covers TEST-AUTO-05.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,10 +12,14 @@ import { ArtifactRepository } from '@/data/artifactRepository';
 import { useAssetsStore } from '@/features/assets/store';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 import { AutomationStatus } from '@/features/automation/AutomationStatus';
+import { assessmentRowsOf } from '@/data/assessmentPlanGeneration';
+import { accept } from '@/features/automation/accept';
 import { runOperation } from '@/features/automation/operations';
 import { addProposals, refreshAutomation, rememberCompanion, useAutomation } from '@/features/automation/store';
+import type { AssessmentPlan } from '@/models/assessmentPlan';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import { I18nProvider } from '@/shared/i18n';
+import { de, en } from '../../resolvedTexts';
 
 const ALL = { all: true, ssps: [] };
 const controlsOf = async (status?: string) => ((await runOperation('get_ssp_controls', { ssp: 'S001', ...(status ? { status } : {}) }, 't', ALL)) as { controls: { id: string }[] }).controls.map((c) => c.id);
@@ -64,6 +68,98 @@ describe('proposals', () => {
     await userEvent.click(screen.getByTestId('automation-accept-all'));
     await waitFor(() => expect(screen.getByTestId('automation-none')).toBeInTheDocument());
     expect(useAutomation.getState().proposals.every((p) => p.state === 'accepted')).toBe(true);
+  });
+});
+
+describe('what one needs to decide', () => {
+  const opened = async (testId: string) => {
+    const details = await screen.findByTestId(testId);
+    await userEvent.click(within(details).getByText(/./, { selector: 'summary' }));
+    return details;
+  };
+  /** BSI's catalog is not loaded in tests: one that says what each control of the SSP requires. */
+  const loadCatalog = async () => {
+    const controls = (await controlsOf()).map((id) => ({ id, title: `Title of ${id}`, parts: [{ id: `${id}_stm`, name: 'statement', prose: `The system MUST do what ${id} asks.` }] }));
+    const metadata = { title: 'Catalog', version: '1', oscalVersion: '1.2.3', lastModified: '2026-01-01T00:00:00Z' };
+    await ArtifactRepository.forType('catalog').create({ uuid: crypto.randomUUID(), type: 'catalog', origin: 'library', artifact: { uuid: crypto.randomUUID(), metadata, controls } });
+  };
+  const stored = (type: 'assessmentPlan' | 'planOfActionAndMilestones') => ArtifactRepository.forType(type).getAll();
+
+  it('says where to check and what happens then', async () => {
+    show();
+    expect(await screen.findByTestId('automation-intro')).toHaveTextContent(/Check here.*only when you accept/s);
+  });
+
+  it('a change of an SSP: what the control requires, on demand', async () => {
+    await loadCatalog();
+    const [id] = await controlsOf();
+    await propose('propose_implementation', { ssp: 'S001', reason: 'r', changes: [{ control: id!, description: 'Set by policy 7' }] });
+    show();
+    const words = `The system MUST do what ${id} asks.`;
+    expect(await screen.findByTestId('automation-requires')).not.toHaveTextContent(words);
+    const details = await opened('automation-requires');
+    await waitFor(() => expect(details).toHaveTextContent(words));
+  });
+
+  it('results of a tool: the same', async () => {
+    await loadCatalog();
+    const [id] = await controlsOf();
+    await propose('propose_results', results([id!]));
+    show();
+    const details = await opened('automation-requires');
+    expect(await within(details).findByTestId('control-display')).toBeInTheDocument();
+  });
+
+  it('a control of a catalog that is not loaded: says so', async () => {
+    const [id] = await controlsOf();
+    await propose('propose_implementation', { ssp: 'S001', reason: 'r', changes: [{ control: id!, description: 'x' }] });
+    show();
+    expect(await opened('automation-requires')).toHaveTextContent(/What is required/);
+    expect(await screen.findByText(/does not know this control/)).toBeInTheDocument();
+  });
+
+  it('a new plan: its controls, before anything is stored; accepting writes the same', async () => {
+    await loadCatalog();
+    const before = (await stored('assessmentPlan')).length;
+    await propose('propose_plan', { ssp: 'S001', title: 'Audit 2027', reason: 'Yearly' });
+    show();
+    const details = await opened('automation-preview');
+    const shown = (await within(details).findAllByTestId('automation-preview-row')).map((r) => r.dataset.controlId);
+    expect(within(details).getByText(/^Audit 2027/)).toBeInTheDocument();
+    expect(await stored('assessmentPlan')).toHaveLength(before);
+    await userEvent.click(screen.getByTestId('automation-accept'));
+    await screen.findByTestId('automation-none');
+    const plan = (await stored('assessmentPlan')).map((r) => r.artifact as unknown as AssessmentPlan).find((p) => p.metadata.title.startsWith('Audit 2027'))!;
+    expect(assessmentRowsOf(plan).map((r) => r.controlId)).toEqual(shown);
+  });
+
+  it('a new POA&M: its items with evidence, before anything is stored', async () => {
+    const [id] = await controlsOf();
+    await propose('propose_results', { plan: 'S001', tool: 'Scan', results: [{ control: id, state: 'not-satisfied', evidence: 'Port 445 is open' }] });
+    await accept(useAutomation.getState().proposals.map((p) => p.id));
+    const made = (await ArtifactRepository.forType<AssessmentPlan>('assessmentResults').getAll()).find((r) => r.artifact.metadata.title.includes('Scan'))!;
+    const before = (await stored('planOfActionAndMilestones')).length;
+    await propose('propose_poam', { results: made.uuid, reason: 'One failed' });
+    show();
+    const details = await opened('automation-preview');
+    expect(await within(details).findAllByTestId('automation-preview-row')).toHaveLength(1);
+    expect(details).toHaveTextContent('Port 445 is open');
+    expect(await stored('planOfActionAndMilestones')).toHaveLength(before);
+  });
+
+  it('a document that is gone: the preview says why there is none', async () => {
+    await loadCatalog();
+    await propose('propose_plan', { ssp: 'S001', title: 'Audit 2027', reason: 'Yearly' });
+    await ArtifactRepository.forType('systemSecurityPlan').delete(useAutomation.getState().proposals[0]!.document.uuid);
+    show();
+    await opened('automation-preview');
+    expect(await screen.findByText(/cannot be created/)).toBeInTheDocument();
+  });
+
+  it('a program learns the place, by the names the page has', async () => {
+    const [id] = await controlsOf();
+    const answer = (await propose('propose_implementation', { ssp: 'S001', reason: 'r', changes: [{ control: id!, description: 'x' }] })) as { note: string };
+    for (const texts of [en, de] as Record<string, string>[]) expect(answer.note).toContain(`"${texts.common_settings}" > "${texts.settings_tab_automation}" > "${texts.auto_tab_proposals}"`);
   });
 });
 

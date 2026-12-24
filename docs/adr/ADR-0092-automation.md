@@ -1,6 +1,6 @@
 # ADR-0092: Automation — AI Clients and Assessment Tools through a Local Companion
 
-- **Status:** Approved
+- **Status:** Approved — amended 2026-12-24 (§17, §18)
 - **Date:** 2026-12-23
 - **Deciders:** Product owner (Claude Code and Codex through a local companion, Ollama directly, no API keys stored; proposals only;
   sharing; "accept all" for tool results only; files as a second way; never delete; the systems), engineering (marked)
@@ -46,6 +46,13 @@ in the browser.
 16. **The companion has a version of its own** *(engineering)*, in `tools/companion/release.json` with its checksum: it says it after the
     handshake, and TALOS compares it with the one it offers. With the version of TALOS every release would call it outdated. A test fails
     when the program changes and its version does not.
+17. **What one needs to decide stands beside the proposal (PO, 2026-12-24):** what the control requires, as the profile of the SSP tailors it,
+    and a preview of a new plan or POA&M. *(engineering)* Both load when they are opened. The preview is the document that accepting would
+    store (`drafts.ts` for both). Each answer to a program names the place, as users ask the AI where its drafts are. Proposals are not
+    edited (PO): accept and edit the document, or reject.
+18. **Claude Code knows TALOS in every folder (PO, 2026-12-24):** the companion shows `claude mcp add --scope user`. Without a scope the entry
+    counts only for the folder where it was run, mostly "Downloads". Companion 1.0.1 also says how to remove the old entry. What the AI
+    may read on the computer is decided there, not here.
 
 ## Consequences
 

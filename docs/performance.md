@@ -26,6 +26,9 @@ Decision IDs: ADR-0002, ADR-0074.
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
 
+## Release 0.51.0 (ADR-0092 §17, 2026-12-24)
+- Requirement and preview of a proposal load only when they are opened; the list itself is as fast as before.
+
 ## Release 0.50.0 (ADR-0095, ADR-0096, 2026-12-24)
 - App shell 159.9 → **179.9 KB** gzip: about 17 KB for the data router, the rest for the leave dialog, the focus and new texts.
 - Unsaved input is compared only when somebody leaves a page, not while typing.

@@ -60,6 +60,8 @@ export const FAQ: Category[] = [
       { id: 'companion-why' },
       { id: 'ai-providers', links: [{ to: '/settings?tab=automation&section=sharing', label: 'auto_tab_sharing' }] },
       { id: 'ai-changes', links: [{ to: '/settings?tab=automation', label: 'settings_tab_automation' }] },
+      { id: 'ai-review', links: [{ to: '/settings?tab=automation', label: 'auto_tab_proposals' }] },
+      { id: 'claude-folder', links: [{ to: '/settings?tab=automation&section=connect', label: 'auto_tab_connect' }] },
       { id: 'no-connection', links: [{ to: '/settings?tab=automation&section=connect', label: 'auto_tab_connect' }] },
       { id: 'tools', links: [{ to: '/settings?tab=automation&section=tools', label: 'auto_tab_tools' }] },
     ],

@@ -7,6 +7,7 @@ import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/icon/Icon';
 import { StatusLabel } from '@/shared/StatusLabel';
 import { accept } from './accept';
+import { Preview, Requirement } from './ProposalDetails';
 import { reject, useAutomation, type Proposal } from './store';
 
 const PAGE: Record<Proposal['kind'], (p: Proposal) => string> = {
@@ -79,9 +80,19 @@ function Call({ proposals }: { proposals: Proposal[] }) {
       <StackableTable testId="automation-proposals" columns={[t('auto_col_what'), t('auto_col_change'), t('auto_col_decision')]}>
         {proposals.map((p) => (
           <StackRow key={p.id} data-testid="automation-proposal" data-state={p.state}>
-            <StackCell label={t('auto_col_what')}>{p.kind === 'document' ? t(p.type === 'assessmentPlan' ? 'auto_kind_plan' : 'auto_kind_poam') : p.control.label}</StackCell>
+            <StackCell label={t('auto_col_what')}>
+              {p.kind === 'document' ? (
+                t(p.type === 'assessmentPlan' ? 'auto_kind_plan' : 'auto_kind_poam')
+              ) : (
+                <>
+                  {p.control.label}
+                  <Requirement proposal={p} />
+                </>
+              )}
+            </StackCell>
             <StackCell label={t('auto_col_change')}>
               <Change p={p} />
+              {p.kind === 'document' && p.state === 'open' && <Preview proposal={p} />}
             </StackCell>
             <StackCell label={t('auto_col_decision')}>
               {p.state === 'open' ? (
@@ -113,7 +124,7 @@ export function Proposals() {
   const newest = [...calls.values()].reverse();
   return (
     <>
-      <p>{t('auto_proposals_intro')}</p>
+      <p data-testid="automation-intro">{t('auto_proposals_intro')}</p>
       {!newest.some(isOpen) && <p data-testid="automation-none">{t('auto_proposals_none')}</p>}
       {newest.filter(isOpen).map((call) => (
         <Call key={call[0]!.run} proposals={call} />

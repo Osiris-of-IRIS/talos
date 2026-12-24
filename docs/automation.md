@@ -37,11 +37,21 @@ runs on Windows 11 (no WSL needed), macOS, Debian and Ubuntu.
 ```bash
 node talos-companion.mjs serve
 ```
-3. The first time, run the command it shows for Claude Code or Codex.
+3. The first time, run the command it shows for Claude Code or Codex. They then find TALOS in every folder. Leave the file where it is.
 4. Enter the code it shows in TALOS. Chrome and Edge ask once whether TALOS may reach programs on your computer.
 5. Under "Sharing", choose what programs may read. At first it is nothing.
 
 The same page shows whether the companion is installed, connected and up to date. To update, replace the old file and start it again.
+
+**Claude Code finds TALOS in one folder only?** Version 1.0.0 showed a command without `--scope user`. Run the new command, and in the old
+folder:
+```bash
+claude mcp remove --scope local talos
+```
+
+## Checking proposals
+Settings → "Automation" → "Proposals"; the number in the top bar leads there. Each proposal shows the change, the reason and the source, "What
+is required" the text of the control, and "Preview" what a new plan or POA&M will contain. Nothing is in a document before you accept it.
 
 **Browsers:** Chrome, Edge and Firefox. Safari does not allow the connection; use files there. A company can forbid it for all its
 computers.
