@@ -53,6 +53,7 @@ import { useToast } from '@/shared/toast';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import type { DefinedComponent } from '@/models/componentDefinition';
 import { stampNew } from '@/models/documentVersion';
+import { changePlace, type ResponsibleChange, type ResponsibleSubject } from '@/data/responsiblePlaces';
 import { Icon } from '@/shared/icon/Icon';
 import { Field } from '@/shared/form/Field';
 
@@ -252,6 +253,11 @@ export function SspEditorPage() {
     });
   }
 
+  const responsible = {
+    metadata: draft.metadata,
+    onResponsible: (subject: ResponsibleSubject, change: ResponsibleChange) => update(changePlace('systemSecurityPlan', draft, subject, change)),
+  };
+
   async function save() {
     const current = draft;
     if (!current || !current.metadata.title.trim()) return;
@@ -395,6 +401,7 @@ export function SspEditorPage() {
   const renderCharacteristics = () => (
     <section data-testid="ssp-section-characteristics">
       <SystemCharacteristicsEditor
+        {...responsible}
         value={draft.systemCharacteristics}
         onChange={(sc) => update({ ...draft, systemCharacteristics: sc })}
       />
@@ -403,6 +410,7 @@ export function SspEditorPage() {
   const renderImplementation = () => (
     <section data-testid="ssp-section-implementation">
       <SystemImplementationEditor
+        {...responsible}
         value={draft.systemImplementation}
         onChange={(si) => update({ ...draft, systemImplementation: si })}
         onComponentRemoved={removeByComponentsReferencing}
@@ -427,6 +435,7 @@ export function SspEditorPage() {
   const renderControlImplementation = () => (
     <section data-testid="ssp-section-control-impl">
       <SspControlImplementationEditor
+        {...responsible}
         value={draft.controlImplementation}
         onChange={(ci) => update({ ...draft, controlImplementation: ci })}
         systemComponents={draft.systemImplementation.components}

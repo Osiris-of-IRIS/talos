@@ -16,6 +16,7 @@ import type { InventoryItem, SspControlImplementation, SystemCharacteristics } f
 import { withBootstrapSource } from './bootstrapProvenance';
 import type { PlannedGroup } from './groupPlans';
 import { parseInformationTypes } from './informationTypes';
+import type { ResponsibilityPlan } from './responsibilities';
 
 /** The profile a generated SSP imports (ADR-0053): a picked workspace profile (NIST-style) or a
  * profile generated in the same run (BSI-style), referenced by its correlation key. */
@@ -40,6 +41,10 @@ export interface BootstrapProfilePlan {
   assessmentControls?: Control[];
   /** Controls left out as withdrawn; a profile that already selects one keeps it (ADR-0055). */
   withdrawnControlIds?: readonly string[];
+  /** Who is responsible, as values of parameters (ADR-0099 §2); absent = they stay as they are. */
+  responsibilities?: ResponsibilityPlan;
+  /** A profile a run made before that was picked as the baseline: only its responsibilities change (ADR-0099 §2). */
+  onlyResponsibilities?: true;
 }
 
 /** A generated (or to-be-updated) SSP body, correlated to its source asset / the ISMS sentinel. */
@@ -56,6 +61,10 @@ export interface BootstrapSspPlan {
   inventoryItems?: InventoryItem[];
   /** Controls left out as withdrawn; an SSP that already has one keeps it (ADR-0055). */
   withdrawnControlIds?: readonly string[];
+  /** Responsible roles of its requirements (ADR-0099 §2); absent = they stay as they are. */
+  responsibilities?: ResponsibilityPlan;
+  /** Who answers for the asset, as its list says (ADR-0099 §5). */
+  owner?: string;
 }
 
 /** Every distinct control in a catalog (deduped across its literal-id / alt-id index entries). */

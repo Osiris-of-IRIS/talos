@@ -148,6 +148,7 @@ export function generateBsi(params: GenerateBsiParams): GenerateResult {
       withdrawnControlIds,
       groups: bsiGroups(resolved.type, category, byUuid),
       inventoryItems: [buildAssetInventoryItem(asset, typeByUuid.get(asset.assetType))],
+      ...(asset.responsible ? { owner: asset.responsible } : {}),
     });
   }
 

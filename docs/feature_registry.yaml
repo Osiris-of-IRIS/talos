@@ -515,3 +515,28 @@
   status: "Implemented"
   linked_adr_ids: ["ADR-0094"]
   linked_test_ids: ["TEST-PERSIST-01", "TEST-PERSIST-02"]
+
+- id: IMPL-004
+  title: "Responsibilities"
+  user_story: "As a security officer, I want to say who is responsible for what once, and see what has nobody."
+  acceptance_criteria:
+    - "One field for systems, requirements, components, tasks, POA&M items and results: a role, and a person if wanted; OSCAL's role ids first (ADR-0099 §1)."
+    - "The bootstrap assistant asks by practice (BSI) or family (NIST) and writes parameters and responsible roles together; it only suggests a status (§2)."
+    - "All 42 parameters of BSI's Grundschutz++ that name people are offered; 22 of them follow their practice until they get their own role (§3)."
+    - "A re-run starts from what was assigned and keeps what somebody changed or took out (§4)."
+    - "The asset list can say who is responsible for an asset; it is passed on to the inventory item and to ASST.2.1.1 (§5)."
+    - "An overview by practice and role, with gaps (§6)."
+  status: "Implemented"
+  linked_adr_ids: ["ADR-0099", "ADR-0053", "ADR-0059", "ADR-0068"]
+  linked_test_ids: ["TEST-RESP-01", "TEST-RESP-02", "TEST-RESP-03", "TEST-RESP-04", "TEST-RESP-05", "TEST-RESP-06", "TEST-RESP-E2E-01"]
+
+- id: IMPL-005
+  title: "People and their answers"
+  user_story: "As a security officer, I want to tell people what they are responsible for, and take over what they answer."
+  acceptance_criteria:
+    - "One list of people with their roles, part of the environment file; documents hold only the people they name (ADR-0100 §1)."
+    - "A mail with a short text and a file with the details; the person answers in TALOS without an account (§2, §3)."
+    - "Each answer is a proposal that is accepted by itself; it can only be about what that person is responsible for (§4)."
+  status: "Implemented"
+  linked_adr_ids: ["ADR-0100", "ADR-0092"]
+  linked_test_ids: ["TEST-PEOPLE-01", "TEST-PEOPLE-02", "TEST-RESP-E2E-01"]

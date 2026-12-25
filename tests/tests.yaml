@@ -3211,3 +3211,84 @@ suites:
     status: implemented
     feature: CTRL-003
     adr_refs: [ADR-0001, ADR-0075]
+
+  - id: TEST-RESP-01
+    title: "Roles, people and lists of who is responsible: ids, units, people leave a document with their last task"
+    file: tests/models/responsibility.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: IMPL-004
+    adr_refs: [ADR-0001, ADR-0099, ADR-0100]
+
+  - id: TEST-RESP-02
+    title: "Which parameters name people: all 42 of Grundschutz++, NIST's policy controls"
+    file: tests/models/peopleParams.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: IMPL-004
+    adr_refs: [ADR-0001, ADR-0099]
+
+  - id: TEST-RESP-03
+    title: "Responsibilities of a bootstrap run: BSI, NIST, assets, re-runs"
+    file: tests/features/bootstrapResponsibilities.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: IMPL-004
+    adr_refs: [ADR-0001, ADR-0099, ADR-0053]
+
+  - id: TEST-RESP-04
+    title: "One field Responsible; assessors as origins; owner of a POA&M item"
+    file: tests/features/responsibleField.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-004
+    adr_refs: [ADR-0001, ADR-0099, ADR-0059]
+
+  - id: TEST-RESP-05
+    title: "Bootstrap step: by practice, inherited, open, prefilled, warning for what fits no profile"
+    file: tests/features/bootstrapResponsibilityStep.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-004
+    adr_refs: [ADR-0001, ADR-0099]
+
+  - id: TEST-RESP-06
+    title: "Overview: duties, practices, roles, gaps"
+    file: tests/data/responsibilityOverview.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: IMPL-004
+    adr_refs: [ADR-0001, ADR-0099, ADR-0100]
+
+  - id: TEST-PEOPLE-01
+    title: "File, mail link and answers of a person; files nobody should trust"
+    file: tests/features/responsibilityExchange.test.ts
+    type: security
+    runner: vitest
+    status: implemented
+    feature: IMPL-005
+    adr_refs: [ADR-0001, ADR-0100, ADR-0092]
+
+  - id: TEST-PEOPLE-02
+    title: "Pages: gaps, people, answer page, answer as proposals"
+    file: tests/features/responsibilitiesPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-005
+    adr_refs: [ADR-0001, ADR-0099, ADR-0100]
+
+  - id: TEST-RESP-E2E-01
+    title: "E2E: example, assigning a practice, an answer accepted, width of a phone"
+    file: tests/e2e/responsibilities.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: IMPL-004
+    adr_refs: [ADR-0001, ADR-0099, ADR-0100]

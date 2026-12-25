@@ -146,7 +146,8 @@
       "informationTypes": "Identitätsdaten",
       "vendorName": "Microsoft",
       "isScanned": "no",
-      "runsOn": "S001"
+      "runsOn": "S001",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "A009",
@@ -157,7 +158,8 @@
       "informationTypes": "Kundendaten",
       "vendorName": "SAP",
       "isScanned": "no",
-      "runsOn": "S005"
+      "runsOn": "S005",
+      "responsible": "Vertriebsleitung"
     },
     {
       "assetId": "S012",
@@ -175,7 +177,8 @@
       "vendorName": "Supermicro",
       "isScanned": "yes",
       "locatedIn": "R002",
-      "connectedTo": "N003"
+      "connectedTo": "N003",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "A018",
@@ -186,7 +189,8 @@
       "informationTypes": "Backup-Daten",
       "vendorName": "Microsoft",
       "isScanned": "no",
-      "runsOn": "S012"
+      "runsOn": "S012",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "R012",
@@ -196,7 +200,8 @@
       "securitySensitivityLevel": "normal",
       "informationTypes": "Bürodokumente, Druckaufträge, E-Mail-Kommunikation, Entwicklungsdaten, Konstruktionsdaten, Quellcode, Technische Daten",
       "physicalLocation": "Büros Entwicklungsabteilung, Beuel",
-      "locatedIn": "GB002"
+      "locatedIn": "GB002",
+      "responsible": "Mirko Haas"
     },
     {
       "assetId": "R011",
@@ -206,7 +211,8 @@
       "securitySensitivityLevel": "normal",
       "informationTypes": "Bürodokumente, Druckaufträge, E-Mail-Kommunikation, Einkaufsdaten, Produktionsdaten",
       "physicalLocation": "Büros Fertigung/Lager, Beuel",
-      "locatedIn": "GB002"
+      "locatedIn": "GB002",
+      "responsible": "Mirko Haas"
     },
     {
       "assetId": "R003",
@@ -216,7 +222,8 @@
       "securitySensitivityLevel": "normal",
       "informationTypes": "Bürodokumente, Dokumentation, Druckaufträge, E-Mail-Kommunikation, Identitäts- und Zugriffsdaten, Sicherheitsregeln, Support-Tickets, Systemdaten",
       "physicalLocation": "Büros IT-Abteilung, Bad Godesberg",
-      "locatedIn": "GB001"
+      "locatedIn": "GB001",
+      "responsible": "Mirko Haas"
     },
     {
       "assetId": "A032",
@@ -227,7 +234,8 @@
       "informationTypes": "Konstruktionsdaten",
       "vendorName": "SAP",
       "isScanned": "no",
-      "runsOn": "C006, C007"
+      "runsOn": "C006, C007",
+      "responsible": "Entwicklungsleitung"
     },
     {
       "assetId": "A025",
@@ -239,7 +247,8 @@
       "vendorName": "SAP",
       "isScanned": "no",
       "runsOn": "S004",
-      "usedBy": "U001"
+      "usedBy": "U001",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "C008",
@@ -255,7 +264,8 @@
       "vendorName": "Lenovo",
       "isScanned": "yes",
       "locatedIn": "GB001",
-      "connectedTo": "N003"
+      "connectedTo": "N003",
+      "responsible": "Einkaufsleitung"
     },
     {
       "assetId": "C007",
@@ -271,7 +281,8 @@
       "vendorName": "Dell",
       "isScanned": "yes",
       "locatedIn": "R012",
-      "connectedTo": "N003"
+      "connectedTo": "N003",
+      "responsible": "Entwicklungsleitung"
     },
     {
       "assetId": "C006",
@@ -287,7 +298,8 @@
       "vendorName": "HP",
       "isScanned": "yes",
       "locatedIn": "R011",
-      "connectedTo": "N003"
+      "connectedTo": "N003",
+      "responsible": "Produktionsleitung"
     },
     {
       "assetId": "C001",
@@ -303,7 +315,8 @@
       "vendorName": "Dell",
       "isScanned": "yes",
       "locatedIn": "GB001",
-      "connectedTo": "N003"
+      "connectedTo": "N003",
+      "responsible": "Karla Nowak"
     },
     {
       "assetId": "C002",
@@ -319,7 +332,8 @@
       "vendorName": "Lenovo",
       "isScanned": "yes",
       "locatedIn": "GB001",
-      "connectedTo": "N003"
+      "connectedTo": "N003",
+      "responsible": "Jonas Berg"
     },
     {
       "assetId": "C004",
@@ -335,7 +349,8 @@
       "vendorName": "Dell",
       "isScanned": "yes",
       "locatedIn": "R003",
-      "connectedTo": "N003"
+      "connectedTo": "N003",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "C003",
@@ -351,7 +366,8 @@
       "vendorName": "HP",
       "isScanned": "yes",
       "locatedIn": "GB001",
-      "connectedTo": "N003"
+      "connectedTo": "N003",
+      "responsible": "Tomasz Lind"
     },
     {
       "assetId": "C005",
@@ -367,7 +383,8 @@
       "vendorName": "Lenovo",
       "isScanned": "yes",
       "locatedIn": "GB001",
-      "connectedTo": "N003"
+      "connectedTo": "N003",
+      "responsible": "Vertriebsleitung"
     },
     {
       "assetId": "C009",
@@ -383,7 +400,8 @@
       "vendorName": "HP",
       "isScanned": "yes",
       "locatedIn": "R014",
-      "connectedTo": "N006"
+      "connectedTo": "N006",
+      "responsible": "Vertriebsleitung"
     },
     {
       "assetId": "A030",
@@ -393,7 +411,8 @@
       "securitySensitivityLevel": "erhöht",
       "informationTypes": "Cloud-Daten",
       "vendorName": "SAP",
-      "isScanned": "no"
+      "isScanned": "no",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "A031",
@@ -403,7 +422,8 @@
       "securitySensitivityLevel": "erhöht",
       "informationTypes": "Cloud-Daten",
       "vendorName": "SAP",
-      "isScanned": "no"
+      "isScanned": "no",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "A017",
@@ -415,7 +435,8 @@
       "vendorName": "Apache",
       "uri": "https://intranet.community-institute.internal/",
       "isScanned": "no",
-      "locatedIn": "D003"
+      "locatedIn": "D003",
+      "responsible": "Vertriebsleitung"
     },
     {
       "assetId": "S002",
@@ -432,7 +453,8 @@
       "physicalLocation": "Serverraum Bad Godesberg",
       "vendorName": "HPE ProLiant",
       "isScanned": "yes",
-      "runsOn": "S007"
+      "runsOn": "S007",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "A020",
@@ -443,7 +465,8 @@
       "informationTypes": "Datenbank-Daten",
       "vendorName": "Oracle",
       "isScanned": "no",
-      "runsOn": "S005, S006, S015"
+      "runsOn": "S005, S006, S015",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "R019",
@@ -453,7 +476,8 @@
       "securitySensitivityLevel": "erhöht",
       "informationTypes": "Backup-Daten, Dokumentation, Entwicklungsdaten, Finanzdaten, Geschäftsdokumente, Konstruktionsdaten, Kundendaten, Personaldaten, Strategische Informationen",
       "physicalLocation": "Datenträgerarchiv, Bad Godesberg",
-      "locatedIn": "GB001"
+      "locatedIn": "GB001",
+      "responsible": "Mirko Haas"
     },
     {
       "assetId": "S006",
@@ -471,7 +495,8 @@
       "vendorName": "Supermicro",
       "isScanned": "yes",
       "locatedIn": "R002",
-      "connectedTo": "N003"
+      "connectedTo": "N003",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "S005",
@@ -489,7 +514,8 @@
       "vendorName": "HPE ProLiant",
       "isScanned": "yes",
       "locatedIn": "R002",
-      "connectedTo": "N003"
+      "connectedTo": "N003",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "S015",
@@ -507,7 +533,8 @@
       "vendorName": "Supermicro",
       "isScanned": "yes",
       "locatedIn": "R002",
-      "connectedTo": "N003"
+      "connectedTo": "N003",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "D001",
@@ -532,7 +559,8 @@
       "physicalLocation": "Serverraum Bad Godesberg",
       "vendorName": "Dell PowerEdge",
       "isScanned": "yes",
-      "runsOn": "S007"
+      "runsOn": "S007",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "S003",
@@ -549,7 +577,8 @@
       "physicalLocation": "Serverraum Bad Godesberg",
       "vendorName": "Supermicro",
       "isScanned": "yes",
-      "runsOn": "S007"
+      "runsOn": "S007",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "A013",
@@ -560,7 +589,8 @@
       "informationTypes": "Druckaufträge",
       "vendorName": "Microsoft",
       "isScanned": "no",
-      "runsOn": "S003"
+      "runsOn": "S003",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "A014",
@@ -571,7 +601,8 @@
       "informationTypes": "Druckaufträge",
       "vendorName": "Microsoft",
       "isScanned": "no",
-      "runsOn": "S003"
+      "runsOn": "S003",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "A002",
@@ -583,7 +614,8 @@
       "vendorName": "Microsoft",
       "isScanned": "no",
       "runsOn": "C001, C002, C003, C004, C005, C006, C007, C008, C009, L001, L002, L003, L004, L005, L006, L007, L008, L009",
-      "usedBy": "U001"
+      "usedBy": "U001",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "A005",
@@ -594,7 +626,8 @@
       "informationTypes": "Quellcode",
       "vendorName": "SAP",
       "isScanned": "no",
-      "runsOn": "C007, L007"
+      "runsOn": "C007, L007",
+      "responsible": "Entwicklungsleitung"
     },
     {
       "assetId": "T002",
@@ -606,7 +639,8 @@
       "physicalLocation": "Bad Godesberg",
       "vendorName": "Brother",
       "isScanned": "no",
-      "locatedIn": "GB001"
+      "locatedIn": "GB001",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "A008",
@@ -617,7 +651,8 @@
       "informationTypes": "Finanzdaten",
       "vendorName": "SAP",
       "isScanned": "no",
-      "runsOn": "S006"
+      "runsOn": "S006",
+      "responsible": "Karla Nowak"
     },
     {
       "assetId": "A015",
@@ -628,7 +663,8 @@
       "informationTypes": "Sicherheitsregeln",
       "vendorName": "Microsoft",
       "isScanned": "no",
-      "runsOn": "N002"
+      "runsOn": "N002",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "N002",
@@ -643,7 +679,8 @@
       "physicalLocation": "Technikraum Bad Godesberg",
       "vendorName": "Ubiquiti",
       "isScanned": "yes",
-      "locatedIn": "R001"
+      "locatedIn": "R001",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "D002",
@@ -680,7 +717,8 @@
       "vendorName": "SAP",
       "isScanned": "no",
       "runsOn": "S011",
-      "usedBy": "U001"
+      "usedBy": "U001",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "A022",
@@ -692,7 +730,8 @@
       "vendorName": "SAP",
       "isScanned": "no",
       "runsOn": "S009",
-      "usedBy": "U001"
+      "usedBy": "U001",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "S004",
@@ -710,7 +749,8 @@
       "vendorName": "Dell PowerEdge",
       "isScanned": "yes",
       "locatedIn": "R002",
-      "connectedTo": "N003"
+      "connectedTo": "N003",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "L008",
@@ -726,7 +766,8 @@
       "vendorName": "Lenovo",
       "isScanned": "yes",
       "locatedIn": "GB001",
-      "connectedTo": "N008"
+      "connectedTo": "N008",
+      "responsible": "Einkaufsleitung"
     },
     {
       "assetId": "L007",
@@ -742,7 +783,8 @@
       "vendorName": "Dell",
       "isScanned": "yes",
       "locatedIn": "R012",
-      "connectedTo": "N008"
+      "connectedTo": "N008",
+      "responsible": "Entwicklungsleitung"
     },
     {
       "assetId": "L001",
@@ -758,7 +800,8 @@
       "vendorName": "Dell",
       "isScanned": "yes",
       "locatedIn": "GB001",
-      "connectedTo": "N008"
+      "connectedTo": "N008",
+      "responsible": "Karla Nowak"
     },
     {
       "assetId": "L002",
@@ -774,7 +817,8 @@
       "vendorName": "Lenovo",
       "isScanned": "yes",
       "locatedIn": "GB001",
-      "connectedTo": "N008"
+      "connectedTo": "N008",
+      "responsible": "Jonas Berg"
     },
     {
       "assetId": "L004",
@@ -790,7 +834,8 @@
       "vendorName": "Dell",
       "isScanned": "yes",
       "locatedIn": "R003",
-      "connectedTo": "N008"
+      "connectedTo": "N008",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "L003",
@@ -806,7 +851,8 @@
       "vendorName": "HP",
       "isScanned": "yes",
       "locatedIn": "GB001",
-      "connectedTo": "N008"
+      "connectedTo": "N008",
+      "responsible": "Tomasz Lind"
     },
     {
       "assetId": "L009",
@@ -822,7 +868,8 @@
       "vendorName": "HP",
       "isScanned": "yes",
       "locatedIn": "R014",
-      "connectedTo": "N006"
+      "connectedTo": "N006",
+      "responsible": "Vertriebsleitung"
     },
     {
       "assetId": "L005",
@@ -838,7 +885,8 @@
       "vendorName": "Lenovo",
       "isScanned": "yes",
       "locatedIn": "GB001",
-      "connectedTo": "N008"
+      "connectedTo": "N008",
+      "responsible": "Vertriebsleitung"
     },
     {
       "assetId": "L006",
@@ -854,7 +902,8 @@
       "vendorName": "HP",
       "isScanned": "yes",
       "locatedIn": "R011",
-      "connectedTo": "N008"
+      "connectedTo": "N008",
+      "responsible": "Produktionsleitung"
     },
     {
       "assetId": "S014",
@@ -871,7 +920,8 @@
       "physicalLocation": "Serverraum Bad Godesberg",
       "vendorName": "HPE ProLiant",
       "isScanned": "yes",
-      "runsOn": "S010"
+      "runsOn": "S010",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "A026",
@@ -882,7 +932,8 @@
       "informationTypes": "Geräteverwaltung",
       "vendorName": "Microsoft",
       "isScanned": "no",
-      "locatedIn": "D002"
+      "locatedIn": "D002",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "A006",
@@ -893,7 +944,8 @@
       "informationTypes": "Personaldaten",
       "vendorName": "SAP",
       "isScanned": "no",
-      "runsOn": "S006"
+      "runsOn": "S006",
+      "responsible": "Tomasz Lind"
     },
     {
       "assetId": "GB002",
@@ -902,7 +954,8 @@
       "description": "Produktionsgebäude in Beuel",
       "securitySensitivityLevel": "normal",
       "informationTypes": "Backup-Daten, Bürodokumente, Druckaufträge, E-Mail-Kommunikation, Einkaufsdaten, Entwicklungsdaten, Konstruktionsdaten, Netzwerk-Verkehr, Personaldaten, Produktionsdaten, Produktionssteuerung, Quellcode, Systemdaten, Technische Daten, Telefonie, WLAN-Verkehr",
-      "physicalLocation": "Produktionsgebäude Beuel"
+      "physicalLocation": "Produktionsgebäude Beuel",
+      "responsible": "Mirko Haas"
     },
     {
       "assetId": "R013",
@@ -912,7 +965,8 @@
       "securitySensitivityLevel": "normal",
       "informationTypes": "Konstruktionsdaten, Produktionsdaten, Produktionssteuerung",
       "physicalLocation": "Produktionshalle, Beuel",
-      "locatedIn": "GB002"
+      "locatedIn": "GB002",
+      "responsible": "Mirko Haas"
     },
     {
       "assetId": "A004",
@@ -923,7 +977,8 @@
       "informationTypes": "Produktionssteuerung",
       "vendorName": "SAP",
       "isScanned": "no",
-      "runsOn": "S008"
+      "runsOn": "S008",
+      "responsible": "Produktionsleitung"
     },
     {
       "assetId": "A027",
@@ -935,7 +990,8 @@
       "vendorName": "SAP",
       "isScanned": "no",
       "runsOn": "N005",
-      "usedBy": "U001"
+      "usedBy": "U001",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "N005",
@@ -951,7 +1007,8 @@
       "vendorName": "Fortinet",
       "isScanned": "yes",
       "locatedIn": "R001",
-      "connectedTo": "N002"
+      "connectedTo": "N002",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "A007",
@@ -963,7 +1020,8 @@
       "vendorName": "SAP",
       "isScanned": "no",
       "runsOn": "S006",
-      "usedBy": "U001"
+      "usedBy": "U001",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "N001",
@@ -979,7 +1037,8 @@
       "vendorName": "Fortinet",
       "isScanned": "yes",
       "locatedIn": "R001",
-      "connectedTo": "N902, N002"
+      "connectedTo": "N902, N002",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "N007",
@@ -995,7 +1054,8 @@
       "vendorName": "Juniper",
       "isScanned": "yes",
       "locatedIn": "R018",
-      "connectedTo": "N902"
+      "connectedTo": "N902",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "N004",
@@ -1011,7 +1071,8 @@
       "vendorName": "Cisco",
       "isScanned": "yes",
       "locatedIn": "R001",
-      "connectedTo": "N003"
+      "connectedTo": "N003",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "S008",
@@ -1029,7 +1090,8 @@
       "vendorName": "HPE ProLiant",
       "isScanned": "yes",
       "locatedIn": "R009",
-      "connectedTo": "N003"
+      "connectedTo": "N003",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "R002",
@@ -1039,7 +1101,8 @@
       "securitySensitivityLevel": "erhöht",
       "informationTypes": "Backup-Daten, Dokumentation, Druckaufträge, Finanzdaten, Geschäftsdaten, Identitäts- und Zugriffsdaten, Kommunikationsdaten, Kundendaten, Software-Updates, Support-Tickets, Systemdaten, Virtuelle Maschinen",
       "physicalLocation": "Serverraum, Bad Godesberg",
-      "locatedIn": "GB001"
+      "locatedIn": "GB001",
+      "responsible": "Mirko Haas"
     },
     {
       "assetId": "R009",
@@ -1049,7 +1112,8 @@
       "securitySensitivityLevel": "erhöht",
       "informationTypes": "Backup-Daten, Produktionsdaten, Systemdaten",
       "physicalLocation": "Serverraum, Beuel",
-      "locatedIn": "GB002"
+      "locatedIn": "GB002",
+      "responsible": "Mirko Haas"
     },
     {
       "assetId": "A016",
@@ -1060,7 +1124,8 @@
       "informationTypes": "Produktionsdaten",
       "vendorName": "SAP",
       "isScanned": "no",
-      "runsOn": "S008"
+      "runsOn": "S008",
+      "responsible": "Produktionsleitung"
     },
     {
       "assetId": "N006",
@@ -1076,7 +1141,8 @@
       "vendorName": "Ubiquiti",
       "isScanned": "yes",
       "locatedIn": "R018",
-      "connectedTo": "N007"
+      "connectedTo": "N007",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "A011",
@@ -1087,7 +1153,8 @@
       "informationTypes": "Systemdaten",
       "vendorName": "Microsoft",
       "isScanned": "no",
-      "runsOn": "S015"
+      "runsOn": "S015",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "R001",
@@ -1097,7 +1164,8 @@
       "securitySensitivityLevel": "normal",
       "informationTypes": "Netzwerk-Verkehr, ReCoBS-Daten, Sicherheitsregeln, WLAN-Verkehr",
       "physicalLocation": "Technikraum, Bad Godesberg",
-      "locatedIn": "GB001"
+      "locatedIn": "GB001",
+      "responsible": "Mirko Haas"
     },
     {
       "assetId": "R010",
@@ -1107,7 +1175,8 @@
       "securitySensitivityLevel": "normal",
       "informationTypes": "Netzwerk-Verkehr, Telefonie, WLAN-Verkehr",
       "physicalLocation": "Technikraum, Beuel",
-      "locatedIn": "GB002"
+      "locatedIn": "GB002",
+      "responsible": "Mirko Haas"
     },
     {
       "assetId": "R018",
@@ -1117,7 +1186,8 @@
       "securitySensitivityLevel": "normal",
       "informationTypes": "Netzwerk-Verkehr, Telefonie",
       "physicalLocation": "Technikraum Vertriebsbüros, Bad Godesberg",
-      "locatedIn": "R014"
+      "locatedIn": "R014",
+      "responsible": "Mirko Haas"
     },
     {
       "assetId": "T001",
@@ -1130,7 +1200,8 @@
       "vendorName": "Avaya",
       "isScanned": "yes",
       "locatedIn": "GB001",
-      "connectedTo": "D004"
+      "connectedTo": "D004",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "D004",
@@ -1150,7 +1221,8 @@
       "vendorName": "Microsoft",
       "isScanned": "no",
       "runsOn": "C001, C002, C003, C004, C005, C006, C007, C008, C009, L001, L002, L003, L004, L005, L006, L007, L008, L009",
-      "usedBy": "U001"
+      "usedBy": "U001",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "S011",
@@ -1167,7 +1239,8 @@
       "physicalLocation": "Serverraum Bad Godesberg",
       "vendorName": "HPE ProLiant",
       "isScanned": "yes",
-      "runsOn": "S010"
+      "runsOn": "S010",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "A029",
@@ -1178,7 +1251,8 @@
       "informationTypes": "Software-Updates",
       "vendorName": "Microsoft",
       "isScanned": "no",
-      "runsOn": "S014"
+      "runsOn": "S014",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "A028",
@@ -1189,7 +1263,8 @@
       "informationTypes": "Software-Updates",
       "vendorName": "Microsoft",
       "isScanned": "no",
-      "runsOn": "S013"
+      "runsOn": "S013",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "R014",
@@ -1198,7 +1273,8 @@
       "description": "Vertriebsbüros",
       "securitySensitivityLevel": "normal",
       "informationTypes": "Bürodokumente, Druckaufträge, E-Mail-Kommunikation, Kundendaten, Marketing- und Vertriebsdaten, Reisekosten, Vertriebsdaten",
-      "physicalLocation": "Vertriebsbüros, Bad Godesberg"
+      "physicalLocation": "Vertriebsbüros, Bad Godesberg",
+      "responsible": "Mirko Haas"
     },
     {
       "assetId": "GB001",
@@ -1207,7 +1283,8 @@
       "description": "Verwaltungsgebäude in Bad Godesberg",
       "securitySensitivityLevel": "normal",
       "informationTypes": "Backup-Daten, Bürodokumente, Dokumentation, Druckaufträge, E-Mail-Kommunikation, Einkaufsdaten, Entwicklungsdaten, Fax-Kommunikation, Finanzdaten, Geschäftsdaten, Geschäftsdokumente, Identitäts- und Zugriffsdaten, Kommunikationsdaten, Konstruktionsdaten, Kundendaten, Marketing- und Vertriebsdaten, Netzwerk-Verkehr, Personaldaten, Produktionsdaten, ReCoBS-Daten, Reisekosten, Sicherheitsregeln, Software-Updates, Strategische Informationen, Support-Tickets, Systemdaten, Technische Daten, Telefonie, Vertriebsdaten, Virtuelle Maschinen, WLAN-Verkehr",
-      "physicalLocation": "Verwaltungsgebäude Bad Godesberg"
+      "physicalLocation": "Verwaltungsgebäude Bad Godesberg",
+      "responsible": "Mirko Haas"
     },
     {
       "assetId": "S007",
@@ -1225,7 +1302,8 @@
       "vendorName": "Dell PowerEdge",
       "isScanned": "yes",
       "locatedIn": "R002",
-      "connectedTo": "N003"
+      "connectedTo": "N003",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "S010",
@@ -1243,7 +1321,8 @@
       "vendorName": "Dell PowerEdge",
       "isScanned": "yes",
       "locatedIn": "R002",
-      "connectedTo": "N003"
+      "connectedTo": "N003",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "A023",
@@ -1254,7 +1333,8 @@
       "informationTypes": "Virtuelle Maschinen",
       "vendorName": "VMware",
       "isScanned": "no",
-      "runsOn": "S007, S010"
+      "runsOn": "S007, S010",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "A024",
@@ -1266,7 +1346,8 @@
       "vendorName": "Microsoft",
       "isScanned": "no",
       "runsOn": "S004",
-      "usedBy": "U001"
+      "usedBy": "U001",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "D006",
@@ -1287,7 +1368,8 @@
       "vendorName": "Microsoft",
       "isScanned": "no",
       "runsOn": "C001, C002, C003, C004, C005, C006, C007, C008, C009, L001, L002, L003, L004, L005, L006, L007, L008, L009",
-      "usedBy": "U001"
+      "usedBy": "U001",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "A019",
@@ -1299,7 +1381,8 @@
       "vendorName": "Apache",
       "uri": "https://intranet.community-institute.internal/",
       "isScanned": "no",
-      "locatedIn": "D003"
+      "locatedIn": "D003",
+      "responsible": "Vertriebsleitung"
     },
     {
       "assetId": "S009",
@@ -1316,7 +1399,8 @@
       "physicalLocation": "Serverraum Bad Godesberg",
       "vendorName": "Supermicro",
       "isScanned": "yes",
-      "runsOn": "S010"
+      "runsOn": "S010",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "S013",
@@ -1333,7 +1417,8 @@
       "physicalLocation": "Serverraum Bad Godesberg",
       "vendorName": "Dell PowerEdge",
       "isScanned": "yes",
-      "runsOn": "S010"
+      "runsOn": "S010",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "N008",
@@ -1349,7 +1434,8 @@
       "vendorName": "Cisco",
       "isScanned": "yes",
       "locatedIn": "R001",
-      "connectedTo": "N003"
+      "connectedTo": "N003",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "A012",
@@ -1360,7 +1446,8 @@
       "informationTypes": "Geschäftsdokumente",
       "vendorName": "Microsoft",
       "isScanned": "no",
-      "runsOn": "S002"
+      "runsOn": "S002",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "N003",
@@ -1376,7 +1463,8 @@
       "vendorName": "Juniper",
       "isScanned": "yes",
       "locatedIn": "R001",
-      "connectedTo": "N002"
+      "connectedTo": "N002",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "N901",
@@ -1387,7 +1475,8 @@
       "informationTypes": "Netzwerk-Verkehr",
       "physicalLocation": "Bad Godesberg und Beuel",
       "isScanned": "yes",
-      "connectedTo": "N003"
+      "connectedTo": "N003",
+      "responsible": "Selin Aydin"
     },
     {
       "assetId": "N902",
@@ -1409,7 +1498,8 @@
       "description": "Rund 500 Mitarbeitende des Community Institute Auckland: 175 in der Verwaltung Bad Godesberg, 310 in Produktion und Lager Beuel, je drei in den Vertriebsbüros Berlin, München und Paderborn",
       "securitySensitivityLevel": "normal",
       "informationTypes": "Personaldaten",
-      "physicalLocation": "Bad Godesberg, Beuel, Vertriebsbüros Berlin/München/Paderborn"
+      "physicalLocation": "Bad Godesberg, Beuel, Vertriebsbüros Berlin/München/Paderborn",
+      "responsible": "Tomasz Lind"
     }
   ]
 }

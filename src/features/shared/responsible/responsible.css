@@ -1,0 +1,17 @@
+/* "Responsible" (ADR-0099): people beside the role; many of them scroll. */
+.responsible fieldset {
+  margin: 0 0 1rem;
+}
+
+.responsible-people {
+  max-height: 11rem;
+  overflow: auto;
+}
+
+.responsible-people label {
+  display: block;
+}
+
+.responsible ul {
+  margin: 0.25rem 0 0.75rem;
+}

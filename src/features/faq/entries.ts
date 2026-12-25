@@ -42,6 +42,7 @@ export const FAQ: Category[] = [
     entries: [
       { id: 'bootstrap-style', links: [page('/bootstrap', 'bootstrap')] },
       { id: 'bootstrap-again', links: [page('/bootstrap', 'bootstrap')] },
+      { id: 'responsible', links: [page('/responsibilities', 'responsibilities'), page('/bootstrap', 'bootstrap')] },
       { id: 'architecture', links: [page('/architecture', 'architecture')] },
     ],
   },

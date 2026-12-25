@@ -105,6 +105,7 @@ export function generateSingleSystem(params: GenerateSingleSystemParams): Genera
     ),
     withdrawnControlIds,
     inventoryItems: [buildAssetInventoryItem(asset, assetType)],
+    ...(asset.responsible ? { owner: asset.responsible } : {}),
   };
 
   return { plans: [plan], profiles: profilePlans, warnings };

@@ -25,8 +25,11 @@ export type ControlContent = [string, string, Status, string, string?, string?];
 /** `[control label, outcome, days before loading, evidence, evidence link]` */
 export type FindingContent = [string, 'satisfied' | 'not-satisfied', number, string, string?];
 
-/** `[control label, status, due in days (negative = overdue), owner, remediation]` */
-export type PoamContent = [string, string, number, string, string];
+/** `[control label, status, due in days (negative = overdue), role, person, remediation]` */
+export type PoamContent = [string, string, number, string, string, string];
+
+/** `[control label, roles]`: BSI's controls that ask who is responsible. The value of the parameter follows from it. */
+export type ResponsibilityContent = [string, string[]];
 
 export interface SystemContent {
   key: string;
@@ -44,6 +47,9 @@ export interface SystemContent {
   components: ComponentContent[];
   users: [title: string, short: string, description: string, role: string][];
   controls: ControlContent[];
+  /** Who answers for the system; the management approves its operation. */
+  owner: [role: string, person: string];
+  responsibilities?: ResponsibilityContent[];
   assessment?: {
     findings: FindingContent[];
     /** Findings of the audit before (older than a year): shown as outdated where not repeated. */
@@ -53,17 +59,33 @@ export interface SystemContent {
 }
 
 export const ROLES: [id: string, title: string][] = [
-  ['isb', 'Informationssicherheitsbeauftragte Person (ISB)'],
+  ['information-system-security-officer', 'Informationssicherheitsbeauftragte Person (ISB)'],
   ['management', 'Geschäftsführung'],
   ['it-operations', 'IT-Betrieb'],
   ['finance', 'Finanzbuchhaltung (Fachabteilung)'],
   ['hr', 'Personalabteilung'],
   ['facility', 'Haustechnik'],
+  ['production', 'Produktionsleitung'],
+  ['sales', 'Vertriebsleitung'],
+  ['development', 'Entwicklungsleitung'],
+  ['purchasing', 'Einkaufsleitung'],
+];
+
+/** Made up, like the company. The last four roles have nobody yet: TALOS shows them as gaps. */
+export const PEOPLE: [name: string, address: string, roles: string[]][] = [
+  ['Nora Feldkamp', 'nora.feldkamp', ['information-system-security-officer', 'risk-owner']],
+  ['Jonas Berg', 'jonas.berg', ['management', 'authorizing-official']],
+  ['Selin Aydin', 'selin.aydin', ['it-operations']],
+  ['Karla Nowak', 'karla.nowak', ['finance']],
+  ['Tomasz Lind', 'tomasz.lind', ['hr']],
+  ['Mirko Haas', 'mirko.haas', ['facility']],
+  ['Ines Okoye', 'ines.okoye', ['assessor']],
 ];
 
 export const SYSTEMS: SystemContent[] = [
   {
     key: 'isms',
+    owner: ['information-system-security-officer', 'Nora Feldkamp'],
     title: 'ISMS',
     shortName: 'ISMS',
     description:
@@ -83,12 +105,12 @@ export const SYSTEMS: SystemContent[] = [
     thisSystem: 'Das ISMS des Community Institute Auckland als Ganzes.',
     components: [
       { key: 'leitlinie', type: 'policy', title: 'Leitlinie zur Informationssicherheit', description: 'Von der Geschäftsführung unterzeichnete Leitlinie mit Zielen, Geltungsbereich und Verantwortung. Im internen Wiki für alle Mitarbeitenden veröffentlicht.', role: 'management' },
-      { key: 'team', type: 'process-procedure', title: 'IS-Management-Team', description: 'Monatliche Runde aus ISB, ICS-ISB, Datenschutz, kaufmännischem Bereich und IT-Leitung. Bereitet Entscheidungen der Geschäftsführung vor.', role: 'isb' },
-      { key: 'risiko', type: 'process-procedure', title: 'Risikomanagementverfahren', description: 'Verfahren zur Risikobetrachtung in Anlehnung an den BSI-Standard 200-3 mit vierstufiger Bewertung von Eintrittshäufigkeit und Schadenshöhe.', role: 'isb' },
-      { key: 'plan', type: 'plan', title: 'Umsetzungsplan Informationssicherheit', description: 'Liste aller offenen Maßnahmen mit Zuständigen, Fristen und Status. Wird im internen Ticketsystem gepflegt.', role: 'isb' },
+      { key: 'team', type: 'process-procedure', title: 'IS-Management-Team', description: 'Monatliche Runde aus ISB, ICS-ISB, Datenschutz, kaufmännischem Bereich und IT-Leitung. Bereitet Entscheidungen der Geschäftsführung vor.', role: 'information-system-security-officer' },
+      { key: 'risiko', type: 'process-procedure', title: 'Risikomanagementverfahren', description: 'Verfahren zur Risikobetrachtung in Anlehnung an den BSI-Standard 200-3 mit vierstufiger Bewertung von Eintrittshäufigkeit und Schadenshöhe.', role: 'information-system-security-officer' },
+      { key: 'plan', type: 'plan', title: 'Umsetzungsplan Informationssicherheit', description: 'Liste aller offenen Maßnahmen mit Zuständigen, Fristen und Status. Wird im internen Ticketsystem gepflegt.', role: 'information-system-security-officer' },
     ],
     users: [
-      ['Informationssicherheitsbeauftragte Person', 'ISB', 'Steuert das ISMS und berichtet direkt an die Geschäftsführung.', 'isb'],
+      ['Informationssicherheitsbeauftragte Person', 'ISB', 'Steuert das ISMS und berichtet direkt an die Geschäftsführung.', 'information-system-security-officer'],
       ['Geschäftsführung', 'GF', 'Trägt die Gesamtverantwortung und gibt Leitlinie und Risiken frei.', 'management'],
     ],
     controls: [
@@ -110,10 +132,27 @@ export const SYSTEMS: SystemContent[] = [
       ['SENS.1.1', 'team', 'implemented', 'Das Schulungskonzept legt je Rolle Inhalte und Häufigkeit fest. Es gilt für alle Standorte.'],
       ['REA.1.1', 'team', 'implemented', 'Sicherheitsvorfälle werden über eine zentrale Rufnummer und das Ticketsystem gemeldet und nach dem Vorfallsplan bearbeitet.'],
       ['BER.1.1', 'leitlinie', 'implemented', 'Die Richtlinie zum Berechtigungsmanagement regelt Beantragung, Freigabe, Änderung und Entzug von Zugängen.'],
+      ['GC.9.1.1', 'team', 'implemented', 'Alle Rollen im ISMS sind mit Aufgaben und Befugnissen in der Leitlinie beschrieben und den Genannten schriftlich übertragen.'],
+      ['GC.9.1.1.1', 'leitlinie', 'implemented', 'Die Geschäftsführung hat eine Informationssicherheitsbeauftragte bestellt. Die Stelle ist ihr direkt unterstellt und unabhängig vom IT-Betrieb.'],
+      ['ASST.1.1.2', 'team', 'implemented', 'Der IT-Betrieb führt die Liste der Assets und setzt die Regeln dazu um.'],
+      ['PERS.1.1.2', 'team', 'implemented', 'Die Personalabteilung ist für die Verfahren bei Einstellung, Wechsel und Austritt zuständig.'],
+      ['SENS.1.1.2', 'team', 'partial', 'Die ISB plant die Schulungen, die Personalabteilung lädt ein.', 'Für die Vertriebsbüros ist die Vertretung noch offen.'],
+      ['BER.1.1.2', 'team', 'implemented', 'Der IT-Betrieb richtet Zugänge ein und entzieht sie, nach Freigabe durch die Fachabteilungen.'],
+      ['REA.1.1.2', 'team', 'planned', 'Wer Sicherheitsvorfälle bearbeitet, wird mit dem neuen Vorfallsplan festgelegt.'],
+    ],
+    // REA.1.1.2 has nobody on purpose: a gap to find.
+    responsibilities: [
+      ['GC.9.1.1', ['information-system-security-officer']],
+      ['GC.9.1.1.1', ['information-system-security-officer']],
+      ['ASST.1.1.2', ['it-operations']],
+      ['PERS.1.1.2', ['hr']],
+      ['SENS.1.1.2', ['information-system-security-officer', 'hr']],
+      ['BER.1.1.2', ['it-operations']],
     ],
   },
   {
     key: 'S001',
+    owner: ['it-operations', 'Selin Aydin'],
     assetId: 'S001',
     title: 'Domänen-Controller',
     shortName: 'DC',
@@ -180,15 +219,16 @@ export const SYSTEMS: SystemContent[] = [
         ['GEB.6.2.1', 'satisfied', 430, 'Begehung des Serverraums: Rack verschlossen.'],
       ],
       poam: [
-        ['DET.3.2', 'remediating', 45, 'IT-Betrieb, Protokollierung', 'Zentralen Protokollserver in Betrieb nehmen und die Ereignisse 90 Tage aufbewahren.'],
-        ['KONF.2.4', 'open', -5, 'IT-Betrieb, Windows-Server', 'Abhängigkeiten von SMBv1 prüfen, dann SMBv1 und den Druckwarteschlangendienst abschalten.'],
-        ['KONF.2.5', 'open', 90, 'IT-Betrieb, Windows-Server', 'Werkzeug zum Konfigurationsabgleich einführen und vierteljährlich auswerten.'],
-        ['NOT.4.2', 'investigating', 60, 'IT-Betrieb, Datensicherung', 'Wiederherstellung des Verzeichnisdienstes in einer getrennten Umgebung üben und dokumentieren.'],
+        ['DET.3.2', 'remediating', 45, 'it-operations', 'Selin Aydin', 'Zentralen Protokollserver in Betrieb nehmen und die Ereignisse 90 Tage aufbewahren.'],
+        ['KONF.2.4', 'open', -5, 'it-operations', 'Selin Aydin', 'Abhängigkeiten von SMBv1 prüfen, dann SMBv1 und den Druckwarteschlangendienst abschalten.'],
+        ['KONF.2.5', 'open', 90, 'it-operations', 'Selin Aydin', 'Werkzeug zum Konfigurationsabgleich einführen und vierteljährlich auswerten.'],
+        ['NOT.4.2', 'investigating', 60, 'it-operations', '', 'Wiederherstellung des Verzeichnisdienstes in einer getrennten Umgebung üben und dokumentieren.'],
       ],
     },
   },
   {
     key: 'A008',
+    owner: ['finance', 'Karla Nowak'],
     assetId: 'A008',
     title: 'Finanzbuchhaltung',
     shortName: 'FiBu',
@@ -252,14 +292,15 @@ export const SYSTEMS: SystemContent[] = [
         ['KONF.10.3', 'satisfied', 410, 'Abnahmeprotokoll der Einführung eingesehen.'],
       ],
       poam: [
-        ['BER.3.13', 'remediating', 10, 'Anwendungsbetreuung FiBu', 'Sperrfrist in der Grundkonfiguration auf 15 Minuten setzen und verteilen.'],
-        ['DET.3.1.2', 'open', 75, 'IT-Betrieb, Datenbanken', 'Überwachung administrativer Zugriffe in der Datenbank aktivieren.'],
-        ['KONF.14.1', 'remediating', -12, 'IT-Betrieb, Datenbanken', 'Zertifikat für den DB-Server ausstellen und TLS für die Datenbankverbindung erzwingen.'],
+        ['BER.3.13', 'remediating', 10, 'finance', 'Karla Nowak', 'Sperrfrist in der Grundkonfiguration auf 15 Minuten setzen und verteilen.'],
+        ['DET.3.1.2', 'open', 75, 'it-operations', '', 'Überwachung administrativer Zugriffe in der Datenbank aktivieren.'],
+        ['KONF.14.1', 'remediating', -12, 'it-operations', '', 'Zertifikat für den DB-Server ausstellen und TLS für die Datenbankverbindung erzwingen.'],
       ],
     },
   },
   {
     key: 'N901',
+    owner: ['it-operations', 'Selin Aydin'],
     assetId: 'N901',
     title: 'Internes Netz',
     shortName: 'LAN',
@@ -298,6 +339,7 @@ export const SYSTEMS: SystemContent[] = [
   },
   {
     key: 'U001',
+    owner: ['hr', 'Tomasz Lind'],
     assetId: 'U001',
     title: 'Mitarbeitende (alle Standorte)',
     shortName: 'Mitarbeitende',
@@ -313,11 +355,11 @@ export const SYSTEMS: SystemContent[] = [
     informationTypes: [['Personaldaten', 'Schulungsnachweise, Verpflichtungserklärungen und Vertragsdaten.']],
     thisSystem: 'Die Gruppe aller Mitarbeitenden des Community Institute Auckland.',
     components: [
-      { key: 'pw-richtlinie', fromPasswortrichtlinie: 'Passwortrichtlinie', role: 'isb' },
+      { key: 'pw-richtlinie', fromPasswortrichtlinie: 'Passwortrichtlinie', role: 'information-system-security-officer' },
       { key: 'pw-manager', fromPasswortrichtlinie: 'Bereitgestellter Passwortmanager', role: 'it-operations' },
       { key: 'pw-recycling', fromPasswortrichtlinie: 'Blockieren von Passwort-Recycling', role: 'it-operations' },
       { key: 'pw-trivial', fromPasswortrichtlinie: 'Blockieren von Trivialpasswörtern', role: 'it-operations' },
-      { key: 'schulung', type: 'process-procedure', title: 'Schulungsprogramm Informationssicherheit', description: 'Einführung am ersten Arbeitstag, jährliche Online-Schulung und simulierte Phishing-Mails.', role: 'isb' },
+      { key: 'schulung', type: 'process-procedure', title: 'Schulungsprogramm Informationssicherheit', description: 'Einführung am ersten Arbeitstag, jährliche Online-Schulung und simulierte Phishing-Mails.', role: 'information-system-security-officer' },
       { key: 'personal', type: 'process-procedure', title: 'Personalprozesse Eintritt und Austritt', description: 'Checklisten der Personalabteilung für Einstellung, Wechsel und Austritt.', role: 'hr' },
     ],
     users: [
@@ -364,16 +406,18 @@ export const SYSTEMS: SystemContent[] = [
         ['SENS.7.7', 'satisfied', 400, 'Phishing-Übung: 4 Prozent haben den Anhang geöffnet, 61 Prozent haben gemeldet.'],
       ],
       poam: [
-        ['PERS.4.2', 'remediating', 40, 'Personalabteilung', 'Schulung für die Produktion als Präsenztermin je Schicht anbieten.'],
-        ['SENS.4.1.4', 'remediating', -3, 'Schichtleitung Produktion Beuel', 'Notizzettel entfernen und betroffene Passwörter ändern.'],
-        ['SENS.4.1.6', 'open', 30, 'Schichtleitung Produktion Beuel', 'Für jede Person ein eigenes Konto mit schneller Ummeldung per Werksausweis einrichten.'],
-        ['BER.6.1', 'open', 120, 'IT-Betrieb, Arbeitsplätze', 'Terminals der Produktion austauschen und den Passwortmanager verteilen.'],
-        ['BER.6.3', 'investigating', 50, 'IT-Betrieb, Windows-Server', 'Sperrliste im Verzeichnisdienst testen und aktivieren.'],
+        ['PERS.4.2', 'remediating', 40, 'hr', 'Tomasz Lind', 'Schulung für die Produktion als Präsenztermin je Schicht anbieten.'],
+        ['SENS.4.1.4', 'remediating', -3, 'production', '', 'Notizzettel entfernen und betroffene Passwörter ändern.'],
+        ['SENS.4.1.6', 'open', 30, 'production', '', 'Für jede Person ein eigenes Konto mit schneller Ummeldung per Werksausweis einrichten.'],
+        ['BER.6.1', 'open', 120, 'it-operations', '', 'Terminals der Produktion austauschen und den Passwortmanager verteilen.'],
+        ['BER.6.3', 'investigating', 50, 'it-operations', 'Selin Aydin', 'Sperrliste im Verzeichnisdienst testen und aktivieren.'],
       ],
     },
   },
   {
     key: 'R002',
+    responsibilities: [['GEB.7.1', ['facility']]],
+    owner: ['facility', 'Mirko Haas'],
     assetId: 'R002',
     title: 'Serverraum Bad Godesberg',
     shortName: 'SR-BG',
@@ -405,7 +449,7 @@ export const SYSTEMS: SystemContent[] = [
       ['GEB.3.3.2', 'zutritt', 'implemented', 'Das elektronische Schloss speichert Ausweis und Zeitpunkt jedes Zutritts für 90 Tage.'],
       ['GEB.3.6', 'zutritt', 'planned', 'Die Tür soll an die Einbruchmeldeanlage des Gebäudes angeschlossen werden.', 'Das Angebot liegt vor.', 'DIN EN 50131'],
       ['GEB.6.4', 'this-system', 'not-applicable', 'Ein normgerechtes Rechenzentrum ist für die Größe der Verwaltung nicht wirtschaftlich. Die Geschäftsführung hat die Entscheidung dokumentiert.', undefined, 'DIN EN 50600'],
-      ['GEB.7.1', 'zutritt', 'implemented', 'Die Haustechnik verwaltet den Notschlüssel im Schlüsseltresor und dokumentiert jede Ausgabe.', undefined, 'der Haustechnik'],
+      ['GEB.7.1', 'zutritt', 'implemented', 'Die Haustechnik verwaltet den Notschlüssel im Schlüsseltresor und dokumentiert jede Ausgabe.'],
       ['GEB.9.1', 'usv', 'implemented', 'Zwei getrennte Stromkreise versorgen die Racks. Die Anlage wird alle vier Jahre geprüft.'],
       ['GEB.9.1.3', 'usv', 'partial', 'Die USV überbrückt 20 Minuten und fährt die Server danach geordnet herunter.', 'Gefordert sind 30 Minuten, die Batterien werden ersetzt.', '30 Minuten'],
       ['GEB.10.1', 'klima', 'implemented', 'Das Klimagerät hält den Raum auf 22 bis 25 °C.', undefined, 'höchstens 27 °C'],

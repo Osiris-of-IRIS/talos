@@ -109,7 +109,7 @@ async function fillRequired(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByTestId('md-add-party'));
   await user.selectOptions(screen.getByTestId('md-rp-role'), 'creator');
   await user.click(screen.getByLabelText('Jane'));
-  await user.click(screen.getByTestId('md-add-rp'));
+  await user.click(screen.getByTestId('md-rp-add'));
 }
 
 describe('metadata + source gating', () => {
@@ -357,7 +357,7 @@ describe('required and optional fields (ADR-0086)', () => {
     await user.click(screen.getByTestId('md-add-party'));
     await user.selectOptions(screen.getByTestId('md-rp-role'), 'creator');
     await user.click(screen.getByLabelText('Jane'));
-    await user.click(screen.getByTestId('md-add-rp'));
+    await user.click(screen.getByTestId('md-rp-add'));
     expect(missing()).toMatch(/Creator/); // a creator needs an email address, too
     await user.type(screen.getByTestId('md-party-details-' + partyUuid()).querySelector('input')!, 'jane@example.com');
     expect(missing()).toBe('');

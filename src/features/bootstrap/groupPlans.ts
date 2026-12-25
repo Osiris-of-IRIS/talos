@@ -7,6 +7,7 @@ import { ensureSspGroups } from '@/data/sspGroupRepository';
 import { parseCommaList } from '@/data/commaList';
 import { getSspGroupIds, setSspGroupIds } from '@/data/sspGroupMembership';
 import { ancestorChain } from '@/data/targetObjectHierarchy';
+import { nameUuid } from '@/models/nameUuid';
 import type { AssetType } from '@/models/asset';
 import type { SspGroup } from '@/models/sspGroup';
 import type { SystemSecurityPlan } from '@/models/ssp';
@@ -33,13 +34,7 @@ export function nistGroups(type: AssetType, profile: { uuid: string; title: stri
 }
 
 /** The uuid (RFC 9562, version 5) of a group's key. */
-export async function groupUuid(key: string): Promise<string> {
-  const bytes = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-1', new TextEncoder().encode(`${NAMESPACE}${key}`))).slice(0, 16);
-  bytes[6] = (bytes[6]! & 0x0f) | 0x50;
-  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
-  const hex = [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
-  return hex.replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
-}
+export const groupUuid = (key: string): Promise<string> => nameUuid(`${NAMESPACE}${key}`);
 const NAMESPACE = 'talos-ssp-group:';
 
 /** The groups of the given lists, each once, with uuid and parent. */

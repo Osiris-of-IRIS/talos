@@ -34,7 +34,7 @@ test('a removed control stays open until it is added; a bootstrap update keeps t
   await loadExample(page);
   await page.goto('/#/ssps');
   await page.getByRole('link', { name: 'ISMS', exact: true }).click();
-  await expect(page.getByTestId('ring-figure-implemented')).toContainText('of 18 controls');
+  await expect(page.getByTestId('ring-figure-implemented')).toContainText('of 25 controls');
   const address = page.url().split('?')[0]!;
 
   await page.goto(`${address}/edit`);
@@ -44,7 +44,7 @@ test('a removed control stays open until it is added; a bootstrap update keeps t
   await page.getByTestId('ir-summary').last().click();
   await page.getByTestId('ir-remove').click();
   await page.getByTestId('save-ssp').click();
-  await expect(page.getByTestId('ring-figure-implemented')).toContainText('of 18 controls');
+  await expect(page.getByTestId('ring-figure-implemented')).toContainText('of 25 controls');
   await page.getByRole('link', { name: '1 controls of the baseline are missing' }).click();
   await expect(page.getByTestId('ssp-missing-control')).toHaveCount(1);
   await page.getByTestId('ssp-missing-add').click();

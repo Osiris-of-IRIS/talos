@@ -1,6 +1,7 @@
 # ADR-0092: Automation — AI Clients and Assessment Tools through a Local Companion
 
 - **Status:** Approved — amended 2026-12-24 (§17, §18)
+  — amended by ADR-0100 (answers of people as proposals)
 - **Date:** 2026-12-23
 - **Deciders:** Product owner (Claude Code and Codex through a local companion, Ollama directly, no API keys stored; proposals only;
   sharing; "accept all" for tool results only; files as a second way; never delete; the systems), engineering (marked)

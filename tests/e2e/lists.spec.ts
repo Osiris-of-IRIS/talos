@@ -90,7 +90,7 @@ test('assets: blocks with a "select all" of their own on a phone, a table where 
   await page.setViewportSize({ width: 800, height: 780 });
   await expect(page.getByTestId('assets-select-all-stacked')).toBeHidden();
   await expect(page.getByTestId('assets-select-all')).toBeChecked();
-  await expect(page.getByRole('columnheader')).toHaveCount(4);
+  await expect(page.getByRole('columnheader')).toHaveCount(5);
 });
 
 test('same numbers as the ring; the menu by keyboard; deleting asks', async ({ page }) => {

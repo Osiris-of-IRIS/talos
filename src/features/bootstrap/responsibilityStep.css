@@ -1,0 +1,20 @@
+/* Roles as chips beside the list to add one (ADR-0099). */
+.roles-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+}
+
+.role-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.2rem 0.1rem 0.6rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+}
+
+[data-testid='bootstrap-responsibilities'] fieldset label {
+  display: block;
+}

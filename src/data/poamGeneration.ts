@@ -3,8 +3,8 @@
  *
  * One POA&M per assessment-results document: one item per not-satisfied finding. The POA&M copies the
  * finding and its observation and adds one risk (status `open`, due date = `deadline`); the risk's
- * planned remediation has one task whose responsible role (`poam-item-owner`) names the owner, a party
- * in the metadata. The TALOS prop `assessed-control` ties item, risk, finding and observation to the
+ * planned remediation has one task whose responsible role names the owner: any role (ADR-0099), or
+ * `poam-item-owner` for a person alone, a party in the metadata. The TALOS prop `assessed-control` ties item, risk, finding and observation to the
  * control. `import-ssp` names the SSP (results → plan → SSP), a back-matter resource the results.
  *
  * Order (PO Q4): a control that another item's control *requires* (BSI `links rel=required`) comes
@@ -12,11 +12,13 @@
  * the results' order. "related" links are only shown. Kahn's algorithm, O(n log n + edges).
  * Decision IDs: ADR-0059, ADR-0058, ADR-0040, ADR-0045, ADR-0044.
  */
+import type { Party } from '@/models/oscalBase';
+import { changeResponsible, peopleOf, withoutUnusedParties } from '@/models/responsible';
 import { latestFindings } from './latestFindings';
 import type { StoredArtifact } from './db';
 import type { AssessmentResults, Finding, Observation } from '@/models/assessmentResults';
 import type { Control } from '@/models/control';
-import type { PlanOfActionAndMilestones, PoamItem, Risk, RiskStatus } from '@/models/poam';
+import type { PlanOfActionAndMilestones, PoamItem, RemediationTask, Risk, RiskStatus } from '@/models/poam';
 import type { CreatorSettings } from '@/models/userSettings';
 import { OSCAL_AUTHORING_VERSION } from '@/models/oscalBase';
 import { newDocumentId } from '@/models/artifactIdentity';
@@ -99,6 +101,8 @@ export interface PoamRow {
   /** `YYYY-MM-DD`, '' when none. */
   due: string;
   owner: string;
+  /** The role that answers for it; '' = only a person. */
+  ownerRole: string;
   effort?: number;
   /** Required controls that are items of this POA&M too (they come first). */
   prerequisites: string[];
@@ -218,7 +222,7 @@ export function createPoam(params: CreatePoamParams): {
 }
 
 /** An item's key for edits: its uuid, else its position. */
-function itemKey(item: PoamItem, index: number): string {
+export function poamItemKey(item: PoamItem, index: number): string {
   return item.uuid ?? `#${index}`;
 }
 
@@ -227,11 +231,14 @@ function riskOf(poam: PlanOfActionAndMilestones, item: PoamItem): Risk | undefin
   return poam.risks?.find((r) => r.uuid === id);
 }
 
-function ownerOf(poam: PlanOfActionAndMilestones, risk: Risk | undefined): string {
-  const partyUuid = risk?.remediations?.[0]?.tasks?.[0]?.responsibleRoles?.find(
-    (r) => r.roleId === OWNER_ROLE_ID,
-  )?.partyUuids?.[0];
-  return poam.metadata.parties?.find((p) => p.uuid === partyUuid)?.name ?? '';
+/** The first task of an item's remediation: it names the owner. */
+export const poamTaskOf = (poam: PlanOfActionAndMilestones, item: PoamItem): RemediationTask | undefined => riskOf(poam, item)?.remediations?.[0]?.tasks?.[0];
+
+/** The owner's role and name. `poam-item-owner` is what TALOS wrote before a role could be chosen (ADR-0099 §1). */
+function ownerOf(poam: PlanOfActionAndMilestones, item: PoamItem): Pick<PoamRow, 'owner' | 'ownerRole'> {
+  const entry = poamTaskOf(poam, item)?.responsibleRoles?.[0];
+  const party = entry && peopleOf({ metadata: poam.metadata, list: [entry] }, entry)[0];
+  return { owner: party?.name ?? '', ownerRole: entry && entry.roleId !== OWNER_ROLE_ID ? entry.roleId : '' };
 }
 
 /** Rows in the plan's order (prerequisites first, then effort); `factsOf` from the live catalog. */
@@ -241,7 +248,7 @@ export function poamRowsOf(
 ): PoamRow[] {
   // Rows are keyed by item (an uploaded POA&M may have several items for one control, or no TALOS prop).
   const raw = poam.poamItems.map((item, i) => {
-    const key = itemKey(item, i);
+    const key = poamItemKey(item, i);
     const controlId = controlOf(item.props) ?? key;
     return { item, key, controlId, risk: riskOf(poam, item), facts: factsOf(controlId) };
   });
@@ -266,7 +273,7 @@ export function poamRowsOf(
       evidence: item.description,
       status: (risk?.status as string) ?? 'open',
       due: risk?.deadline?.slice(0, 10) ?? '',
-      owner: ownerOf(poam, risk),
+      ...ownerOf(poam, item),
       effort: facts?.effort,
       prerequisites: (facts?.requires ?? []).filter((r) => keysOfControl.has(r)),
       related: facts?.related ?? [],
@@ -277,6 +284,11 @@ export function poamRowsOf(
 
 export interface PoamRowEdit {
   owner: string;
+  ownerRole?: string;
+  /** The role's name, for the document. */
+  ownerRoleTitle?: string;
+  /** The owner as TALOS knows them: the same party in every document (ADR-0100). */
+  ownerParty?: Party;
   /** `YYYY-MM-DD` or '' for none. */
   due: string;
   status: RiskStatus | string;
@@ -291,7 +303,7 @@ export function withPoamRow(
   const next = structuredClone(poam);
   // `controlId` may be a row key (item uuid or `#index`) or the control id of a TALOS-made item.
   const item =
-    next.poamItems.find((it, i) => itemKey(it, i) === controlId) ??
+    next.poamItems.find((it, i) => poamItemKey(it, i) === controlId) ??
     next.poamItems.find((it) => controlOf(it.props) === controlId);
   if (!item) return next;
   let risk = riskOf(next, item);
@@ -322,38 +334,29 @@ export function withPoamRow(
   const task = (response.tasks ??= [
     { uuid: globalThis.crypto.randomUUID(), type: 'action', title: `Remediate: ${risk.title}` },
   ])[0]!;
-  const previous = task.responsibleRoles?.find((r) => r.roleId === OWNER_ROLE_ID)?.partyUuids?.[0];
+  // Somebody may have named more than this table shows: only a changed owner is written.
+  const now = ownerOf(next, item);
+  if (edit.owner.trim() === now.owner && (edit.ownerRole ?? '') === now.ownerRole) return next;
+  const previous = task.responsibleRoles?.[0];
   const name = edit.owner.trim();
-  if (!name) {
-    delete task.responsibleRoles;
-    return withoutOrphanParty(next, previous);
+  const roleId = edit.ownerRole || (name ? OWNER_ROLE_ID : '');
+  const others = (task.responsibleRoles ?? []).slice(1);
+  if (!roleId) {
+    if (others.length > 0) task.responsibleRoles = others;
+    else delete task.responsibleRoles;
+  } else {
+    const party: Party | undefined = !name
+      ? undefined
+      : (next.metadata.parties?.find((p) => p.type === 'person' && p.name === name) ?? edit.ownerParty ?? { uuid: globalThis.crypto.randomUUID(), type: 'person', name });
+    const title = roleId === OWNER_ROLE_ID ? 'POA&M item owner' : (edit.ownerRoleTitle ?? roleId);
+    const { metadata, list } = changeResponsible({ metadata: next.metadata, list: undefined }, { id: roleId, title }, party ? [party] : [], 'roles');
+    next.metadata = metadata;
+    task.responsibleRoles = [...list, ...others];
   }
-  const md = next.metadata;
-  if (!md.roles?.some((r) => r.id === OWNER_ROLE_ID))
-    md.roles = [...(md.roles ?? []), { id: OWNER_ROLE_ID, title: 'POA&M item owner' }];
-  let party = md.parties?.find((p) => p.type === 'person' && p.name === name);
-  if (!party) {
-    party = { uuid: globalThis.crypto.randomUUID(), type: 'person', name };
-    md.parties = [...(md.parties ?? []), party];
-  }
-  task.responsibleRoles = [{ roleId: OWNER_ROLE_ID, partyUuids: [party.uuid] }];
-  return previous === party.uuid ? next : withoutOrphanParty(next, previous);
+  const still = task.responsibleRoles?.[0]?.partyUuids ?? [];
+  return withoutUnusedParties(next, (previous?.partyUuids ?? []).filter((uuid) => !still.includes(uuid)));
 }
 
-/** Drop a person party that nothing in the document refers to any more (a replaced owner). */
-function withoutOrphanParty(
-  poam: PlanOfActionAndMilestones,
-  partyUuid: string | undefined,
-): PlanOfActionAndMilestones {
-  if (!partyUuid || !poam.metadata.parties) return poam;
-  const { parties, ...rest } = poam.metadata;
-  const elsewhere = JSON.stringify({ ...poam, metadata: rest }).includes(partyUuid);
-  if (!elsewhere) {
-    poam.metadata.parties = parties.filter((p) => p.uuid !== partyUuid);
-    if (poam.metadata.parties.length === 0) delete poam.metadata.parties;
-  }
-  return poam;
-}
 
 /** The results document a POA&M was made from (metadata link `rel=source`), if it is among `results`. */
 export function poamResults(
@@ -369,7 +372,7 @@ export function overdueItems(poam: PlanOfActionAndMilestones, today: string): { 
   return poam.poamItems.flatMap((item, i) => {
     const risk = riskOf(poam, item);
     const due = risk?.deadline?.slice(0, 10);
-    return risk && risk.status !== 'closed' && due && due < today ? [{ key: item.uuid ?? itemKey(item, i), due }] : [];
+    return risk && risk.status !== 'closed' && due && due < today ? [{ key: item.uuid ?? poamItemKey(item, i), due }] : [];
   });
 }
 
@@ -404,6 +407,7 @@ export function withPoamRowPatch(
   if (!current) return poam;
   return withPoamRow(poam, controlId, {
     owner: current.owner,
+    ownerRole: current.ownerRole,
     due: current.due,
     status: current.status,
     ...patch,

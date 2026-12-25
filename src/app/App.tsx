@@ -58,6 +58,8 @@ const MappingDetailPage = page(() => import('@/features/mappings/MappingDetailPa
 const StarchartPage = page(() => import('@/features/starchart/StarchartPage'), 'StarchartPage');
 const FaqPage = page(() => import('@/features/faq/FaqPage'), 'FaqPage');
 const ArchitecturePage = page(() => import('@/features/architecture/ArchitecturePage'), 'ArchitecturePage');
+const ResponsibilitiesPage = page(() => import('@/features/responsibilities/ResponsibilitiesPage'), 'ResponsibilitiesPage');
+const AnswerPage = page(() => import('@/features/responsibilities/AnswerPage'), 'AnswerPage');
 const DashboardPage = page(() => import('@/features/dashboard/DashboardPage'), 'DashboardPage');
 
 function Shell() {
@@ -117,6 +119,8 @@ function Shell() {
                 <Route path="/settings" element={<SettingsPage />} />
                 <Route path="/faq" element={<FaqPage />} />
                 <Route path="/architecture" element={<ArchitecturePage />} />
+                <Route path="/responsibilities" element={<ResponsibilitiesPage />} />
+                <Route path="/responsibilities/answer" element={<AnswerPage />} />
                 <Route path="/dashboard" element={<DashboardPage />} />
               </Routes>
             </Suspense>

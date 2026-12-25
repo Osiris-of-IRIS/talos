@@ -5,9 +5,10 @@
  *
  * Identity is the document's own fixed uuid: `merge` adds what is missing and never touches a stored
  * document (edited or not); `replace` resets the example's own documents. Documents of the user are
- * never changed or deleted by either. The SSP groups of the example come along; one that exists stays as it is (ADR-0087).
+ * never changed or deleted by either. The SSP groups of the example come along; one that exists stays as it is (ADR-0087), and so do its made-up people (ADR-0100).
  * Decision IDs: ADR-0063, ADR-0042, ADR-0087.
  */
+import { addPeople } from './peopleStore';
 import { ensureSspGroups } from './sspGroupRepository';
 import { TYPE_TO_STORE } from './artifactRepository';
 import { artifactsWritten, getDb, type StoredArtifact } from './db';
@@ -47,8 +48,9 @@ export async function storeExampleDocuments(
   mode: WorkspaceLoadMode,
 ): Promise<ExampleDocumentsResult> {
   const result: ExampleDocumentsResult = { added: 0, kept: 0, reset: 0 };
-  const { groups } = (await import('@/data/examples/community-institute-documents.json')).default;
+  const { groups, people } = (await import('@/data/examples/community-institute-documents.json')).default;
   await ensureSspGroups(groups);
+  await addPeople(people);
   const db = await getDb();
   const tx = db.transaction([...new Set(documents.map((d) => TYPE_TO_STORE[d.type]))], 'readwrite');
   const now = new Date().toISOString();

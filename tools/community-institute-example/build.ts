@@ -36,7 +36,14 @@ import type { ComponentDefinition } from '@/models/componentDefinition';
 import type { Control } from '@/models/control';
 import type { Metadata, OscalArtifact, OscalArtifactType } from '@/models/oscalBase';
 import type { Asset, AssetType } from '@/models/asset';
-import { ROLES, SYSTEMS, type SystemContent } from './content';
+import { assignInProfile, assignInSsp, withOwner } from '@/features/bootstrap/assignResponsibilities';
+import { planResponsibilities, type Choices, type ResponsibilityPlan } from '@/features/bootstrap/responsibilities';
+import { changePlace } from '@/data/responsiblePlaces';
+import { changeResponsible } from '@/models/responsible';
+import { personToParty, type Directory, type Person } from '@/models/people';
+import { peopleParamsOf, practiceTitles, responsibilityRows } from '@/models/peopleParams';
+import { ASSESSOR } from '@/models/roles';
+import { PEOPLE, ROLES, SYSTEMS, type SystemContent } from './content';
 
 export const REFERENCE_DATE = '2026-12-21';
 const CATALOG_PATH = 'control_layer/Grundschutz++/Grundschutz++-resolved_catalog.json';
@@ -73,6 +80,7 @@ const labelOf = (c: Control) => c.props?.find((p) => p.name === 'label')?.value;
 export interface BuiltExample {
   referenceDate: string;
   groups: SspGroup[];
+  people: Directory;
   documents: unknown[];
 }
 
@@ -116,6 +124,27 @@ async function build(): Promise<BuiltExample> {
 
   const metadata = (m: Metadata, title: string, days: number, remarks: string): Metadata => ({ ...m, title, version: 'autosemver-1.0.0', lastModified: at(days), remarks });
 
+  seedUuids('talos-community-institute-example:people');
+  const people: Directory = {
+    roles: ROLES.filter(([id]) => id !== 'information-system-security-officer').map(([id, title]) => ({ id, title })),
+    people: PEOPLE.map(([name, address, roleIds]) => ({ uuid: globalThis.crypto.randomUUID(), name, email: `${address}@community-institute.example`, roleIds })),
+  };
+  const person = (name: string): Person => {
+    const found = people.people.find((p) => p.name === name);
+    if (!found) throw new Error(`${name} is not in the list of people.`);
+    return found;
+  };
+  const TITLES = new Map([...ROLES, ['authorizing-official', 'Freigabe des Betriebs'], [ASSESSOR, 'Interne Revision']] as [string, string][]);
+  const role = (id: string) => ({ id, title: TITLES.get(id)! });
+
+  /** As the bootstrap assistant would write it, so that a later run finds its own entries (ADR-0099). */
+  function responsibilitiesOf(s: SystemContent): ResponsibilityPlan {
+    const chosen = new Map(s.responsibilities);
+    const asked = s.controls.map(([label]) => control(label)).filter((c) => peopleParamsOf(c).length > 0);
+    const choices: Choices = { roles: Object.fromEntries(asked.map((c) => [peopleParamsOf(c)[0]!.paramIds[0]!, chosen.get(labelOf(c)!) ?? []])), levels: {} };
+    return planResponsibilities(responsibilityRows(asked, practiceTitles([catalog.artifact])), choices, (id) => role(id).title);
+  }
+
   function profileFor(s: SystemContent): Profile {
     const p = applyDefaultCreator(createBlankProfile(), CREATOR);
     p.metadata = metadata(p.metadata, `Anforderungen: ${s.title} (Community Institute Auckland)`, -150, `Ausgewählte Anforderungen aus dem Grundschutz++ für das Sicherheitskonzept „${s.title}“. ${LICENSE_NOTE}`);
@@ -137,24 +166,19 @@ async function build(): Promise<BuiltExample> {
       return value ? [{ paramId: param!.id, values: [value] }] : [];
     });
     if (setParameters.length > 0) p.modify = { setParameters };
+    assignInProfile(p, responsibilitiesOf(s));
     return p;
   }
 
-  function sspFor(s: SystemContent, profile: Profile): SystemSecurityPlan {
+  function sspFor(s: SystemContent, profile: Profile): Promise<SystemSecurityPlan> {
     let ssp = applyDefaultCreator(createBlankSsp(), CREATOR);
     const orgUuid = globalThis.crypto.randomUUID();
-    const roleParties = ROLES.map(([id, title]) => ({ id, title, uuid: globalThis.crypto.randomUUID() }));
     ssp.metadata = metadata(ssp.metadata, s.title, -45, `${s.remarks} ${LICENSE_NOTE}`);
     ssp.metadata.props = withDocumentKeywords(undefined, ['Community Institute Auckland']);
-    ssp.metadata.roles = [...(ssp.metadata.roles ?? []), ...roleParties.map(({ id, title }) => ({ id, title }))];
+    ssp.metadata.roles = [...(ssp.metadata.roles ?? []), ...ROLES.slice(0, 6).map(([id, title]) => ({ id, title }))];
     ssp.metadata.parties = [
       ...(ssp.metadata.parties ?? []),
       { uuid: orgUuid, type: 'organization', name: 'Community Institute Auckland', emailAddresses: ['info@community-institute.example'] },
-      ...roleParties.map((r) => ({ uuid: r.uuid, type: 'organization' as const, name: `Community Institute Auckland, ${r.title}`, memberOfOrganizations: [orgUuid] })),
-    ];
-    ssp.metadata.responsibleParties = [
-      ...(ssp.metadata.responsibleParties ?? []),
-      ...roleParties.map((r) => ({ roleId: r.id, partyUuids: [r.uuid] })),
     ];
     ssp.importProfile = { href: `#${ensureArtifactResource(ssp, profile.uuid, profile.metadata.title)}` };
 
@@ -219,7 +243,7 @@ async function build(): Promise<BuiltExample> {
       implementedRequirements: s.controls.map(([label, component, state, description, remarks]) => {
         const componentUuid = componentUuids.get(component);
         if (!componentUuid) throw new Error(`${s.key} ${label}: unknown component ${component}.`);
-        const role = s.components.find((c) => c.key === component)?.role;
+        const roleId = s.components.find((c) => c.key === component)?.role;
         return {
           uuid: globalThis.crypto.randomUUID(),
           controlId: control(label).id,
@@ -229,13 +253,19 @@ async function build(): Promise<BuiltExample> {
               uuid: globalThis.crypto.randomUUID(),
               description,
               implementationStatus: { state, ...(remarks ? { remarks } : {}) },
-              ...(role ? { responsibleRoles: [{ roleId: role }] } : {}),
+              ...(roleId ? { responsibleRoles: [{ roleId }] } : {}),
             },
           ],
         };
       }),
     };
-    return ssp;
+    ssp = assignInSsp(ssp, responsibilitiesOf(s), undefined, new Set());
+    const [ownerRole, ownerName] = s.owner;
+    const owner = personToParty(person(ownerName));
+    ssp = changePlace('systemSecurityPlan', ssp, { kind: 'system' }, (state) =>
+      changeResponsible(changeResponsible(state, role(ownerRole), [owner], 'parties'), role('authorizing-official'), [personToParty(person('Jonas Berg'))], 'parties'),
+    );
+    return withOwner(ssp, asset?.responsible, people);
   }
 
   const documents: unknown[] = [];
@@ -244,7 +274,7 @@ async function build(): Promise<BuiltExample> {
   for (const s of SYSTEMS) {
     seedUuids(`talos-community-institute-example:${s.key}`);
     const profile = profileFor(s);
-    const ssp = sspFor(s, profile);
+    const ssp = await sspFor(s, profile);
     const path = groupPath(s.assetId);
     if (path.length > 0) joinPlannedGroups(ssp, path.map(({ key }) => groups.get(key)!.uuid));
     add('profile', profile);
@@ -271,7 +301,8 @@ async function build(): Promise<BuiltExample> {
     add('assessmentPlan', plan);
 
     const recordAll = (list: typeof findings) => {
-      let ar = createAssessmentResults({ plan: record('assessmentPlan', plan), title: `Ergebnisse — ${plan.metadata.title}`, creator: CREATOR, start: at(-Math.max(...list.map((f) => f[2])), '08:00:00') });
+      const blank = createAssessmentResults({ plan: record('assessmentPlan', plan), title: `Ergebnisse — ${plan.metadata.title}`, creator: CREATOR, start: at(-Math.max(...list.map((f) => f[2])), '08:00:00') });
+      let ar = changePlace('assessmentResults', blank, { kind: 'assessment' }, (st) => changeResponsible(st, role(ASSESSOR), [personToParty(person('Ines Okoye'))], 'parties'));
       for (const [label, state, daysAgo, evidence, evidenceHref] of list) {
         ar = withResultRow(ar, control(label).id, { state, evidence, evidenceHref: evidenceHref ?? '', date: daysFrom(-daysAgo), title: `${label} ${control(label).title}` });
       }
@@ -297,9 +328,9 @@ async function build(): Promise<BuiltExample> {
       },
       creator: CREATOR,
     });
-    for (const [label, status, due, owner, remediation] of poamContent) {
+    for (const [label, status, due, ownerRole, owner, remediation] of poamContent) {
       const id = control(label).id;
-      poam = withPoamRow(poam, id, { status, due: daysFrom(due), owner });
+      poam = withPoamRow(poam, id, { status, due: daysFrom(due), owner, ownerRole, ownerRoleTitle: role(ownerRole).title, ...(owner ? { ownerParty: personToParty(person(owner)) } : {}) });
       const item = poam.poamItems.find((i) => i.title.startsWith(`${label} `));
       const risk = poam.risks!.find((r) => r.uuid === item?.relatedRisks?.[0]?.riskUuid);
       if (!risk) throw new Error(`${s.key} ${label}: no POA&M item for it.`);
@@ -312,5 +343,5 @@ async function build(): Promise<BuiltExample> {
     add('planOfActionAndMilestones', poam);
   }
   if (!getLibraryManifest().entries.some((e) => e.path === CATALOG_PATH)) throw new Error('The catalog is not in the library index.');
-  return { referenceDate: REFERENCE_DATE, groups: [...groups.values()], documents };
+  return { referenceDate: REFERENCE_DATE, groups: [...groups.values()], people, documents };
 }

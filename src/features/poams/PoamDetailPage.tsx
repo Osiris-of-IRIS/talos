@@ -93,7 +93,7 @@ export function PoamDetailPage() {
           count: rows.length,
           render: () =>
             rows.length > 0 ? (
-              <PoamTable rows={rows} index={index} />
+              <PoamTable metadata={record.artifact.metadata} rows={rows} index={index} />
             ) : (
               <EmptyTab>{t('poam_no_items')}</EmptyTab>
             ),

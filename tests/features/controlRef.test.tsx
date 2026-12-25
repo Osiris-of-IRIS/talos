@@ -129,6 +129,8 @@ describe('SSP editor: requirement summary row', () => {
     return render(
       <MemoryRouter>
         <SspControlImplementationEditor
+          metadata={{ title: '', version: '1', oscalVersion: '1.2.3', lastModified: '' }}
+          onResponsible={() => {}}
           value={value}
           onChange={() => {}}
           systemComponents={[]}

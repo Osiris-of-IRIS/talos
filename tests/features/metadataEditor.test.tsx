@@ -137,7 +137,7 @@ describe('MetadataEditor responsible-parties (referential integrity)', () => {
 
     await user.selectOptions(screen.getByTestId('md-rp-role'), 'provider');
     await user.click(screen.getByRole('checkbox', { name: /ACME GmbH/ }));
-    await user.click(screen.getByTestId('md-add-rp'));
+    await user.click(screen.getByTestId('md-rp-add'));
 
     expect(dump().responsibleParties).toEqual([{ roleId: 'provider', partyUuids: [partyUuid] }]);
   });
@@ -150,7 +150,7 @@ describe('MetadataEditor responsible-parties (referential integrity)', () => {
 
     await user.selectOptions(screen.getByTestId('md-rp-role'), 'provider');
     await user.click(screen.getByRole('checkbox', { name: /ACME GmbH/ }));
-    await user.click(screen.getByTestId('md-add-rp'));
+    await user.click(screen.getByTestId('md-rp-add'));
 
     // all roles now assigned -> form gone, guidance shown, only one responsible-party
     expect(screen.queryByTestId('md-rp-role')).not.toBeInTheDocument();
@@ -165,7 +165,7 @@ describe('MetadataEditor responsible-parties (referential integrity)', () => {
 
     await user.selectOptions(screen.getByTestId('md-rp-role'), 'provider');
     await user.click(screen.getByRole('checkbox', { name: /ACME GmbH/ }));
-    await user.click(screen.getByTestId('md-add-rp'));
+    await user.click(screen.getByTestId('md-rp-add'));
     expect(dump().responsibleParties).toHaveLength(1);
 
     await user.click(screen.getByRole('button', { name: /Remove party ACME GmbH/ }));
@@ -183,7 +183,7 @@ describe('MetadataEditor responsible-parties (referential integrity)', () => {
 
     await user.selectOptions(screen.getByTestId('md-rp-role'), 'provider');
     await user.click(screen.getByRole('checkbox', { name: /ACME GmbH/ }));
-    await user.click(screen.getByTestId('md-add-rp'));
+    await user.click(screen.getByTestId('md-rp-add'));
 
     await user.click(screen.getByRole('button', { name: /Remove role provider/ }));
 
@@ -209,7 +209,7 @@ describe('MetadataEditor party depth & mandatory creator (ADR-0019)', () => {
     await addParty(user, 'Erika', 'person', 'erika@example.org');
     await user.selectOptions(screen.getByTestId('md-rp-role'), 'creator');
     await user.click(screen.getByRole('checkbox', { name: /Erika/ }));
-    await user.click(screen.getByTestId('md-add-rp'));
+    await user.click(screen.getByTestId('md-rp-add'));
 
     expect(screen.getByTestId('md-creator-status')).toHaveTextContent(/Creator set/);
     expect(dump().responsibleParties).toEqual([{ roleId: 'creator', partyUuids: [expect.any(String)] }]);
@@ -222,7 +222,7 @@ describe('MetadataEditor party depth & mandatory creator (ADR-0019)', () => {
     await addParty(user, 'Erika', 'person'); // no email
     await user.selectOptions(screen.getByTestId('md-rp-role'), 'creator');
     await user.click(screen.getByRole('checkbox', { name: /Erika/ }));
-    await user.click(screen.getByTestId('md-add-rp'));
+    await user.click(screen.getByTestId('md-rp-add'));
     expect(screen.getByTestId('md-creator-status')).toHaveTextContent(/missing an email/i);
   });
 

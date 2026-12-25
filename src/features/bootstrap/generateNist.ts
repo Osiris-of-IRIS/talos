@@ -87,6 +87,7 @@ export function generateNist(params: GenerateNistParams): GenerateResult {
       withdrawnControlIds: resolution.withdrawnIds,
       groups: nistGroups(resolved.type, { uuid: profile.uuid, title }),
       inventoryItems: [buildAssetInventoryItem(asset, typeByUuid.get(asset.assetType))],
+      ...(asset.responsible ? { owner: asset.responsible } : {}),
     });
   }
   // Only the assets that got an SSP matter here (NIST-style skips non-system assets).
