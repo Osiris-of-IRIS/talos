@@ -123,14 +123,14 @@ it('asks which component is meant when several describe the control', async () =
 it('proposed results become results of the plan', async () => {
   const { controls }: { controls: { id: string }[] } = await run('get_ssp_controls', { ssp: 'S001' });
   const control = controls[0]!.id;
-  await run('propose_results', { plan: 'S001', tool: 'openscap 1.4', results: [{ control, state: 'not-satisfied', evidence: 'Port 445 is open', date: '2026-12-05' }] });
+  await run('propose_results', { plan: 'S001', tool: 'openscap 1.4', results: [{ control, state: 'not-satisfied', evidence: 'Port 445 is open', date: '2026-12-05', method: 'TEST' }] });
   const old = await ArtifactRepository.forType<AssessmentResults>('assessmentResults').getAll();
   await accept([proposals()[0]!.id]);
   const now = await ArtifactRepository.forType<AssessmentResults>('assessmentResults').getAll();
   expect(now).toHaveLength(old.length + 1); // a new assessment; what was assessed before stays as it was
   expect(now).toEqual(expect.arrayContaining(old));
   const rows = (await ArtifactRepository.forType<AssessmentResults>('assessmentResults').getAll()).flatMap((r) => resultRowsOf(r.artifact));
-  expect(rows.find((r) => r.controlId === control && r.date === '2026-12-05')).toMatchObject({ state: 'not-satisfied', evidence: 'Port 445 is open' });
+  expect(rows.find((r) => r.controlId === control && r.date === '2026-12-05')).toMatchObject({ state: 'not-satisfied', evidence: 'Port 445 is open', used: ['TEST'], tool: 'openscap 1.4' });
 });
 
 it('all results of one call are accepted at once, as one assessment by the user, which says where it comes from', async () => {
@@ -141,6 +141,8 @@ it('all results of one call are accepted at once, as one assessment by the user,
   const made = (await ArtifactRepository.forType<AssessmentResults>('assessmentResults').getAll()).filter((r) => r.artifact.metadata.title.includes('openscap'));
   expect(made).toHaveLength(1);
   expect(resultRowsOf(made[0]!.artifact).filter((r) => r.date === '2026-12-05')).toHaveLength(18);
+  // A tool that does not say how it assessed: nobody knows.
+  expect(resultRowsOf(made[0]!.artifact).find((r) => r.date === '2026-12-05')!.used).toEqual(['UNKNOWN']);
   expect(made[0]!.artifact.metadata.revisions).toHaveLength(1);
   expect(made[0]!.artifact.metadata.revisions![0]!.remarks).toMatch(/18 .*openscap 1\.4/);
   expect((await checkRecordCompliance(made[0]!)).status).toBe('compliant');

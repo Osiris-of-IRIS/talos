@@ -141,3 +141,25 @@ export function controlMatchesCategoryOrAncestor(
 ): boolean {
   return controlMatchesAnyTitle(control, new Set(categoryTitlesInChain(categoryUuid, byUuid)));
 }
+
+export interface UncoveredCategory {
+  title: string;
+  controls: Control[];
+}
+
+/**
+ * Controls that reach no asset because none of their categories has one, by category (ADR-0102 §3); most controls first. `covered`: the
+ * titles of the categories in use with their ancestors. Categories the hierarchy does not know are `unknownCategoryTitles`.
+ */
+export function uncoveredCategories(controls: Iterable<Control>, covered: ReadonlySet<string>, rows: TargetObjectCategory[]): UncoveredCategory[] {
+  const known = new Set(rows.map((r) => normalizeCategoryTitle(r.title)));
+  const found = new Map<string, Control[]>();
+  for (const control of controls) {
+    const titles = new Set(controlTargetCategories(control));
+    if ([...titles].some((title) => covered.has(title))) continue;
+    for (const title of titles) if (known.has(title)) found.set(title, [...(found.get(title) ?? []), control]);
+  }
+  return [...found]
+    .map(([title, list]) => ({ title, controls: list }))
+    .sort((a, b) => b.controls.length - a.controls.length || a.title.localeCompare(b.title, 'de'));
+}

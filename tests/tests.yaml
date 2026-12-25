@@ -3328,3 +3328,39 @@ suites:
     status: implemented
     feature: ASMT-003
     adr_refs: [ADR-0001, ADR-0101]
+
+  - id: TEST-EVID-01
+    title: "Method used, tool as origin, nothing lost when a row is edited; who assesses their own work"
+    file: tests/data/evidence.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASMT-002
+    adr_refs: [ADR-0001, ADR-0058, ADR-0099, ADR-0100]
+
+  - id: TEST-FILL-01
+    title: "Filling an SSP from component-definitions: only empty places, open parameters, roles without people, status left open"
+    file: tests/features/fillSsp.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0102, ADR-0055]
+
+  - id: TEST-FILL-02
+    title: "Pages: take over from component-definitions, what Apply to… adds, categories without assets, method and tool, own work"
+    file: tests/features/answerOnce.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0102, ADR-0058, ADR-0040]
+
+  - id: TEST-FILL-E2E-01
+    title: "E2E: an imported component fills the controls it describes"
+    file: tests/e2e/answerOnce.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0102]

@@ -2,7 +2,7 @@
 
 - **Status:** Approved — §5a added 2026-12-24
   — amended 2026-12-07: the `groups` prop carries the TALOS `ns`; Apply-to copies the native status with its remarks (ADR-0044)
-  — amended by ADR-0087 (groups made by the bootstrap assistant)
+  — amended by ADR-0087 (groups made by the bootstrap assistant) and ADR-0102 (§5: creates missing links after the preview)
 - **Date:** 2026-07-13
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0037 (references ADR-0003, ADR-0004, ADR-0011, ADR-0023, ADR-0031)
@@ -113,8 +113,8 @@ is a code (`source-not-imported`, `control-missing`, `component-not-wired`,
 
 "Apply to…" on a component of a control first shows each SSP it would change, with old and new status and the old description, and those it
 skips. *(engineering)* It writes on the SSP as stored now, not as the page loaded it, and leaves one alone that already says the same. Each
-changed SSP gets an entry in its history with the text it had. Importing a component only adds and asks nothing. Still open, decided by the
-PO on the same day: creating missing links after the preview. TEST-SGRP-02, TEST-EDITOR-*.
+changed SSP gets an entry in its history with the text it had. Importing a component only adds and asks nothing. Missing links are created since
+ADR-0102 §2. TEST-SGRP-02, TEST-EDITOR-*.
 
 ## Consequences
 

@@ -28,9 +28,9 @@ Focus: automate the management process; one solution for all three frameworks.
 **B. Automation:**
 - [x] **B1. Close the loop on actions (M).** **Done** (ADR-0101, v0.57.0): one POA&M per system; TALOS proposes to close, open again and add. TEST-ACT-02/03.
 - [x] **B2. Accept risks (S–M).** **Done** (ADR-0101 §5, v0.57.0). TEST-ACT-01, TEST-ACT-03.
-- [ ] **B3. Evidence (S–M).** Auditor or tool as `origins`, the methods really used (amends ADR-0058 §2), a warning if the auditor implements the control as well (PERS.2.3.3).
-- [ ] **B4. Answer once (M).** Fill SSPs from component-definitions; "Apply to…" creates missing links after the preview (PO, amends ADR-0037 §5).
-- [ ] **B5. Check after the bootstrap (S–M).** Name categories no asset has, and their controls.
+- [x] **B3. Evidence (S–M).** **Done** (ADR-0058 §2a/§2b, v0.58.0): method used, tool as origin, hint on own work; editing a row loses nothing any more. TEST-EVID-01.
+- [x] **B4. Answer once (M).** **Done** (ADR-0102 §1/§2, v0.58.0). TEST-FILL-01/02.
+- [x] **B5. Check after the bootstrap (S–M).** **Done** (ADR-0102 §3, v0.58.0): 15 categories, 146 controls in the example. TEST-FILL-02.
 
 **C. Foundations:**
 - [ ] **C1. Risk register (L).** Owner, likelihood, impact, treatment; scales in the settings; TALOS drafts risks (high need, SOLLTE never met, not covered assets). 300-1 annex 3.

@@ -9,9 +9,9 @@
  * Matching a control+component pair across SSPs keys on `controlId` plus the by-component's
  * originating `source-component-definition-uuid`/`source-component-uuid` provenance (ADR-0023) —
  * never the per-SSP `componentUuid`, which is freshly minted on every import and never equal
- * across two SSPs even for "the same" shared component. A target missing that control or that
- * component is skipped, not backfilled (human supervisor decision) — propagation only aligns
- * *values* on structure that already exists, it never creates structure as a side effect.
+ * across two SSPs even for "the same" shared component. A target without the
+ * link gets it after the preview has said so, with the component if that is missing too (ADR-0102 §2);
+ * a target that lacks the control itself is skipped: what applies to a system is its baseline's matter.
  */
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { descendantChain } from '@/data/sspGroupHierarchy';
@@ -22,7 +22,8 @@ import {
   importComponentFromDefinition,
   withComponentFromDefinition,
 } from './componentImport';
-import { componentSourceKey } from '@/data/componentSource';
+import { gateRecord } from '@/data/complianceCheck';
+import { componentSourceKey, componentSourceRecord } from '@/data/componentSource';
 import type { StoredArtifact } from '@/data/db';
 import type { SspGroup } from '@/models/sspGroup';
 import type { ComponentDefinition, DefinedComponent } from '@/models/componentDefinition';
@@ -102,9 +103,24 @@ const sameOrigin = (a: ComponentOrigin | undefined, b: ComponentOrigin): boolean
 const loadComponentDefinitions = () =>
   ArtifactRepository.forType<ComponentDefinition>('componentDefinition').getAll();
 
+interface ComponentSource {
+  record: StoredArtifact<ComponentDefinition>;
+  component: DefinedComponent;
+}
+
+/** Where the component comes from, if that may feed an SSP (gate G2c, ADR-0040): needed to add it to one. */
+async function definitionOf(sc: SystemComponent, backMatter: BackMatter | undefined, componentDefinitions: readonly StoredArtifact<ComponentDefinition>[]): Promise<ComponentSource | undefined> {
+  const record = componentSourceRecord(sc, backMatter, componentDefinitions);
+  const component = record?.artifact.components?.find((c) => c.uuid === getComponentProvenance(sc)?.componentUuid);
+  if (!record || !component || !(await gateRecord(record, 'ssp-component-import')).usable) return undefined;
+  return { record, component };
+}
+
 /** What a by-component says, before and after. */
 export interface PropagationChange {
   title: string;
+  /** What it adds to the SSP: the link between control and component, or the component as well. */
+  creates?: 'link' | 'component';
   before: { status: string | undefined; description: string };
   after: { status: string | undefined; description: string };
 }
@@ -115,12 +131,14 @@ export interface PropagationPreview {
 
 interface Match extends PropagationChange {
   record: StoredArtifact<SystemSecurityPlan>;
-  byComponentUuid: string;
+  /** None yet when it has to be created. */
+  byComponentUuid?: string;
+  /** The component of this SSP to link, when it is there. */
+  componentUuid?: string;
 }
 
 /**
- * The by-components a change reaches: every target SSP that already has a matching control-id wired to the same shared
- * component. `sourceComponent` is the *source* SSP's own SystemComponent (used only for its provenance props — its uuid is
+ * The SSPs a change reaches: every target that has the control, linked to the same shared component or not yet. `sourceComponent` is the *source* SSP's own SystemComponent (used only for its provenance props — its uuid is
  * never compared directly, since a per-SSP componentUuid never matches across two documents); `sourceBackMatter` is that
  * SSP's back-matter, which its `imported-from` link points into. Targets are read again: the page may have loaded them long ago.
  */
@@ -131,10 +149,11 @@ async function matchesOf(
   description: string,
   targets: readonly StoredArtifact<SystemSecurityPlan>[],
   sourceBackMatter?: BackMatter,
-): Promise<{ matches: Match[]; skipped: PropagationResult['skipped'] }> {
+): Promise<{ matches: Match[]; skipped: PropagationResult['skipped']; definition?: ComponentSource }> {
   const matches: Match[] = [];
   const skipped: PropagationResult['skipped'] = [];
   const componentDefinitions = await loadComponentDefinitions();
+  const definition = await definitionOf(sourceComponent, sourceBackMatter, componentDefinitions);
   const origin = originOf(sourceComponent, { backMatter: sourceBackMatter }, componentDefinitions);
   for (const target of targets) {
     const record = (await repo().get(target.uuid)) ?? target;
@@ -154,8 +173,13 @@ async function matchesOf(
       artifact.systemImplementation.components.filter((c) => sameOrigin(originOf(c, artifact, componentDefinitions), origin)).map((c) => c.uuid),
     );
     const bc = (ir.byComponents ?? []).find((b) => wired.has(b.componentUuid));
-    if (!bc) {
+    if (!bc && !definition) {
       skip('component-not-wired');
+      continue;
+    }
+    if (!bc) {
+      const [componentUuid] = wired;
+      matches.push({ title, creates: componentUuid ? 'link' : 'component', before: { status: undefined, description: '' }, after: { status: status?.state, description }, record, componentUuid });
       continue;
     }
     const now = bc.implementationStatus;
@@ -171,7 +195,7 @@ async function matchesOf(
       byComponentUuid: bc.uuid,
     });
   }
-  return { matches, skipped };
+  return { matches, skipped, definition };
 }
 
 /** What `propagateByComponentField` would change, for the question before it (ADR-0037 §5a). Writes nothing. */
@@ -179,7 +203,7 @@ export async function previewByComponentField(
   ...args: [SystemComponent, string, ImplementationStatusField | undefined, string, readonly StoredArtifact<SystemSecurityPlan>[], BackMatter?]
 ): Promise<PropagationPreview> {
   const { matches, skipped } = await matchesOf(...args);
-  return { changes: matches.map(({ title, before, after }) => ({ title, before, after })), skipped };
+  return { changes: matches.map(({ title, creates, before, after }) => ({ title, ...(creates ? { creates } : {}), before, after })), skipped };
 }
 
 /**
@@ -196,9 +220,18 @@ export async function propagateByComponentField(
   /** For the history: the SSP the change comes from, and the control's readable name. */
   { sourceTitle = '', controlLabel = controlId }: { sourceTitle?: string; controlLabel?: string } = {},
 ): Promise<PropagationResult> {
-  const { matches, skipped } = await matchesOf(sourceComponent, controlId, status, description, targets, sourceBackMatter);
-  for (const { record, byComponentUuid, before, after } of matches) {
-    const next = structuredClone(record.artifact);
+  const { matches, skipped, definition } = await matchesOf(sourceComponent, controlId, status, description, targets, sourceBackMatter);
+  for (const { record, byComponentUuid, componentUuid, creates, before, after } of matches) {
+    const next = creates === 'component' ? withComponentFromDefinition(record.artifact, definition!.record, definition!.component) : structuredClone(record.artifact);
+    if (creates) {
+      const requirement = next.controlImplementation.implementedRequirements.find((r) => r.controlId === controlId)!;
+      const linked = componentUuid ?? next.systemImplementation.components.at(-1)!.uuid;
+      const created = { uuid: globalThis.crypto.randomUUID(), componentUuid: linked, description, ...(status?.state ? { implementationStatus: structuredClone(status) } : {}) };
+      requirement.byComponents = [...(requirement.byComponents ?? []), created];
+      const what = creates === 'component' ? 'component added and linked' : 'component linked';
+      await repo().update(record.uuid, next, undefined, `Applied from "${sourceTitle}": ${controlLabel} (${sourceComponent.title}), ${what}.`);
+      continue;
+    }
     const bc = next.controlImplementation.implementedRequirements
       .filter((r) => r.controlId === controlId)
       .flatMap((r) => r.byComponents ?? [])

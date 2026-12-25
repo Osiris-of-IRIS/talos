@@ -77,11 +77,17 @@ export function ApplyToControl({ scopes, disabled, controlLabel, onPreview, onAp
             <ul className="apply-to-changes">
               {asked.preview.changes.map((c, i) => (
                 <li key={i} data-testid="apply-to-change">
-                  <strong>{c.title}</strong>
+                  <strong>{c.title}</strong>{' '}
+                  {c.creates && <small data-testid="apply-to-creates">({t(`ssp_apply_creates_${c.creates}`)})</small>}
                   <p>
-                    <StatusLabel status={c.before.status} /> → <StatusLabel status={c.after.status} />
+                    {c.before.status !== c.after.status && (
+                      <>
+                        <StatusLabel status={c.before.status} /> →{' '}
+                      </>
+                    )}
+                    <StatusLabel status={c.after.status} />
                   </p>
-                  {c.before.description !== c.after.description && (
+                  {!c.creates && c.before.description !== c.after.description && (
                     <p>
                       {t('ssp_apply_preview_old')} {c.before.description.trim() ? <del>{c.before.description}</del> : <em>{t('ssp_apply_preview_empty')}</em>}
                     </p>

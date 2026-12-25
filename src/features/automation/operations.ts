@@ -156,15 +156,17 @@ interface Result {
   state: 'satisfied' | 'not-satisfied';
   evidence: string;
   date?: string;
+  method?: string;
 }
 /** Tools check a control with many rules. It is satisfied when all of them are; what failed stands first, nothing is dropped. */
-function outcomeOf(results: readonly Result[]): { state: Result['state']; evidence: string; date: string } {
+function outcomeOf(results: readonly Result[]): { state: Result['state']; evidence: string; date: string; methods: string[] } {
   const failed = results.filter((r) => r.state === 'not-satisfied');
   const today = new Date().toISOString().slice(0, 10);
   return {
     state: failed.length > 0 ? 'not-satisfied' : 'satisfied',
     evidence: results.length === 1 ? results[0]!.evidence : [...failed, ...results.filter((r) => r.state === 'satisfied')].map((r) => `${r.state}: ${r.evidence}`).join('\n\n'),
     date: results.map((r) => r.date ?? today).sort().at(-1)!,
+    methods: [...new Set(results.flatMap((r) => r.method ?? []))],
   };
 }
 

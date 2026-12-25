@@ -16,6 +16,7 @@ import { useWorkspaceSsps } from '@/features/shared/useWorkspaceSsps';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
 import { resultRowsOf, resultSummary, resultsPlan } from '@/data/assessmentResultsGeneration';
 import { Icon } from '@/shared/icon/Icon';
+import { AssessorConflicts } from './AssessorConflicts';
 import { ResultsTable } from './ResultsTable';
 import { ResultSummaryLine } from './ResultSummaryLine';
 
@@ -103,7 +104,12 @@ export function AssessmentResultsDetailPage() {
         </button>
         )
       }
-      banner={<ResultSummaryLine summary={resultSummary(record.artifact)} />}
+      banner={
+        <>
+          <ResultSummaryLine summary={resultSummary(record.artifact)} />
+          <AssessorConflicts results={record.artifact} index={index} />
+        </>
+      }
       tabs={[
         {
           id: 'plan',

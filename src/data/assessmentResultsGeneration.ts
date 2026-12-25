@@ -6,7 +6,7 @@
  * (ADR-0057 §1) and holds one `result`. A control is "not assessed" until an outcome is recorded;
  * then the result holds, for that control:
  *  - one observation: the evidence text, an optional evidence link (`relevant-evidence`), the
- *    methods of the plan's row (`UNKNOWN` if none) and the date it was collected;
+ *    methods used (the planned ones at first, `UNKNOWN` if none), the tool as origin and the date it was collected;
  *  - one finding: target = the control's objective (`objective-id`), else its statement
  *    (`statement-id`), status `satisfied` | `not-satisfied`, linked to the observation.
  * The TALOS prop `assessed-control` on both ties them to the control. Clearing the outcome removes both.
@@ -15,11 +15,13 @@
 import type { StoredArtifact } from './db';
 import type { AssessmentPlan } from '@/models/assessmentPlan';
 import type {
+  AssessmentResult,
   AssessmentResults,
   Finding,
   Observation,
   ObjectiveState,
   Origin,
+  RelevantEvidence,
 } from '@/models/assessmentResults';
 import type { Part } from '@/models/control';
 import type { CreatorSettings } from '@/models/userSettings';
@@ -41,7 +43,12 @@ export type RowState = ObjectiveState | 'not-assessed';
 export interface ResultRow {
   controlId: string;
   objective: string;
+  /** The planned methods. */
   methods: string[];
+  /** Those really used; the planned ones until something is recorded. */
+  used: string[];
+  /** The program that found it out, '' if none did. */
+  tool: string;
   /** The plan's objective and method parts, to show how to check. */
   parts: readonly Part[];
   state: RowState;
@@ -132,6 +139,8 @@ export function resultRowsOf(ar: AssessmentResults): ResultRow[] {
       controlId: row.controlId,
       objective: row.objective,
       methods: row.methods,
+      used: observation?.methods ?? row.methods,
+      tool: toolOf(result, observation) ?? '',
       parts: row.parts,
       state: state === 'satisfied' || state === 'not-satisfied' ? state : 'not-assessed',
       evidence: observation?.description ?? '',
@@ -162,6 +171,29 @@ export interface RowRecord {
   title: string;
   /** The control's statement part id, when known (finding target without an objective). */
   statementId?: string;
+  /** The methods used; without them those already recorded, else the planned ones. */
+  methods?: readonly string[];
+  /** The program that found it out. */
+  tool?: string;
+}
+
+/** Programs are components of the result; an origin names them by uuid. */
+const componentsOf = (result: AssessmentResult | undefined) => (result?.localDefinitions?.components ?? []) as { uuid: string; title: string }[];
+
+const toolOf = (result: AssessmentResult | undefined, observation: Observation | undefined): string | undefined => {
+  const uuids = (observation?.origins ?? []).flatMap((o) => o.actors).filter((a) => a.type === 'tool').map((a) => a.actorUuid);
+  return componentsOf(result).find((c) => uuids.includes(c.uuid))?.title;
+};
+
+/** The origin of what a program found; the program is added to the result once. Changes `result`. */
+function originOfTool(result: AssessmentResult, title: string): Origin[] {
+  let known = componentsOf(result).find((c) => c.title === title);
+  if (!known) {
+    known = { uuid: globalThis.crypto.randomUUID(), title };
+    const component = { ...known, type: 'software', description: title, status: { state: 'operational' } };
+    result.localDefinitions = { ...result.localDefinitions, components: [...(result.localDefinitions?.components ?? []), component] };
+  }
+  return [{ actors: [{ type: 'tool', actorUuid: known.uuid }] }];
 }
 
 /** Who assessed, as OSCAL's `origins` of an observation or finding (ADR-0099 §1); none if nobody was named. */
@@ -182,53 +214,66 @@ export function withAssessors(before: AssessmentResults, next: AssessmentResults
   return next;
 }
 
-/** A copy of `ar` with the control's outcome recorded (or cleared for `not-assessed`). */
-export function withResultRow(
-  ar: AssessmentResults,
-  controlId: string,
-  record: RowRecord,
-): AssessmentResults {
+/** The evidence with its first link changed; further ones, from elsewhere, stay. */
+function evidenceWith(evidence: RelevantEvidence[] | undefined, href: string): RelevantEvidence[] {
+  const [first, ...others] = evidence ?? [];
+  if (first && (first.href ?? '') === href) return evidence!;
+  return href ? [{ href, description: href }, ...others] : others;
+}
+
+/**
+ * A copy of `ar` with the control's outcome recorded (or cleared for `not-assessed`). What a document from elsewhere says beyond the
+ * fields of the row stays: further observations and evidence, remarks, and an origin that is no assessor (ADR-0058 §2a).
+ */
+export function withResultRow(ar: AssessmentResults, controlId: string, record: RowRecord): AssessmentResults {
   const next = structuredClone(ar);
   const result = next.results[0]!;
-  const oldFinding = (result.findings ?? []).find((f) => controlOf(f.props) === controlId);
-  const oldObservationUuid = oldFinding?.relatedObservations?.[0]?.observationUuid;
-  result.findings = (result.findings ?? []).filter((f) => controlOf(f.props) !== controlId);
-  result.observations = (result.observations ?? []).filter(
-    (o) => o.uuid !== oldObservationUuid && controlOf(o.props) !== controlId,
-  );
+  const findings = result.findings ?? [];
+  const observations = result.observations ?? [];
+  const oldFinding = findings.find((f) => controlOf(f.props) === controlId);
+  const oldUuid = oldFinding?.relatedObservations?.[0]?.observationUuid;
+  const old = observations.find((o) => o.uuid === oldUuid);
 
-  if (record.state !== 'not-assessed') {
+  if (record.state === 'not-assessed') {
+    result.findings = findings.filter((f) => controlOf(f.props) !== controlId);
+    result.observations = observations.filter((o) => o.uuid !== oldUuid && controlOf(o.props) !== controlId);
+  } else {
     const row = planRows(next).find((r) => r.controlId === controlId);
     const date = record.date || new Date().toISOString().slice(0, 10);
-    const href = record.evidenceHref.trim();
-    const origins = originsOf(next);
+    const methods = record.methods ?? old?.methods ?? row?.methods ?? [];
+    const evidence = evidenceWith(old?.relevantEvidence, record.evidenceHref.trim());
+    const origins = record.tool ? originOfTool(result, record.tool) : (old?.origins ?? originsOf(next));
+    const props = withTalosProp(old?.props, TALOS_PROP.assessedControl, controlId);
     const observation: Observation = {
-      uuid: oldObservationUuid ?? globalThis.crypto.randomUUID(),
+      ...old,
+      uuid: oldUuid ?? globalThis.crypto.randomUUID(),
       description: record.evidence,
-      props: withTalosProp(undefined, TALOS_PROP.assessedControl, controlId),
-      methods: row?.methods.length ? [...row.methods] : ['UNKNOWN'],
-      ...(href ? { relevantEvidence: [{ href, description: href }] } : {}),
-      ...(origins ? { origins } : {}),
+      props,
+      methods: methods.length > 0 ? [...methods] : ['UNKNOWN'],
       collected: `${date}T00:00:00Z`,
     };
+    delete observation.relevantEvidence;
+    delete observation.origins;
+    if (evidence.length > 0) observation.relevantEvidence = evidence;
+    if (origins) observation.origins = origins;
     const objectiveId = row?.objectiveIds[0];
     const finding: Finding = {
+      ...oldFinding,
       uuid: oldFinding?.uuid ?? globalThis.crypto.randomUUID(),
       title: record.title || controlId,
       description: record.evidence,
-      props: withTalosProp(undefined, TALOS_PROP.assessedControl, controlId),
-      target: objectiveId
-        ? { type: 'objective-id', targetId: objectiveId, status: { state: record.state } }
-        : {
-            type: 'statement-id',
-            targetId: record.statementId ?? `${controlId}_stm`,
-            status: { state: record.state },
-          },
-      ...(origins ? { origins } : {}),
-      relatedObservations: [{ observationUuid: observation.uuid }],
+      props: withTalosProp(oldFinding?.props, TALOS_PROP.assessedControl, controlId),
+      target: {
+        ...oldFinding?.target,
+        ...(objectiveId ? { type: 'objective-id' as const, targetId: objectiveId } : { type: 'statement-id' as const, targetId: record.statementId ?? `${controlId}_stm` }),
+        status: { state: record.state },
+      },
+      relatedObservations: [{ observationUuid: observation.uuid }, ...(oldFinding?.relatedObservations ?? []).slice(1)],
     };
-    result.observations.push(observation);
-    result.findings.push(finding);
+    delete finding.origins;
+    if (origins) finding.origins = structuredClone(origins);
+    result.observations = old ? observations.map((o) => (o === old ? observation : o)) : [...observations, observation];
+    result.findings = oldFinding ? findings.map((f) => (f === oldFinding ? finding : f)) : [...findings, finding];
   }
   if (result.observations.length === 0) delete result.observations;
   if (result.findings.length === 0) delete result.findings;

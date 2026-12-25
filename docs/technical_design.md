@@ -187,12 +187,15 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
 - **Assessment results (ADR-0058):** one document per plan (`import-ap`), copying the plan's objectives,
   reviewed controls and keyword; per control an outcome (`src/data/assessmentResultsGeneration.ts`):
   one observation (evidence, link, methods, date) and one finding (objective or statement target,
-  satisfied / not-satisfied), tied by the `assessed-control` prop; `resultSummary` counts them. Pages in
+  satisfied / not-satisfied), tied by the `assessed-control` prop; `resultSummary` counts them. A tool is the origin of what it found;
+  `src/data/assessorConflicts.ts` finds who assessed their own work. Pages in
   `src/features/assessmentResults/`; plans are gate G10.
 - **POA&M (ADR-0059, ADR-0101):** one per SSP; an item per failed finding (copied with its observation) or known gap, with a risk (status, `deadline`, `risk-log`)
   and a remediation task that names the owner. `src/data/`: `poamGeneration.ts` (new documents and items), `poamOrder.ts` (prerequisites, then effort),
   `poamState.ts` (open, accepted, closed), `poamRows.ts` (rows, edits, counts), `poamDecisions.ts` (close with proof, accept a risk), `poamUpkeep.ts`
   (what the latest findings and the SSP ask for). Pages in `src/features/poams/`; `actions.ts` loads, gates (G11) and writes.
+- **Answer once (ADR-0102):** `src/features/ssps/fillSsp.ts` fills an SSP from the component-definitions of its components; `propagateChange.ts` also creates
+  missing links; `uncoveredCategories` (`src/data/targetObjectHierarchy.ts`) finds BSI's categories without an asset.
 - **Dashboard Assessment State (ADR-0060):** `src/features/dashboard/assessmentState.ts` (pure) takes the
   latest finding per SSP and still-required control across all results (results → plan → SSP) and
   buckets it: satisfied / not satisfied within `assessment.currentForMonths` (user setting, ADR-0041),

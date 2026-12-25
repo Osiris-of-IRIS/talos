@@ -18,6 +18,7 @@ import {
   categoryTitlesInChain,
   hasNoTargetObjectCategory,
   controlMatchesAnyTitle,
+  uncoveredCategories,
   unknownCategoryTitles,
 } from '@/data/targetObjectHierarchy';
 import { isWithdrawn } from '@/models/controlDiff';
@@ -114,6 +115,7 @@ export function generateBsi(params: GenerateBsiParams): GenerateResult {
   // Controls per category (or set of them), computed once rather than per asset: the ancestor chain is
   // resolved once and controlMatchesAnyTitle checks against that precomputed set.
   const controlsByCategory = new Map<string, Control[]>();
+  const covered = new Set<string>();
   for (const asset of assets) {
     const resolved = resolveAssetCategory(asset, typeByUuid, byUuid);
     if (!resolved.ok) {
@@ -126,6 +128,7 @@ export function generateBsi(params: GenerateBsiParams): GenerateResult {
     let matching = controlsByCategory.get(key);
     if (!matching) {
       const eligibleTitles = new Set(categories.flatMap((c) => categoryTitlesInChain(c.uuid, byUuid)));
+      for (const t of eligibleTitles) covered.add(t);
       matching = controls.filter((c) => controlMatchesAnyTitle(c, eligibleTitles));
       controlsByCategory.set(key, matching);
     }
@@ -160,5 +163,5 @@ export function generateBsi(params: GenerateBsiParams): GenerateResult {
     missing.unshift(ismsSystemName);
   }
   warnings.push(...missingInformationTypesWarning(missing));
-  return { plans, profiles: [...profilePlans.values()], warnings };
+  return { plans, profiles: [...profilePlans.values()], warnings, uncovered: uncoveredCategories(controls, covered, categoryRows) };
 }

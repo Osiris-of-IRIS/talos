@@ -1,9 +1,10 @@
-// The results table: per control its objective, outcome, evidence and date (ADR-0058). Read-only on
+// The results table: per control its objective, outcome, evidence, method and date (ADR-0058). Read-only on
 // the detail page; with `onRecord` it is the results' table editor (PO Q10). Decision IDs: ADR-0058, ADR-0016, ADR-0079.
 import { useState } from 'react';
 import { useI18n } from '@/shared/i18n';
 import { MarkupView } from '@/shared/MarkupView';
-import { AssessmentMethodsField, AssessmentObjectiveField } from '@/features/shared/assessment/AssessmentFields';
+import { AssessmentMethodsField, AssessmentObjectiveField, MethodsUsed } from '@/features/shared/assessment/AssessmentFields';
+import { useMethodLabel } from '@/features/shared/assessment/useMethodLabel';
 import { ControlRef } from '@/features/shared/ControlRef';
 import { StackableTable, StackCell, StackRow } from '@/features/shared/StackableTable';
 import { resolveControl, type CatalogIndex } from '@/data/catalogResolution';
@@ -23,6 +24,7 @@ interface Props {
 
 export function ResultsTable({ rows, index, onRecord }: Props) {
   const { t } = useI18n();
+  const methodLabel = useMethodLabel();
   const [stateFilter, setStateFilter] = useState<RowState | ''>('');
   const visible = rows.filter((r) => !stateFilter || r.state === stateFilter);
   return (
@@ -41,7 +43,7 @@ export function ResultsTable({ rows, index, onRecord }: Props) {
           ))}
         </select>
       </Field>
-      <StackableTable testId="ar-results-table" columns={[t('ap_col_control'), t('ap_col_objective'), t('ar_col_outcome'), t('ar_col_evidence'), t('ar_col_date')]}>
+      <StackableTable testId="ar-results-table" columns={[t('ap_col_control'), t('ap_col_objective'), t('ar_col_outcome'), t('ar_col_evidence'), t('ar_col_method'), t('ar_col_date')]}>
         {visible.map((r) => {
           const control = index ? resolveControl(index, r.controlId)?.control : undefined;
           const name = control ? getReadableId(control) : r.controlId;
@@ -120,6 +122,15 @@ export function ResultsTable({ rows, index, onRecord }: Props) {
                       </a>
                     )}
                   </>
+                )}
+              </StackCell>
+              <StackCell label={t('ar_col_method')}>
+                {onRecord && !off ? <MethodsUsed name={name} used={r.used} onChange={(methods) => record({ methods })} /> : off ? '—' : r.used.map(methodLabel).join(', ')}
+                {r.tool && (
+                  <small data-testid="ar-tool">
+                    <br />
+                    {t('ar_tool', { tool: r.tool })}
+                  </small>
                 )}
               </StackCell>
               <StackCell label={t('ar_col_date')}>

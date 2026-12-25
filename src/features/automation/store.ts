@@ -42,7 +42,7 @@ export interface ImplementationProposal extends AboutControl {
 }
 export interface ResultProposal extends AboutControl {
   kind: 'result';
-  after: { state: 'satisfied' | 'not-satisfied'; evidence: string; date: string };
+  after: { state: 'satisfied' | 'not-satisfied'; evidence: string; date: string; methods?: string[] };
 }
 export interface DocumentProposal extends Common {
   kind: 'document';
