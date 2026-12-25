@@ -39,6 +39,14 @@ From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the 
   - [ ] **Step 2 (L, with C2): the register.** Risks of processes and assets: protection goals, priority, own scales, risk appetite and acceptance criteria (7, 8, 13–15, 21, 22), high
     protection need and assets not covered (32, 33), the management authorizes method and criteria (9), risk owners authorize the plan (31), yearly review (35). TALOS drafts the risks.
 - [x] **I4. Automated audit from an assessment plan (M).** **Done** (ADR-0104, v0.60.0, companion 1.2.0). TEST-AUDIT-01–03, TEST-AUDIT-E2E-01. In review by the PO; not tried with a real Claude Code or Codex.
+- [ ] **I6. Local language models, as easy as possible (M).** Accepted 2026-12-25 (PO); plan and questions wait for the PO's approval. Goes with I1, which gets its adapters.
+  - [ ] **One connection for local servers (S–M).** Beside Ollama those with OpenAI's interface: LM Studio, llama.cpp, vLLM. TALOS looks which one answers. Each needs a fixed local address in the CSP
+    and the server's permission for the page (LM Studio: CORS is off at first).
+  - [ ] **Audit one control per request (M).** TALOS leads: one control at a time to the model, small requests with a fixed form of answer (JSON schema), and builds one assessment from them. The audit as
+    a whole by Claude Code or Codex (ADR-0104) stays.
+  - [ ] **One control at a time for AI clients too (S).** A second prompt of the companion; a new session can continue the same assessment.
+  - [ ] **Say the truth about privacy, and try it (S).** The audit page says that Claude Code and Codex send to Anthropic and OpenAI, which is not so with a local model. Guide for `codex --oss` and
+    `ollama launch claude`; one trial audit in the cloud and one local, with the models that are good enough.
 - [ ] **I5. Optional shared database with roles and sign-in (XL).** Design first: a concept, a threat model and an ADR, no code. Changes ADR-0002, ADR-0004 and the non-goals of `security.md`; TALOS without a
   server has to stay. A browser cannot speak LDAP: sign-in by OpenID Connect, LDAP behind an identity provider or the server. Open: roles, two people in one document, history, moving a workspace.
   With accounts, approvals (I3) prove who gave them.
