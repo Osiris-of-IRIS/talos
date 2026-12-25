@@ -19,6 +19,12 @@ Focus: automate the management process; one solution for all three frameworks.
 - [x] **R. Responsibilities (L).** **Done** (R1–R6: ADR-0099, ADR-0100, v0.56.0): one field, assigned by practice or family in the bootstrap (all 42 parameters of BSI that name
   people), per asset, overview with gaps, people and their answers, example. TEST-RESP-01–06, TEST-PEOPLE-01/02, TEST-RESP-E2E-01.
 
+**Follow-ups from v0.56.0** (ADR-0099, ADR-0100; accepted 2026-12-25, PO):
+
+- [ ] **NIST's other parameters that name people (M).** Such as AC-2; the bootstrap asks only for the policy controls `XX-1` (ADR-0099 §3).
+- [ ] **Edit or remove a role on a component's implementation of a requirement (S).** Today it is only shown (`by-component` in `responsiblePlaces.ts`).
+- [ ] **Merge people who are in the list twice (S).** Happens after loading another environment, where the same person has another uuid (ADR-0100 §1).
+
 **B. Automation:**
 - [ ] **B1. Close the loop on actions (M).** Propose closing a POA&M item after a passed audit, reopen instead of a second item, ask for proof when closing, actions from known gaps without an audit.
 - [ ] **B2. Accept risks (S–M).** Who, why, until when (R1); not overdue meanwhile. For BSI never for MUSS (300-1, 4.1.2).
