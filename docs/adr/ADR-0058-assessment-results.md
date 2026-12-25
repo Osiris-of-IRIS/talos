@@ -2,6 +2,7 @@
 
 - **Status:** Approved
   — amended by ADR-0099 (`origins` name who assessed); §2a and §2b added 2026-12-25
+  — amended by ADR-0104 (what could not be checked; observations per objective)
 - **Date:** 2026-12-20
 - **Deciders:** Product owner (2026-12-20, ticket #11b: plan approval "generated from a plan; a table
   to record outcome, evidence and date per control"), engineering (mechanics, marked)

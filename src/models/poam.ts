@@ -48,13 +48,22 @@ export interface RiskLogEntry {
   uuid: string;
   title?: MarkupLine;
   description?: MarkupMultiline;
+  props?: Prop[];
   start: string;
   /** Of an acceptance: the last day it holds. */
   end?: string;
   links?: Link[];
   loggedBy?: { partyUuid: string; roleId?: string }[];
   statusChange?: RiskStatus | string;
+  remarks?: MarkupMultiline;
   [key: string]: unknown;
+}
+
+/** A rating of a risk by somebody: named values in a system of names. */
+export interface RiskCharacterization {
+  origin: { actors: { type: 'tool' | 'assessment-platform' | 'party' | string; actorUuid: string }[] };
+  facets: { name: string; system: string; value: string; props?: Prop[] }[];
+  props?: Prop[];
 }
 
 export interface Risk {
@@ -65,6 +74,9 @@ export interface Risk {
   props?: Prop[];
   links?: Link[];
   status: RiskStatus | string;
+  /** `id` and `system` are URIs. */
+  threatIds?: { system: string; id: string; href?: string }[];
+  characterizations?: RiskCharacterization[];
   deadline?: string;
   remediations?: RiskResponse[];
   riskLog?: { entries: RiskLogEntry[] };

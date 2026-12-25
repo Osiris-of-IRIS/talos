@@ -14,7 +14,10 @@ import { generateAssessmentPlan } from '@/data/assessmentPlanGeneration';
 import { createAssessmentResults, withResultRow } from '@/data/assessmentResultsGeneration';
 import { controlFacts } from '@/data/poamOrder';
 import { createPoam } from '@/data/poamGeneration';
+import { MANAGEMENT, RISK_OWNER } from '@/data/poamDecisions';
 import { withPoamRow } from '@/data/poamRows';
+import { controlOfItem } from '@/data/poamState';
+import { analyse, approve, classify } from '@/data/riskApproval';
 import { applyDefaultCreator } from '@/data/defaultCreator';
 import { libraryRawUrl } from '@/config';
 import { getLibraryManifest } from '@/data/libraryManifest';
@@ -36,7 +39,7 @@ import type { StoredArtifact } from '@/data/db';
 import type { Catalog } from '@/models/catalog';
 import type { ComponentDefinition } from '@/models/componentDefinition';
 import type { Control } from '@/models/control';
-import type { Metadata, OscalArtifact, OscalArtifactType } from '@/models/oscalBase';
+import type { Metadata, OscalArtifact, OscalArtifactType, Party } from '@/models/oscalBase';
 import type { Asset, AssetType } from '@/models/asset';
 import { assignInProfile, assignInSsp, withOwner } from '@/features/bootstrap/assignResponsibilities';
 import { planResponsibilities, type Choices, type ResponsibilityPlan } from '@/features/bootstrap/responsibilities';
@@ -44,8 +47,10 @@ import { changePlace } from '@/data/responsiblePlaces';
 import { changeResponsible } from '@/models/responsible';
 import { personToParty, type Directory, type Person } from '@/models/people';
 import { peopleParamsOf, practiceTitles, responsibilityRows } from '@/models/peopleParams';
-import { ASSESSOR } from '@/models/roles';
-import { PEOPLE, ROLES, SYSTEMS, type SystemContent } from './content';
+import { attributeValues } from '@/models/controlAttributes';
+import type { PlanOfActionAndMilestones } from '@/models/poam';
+import { ASSESSOR, withRole } from '@/models/roles';
+import { PEOPLE, ROLES, SYSTEMS, type RiskContent, type SystemContent } from './content';
 
 export const REFERENCE_DATE = '2026-12-21';
 const CATALOG_PATH = 'control_layer/Grundschutz++/Grundschutz++-resolved_catalog.json';
@@ -136,7 +141,7 @@ async function build(): Promise<BuiltExample> {
     if (!found) throw new Error(`${name} is not in the list of people.`);
     return found;
   };
-  const TITLES = new Map([...ROLES, ['authorizing-official', 'Freigabe des Betriebs'], [ASSESSOR, 'Interne Revision']] as [string, string][]);
+  const TITLES = new Map([...ROLES, [MANAGEMENT, 'Institutionsleitung'], [RISK_OWNER, 'Risikoverantwortung'], [ASSESSOR, 'Interne Revision']] as [string, string][]);
   const role = (id: string) => ({ id, title: TITLES.get(id)! });
 
   /** As the bootstrap assistant would write it, so that a later run finds its own entries (ADR-0099). */
@@ -270,6 +275,18 @@ async function build(): Promise<BuiltExample> {
     return withOwner(ssp, asset?.responsible, people);
   }
 
+  /** The risk owner classifies and submits, the management approves (ADR-0103). */
+  function withRiskDecided(poam: PlanOfActionAndMilestones, risk: RiskContent): PlanOfActionAndMilestones {
+    const { id } = control(risk.control);
+    const key = poam.poamItems.find((item) => controlOfItem(item) === id)!.uuid!;
+    const [owner, management] = [person('Nora Feldkamp'), person('Jonas Berg')].map(personToParty) as [Party, Party];
+    const named = { ...poam, metadata: [RISK_OWNER, MANAGEMENT].reduce((m, r) => withRole(m, role(r)), poam.metadata) };
+    const known = classify(named, [key], { kind: risk.kind === 'not-yet' ? 'temporary' : 'permanent', reason: risk.reason, due: daysFrom(1), day: daysFrom(-6) });
+    if (risk.kind === 'never') return analyse(known, key, { ...risk, by: owner, threats: attributeValues(control(risk.control), 'threats'), day: daysFrom(-5) });
+    if (!risk.approved) return known;
+    return approve(known, [key], { by: management, until: '', note: 'Beschluss der Geschäftsführung', href: '', day: daysFrom(-3), controlOf: () => control(risk.control) });
+  }
+
   const documents: unknown[] = [];
   const add = (type: OscalArtifactType, artifact: OscalArtifact) => documents.push(buildExportDocument(type, artifact));
 
@@ -282,7 +299,7 @@ async function build(): Promise<BuiltExample> {
     add('profile', profile);
     add('systemSecurityPlan', ssp);
     if (!s.assessment) continue;
-    const { findings, previous, poam: poamContent } = s.assessment;
+    const { findings, previous, poam: poamContent, risks = [] } = s.assessment;
 
     const profileRecord = record('profile', profile);
     const sspRecord = record('systemSecurityPlan', ssp);
@@ -340,6 +357,7 @@ async function build(): Promise<BuiltExample> {
       risk.remediations![0]!.description = remediation;
       risk.remediations![0]!.tasks![0]!.title = remediation;
     }
+    for (const risk of risks) poam = withRiskDecided(poam, risk);
     if (poam.poamItems.length !== poamContent.length) throw new Error(`${s.key}: POA&M content does not cover every failed control.`);
     poam.metadata = metadata(poam.metadata, poam.metadata.title, -7, `Maßnahmen zu den nicht erfüllten Anforderungen aus dem internen Audit für „${s.title}“.`);
     add('planOfActionAndMilestones', poam);

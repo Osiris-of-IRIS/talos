@@ -10,7 +10,8 @@
  *  - one finding: target = the control's objective (`objective-id`), else its statement
  *    (`statement-id`), status `satisfied` | `not-satisfied`, linked to the observation.
  * The TALOS prop `assessed-control` on both ties them to the control. Clearing the outcome removes both.
- * Decision IDs: ADR-0058, ADR-0057, ADR-0040, ADR-0045, ADR-0044.
+ * What could not be checked is an observation without a finding; several objectives have an observation each beside the control's.
+ * Decision IDs: ADR-0058, ADR-0104, ADR-0057, ADR-0040, ADR-0045, ADR-0044.
  */
 import type { StoredArtifact } from './db';
 import type { AssessmentPlan } from '@/models/assessmentPlan';
@@ -56,6 +57,8 @@ export interface ResultRow {
   evidenceHref: string;
   /** `YYYY-MM-DD` of the observation, '' when not assessed. */
   date: string;
+  /** Why it could not be checked: it is not assessed, but somebody tried (ADR-0104 §4). */
+  notChecked?: string;
 }
 
 export interface ResultSummary {
@@ -123,14 +126,20 @@ function planRows(ar: AssessmentResults) {
   return assessmentRowsOf(asPlan);
 }
 
+/** Title of an observation that only says why there is none. Text of the document, not translated. */
+const NOT_CHECKED = 'Could not be checked';
+
 const controlOf = (props: Observation['props']) => getTalosProp(props, TALOS_PROP.assessedControl);
 
 export function resultRowsOf(ar: AssessmentResults): ResultRow[] {
   const result = ar.results[0];
   const findings = new Map((result?.findings ?? []).map((f) => [controlOf(f.props), f]));
   const observations = new Map((result?.observations ?? []).map((o) => [o.uuid, o]));
+  // An observation without a finding: it could not be checked.
+  const attempts = new Map((result?.observations ?? []).filter((o) => o.title === NOT_CHECKED).map((o) => [controlOf(o.props), o]));
   return planRows(ar).map((row) => {
     const finding = findings.get(row.controlId);
+    const attempt = finding ? undefined : attempts.get(row.controlId);
     const observation = finding
       ? observations.get(finding.relatedObservations?.[0]?.observationUuid ?? '')
       : undefined;
@@ -140,12 +149,13 @@ export function resultRowsOf(ar: AssessmentResults): ResultRow[] {
       objective: row.objective,
       methods: row.methods,
       used: observation?.methods ?? row.methods,
-      tool: toolOf(result, observation) ?? '',
+      tool: toolOf(result, observation ?? attempt) ?? '',
       parts: row.parts,
       state: state === 'satisfied' || state === 'not-satisfied' ? state : 'not-assessed',
       evidence: observation?.description ?? '',
       evidenceHref: observation?.relevantEvidence?.[0]?.href ?? '',
-      date: observation?.collected?.slice(0, 10) ?? '',
+      date: (observation ?? attempt)?.collected?.slice(0, 10) ?? '',
+      ...(attempt ? { notChecked: attempt.description } : {}),
     };
   });
 }
@@ -159,6 +169,14 @@ export function resultSummary(ar: AssessmentResults): ResultSummary {
     notSatisfied: count('not-satisfied'),
     notAssessed: count('not-assessed'),
   };
+}
+
+/** What was found out about one of several objectives of a control (ADR-0104 §3). */
+export interface ObjectiveRecord {
+  id: string;
+  state: ObjectiveState | 'not-checked';
+  evidence: string;
+  methods: string[];
 }
 
 export interface RowRecord {
@@ -175,6 +193,10 @@ export interface RowRecord {
   methods?: readonly string[];
   /** The program that found it out. */
   tool?: string;
+  /** With `not-assessed`: why it could not be checked. */
+  notChecked?: string;
+  /** The evidence of each objective, beside that of the control. */
+  objectives?: readonly ObjectiveRecord[];
 }
 
 /** Programs are components of the result; an origin names them by uuid. */
@@ -233,13 +255,25 @@ export function withResultRow(ar: AssessmentResults, controlId: string, record: 
   const oldFinding = findings.find((f) => controlOf(f.props) === controlId);
   const oldUuid = oldFinding?.relatedObservations?.[0]?.observationUuid;
   const old = observations.find((o) => o.uuid === oldUuid);
+  const collected = `${record.date || new Date().toISOString().slice(0, 10)}T00:00:00Z`;
 
   if (record.state === 'not-assessed') {
     result.findings = findings.filter((f) => controlOf(f.props) !== controlId);
     result.observations = observations.filter((o) => o.uuid !== oldUuid && controlOf(o.props) !== controlId);
+    if (record.notChecked?.trim()) {
+      const origins = record.tool ? originOfTool(result, record.tool) : originsOf(next);
+      result.observations.push({
+        uuid: globalThis.crypto.randomUUID(),
+        title: NOT_CHECKED,
+        description: record.notChecked.trim(),
+        props: withTalosProp(undefined, TALOS_PROP.assessedControl, controlId),
+        methods: record.methods?.length ? [...record.methods] : ['UNKNOWN'],
+        ...(origins ? { origins } : {}),
+        collected,
+      });
+    }
   } else {
     const row = planRows(next).find((r) => r.controlId === controlId);
-    const date = record.date || new Date().toISOString().slice(0, 10);
     const methods = record.methods ?? old?.methods ?? row?.methods ?? [];
     const evidence = evidenceWith(old?.relevantEvidence, record.evidenceHref.trim());
     const origins = record.tool ? originOfTool(result, record.tool) : (old?.origins ?? originsOf(next));
@@ -250,12 +284,26 @@ export function withResultRow(ar: AssessmentResults, controlId: string, record: 
       description: record.evidence,
       props,
       methods: methods.length > 0 ? [...methods] : ['UNKNOWN'],
-      collected: `${date}T00:00:00Z`,
+      collected,
     };
     delete observation.relevantEvidence;
     delete observation.origins;
     if (evidence.length > 0) observation.relevantEvidence = evidence;
     if (origins) observation.origins = origins;
+    const perObjective = (record.objectives ?? []).map(
+      (o): Observation => ({
+        uuid: globalThis.crypto.randomUUID(),
+        title: o.id,
+        description: `${o.state}: ${o.evidence}`,
+        props: withTalosProp(undefined, TALOS_PROP.assessedControl, controlId),
+        methods: o.methods.length > 0 ? [...o.methods] : ['UNKNOWN'],
+        ...(origins ? { origins: structuredClone(origins) } : {}),
+        collected,
+      }),
+    );
+    // What the last recording said about the same objectives, and that it could not be checked.
+    const outdated = new Set([NOT_CHECKED, ...perObjective.map((o) => o.title)]);
+    const replaced = new Set(observations.filter((o) => o.uuid !== oldUuid && o.title && outdated.has(o.title) && controlOf(o.props) === controlId).map((o) => o.uuid));
     const objectiveId = row?.objectiveIds[0];
     const finding: Finding = {
       ...oldFinding,
@@ -268,11 +316,16 @@ export function withResultRow(ar: AssessmentResults, controlId: string, record: 
         ...(objectiveId ? { type: 'objective-id' as const, targetId: objectiveId } : { type: 'statement-id' as const, targetId: record.statementId ?? `${controlId}_stm` }),
         status: { state: record.state },
       },
-      relatedObservations: [{ observationUuid: observation.uuid }, ...(oldFinding?.relatedObservations ?? []).slice(1)],
+      relatedObservations: [
+        { observationUuid: observation.uuid },
+        ...(oldFinding?.relatedObservations ?? []).slice(1).filter((r) => !replaced.has(r.observationUuid)),
+        ...perObjective.map((o) => ({ observationUuid: o.uuid })),
+      ],
     };
     delete finding.origins;
     if (origins) finding.origins = structuredClone(origins);
-    result.observations = old ? observations.map((o) => (o === old ? observation : o)) : [...observations, observation];
+    const kept = observations.filter((o) => !replaced.has(o.uuid));
+    result.observations = [...(old ? kept.map((o) => (o === old ? observation : o)) : [...kept, observation]), ...perObjective];
     result.findings = oldFinding ? findings.map((f) => (f === oldFinding ? finding : f)) : [...findings, finding];
   }
   if (result.observations.length === 0) delete result.observations;

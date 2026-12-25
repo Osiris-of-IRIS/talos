@@ -1,30 +1,17 @@
-// Connect AI clients and tools: the companion, and Ollama straight from the page (ADR-0092). Decision IDs: ADR-0092, ADR-0085.
-import { errorDetail } from '@/shared/messages';
+// Connect AI clients and tools: the companion, and models on this computer straight from the page. Decision IDs: ADR-0092, ADR-0105, ADR-0085.
 import { useId, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import { isNewerRelease } from '@/data/releaseCheck';
 import { FaqHint } from '@/features/faq/FaqHint';
 import { Field } from '@/shared/form/Field';
 import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/icon/Icon';
 import { connect, disconnect, type ConnectionProblem } from './connection';
-import { askOllama, listModels, type Message } from './ollama';
-import { runOperation } from './operations';
+import { LocalModelChat } from './LocalModelChat';
+import { Shared } from './Shared';
 import { useAutomation } from './store';
 import { detectSystem, startCommand, SYSTEM_NAME, SYSTEMS } from './system';
 
 const FILE = 'talos-companion.mjs';
-
-function Shared() {
-  const { t } = useI18n();
-  const { all, ssps } = useAutomation((s) => s.sharing);
-  return (
-    <p data-testid="automation-shared">
-      {all ? t('auto_shared_all') : ssps.length > 0 ? t('auto_shared_some', { count: ssps.length }) : t('auto_shared_none')}{' '}
-      <Link to="/settings?tab=automation&section=sharing">{t('auto_shared_change')}</Link>
-    </p>
-  );
-}
 
 /** One line of the state: done or not, in words and as a mark. */
 function State({ id, done, children }: { id: string; done: boolean; children: ReactNode }) {
@@ -178,93 +165,11 @@ function Companion() {
   );
 }
 
-function Ollama() {
-  const { t } = useI18n();
-  const [models, setModels] = useState<string[]>([]);
-  const [model, setModel] = useState('');
-  const [question, setQuestion] = useState('');
-  const [history, setHistory] = useState<Message[]>([]);
-  const [status, setStatus] = useState('');
-  const [busy, setBusy] = useState(false);
-  async function find() {
-    try {
-      const found = await listModels();
-      setModels(found);
-      setModel(found[0] ?? '');
-      setStatus(found.length > 0 ? '' : t('auto_ollama_no_model'));
-    } catch {
-      setStatus(t('auto_ollama_unreachable', { setting: `OLLAMA_ORIGINS=${window.location.origin}` }));
-    }
-  }
-  async function ask() {
-    setBusy(true);
-    setStatus(t('auto_ollama_thinking'));
-    try {
-      const run = (name: string, args: unknown) => runOperation(name, args, `Ollama ${model}`, useAutomation.getState().sharing);
-      const { history: next } = await askOllama({ model, question, history, run });
-      setHistory(next);
-      setQuestion('');
-      setStatus('');
-    } catch (error) {
-      setStatus(t('auto_ollama_failed', { error: errorDetail(t, error) }));
-    }
-    setBusy(false);
-  }
-  return (
-    <section>
-      <h2>Ollama</h2>
-      <p>{t('auto_ollama_intro')}</p>
-      <Shared />
-      {models.length === 0 ? (
-        <button type="button" data-testid="automation-ollama-find" onClick={() => void find()}>
-          {t('auto_ollama_find')}
-        </button>
-      ) : (
-        <>
-          <Field label={t('auto_ollama_model')}>
-            <select value={model} onChange={(e) => setModel(e.target.value)}>
-              {models.map((m) => (
-                <option key={m}>{m}</option>
-              ))}
-            </select>
-          </Field>
-          <dl className="automation-talk" data-testid="automation-talk">
-            {history
-              .filter((m) => m.role !== 'tool' && m.content)
-              .map((m, i) => (
-                <div key={i}>
-                  <dt>{m.role === 'user' ? t('auto_ollama_you') : model}</dt>
-                  <dd>{m.content}</dd>
-                </div>
-              ))}
-          </dl>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void ask();
-            }}
-          >
-            <Field label={t('auto_ollama_question')} wide>
-              <textarea data-testid="automation-question" rows={3} value={question} onChange={(e) => setQuestion(e.target.value)} />
-            </Field>
-            <button type="submit" data-testid="automation-ask" disabled={busy || !question.trim()}>
-              {t('auto_ollama_ask')}
-            </button>
-          </form>
-        </>
-      )}
-      <p role="status" data-testid="automation-ollama-status">
-        {status}
-      </p>
-    </section>
-  );
-}
-
 export function Connect() {
   return (
     <>
       <Companion />
-      <Ollama />
+      <LocalModelChat />
     </>
   );
 }

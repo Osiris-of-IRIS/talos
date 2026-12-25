@@ -33,6 +33,7 @@ import type { SystemSecurityPlan } from '@/models/ssp';
 import type { AssessmentPlan } from '@/models/assessmentPlan';
 import type { AssessmentResults } from '@/models/assessmentResults';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
+import { riskCases } from '@/data/riskApproval';
 import type { OscalArtifact, OscalArtifactType } from '@/models/oscalBase';
 import { loadPeople } from '@/data/peopleStore';
 import { gapsOf, practicesOf, readDuties } from '@/data/responsibilityOverview';
@@ -210,6 +211,14 @@ describe('management dashboard', () => {
     expect(row(STAFF)).toEqual([7, 5, 2, 3, 5, 1]);
     for (const [title, n] of [['ISMS', 25], ['Internes Netz', 14], ['Serverraum Bad Godesberg', 13]] as const)
       expect(row(title)).toEqual([0, 0, 0, n, 0, 0]);
+  });
+
+  it('shows each step of the risks: approved, waiting for the management, not classified (ADR-0103)', () => {
+    const controlsById = new Map([...indexCatalogControls(catalog.artifact).values()].map((c) => [c.id, c]));
+    const steps = Object.fromEntries(poams.map((p) => [p.artifact.metadata.title.split(' — ').at(-1)!, riskCases(p.artifact, { controlOf: (id) => controlsById.get(id), today: TODAY }).map((c) => `${c.kind ?? '-'} ${c.step}`).sort()]));
+    expect(steps['Domänen-Controller']).toEqual(['- classify', '- classify', 'temporary approved', 'temporary decide']);
+    expect(steps[STAFF]).toEqual(['- classify', '- classify', '- classify', '- classify', 'permanent decide']);
+    expect(steps['Finanzbuchhaltung']).toEqual(['- classify', '- classify', '- classify']);
   });
 
   it('Risk Coverage: threats are addressed once the catalog is there, all unmapped before', () => {

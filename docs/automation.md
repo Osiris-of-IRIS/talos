@@ -22,12 +22,13 @@ Works in every browser. Settings → "Automation" → "Assessment tools" → cho
 | `plan` | Uuid of the assessment plan, or id of the asset whose SSP it assesses |
 | `tool` | Name and version of the tool; becomes part of the title of the results |
 | `control` | Label or id of the control |
-| `state` | `satisfied` or `not-satisfied` |
-| `evidence` | What was found, as text |
+| `state` | `satisfied`, `not-satisfied` or `not-checked` |
+| `evidence` | What was found, as text; for `not-checked` the reason |
+| `objective` | Optional: id of the objective in the plan. Then report all objectives of the control |
 | `date` | Optional, `YYYY-MM-DD`; today if missing. A day in the future or one that does not exist is refused |
 
 At most 500 results and 5 MB for each file. All results of one file become one new assessment. A control may come several times, for
-example once per rule: it is satisfied only if all of them are, and all evidence is kept. So keep the rules of a control in one file.
+example once per rule: it is satisfied only if all of them are and none is missing, and all evidence is kept. So keep the rules of a control in one file.
 
 ## The companion
 A web page cannot be called, so a small program on your computer passes calls on to the open tab. It needs Node.js 20.19 or newer and
@@ -49,6 +50,17 @@ folder:
 ```bash
 claude mcp remove --scope local talos
 ```
+
+## Audit a system with an AI
+Claude Code or Codex works through an assessment plan: it checks each control on your system and proposes the results (ADR-0104).
+
+1. Connect the companion and share the SSP of the system.
+2. Write what is allowed into the plan, tab "Terms", for example "only outside business hours". The AI reads these rules.
+3. Open the plan → "Audit automatically". In Claude Code enter the command shown there, `/mcp__talos__audit <plan>`; for Codex copy the instruction.
+4. Read each command before you allow it. The AI is told to only read, but TALOS cannot enforce it.
+5. Check the proposals. "Could not be checked" comes with a reason; these controls stay "not assessed" and are for you.
+
+The program has to reach the system: start it there, or where you can reach it from. A user with rights to read only is safest.
 
 ## Checking proposals
 Settings → "Automation" → "Proposals"; the number in the top bar leads there. Each proposal shows the change, the reason and the source, "What
@@ -76,19 +88,44 @@ curl http://127.0.0.1:4747/operations/propose_results -H "Authorization: Bearer 
 | --- | --- |
 | `search` | Documents and assets by words |
 | `get_ssp_controls` | Controls of an SSP: what is required, status, description |
+| `get_assessment_plan` | A plan to work through: rules, scope, objectives, methods, claims of the SSP; `open` for what is left |
 | `propose_implementation` | Status or description of controls |
-| `propose_results` | Results for a plan, in the format above; `method` says how: `EXAMINE`, `INTERVIEW` or `TEST` |
+| `propose_results` | Results for a plan, in the format above; `method` says how: `EXAMINE`, `INTERVIEW` or `TEST`; `assessment` continues an earlier call |
 | `propose_plan` | An assessment plan for an SSP |
 | `propose_poam` | Actions for the controls that failed: a new POA&M, or changes of the one the system has |
 
 An answer is `{ "result": … }` or `{ "error": "…" }`: 401 wrong key, 422 TALOS refused it and says why, 429 too many wrong keys,
 503 no TALOS connected, 504 no answer.
 
-## Ollama
-TALOS talks to it directly. Allow the address of TALOS, not `*`, which would open Ollama to every website:
+## Models on this computer
+Nothing leaves your computer, except with models of Ollama that have "cloud" in their name (ADR-0105).
+
+**Ask about your documents:** start one of these, then Settings → "Automation" → "Connect" → "Find models". No companion needed.
+
+| Program | Port | What it needs |
+| --- | --- | --- |
+| Ollama | 11434 | `OLLAMA_ORIGINS`, see below |
+| LM Studio | 1234 | "Enable CORS" in the settings of its server, or `lms server start --cors` |
+| llama.cpp | 9931 | nothing; older versions: `llama-server --port 9931` |
+| vLLM | 8000 | `--enable-auto-tool-choice` and a `--tool-call-parser` for the model |
+
+Allow Ollama the address of TALOS, not `*`, which would open it to every website:
 
 ```bash
 OLLAMA_ORIGINS=https://osiris-of-iris.github.io ollama serve
 ```
 
-Not every model can use operations. Models with "cloud" in their name run on servers of Ollama.
+The model has to be able to use tools. Safari does not allow the connection.
+
+**Audit a system:** the model needs a program that can run commands. Ollama sets it up; add TALOS to it once, as the companion says:
+
+```bash
+ollama launch claude
+```
+
+```bash
+ollama launch codex
+```
+
+Then go on as in "Audit a system with an AI". Use a context of at least 64,000 tokens (`OLLAMA_CONTEXT_LENGTH=64000`), and read each piece of evidence: small models check less reliably.
+With LM Studio: `codex --oss --local-provider lmstudio`.

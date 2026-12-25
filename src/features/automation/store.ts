@@ -6,6 +6,7 @@ import { getDb } from '@/data/db';
 import type { ResponsibleSubject } from '@/data/responsiblePlaces';
 import type { OscalArtifactType } from '@/models/oscalBase';
 import { logger } from '@/shared/logger';
+import type { Outcome } from './outcome';
 
 /** All documents, or the SSPs of this list and what belongs to them. */
 export interface Sharing {
@@ -42,7 +43,9 @@ export interface ImplementationProposal extends AboutControl {
 }
 export interface ResultProposal extends AboutControl {
   kind: 'result';
-  after: { state: 'satisfied' | 'not-satisfied'; evidence: string; date: string; methods?: string[] };
+  after: Omit<Outcome, 'methods'> & { methods?: string[] };
+  /** The methods of the plan, to compare with those used (ADR-0104 §6). */
+  planned?: string[];
 }
 export interface DocumentProposal extends Common {
   kind: 'document';
@@ -121,8 +124,11 @@ export const rememberCompanion = (version: string) =>
     row.companion = { version, seen: new Date().toISOString() };
   });
 
+/** A new result for a control takes the place of an open one of the same assessment (ADR-0104 §5). */
 export const addProposals = (proposals: Proposal[]) =>
   change((row) => {
+    const again = new Set(proposals.flatMap((p) => (p.kind === 'result' ? [`${p.run}|${p.control.id}`] : [])));
+    row.proposals = row.proposals.filter((p) => p.kind !== 'result' || p.state !== 'open' || !again.has(`${p.run}|${p.control.id}`));
     if (row.proposals.filter((p) => p.state === 'open').length + proposals.length > MAX_OPEN) throw new Error('Too many open proposals. The user has to decide some first.');
     row.proposals.push(...proposals);
   });

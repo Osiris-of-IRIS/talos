@@ -3,9 +3,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import type { StoredArtifact } from '@/data/db';
+import { riskCases, type RiskCase } from '@/data/riskApproval';
 import { resolveSspImportProfile, type SspImportProfileResolution } from '@/data/talosRules';
 import { sspPostures, type SspPosture } from '@/features/dashboard/posture';
 import { useDashboardData } from '@/features/dashboard/useDashboardData';
+import { usePoamsStore } from '@/features/poams/store';
+import { utcToday } from '@/features/poams/risks';
 import type { Control } from '@/models/control';
 import type { Profile } from '@/models/profile';
 import { logger } from '@/shared/logger';
@@ -16,6 +19,8 @@ export interface SspState {
   lastAssessed: string;
   /** Uuids of the documents the numbers come from. */
   documents: { results: string[]; poams: string[] };
+  /** Its POA&Ms, and where their risks stand (ADR-0103). */
+  risks: { poam: string; cases: RiskCase[] }[];
   baseline: SspImportProfileResolution;
   /** Titles. */
   groups: string[];
@@ -27,6 +32,7 @@ export interface SspState {
 /** `refreshKey`: change it when the SSP or something it builds on changed. */
 export function useSspState(uuid: string, refreshKey: number): SspState | null {
   const { ready, ssps, groups, requirementsOf, coverage, assessment } = useDashboardData({ refreshKey });
+  const poams = usePoamsStore((s) => s.items);
   const [profiles, setProfiles] = useState<StoredArtifact<Profile>[] | null>(null);
   useEffect(() => {
     let active = true;
@@ -44,14 +50,19 @@ export function useSspState(uuid: string, refreshKey: number): SspState | null {
     if (!ready || !profiles || !record) return null;
     const posture = sspPostures([record], coverage, assessment)[0]!;
     const row = assessment.bySsp.find((r) => r.uuid === uuid);
+    const requirements = requirementsOf(record);
+    const documents = row?.documents ?? { results: [], poams: [] };
     return {
       posture,
       lastAssessed: row?.lastAssessed ?? '',
-      documents: row?.documents ?? { results: [], poams: [] },
+      documents,
+      risks: poams
+        .filter((p) => documents.poams.includes(p.uuid))
+        .map((p) => ({ poam: p.uuid, cases: requirements ? riskCases(p.artifact, { controlOf: (id) => requirements.resolve(id).control, today: utcToday() }) : [] })),
       baseline: resolveSspImportProfile(record.artifact.importProfile, record.artifact.backMatter, profiles, record.identity?.libraryPath),
       groups: groups.filter((g) => posture.groups.includes(g.uuid)).map((g) => g.title),
-      missing: requirementsOf(record)?.missing ?? [],
+      missing: requirements?.missing ?? [],
       additional: coverage.bySsp.find((r) => r.uuid === uuid)?.additional ?? { implemented: 0, total: 0 },
     };
-  }, [ready, ssps, uuid, profiles, requirementsOf, coverage, assessment, groups]);
+  }, [ready, ssps, poams, uuid, profiles, requirementsOf, coverage, assessment, groups]);
 }

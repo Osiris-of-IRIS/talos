@@ -13,7 +13,7 @@ const SAME_EVERYWHERE = new Set(['OSCAL:', 'nodejs.org', 'Ollama', 'uuid', 'UUID
 const SPOKEN = new Set(['title', 'aria-label', 'placeholder', 'alt', 'label', 'hint', 'ariaLabel', 'spoken']);
 const SAYS = /^(showToast|setError|setStatus|setProblem|confirm|globalThis\.confirm|window\.confirm|alert)$/;
 /** Errors that go to a program or the log, and the one place that words them. */
-const RAW_ERRORS = ['src/features/automation/ollama.ts', 'src/features/automation/companion.ts', 'src/app/globalErrorLogging.ts', 'src/shared/messages.ts'];
+const RAW_ERRORS = ['src/features/automation/localModels.ts', 'src/features/automation/companion.ts', 'src/app/globalErrorLogging.ts', 'src/shared/messages.ts'];
 const isWords = (text: string) => /\p{L}{3}/u.test(text) && !SAME_EVERYWHERE.has(text.trim());
 
 /** The strings an expression can turn into on the page: through ?:, && and ||. */

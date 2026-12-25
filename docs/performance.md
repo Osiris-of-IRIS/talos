@@ -26,6 +26,15 @@ Decision IDs: ADR-0002, ADR-0074.
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
 
+## Release 0.61.0 (ADR-0105, 2026-12-25)
+- Looking for local models: four requests at once, each given up after 3 s.
+
+## Release 0.60.0 (ADR-0104, 2026-12-25)
+- `get_assessment_plan`: O(controls + results of the plan); 20 controls per answer, as an answer may have 1 MB.
+
+## Release 0.59.0 (ADR-0103, 2026-12-25)
+- `riskCases`: O(items + log entries); classifying and approving 1,000 actions takes less than a second (TEST-RISK-01).
+
 ## Release 0.58.0 (ADR-0102, 2026-12-25)
 - Filling an SSP: O(components × their requirements), worked out again when the draft changes. The app shell: see `npm run check:size`.
 

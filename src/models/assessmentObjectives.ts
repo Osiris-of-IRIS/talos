@@ -90,6 +90,17 @@ export function objectiveProse(parts: readonly Part[]): string {
   return texts.join('\n\n');
 }
 
+/** What has to be determined one by one: the innermost objectives, each with the text above it. An id is '' when the part has none. */
+export function leafObjectives(parts: readonly Part[]): { id: string; text: string }[] {
+  const walk = (list: readonly Part[], above: string[]): { id: string; text: string }[] =>
+    list.filter(isObjective).flatMap((part) => {
+      const texts = part.prose ? [...above, part.prose] : above;
+      const inner = walk(part.parts ?? [], texts);
+      return inner.length > 0 ? inner : [{ id: part.id ?? '', text: texts.join(' ') }];
+    });
+  return walk(parts, []);
+}
+
 /** The statement as plain text, parameters replaced by their values (or labels). */
 export function statementText(control: Control): string {
   return toSegments(getStatementProse(control), control.params)

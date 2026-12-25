@@ -20,7 +20,9 @@ import { Icon } from '@/shared/icon/Icon';
 import { PoamTable } from './PoamTable';
 import { PoamSummaryLine } from './PoamSummaryLine';
 import { PoamSourceView } from './PoamDetailPage';
+import { useRiskCases } from './useRiskCases';
 import { usePoamFacts } from './usePoamFacts';
+import { useWorkspaceSsps } from '@/features/shared/useWorkspaceSsps';
 
 export function PoamEditorPage() {
   const { t } = useI18n();
@@ -35,6 +37,7 @@ export function PoamEditorPage() {
   const saved = useUnsavedChanges(draft);
   const index = useCatalogIndex();
   const { factsOf } = usePoamFacts();
+  const risks = useRiskCases(draft, index, useWorkspaceSsps());
   const draftCompliance = useDraftCompliance('planOfActionAndMilestones', draft);
   const rows = useMemo(() => (draft ? poamRowsOf(draft, factsOf) : []), [draft, factsOf]);
   const owners = useMemo(
@@ -111,6 +114,8 @@ export function PoamEditorPage() {
                   rows={rows}
                   index={index}
                   owners={owners}
+                  risks={risks}
+                  risksPath={`/poams/${uuid}/risks`}
                   onEdit={(controlId, edit) =>
                     setDraft((d) => (d ? withPoamRowPatch(d, controlId, edit) : d))
                   }

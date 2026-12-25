@@ -2005,7 +2005,7 @@ suites:
 
   - id: TEST-AUTO-03
     title: "Automation: conversation with Ollama runs operations and ends"
-    file: tests/features/automation/ollama.test.ts
+    file: tests/features/automation/localModels.test.ts
     type: unit
     runner: vitest
     status: implemented
@@ -2038,6 +2038,60 @@ suites:
     status: implemented
     feature: AUTO-001
     adr_refs: [ADR-0001, ADR-0092]
+
+  - id: TEST-AUDIT-01
+    title: "Audit results: outcome of several reports, what could not be checked keeps its reason, an observation per objective, schema-valid"
+    file: tests/data/auditResults.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0104, ADR-0058]
+
+  - id: TEST-AUDIT-02
+    title: "Automated audit: reading a plan (rules, scope, objectives, what is open), reports per objective, one assessment over several calls, only what is shared"
+    file: tests/features/automation/audit.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0104, ADR-0092]
+
+  - id: TEST-AUDIT-03
+    title: "From a plan to an audit: what is missing, instruction to copy; planned and used methods; the reason in the results"
+    file: tests/features/automation/auditPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0104]
+
+  - id: TEST-AUDIT-E2E-01
+    title: "E2E: an MCP client reads the plan and reports in two calls; accepted as one assessment"
+    file: tests/e2e/automation.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0104]
+
+  - id: TEST-LOCAL-01
+    title: "Local models: servers found at once, one that forbids the page is told from none, OpenAI interface, addresses of the CSP"
+    file: tests/features/automation/localModels.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0105, ADR-0092]
+
+  - id: TEST-LOCAL-02
+    title: "Local models: choose and ask, what each server lacks, failures; the way to an audit with a local model"
+    file: tests/features/automation/localModelChat.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0105, ADR-0092]
 
   - id: TEST-AUTO-E2E-01
     title: "E2E: downloaded companion, connect, share, propose, accept, history; a question to Ollama"
@@ -3328,6 +3382,42 @@ suites:
     status: implemented
     feature: ASMT-003
     adr_refs: [ADR-0001, ADR-0101]
+
+  - id: TEST-RISK-01
+    title: "Unmet SOLLTE: not yet or never, risk analysis, approval of the management and what makes it lapse; never for a MUSS; schema-valid; 1,000 actions < 1 s"
+    file: tests/data/riskApproval.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASMT-003
+    adr_refs: [ADR-0001, ADR-0103, ADR-0101]
+
+  - id: TEST-RISK-02
+    title: "The level of a risk is that of the matrix of BSI 200-3"
+    file: tests/data/riskApproval.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASMT-003
+    adr_refs: [ADR-0001, ADR-0103]
+
+  - id: TEST-RISK-03
+    title: "Page of the risks: classify several, analyse, approve, send back, MUSS; notes on the POA&M and in the editor"
+    file: tests/features/risks.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: ASMT-003
+    adr_refs: [ADR-0001, ADR-0103, ADR-0101]
+
+  - id: TEST-RISK-E2E-01
+    title: "E2E: from an unmet SOLLTE over the risk analysis to the approval; width of a phone"
+    file: tests/e2e/risks.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: ASMT-003
+    adr_refs: [ADR-0001, ADR-0103]
 
   - id: TEST-EVID-01
     title: "Method used, tool as origin, nothing lost when a row is edited; who assesses their own work"

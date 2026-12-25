@@ -44,6 +44,10 @@ export const TALOS_PROP = {
   objectiveSource: 'objective-source',
   /** Assessment-results observation and finding: the control they record (ADR-0058). */
   assessedControl: 'assessed-control',
+  /** Risk log entry of a POA&M: the unmet control is `temporary` (planned) or `permanent` (will not be met), ADR-0103. */
+  nonFulfilment: 'non-fulfilment',
+  /** Risk log entry of a POA&M: what the management decided, `approved` or `returned`, ADR-0103. */
+  managementDecision: 'management-decision',
   /** Back-matter resource: the workspace record the user chose for this reference; never exported (ADR-0064). */
   resolvedRecord: 'resolved-record',
 } as const;

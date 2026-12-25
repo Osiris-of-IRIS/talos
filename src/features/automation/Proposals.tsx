@@ -1,7 +1,8 @@
 // What programs proposed, by call, and the user's decision (ADR-0092). A change of an SSP is accepted one by one; only the results of a
-// tool all at once. What a program wrote is plain text here: no markup, no links. Decision IDs: ADR-0092, ADR-0079.
+// tool all at once. What a program wrote is plain text here: no markup, no links. Decision IDs: ADR-0092, ADR-0104, ADR-0079.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useMethodLabel } from '@/features/shared/assessment/useMethodLabel';
 import { documentPath } from '@/features/shared/documentPath';
 import { StackableTable, StackCell, StackRow } from '@/features/shared/StackableTable';
 import { useI18n } from '@/shared/i18n';
@@ -18,8 +19,11 @@ const PAGE: Record<Proposal['kind'], (p: Proposal) => string> = {
   document: (p) => (p.kind === 'document' && p.type === 'assessmentPlan' ? '/ssps' : '/assessment-results'),
 };
 
+const OUTCOME = { satisfied: 'common_satisfied', 'not-satisfied': 'common_not_satisfied', 'not-checked': 'ar_not_checked' } as const;
+
 function Change({ p }: { p: Proposal }) {
   const { t } = useI18n();
+  const methodLabel = useMethodLabel();
   if (p.kind === 'document') return <>{t(p.type === 'assessmentPlan' ? 'auto_new_plan' : 'auto_new_poam', { title: p.title, count: p.size })}</>;
   if (p.kind === 'responsibility')
     return (
@@ -30,8 +34,11 @@ function Change({ p }: { p: Proposal }) {
   if (p.kind === 'result')
     return (
       <>
-        <strong>{t(p.after.state === 'satisfied' ? 'common_satisfied' : 'common_not_satisfied')}</strong> <small>{p.after.date}</small>
+        <strong data-testid="automation-outcome">{t(OUTCOME[p.after.state])}</strong> <small>{p.after.date}</small>
         <div className="automation-text">{p.after.evidence}</div>
+        {p.planned && (
+          <small data-testid="automation-methods">{t('auto_methods', { planned: p.planned.map(methodLabel).join(', '), used: (p.after.methods?.length ? p.after.methods : ['UNKNOWN']).map(methodLabel).join(', ') })}</small>
+        )}
       </>
     );
   return (
