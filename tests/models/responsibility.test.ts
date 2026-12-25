@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { newRoleId, OSCAL_ROLES, rolesFor } from '@/models/roles';
-import { changeResponsible, namesOf, removeResponsible, applyResponsible, type Responsible } from '@/models/responsible';
+import { changeResponsible, namesOf, removeResponsible, applyResponsible, withoutParty, withoutRole, type Responsible } from '@/models/responsible';
 import { findPerson, parseDirectory, personToParty, withPerson, withoutPerson, type Directory } from '@/models/people';
 import type { Metadata, OscalArtifact } from '@/models/oscalBase';
 
@@ -82,6 +82,20 @@ describe('a responsible role', () => {
     const creator = { ...named, metadata: { ...named.metadata, responsibleParties: [{ roleId: 'creator', partyUuids: [ERIKA.uuid] }] } };
     expect(applyResponsible(creator, read, write, (state) => removeResponsible(state, 'asset-owner')).metadata.parties).toHaveLength(1);
   });
+});
+
+it('forgets a party or role everywhere in the document', () => {
+  const doc = {
+    uuid: 'd',
+    metadata: { ...metadata, roles: [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }], parties: [personToParty(ERIKA), personToParty(OTTO)], responsibleParties: [{ roleId: 'a', partyUuids: [ERIKA.uuid] }] },
+    components: [{ responsibleRoles: [{ roleId: 'a', partyUuids: [ERIKA.uuid] }, { roleId: 'b', partyUuids: [ERIKA.uuid, OTTO.uuid] }] }],
+  };
+  const noErika = withoutParty(doc, ERIKA.uuid);
+  expect(JSON.stringify(noErika)).not.toContain(ERIKA.uuid);
+  expect(noErika.components[0]!.responsibleRoles).toEqual([{ roleId: 'a' }, { roleId: 'b', partyUuids: [OTTO.uuid] }]);
+  const noA = withoutRole(doc, 'a');
+  expect(noA.metadata.roles).toEqual([{ id: 'b', title: 'B' }]);
+  expect(noA.components[0]!.responsibleRoles!.map((r) => r.roleId)).toEqual(['b']);
 });
 
 describe('the list of people', () => {

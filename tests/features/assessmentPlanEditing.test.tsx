@@ -74,19 +74,20 @@ describe('tasks', () => {
     // Half an entry is no timing yet, but the choice stays.
     expect(within(first).getByTestId('ap-task-timing')).toHaveValue('on-date');
     await user.type(within(first).getByTestId('ap-task-date'), '2027-02-01');
-    await user.click(within(first).getByTestId('ap-task-role-creator'));
+    await user.selectOptions(within(first).getByTestId('ap-task-responsible-role'), 'asset-owner');
+    await user.click(within(first).getByTestId('ap-task-responsible-add'));
     await user.click(within(second).getByRole('checkbox', { name: 'Kick-off' }));
     // the first cannot wait for the second any more
     expect(within(first).queryByTestId('ap-task-dependency')).not.toBeInTheDocument();
 
     const saved = await save(user);
     expect(saved.tasks).toMatchObject([
-      { title: 'Kick-off', type: 'milestone', timing: { onDate: { date: '2027-02-01T00:00:00Z' } }, responsibleRoles: [{ roleId: 'creator' }] },
+      { title: 'Kick-off', type: 'milestone', timing: { onDate: { date: '2027-02-01T00:00:00Z' } }, responsibleRoles: [{ roleId: 'asset-owner' }] },
       { type: 'action', dependencies: [{ taskUuid: saved.tasks![0]!.uuid }] },
     ]);
     await user.click(screen.getByTestId('tab-tasks'));
     const shown = screen.getAllByTestId('ap-task-view');
-    expect(shown[0]).toHaveTextContent(/Kick-off.*Milestone.*Creator/);
+    expect(shown[0]).toHaveTextContent(/Kick-off.*Milestone.*Asset owner/);
     expect(shown[1]).toHaveTextContent(/After:.*Kick-off/);
   });
 

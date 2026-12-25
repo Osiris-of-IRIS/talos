@@ -58,6 +58,7 @@ export interface SystemCharacteristics {
   };
   status: { state: string; remarks?: MarkupMultiline };
   authorizationBoundary: { description: MarkupMultiline; props?: Prop[]; links?: Link[] };
+  responsibleParties?: ResponsibleParty[];
   remarks?: MarkupMultiline;
 }
 

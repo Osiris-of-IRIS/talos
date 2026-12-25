@@ -1,14 +1,16 @@
 /**
- * A whole environment as one zip (ADR-0081 §6): assets, SSP groups and OSCAL documents, and by name the BSI library
+ * A whole environment as one zip (ADR-0081 §6): assets, people, SSP groups and OSCAL documents, and by name the BSI library
  * documents nobody edited. Loading adds what is missing and never changes what is there; the caller then loads the
  * library documents (`loadLibraryDocuments`). User settings are not part of it: they have their own file (ADR-0041).
- * Loaded on demand. Decision IDs: ADR-0081, ADR-0004, ADR-0042, ADR-0043, ADR-0054.
+ * Loaded on demand. Decision IDs: ADR-0081, ADR-0004, ADR-0042, ADR-0043, ADR-0054, ADR-0100.
  */
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { parseAssetWorkspaceJson, serializeAssetWorkspaceJson, type AssetWorkspace } from '@/models/asset';
 import { mergeAssetWorkspace } from '@/models/assetWorkspaceMerge';
 import { parseLibraryDocumentList, serializeLibraryDocumentList, type LibraryDocumentRef } from '@/models/libraryDocumentList';
 import { OSCAL_WRAPPER_KEYS, type OscalArtifactType } from '@/models/oscalBase';
+import { NO_PEOPLE, parseDirectory, type Directory } from '@/models/people';
+import { addPeople, loadPeople } from './peopleStore';
 import type { SspGroup } from '@/models/sspGroup';
 import { logger } from '@/shared/logger';
 import { ArtifactRepository } from './artifactRepository';
@@ -23,7 +25,7 @@ import { getAllSspGroups } from './sspGroupRepository';
 
 const FORMAT = 'talos-environment';
 const VERSION = 1;
-const FILES = { about: 'environment.json', library: 'library-documents.json', assets: 'asset-workspace.json', groups: 'ssp-groups.json' };
+const FILES = { about: 'environment.json', library: 'library-documents.json', assets: 'asset-workspace.json', groups: 'ssp-groups.json', people: 'people.json' };
 const DOCUMENTS = 'documents/';
 /** What a zip may unpack to: a crafted one of a few KB could otherwise fill the memory. */
 const MAX_UNPACKED_BYTES = 500_000_000;
@@ -40,6 +42,8 @@ export class EnvironmentFileError extends Error {
 export interface Environment {
   assets: AssetWorkspace;
   groups: SspGroup[];
+  /** Absent in files from before v0.56.0. */
+  people: Directory;
   library: LibraryDocumentRef[];
   /** OSCAL files as they are in the zip. */
   documents: { name: string; text: string }[];
@@ -48,10 +52,11 @@ export interface Environment {
 export async function buildEnvironmentZip(): Promise<{ bytes: Uint8Array<ArrayBuffer>; counts: { documents: number; library: number; assets: number } }> {
   const start = performance.now();
   const db = await getDb();
-  const [assets, assetTypes, groups, ...stored] = await Promise.all([
+  const [assets, assetTypes, groups, people, ...stored] = await Promise.all([
     db.getAll('assets'),
     db.getAll('assetTypes'),
     getAllSspGroups(),
+    loadPeople(),
     ...(Object.keys(OSCAL_WRAPPER_KEYS) as OscalArtifactType[]).map((type) => ArtifactRepository.forType(type).getAll()),
   ]);
   const entries = new Map(getLibraryManifest().entries.map((e) => [e.path, e]));
@@ -66,6 +71,7 @@ export async function buildEnvironmentZip(): Promise<{ bytes: Uint8Array<ArrayBu
     [FILES.library]: strToU8(serializeLibraryDocumentList(library)),
     [FILES.assets]: strToU8(serializeAssetWorkspaceJson(assetTypes, assets)),
     [FILES.groups]: strToU8(JSON.stringify(groups, null, 2)),
+    [FILES.people]: strToU8(JSON.stringify(people, null, 2)),
   };
   for (const record of await toPortableRecords(own)) files[`${DOCUMENTS}${defaultFilename(record)}`] = strToU8(serializeArtifact(record));
   const bytes = zipSync(files, { level: 6 });
@@ -108,6 +114,7 @@ export function readEnvironmentZip(bytes: Uint8Array, maxBytes = MAX_UNPACKED_BY
     return {
       assets: parseAssetWorkspaceJson(textOf(FILES.assets) ?? '{"assetTypes":[],"assets":[]}'),
       groups,
+      people: files[FILES.people] ? parseDirectory(textOf(FILES.people)!) : NO_PEOPLE,
       library: files[FILES.library] ? parseLibraryDocumentList(textOf(FILES.library)!) : [],
       documents: Object.keys(files)
         .filter((name) => name.startsWith(DOCUMENTS))
@@ -138,6 +145,7 @@ export async function storeEnvironment(environment: Environment): Promise<Enviro
   const known = new Set(groups.map((g) => g.uuid));
   const newGroups = environment.groups.filter((g) => !known.has(g.uuid));
   await Promise.all(newGroups.map((g) => db.put('sspGroups', g)));
+  await addPeople(environment.people);
 
   const result: EnvironmentStored = { added: 0, kept: 0, failed: [], assets: merged.assets.added, groups: newGroups.length };
   for (const { name, text } of environment.documents) {

@@ -1,6 +1,7 @@
 # ADR-0026: SSP Bootstrap Assistant — Asset Model, Target-Object-Category Hierarchy & Generation Methodology
 
 - **Status:** Approved — §2a added 2026-12-24
+  — amended by ADR-0099 (responsibilities)
   — amended 2026-12-07: the `bootstrap-source` correlation prop carries the TALOS `ns` (ADR-0044)
   — §1 and §7 superseded 2026-12-13 by ADR-0053 (baseline profiles; re-run asks update/recreate)
   — amended by ADR-0091 (relations of assets)

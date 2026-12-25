@@ -8,6 +8,9 @@ import { MarkupEditor } from '@/shared/MarkupEditor';
 import { DatalistInput } from '@/shared/DatalistInput';
 import { SYSTEM_STATUS_STATES } from '@/models/systemStatus';
 import { SYSTEM_ID_TYPE_UUID, type SystemCharacteristics } from '@/models/ssp';
+import type { Metadata } from '@/models/oscalBase';
+import type { OnResponsible } from '@/data/responsiblePlaces';
+import { ResponsibleField } from '@/features/shared/responsible/ResponsibleField';
 import { Icon } from '@/shared/icon/Icon';
 import { IconButton } from '@/shared/icon/IconButton';
 import { Field } from '@/shared/form/Field';
@@ -21,9 +24,12 @@ const SYSTEM_ID_TYPE_OPTIONS = [
 interface Props {
   value: SystemCharacteristics;
   onChange: (next: SystemCharacteristics) => void;
+  /** For who is responsible: it changes the metadata too (ADR-0099). */
+  metadata: Metadata;
+  onResponsible: OnResponsible;
 }
 
-export function SystemCharacteristicsEditor({ value, onChange }: Props) {
+export function SystemCharacteristicsEditor({ value, onChange, metadata, onResponsible }: Props) {
   const { t } = useI18n();
   const typesHint = useId();
 
@@ -59,6 +65,9 @@ export function SystemCharacteristicsEditor({ value, onChange }: Props) {
           value={value.status.state}
           onChange={(v) => patch((d) => (d.status.state = v))}
         />
+      </Field>
+      <Field label={t('resp_heading')} composite wide hint={t('resp_system_hint')}>
+        <ResponsibleField testId="sc-responsible" form="parties" place="system" metadata={metadata} value={value.responsibleParties} onChange={(change) => onResponsible({ kind: 'system' }, change)} />
       </Field>
       <fieldset data-testid="sc-system-ids">
         <legend>{t('sc_system_ids_heading')}</legend>

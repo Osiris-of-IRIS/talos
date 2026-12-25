@@ -17,6 +17,8 @@ import { BackMatterEditor } from '@/features/shared/BackMatterEditor';
 import { ControlImplementationsEditor } from './ControlImplementationsEditor';
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
 import { createBlankComponentDefinition } from './blank';
+import { applyResponsible } from '@/models/responsible';
+import { ResponsibleField } from '@/features/shared/responsible/ResponsibleField';
 import { componentTypeOptions } from '@/models/componentTypes';
 import { useUnsavedChanges } from '@/shared/unsavedChanges';
 import { useI18n } from '@/shared/i18n';
@@ -473,6 +475,29 @@ export function ComponentDefinitionEditorPage() {
                       rows={5}
                       value={c.description}
                       onChange={(v) => patchComponent(i, (cc) => (cc.description = v))}
+                    />
+                  </Field>
+                  <Field label={t('resp_heading')} composite wide>
+                    <ResponsibleField
+                      testId="component-responsible"
+                      form="roles"
+                      place="component"
+                      subject={c.title}
+                      metadata={draft.metadata}
+                      value={c.responsibleRoles}
+                      onChange={(change) =>
+                        update(
+                          applyResponsible(
+                            draft,
+                            (d) => d.components![i]!.responsibleRoles,
+                            (d, list) => {
+                              if (list) d.components![i]!.responsibleRoles = list;
+                              else delete d.components![i]!.responsibleRoles;
+                            },
+                            change,
+                          ),
+                        )
+                      }
                     />
                   </Field>
                   <ControlImplementationsEditor

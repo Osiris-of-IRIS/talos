@@ -16,6 +16,12 @@ export interface RelevantEvidence {
   remarks?: MarkupMultiline;
 }
 
+/** Who found it out: a party, a tool or a platform. */
+export interface Origin {
+  actors: { type: string; actorUuid: string; roleId?: string }[];
+  relatedTasks?: unknown[];
+}
+
 export interface Observation {
   uuid: string;
   title?: MarkupLine;
@@ -25,7 +31,7 @@ export interface Observation {
   /** EXAMINE | INTERVIEW | TEST | UNKNOWN (others allowed). */
   methods: string[];
   types?: string[];
-  origins?: unknown[];
+  origins?: Origin[];
   subjects?: unknown[];
   relevantEvidence?: RelevantEvidence[];
   collected: string;
@@ -53,7 +59,7 @@ export interface Finding {
   description: MarkupMultiline;
   props?: Prop[];
   links?: Link[];
-  origins?: unknown[];
+  origins?: Origin[];
   target: FindingTarget;
   implementationStatementUuid?: string;
   relatedObservations?: { observationUuid: string; remarks?: MarkupMultiline }[];

@@ -3,6 +3,8 @@
 // that row, so two tabs do not lose or repeat one. Decision IDs: ADR-0092, ADR-0004, ADR-0041.
 import { create } from 'zustand';
 import { getDb } from '@/data/db';
+import type { ResponsibleSubject } from '@/data/responsiblePlaces';
+import type { OscalArtifactType } from '@/models/oscalBase';
 import { logger } from '@/shared/logger';
 
 /** All documents, or the SSPs of this list and what belongs to them. */
@@ -49,7 +51,20 @@ export interface DocumentProposal extends Common {
   /** How many controls or items it will have. */
   size: number;
 }
-export type Proposal = ImplementationProposal | ResultProposal | DocumentProposal;
+/** What a person answered about something they are responsible for (ADR-0100 §3). */
+export interface ResponsibilityProposal extends Common {
+  kind: 'responsibility';
+  dutyId: string;
+  type: OscalArtifactType;
+  subject: ResponsibleSubject;
+  title: string;
+  role: { id: string; title: string };
+  decision: 'confirm' | 'decline' | 'other';
+  person: { uuid: string; name: string };
+  /** Who should be instead. */
+  other?: { name: string; email?: string };
+}
+export type Proposal = ImplementationProposal | ResultProposal | DocumentProposal | ResponsibilityProposal;
 
 /** The companion as it was last connected in this browser: a page cannot see whether a program is installed. */
 export interface Companion {

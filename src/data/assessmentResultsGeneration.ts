@@ -19,11 +19,13 @@ import type {
   Finding,
   Observation,
   ObjectiveState,
+  Origin,
 } from '@/models/assessmentResults';
 import type { Part } from '@/models/control';
 import type { CreatorSettings } from '@/models/userSettings';
 import { OSCAL_AUTHORING_VERSION } from '@/models/oscalBase';
 import { newDocumentId } from '@/models/artifactIdentity';
+import { ASSESSOR } from '@/models/roles';
 import { CREATOR_ROLE_ID } from '@/models/creator';
 import { getDocumentKeywords, withDocumentKeywords } from '@/models/documentProps';
 import { ensureArtifactResource } from '@/models/backMatter';
@@ -162,6 +164,24 @@ export interface RowRecord {
   statementId?: string;
 }
 
+/** Who assessed, as OSCAL's `origins` of an observation or finding (ADR-0099 §1); none if nobody was named. */
+function originsOf({ metadata }: AssessmentResults): Origin[] | undefined {
+  const uuids = (metadata.responsibleParties ?? []).filter((r) => r.roleId === ASSESSOR).flatMap((r) => r.partyUuids);
+  return uuids.length > 0 ? [{ actors: uuids.map((actorUuid) => ({ type: 'party', actorUuid, roleId: ASSESSOR })) }] : undefined;
+}
+
+/** `next`, where the assessors changed since `before`: what they recorded names them; an origin of somebody else, such as a tool, stays. */
+export function withAssessors(before: AssessmentResults, next: AssessmentResults): AssessmentResults {
+  const former = JSON.stringify(originsOf(before));
+  const origins = originsOf(next);
+  for (const entry of next.results.flatMap((r) => [...(r.observations ?? []), ...(r.findings ?? [])])) {
+    if (entry.origins && JSON.stringify(entry.origins) !== former) continue;
+    if (origins) entry.origins = structuredClone(origins);
+    else delete entry.origins;
+  }
+  return next;
+}
+
 /** A copy of `ar` with the control's outcome recorded (or cleared for `not-assessed`). */
 export function withResultRow(
   ar: AssessmentResults,
@@ -181,12 +201,14 @@ export function withResultRow(
     const row = planRows(next).find((r) => r.controlId === controlId);
     const date = record.date || new Date().toISOString().slice(0, 10);
     const href = record.evidenceHref.trim();
+    const origins = originsOf(next);
     const observation: Observation = {
       uuid: oldObservationUuid ?? globalThis.crypto.randomUUID(),
       description: record.evidence,
       props: withTalosProp(undefined, TALOS_PROP.assessedControl, controlId),
       methods: row?.methods.length ? [...row.methods] : ['UNKNOWN'],
       ...(href ? { relevantEvidence: [{ href, description: href }] } : {}),
+      ...(origins ? { origins } : {}),
       collected: `${date}T00:00:00Z`,
     };
     const objectiveId = row?.objectiveIds[0];
@@ -202,6 +224,7 @@ export function withResultRow(
             targetId: record.statementId ?? `${controlId}_stm`,
             status: { state: record.state },
           },
+      ...(origins ? { origins } : {}),
       relatedObservations: [{ observationUuid: observation.uuid }],
     };
     result.observations.push(observation);

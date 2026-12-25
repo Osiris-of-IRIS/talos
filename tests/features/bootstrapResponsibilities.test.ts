@@ -16,7 +16,10 @@ import { sspRequirements } from '@/data/sspRequirements';
 import { loadWorkspaceIndex } from '@/data/workspaceIndex';
 import { parseOscalDocument } from '@/models/envelope';
 import { getControlLabel } from '@/models/controlDisplay';
-import { peopleOf } from '@/models/responsible';
+import { changeResponsible, peopleOf } from '@/models/responsible';
+import { changePlace } from '@/data/responsiblePlaces';
+import { personToParty } from '@/models/people';
+import type { BootstrapSspPlan } from '@/features/bootstrap/planBuilders';
 import { practiceTitles, responsibilityRows, type ResponsibilityRow } from '@/models/peopleParams';
 import type { Asset, AssetType } from '@/models/asset';
 import type { Catalog } from '@/models/catalog';
@@ -57,9 +60,9 @@ const idOf = (label: string) => controlsOf(catalog).find((c) => getControlLabel(
 const paramOf = (label: string) => controlsOf(catalog).find((c) => getControlLabel(c) === label)!.params!.find((p) => /person|rolle/i.test(p.label ?? ''))!.id;
 const rows: ResponsibilityRow[] = responsibilityRows(controlsOf(catalog), practiceTitles([catalog]));
 
-async function runBsi(choices: Choices, assets = [asset('S1', 'server'), asset('D1', 'data')], mode: 'update' | 'recreate' = 'update') {
+async function runBsi(choices: Choices, assets = [asset('S1', 'server'), asset('D1', 'data')], mode: 'update' | 'recreate' = 'update', shown: Choices = choices) {
   const generated = generateBsi({ assets, assetTypes: TYPES, categoryRows: [DATA, IT], catalog, ismsSystemName: 'ISMS' });
-  const { plans, profiles: planned } = withResponsibilities(generated, planResponsibilities(rows, choices, titleOf), 'Verantwortung');
+  const { plans, profiles: planned } = withResponsibilities(generated, planResponsibilities(rows, choices, titleOf, shown), 'Verantwortung');
   return applyBootstrapPlans(plans, { profiles: planned, mode });
 }
 const CHOICES: Choices = {
@@ -150,6 +153,32 @@ describe('BSI-style', () => {
     expect(result.keptResponsibilities).toBe(1);
   });
 
+  it('starts from the SSPs where they follow a profile no run made, and takes nothing away that nobody was shown', async () => {
+    await runBsi(CHOICES);
+    // Such as the example, or an SSP that came without its profile.
+    for (const p of await profiles().getAll()) await profiles().delete(p.uuid);
+    expect(choicesFromProfiles(rows, [], titleOf, await ssps().getAll()).choices.roles).toMatchObject({ [paramOf('ASST.1.1.2')]: ['it'], [paramOf('BER.4.2')]: ['gf', 'it'] });
+    await runBsi({ roles: {}, levels: {} });
+    expect(rolesAt((await sspOf('ISMS')).artifact, 'BER.1.1.2')).toEqual(['it']);
+  });
+
+  it('takes away what the user cleared, also where only the SSPs had it', async () => {
+    await runBsi(CHOICES);
+    for (const p of await profiles().getAll()) await profiles().delete(p.uuid);
+    await runBsi({ roles: {}, levels: {} }, undefined, 'update', CHOICES);
+    const isms = (await sspOf('ISMS')).artifact;
+    expect(isms.controlImplementation.implementedRequirements.every((r) => !r.responsibleRoles)).toBe(true);
+  });
+
+  it('keeps a control with values somebody typed', async () => {
+    await runBsi(CHOICES);
+    await edit('ISMS', (ssp) => (requirement(ssp, 'BER.4.2').setParameters = [{ paramId: 'x', values: ['typed'] }]));
+    const smaller = structuredClone(catalog);
+    for (const g of smaller.groups!) g.controls = g.controls!.filter((c) => getControlLabel(c) !== 'BER.4.2');
+    const generated = generateBsi({ assets: [], assetTypes: TYPES, categoryRows: [DATA, IT], catalog: smaller, ismsSystemName: 'ISMS' });
+    expect((await applyBootstrapPlans(generated.plans, { profiles: generated.profiles })).keptControls).toBe(1);
+  });
+
   it('does not keep a control that left the baseline because of a role TALOS wrote', async () => {
     await runBsi(CHOICES);
     const smaller = structuredClone(catalog);
@@ -193,6 +222,35 @@ describe('the person responsible for an asset', () => {
     expect(ownerOf(d1)).toEqual([['asset-owner', 'Otto Neu']]);
     expect(d1.metadata.parties!.map((p) => p.name)).not.toContain('Erika Muster');
     expect(requirement(d1, 'ASST.2.1.1').setParameters![0]!.values).toEqual(['Otto Neu']);
+  });
+
+  it('stays as somebody changed it, and goes when it leaves the asset list', async () => {
+    await savePeople({ roles: [], people: [ERIKA] });
+    await runBsi(CHOICES, owned);
+    const item = (await sspOf('D2')).artifact.systemImplementation.inventoryItems![0]!;
+    const { uuid, artifact } = await sspOf('D2');
+    await ssps().update(uuid, changePlace('systemSecurityPlan', artifact, { kind: 'asset', id: item.uuid }, (s) => changeResponsible(s, { id: 'asset-owner', title: 'Asset owner' }, [personToParty(ERIKA)], 'parties')));
+    await runBsi(CHOICES, [asset('D1', 'data'), owned[1]!, owned[2]!]);
+    expect(ownerOf((await sspOf('D2')).artifact)).toEqual([['asset-owner', 'Erika Muster']]);
+    expect(ownerOf((await sspOf('D1')).artifact)).toEqual([]);
+  });
+
+  it('leaves no name behind when no asset of the category has somebody any more', async () => {
+    await runBsi(CHOICES, [asset('D1', 'data', 'Otto Neu')]);
+    await runBsi(CHOICES, [asset('D1', 'data')]);
+    const d1 = (await sspOf('D1')).artifact;
+    expect(requirement(d1, 'ASST.2.1.1')).not.toHaveProperty('setParameters');
+    expect(rolesAt(d1, 'ASST.2.1.1')).toEqual(['it']);
+    expect(valuesIn(await profiles().getAll(), 'ASST.2.1.1')).toEqual([['Leitung IT']]);
+    expect(JSON.stringify(d1)).not.toContain('Otto Neu');
+  });
+
+  it('counts with a picked profile too', async () => {
+    const plan = planResponsibilities(rows, CHOICES, titleOf);
+    const picked = { correlationKey: 'asset:D1', baseline: { kind: 'profile' as const, profileUuid: 'p', title: 'P' }, owner: 'Otto Neu' } as BootstrapSspPlan;
+    const { plans, profiles: planned } = withResponsibilities({ plans: [picked], profiles: [], warnings: [] }, plan, 'R');
+    expect(planned[0]!.responsibilities!.assignments.map((a) => a.label)).not.toContain('ASST.2.1.1');
+    expect(plans[0]!.responsibilities!.perAsset?.open).toBe(true);
   });
 
   it('is the same person in every document', async () => {
@@ -255,6 +313,14 @@ describe('NIST-style', () => {
     expect(all).toHaveLength(2);
     expect(all.find((p) => p.uuid === own.uuid)!.artifact.modify!.setParameters!.map((s) => s.paramId)).not.toContain('ac-01_odp.03');
     expect((await ssps().getAll())).toHaveLength(1);
+  });
+
+  it('clears the profile it made before', async () => {
+    await run(choices);
+    await run({ roles: {}, levels: {} });
+    const all = await profiles().getAll();
+    expect(all).toHaveLength(2);
+    expect(choicesFromProfiles(nistRows, all, titleOf, await ssps().getAll()).choices).toEqual({ roles: {}, levels: {} });
   });
 
   it('makes no profile when nothing is assigned', async () => {

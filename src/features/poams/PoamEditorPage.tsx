@@ -107,6 +107,7 @@ export function PoamEditorPage() {
                   <small>{t('poam_editor_hint')}</small>
                 </p>
                 <PoamTable
+                  metadata={draft.metadata}
                   rows={rows}
                   index={index}
                   owners={owners}

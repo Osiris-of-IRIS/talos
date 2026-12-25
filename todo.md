@@ -16,17 +16,8 @@ Focus: automate the management process; one solution for all three frameworks.
 
 - [x] **A. Figures one can rely on, nothing lost (M–L).** **Done** (ADR-0098, ADR-0026 §2a, ADR-0037 §5a, ADR-0053 §3a, ADR-0060 §3, v0.55.0). TEST-SSPREQ-01, TEST-HONEST-E2E-01.
 
-**R. Responsibilities** (v0.56.0; a new ADR), with OSCAL's own fields:
-- [ ] **R1. One "Responsible" field (M).** `responsible-parties` of metadata and system, `responsible-roles` of requirements, components and tasks, `origins.actors`
-  of results. Role required, person optional; **profiles name roles only** (PO). OSCAL's role ids first (`asset-owner`, `system-owner`, `authorizing-official` …), plus `risk-owner`.
-- [ ] **R2. Assign in the bootstrap (M).** Optional step, one row per practice or family. BSI: parameter of `XXX.1.1.2` (14 practices) and GC.9.1.1 / GC.9.1.1.1 for the methodology;
-  NIST: official, recipients and level of each `XX-1` (not PM-1). Values into the BSI profiles, for NIST into a profile of its own on top of the chosen baseline (PO).
-  Parameter and `responsible-roles` together; re-runs keep changes; the status is only suggested.
-- [ ] **R3. Who is responsible for what (S–M).** An overview with gaps.
-- [ ] **R4. Responsible per asset (S).** Optional column of the asset import, passed on to the inventory item.
-- [ ] **R5. People (M)** (PO). Assign people (uuid, name, email) to roles; tell them their responsibilities, for example with a mailto link; import the updates they send back
-  (as proposals, ADR-0092 §6). A mailto link holds only short texts and no attachment: longer ones as a file.
-- [ ] **R6. The example uses all of it (S–M)** (PO).
+- [x] **R. Responsibilities (L).** **Done** (R1–R6: ADR-0099, ADR-0100, v0.56.0): one field, assigned by practice or family in the bootstrap (all 42 parameters of BSI that name
+  people), per asset, overview with gaps, people and their answers, example. TEST-RESP-01–06, TEST-PEOPLE-01/02, TEST-RESP-E2E-01.
 
 **B. Automation:**
 - [ ] **B1. Close the loop on actions (M).** Propose closing a POA&M item after a passed audit, reopen instead of a second item, ask for proof when closing, actions from known gaps without an audit.

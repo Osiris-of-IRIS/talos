@@ -1,5 +1,5 @@
 // Tasks of an assessment plan (ADR-0068 §3): title, type, timing, dependencies, responsible roles, subjects
-// and description. Read-only without `update`. Decision IDs: ADR-0068, ADR-0047, ADR-0025, ADR-0012.
+// and description. Read-only without `update`. Decision IDs: ADR-0068, ADR-0099, ADR-0047, ADR-0025, ADR-0012.
 import { useId, useState } from 'react';
 import { EmptyTab } from '@/features/shared/artifactPage/ArtifactTabs';
 import type { AssessmentPlan } from '@/models/assessmentPlan';
@@ -16,7 +16,9 @@ import {
   type TaskTiming,
 } from '@/models/assessmentTasks';
 import { keptSubjectCount, withTaskSubject, type SubjectOptions } from '@/models/assessmentSubjects';
-import type { Role } from '@/models/oscalBase';
+import type { Metadata } from '@/models/oscalBase';
+import { applyResponsible } from '@/models/responsible';
+import { ResponsibleField, ResponsibleView } from '@/features/shared/responsible/ResponsibleField';
 import { MarkupEditor } from '@/shared/MarkupEditor';
 import { MarkupView } from '@/shared/MarkupView';
 import { useI18n } from '@/shared/i18n';
@@ -56,14 +58,14 @@ function timingText(t: T, timing: TaskTiming): string {
 export function TasksTab({ plan, update }: { plan: AssessmentPlan; update?: Update }) {
   const { t } = useI18n();
   const tasks = plan.tasks ?? [];
-  const roles = plan.metadata.roles ?? [];
+  const { metadata } = plan;
   const options = useSubjectOptions(plan);
   return (
     <div>
       {tasks.length === 0 && <EmptyTab>{t('ap_no_tasks')}</EmptyTab>}
       {update
-        ? tasks.map((task) => <TaskEditor key={task.uuid} task={task} tasks={tasks} roles={roles} options={options} update={update} />)
-        : tasks.map((task) => <TaskView key={task.uuid} task={task} tasks={tasks} roles={roles} options={options} />)}
+        ? tasks.map((task) => <TaskEditor key={task.uuid} task={task} tasks={tasks} metadata={metadata} options={options} update={update} />)
+        : tasks.map((task) => <TaskView key={task.uuid} task={task} tasks={tasks} metadata={metadata} options={options} />)}
       {update && (
         <button
           type="button"
@@ -80,18 +82,16 @@ export function TasksTab({ plan, update }: { plan: AssessmentPlan; update?: Upda
 interface TaskProps {
   task: AssessmentTask;
   tasks: readonly AssessmentTask[];
-  roles: readonly Role[];
+  metadata: Metadata;
   options: SubjectOptions | null;
 }
 
-function TaskView({ task, tasks, roles, options }: TaskProps) {
+function TaskView({ task, tasks, metadata, options }: TaskProps) {
   const { t } = useI18n();
   const after = (task.dependencies ?? []).map((d) => tasks.find((x) => x.uuid === d.taskUuid)?.title ?? d.taskUuid);
-  const responsible = (task.responsibleRoles ?? []).map((r) => roles.find((x) => x.id === r.roleId)?.title ?? r.roleId);
   const facts = [
     [t('ap_task_timing'), timingText(t, timingOf(task))],
     [t('ap_task_after'), after.join(', ')],
-    [t('ap_task_roles'), responsible.join(', ')],
   ].filter(([, value]) => value);
   return (
     <section className="collapsible-section ap-task" data-testid="ap-task-view">
@@ -103,6 +103,7 @@ function TaskView({ task, tasks, roles, options }: TaskProps) {
           {label} {value}
         </p>
       ))}
+      <ResponsibleView metadata={metadata} value={task.responsibleRoles} testId="ap-task-responsible-view" />
       <p>
         {t('ap_task_subjects')}{' '}
         {task.subjects?.length ? <SubjectList subjects={task.subjects} options={options} /> : <small>{t('ap_task_subjects_none')}</small>}
@@ -120,7 +121,7 @@ function KeptParts({ task }: { task: AssessmentTask }) {
   return count > 0 ? <small>{t('ap_task_kept', { count: String(count) })}</small> : null;
 }
 
-function TaskEditor({ task, tasks, roles, options, update }: TaskProps & { update: Update }) {
+function TaskEditor({ task, tasks, metadata, options, update }: TaskProps & { update: Update }) {
   const { t } = useI18n();
   const ids = useId();
   // An incomplete timing is not in the document yet; it is kept here while it is being entered.
@@ -133,7 +134,6 @@ function TaskEditor({ task, tasks, roles, options, update }: TaskProps & { updat
   const types = [...new Set<string>([...TASK_TYPES, task.type])];
   const choices = dependencyChoices(tasks, task.uuid);
   const dependsOn = (uuid: string) => (task.dependencies ?? []).some((d) => d.taskUuid === uuid);
-  const hasRole = (id: string) => (task.responsibleRoles ?? []).some((r) => r.roleId === id);
   return (
     <section className="collapsible-section ap-task" data-testid="ap-task">
       <div className="fields fields--bar">
@@ -190,26 +190,30 @@ function TaskEditor({ task, tasks, roles, options, update }: TaskProps & { updat
           ))}
         </div>
       )}
-      <div role="group" aria-labelledby={`${ids}-roles`} aria-describedby={`${ids}-roles-hint`} className="choices">
-        <strong id={`${ids}-roles`}>{t('ap_task_roles')}</strong>
-        {roles.map((r) => (
-          <label key={r.id} className="ap-task-choice">
-            <input
-              type="checkbox"
-              data-testid={`ap-task-role-${r.id}`}
-              checked={hasRole(r.id)}
-              onChange={(e) =>
-                change({
-                  responsibleRoles: e.target.checked
-                    ? [...(task.responsibleRoles ?? []), { roleId: r.id }]
-                    : task.responsibleRoles?.filter((x) => x.roleId !== r.id),
-                })
-              }
-            />{' '}
-            {r.title || r.id}
-          </label>
-        ))}{' '}
-        <small id={`${ids}-roles-hint`}>{t('ap_task_roles_hint')}</small>
+      <div role="group" aria-labelledby={`${ids}-roles`}>
+        <strong id={`${ids}-roles`}>{t('resp_heading')}</strong>
+        <ResponsibleField
+          testId="ap-task-responsible"
+          form="roles"
+          place="task"
+          subject={task.title}
+          metadata={metadata}
+          value={task.responsibleRoles}
+          onChange={(edit) =>
+            update((p) =>
+              applyResponsible(
+                p,
+                (d) => d.tasks?.find((x) => x.uuid === task.uuid)?.responsibleRoles,
+                (d, list) => {
+                  const own = d.tasks?.find((x) => x.uuid === task.uuid);
+                  if (own && list) own.responsibleRoles = list;
+                  else delete own?.responsibleRoles;
+                },
+                edit,
+              ),
+            )
+          }
+        />
       </div>
       <TaskSubjectFields
         title={task.title}

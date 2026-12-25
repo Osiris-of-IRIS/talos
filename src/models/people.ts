@@ -19,6 +19,10 @@ export interface Directory {
 }
 export const NO_PEOPLE: Directory = { roles: [], people: [] };
 
+/** What OSCAL accepts as an address. */
+export const EMAIL = /^\S+@\S+$/;
+export const isEmail = (text: string): boolean => EMAIL.test(text.trim());
+
 const same = (a: string | undefined, b: string) => a?.trim().toLowerCase() === b.trim().toLowerCase();
 
 /** By uuid or e-mail address, else by name if only one has it. */
@@ -47,7 +51,7 @@ export function mergeDirectories(directory: Directory, other: Directory): Direct
 const isText = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
 const isRole = (r: Partial<Directory['roles'][number]> | null) => isText(r?.id) && isText(r.title);
 const isPerson = (p: Partial<Person> | null) =>
-  isText(p?.uuid) && isText(p.name) && (p.email === undefined || isText(p.email)) && Array.isArray(p.roleIds) && p.roleIds.every(isText);
+  isText(p?.uuid) && isText(p.name) && (p.email === undefined || (isText(p.email) && isEmail(p.email))) && Array.isArray(p.roleIds) && p.roleIds.every(isText);
 
 /** Reads what TALOS wrote; only the known fields. @throws UserError */
 export function parseDirectory(text: string): Directory {

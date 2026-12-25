@@ -8,9 +8,10 @@ import { getControlLabel } from '@/models/controlDisplay';
 import type { Role } from '@/models/oscalBase';
 import { DATA_OWNER_CONTROL, type PeopleParam, type ResponsibilityRow } from '@/models/peopleParams';
 import type { Profile } from '@/models/profile';
+import type { SystemSecurityPlan } from '@/models/ssp';
 import { roleTitleIn } from '@/models/roles';
 import { getBootstrapSource, RESPONSIBILITIES_PREFIX } from './bootstrapProvenance';
-import { bootstrapValues } from './assignResponsibilities';
+import { bootstrapValues, isBootstrapRole } from './assignResponsibilities';
 import type { GenerateResult } from './generateNist';
 import type { BootstrapProfilePlan, BootstrapSspPlan } from './planBuilders';
 
@@ -23,6 +24,8 @@ export const NO_CHOICES: Choices = { roles: {}, levels: {} };
 
 export interface Assignment {
   controlId: string;
+  /** The control's readable name. */
+  label: string;
   paramIds: string[];
   values: string[];
   /** The roles that were chosen, also for people a control only names. */
@@ -35,8 +38,10 @@ export interface ResponsibilityPlan {
   /** Every parameter and control the assistant asked for: what it wrote there before and does not any more goes. */
   asked: { controlId: string; paramIds: string[] }[];
   roles: Pick<Role, 'id' | 'title'>[];
-  /** The parameter each asset answers for itself: the profile leaves it open (§5). */
-  perAsset?: { controlId: string; paramId: string };
+  /** Controls whose roles the user saw in the assistant and took out. */
+  cleared: string[];
+  /** The parameter an asset can answer for itself (§5). `open`: one of them does, so the profile leaves it to them. */
+  perAsset?: { controlId: string; paramId: string; open: boolean };
 }
 
 const paramsOf = (row: ResponsibilityRow): PeopleParam[] =>
@@ -52,7 +57,7 @@ export function rolesOf(row: ResponsibilityRow, param: PeopleParam, { roles }: C
 
 const unique = (ids: readonly string[]) => [...new Set(ids)];
 
-export function planResponsibilities(rows: readonly ResponsibilityRow[], choices: Choices, titleOf: (roleId: string) => string): ResponsibilityPlan {
+export function planResponsibilities(rows: readonly ResponsibilityRow[], choices: Choices, titleOf: (roleId: string) => string, shown: Choices = NO_CHOICES): ResponsibilityPlan {
   const all = rows.flatMap((row) => paramsOf(row).map((param) => ({ param, roleIds: param.kind === 'level' ? [] : rolesOf(row, param, choices).ids })));
   const responsible = (kind: PeopleParam['kind']) => ['lead', 'roles', 'officer', 'within'].includes(kind);
   // The officer first, then in the order of the practices.
@@ -63,11 +68,12 @@ export function planResponsibilities(rows: readonly ResponsibilityRow[], choices
     assignments: all.flatMap(({ param, roleIds }) => {
       const named = param.kind === 'roles' ? everybody : roleIds;
       const values = param.kind === 'level' ? (choices.levels[keyOf(param)] ?? []) : named.map(titleOf);
-      return values.length > 0 ? [{ controlId: param.control.id, paramIds: param.paramIds, values, chosen: roleIds, roleIds: responsible(param.kind) ? roleIds : [] }] : [];
+      return values.length > 0 ? [{ controlId: param.control.id, label: getControlLabel(param.control), paramIds: param.paramIds, values, chosen: roleIds, roleIds: responsible(param.kind) ? roleIds : [] }] : [];
     }),
+    cleared: rows.flatMap((row) => paramsOf(row).filter((p) => rolesOf(row, p, shown).ids.length > 0 && rolesOf(row, p, choices).ids.length === 0).map((p) => p.control.id)),
     asked: all.map(({ param }) => ({ controlId: param.control.id, paramIds: param.paramIds })),
     roles: unique(all.flatMap((x) => x.roleIds)).map((id) => ({ id, title: titleOf(id) })),
-    ...(dataOwner ? { perAsset: { controlId: dataOwner.control.id, paramId: keyOf(dataOwner) } } : {}),
+    ...(dataOwner ? { perAsset: { controlId: dataOwner.control.id, paramId: keyOf(dataOwner), open: false } } : {}),
   };
 }
 
@@ -94,7 +100,9 @@ export function withResponsibilities(
     const own = getBootstrapSource(stored.find((p) => p.uuid === baseline.profileUuid)?.artifact.metadata.props);
     const isOverlay = own?.startsWith(RESPONSIBILITIES_PREFIX) ?? false;
     const correlationKey = isOverlay ? own! : `${RESPONSIBILITIES_PREFIX}${baseline.profileUuid}`;
-    if (plan.assignments.length === 0 && !isOverlay) return baseline;
+    // One that exists is used again: it has to lose what was cleared.
+    const exists = stored.some((p) => getBootstrapSource(p.artifact.metadata.props) === correlationKey);
+    if (plan.assignments.length === 0 && !exists) return baseline;
     overlays.set(correlationKey, {
       correlationKey,
       title: `${baseline.title} — ${overlayTitle}`,
@@ -102,35 +110,38 @@ export function withResponsibilities(
       catalogTitle: baseline.title,
       controlIds: [],
       includeAll: true,
-      responsibilities: plan,
       ...(isOverlay ? { onlyResponsibilities: true as const } : {}),
     });
     return { kind: 'generated', correlationKey };
   };
+  const connected = result.plans.map((p): BootstrapSspPlan => {
+    const baseline = baselineOf(p);
+    return { ...p, ...(baseline ? { baseline } : {}) };
+  });
   // Where one asset has somebody of its own, the profile cannot speak for all of them.
-  const { perAsset } = plan;
-  const owned = new Set(result.plans.flatMap((p) => (p.owner && p.baseline?.kind === 'generated' ? [p.baseline.correlationKey] : [])));
+  const owned = new Set(connected.flatMap((p) => (p.owner && p.baseline?.kind === 'generated' ? [p.baseline.correlationKey] : [])));
+  const planFor = (key: string | undefined): ResponsibilityPlan => (plan.perAsset && key && owned.has(key) ? { ...plan, perAsset: { ...plan.perAsset, open: true } } : plan);
   const forProfile = ({ correlationKey, controlIds, includeAll }: BootstrapProfilePlan): ResponsibilityPlan => {
     const ids = new Set(controlIds);
-    const own = within(plan, (id) => includeAll === true || ids.has(id));
-    if (perAsset && owned.has(correlationKey)) return { ...own, assignments: own.assignments.filter((a) => a.controlId !== perAsset.controlId) };
-    const { perAsset: _, ...shared } = own;
-    return shared;
+    const own = within(planFor(correlationKey), (id) => includeAll === true || ids.has(id));
+    return own.perAsset?.open ? { ...own, assignments: own.assignments.filter((a) => a.controlId !== own.perAsset!.controlId) } : own;
   };
-  const plans = result.plans.map((p): BootstrapSspPlan => {
-    const { perAsset: _, ...shared } = plan;
-    const own = p.baseline?.kind === 'generated' && owned.has(p.baseline.correlationKey);
-    const baseline = baselineOf(p);
-    return { ...p, ...(baseline ? { baseline } : {}), responsibilities: own ? plan : shared };
-  });
-  return { ...result, plans, profiles: [...result.profiles.map((p) => ({ ...p, responsibilities: forProfile(p) })), ...overlays.values()] };
+  const plans = connected.map((p): BootstrapSspPlan => ({ ...p, responsibilities: planFor(p.baseline?.kind === 'generated' ? p.baseline.correlationKey : undefined) }));
+  // BSI: a practice about "Standorte" is in no profile when no asset is one. Do not drop what was assigned without a word.
+  const covered = new Set(result.profiles.flatMap((p) => p.controlIds));
+  const everything = overlays.size > 0 || result.profiles.some((p) => p.includeAll);
+  const nowhere = everything ? [] : plan.assignments.filter((a) => a.chosen.length > 0 && !covered.has(a.controlId)).map((a) => a.label);
+  const warnings = nowhere.length > 0 ? [...result.warnings, { code: 'bootstrap-responsibility-nowhere' as const, params: { controls: nowhere.join(', ') } }] : result.warnings;
+  return { ...result, warnings, plans, profiles: [...result.profiles, ...overlays.values()].map((p) => ({ ...p, responsibilities: forProfile(p) })) };
 }
 
-/** What earlier runs assigned, to start from; and the titles of the roles they used. */
+/** What earlier runs assigned, to start from; and the titles of the roles they used. The profiles say it; where an SSP follows another
+ * profile now, its responsible roles do. */
 export function choicesFromProfiles(
   rows: readonly ResponsibilityRow[],
   profiles: readonly StoredArtifact<Profile>[],
   titleOf: (roleId: string) => string,
+  ssps: readonly StoredArtifact<SystemSecurityPlan>[] = [],
 ): { choices: Choices; titles: Record<string, string> } {
   const choices: Choices = { roles: {}, levels: {} };
   const titles: Record<string, string> = {};
@@ -140,7 +151,18 @@ export function choicesFromProfiles(
   const rolesFor = (param: PeopleParam): string[] | undefined => {
     const found = valueOf(param);
     for (const id of found?.value?.roleIds ?? []) titles[id] = roleTitleIn(found!.profile.metadata, id) ?? titleOf(id);
-    return found?.value?.roleIds;
+    return found?.value?.roleIds ?? fromSsps(param);
+  };
+  const inSsps = new Map<string, { roleIds: string[]; ssp: SystemSecurityPlan }>();
+  for (const { artifact: ssp } of ssps) {
+    for (const { controlId, responsibleRoles = [] } of ssp.controlImplementation?.implementedRequirements ?? []) {
+      if (responsibleRoles.length > 0 && !inSsps.has(controlId) && responsibleRoles.every((r) => isBootstrapRole(r) && !r.partyUuids)) inSsps.set(controlId, { roleIds: responsibleRoles.map((r) => r.roleId), ssp });
+    }
+  }
+  const fromSsps = (param: PeopleParam): string[] | undefined => {
+    const found = param.kind === 'recipients' ? undefined : inSsps.get(param.control.id);
+    for (const id of found?.roleIds ?? []) titles[id] ??= roleTitleIn(found!.ssp.metadata, id) ?? titleOf(id);
+    return found?.roleIds;
   };
   /** Asked for and left open: the control is in a profile with assignments, but has no value there. */
   const leftOpen = (param: PeopleParam) =>

@@ -10,21 +10,31 @@ import { setImplementationStatus, type ImplementationStatus } from '@/models/imp
 import type { PlanOfActionAndMilestones } from '@/models/poam';
 import { withRevision } from '@/models/revision';
 import type { SystemSecurityPlan } from '@/models/ssp';
+import { addPeople, loadPeople } from '@/data/peopleStore';
+import { changePlace, findPlace, listOf } from '@/data/responsiblePlaces';
+import type { OscalArtifact } from '@/models/oscalBase';
+import { findPerson, personToParty } from '@/models/people';
+import { changeResponsible, peopleOf, removeResponsible } from '@/models/responsible';
 import { logger } from '@/shared/logger';
 import { planOf, poamOf } from './drafts';
-import { claim, settle, type DocumentProposal, type ImplementationProposal, type Proposal, type ResultProposal } from './store';
+import { claim, settle, type DocumentProposal, type ImplementationProposal, type Proposal, type ResponsibilityProposal, type ResultProposal } from './store';
 
 const ssps = () => ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan');
 const plans = () => ArtifactRepository.forType<AssessmentPlan>('assessmentPlan');
 const results = () => ArtifactRepository.forType<AssessmentResults>('assessmentResults');
 const poams = () => ArtifactRepository.forType<PlanOfActionAndMilestones>('planOfActionAndMilestones');
 
-const origin = ({ source, reason }: Proposal) => `proposed by ${source}: ${reason}`;
+const origin = ({ source, reason }: Proposal) => `proposed by ${source}${reason ? `: ${reason}` : ''}`;
 
 /** false: the document is no longer as it was. */
 async function applyImplementation(p: ImplementationProposal): Promise<boolean> {
   const next = structuredClone((await ssps().get(p.document.uuid))?.artifact);
-  const by = next?.controlImplementation.implementedRequirements.find((r) => r.controlId === p.control.id)?.byComponents?.find((b) => b.componentUuid === p.component.uuid);
+  const requirement = next?.controlImplementation.implementedRequirements.find((r) => r.controlId === p.control.id);
+  // A person may describe what has no description yet (ADR-0100 §3); a program only changes one.
+  if (requirement && !requirement.byComponents?.length && !p.before.status && !p.before.description && next!.systemImplementation.components.some((c) => c.uuid === p.component.uuid)) {
+    requirement.byComponents = [{ uuid: globalThis.crypto.randomUUID(), componentUuid: p.component.uuid, description: '' }];
+  }
+  const by = requirement?.byComponents?.find((b) => b.componentUuid === p.component.uuid);
   if (!next || !by || by.description !== p.before.description || by.implementationStatus?.state !== p.before.status) return false;
   const changes: string[] = [];
   if (p.after.status !== p.before.status) {
@@ -36,6 +46,36 @@ async function applyImplementation(p: ImplementationProposal): Promise<boolean> 
     changes.push('new description');
   }
   await ssps().update(p.document.uuid, next, undefined, `Change ${origin(p)}\n\n${p.control.label} (${p.component.title}): ${changes.join(', ')}`);
+  return true;
+}
+
+/** Who is responsible, as the person answered (ADR-0100 §3). */
+async function applyResponsibility(p: ResponsibilityProposal): Promise<boolean> {
+  const repository = ArtifactRepository.forType<OscalArtifact>(p.type);
+  const document = (await repository.get(p.document.uuid))?.artifact;
+  const place = document && findPlace(p.type, document, p.subject);
+  const entry = place && listOf(place).find((r) => r.roleId === p.role.id);
+  if (!document || !place || !entry) return false;
+  const directory = await loadPeople();
+  const person = directory.people.find((x) => x.uuid === p.person.uuid);
+  const others = peopleOf({ metadata: document.metadata, list: listOf(place) }, entry).filter((x) => x.uuid !== p.person.uuid);
+  // Nobody was named, so everybody with the role was meant: the others still are.
+  const holders = others.length === 0 && !peopleOf({ metadata: document.metadata, list: listOf(place) }, entry).length ? directory.people.filter((x) => x.uuid !== p.person.uuid && x.roleIds.includes(p.role.id)).map(personToParty) : [];
+  let people = [...others, ...holders];
+  let what = `${p.person.name} declined`;
+  if (p.decision === 'confirm') {
+    people = [...others, person ? personToParty(person) : { uuid: p.person.uuid, type: 'person', name: p.person.name }];
+    what = `${p.person.name} confirmed`;
+  } else if (p.decision === 'other') {
+    const { email } = p.other!;
+    const name = p.other!.name.trim();
+    const successor = findPerson(directory, email || name) ?? { uuid: globalThis.crypto.randomUUID(), name, ...(email ? { email } : {}), roleIds: [] };
+    await addPeople({ roles: [], people: [successor] });
+    people = [...others, personToParty(successor)];
+    what = `${successor.name} instead of ${p.person.name}`;
+  }
+  const next = changePlace(p.type, document, p.subject, (state) => (people.length > 0 ? changeResponsible(state, p.role, people, place.form) : removeResponsible(state, p.role.id)));
+  await repository.update(p.document.uuid, next, undefined, `Responsibility ${origin(p)}\n\n${p.title} (${p.role.title}): ${what}`);
   return true;
 }
 
@@ -75,6 +115,7 @@ function apply(group: Proposal[]): Promise<boolean> {
   const [first] = group as [Proposal];
   if (first.kind === 'result') return applyResults(group as ResultProposal[]);
   if (first.kind === 'implementation') return applyImplementation(first);
+  if (first.kind === 'responsibility') return applyResponsibility(first);
   return first.type === 'assessmentPlan' ? applyPlan(first) : applyPoam(first);
 }
 

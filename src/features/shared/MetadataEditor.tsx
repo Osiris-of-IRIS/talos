@@ -1,4 +1,4 @@
-// Reusable metadata editor — used by every artifact type. Decision IDs: ADR-0003, ADR-0015, ADR-0017, ADR-0019, ADR-0012, ADR-0045, ADR-0069, ADR-0072, ADR-0086.
+// Reusable metadata editor — used by every artifact type. Decision IDs: ADR-0003, ADR-0015, ADR-0017, ADR-0019, ADR-0012, ADR-0045, ADR-0069, ADR-0072, ADR-0086, ADR-0099.
 import { useId, useState, type ReactNode } from 'react';
 import { externalizeLink, isExternalUrl } from '@/models/backMatter';
 import { creatorProblems as getCreatorProblems } from '@/models/creator';
@@ -12,9 +12,11 @@ import {
   withDocumentLanguage,
 } from '@/models/documentProps';
 import { withScope, type ScopeField } from '@/models/scopeProps';
+import { ResponsibleField } from './responsible/ResponsibleField';
+import { withoutParty, withoutRole } from '@/models/responsible';
 import { ScopeFields } from './ScopeFields';
 import { VersionField } from './VersionField';
-import type { OscalArtifact, Party } from '@/models/oscalBase';
+import type { OscalArtifact, Party, ResponsibleParty } from '@/models/oscalBase';
 import { Icon } from '@/shared/icon/Icon';
 import { IconButton } from '@/shared/icon/IconButton';
 import { Field } from '@/shared/form/Field';
@@ -42,8 +44,6 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
   const [partyType, setPartyType] = useState<Party['type']>('organization');
   const [partyName, setPartyName] = useState('');
   const [partyEmail, setPartyEmail] = useState('');
-  const [rpRoleId, setRpRoleId] = useState('');
-  const [rpPartyUuids, setRpPartyUuids] = useState<Set<string>>(new Set());
   // Keywords are edited as comma-separated text and committed on blur, so a trailing comma survives typing.
   const [keywordsDraft, setKeywordsDraft] = useState<string | null>(null);
 
@@ -59,13 +59,6 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
   const parties = md.parties ?? [];
   const responsibleParties = md.responsibleParties ?? [];
 
-  // A responsible-party's role-id is unique within metadata (OSCAL), so only offer roles that
-  // are not yet assigned. Combined with party checkboxes seeded from `parties`, this makes it
-  // impossible to reference a role or party not defined in the document (ADR-0003/0017).
-  const assignedRoleIds = new Set(responsibleParties.map((rp) => rp.roleId));
-  const availableRoles = roles.filter((r) => !assignedRoleIds.has(r.id));
-  const canAssign = availableRoles.length > 0 && parties.length > 0;
-
   function addRole() {
     const id = roleId.trim();
     const title = roleTitle.trim();
@@ -80,15 +73,8 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
     setRoleError(null);
   }
 
-  function removeRole(id: string) {
-    patch((d) => {
-      d.metadata.roles = (d.metadata.roles ?? []).filter((r) => r.id !== id);
-      // integrity: a responsible-party that referenced this role can no longer resolve.
-      d.metadata.responsibleParties = (d.metadata.responsibleParties ?? []).filter(
-        (rp) => rp.roleId !== id,
-      );
-    });
-  }
+  // Whatever named it does not any more, in the whole document (ADR-0099 §1).
+  const removeRole = (id: string) => onChange(withoutRole(artifact, id));
 
   function addParty() {
     const name = partyName.trim();
@@ -147,38 +133,8 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
     });
   }
 
-  function removeParty(uuid: string) {
-    patch((d) => {
-      d.metadata.parties = (d.metadata.parties ?? []).filter((p) => p.uuid !== uuid);
-      // integrity: strip the uuid from every responsible-party; drop any left with no parties.
-      d.metadata.responsibleParties = (d.metadata.responsibleParties ?? [])
-        .map((rp) => ({ ...rp, partyUuids: rp.partyUuids.filter((u) => u !== uuid) }))
-        .filter((rp) => rp.partyUuids.length > 0);
-    });
-  }
+  const removeParty = (uuid: string) => onChange(withoutParty(artifact, uuid));
 
-  function toggleRpParty(uuid: string) {
-    setRpPartyUuids((prev) => {
-      const next = new Set(prev);
-      if (next.has(uuid)) next.delete(uuid);
-      else next.add(uuid);
-      return next;
-    });
-  }
-
-  function addResponsibleParty() {
-    if (!rpRoleId || rpPartyUuids.size === 0) return;
-    // guard: only references that exist in the document (defensive; UI already constrains this).
-    if (!roles.some((r) => r.id === rpRoleId)) return;
-    const uuids = [...rpPartyUuids].filter((u) => parties.some((p) => p.uuid === u));
-    if (uuids.length === 0) return;
-    patch((d) => ((d.metadata.responsibleParties ??= []).push({ roleId: rpRoleId, partyUuids: uuids })));
-    setRpRoleId('');
-    setRpPartyUuids(new Set());
-  }
-
-  const roleTitleById = (id: string) => roles.find((r) => r.id === id)?.title ?? id;
-  const partyNameByUuid = (uuid: string) => parties.find((p) => p.uuid === uuid)?.name ?? uuid;
   const organizations = parties.filter((p) => p.type === 'organization');
   // ADR-0019: mandatory creator (name + email), localized (ADR-0012, ADR-0040).
   const creatorProblems = getCreatorProblems(md).map((p) => formatCreatorProblem(t, p));
@@ -412,66 +368,18 @@ export function MetadataEditor<T extends OscalArtifact>({ artifact, onChange, sc
             ✓ {t('md_creator_set')}
           </p>
         )}
-        <ul className="icon-list">
-          {responsibleParties.map((rp) => (
-            <li key={rp.roleId} data-testid="md-rp">
-              <strong>{roleTitleById(rp.roleId)}</strong>: {rp.partyUuids.map(partyNameByUuid).join(', ')}{' '}
-              <IconButton icon="close" label={t('md_remove_responsible_party', { roleId: rp.roleId })} onClick={() =>
-                  patch(
-                    (d) =>
-                      (d.metadata.responsibleParties = (d.metadata.responsibleParties ?? []).filter(
-                        (x) => x.roleId !== rp.roleId,
-                      )),
-                  )
-                } />
-            </li>
-          ))}
-        </ul>
-        {canAssign ? (
-          <div>
-            <select
-              data-testid="md-rp-role"
-              value={rpRoleId}
-              onChange={(e) => setRpRoleId(e.target.value)}
-            >
-              <option value="">{t('md_rp_role_placeholder')}</option>
-              {availableRoles.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.title} ({r.id})
-                </option>
-              ))}
-            </select>
-            <fieldset data-testid="md-rp-parties">
-              <legend>{t('md_parties_heading')}</legend>
-              {parties.map((p) => (
-                <label key={p.uuid}>
-                  <input
-                    type="checkbox"
-                    checked={rpPartyUuids.has(p.uuid)}
-                    onChange={() => toggleRpParty(p.uuid)}
-                  />
-                  {p.name}
-                </label>
-              ))}
-            </fieldset>
-            <button
-              type="button"
-              data-testid="md-add-rp"
-              disabled={!rpRoleId || rpPartyUuids.size === 0}
-              onClick={addResponsibleParty}
-            >
-              <Icon name="add" /> {t('md_assign_responsible_party')}
-            </button>
-          </div>
-        ) : (
-          <p data-testid="md-rp-guidance">
-            <small>
-              {roles.length === 0 || parties.length === 0
-                ? t('md_rp_guidance_need_both')
-                : t('md_rp_guidance_all_assigned')}
-            </small>
-          </p>
-        )}
+        <ResponsibleField
+          testId="md-rp"
+          form="parties"
+          metadata={md}
+          value={responsibleParties}
+          onChange={(change) =>
+            patch((d) => {
+              const { metadata, list } = change({ metadata: d.metadata, list: d.metadata.responsibleParties });
+              d.metadata = { ...metadata, responsibleParties: list as ResponsibleParty[] };
+            })
+          }
+        />
       </div>
 
       <div role="group" aria-labelledby={`${ids}-links`} aria-describedby={`${ids}-links-hint`} data-testid="md-links">

@@ -16,6 +16,9 @@ import { useDraftCompliance } from '@/features/shared/compliance/useCompliance';
 import { DraftCompliancePanel } from '@/features/shared/compliance/DraftCompliancePanel';
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
 import { resultRowsOf, resultSummary, withResultRow } from '@/data/assessmentResultsGeneration';
+import { changePlace } from '@/data/responsiblePlaces';
+import { ASSESSOR } from '@/models/roles';
+import { ResponsibleField } from '@/features/shared/responsible/ResponsibleField';
 import { Icon } from '@/shared/icon/Icon';
 import { useToast } from '@/shared/toast';
 import { isFutureDay } from '@/models/day';
@@ -111,6 +114,16 @@ export function AssessmentResultsEditorPage() {
             render: () => (
               <>
                 <ImportApView results={draft} />
+                <Field label={t('ar_assessors')} composite wide hint={t('ar_assessors_hint')}>
+                  <ResponsibleField
+                    testId="ar-assessors"
+                    form="parties"
+                    place="assessment"
+                    metadata={draft.metadata}
+                    value={draft.metadata.responsibleParties?.filter((r) => r.roleId === ASSESSOR)}
+                    onChange={(change) => setDraft((d) => (d ? changePlace('assessmentResults', d, { kind: 'assessment' }, change) : d))}
+                  />
+                </Field>
                 {result && (
                   <div className="fields">
                     <Field label={t('ar_start_label')}>

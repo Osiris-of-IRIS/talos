@@ -37,8 +37,7 @@ export function hasHandEnteredContent(ir: SspImplementedRequirement): boolean {
     Boolean(ir.remarks?.trim()) ||
     nonEmpty(ir.byComponents) ||
     nonEmpty(ir.statements) ||
-    // A value that goes with a role of the last run is of that run too (ADR-0099 §5).
-    (nonEmpty(ir.setParameters) && !ir.responsibleRoles?.some(isBootstrapRole)) ||
+    nonEmpty(ir.setParameters) ||
     Boolean(ir.responsibleRoles?.some((r) => !isBootstrapRole(r))) ||
     nonEmpty(ir.links) ||
     nonEmpty(ir.props)

@@ -8,7 +8,11 @@ import { ControlRef } from '@/features/shared/ControlRef';
 import { StackableTable, StackCell, StackRow } from '@/features/shared/StackableTable';
 import { resolveControl, type CatalogIndex } from '@/data/catalogResolution';
 import { getReadableId } from '@/models/readableId';
-import type { PoamRow, PoamRowEdit } from '@/data/poamGeneration';
+import { OWNER_ROLE_ID, type PoamRow, type PoamRowEdit } from '@/data/poamGeneration';
+import type { Metadata } from '@/models/oscalBase';
+import { findPerson, personToParty } from '@/models/people';
+import { documentRoles, rolesFor } from '@/models/roles';
+import { useRoleNames } from '@/features/shared/responsible/useRoles';
 import { Icon } from '@/shared/icon/Icon';
 import { POAM_STATUSES, statusKey } from './poamStatus';
 
@@ -43,6 +47,8 @@ function OwnerInput({
 }
 
 interface Props {
+  /** For the names of its roles. */
+  metadata: Metadata;
   rows: PoamRow[];
   index: CatalogIndex | null;
   owners?: string[];
@@ -50,8 +56,10 @@ interface Props {
   onEdit?: (rowKey: string, patch: Partial<PoamRowEdit>) => void;
 }
 
-export function PoamTable({ rows, index, owners = [], onEdit }: Props) {
+export function PoamTable({ metadata, rows, index, owners = [], onEdit }: Props) {
   const { t } = useI18n();
+  const { directory, nameOf } = useRoleNames(metadata);
+  const roleIds = [...new Set([...documentRoles(metadata).map((r) => r.id).filter((id) => id !== OWNER_ROLE_ID), ...directory.roles.map((r) => r.id), ...rolesFor('task')])];
   const [hideClosed, setHideClosed] = useState(false);
   const visible = rows.filter((r) => !hideClosed || r.status !== 'closed');
   const ref = (id: string) => (
@@ -74,7 +82,7 @@ export function PoamTable({ rows, index, owners = [], onEdit }: Props) {
         {t('poam_hide_closed')}
       </label>
       <datalist id="poam-owners">
-        {owners.map((o) => (
+        {[...new Set([...owners, ...directory.people.map((p) => p.name)])].map((o) => (
           <option key={o} value={o} />
         ))}
       </datalist>
@@ -113,13 +121,31 @@ export function PoamTable({ rows, index, owners = [], onEdit }: Props) {
               </StackCell>
               <StackCell label={t('poam_col_owner')}>
                 {onEdit ? (
-                  <OwnerInput
-                    label={t('poam_owner_aria', { control: name })}
-                    value={r.owner}
-                    onCommit={(owner) => edit({ owner })}
-                  />
+                  <>
+                    <select
+                      aria-label={t('poam_owner_role_aria', { control: name })}
+                      value={r.ownerRole}
+                      onChange={(e) => edit({ ownerRole: e.target.value, ownerRoleTitle: nameOf(e.target.value) })}
+                      data-testid="poam-owner-role"
+                    >
+                      <option value="">{t('poam_owner_no_role')}</option>
+                      {roleIds.map((id) => (
+                        <option key={id} value={id}>
+                          {nameOf(id)}
+                        </option>
+                      ))}
+                    </select>
+                    <OwnerInput
+                      label={t('poam_owner_aria', { control: name })}
+                      value={r.owner}
+                      onCommit={(owner) => {
+                        const known = findPerson(directory, owner);
+                        edit(known ? { owner: known.name, ownerParty: personToParty(known) } : { owner });
+                      }}
+                    />
+                  </>
                 ) : (
-                  r.owner || '—'
+                  [r.ownerRole && nameOf(r.ownerRole), r.owner].filter(Boolean).join(': ') || '—'
                 )}
               </StackCell>
               <StackCell label={t('poam_col_due')}>

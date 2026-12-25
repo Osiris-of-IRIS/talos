@@ -103,10 +103,10 @@ describe('documents', () => {
     expect(screen.getByTestId('identity-keep-both')).toHaveAccessibleDescription(text.identity_dialog_keep_both_hint);
   });
 
-  it('the roles of a task', () => {
+  it('who is responsible for a task', () => {
     const plan = { uuid: 'a', metadata: { ...metadata, roles: [{ id: 'lead', title: 'Lead' }] }, tasks: [{ uuid: 't', type: 'action', title: 'Kick-off' }] };
     show(<TasksTab plan={plan as unknown as AssessmentPlan} update={vi.fn()} />);
-    expect(screen.getByRole('group', { name: text.ap_task_roles })).toHaveAccessibleDescription(text.ap_task_roles_hint);
+    expect(screen.getByRole('group', { name: text.resp_heading })).toContainElement(screen.getByRole('combobox', { name: text.resp_role_for!.replace('{subject}', 'Kick-off') }));
   });
 });
 

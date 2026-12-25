@@ -1,6 +1,7 @@
 # ADR-0068: Assessment Information — One Editor for Plans and Profiles, Own Objectives, Tasks and Terms
 
 - **Status:** Approved
+  — amended by ADR-0099 (§3: one field for who is responsible)
 - **Date:** 2026-12-22
 - **Deciders:** Product owner (2026-12-22: shared, reusable assessment information, aligned between plans and
   profiles; a profile's objective wins, the catalog's stays visible; tasks with title, type, description,

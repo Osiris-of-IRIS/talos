@@ -1,5 +1,5 @@
 // The features of TALOS in the order of the workflow: overview, then the three OSCAL layers as steps. One source for the
-// homepage and the sidebar, so they cannot differ. Decision IDs: ADR-0081, ADR-0029, ADR-0006, ADR-0011, ADR-0026, ADR-0082.
+// homepage and the sidebar, so they cannot differ. Decision IDs: ADR-0081, ADR-0029, ADR-0006, ADR-0011, ADR-0026, ADR-0082, ADR-0099.
 import type { OscalArtifactType } from '@/models/oscalBase';
 import type { IconName } from '@/shared/icon/Icon';
 
@@ -55,7 +55,7 @@ export function navigationGroups(hasAssets: boolean): FeatureGroup[] {
       layer: 'Overview',
       titleKey: 'home_overview',
       descriptionKey: 'home_overview_desc',
-      features: [feature('dashboard', '/dashboard', 'dashboard'), feature('architecture', '/architecture', 'architecture')],
+      features: [feature('dashboard', '/dashboard', 'dashboard'), feature('architecture', '/architecture', 'architecture'), feature('responsibilities', '/responsibilities', 'role')],
       actions: [],
     },
     {

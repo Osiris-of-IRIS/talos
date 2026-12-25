@@ -149,6 +149,7 @@ export function AssetsListPage() {
 
   const typesByUuid = new Map(assetTypes.map((at) => [at.uuid, at]));
   const visibleAssets = assetFilter ? assets.filter((a) => a.assetId === assetFilter) : assets;
+  const withResponsible = assets.some((a) => a.responsible);
   const allSelected = visibleAssets.length > 0 && visibleAssets.every((a) => selected.has(a.assetId));
 
   const selectAllBox = (testId: string, label?: string) => (
@@ -302,6 +303,7 @@ export function AssetsListPage() {
               t('assets_table_col_name'),
               t('assets_table_col_type'),
               t('assets_table_col_sensitivity'),
+              ...(withResponsible ? [t('resp_heading')] : []),
             ]}
             whenStacked={
               <label>
@@ -323,6 +325,7 @@ export function AssetsListPage() {
                 <StackCell label={t('assets_table_col_name')}>{a.name}</StackCell>
                 <StackCell label={t('assets_table_col_type')}>{typesByUuid.get(a.assetType)?.title ?? a.assetType}</StackCell>
                 <StackCell label={t('assets_table_col_sensitivity')}>{a.securitySensitivityLevel}</StackCell>
+                {withResponsible && <StackCell label={t('resp_heading')}>{a.responsible ?? '—'}</StackCell>}
               </StackRow>
             ))}
           </StackableTable>

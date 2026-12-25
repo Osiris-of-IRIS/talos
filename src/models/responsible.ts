@@ -90,3 +90,37 @@ export function applyResponsible<T extends OscalArtifact>(
   const still = new Set(list.flatMap((r) => r.partyUuids ?? []));
   return withoutUnusedParties(next, before.flatMap((r) => r.partyUuids ?? []).filter((uuid) => !still.has(uuid)));
 }
+
+/** Every list of the document changed: `responsible-roles` and `responsible-parties`, wherever they are. */
+function mapLists(value: unknown, change: (list: Responsible[], needsParty: boolean) => Responsible[]): unknown {
+  if (Array.isArray(value)) return value.map((v) => mapLists(v, change));
+  if (value === null || typeof value !== 'object') return value;
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([key, v]): [string, unknown][] => {
+      if ((key !== 'responsibleRoles' && key !== 'responsibleParties') || !Array.isArray(v)) return [[key, mapLists(v, change)]];
+      const list = change(v as Responsible[], key === 'responsibleParties');
+      return list.length > 0 ? [[key, list]] : [];
+    }),
+  );
+}
+
+/** The document without a party, wherever it was named. A role that can stand alone stays. */
+export function withoutParty<T extends OscalArtifact>(document: T, uuid: string): T {
+  const next = mapLists(document, (list, needsParty) =>
+    list.flatMap((entry) => {
+      if (!entry.partyUuids?.includes(uuid)) return [entry];
+      const partyUuids = entry.partyUuids.filter((u) => u !== uuid);
+      if (partyUuids.length > 0) return [{ ...entry, partyUuids }];
+      if (needsParty) return [];
+      const alone = { ...entry };
+      delete alone.partyUuids;
+      return [alone];
+    }),
+  ) as T;
+  return { ...next, metadata: withoutParties(next.metadata, [uuid]) };
+}
+
+export function withoutRole<T extends OscalArtifact>(document: T, roleId: string): T {
+  const next = mapLists(document, (list) => list.filter((r) => r.roleId !== roleId)) as T;
+  return { ...next, metadata: { ...next.metadata, roles: (next.metadata.roles ?? []).filter((r) => r.id !== roleId) } };
+}

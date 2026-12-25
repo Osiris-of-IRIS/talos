@@ -1,5 +1,5 @@
 // SSP Bootstrap Assistant: generate/update SSPs from an uploaded asset list, each importing a baseline
-// profile; a re-run asks whether to update or recreate. Decision IDs: ADR-0026, ADR-0053, ADR-0006.
+// profile; a re-run asks whether to update or recreate. Decision IDs: ADR-0026, ADR-0053, ADR-0006, ADR-0099.
 import type { AppMessage } from '@/models/appMessage';
 import { errorMessage, messageText } from '@/shared/messages';
 import { useCallback, useEffect, useId, useState, useRef } from 'react';
@@ -11,10 +11,14 @@ import { Modal } from '@/shared/Modal';
 import { useToast } from '@/shared/toast';
 import { useAssetsStore } from '@/features/assets/store';
 import { useCatalogsStore } from '@/features/catalogs/store';
+import type { SystemSecurityPlan } from '@/models/ssp';
+import { useWorkspaceArtifacts } from '@/features/shared/useWorkspaceArtifacts';
 import { useWorkspaceProfiles } from '@/features/shared/useWorkspaceProfiles';
 import { loadTargetObjectCategories } from '@/data/targetObjectCategoryLoader';
 import { upstreamWarningMessage } from '@/shared/upstreamMessages';
 import type { TargetObjectCategory } from '@/models/targetObjectCategory';
+import { ResponsibilityStep } from './ResponsibilityStep';
+import { useResponsibilities } from './useResponsibilities';
 import { generateNist, type GenerateResult } from './generateNist';
 import { generateBsi } from './generateBsi';
 import { generateSingleSystem, type SingleSystemSource } from './generateSingleSystem';
@@ -49,7 +53,10 @@ export function BootstrapAssistantPage() {
   const { showToast } = useToast();
   const { assets, assetTypes, loading: assetsLoading, load: loadAssets } = useAssetsStore();
   const { items: catalogs, loading: catalogsLoading, load: loadCatalogs } = useCatalogsStore();
-  const profiles = useWorkspaceProfiles();
+  // Read again after a run: its responsibilities are where the next one starts (ADR-0099).
+  const [profilesKey, setProfilesKey] = useState(0);
+  const profiles = useWorkspaceProfiles(profilesKey);
+  const ssps = useWorkspaceArtifacts<SystemSecurityPlan>('systemSecurityPlan', profilesKey);
   const [categoryRows, setCategoryRows] = useState<TargetObjectCategory[]>([]);
   // Generate (NIST/BSI-style) waits for the hierarchy: generating without it skipped every asset
   // and reported every catalog category as unknown (todo.md follow-up of #4).
@@ -61,8 +68,15 @@ export function BootstrapAssistantPage() {
   const [singleSourceUuid, setSingleSourceUuid] = useState('');
   // Comma-separated information types for assets without any (ADR-0056); not a setting: per run.
   const [defaultInformationTypes, setDefaultInformationTypes] = useState('');
-  // The choices are two or three clicks; only what was typed is worth a question.
-  const saved = useUnsavedChanges(defaultInformationTypes);
+  const responsibilities = useResponsibilities(
+    catalogs,
+    profiles,
+    methodology === 'single-system' ? singleSourceUuid : methodology === 'nist' ? profileUuid : catalogUuid,
+    methodology === 'bsi',
+    ssps,
+  );
+  // The other choices are two or three clicks; only what was typed or assigned is worth a question.
+  const saved = useUnsavedChanges([defaultInformationTypes, responsibilities.changed && responsibilities.choices]);
   const [generating, setGenerating] = useState(false);
   const [warnings, setWarnings] = useState<AppMessage[]>([]);
   const [result, setResult] = useState<ApplyResult | null>(null);
@@ -163,7 +177,9 @@ export function BootstrapAssistantPage() {
     setPending(null);
     setGenerating(true);
     try {
+      await responsibilities.keepRoles();
       setResult(await applyBootstrapPlans(generated.plans, { profiles: generated.profiles, mode }));
+      setProfilesKey((k) => k + 1);
       saved();
     } catch (e) {
       showToast(errorMessage(t, e), 'error');
@@ -180,6 +196,7 @@ export function BootstrapAssistantPage() {
     setGenerating(true);
     try {
       generated = generate();
+      if (generated) generated = responsibilities.assign(generated, t('bootstrap_resp_overlay'));
       if (generated) found = await existingBootstrapSsps(generated.plans, generated.profiles ?? []);
     } catch (e) {
       showToast(errorMessage(t, e), 'error');
@@ -420,6 +437,8 @@ export function BootstrapAssistantPage() {
               />
           </Field>
 
+          <ResponsibilityStep state={responsibilities} onProfile={profiles.some((p) => p.uuid === (methodology === 'nist' ? profileUuid : singleSourceUuid)) && methodology !== 'bsi'} />
+
           <button
             type="button"
             disabled={!canGenerate || generating}
@@ -509,6 +528,7 @@ export function BootstrapAssistantPage() {
               {result.groupsCreated > 0 && `${t('bootstrap_result_groups', { count: String(result.groupsCreated) })} `}
               {result.keptControls > 0 &&
                 `${t('bootstrap_result_kept', { count: String(result.keptControls) })} `}
+              {result.keptResponsibilities > 0 && `${t(result.keptResponsibilities === 1 ? 'bootstrap_result_resp_kept_one' : 'bootstrap_result_resp_kept', { count: result.keptResponsibilities })} `}
               <Link to="/ssps">{t('bootstrap_result_view_link')}</Link>
             </p>
           )}

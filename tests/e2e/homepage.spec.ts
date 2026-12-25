@@ -76,7 +76,7 @@ test('the environment as a zip: saved, everything deleted, loaded again', async 
   await page.getByTestId('environment-load-input').setInputFiles({ name: 'mine.zip', mimeType: 'application/zip', buffer: readFileSync(file) });
   await expect(page.getByTestId('environment-status')).toContainText('3 documents from the BSI library are ready');
   await page.goto('/#/');
-  await expect(page.getByTestId('ring-figure-implemented')).toContainText('64 of 91 controls'); // with the catalog, optional controls are apart (ADR-0098 §2)
+  await expect(page.getByTestId('ring-figure-implemented')).toContainText('69 of 98 controls'); // with the catalog, optional controls are apart (ADR-0098 §2)
 });
 
 for (const theme of ['light', 'dark']) {

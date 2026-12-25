@@ -1,6 +1,7 @@
 # ADR-0053: Bootstrap Baseline Profiles and Safe Re-runs (ticket #7)
 
 - **Status:** Approved — §3a added 2026-12-24
+  — amended by ADR-0099 (responsibilities)
   — amended by ADR-0087 (§3: SSP groups on a re-run)
 - **Date:** 2026-12-13
 - **Deciders:** Product owner (2026-11-16: Q6 baseline, Q7 re-run question; 2026-12-13: Q1–Q6 below,

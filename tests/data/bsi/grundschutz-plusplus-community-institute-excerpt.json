@@ -615,6 +615,168 @@
                     "prose": "Ziel der Sicherheitsorganisation ist es, die relevanten Bereiche eines ISMS sowie die relevanten Schnittstellen zu anderen Bereichen (z. B. Datenschutz, physische Sicherheit, Geheimschutz oder Arbeitsschutz) vollständig und wirksam in der Institution zu verankern. Die Sicherheitsorganisation sollte in einem Organigramm oder einer ähnlichen Darstellung zu dokumentiert und abgebildet werden."
                   }
                 ]
+              },
+              {
+                "id": "_5cc59bb1-af0d-457f-a548-03373447fec7",
+                "class": "BSI-Methodik-Grundschutz-plus-plus",
+                "title": "Festlegung von Rollen und Zuständigkeiten",
+                "params": [
+                  {
+                    "id": "_de45cc2e-026e-40fb-8af2-c9ecb6a6ca12",
+                    "label": "Rollen und Zuständigkeiten",
+                    "props": [
+                      {
+                        "name": "alt-identifier",
+                        "value": "de45cc2e-026e-40fb-8af2-c9ecb6a6ca12"
+                      }
+                    ]
+                  }
+                ],
+                "props": [
+                  {
+                    "name": "label",
+                    "value": "GC.9.1.1"
+                  },
+                  {
+                    "name": "alt-identifier",
+                    "value": "5cc59bb1-af0d-457f-a548-03373447fec7"
+                  },
+                  {
+                    "name": "sec_level",
+                    "value": "normal-SdT",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
+                  },
+                  {
+                    "name": "effort_level",
+                    "value": "0",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
+                  }
+                ],
+                "parts": [
+                  {
+                    "id": "_5cc59bb1-af0d-457f-a548-03373447fec7_smt",
+                    "name": "statement",
+                    "props": [
+                      {
+                        "name": "documentation",
+                        "value": "Tätigkeits- & Rollenbeschreibung",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv"
+                      },
+                      {
+                        "name": "result",
+                        "value": "die {{Rollen und Zuständigkeiten}} im Rahmen des ISMS",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
+                      },
+                      {
+                        "name": "result_specification",
+                        "value": "inklusive ihrer Kompetenzen bzw. Befugnisse",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
+                      },
+                      {
+                        "name": "action_word",
+                        "value": "zuweisen",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
+                      },
+                      {
+                        "name": "modal_verb",
+                        "value": "MUSS",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
+                      },
+                      {
+                        "name": "practice",
+                        "value": "Governance und Compliance",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv"
+                      }
+                    ],
+                    "prose": "Governance und Compliance MUSS die {{ insert: param, _de45cc2e-026e-40fb-8af2-c9ecb6a6ca12 }} im Rahmen des ISMS inklusive ihrer Kompetenzen bzw. Befugnisse zuweisen."
+                  },
+                  {
+                    "id": "_5cc59bb1-af0d-457f-a548-03373447fec7_gdn",
+                    "name": "guidance",
+                    "prose": "Im Rahmen des ISMS werden die Rollen hinsichtlich der Aufgaben, der dafür notwendigen Qualifikation und der notwendigen Befugnisse festgelegt. Eine zentrale Rolle wäre beispielsweise der \"Informationssicherheitsbeauftragte\" (ISB)."
+                  }
+                ]
+              },
+              {
+                "id": "_96ebe8f3-2419-45d0-b981-dc973d21c17c",
+                "class": "BSI-Methodik-Grundschutz-plus-plus",
+                "title": "Informationssicherheitsbeauftragter",
+                "params": [
+                  {
+                    "id": "_b329ef41-4e5a-4c06-9f2c-12964662425c",
+                    "label": "einer unabhängigen Person",
+                    "props": [
+                      {
+                        "name": "alt-identifier",
+                        "value": "b329ef41-4e5a-4c06-9f2c-12964662425c"
+                      }
+                    ]
+                  }
+                ],
+                "props": [
+                  {
+                    "name": "label",
+                    "value": "GC.9.1.1.1"
+                  },
+                  {
+                    "name": "alt-identifier",
+                    "value": "96ebe8f3-2419-45d0-b981-dc973d21c17c"
+                  },
+                  {
+                    "name": "sec_level",
+                    "value": "normal-SdT",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv"
+                  },
+                  {
+                    "name": "effort_level",
+                    "value": "0",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv"
+                  }
+                ],
+                "parts": [
+                  {
+                    "id": "_96ebe8f3-2419-45d0-b981-dc973d21c17c_smt",
+                    "name": "statement",
+                    "props": [
+                      {
+                        "name": "documentation",
+                        "value": "Sicherheitsorganisation",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv"
+                      },
+                      {
+                        "name": "result",
+                        "value": "die Zuständigkeit für Informationssicherheit {{einer unabhängigen Person}}",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
+                      },
+                      {
+                        "name": "result_specification",
+                        "value": ", welche unmittelbar der Institutionsleitung unterstellt ist,",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv"
+                      },
+                      {
+                        "name": "action_word",
+                        "value": "zuweisen",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv"
+                      },
+                      {
+                        "name": "modal_verb",
+                        "value": "MUSS",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv"
+                      },
+                      {
+                        "name": "practice",
+                        "value": "Governance und Compliance",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv"
+                      }
+                    ],
+                    "prose": "Governance und Compliance MUSS die Zuständigkeit für Informationssicherheit {{ insert: param, _b329ef41-4e5a-4c06-9f2c-12964662425c }} , welche unmittelbar der Institutionsleitung unterstellt ist, zuweisen."
+                  },
+                  {
+                    "id": "_96ebe8f3-2419-45d0-b981-dc973d21c17c_gdn",
+                    "name": "guidance",
+                    "prose": "Informationssicherheit liegt in der Verantwortung der Institutionsleitung. Die operative Aufgabe „Informationssicherheit“ wird an einen Informationssicherheitsbeauftragten (ISB) delegiert, der diese Aufgabe innerhalb der Institution koordiniert und vorantreibt. Daher ist diese Rolle in jeder Institution (unabhängig von Art und Größe) zu besetzen. Je nach Art und Ausrichtung der Institution wird der ISB anders genannt. Häufige Titel sind neben dem Informationssicherheitsbeauftragten, Chief Information Security Officer (CISO) oder Informationssicherheitsmanager (ISM). Die Hauptaufgabe des ISB besteht darin, die Institutionsleitung bei deren Aufgabenwahrnehmung bezüglich der Informationssicherheit zu beraten und diese bei der Umsetzung zu unterstützen. Zu den ISB-Aufgaben gehört es u.a., den Sicherheitsprozess operativ zu steuern und zu koordinieren, die Institutionsleitung bei der Erstellung der Sicherheitsleitlinie zu unterstützen, die Erstellung des Sicherheitskonzepts und zugehöriger Teilkonzepte und Richtlinien zu koordinieren, den Umsetzungsplan für Sicherheitsmaßnahmen anzufertigen, sowie ihre Umsetzung zu initiieren und zu überprüfen, der Institutionsleitung und anderen Sicherheitsverantwortlichen über den Status der Informationssicherheit zu berichten, sicherheitsrelevante Projekte zu koordinieren, sicherheitsrelevante Vorfälle zu untersuchen, sowie Sensibilisierungen und Schulungen zur Informationssicherheit zu initiieren und zu koordinieren.\nDer ISB oder eine andere Rolle aus der Sicherheitsorganisation muss in sicherheitsrelevanten Projekten, beispielsweise bei der Einführung eines neuen Systems oder einer neuen Software, eingebunden und über die wesentlichen Inhalte informiert werden. Dies bedeutet nicht, dass der ISB eine aktive Rolle in allen sicherheitsrelevanten Projekten übernimmt. Es wird festgelegt, wann eine Beteiligung des ISBs erfolgt."
+                  }
+                ]
               }
             ]
           },
@@ -1553,6 +1715,128 @@
         ],
         "groups": [
           {
+            "id": "_837e1609-48f5-504d-866d-92db27b1d18a",
+            "title": "Grundlagen",
+            "props": [
+              {
+                "name": "label",
+                "value": "ASST.1"
+              },
+              {
+                "name": "alt-identifier",
+                "value": "837e1609-48f5-504d-866d-92db27b1d18a"
+              }
+            ],
+            "controls": [
+              {
+                "id": "_c2e8fafc-2e0d-40ad-b3ec-c572bf70a2b7",
+                "class": "BSI-Stand-der-Technik-Kernel",
+                "title": "Zuweisung der Aufgaben",
+                "params": [
+                  {
+                    "id": "_064eddce-4b1b-44f8-a470-892dff152127",
+                    "props": [
+                      {
+                        "name": "alt-identifier",
+                        "value": "064eddce-4b1b-44f8-a470-892dff152127"
+                      }
+                    ],
+                    "label": "zuständigen Personen oder Rollen"
+                  }
+                ],
+                "props": [
+                  {
+                    "name": "label",
+                    "value": "ASST.1.1.2"
+                  },
+                  {
+                    "name": "alt-identifier",
+                    "value": "c2e8fafc-2e0d-40ad-b3ec-c572bf70a2b7"
+                  },
+                  {
+                    "name": "sec_level",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                    "value": "normal-SdT"
+                  },
+                  {
+                    "name": "effort_level",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                    "value": "0"
+                  },
+                  {
+                    "name": "confidentiality",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                    "value": "1"
+                  },
+                  {
+                    "name": "integrity",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                    "value": "1"
+                  },
+                  {
+                    "name": "availability",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                    "value": "1"
+                  },
+                  {
+                    "name": "authenticity",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                    "value": "0"
+                  },
+                  {
+                    "name": "threats",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+                    "value": "G 0.18, G 0.31"
+                  }
+                ],
+                "parts": [
+                  {
+                    "id": "_c2e8fafc-2e0d-40ad-b3ec-c572bf70a2b7_smt",
+                    "name": "statement",
+                    "props": [
+                      {
+                        "name": "documentation",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                        "value": "Geschäftsverteilungsplan"
+                      },
+                      {
+                        "name": "practice",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+                        "value": "Informationen und Assets"
+                      },
+                      {
+                        "name": "modal_verb",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                        "value": "MUSS"
+                      },
+                      {
+                        "name": "result",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                        "value": "die mit den Verfahren und Regelungen verbundenen Aufgaben"
+                      },
+                      {
+                        "name": "result_specification",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                        "value": "{{zuständigen Personen oder Rollen}}"
+                      },
+                      {
+                        "name": "action_word",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                        "value": "zuweisen"
+                      }
+                    ],
+                    "prose": "Informationen und Assets MUSS die mit den Verfahren und Regelungen verbundenen Aufgaben {{ insert: param, _064eddce-4b1b-44f8-a470-892dff152127 }} zuweisen."
+                  },
+                  {
+                    "id": "_c2e8fafc-2e0d-40ad-b3ec-c572bf70a2b7_gdn",
+                    "name": "guidance",
+                    "prose": "Die Zuweisung von Aufgaben bezeichnet die eindeutige und verbindliche Übertragung von konkreten Tätigkeiten und Verantwortlichkeiten des Änderungsprozesses, wie etwa die Risikobewertung, die technische Umsetzung oder die finale Freigabe, an definierte Stellen in der Institution. Der Sinn dieser Vorschrift ist es, die Verantwortlichkeit (\"Accountability\") für jeden einzelnen Schritt im Prozess klarzustellen. Ohne eine solche Zuweisung könnten kritische Prüfungen unterbleiben, weil sich niemand explizit zuständig fühlt, was wiederum die Wahrscheinlichkeit fehlgeschlagener Änderungen erhöht. Eine klare Regelung kann sicherstellen, dass keine Aufgaben übersehen werden und jede Tätigkeit von einer dafür qualifizierten und befugten Stelle ausgeführt wird, was die Prozesssicherheit signifikant erhöht. Eine bewährte Methode zur Umsetzung ist die Erstellung einer RACI-Matrix (Responsible, Accountable, Consulted, Informed), die tabellarisch für jeden Prozessschritt darstellt, wer für die Durchführung verantwortlich ist, wer die Gesamtverantwortung trägt, wer zu konsultieren und wer zu informieren ist. Diese Zuständigkeiten können auch direkt in einem Workflow- oder Ticketsystem abgebildet werden, sodass Aufgaben, wie beispielsweise Genehmigungsschritte, automatisch an die richtige Gruppe oder Person weitergeleitet werden. Sinnvoll ist es die Zuweisung anhand von Rollen (z.B. \"Anwendungsverantwortlicher\", \"Netzwerkadministrator\", \"Change Manager\") vorzunehmen, statt an konkrete Personen. Dieser Ansatz stellt sicher, dass die Prozesse auch bei Personalwechseln stabil weiterlaufen, da die Zuständigkeit an die Funktion und nicht an das Individuum gebunden ist."
+                  }
+                ]
+              }
+            ]
+          },
+          {
             "id": "_3fb5e678-1707-4204-ae7a-9f4d326dd9c2",
             "title": "Inventarisierung",
             "props": [
@@ -1920,6 +2204,128 @@
           }
         ],
         "groups": [
+          {
+            "id": "_ead1a8df-7719-58c4-ab11-252554b98b40",
+            "title": "Grundlagen",
+            "props": [
+              {
+                "name": "label",
+                "value": "PERS.1"
+              },
+              {
+                "name": "alt-identifier",
+                "value": "ead1a8df-7719-58c4-ab11-252554b98b40"
+              }
+            ],
+            "controls": [
+              {
+                "id": "_e72ceb25-e617-43c9-b40f-e9f908580d6b",
+                "class": "BSI-Stand-der-Technik-Kernel",
+                "title": "Zuweisung der Aufgaben",
+                "params": [
+                  {
+                    "id": "_0d66da3f-4396-4d26-b9e2-3fe664b389f3",
+                    "props": [
+                      {
+                        "name": "alt-identifier",
+                        "value": "0d66da3f-4396-4d26-b9e2-3fe664b389f3"
+                      }
+                    ],
+                    "label": "zuständigen Personen oder Rollen"
+                  }
+                ],
+                "props": [
+                  {
+                    "name": "label",
+                    "value": "PERS.1.1.2"
+                  },
+                  {
+                    "name": "alt-identifier",
+                    "value": "e72ceb25-e617-43c9-b40f-e9f908580d6b"
+                  },
+                  {
+                    "name": "sec_level",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                    "value": "normal-SdT"
+                  },
+                  {
+                    "name": "effort_level",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                    "value": "0"
+                  },
+                  {
+                    "name": "confidentiality",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                    "value": "1"
+                  },
+                  {
+                    "name": "integrity",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                    "value": "1"
+                  },
+                  {
+                    "name": "availability",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                    "value": "1"
+                  },
+                  {
+                    "name": "authenticity",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                    "value": "0"
+                  },
+                  {
+                    "name": "threats",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+                    "value": "G 0.18, G 0.31"
+                  }
+                ],
+                "parts": [
+                  {
+                    "id": "_e72ceb25-e617-43c9-b40f-e9f908580d6b_smt",
+                    "name": "statement",
+                    "props": [
+                      {
+                        "name": "documentation",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                        "value": "Geschäftsverteilungsplan"
+                      },
+                      {
+                        "name": "practice",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+                        "value": "Personal"
+                      },
+                      {
+                        "name": "modal_verb",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                        "value": "MUSS"
+                      },
+                      {
+                        "name": "result",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                        "value": "die mit den Verfahren und Regelungen verbundenen Aufgaben"
+                      },
+                      {
+                        "name": "result_specification",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                        "value": "{{zuständigen Personen oder Rollen}}"
+                      },
+                      {
+                        "name": "action_word",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                        "value": "zuweisen"
+                      }
+                    ],
+                    "prose": "Personal MUSS die mit den Verfahren und Regelungen verbundenen Aufgaben {{ insert: param, _0d66da3f-4396-4d26-b9e2-3fe664b389f3 }} zuweisen."
+                  },
+                  {
+                    "id": "_e72ceb25-e617-43c9-b40f-e9f908580d6b_gdn",
+                    "name": "guidance",
+                    "prose": "Die Zuweisung von Aufgaben bezeichnet die eindeutige und verbindliche Übertragung von konkreten Tätigkeiten und Verantwortlichkeiten des Änderungsprozesses, wie etwa die Risikobewertung, die technische Umsetzung oder die finale Freigabe, an definierte Stellen in der Institution. Der Sinn dieser Vorschrift ist es, die Verantwortlichkeit (\"Accountability\") für jeden einzelnen Schritt im Prozess klarzustellen. Ohne eine solche Zuweisung könnten kritische Prüfungen unterbleiben, weil sich niemand explizit zuständig fühlt, was wiederum die Wahrscheinlichkeit fehlgeschlagener Änderungen erhöht. Eine klare Regelung kann sicherstellen, dass keine Aufgaben übersehen werden und jede Tätigkeit von einer dafür qualifizierten und befugten Stelle ausgeführt wird, was die Prozesssicherheit signifikant erhöht. Eine bewährte Methode zur Umsetzung ist die Erstellung einer RACI-Matrix (Responsible, Accountable, Consulted, Informed), die tabellarisch für jeden Prozessschritt darstellt, wer für die Durchführung verantwortlich ist, wer die Gesamtverantwortung trägt, wer zu konsultieren und wer zu informieren ist. Diese Zuständigkeiten können auch direkt in einem Workflow- oder Ticketsystem abgebildet werden, sodass Aufgaben, wie beispielsweise Genehmigungsschritte, automatisch an die richtige Gruppe oder Person weitergeleitet werden. Sinnvoll ist es die Zuweisung anhand von Rollen (z.B. \"Anwendungsverantwortlicher\", \"Netzwerkadministrator\", \"Change Manager\") vorzunehmen, statt an konkrete Personen. Dieser Ansatz stellt sicher, dass die Prozesse auch bei Personalwechseln stabil weiterlaufen, da die Zuständigkeit an die Funktion und nicht an das Individuum gebunden ist."
+                  }
+                ]
+              }
+            ]
+          },
           {
             "id": "_2af62e3f-0681-400d-b829-ab05178a15c4",
             "title": "Personalzugang",
@@ -4314,6 +4720,112 @@
                     "id": "_445eea0b-00dd-46b6-88f1-6fc12c56335b_gdn",
                     "name": "guidance",
                     "prose": "Zweck ist es, internen und externen Nutzenden die korrekte Verarbeitung von schützenswerten Informationen sowie die sichere Bedienung von IT-Systemen und Anwendungen nahezubringen. Ohne Sensibilisierung könnte etwa ein Administrator durch Unachtsamkeit kritische Systemkonfigurationen offenlegen, eine Pflegekraft könnte Patientendaten in unsicheren Kanälen weitergeben oder ein Beschäftigter im Einkauf könnte auf täuschend echt wirkende Phishing-Mails hereinfallen. Durch passgenaue Schulungen kann dagegen erreicht werden, dass Mitarbeitende die für ihre Aufgaben relevanten Gefahren frühzeitig erkennen, geeignete Schutzmaßnahmen anwenden und damit einen aktiven Beitrag zur Informationssicherheit leisten. Zweckmäßig ist es, im Rahmen der Ersteinweisung dazu Schulungen durchzuführen und um jährliche Information über aktuelle Neuerungen zu ergänzen. Zur Ergänzung und Erinnerung sind z.B. Poster oder Kampagnen sinnvoll. Die bei der Festlegung des Verfahrens im Einzelnen zu berücksichtigenden Inhalte ergeben sich aus den Anforderungen dieser Praktik."
+                  }
+                ]
+              },
+              {
+                "id": "_9293fc7a-8459-4d4a-a1f3-08b01c03786d",
+                "class": "BSI-Stand-der-Technik-Kernel",
+                "title": "Zuweisung der Aufgaben",
+                "params": [
+                  {
+                    "id": "_897eb583-a83e-49fc-8af8-31c19d261b68",
+                    "props": [
+                      {
+                        "name": "alt-identifier",
+                        "value": "897eb583-a83e-49fc-8af8-31c19d261b68"
+                      }
+                    ],
+                    "label": "zuständigen Personen oder Rollen"
+                  }
+                ],
+                "props": [
+                  {
+                    "name": "label",
+                    "value": "SENS.1.1.2"
+                  },
+                  {
+                    "name": "alt-identifier",
+                    "value": "9293fc7a-8459-4d4a-a1f3-08b01c03786d"
+                  },
+                  {
+                    "name": "sec_level",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                    "value": "normal-SdT"
+                  },
+                  {
+                    "name": "effort_level",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                    "value": "0"
+                  },
+                  {
+                    "name": "confidentiality",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                    "value": "1"
+                  },
+                  {
+                    "name": "integrity",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                    "value": "1"
+                  },
+                  {
+                    "name": "availability",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                    "value": "1"
+                  },
+                  {
+                    "name": "authenticity",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                    "value": "0"
+                  },
+                  {
+                    "name": "threats",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+                    "value": "G 0.18, G 0.31"
+                  }
+                ],
+                "parts": [
+                  {
+                    "id": "_9293fc7a-8459-4d4a-a1f3-08b01c03786d_smt",
+                    "name": "statement",
+                    "props": [
+                      {
+                        "name": "documentation",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                        "value": "Geschäftsverteilungsplan"
+                      },
+                      {
+                        "name": "practice",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+                        "value": "Sensibilisierung"
+                      },
+                      {
+                        "name": "modal_verb",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                        "value": "MUSS"
+                      },
+                      {
+                        "name": "result",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                        "value": "die mit den Verfahren und Regelungen verbundenen Aufgaben"
+                      },
+                      {
+                        "name": "result_specification",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                        "value": "{{zuständigen Personen oder Rollen}}"
+                      },
+                      {
+                        "name": "action_word",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                        "value": "zuweisen"
+                      }
+                    ],
+                    "prose": "Sensibilisierung MUSS die mit den Verfahren und Regelungen verbundenen Aufgaben {{ insert: param, _897eb583-a83e-49fc-8af8-31c19d261b68 }} zuweisen."
+                  },
+                  {
+                    "id": "_9293fc7a-8459-4d4a-a1f3-08b01c03786d_gdn",
+                    "name": "guidance",
+                    "prose": "Die Zuweisung von Aufgaben bezeichnet die eindeutige und verbindliche Übertragung von konkreten Tätigkeiten und Verantwortlichkeiten des Änderungsprozesses, wie etwa die Risikobewertung, die technische Umsetzung oder die finale Freigabe, an definierte Stellen in der Institution. Der Sinn dieser Vorschrift ist es, die Verantwortlichkeit (\"Accountability\") für jeden einzelnen Schritt im Prozess klarzustellen. Ohne eine solche Zuweisung könnten kritische Prüfungen unterbleiben, weil sich niemand explizit zuständig fühlt, was wiederum die Wahrscheinlichkeit fehlgeschlagener Änderungen erhöht. Eine klare Regelung kann sicherstellen, dass keine Aufgaben übersehen werden und jede Tätigkeit von einer dafür qualifizierten und befugten Stelle ausgeführt wird, was die Prozesssicherheit signifikant erhöht. Eine bewährte Methode zur Umsetzung ist die Erstellung einer RACI-Matrix (Responsible, Accountable, Consulted, Informed), die tabellarisch für jeden Prozessschritt darstellt, wer für die Durchführung verantwortlich ist, wer die Gesamtverantwortung trägt, wer zu konsultieren und wer zu informieren ist. Diese Zuständigkeiten können auch direkt in einem Workflow- oder Ticketsystem abgebildet werden, sodass Aufgaben, wie beispielsweise Genehmigungsschritte, automatisch an die richtige Gruppe oder Person weitergeleitet werden. Sinnvoll ist es, die Zuweisung anhand von Rollen (z. B. \"Anwendungsverantwortlicher\", \"Netzwerkadministrator\", \"Change Manager\") vorzunehmen, statt an konkrete Personen. Dieser Ansatz stellt sicher, dass die Prozesse auch bei Personalwechseln stabil weiterlaufen, da die Zuständigkeit an die Funktion und nicht an das Individuum gebunden ist."
                   }
                 ]
               }
@@ -6857,6 +7369,112 @@
                     "prose": "Ziel ist einen dokumentierten Prozess einzurichten, der die Vergabe, Verwaltung und Entfernung von Zugangs- und Zugriffsberechtigungen, sowie der damit verbundenen Identitäten regelt. Zu berücksichtigen sind insbesondere Neueinstellungen, Versetzungen und Entlassungen. Empfehlenswert ist es, die Vergabe und den Entzug von Berechtigungen so weit wie möglich zu automatisieren. Die bei der Festlegung des Verfahrens im Einzelnen zu berücksichtigenden Inhalte ergeben sich aus den Anforderungen dieser Praktik."
                   }
                 ]
+              },
+              {
+                "id": "_9d1f9325-ae2e-471f-8ce1-b05def44443c",
+                "class": "BSI-Stand-der-Technik-Kernel",
+                "title": "Zuweisung der Aufgaben",
+                "params": [
+                  {
+                    "id": "_7fe3105b-59c6-4a56-b62f-1b988066e8cb",
+                    "props": [
+                      {
+                        "name": "alt-identifier",
+                        "value": "7fe3105b-59c6-4a56-b62f-1b988066e8cb"
+                      }
+                    ],
+                    "label": "zuständigen Personen oder Rollen"
+                  }
+                ],
+                "props": [
+                  {
+                    "name": "label",
+                    "value": "BER.1.1.2"
+                  },
+                  {
+                    "name": "alt-identifier",
+                    "value": "9d1f9325-ae2e-471f-8ce1-b05def44443c"
+                  },
+                  {
+                    "name": "sec_level",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                    "value": "normal-SdT"
+                  },
+                  {
+                    "name": "effort_level",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                    "value": "0"
+                  },
+                  {
+                    "name": "confidentiality",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                    "value": "1"
+                  },
+                  {
+                    "name": "integrity",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                    "value": "1"
+                  },
+                  {
+                    "name": "availability",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                    "value": "1"
+                  },
+                  {
+                    "name": "authenticity",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                    "value": "0"
+                  },
+                  {
+                    "name": "threats",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+                    "value": "G 0.18, G 0.31"
+                  }
+                ],
+                "parts": [
+                  {
+                    "id": "_9d1f9325-ae2e-471f-8ce1-b05def44443c_smt",
+                    "name": "statement",
+                    "props": [
+                      {
+                        "name": "documentation",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                        "value": "Geschäftsverteilungsplan"
+                      },
+                      {
+                        "name": "practice",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+                        "value": "Berechtigung"
+                      },
+                      {
+                        "name": "modal_verb",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                        "value": "MUSS"
+                      },
+                      {
+                        "name": "result",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                        "value": "die mit den Verfahren und Regelungen verbundenen Aufgaben"
+                      },
+                      {
+                        "name": "result_specification",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                        "value": "{{zuständigen Personen oder Rollen}}"
+                      },
+                      {
+                        "name": "action_word",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                        "value": "zuweisen"
+                      }
+                    ],
+                    "prose": "Berechtigung MUSS die mit den Verfahren und Regelungen verbundenen Aufgaben {{ insert: param, _7fe3105b-59c6-4a56-b62f-1b988066e8cb }} zuweisen."
+                  },
+                  {
+                    "id": "_9d1f9325-ae2e-471f-8ce1-b05def44443c_gdn",
+                    "name": "guidance",
+                    "prose": "Die Zuweisung von Aufgaben bezeichnet die eindeutige und verbindliche Übertragung von konkreten Tätigkeiten und Verantwortlichkeiten des Änderungsprozesses, wie etwa die Risikobewertung, die technische Umsetzung oder die finale Freigabe, an definierte Stellen in der Institution. Der Sinn dieser Vorschrift ist es, die Verantwortlichkeit (\"Accountability\") für jeden einzelnen Schritt im Prozess klarzustellen. Ohne eine solche Zuweisung könnten kritische Prüfungen unterbleiben, weil sich niemand explizit zuständig fühlt, was wiederum die Wahrscheinlichkeit fehlgeschlagener Änderungen erhöht. Eine klare Regelung kann sicherstellen, dass keine Aufgaben übersehen werden und jede Tätigkeit von einer dafür qualifizierten und befugten Stelle ausgeführt wird, was die Prozesssicherheit signifikant erhöht. Eine bewährte Methode zur Umsetzung ist die Erstellung einer RACI-Matrix (Responsible, Accountable, Consulted, Informed), die tabellarisch für jeden Prozessschritt darstellt, wer für die Durchführung verantwortlich ist, wer die Gesamtverantwortung trägt, wer zu konsultieren und wer zu informieren ist. Diese Zuständigkeiten können auch direkt in einem Workflow- oder Ticketsystem abgebildet werden, sodass Aufgaben, wie beispielsweise Genehmigungsschritte, automatisch an die richtige Gruppe oder Person weitergeleitet werden. Sinnvoll ist es, die Zuweisung anhand von Rollen (z. B. \"Anwendungsverantwortlicher\", \"Netzwerkadministrator\", \"Change Manager\") vorzunehmen, statt an konkrete Personen. Dieser Ansatz stellt sicher, dass die Prozesse auch bei Personalwechseln stabil weiterlaufen, da die Zuständigkeit an die Funktion und nicht an das Individuum gebunden ist."
+                  }
+                ]
               }
             ]
           },
@@ -9163,6 +9781,112 @@
                     "id": "_1b647d38-5403-4e4d-8f28-ab4160cad840_gdn",
                     "name": "guidance",
                     "prose": "Bei Sicherheitsvorfällen gilt es, schnell und systematisch zu reagieren, um weitere Schäden von Daten, Assets oder Personen abzuwenden. Auch erfahrene Experten benötigen dafür klare Anleitungen, um keine Arbeitsschritte zu vergessen oder rechtlichen Unsicherheiten bei der Ermittlung von Ursachen und Ergreifung von Gegenmaßnahmen ausgesetzt zu sein. Die bei der Festlegung des Verfahrens im Einzelnen zu berücksichtigenden Inhalte ergeben sich aus den Anforderungen dieser Praktik."
+                  }
+                ]
+              },
+              {
+                "id": "_faee003e-0688-4625-b1df-859ee523d39e",
+                "class": "BSI-Stand-der-Technik-Kernel",
+                "title": "Zuweisung der Aufgaben",
+                "params": [
+                  {
+                    "id": "_cd415ec2-8dbb-4b96-a781-ef6085350511",
+                    "props": [
+                      {
+                        "name": "alt-identifier",
+                        "value": "cd415ec2-8dbb-4b96-a781-ef6085350511"
+                      }
+                    ],
+                    "label": "zuständigen Personen oder Rollen"
+                  }
+                ],
+                "props": [
+                  {
+                    "name": "label",
+                    "value": "REA.1.1.2"
+                  },
+                  {
+                    "name": "alt-identifier",
+                    "value": "faee003e-0688-4625-b1df-859ee523d39e"
+                  },
+                  {
+                    "name": "sec_level",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_level.csv",
+                    "value": "normal-SdT"
+                  },
+                  {
+                    "name": "effort_level",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/effort_level.csv",
+                    "value": "0"
+                  },
+                  {
+                    "name": "confidentiality",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                    "value": "1"
+                  },
+                  {
+                    "name": "integrity",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                    "value": "1"
+                  },
+                  {
+                    "name": "availability",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                    "value": "1"
+                  },
+                  {
+                    "name": "authenticity",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/security_targets.csv",
+                    "value": "0"
+                  },
+                  {
+                    "name": "threats",
+                    "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/basethreats.csv",
+                    "value": "G 0.18, G 0.31"
+                  }
+                ],
+                "parts": [
+                  {
+                    "id": "_faee003e-0688-4625-b1df-859ee523d39e_smt",
+                    "name": "statement",
+                    "props": [
+                      {
+                        "name": "documentation",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/documentation_guidelines.csv",
+                        "value": "Geschäftsverteilungsplan"
+                      },
+                      {
+                        "name": "practice",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/practices.csv",
+                        "value": "Sicherheitsvorfallsbehandlung"
+                      },
+                      {
+                        "name": "modal_verb",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/modal_verbs.csv",
+                        "value": "MUSS"
+                      },
+                      {
+                        "name": "result",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                        "value": "die mit den Verfahren und Regelungen verbundenen Aufgaben"
+                      },
+                      {
+                        "name": "result_specification",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/result.csv",
+                        "value": "{{zuständigen Personen oder Rollen}}"
+                      },
+                      {
+                        "name": "action_word",
+                        "ns": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/main/documentation/namespaces/action_words.csv",
+                        "value": "zuweisen"
+                      }
+                    ],
+                    "prose": "Sicherheitsvorfallsbehandlung MUSS die mit den Verfahren und Regelungen verbundenen Aufgaben {{ insert: param, _cd415ec2-8dbb-4b96-a781-ef6085350511 }} zuweisen."
+                  },
+                  {
+                    "id": "_faee003e-0688-4625-b1df-859ee523d39e_gdn",
+                    "name": "guidance",
+                    "prose": "Die Zuweisung von Aufgaben bezeichnet die eindeutige und verbindliche Übertragung von konkreten Tätigkeiten und Verantwortlichkeiten des Änderungsprozesses, wie etwa die Risikobewertung, die technische Umsetzung oder die finale Freigabe, an definierte Stellen in der Institution. Der Sinn dieser Vorschrift ist es, die Verantwortlichkeit (\"Accountability\") für jeden einzelnen Schritt im Prozess klarzustellen. Ohne eine solche Zuweisung könnten kritische Prüfungen unterbleiben, weil sich niemand explizit zuständig fühlt, was wiederum die Wahrscheinlichkeit fehlgeschlagener Änderungen erhöht. Eine klare Regelung kann sicherstellen, dass keine Aufgaben übersehen werden und jede Tätigkeit von einer dafür qualifizierten und befugten Stelle ausgeführt wird, was die Prozesssicherheit signifikant erhöht. Eine bewährte Methode zur Umsetzung ist die Erstellung einer RACI-Matrix (Responsible, Accountable, Consulted, Informed), die tabellarisch für jeden Prozessschritt darstellt, wer für die Durchführung verantwortlich ist, wer die Gesamtverantwortung trägt, wer zu konsultieren und wer zu informieren ist. Diese Zuständigkeiten können auch direkt in einem Workflow- oder Ticketsystem abgebildet werden, sodass Aufgaben, wie beispielsweise Genehmigungsschritte, automatisch an die richtige Gruppe oder Person weitergeleitet werden. Sinnvoll ist es, die Zuweisung anhand von Rollen (z. B. \"Anwendungsverantwortlicher\", \"Netzwerkadministrator\", \"Change Manager\") vorzunehmen, statt an konkrete Personen. Dieser Ansatz stellt sicher, dass die Prozesse auch bei Personalwechseln stabil weiterlaufen, da die Zuständigkeit an die Funktion und nicht an das Individuum gebunden ist."
                   }
                 ]
               }

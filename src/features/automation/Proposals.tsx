@@ -2,6 +2,7 @@
 // tool all at once. What a program wrote is plain text here: no markup, no links. Decision IDs: ADR-0092, ADR-0079.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { documentPath } from '@/features/shared/documentPath';
 import { StackableTable, StackCell, StackRow } from '@/features/shared/StackableTable';
 import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/icon/Icon';
@@ -13,12 +14,19 @@ import { reject, useAutomation, type Proposal } from './store';
 const PAGE: Record<Proposal['kind'], (p: Proposal) => string> = {
   implementation: () => '/ssps',
   result: () => '/assessment-plans',
+  responsibility: (p) => (p.kind === 'responsibility' ? documentPath(p.type, '').replace(/\/$/, '') : ''),
   document: (p) => (p.kind === 'document' && p.type === 'assessmentPlan' ? '/ssps' : '/assessment-results'),
 };
 
 function Change({ p }: { p: Proposal }) {
   const { t } = useI18n();
   if (p.kind === 'document') return <>{t(p.type === 'assessmentPlan' ? 'auto_new_plan' : 'auto_new_poam', { title: p.title, count: p.size })}</>;
+  if (p.kind === 'responsibility')
+    return (
+      <span className="automation-text">
+        {t(`answer_change_${p.decision}`, { person: p.person.name, role: p.role.title, other: [p.other?.name, p.other?.email && `<${p.other.email}>`].filter(Boolean).join(' ') })}
+      </span>
+    );
   if (p.kind === 'result')
     return (
       <>
@@ -83,6 +91,8 @@ function Call({ proposals }: { proposals: Proposal[] }) {
             <StackCell label={t('auto_col_what')}>
               {p.kind === 'document' ? (
                 t(p.type === 'assessmentPlan' ? 'auto_kind_plan' : 'auto_kind_poam')
+              ) : p.kind === 'responsibility' ? (
+                p.title
               ) : (
                 <>
                   {p.control.label}

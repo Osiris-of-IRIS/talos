@@ -1,6 +1,7 @@
 # ADR-0058: Assessment Results — One per Plan, Outcome per Control as Observation and Finding
 
 - **Status:** Approved
+  — amended by ADR-0099 (`origins` name who assessed)
 - **Date:** 2026-12-20
 - **Deciders:** Product owner (2026-12-20, ticket #11b: plan approval "generated from a plan; a table
   to record outcome, evidence and date per control"), engineering (mechanics, marked)

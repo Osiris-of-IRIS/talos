@@ -28,7 +28,9 @@ import { isThisSystemComponent } from './thisSystem';
 import type { PropagationScope, PropagationResult } from './propagateChange';
 import type { StoredArtifact } from '@/data/db';
 import type { ComponentDefinition, DefinedComponent } from '@/models/componentDefinition';
-import type { BackMatter } from '@/models/oscalBase';
+import type { BackMatter, Metadata } from '@/models/oscalBase';
+import type { OnResponsible } from '@/data/responsiblePlaces';
+import { ResponsibleField } from '@/features/shared/responsible/ResponsibleField';
 import type { SystemComponent, SystemImplementation, SystemSecurityPlan } from '@/models/ssp';
 import { Icon } from '@/shared/icon/Icon';
 import { Field } from '@/shared/form/Field';
@@ -45,6 +47,9 @@ interface Props {
   backMatter: BackMatter | undefined;
   /** Add a component to the SSP (component and back-matter resource); returns its uuid. */
   onImportComponent: (source: StoredArtifact<ComponentDefinition>, component: DefinedComponent) => string;
+  /** For who is responsible (ADR-0099). */
+  metadata: Metadata;
+  onResponsible: OnResponsible;
   /** Change the SSP draft as a whole (a resolved component-definition reference). */
   onMutateSsp: (mutate: (draft: SystemSecurityPlan) => void) => void;
   /** The workspace's component-definitions changed (one was imported): load them again. */
@@ -66,6 +71,8 @@ export function SystemImplementationEditor({
   workspaceComponentDefs,
   backMatter,
   onImportComponent,
+  metadata,
+  onResponsible,
   onMutateSsp,
   onComponentDefsChanged,
   applyToScopes,
@@ -242,6 +249,17 @@ export function SystemImplementationEditor({
                       options={STATUS_OPTIONS}
                       value={c.status.state}
                       onChange={(v) => patchComponent(idx, (cc) => (cc.status.state = v))}
+                    />
+                  </Field>
+                  <Field label={t('resp_heading')} composite wide>
+                    <ResponsibleField
+                      testId="si-component-responsible"
+                      form="roles"
+                      place="component"
+                      subject={c.title}
+                      metadata={metadata}
+                      value={c.responsibleRoles}
+                      onChange={(change) => onResponsible({ kind: 'component', id: c.uuid }, change)}
                     />
                   </Field>
                   {staleness === 'stale' && (

@@ -37,6 +37,9 @@ import { AttributeFilterBar } from '@/features/shared/controlFilter/AttributeFil
 import { catalogControlsPath } from '@/features/shared/controlFilter/catalogControlsPath';
 import { useAttributeFilter } from '@/features/shared/controlFilter/useAttributeFilter';
 import { activeAttributes, filterByAttributes } from '@/models/controlAttributes';
+import type { Metadata } from '@/models/oscalBase';
+import { suggestsImplemented } from '@/data/responsiblePlaces';
+import { ResponsibleView } from '@/features/shared/responsible/ResponsibleField';
 import { controlsOutside } from './controlsOutside';
 import { filterStatusOf } from './filterStatus';
 import { SspStatePanel } from './SspStatePanel';
@@ -124,6 +127,7 @@ function CharacteristicsView({ ssp }: { ssp: SystemSecurityPlan }) {
         multiline
         label={t('common_description')}
       />
+      <ResponsibleView metadata={ssp.metadata} value={ssp.systemCharacteristics?.responsibleParties} testId="ssp-responsible" />
       <p>
         <small>
           {t('ssp_imports_profile')} <code>{ssp.importProfile?.href}</code>
@@ -197,6 +201,7 @@ function ImplementationView({
                     {t('sc_status_label')}: {c.status.state}
                   </small>
                 </p>
+                <ResponsibleView metadata={ssp.metadata} value={c.responsibleRoles} testId="ssp-component-responsible" />
               </div>
             )}
           </div>
@@ -232,6 +237,7 @@ function ImplementationView({
                       </small>
                     </>
                   )}
+                  <ResponsibleView metadata={ssp.metadata} value={item.responsibleParties} testId="ssp-inventory-responsible" />
                 </li>
               );
             })}
@@ -242,7 +248,7 @@ function ImplementationView({
   );
 }
 
-function ByComponentItem({ by, title, control, requirement }: { by: ByComponent; title: string; control?: Control; requirement: SspImplementedRequirement }) {
+function ByComponentItem({ by, title, control, requirement, metadata }: { by: ByComponent; title: string; control?: Control; requirement: SspImplementedRequirement; metadata: Metadata }) {
   const { t } = useI18n();
   const statusRemarks = getImplementationStatusRemarks(by);
   return (
@@ -261,6 +267,7 @@ function ByComponentItem({ by, title, control, requirement }: { by: ByComponent;
           />
         </div>
       )}
+      <ResponsibleView metadata={metadata} value={by.responsibleRoles} />
       {lacksReason(by) && (
         <div data-testid="ssp-by-component-no-reason">
           <small>
@@ -376,9 +383,17 @@ function ControlImplementationView({ record, missing, refreshKey, onChanged }: {
                 </td>
                 <td>
                   {(ir.byComponents ?? []).length === 0 && !(ir.statements ?? []).some((st) => st.byComponents?.length) && !isNotRequired(state) && <StatusLabel />}
+                  <ResponsibleView metadata={ssp.metadata} value={ir.responsibleRoles} testId="ssp-requirement-responsible" />
+                  {control && suggestsImplemented(ir, control) && (
+                    <p role="note" data-testid="ssp-suggest-implemented">
+                      <small>
+                        <Icon name="tip" /> {t('resp_suggest_implemented')}
+                      </small>
+                    </p>
+                  )}
                   <ul className="by-components" data-testid="ssp-by-components">
                     {(ir.byComponents ?? []).map((bc) => (
-                      <ByComponentItem key={bc.uuid} by={bc} title={titleOf(bc)} control={control} requirement={ir} />
+                      <ByComponentItem key={bc.uuid} by={bc} title={titleOf(bc)} control={control} requirement={ir} metadata={ssp.metadata} />
                     ))}
                   </ul>
                   {(ir.statements ?? []).map((statement) => (
@@ -387,7 +402,7 @@ function ControlImplementationView({ record, missing, refreshKey, onChanged }: {
                       {statement.remarks ? <MarkupView value={statement.remarks} label={t('md_remarks_label')} /> : null}
                       <ul className="by-components">
                         {(statement.byComponents ?? []).map((bc) => (
-                          <ByComponentItem key={bc.uuid} by={bc} title={titleOf(bc)} control={control} requirement={ir} />
+                          <ByComponentItem key={bc.uuid} by={bc} title={titleOf(bc)} control={control} requirement={ir} metadata={ssp.metadata} />
                         ))}
                       </ul>
                     </div>

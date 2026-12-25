@@ -13,7 +13,9 @@
 import { useMemo, useState } from 'react';
 import { ByComponentParams } from './ByComponentParams';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
-import type { BackMatter } from '@/models/oscalBase';
+import type { BackMatter, Metadata } from '@/models/oscalBase';
+import { suggestsImplemented, type OnResponsible } from '@/data/responsiblePlaces';
+import { ResponsibleField } from '@/features/shared/responsible/ResponsibleField';
 import { useI18n } from '@/shared/i18n';
 import { useExpandedSet } from '@/shared/useExpandedSet';
 import { StatusLabel } from '@/shared/StatusLabel';
@@ -72,6 +74,9 @@ interface Props {
    * its tailoring shows (ADR-0050 §5). */
   importProfileHref?: string;
   backMatter?: BackMatter;
+  /** For who is responsible (ADR-0099). */
+  metadata: Metadata;
+  onResponsible: OnResponsible;
   /** For prefilling a by-component's description from its source component (item 3, ADR-0028). */
   workspaceComponentDefs: StoredArtifact<ComponentDefinition>[];
   /** "Apply to..." (T-512, ADR-0037): this SSP's own propagation scopes, and the callback that
@@ -92,6 +97,8 @@ export function SspControlImplementationEditor({
   catalogIndex,
   importProfileHref,
   backMatter,
+  metadata,
+  onResponsible,
   workspaceComponentDefs,
   applyToScopes,
   onApplyByComponentField,
@@ -218,6 +225,22 @@ export function SspControlImplementationEditor({
                       onChange={(v) => patchRequirement(irIdx, (d) => (d.controlId = v))}
                     />
                   </Field>
+                  <Field label={t('resp_heading')} composite wide>
+                    <ResponsibleField
+                      testId="ir-responsible"
+                      form="roles"
+                      place="requirement"
+                      subject={irControl ? getControlLabel(irControl) : ir.controlId}
+                      metadata={metadata}
+                      value={ir.responsibleRoles}
+                      onChange={(change) => onResponsible({ kind: 'requirement', id: ir.uuid }, change)}
+                    />
+                  </Field>
+                  {irControl && suggestsImplemented(ir, irControl) && (
+                    <p role="note" data-testid="ir-suggest-implemented">
+                      <Icon name="tip" /> {t('resp_suggest_implemented')}
+                    </p>
+                  )}
                   <Field label={t('md_remarks_label')} composite wide>
                     <MarkupEditor
                       dataTestId="ir-remarks"

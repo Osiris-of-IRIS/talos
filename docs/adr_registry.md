@@ -103,6 +103,8 @@ the order decisions were made.
 | [ADR-0096](adr/ADR-0096-leaving-a-page.md) | Leaving a Page — Unsaved Input and the Keyboard Focus | Approved — amends ADR-0002, ADR-0049, ADR-0076 | ADR-0096 |
 | [ADR-0097](adr/ADR-0097-filter-by-bsi-attributes.md) | Tailoring by BSI's Attributes | Approved — amends ADR-0032, ADR-0035, ADR-0038, ADR-0078; §10–§12 (read pages, prerequisites, long lists) added in v0.53.0, §10a/§13 (SSP, excluded controls) in v0.54.0 | ADR-0097 |
 | [ADR-0098](adr/ADR-0098-figures-one-can-rely-on.md) | Figures One Can Rely On — What a System Has to Meet | Approved — amends ADR-0034, ADR-0035, ADR-0073, ADR-0076, ADR-0079 | ADR-0098 |
+| [ADR-0099](adr/ADR-0099-responsibilities.md) | Responsibilities — One Field, Assigned by Practice or Family | Approved — amends ADR-0026, ADR-0053, ADR-0058, ADR-0059, ADR-0063, ADR-0068 | ADR-0099 |
+| [ADR-0100](adr/ADR-0100-people-and-their-answers.md) | People — Telling Them Their Responsibilities, and Their Answers as Proposals | Approved — amends ADR-0004, ADR-0081, ADR-0092 | ADR-0100 |
 
 ## Notes
 

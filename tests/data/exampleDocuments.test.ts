@@ -33,7 +33,12 @@ import type { SystemSecurityPlan } from '@/models/ssp';
 import type { AssessmentPlan } from '@/models/assessmentPlan';
 import type { AssessmentResults } from '@/models/assessmentResults';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
-import type { OscalArtifactType } from '@/models/oscalBase';
+import type { OscalArtifact, OscalArtifactType } from '@/models/oscalBase';
+import { loadPeople } from '@/data/peopleStore';
+import { gapsOf, practicesOf, readDuties } from '@/data/responsibilityOverview';
+import { indexCatalogControls } from '@/data/catalogResolution';
+import { responsibilityRows } from '@/models/peopleParams';
+import { bootstrapValues } from '@/features/bootstrap/assignResponsibilities';
 import { getAllSspGroups } from '@/data/sspGroupRepository';
 import { getSspGroupIds } from '@/data/sspGroupMembership';
 import { buildExampleDocuments } from '../../tools/community-institute-example/build';
@@ -149,6 +154,38 @@ describe('references', () => {
   });
 });
 
+describe('responsibilities (ADR-0099, ADR-0100)', () => {
+  const workspace = () => ({ records: [...ssps, ...plans, ...results, ...poams] as StoredArtifact<OscalArtifact>[], index: buildWorkspaceIndex([catalog], profiles) });
+
+  it('brings people whom every document names by the same uuid, and no others', async () => {
+    const people = new Map((await loadPeople()).people.map((p) => [p.uuid, p.name]));
+    expect(people.size).toBe(7);
+    const named = [...ssps, ...results, ...poams].flatMap((r) => (r.artifact.metadata.parties ?? []).filter((p) => p.type === 'person' && p.name !== 'Community Institute Auckland, Informationssicherheit'));
+    expect(named.length).toBeGreaterThan(0);
+    for (const p of named) expect(people.get(p.uuid)).toBe(p.name);
+  });
+
+  it('says who does the tasks of the practices, and shows what is open', async () => {
+    const w = workspace();
+    const duties = readDuties(w);
+    const practices = Object.fromEntries(practicesOf(w, duties).map((p) => [p.key, [p.lead.map((d) => d.roleId), p.missing.length]]));
+    expect(practices).toEqual({
+      GC: [['information-system-security-officer'], 0], ASST: [['it-operations'], 0], PERS: [['hr'], 0], GEB: [[], 0],
+      SENS: [['information-system-security-officer', 'hr'], 0], BER: [['it-operations'], 0], REA: [[], 1],
+    });
+    const gaps = gapsOf(w, duties, await loadPeople());
+    expect(gaps.map((g) => [g.kind, g.document?.title ?? g.name])).toEqual([['responsibilities', 'ISMS'], ['role', 'Produktionsleitung']]);
+  });
+
+  it('is what the bootstrap assistant recognizes as its own', () => {
+    const rows = responsibilityRows([...indexCatalogControls(catalog.artifact).values()].filter((c, i, all) => all.indexOf(c) === i), new Map());
+    const isms = profiles.find((p) => p.artifact.metadata.title.includes('ISMS'))!;
+    expect(bootstrapValues(isms.artifact).size).toBe(6);
+    const berechtigung = rows.find((r) => r.key === 'BER')!.lead!.paramIds[0]!;
+    expect(bootstrapValues(isms.artifact).get(berechtigung)).toEqual({ values: ['IT-Betrieb'], roleIds: ['it-operations'] });
+  });
+});
+
 describe('management dashboard', () => {
   const required = (catalogs: StoredArtifact<Catalog>[]) => {
     const index = buildWorkspaceIndex(catalogs, profiles);
@@ -160,7 +197,7 @@ describe('management dashboard', () => {
     const isRequired = required(catalogs as StoredArtifact<Catalog>[]);
     const coverage = computeControlCoverage(ssps, (s, r) => isRequired(s, r.controlId));
     expect(coverage.workspaceTotals).toEqual({
-      unspecified: 0, planned: 9, alternative: 3, partial: 18, implemented: 65, 'not-applicable': 3,
+      unspecified: 0, planned: 10, alternative: 3, partial: 19, implemented: 70, 'not-applicable': 3,
     });
 
     const state = computeAssessmentState({ ssps, isRequired, results, plans, poams, months: 12, today: TODAY });
@@ -171,7 +208,7 @@ describe('management dashboard', () => {
     expect(row('Domänen-Controller')).toEqual([8, 4, 3, 2, 4, 1]);
     expect(row('Finanzbuchhaltung')).toEqual([8, 3, 2, 3, 3, 1]);
     expect(row(STAFF)).toEqual([7, 5, 2, 3, 5, 1]);
-    for (const [title, n] of [['ISMS', 18], ['Internes Netz', 14], ['Serverraum Bad Godesberg', 13]] as const)
+    for (const [title, n] of [['ISMS', 25], ['Internes Netz', 14], ['Serverraum Bad Godesberg', 13]] as const)
       expect(row(title)).toEqual([0, 0, 0, n, 0, 0]);
   });
 

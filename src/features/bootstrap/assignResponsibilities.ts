@@ -4,10 +4,11 @@
  * Decision IDs: ADR-0099, ADR-0053, ADR-0044.
  */
 import { nameUuid } from '@/models/nameUuid';
+import { omit } from '@/models/omit';
 import { findPerson, personToParty, type Directory } from '@/models/people';
 import type { Party } from '@/models/oscalBase';
 import type { Profile, ProfileSetParameter } from '@/models/profile';
-import { applyResponsible, changeResponsible, withoutUnusedParties, type Responsible } from '@/models/responsible';
+import { applyResponsible, changeResponsible, removeResponsible, withoutUnusedParties, type Responsible } from '@/models/responsible';
 import { ASSET_OWNER, withRole } from '@/models/roles';
 import type { SspImplementedRequirement, SystemSecurityPlan } from '@/models/ssp';
 import { getTalosProp, TALOS_PROP, withoutTalosProp, withTalosProp } from '@/models/talosProps';
@@ -54,8 +55,7 @@ export function assignInProfile(profile: Profile, plan: ResponsibilityPlan): { a
       else list.push(entry);
     }
   }
-  const { setParameters: _, ...others } = profile.modify ?? {};
-  const modify = { ...others, ...(list.length > 0 ? { setParameters: list } : {}) };
+  const modify = { ...omit(profile.modify ?? {}, 'setParameters'), ...(list.length > 0 ? { setParameters: list } : {}) };
   if (Object.keys(modify).length > 0) profile.modify = modify;
   else delete profile.modify;
   const used = new Set(plan.assignments.flatMap((a) => a.chosen));
@@ -80,15 +80,17 @@ async function partyFor(owner: string, people: Directory): Promise<Party> {
   return role ? { uuid, type: 'organization', name: role.title } : { uuid, type: 'person', name: owner.trim(), ...(owner.includes('@') ? { emailAddresses: [owner.trim()] } : {}) };
 }
 
-/** `ssp` with who answers for its asset in the inventory. Other roles there stay; without an owner in the list, the stored one too. */
+/** `ssp` with who answers for its asset in the inventory. Other roles there stay, and so does an owner somebody changed. */
 export async function withOwner(ssp: SystemSecurityPlan, owner: string | undefined, people: Directory, before?: SystemSecurityPlan): Promise<SystemSecurityPlan> {
   const [item] = ssp.systemImplementation.inventoryItems ?? [];
   if (!item) return ssp;
   const stored = before?.systemImplementation?.inventoryItems?.[0]?.responsibleParties;
   const next = structuredClone(ssp);
   if (stored) next.systemImplementation.inventoryItems![0]!.responsibleParties = structuredClone(stored);
-  if (!owner) return next;
-  const party = await partyFor(owner, people);
+  const entry = ownerOf(next);
+  if (entry && !isBootstrapRole(entry)) return next;
+  if (!owner && !entry) return next;
+  const party = owner && (await partyFor(owner, people));
   return applyResponsible(
     next,
     (d) => d.systemImplementation.inventoryItems![0]!.responsibleParties,
@@ -96,7 +98,11 @@ export async function withOwner(ssp: SystemSecurityPlan, owner: string | undefin
       if (list) d.systemImplementation.inventoryItems![0]!.responsibleParties = list as { roleId: string; partyUuids: string[] }[];
       else delete d.systemImplementation.inventoryItems![0]!.responsibleParties;
     },
-    (state) => changeResponsible(state, { id: ASSET_OWNER, title: people.roles.find((r) => r.id === ASSET_OWNER)?.title ?? OWNER_TITLE }, [party], 'parties'),
+    (state) => {
+      if (!party) return removeResponsible(state, ASSET_OWNER);
+      const changed = changeResponsible(state, { id: ASSET_OWNER, title: people.roles.find((r) => r.id === ASSET_OWNER)?.title ?? OWNER_TITLE }, [party], 'parties');
+      return { ...changed, list: changed.list.map((r) => (r.roleId === ASSET_OWNER ? marked(r) : r)) };
+    },
   );
 }
 
@@ -111,6 +117,7 @@ export function assignInSsp(ssp: SystemSecurityPlan, plan: ResponsibilityPlan, b
   // One control can ask for several things: only one of them makes somebody responsible.
   const planned = new Map(plan.assignments.filter((a) => a.roleIds.length > 0).map((a) => [a.controlId, a]));
   const asked = new Set(plan.asked.map((a) => a.controlId));
+  const cleared = new Set(plan.cleared);
   const hadBefore = new Set(before?.controlImplementation?.implementedRequirements.map((r) => r.controlId));
   const titles = new Map(plan.roles.map((r) => [r.id, r.title]));
   const formerParties: string[] = [];
@@ -123,14 +130,16 @@ export function assignInSsp(ssp: SystemSecurityPlan, plan: ResponsibilityPlan, b
     if (roles.length === 0 && hadBefore.has(controlId) && assigned.has(controlId)) continue;
     const own = plan.perAsset?.controlId === controlId ? plan.perAsset : undefined;
     const assignment = planned.get(controlId);
+    // The user of the assistant neither saw it nor took it out.
+    if (!assignment && !own && roles.length > 0 && !assigned.has(controlId) && !cleared.has(controlId)) continue;
     formerParties.push(...roles.flatMap((r) => r.partyUuids ?? []));
     if (roles.length > 0) delete requirement.responsibleRoles;
     if (own && roles.length > 0) setValue(requirement, own.paramId, undefined);
-    const list: Responsible[] = own && owner && ownerParty ? [{ roleId: ASSET_OWNER, partyUuids: [ownerParty.uuid] }] : (assignment?.roleIds ?? []).map((roleId) => ({ roleId }));
+    const list: Responsible[] = own?.open && owner && ownerParty ? [{ roleId: ASSET_OWNER, partyUuids: [ownerParty.uuid] }] : (assignment?.roleIds ?? []).map((roleId) => ({ roleId }));
     if (list.length === 0) continue;
     for (const { roleId } of list) next.metadata = withRole(next.metadata, { id: roleId, title: titles.get(roleId) ?? roleId });
     requirement.responsibleRoles = list.map(marked);
-    if (own && !requirement.setParameters?.some((s) => s.paramId === own.paramId)) setValue(requirement, own.paramId, ownerParty ? [ownerParty.name ?? ''] : assignment!.values);
+    if (own?.open && !requirement.setParameters?.some((s) => s.paramId === own.paramId)) setValue(requirement, own.paramId, ownerParty ? [ownerParty.name ?? ''] : assignment!.values);
   }
   return withoutUnusedParties(next, formerParties);
 }
