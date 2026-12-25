@@ -90,7 +90,11 @@ async function applyResults(all: ResultProposal[]): Promise<boolean> {
   let next =
     existing?.artifact ??
     createAssessmentResults({ plan, title: `${first.document.title} – ${first.reason}`, creator, versioning: documents.versioning, start: `${start}T00:00:00Z` });
-  for (const { control, after } of all) next = withResultRow(next, control.id, { ...after, methods: after.methods ?? [], tool: first.reason, evidenceHref: '', title: control.label });
+  for (const { control, after } of all) {
+    const { state, ...found } = after;
+    const outcome = state === 'not-checked' ? { state: 'not-assessed' as const, notChecked: after.evidence } : { state };
+    next = withResultRow(next, control.id, { ...found, ...outcome, methods: after.methods ?? [], tool: first.reason, evidenceHref: '', title: control.label });
+  }
   const note = `${all.length} results accepted, ${origin(first)}`;
   if (existing) await results().update(first.run, next, undefined, note);
   else await results().create({ uuid: first.run, type: 'assessmentResults', origin: 'user', artifact: { ...next, metadata: withRevision(next.metadata, note) } });

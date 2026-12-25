@@ -2211,5 +2211,19 @@
   "risk_treatment_mitigate": "reduce",
   "risk_treatment_avoid": "avoid",
   "risk_treatment_transfer": "transfer, for example to an insurance",
-  "risk_treatment_accept": "bear"
+  "risk_treatment_accept": "bear",
+  "ar_not_checked": "could not be checked",
+  "auto_methods": "Planned: {planned}. Used: {used}.",
+  "audit_open": "Audit automatically …",
+  "audit_heading": "Audit automatically",
+  "audit_intro": "Claude Code or Codex checks your system by this {@assessment_plan}. The results are proposals: you decide on each. What could not be checked is named with the reason.",
+  "audit_read_only": "The AI is told to only read on your system. TALOS cannot enforce that. So keep the permission prompts of Claude Code or Codex on, and read each command.",
+  "audit_not_connected": "TALOS is not connected yet.",
+  "audit_not_shared": "Programs may not read the system of this {@assessment_plan} yet.",
+  "audit_claude": "In Claude Code, enter:",
+  "audit_text": "For Codex and other programs: copy this instruction.",
+  "audit_text_label": "Instruction",
+  "audit_copy": "Copy the instruction",
+  "audit_copied": "Copied.",
+  "audit_copy_failed": "Copying is not allowed. Select the text and copy it yourself."
 }

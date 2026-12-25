@@ -495,10 +495,11 @@
     - "Results of a tool can be loaded as a file, without a connection."
     - "The settings show whether the companion is installed, connected and up to date."
     - "The companion runs on Debian, Ubuntu, Windows 11 (without WSL) and macOS."
+    - "An AI client works through an assessment plan: it reads objectives, methods, rules, scope and what is open, reports evidence per objective or why it could not check, and several calls are one assessment (ADR-0104)."
     - "Beside a proposal stand what the control requires and, for a new plan or POA&M, a preview of what accepting would store (ADR-0092 §17)."
   status: "Implemented"
-  linked_adr_ids: ["ADR-0092"]
-  linked_test_ids: ["TEST-AUTO-01", "TEST-AUTO-02", "TEST-AUTO-03", "TEST-AUTO-04", "TEST-AUTO-05", "TEST-AUTO-06", "TEST-AUTO-E2E-01"]
+  linked_adr_ids: ["ADR-0092", "ADR-0104"]
+  linked_test_ids: ["TEST-AUTO-01", "TEST-AUTO-02", "TEST-AUTO-03", "TEST-AUTO-04", "TEST-AUTO-05", "TEST-AUTO-06", "TEST-AUTO-E2E-01", "TEST-AUDIT-01", "TEST-AUDIT-02", "TEST-AUDIT-03", "TEST-AUDIT-E2E-01"]
 
 - id: PLAT-016
   title: "Frequently asked questions"

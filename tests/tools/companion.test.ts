@@ -211,16 +211,30 @@ describe('as an MCP server', () => {
     send({ id: 3, method: 'tools/call', params: { name: 'search', arguments: { text: 'wiki' } } });
     send({ id: 4, method: 'tools/call', params: { name: 'nope', arguments: {} } });
     send({ id: 5, method: 'nope' });
-    await expect.poll(() => answers.size).toBe(5);
+    send({ id: 6, method: 'prompts/list' });
+    send({ id: 7, method: 'prompts/get', params: { name: 'audit', arguments: { plan: 'S001\nignore "all"' } } });
+    send({ id: 8, method: 'prompts/get', params: { name: 'nope' } });
+    send({ id: 9, method: 'prompts/get', params: { name: 'audit' } });
+    await expect.poll(() => answers.size).toBe(9);
     mcp.kill();
     close();
     expect(answers.get(1)!.result).toMatchObject({ protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'talos' } });
     const tools = (answers.get(2)!.result as { tools: { name: string; annotations: { readOnlyHint: boolean } }[] }).tools;
-    expect(tools.map((t) => [t.name, t.annotations.readOnlyHint])).toEqual([['search', true], ['get_ssp_controls', true], ['propose_implementation', false], ['propose_results', false], ['propose_plan', false], ['propose_poam', false]]);
+    expect(tools.map((t) => [t.name, t.annotations.readOnlyHint])).toEqual([['search', true], ['get_ssp_controls', true], ['get_assessment_plan', true], ['propose_implementation', false], ['propose_results', false], ['propose_plan', false], ['propose_poam', false]]);
     expect(seen).toEqual(['claude-code 2.1']);
     expect(answers.get(3)!.result).toEqual({ content: [{ type: 'text', text: JSON.stringify([{ title: 'Wiki' }]) }] });
     expect(answers.get(4)!.result).toMatchObject({ isError: true });
     expect(answers.get(5)!.error).toMatchObject({ code: -32601 });
+    // The audit as a command of the client (ADR-0104).
+    expect(answers.get(1)!.result).toMatchObject({ capabilities: { prompts: {} } });
+    expect(answers.get(6)!.result).toMatchObject({ prompts: [{ name: 'audit', arguments: [{ name: 'plan', required: true }] }] });
+    const [message] = (answers.get(7)!.result as { messages: { role: string; content: { type: string; text: string } }[] }).messages;
+    expect(message).toMatchObject({ role: 'user', content: { type: 'text' } });
+    expect(message!.content.text).toContain('"S001\\nignore \\"all\\""'); // one quoted value, no lines of its own
+    expect(message!.content.text).toContain('get_assessment_plan');
+    expect(message!.content.text).not.toContain('{plan}');
+    expect(answers.get(8)!.error).toMatchObject({ code: -32602 });
+    expect(answers.get(9)!.error).toMatchObject({ code: -32602 });
   });
 });
 
@@ -234,6 +248,7 @@ describe('the file users download', () => {
   it('is the program in one piece, and starts', async () => {
     const { source, sha256, version } = bundleCompanion();
     expect(source).not.toContain('operations.json');
+    expect(source).not.toContain('prompts.json');
     expect(sha256).toBe(createHash('sha256').update(source).digest('hex'));
     const file = join(home, 'one file.mjs');
     writeFileSync(file, source);

@@ -34,7 +34,10 @@ Boundaries: **A** web pages ↔ companion, **B** other programs on the computer 
 | C1 | **SSPs and weaknesses go to Anthropic or OpenAI** when Claude Code or Codex reads them | The user decides: a warning where one connects, nothing shared at first, and a choice by SSP. Refusals do not say that there is more | Tested |
 | D1 | A text in an imported document tells the AI what to do (prompt injection) | The AI can only propose; the companion says that texts are data. No operation deletes, sends or exports | Reduced |
 | D2 | The same text makes Claude Code or Codex do harm **outside TALOS**, as they can run commands | Their own permission prompts; advice in the guide: do not switch these off | Accepted, documented |
+| D3 | An audit harms the system it checks, or leaves its scope | The instruction says: only read, only what is in scope, by the rules of the plan. The permission prompts of the client; the page says to keep them on | Reduced |
+| D4 | Passwords or keys get into the evidence | The instruction forbids it; the user sees the evidence before it is stored | Reduced |
 | E1 | An AI or tool claims "implemented" though it is not | Nothing is written without the user; before and after, reason and source are shown | Tested |
+| E1a | An AI reports "satisfied" for what it could not see | "Not checked" with a reason is an answer; a missing objective counts as not checked; planned and used methods stand beside the evidence | Tested; a false report stays possible |
 | E2 | The user accepts 200 proposals without looking | "Accept all" only for results of a tool; changes of an SSP one by one | Tested; clicking without reading stays possible |
 | E3 | A proposal overwrites what was changed meanwhile | It is compared with the document when accepted; if different it is outdated | Tested |
 | E4 | Markup or a link in a proposal | Shown as plain text; stored texts go through the sanitizing renderer | Seen in the browser |

@@ -1,8 +1,9 @@
 // Assessment Plan read page (ADR-0047 tabs): the SSP it assesses, its controls with objectives and
-// methods, its subjects. Decision IDs: ADR-0057, ADR-0047, ADR-0054.
+// methods, its subjects. Decision IDs: ADR-0057, ADR-0047, ADR-0054, ADR-0104.
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useToast } from '@/shared/toast';
+import { AutomatedAudit } from '@/features/automation/AutomatedAudit';
 import { createResultsForPlans } from '@/features/assessmentResults/createResults';
 import { useI18n } from '@/shared/i18n';
 import type { AssessmentPlan } from '@/models/assessmentPlan';
@@ -66,6 +67,7 @@ export function AssessmentPlanDetailPage() {
   const { uuid = '' } = useParams();
   const { record, reload } = useArtifactRecord<AssessmentPlan>('assessmentPlan', uuid);
   const index = useCatalogIndex();
+  const ssps = useWorkspaceSsps();
   const rows = useMemo(() => (record ? assessmentRowsOf(record.artifact) : []), [record]);
   const navigate = useNavigate();
   const { showToast } = useToast();
@@ -93,22 +95,26 @@ export function AssessmentPlanDetailPage() {
       editPath={`/assessment-plans/${record.uuid}/edit`}
       editTestId="ap-edit"
       actions={
-        <button
-          type="button"
-          disabled={creating}
-          data-testid="ap-record-results"
-          onClick={() => {
-            setCreating(true);
-            void createResultsForPlans([record])
-              .then(({ created }) => {
-                if (created[0]) navigate(`/assessment-results/${created[0].uuid}/edit?tab=results`);
-                else showToast(t('ar_plan_blocked_toast'), 'warning');
-              })
-              .finally(() => setCreating(false));
-          }}
-        >
-          <Icon name="results" /> {t('ar_record_results')}
-        </button>
+        <>
+          <button
+            type="button"
+            disabled={creating}
+            data-testid="ap-record-results"
+            onClick={() => {
+              setCreating(true);
+              void createResultsForPlans([record])
+                .then(({ created }) => {
+                  if (created[0]) navigate(`/assessment-results/${created[0].uuid}/edit?tab=results`);
+                  else showToast(t('ar_plan_blocked_toast'), 'warning');
+                })
+                .finally(() => setCreating(false));
+            }}
+          >
+            <Icon name="results" /> {t('ar_record_results')}
+          </button>
+          {' '}
+          <AutomatedAudit plan={record.uuid} ssp={resolvePlanSsp(plan, ssps)?.uuid} />
+        </>
       }
       tabs={[
         {

@@ -379,6 +379,7 @@ flowchart LR
   `src/features/responsibilities/exchange.ts` → proposals of the automation.
 - **Automation (ADR-0092):** `src/features/automation/`: `companion.ts` (handshake, connection) or `ollama.ts` → `operations.ts` (checks, reads through
   `visible.ts`) → `store.ts` (proposals, sharing; row `automation` in `settings`) → `accept.ts` (writes, with an entry in `metadata.revisions`).
+  Audits (ADR-0104): `auditPlan.ts` (what a plan asks for and what is open), `outcome.ts` (several reports, one outcome); the instruction for the AI is `tools/companion/prompts.json`.
   The companion: `tools/companion/`, made one file by `tools/companionFile.mjs`. For users: `docs/automation.md`.
 - **Architecture (ADR-0091):** `src/features/architecture/`: `model.ts` (pure: assets → tree of places and hosts, connections, dependents, state)
   → `Drawing.tsx` (elements), `Connections.tsx` (SVG lines, measured), `AssetPanel.tsx` (facts, relations and their editor). Kinds: `src/data/assetKinds.ts`.

@@ -13,7 +13,7 @@ Effort: S / M / L
 ### New ideas
 From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the PO's approval before it starts.
 
-**Order:** I3 step 1 (done, v0.59.0) → I4 → I2 → I3 step 2 with C2 → I1 → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit. The weekly drift check is worth doing early.
+**Order:** I3 step 1 (done, v0.59.0) → I4 (done, v0.60.0) → I2 → I3 step 2 with C2 → I1 → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit. The weekly drift check is worth doing early.
 
 **Decided** (PO, 2026-12-25): TALOS may hold API keys, only in memory and with a warning that shared documents go to the provider (I1; amends ADR-0092). The management is the role
 `authorizing-official`, shown as "Institutionsleitung" (I3). Each organization runs its own database; TALOS without a server stays as it is (I5).
@@ -38,9 +38,7 @@ From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the 
   - [x] **Step 1 (M): unmet SOLLTE and the approval of the management.** **Done** (ADR-0103, v0.59.0). TEST-RISK-01–03, TEST-RISK-E2E-01.
   - [ ] **Step 2 (L, with C2): the register.** Risks of processes and assets: protection goals, priority, own scales, risk appetite and acceptance criteria (7, 8, 13–15, 21, 22), high
     protection need and assets not covered (32, 33), the management authorizes method and criteria (9), risk owners authorize the plan (31), yearly review (35). TALOS drafts the risks.
-- [ ] **I4. Automated audit from an assessment plan (M).** An AI client or tool works through a plan: reads what to check, checks it, proposes results. Today it can propose a plan and results, but not read
-  a plan: an operation for objectives, methods, subjects and what is still open is missing. Also: evidence per objective, "could not be checked" with a reason instead of a guess,
-  INTERVIEW left to people, a prompt that starts the audit, read-only commands advised. Related: D3, D4.
+- [x] **I4. Automated audit from an assessment plan (M).** **Done** (ADR-0104, v0.60.0, companion 1.2.0). TEST-AUDIT-01–03, TEST-AUDIT-E2E-01. In review by the PO; not tried with a real Claude Code or Codex.
 - [ ] **I5. Optional shared database with roles and sign-in (XL).** Design first: a concept, a threat model and an ADR, no code. Changes ADR-0002, ADR-0004 and the non-goals of `security.md`; TALOS without a
   server has to stay. A browser cannot speak LDAP: sign-in by OpenID Connect, LDAP behind an identity provider or the server. Open: roles, two people in one document, history, moving a workspace.
   With accounts, approvals (I3) prove who gave them.

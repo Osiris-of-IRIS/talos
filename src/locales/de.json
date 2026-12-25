@@ -2211,5 +2211,19 @@
   "risk_treatment_mitigate": "verringern",
   "risk_treatment_avoid": "vermeiden",
   "risk_treatment_transfer": "übertragen, zum Beispiel an eine Versicherung",
-  "risk_treatment_accept": "tragen"
+  "risk_treatment_accept": "tragen",
+  "ar_not_checked": "konnte nicht geprüft werden",
+  "auto_methods": "Geplant: {planned}. Verwendet: {used}.",
+  "audit_open": "Automatisch prüfen …",
+  "audit_heading": "Automatisch prüfen",
+  "audit_intro": "Claude Code oder Codex prüft Ihr System nach diesem {@assessment_plan}. Die Ergebnisse sind Vorschläge: Sie entscheiden über jeden. Was nicht prüfbar war, nennt die KI mit Grund.",
+  "audit_read_only": "Die KI soll auf Ihrem System nur lesen. TALOS kann das nicht erzwingen. Lassen Sie deshalb die Rückfragen von Claude Code oder Codex eingeschaltet, und lesen Sie jeden Befehl.",
+  "audit_not_connected": "TALOS ist noch nicht verbunden.",
+  "audit_not_shared": "Programme dürfen das System dieses {@assessment_plan}s noch nicht lesen.",
+  "audit_claude": "In Claude Code geben Sie ein:",
+  "audit_text": "Für Codex und andere Programme: Kopieren Sie diesen Auftrag. Er ist auf Englisch, die Antwort kommt in Ihrer Sprache.",
+  "audit_text_label": "Auftrag",
+  "audit_copy": "Auftrag kopieren",
+  "audit_copied": "Kopiert.",
+  "audit_copy_failed": "Das Kopieren ist nicht erlaubt. Markieren Sie den Text und kopieren Sie ihn selbst."
 }

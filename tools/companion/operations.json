@@ -26,6 +26,22 @@
     }
   },
   {
+    "name": "get_assessment_plan",
+    "write": false,
+    "description": "An assessment plan to work through: its rules, what is in scope, and per control the objectives to determine, the methods, what is required and what the SSP claims. With open: true only the controls without a result or proposal. Read this before you audit a system; report with propose_results.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "plan": { "type": "string", "maxLength": 100, "description": "Uuid of the assessment plan, or the asset id whose SSP it assesses." },
+        "open": { "type": "boolean", "description": "Only what is still to check." },
+        "offset": { "type": "integer", "minimum": 0, "maximum": 10000, "description": "Leave out so many. Not needed when you report after each call with open: true." },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 100, "description": "20 if you do not say." }
+      },
+      "required": ["plan"]
+    }
+  },
+  {
     "name": "propose_implementation",
     "write": true,
     "description": "Propose new implementation statuses or descriptions for controls of an SSP. Nothing is changed: the user of TALOS sees each proposal and accepts or rejects it. Say in the description only what you have observed on the system.",
@@ -58,13 +74,14 @@
   {
     "name": "propose_results",
     "write": true,
-    "description": "Propose assessment results for controls of an assessment plan: satisfied or not, with evidence. Nothing is changed: the user of TALOS sees each proposal and accepts or rejects it. For scanners and for an assessment you did.",
+    "description": "Propose assessment results for controls of an assessment plan: satisfied, not satisfied, or not checked with the reason. Nothing is changed: the user of TALOS sees each proposal and accepts or rejects it. For scanners and for an assessment you did.",
     "inputSchema": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "plan": { "type": "string", "maxLength": 100, "description": "Uuid of the assessment plan, or the asset id whose SSP it assesses." },
         "tool": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Who assessed: name and version of the tool or agent." },
+        "assessment": { "type": "string", "maxLength": 100, "description": "To continue: the `assessment` of an earlier answer. Then everything becomes one assessment; a new report on a control replaces an open one." },
         "results": {
           "type": "array",
           "minItems": 1,
@@ -74,8 +91,9 @@
             "additionalProperties": false,
             "properties": {
               "control": { "type": "string", "maxLength": 100, "description": "Label or id of the control." },
-              "state": { "type": "string", "enum": ["satisfied", "not-satisfied"] },
-              "evidence": { "type": "string", "minLength": 1, "maxLength": 10000 },
+              "objective": { "type": "string", "maxLength": 300, "description": "Id of the objective, as get_assessment_plan names it. If you name one, report all of the control. Leave it out for the control as a whole." },
+              "state": { "type": "string", "enum": ["satisfied", "not-satisfied", "not-checked"], "description": "not-checked: you could not find out. Never guess." },
+              "evidence": { "type": "string", "minLength": 1, "maxLength": 10000, "description": "What you looked at and what it showed; for not-checked the reason." },
               "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
               "method": { "type": "string", "enum": ["EXAMINE", "INTERVIEW", "TEST"], "description": "How you found it out: read documents or settings, asked people, or tested. Leave it out if you do not know." }
             },

@@ -1,5 +1,5 @@
 // The results table: per control its objective, outcome, evidence, method and date (ADR-0058). Read-only on
-// the detail page; with `onRecord` it is the results' table editor (PO Q10). Decision IDs: ADR-0058, ADR-0016, ADR-0079.
+// the detail page; with `onRecord` it is the results' table editor (PO Q10). Decision IDs: ADR-0058, ADR-0016, ADR-0079, ADR-0104.
 import { useState } from 'react';
 import { useI18n } from '@/shared/i18n';
 import { MarkupView } from '@/shared/MarkupView';
@@ -93,6 +93,11 @@ export function ResultsTable({ rows, index, onRecord }: Props) {
                 )}
               </StackCell>
               <StackCell label={t('ar_col_evidence')}>
+                {r.notChecked !== undefined && (
+                  <div data-testid="ar-not-checked">
+                    <Icon name="warning" /> {t('ar_not_checked')}: <MarkupView value={r.notChecked} label={t('ar_not_checked')} />
+                  </div>
+                )}
                 {onRecord ? (
                   <>
                     <textarea

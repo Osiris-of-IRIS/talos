@@ -1,0 +1,69 @@
+// The way from an assessment plan to an audit by Claude Code or Codex (ADR-0104): what is missing for it, what to watch, and what to enter
+// there. TALOS starts nothing itself. Decision IDs: ADR-0104, ADR-0092.
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Field } from '@/shared/form/Field';
+import { useI18n } from '@/shared/i18n';
+import { Icon } from '@/shared/icon/Icon';
+import { Modal } from '@/shared/Modal';
+import { auditPrompt, claudeCommand } from './auditPrompt';
+import { useAutomation } from './store';
+
+function Instructions({ plan, ssp }: { plan: string; ssp: string | undefined }) {
+  const { t } = useI18n();
+  const { connected, sharing } = useAutomation();
+  const [copied, setCopied] = useState<'yes' | 'no' | null>(null);
+  const shared = sharing.all || (ssp !== undefined && sharing.ssps.includes(ssp));
+  const prompt = auditPrompt(plan);
+  // Without a secure context a browser has no clipboard.
+  const copy = () => Promise.resolve(navigator.clipboard?.writeText(prompt) ?? Promise.reject(new Error('No clipboard'))).then(() => setCopied('yes'), () => setCopied('no'));
+  return (
+    <div data-testid="audit-instructions">
+      <p>{t('audit_intro')}</p>
+      {!connected && (
+        <p role="note" data-testid="audit-not-connected">
+          <Icon name="warning" /> {t('audit_not_connected')} <Link to="/settings?tab=automation&section=connect">{t('auto_tab_connect')}</Link>
+        </p>
+      )}
+      {!shared && (
+        <p role="note" data-testid="audit-not-shared">
+          <Icon name="warning" /> {t('audit_not_shared')} <Link to="/settings?tab=automation&section=sharing">{t('auto_shared_change')}</Link>
+        </p>
+      )}
+      <p>
+        <Icon name="warning" /> {t('audit_read_only')}
+      </p>
+      <p>{t('auto_cloud_warning')}</p>
+      <p>
+        {t('audit_claude')}
+        <br />
+        <code data-testid="audit-command">{claudeCommand(plan)}</code>
+      </p>
+      <p>{t('audit_text')}</p>
+      <Field label={t('audit_text_label')} wide>
+        <textarea readOnly rows={8} value={prompt} data-testid="audit-prompt" />
+      </Field>
+      <p>
+        <button type="button" onClick={() => void copy()} data-testid="audit-copy">
+          {t('audit_copy')}
+        </button>{' '}
+        {copied && <span role="status">{t(copied === 'yes' ? 'audit_copied' : 'audit_copy_failed')}</span>}
+      </p>
+    </div>
+  );
+}
+
+export function AutomatedAudit(props: { plan: string; ssp: string | undefined }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} data-testid="audit-open">
+        <Icon name="automation" /> {t('audit_open')}
+      </button>
+      <Modal open={open} onClose={() => setOpen(false)} title={t('audit_heading')}>
+        <Instructions {...props} />
+      </Modal>
+    </>
+  );
+}

@@ -2039,6 +2039,42 @@ suites:
     feature: AUTO-001
     adr_refs: [ADR-0001, ADR-0092]
 
+  - id: TEST-AUDIT-01
+    title: "Audit results: outcome of several reports, what could not be checked keeps its reason, an observation per objective, schema-valid"
+    file: tests/data/auditResults.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0104, ADR-0058]
+
+  - id: TEST-AUDIT-02
+    title: "Automated audit: reading a plan (rules, scope, objectives, what is open), reports per objective, one assessment over several calls, only what is shared"
+    file: tests/features/automation/audit.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0104, ADR-0092]
+
+  - id: TEST-AUDIT-03
+    title: "From a plan to an audit: what is missing, instruction to copy; planned and used methods; the reason in the results"
+    file: tests/features/automation/auditPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0104]
+
+  - id: TEST-AUDIT-E2E-01
+    title: "E2E: an MCP client reads the plan and reports in two calls; accepted as one assessment"
+    file: tests/e2e/automation.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0104]
+
   - id: TEST-AUTO-E2E-01
     title: "E2E: downloaded companion, connect, share, propose, accept, history; a question to Ollama"
     file: tests/e2e/automation.spec.ts
