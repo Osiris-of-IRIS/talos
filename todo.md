@@ -10,6 +10,39 @@ Effort: S / M / L
 
 ## High Priority
 
+### New ideas
+From the PO, 2026-12-25. Not planned yet: each needs answers of the PO before it starts; the order is open.
+
+- [ ] **I1. AI chat in TALOS (L).** Chat beside the documents, with the sharing, operations and proposals of ADR-0092. Starts from the Ollama chat in the settings (`ollama.ts`):
+  one conversation, one adapter per provider. What works where (checked 2026-12-25):
+
+  | The user has | Way | State |
+  | --- | --- | --- |
+  | Ollama | Page → Ollama | Works today, in the settings only |
+  | Key of Anthropic | Page → API; it answers browsers (CORS preflight seen) | Needs a new decision: ADR-0092 excludes keys in the browser; one more address in the CSP |
+  | Key of OpenRouter | The same; sign-in by OAuth PKCE instead of pasting a key | The same decision; CORS not checked |
+  | Claude subscription | Chat in Claude Code, proposals in TALOS (companion) | Works today. Anthropic forbids other apps to offer its login or to use a plan for their users; whether the companion may start Claude Code for a chat has to be asked |
+  | ChatGPT subscription | Chat in Codex (companion) | Codex not tried yet. "Sign in with ChatGPT" is said to be open to local and open-source apps, hosted ones have to apply: check at OpenAI |
+
+  Only a program on the computer (companion with Claude Code or Codex) can check how a system is really set up; a chat in the page knows only the documents, and should say so.
+- [ ] **I2. Excel round trip for implementations (M–L).** The security officer saves a simple list (control, what is required, status, description, note) for an admin or a department and
+  loads it back; changes become proposals. A second format of the exchange of ADR-0100, also for people who are not in the list. Locked columns, choice list for the status, hidden ids; refuse
+  what does not fit, show what changed in TALOS meanwhile. Files are untrusted: limits on size and unpacking, formulas never run or written. Needs a library: check `write-excel-file` and
+  `read-excel-file` (MIT, maintained, use `fflate` like TALOS) first; `xlsx` and `exceljs` on npm are not maintained.
+- [ ] **I3. Risk management by BSI 300-1 annex 3 (L).** Review against its 35 minimum criteria (v1.0, 2026-10-20), result as a table in an ADR. Overlaps with C1 to C3. First comparison:
+  - **There:** an accepted risk has a person, reason and end (28, 29); never for a MUSS (4.1.2); threats per control (basis for 17).
+  - **Partly:** owner (16), treatment and measures (23–25): only for actions of the POA&M, not for risks.
+  - **Missing, approval:** the management authorizes residual risks (30), risks above the acceptance criteria (27), and method, roles, criteria and risk appetite (9). Today any person can accept.
+    Risk owners authorize the plan of measures (31).
+  - **Missing, SOLLTE:** tell "not yet met" (reason needed; the management approves the remaining risk, 2.11) from "will not be met" (risk analysis with the threats of the control, 17, 34).
+  - **Missing, register:** id, object, protection goals, likelihood, impact, level, priority (11, 14, 15, 18–22), yearly review (35), analysis for high protection need and assets not covered (32, 33).
+- [ ] **I4. Automated audit from an assessment plan (M).** An AI client or tool works through a plan: reads what to check, checks it, proposes results. Today it can propose a plan and results, but not read
+  a plan: an operation for objectives, methods, subjects and what is still open is missing. Also: evidence per objective, "could not be checked" with a reason instead of a guess,
+  INTERVIEW left to people, a prompt that starts the audit, read-only commands advised. Related: D3, D4.
+- [ ] **I5. Optional shared database with roles and sign-in (XL).** Design first: a concept, a threat model and an ADR, no code. Changes ADR-0002, ADR-0004 and the non-goals of `security.md`; TALOS without a
+  server has to stay. A browser cannot speak LDAP: sign-in by OpenID Connect, LDAP behind an identity provider or the server. Open: who runs it, roles, two people in one document, history, moving a workspace.
+  With accounts, approvals (I3) prove who gave them.
+
 ### Framework review: BSI-Standard 300-1, NIST SP 800-53, ISO/IEC 27001
 Done 2026-12-24 by three experts who built and audited an ISMS in the app; list and answers accepted the same day (PO). Order: A → R → B → C → D.
 Focus: automate the management process; one solution for all three frameworks.
