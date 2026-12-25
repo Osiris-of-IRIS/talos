@@ -15,7 +15,7 @@ import { _resetDbForTests, type StoredArtifact } from '@/data/db';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { _resetComplianceForTests } from '@/data/complianceCheck';
 import { createAssessmentResults, withResultRow } from '@/data/assessmentResultsGeneration';
-import { poamRowsOf } from '@/data/poamGeneration';
+import { poamRowsOf } from '@/data/poamRows';
 import { useAssessmentResultsStore } from '@/features/assessmentResults/store';
 import { usePoamsStore } from '@/features/poams/store';
 import { AssessmentResultsDetailPage } from '@/features/assessmentResults/AssessmentResultsDetailPage';

@@ -3,7 +3,7 @@
 import { useCallback } from 'react';
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
 import { resolveControl } from '@/data/catalogResolution';
-import { controlFacts, type ControlFacts } from '@/data/poamGeneration';
+import { controlFacts, type ControlFacts } from '@/data/poamOrder';
 
 export function usePoamFacts(): {
   factsOf: (controlId: string) => ControlFacts | undefined;

@@ -9,7 +9,8 @@
 import { describe, it, expect } from 'vitest';
 import { computeAssessmentState, monthsBefore } from '@/features/dashboard/assessmentState';
 import { createAssessmentResults, withResultRow } from '@/data/assessmentResultsGeneration';
-import { createPoam, withPoamRow } from '@/data/poamGeneration';
+import { createPoam } from '@/data/poamGeneration';
+import { withPoamRow } from '@/data/poamRows';
 import { withEditedRow } from '@/data/assessmentPlanGeneration';
 import { ensureArtifactResource } from '@/models/backMatter';
 import { OSCAL_AUTHORING_VERSION } from '@/models/oscalBase';

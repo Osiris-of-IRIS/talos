@@ -14,7 +14,7 @@ import { applyResponsible, withoutUnusedParties, type Responsible, type Responsi
 import { ASSESSOR } from '@/models/roles';
 import type { SspImplementedRequirement, SystemSecurityPlan } from '@/models/ssp';
 import { withAssessors } from './assessmentResultsGeneration';
-import { poamTaskOf, poamItemKey } from './poamGeneration';
+import { poamTaskOf, poamItemKey } from './poamRows';
 
 export const SUBJECT_KINDS = ['system', 'requirement', 'by-component', 'component', 'asset', 'task', 'poam-item', 'assessment'] as const;
 export type SubjectKind = (typeof SUBJECT_KINDS)[number];

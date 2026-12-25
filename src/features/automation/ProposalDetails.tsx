@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { assessmentRowsOf } from '@/data/assessmentPlanGeneration';
 import { resolvePlanSsp } from '@/data/assessmentTags';
-import { poamRowsOf } from '@/data/poamGeneration';
+import { poamRowsOf } from '@/data/poamRows';
 import { requirementStateResolver } from '@/data/requirementState';
 import { loadWorkspaceIndex } from '@/data/workspaceIndex';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';

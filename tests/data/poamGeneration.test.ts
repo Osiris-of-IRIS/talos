@@ -7,14 +7,9 @@
  * Covers TEST-POAM-01.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import {
-  createPoam,
-  orderPoamEntries,
-  poamRowsOf,
-  withPoamRow,
-  withPoamRowPatch,
-  type ControlFacts,
-} from '@/data/poamGeneration';
+import { createPoam } from '@/data/poamGeneration';
+import { orderPoamEntries, type ControlFacts } from '@/data/poamOrder';
+import { poamRowsOf, withPoamRow, withPoamRowPatch } from '@/data/poamRows';
 import { createAssessmentResults, withResultRow } from '@/data/assessmentResultsGeneration';
 import { checkArtifactCompliance, _resetComplianceForTests } from '@/data/complianceCheck';
 import { getDocumentKeywords, withDocumentKeywords } from '@/models/documentProps';

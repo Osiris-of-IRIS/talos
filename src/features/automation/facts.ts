@@ -1,6 +1,6 @@
 // Effort and order of controls for a POA&M, outside a page. Decision IDs: ADR-0059, ADR-0092.
 import { resolveControl, type CatalogIndex } from '@/data/catalogResolution';
-import { controlFacts, type ControlFacts } from '@/data/poamGeneration';
+import { controlFacts, type ControlFacts } from '@/data/poamOrder';
 
 export const controlFactsOf =
   (index: CatalogIndex) =>

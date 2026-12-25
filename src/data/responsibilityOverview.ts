@@ -17,7 +17,7 @@ import type { Catalog } from '@/models/catalog';
 import { ArtifactRepository } from './artifactRepository';
 import type { CatalogIndex } from './catalogResolution';
 import type { StoredArtifact } from './db';
-import { poamRowsOf } from './poamGeneration';
+import { poamRowsOf } from './poamRows';
 import { listOf, placesOf, type Place, type ResponsibleSubject } from './responsiblePlaces';
 import { sspRequirements, type SspRequirements } from './sspRequirements';
 import { loadWorkspaceIndex } from './workspaceIndex';

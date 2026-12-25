@@ -4,7 +4,8 @@
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { gateRecord } from '@/data/complianceCheck';
 import { loadUserSettings } from '@/data/userSettingsStore';
-import { createPoam, type ControlFacts } from '@/data/poamGeneration';
+import { createPoam } from '@/data/poamGeneration';
+import { type ControlFacts } from '@/data/poamOrder';
 import { resultsPlan } from '@/data/assessmentResultsGeneration';
 import { resolvePlanSsp } from '@/data/assessmentTags';
 import { logger } from '@/shared/logger';

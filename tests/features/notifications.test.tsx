@@ -10,7 +10,7 @@ import { _resetDbForTests } from '@/data/db';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { claimNotifications } from '@/data/notificationLog';
 import { checkRelease, isNewerRelease } from '@/data/releaseCheck';
-import { overdueItems } from '@/data/poamGeneration';
+import { overdueItems } from '@/data/poamRows';
 import { checkNow } from '@/features/notifications/watch';
 import { NotificationSettings } from '@/features/notifications/NotificationSettings';
 import { UpdateNotice } from '@/app/UpdateNotice';

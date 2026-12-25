@@ -23,7 +23,7 @@ import { latestFindings } from '@/data/latestFindings';
 import { resultsBySsp, sspOfPoam } from '@/data/assessedSsp';
 import type { SspRequirements } from '@/data/sspRequirements';
 import { controlStatus } from '@/models/implementationStatus';
-import { poamSummary } from '@/data/poamGeneration';
+import { poamSummary } from '@/data/poamRows';
 
 export const ASSESSMENT_BUCKETS = ['satisfied', 'not-satisfied', 'outdated', 'never'] as const;
 export type AssessmentBucket = (typeof ASSESSMENT_BUCKETS)[number];

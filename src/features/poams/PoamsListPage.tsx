@@ -3,7 +3,7 @@
 import { Link } from 'react-router-dom';
 import { sspOfPoam } from '@/data/assessedSsp';
 import type { StoredArtifact } from '@/data/db';
-import { poamSummary } from '@/data/poamGeneration';
+import { poamSummary } from '@/data/poamRows';
 import { ArtifactListPage } from '@/features/shared/artifactList/ArtifactListPage';
 import { useSspFilter } from '@/features/shared/assessment/useSspFilter';
 import type { PlanOfActionAndMilestones } from '@/models/poam';

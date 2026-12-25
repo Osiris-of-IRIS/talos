@@ -1,6 +1,6 @@
 // "3 open · 1 overdue · 2 closed" (ADR-0059). Decision IDs: ADR-0059, ADR-0011.
 import { useI18n } from '@/shared/i18n';
-import type { PoamSummary } from '@/data/poamGeneration';
+import type { PoamSummary } from '@/data/poamRows';
 import { Icon } from '@/shared/icon/Icon';
 
 export function PoamSummaryLine({ summary }: { summary: PoamSummary }) {

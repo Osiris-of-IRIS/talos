@@ -8,7 +8,7 @@ import { ControlRef } from '@/features/shared/ControlRef';
 import { StackableTable, StackCell, StackRow } from '@/features/shared/StackableTable';
 import { resolveControl, type CatalogIndex } from '@/data/catalogResolution';
 import { getReadableId } from '@/models/readableId';
-import { OWNER_ROLE_ID, type PoamRow, type PoamRowEdit } from '@/data/poamGeneration';
+import { OWNER_ROLE_ID, type PoamRow, type PoamRowEdit } from '@/data/poamRows';
 import type { Metadata } from '@/models/oscalBase';
 import { findPerson, personToParty } from '@/models/people';
 import { documentRoles, rolesFor } from '@/models/roles';
