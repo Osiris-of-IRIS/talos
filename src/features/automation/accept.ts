@@ -105,9 +105,11 @@ async function applyPlan(p: DocumentProposal): Promise<boolean> {
 }
 
 async function applyPoam(p: DocumentProposal): Promise<boolean> {
-  const poam = await poamOf(p);
-  if (!poam) return false;
-  await poams().create({ uuid: poam.uuid, type: 'planOfActionAndMilestones', origin: 'user', artifact: { ...poam, metadata: withRevision(poam.metadata, `POA&M ${origin(p)}`) } });
+  const draft = await poamOf(p);
+  if (!draft) return false;
+  const { poam, changes } = draft;
+  if (changes) await poams().update(poam.uuid, poam, undefined, `Change ${origin(p)}\n\n${changes}`);
+  else await poams().create({ uuid: poam.uuid, type: 'planOfActionAndMilestones', origin: 'user', artifact: { ...poam, metadata: withRevision(poam.metadata, `POA&M ${origin(p)}`) } });
   return true;
 }
 

@@ -145,11 +145,12 @@ whole run from the plans list) and fill in, per control, the outcome (satisfied 
 assessed), the evidence, an optional link and the date. Lists and pages show the counts. Only
 OSCAL-compliant plans get results. Details: ADR-0058.
 
-**POA&M** (`#/poams`): on assessment results choose **Create POA&M** (or create them for a whole run
-from the results list): one item per control whose latest finding is not satisfied. Items are in order of work: a
-control that another one requires comes first, then by BSI effort (0 first, then 1–5, then none).
-Set the owner, due date and status per item; lists show open, overdue and closed counts. Details:
-ADR-0059.
+**POA&M** (`#/poams`): a system has one. On assessment results choose **Create POA&M** (or create them for a whole run
+from the results list): one item per control whose latest finding is not satisfied. After the next audit choose **Update
+actions**: TALOS proposes what to close, to open again and to add, also for gaps the SSP names itself. Items are in order of
+work: a control that another one requires comes first, then by BSI effort (0 first, then 1–5, then none). Set the owner, due
+date and status per item. Closing needs proof; a risk is accepted by a person, with a reason and an end. Details: ADR-0059,
+ADR-0101.
 
 The **Dashboard** opens with a ring of all SSPs: how much of each is implemented, and its open and overdue POA&M items as
 marks on the rim. With more than 24 SSPs it shows SSP groups; click one to open it. The ring can be saved as a PNG (ADR-0076).

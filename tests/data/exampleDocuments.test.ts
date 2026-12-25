@@ -129,7 +129,7 @@ describe('references', () => {
 
   it('results → plan → SSP and POA&M → results', () => {
     for (const ar of results) expect(resolvePlanSsp(resultsPlan(ar.artifact, plans)!.artifact, ssps)).toBeDefined();
-    for (const p of poams) expect(poamResults(p.artifact, results)).toBeDefined();
+    for (const p of poams) expect(poamResults(p.artifact, results)).toHaveLength(1);
   });
 
   it('the Passwortrichtlinie is open until it is imported from the BSI library, then up to date', async () => {

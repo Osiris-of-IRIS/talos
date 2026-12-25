@@ -1,6 +1,6 @@
 // POA&M read page (ADR-0047 tabs): its SSP and source results, the items in order.
-// Decision IDs: ADR-0059, ADR-0047.
-import { useMemo } from 'react';
+// Decision IDs: ADR-0059, ADR-0047, ADR-0101.
+import { Fragment, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useI18n } from '@/shared/i18n';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
@@ -24,7 +24,7 @@ export function PoamSourceView({ poam }: { poam: PlanOfActionAndMilestones }) {
   const ssps = useWorkspaceSsps();
   const results = useWorkspaceArtifacts<AssessmentResults>('assessmentResults');
   const ssp = sspOfPoam(poam, ssps);
-  const source = poamResults(poam, results);
+  const sources = poamResults(poam, results);
   return (
     <div data-testid="poam-source">
       <p>
@@ -37,11 +37,13 @@ export function PoamSourceView({ poam }: { poam: PlanOfActionAndMilestones }) {
       </p>
       <p>
         {t('poam_results_label')}{' '}
-        {source ? (
-          <Link to={`/assessment-results/${source.uuid}`}><Icon name="results" /> {source.artifact.metadata.title}</Link>
-        ) : (
-          <span>{t('poam_results_none')}</span>
-        )}
+        {sources.length === 0 && <span>{t('poam_results_none')}</span>}
+        {sources.map((source, i) => (
+          <Fragment key={source.uuid}>
+            {i > 0 && ', '}
+            <Link to={`/assessment-results/${source.uuid}`}><Icon name="results" /> {source.artifact.metadata.title}</Link>
+          </Fragment>
+        ))}
       </p>
     </div>
   );
@@ -55,6 +57,7 @@ export function PoamDetailPage() {
     uuid,
   );
   const index = useCatalogIndex();
+  const ssps = useWorkspaceSsps();
   const { factsOf } = usePoamFacts();
   const rows = useMemo(
     () => (record ? poamRowsOf(record.artifact, factsOf) : []),
@@ -71,6 +74,7 @@ export function PoamDetailPage() {
       />
     );
   }
+  const ssp = sspOfPoam(record.artifact, ssps);
   return (
     <ArtifactPage
       type="planOfActionAndMilestones"
@@ -81,6 +85,13 @@ export function PoamDetailPage() {
       listLabel={t('landing_feature_poams')}
       editPath={`/poams/${record.uuid}/edit`}
       editTestId="poam-edit"
+      actions={
+        ssp && (
+          <Link to={`/ssps/${ssp.uuid}/actions`} data-testid="poam-update-actions">
+            <Icon name="poam" /> {t('actions_heading')}
+          </Link>
+        )
+      }
       banner={<PoamSummaryLine summary={poamSummary(record.artifact)} />}
       tabs={[
         {

@@ -68,6 +68,8 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
   that uses a document as an input stores what it references (`tests/data/referencedDocument.ts`).
 - **The latest finding per control** comes from `latestFindings` (`src/data/latestFindings.ts`), with the documents in the order
   `inOrderMade`; did a control fail its last audit: `failedControls` (`src/data/assessedSsp.ts`). Days: `src/models/day.ts` `[ADR-0060 §3]`.
+- **Actions** `[ADR-0101]`: close an item or accept its risk only with `poamDecisions.ts`; ask `itemState`, never the status, whether it is open.
+  What an audit changes comes from `actionChanges` (`src/data/poamUpkeep.ts`).
 - **What an SSP has to meet** (required, additional, missing, status) only through `sspRequirements` (`src/data/sspRequirements.ts`)
   `[ADR-0098]`. A new figure asks it; it never counts the requirements of the SSP by itself.
 - All entity pickers use the shared entity-search `[ADR-0013]`.

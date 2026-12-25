@@ -1,0 +1,18 @@
+/* The page of a system's actions (ADR-0101). Tokens only. */
+.action-list {
+  padding: 0;
+  list-style: none;
+}
+
+.action-list > li {
+  margin: 0.4rem 0;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.action-list > li > label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+}

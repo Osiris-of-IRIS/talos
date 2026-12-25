@@ -456,6 +456,11 @@ export function SspDetailPage() {
       listLabel={t('landing_feature_ssps')}
       editPath={`/ssps/${record.uuid}/edit`}
       editTestId="ssp-edit"
+      actions={
+        <Link to={`/ssps/${record.uuid}/actions`} data-testid="ssp-update-actions">
+          <Icon name="poam" /> {t('actions_heading')}
+        </Link>
+      }
       summary={<SspStatePanel state={state} />}
       banner={<MissingLibraryCatalogs ssp={ssp} refreshKey={refreshKey} onImported={changed} />}
       tabs={[

@@ -1,18 +1,15 @@
 // Assessment Results list: outcome counts, and POA&Ms for a whole run. Results are created from a plan (its page, or a
 // whole run on the plans list). Decision IDs: ADR-0077, ADR-0058, ADR-0057, ADR-0059, ADR-0079.
 import { Link, useNavigate } from 'react-router-dom';
-import { ArtifactRepository } from '@/data/artifactRepository';
 import { resultSummary } from '@/data/assessmentResultsGeneration';
 import { sspOfResults } from '@/data/assessedSsp';
 import type { StoredArtifact } from '@/data/db';
-import { poamResults } from '@/data/poamGeneration';
 import { useCreatePoams } from '@/features/poams/useCreatePoams';
 import { ArtifactListPage } from '@/features/shared/artifactList/ArtifactListPage';
 import { useSspFilter } from '@/features/shared/assessment/useSspFilter';
 import type { AssessmentPlan } from '@/models/assessmentPlan';
 import type { AssessmentResults } from '@/models/assessmentResults';
 import type { SystemSecurityPlan } from '@/models/ssp';
-import type { PlanOfActionAndMilestones } from '@/models/poam';
 import { useI18n } from '@/shared/i18n';
 import { ProgressBar } from '@/shared/ProgressBar';
 import { percentOf } from '@/shared/ring/geometry';
@@ -28,14 +25,9 @@ export function AssessmentResultsListPage() {
   const filter = useSspFilter(sspOf);
   const navigate = useNavigate();
   const { create, creating } = useCreatePoams();
-  // "Create POA&Ms for this run" (ADR-0059 §1): one per results document of the run that has none yet.
+  // "Create POA&Ms for this run" (ADR-0059 §1): for each system of the run that has none yet.
   async function createRunPoams(run: StoredArtifact<AssessmentResults>[]) {
-    const existing = await ArtifactRepository.forType<PlanOfActionAndMilestones>(
-      'planOfActionAndMilestones',
-    ).getAll();
-    const done = new Set(existing.map((p) => poamResults(p.artifact, run)?.uuid));
-    const todo = run.filter((r) => !done.has(r.uuid));
-    const { created } = await create(todo, run.length - todo.length);
+    const { created } = await create(run);
     if (created.length > 0) navigate('/poams');
   }
 

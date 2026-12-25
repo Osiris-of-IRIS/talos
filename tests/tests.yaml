@@ -3292,3 +3292,39 @@ suites:
     status: implemented
     feature: IMPL-004
     adr_refs: [ADR-0001, ADR-0099, ADR-0100]
+
+  - id: TEST-ACT-01
+    title: "Decisions about an action: closed with proof, risk accepted until a day, never for a MUSS; open and overdue again after its end; schema-valid"
+    file: tests/data/poamDecisions.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASMT-003
+    adr_refs: [ADR-0001, ADR-0101, ADR-0059]
+
+  - id: TEST-ACT-02
+    title: "What audits and SSP ask of the actions: close, open again, add, known gaps; only news counts; 1,000 controls < 1 s"
+    file: tests/data/poamUpkeep.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASMT-003
+    adr_refs: [ADR-0001, ADR-0101, ADR-0060, ADR-0098]
+
+  - id: TEST-ACT-03
+    title: "Pages: update actions, one POA&M per system, blocked results, waiting systems; dialogs to close and to accept"
+    file: tests/features/actions.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: ASMT-003
+    adr_refs: [ADR-0001, ADR-0101, ADR-0040]
+
+  - id: TEST-ACT-E2E-01
+    title: "E2E: failed audit, accepted risk, passed audit closes the action; width of a phone"
+    file: tests/e2e/actions.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: ASMT-003
+    adr_refs: [ADR-0001, ADR-0101]

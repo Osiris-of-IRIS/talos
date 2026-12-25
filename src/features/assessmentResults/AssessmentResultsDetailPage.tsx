@@ -1,5 +1,5 @@
 // Assessment Results read page (ADR-0047 tabs): the plan it records, the results table with the
-// outcome counts. Decision IDs: ADR-0058, ADR-0047.
+// outcome counts. Decision IDs: ADR-0058, ADR-0047, ADR-0101.
 import { useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useCreatePoams } from '@/features/poams/useCreatePoams';
@@ -11,6 +11,9 @@ import { EmptyTab } from '@/features/shared/artifactPage/ArtifactTabs';
 import { useArtifactRecord } from '@/features/shared/artifactPage/useArtifactRecord';
 import { useWorkspaceArtifacts } from '@/features/shared/useWorkspaceArtifacts';
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
+import { sspOfPoam, sspOfResults } from '@/data/assessedSsp';
+import { useWorkspaceSsps } from '@/features/shared/useWorkspaceSsps';
+import type { PlanOfActionAndMilestones } from '@/models/poam';
 import { resultRowsOf, resultSummary, resultsPlan } from '@/data/assessmentResultsGeneration';
 import { Icon } from '@/shared/icon/Icon';
 import { ResultsTable } from './ResultsTable';
@@ -53,6 +56,9 @@ export function AssessmentResultsDetailPage() {
   const rows = useMemo(() => (record ? resultRowsOf(record.artifact) : []), [record]);
   const navigate = useNavigate();
   const { create, creating } = useCreatePoams();
+  const ssps = useWorkspaceSsps();
+  const plans = useWorkspaceArtifacts<AssessmentPlan>('assessmentPlan');
+  const poams = useWorkspaceArtifacts<PlanOfActionAndMilestones>('planOfActionAndMilestones');
   if (record === undefined) return <p>{t('common_loading')}</p>;
   if (record === null) {
     return (
@@ -64,6 +70,9 @@ export function AssessmentResultsDetailPage() {
       />
     );
   }
+  const ssp = sspOfResults(record.artifact, plans, ssps);
+  // A system keeps one POA&M: later results change it (ADR-0101 §1).
+  const hasPoam = ssp && poams.some((p) => sspOfPoam(p.artifact, ssps)?.uuid === ssp.uuid);
   return (
     <ArtifactPage
       type="assessmentResults"
@@ -75,6 +84,11 @@ export function AssessmentResultsDetailPage() {
       editPath={`/assessment-results/${record.uuid}/edit`}
       editTestId="ar-edit"
       actions={
+        hasPoam ? (
+        <Link to={`/ssps/${ssp.uuid}/actions`} data-testid="ar-update-actions">
+          <Icon name="poam" /> {t('actions_heading')}
+        </Link>
+        ) : (
         <button
           type="button"
           disabled={creating}
@@ -87,6 +101,7 @@ export function AssessmentResultsDetailPage() {
         >
           <Icon name="poam" /> {t('poam_create')}
         </button>
+        )
       }
       banner={<ResultSummaryLine summary={resultSummary(record.artifact)} />}
       tabs={[

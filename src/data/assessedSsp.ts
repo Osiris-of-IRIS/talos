@@ -29,6 +29,16 @@ export function resultsBySsp(
   return documents;
 }
 
+/** The POA&Ms of each SSP, by its uuid, in the order they were made: new actions go into the last one (ADR-0101 §1). */
+export function poamsBySsp(poams: readonly StoredArtifact<PlanOfActionAndMilestones>[], ssps: Ssps): Map<string, StoredArtifact<PlanOfActionAndMilestones>[]> {
+  const documents = new Map<string, StoredArtifact<PlanOfActionAndMilestones>[]>();
+  for (const record of inOrderMade(poams)) {
+    const ssp = sspOfPoam(record.artifact, ssps);
+    if (ssp) documents.set(ssp.uuid, [...(documents.get(ssp.uuid) ?? []), record]);
+  }
+  return documents;
+}
+
 /** Did the latest audit of this control find it not satisfied? However long ago: until the next audit it stands. */
 export type FailedControls = (sspUuid: string, controlId: string) => boolean;
 

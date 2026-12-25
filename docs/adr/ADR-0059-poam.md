@@ -1,7 +1,7 @@
 # ADR-0059: POA&M — One per Results Document, Items in Order of Work, Owner as Responsible Role
 
 - **Status:** Approved
-  — amended by ADR-0099 (§3: the owner has a role)
+  — amended by ADR-0099 (§3: the owner has a role) and ADR-0101 (§1: one POA&M per SSP that follows the audits; §3: closing and accepting)
 - **Date:** 2026-12-21
 - **Deciders:** Product owner (2026-12-20 plan approval for #11c: "one item per failed finding, with
   owner, due date and status; sorted by effort and prerequisites"; Q4 "effort 0 first"), engineering

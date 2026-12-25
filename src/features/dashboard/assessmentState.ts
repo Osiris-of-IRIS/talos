@@ -22,6 +22,7 @@ import { percentOf } from '@/shared/ring/geometry';
 import { latestFindings } from '@/data/latestFindings';
 import { resultsBySsp, sspOfPoam } from '@/data/assessedSsp';
 import type { SspRequirements } from '@/data/sspRequirements';
+import { monthsBefore } from '@/models/day';
 import { controlStatus } from '@/models/implementationStatus';
 import { poamSummary } from '@/data/poamRows';
 
@@ -60,17 +61,6 @@ export interface AssessmentStateParams {
   months: number;
   /** `YYYY-MM-DD`. */
   today: string;
-}
-
-/** `today` minus `months` calendar months, the day clamped to the target month's length. */
-export function monthsBefore(today: string, months: number): string {
-  const [y, m, d] = today.split('-').map(Number) as [number, number, number];
-  const total = y * 12 + (m - 1) - months;
-  const year = Math.floor(total / 12);
-  const month = total - year * 12; // 0-based
-  const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${year}-${pad(month + 1)}-${pad(Math.min(d, days))}`;
 }
 
 const empty = (): Counts => ({ satisfied: 0, 'not-satisfied': 0, outdated: 0, never: 0 });

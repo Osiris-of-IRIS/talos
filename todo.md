@@ -26,8 +26,8 @@ Focus: automate the management process; one solution for all three frameworks.
 - [ ] **Merge people who are in the list twice (S).** Happens after loading another environment, where the same person has another uuid (ADR-0100 §1).
 
 **B. Automation:**
-- [ ] **B1. Close the loop on actions (M).** Propose closing a POA&M item after a passed audit, reopen instead of a second item, ask for proof when closing, actions from known gaps without an audit.
-- [ ] **B2. Accept risks (S–M).** Who, why, until when (R1); not overdue meanwhile. For BSI never for MUSS (300-1, 4.1.2).
+- [x] **B1. Close the loop on actions (M).** **Done** (ADR-0101, v0.57.0): one POA&M per system; TALOS proposes to close, open again and add. TEST-ACT-02/03.
+- [x] **B2. Accept risks (S–M).** **Done** (ADR-0101 §5, v0.57.0). TEST-ACT-01, TEST-ACT-03.
 - [ ] **B3. Evidence (S–M).** Auditor or tool as `origins`, the methods really used (amends ADR-0058 §2), a warning if the auditor implements the control as well (PERS.2.3.3).
 - [ ] **B4. Answer once (M).** Fill SSPs from component-definitions; "Apply to…" creates missing links after the preview (PO, amends ADR-0037 §5).
 - [ ] **B5. Check after the bootstrap (S–M).** Name categories no asset has, and their controls.
@@ -101,7 +101,7 @@ first, then a new approval (Claude Code and Codex through a local companion, Oll
   - [ ] **Remove the `unresolvedReferences` store (S).** The profile and component-definition editors write it, nothing reads it; open references are derived from the documents (ADR-0064 §2). Amends ADR-0014.
   - [x] **One German wording for the assessment layer (S).** **Done** (ADR-0083, v0.40.0): Prüfplan, Prüfergebnisse, Prüfung.
   - [ ] **Searchable keyword filter in the library (S).** Add a search field to its dropdown once BSI adds more keywords (11 today, 10 of them from one document).
-  - [ ] **Owner action: report to BSI (S).** References in component-definitions that name no published file (`attachment:` links, old file names, internal URLs) and outdated property names (`Keywords`, `norm`, `product`). Mappings (added 2026-12-22): the source catalogs (ISO 27001 Annex A, IT-Grundschutz 2023) are not where the files point to; the ISO file has two provenance fields OSCAL does not know (`qa-reviewed`, `qa-note`); Kernel targets use old ids; `PERF.1.1.1`, `PERF.6.1.3`, `GC.10.1` (ISO 5.7, 5.37) and `VRB.1.2` name controls that no longer exist. Added 2026-12-24: BES.1.4, DET.4.13.1 and REA.2.5 are "erhöht" with SOLLTE, all others KANN.
+  - [ ] **Owner action: report to BSI (S).** References in component-definitions that name no published file (`attachment:` links, old file names, internal URLs) and outdated property names (`Keywords`, `norm`, `product`). Mappings (added 2026-12-22): the source catalogs (ISO 27001 Annex A, IT-Grundschutz 2023) are not where the files point to; the ISO file has two provenance fields OSCAL does not know (`qa-reviewed`, `qa-note`); Kernel targets use old ids; `PERF.1.1.1`, `PERF.6.1.3`, `GC.10.1` (ISO 5.7, 5.37) and `VRB.1.2` name controls that no longer exist. Added 2026-12-24: BES.1.4, DET.4.13.1 and REA.2.5 are "erhöht" with SOLLTE, all others KANN. Added 2026-12-25: RISK.1.10 refers to RBT.8.1, and the catalog has no practice RBT.
 - [x] **Localization sweep (S–M).** **Done** (ADR-0095, v0.50.0), with a guard. TEST-MSG-01/02.
 - [x] **Keep SSP titles on a bootstrap re-run (S).** **Done** (ADR-0053 §3a, v0.55.0).
 - [x] **"App update available" (S)** (ADR-0004 amendment, v0.27.0): notice when another tab still runs an older release.

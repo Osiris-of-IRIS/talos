@@ -32,6 +32,8 @@ interface Props<T extends OscalArtifact> {
   heading: string;
   empty: string;
   hint?: ReactNode;
+  /** What needs attention, above the hint: a block of its own. */
+  notice?: ReactNode;
   /** Links before the upload button. */
   actions?: ReactNode;
   uploadLabel?: string;
@@ -45,7 +47,7 @@ interface Props<T extends OscalArtifact> {
 }
 
 export function ArtifactListPage<T extends OscalArtifact>(props: Props<T>) {
-  const { useStore, type, name, path, heading, empty, hint, actions, uploadLabel, runActions, filter, bulkActions, row } = props;
+  const { useStore, type, name, path, heading, empty, hint, notice, actions, uploadLabel, runActions, filter, bulkActions, row } = props;
   const { t } = useI18n();
   // Read through a ref so a re-created `t` never re-fires the import-warning toast effect.
   const tRef = useRef(t);
@@ -113,6 +115,7 @@ export function ArtifactListPage<T extends OscalArtifact>(props: Props<T>) {
       <h1 tabIndex={-1}>
         <Icon name={DOCUMENT_ICON[type]} /> {heading}
       </h1>
+      {notice}
       {hint && <p>{hint}</p>}
       <div className="artifact-list-actions">
         {actions}

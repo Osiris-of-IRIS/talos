@@ -1,8 +1,8 @@
 /**
  * OSCAL Plan of Action and Milestones model (the subset TALOS authors and edits; everything else
- * round-trips through the generic codec). TALOS writes one POA&M per assessment-results document:
- * one item per not-satisfied finding, each with one risk (status, due date = `deadline`) whose planned
- * remediation names the owner (a task's responsible role). Decision IDs: ADR-0003, ADR-0059.
+ * round-trips through the generic codec). TALOS keeps one POA&M per SSP (ADR-0101):
+ * one item per action, each with one risk (status, due date = `deadline`) whose planned
+ * remediation names the owner (a task's responsible role). Decision IDs: ADR-0003, ADR-0059, ADR-0101.
  */
 import type { OscalArtifact, Prop, Link, MarkupLine, MarkupMultiline } from './oscalBase';
 import type { Finding, Observation } from './assessmentResults';
@@ -43,6 +43,20 @@ export interface RiskResponse {
   remarks?: MarkupMultiline;
 }
 
+/** An entry in the history of a risk. TALOS writes one per decision: closed, accepted, open again (ADR-0101). */
+export interface RiskLogEntry {
+  uuid: string;
+  title?: MarkupLine;
+  description?: MarkupMultiline;
+  start: string;
+  /** Of an acceptance: the last day it holds. */
+  end?: string;
+  links?: Link[];
+  loggedBy?: { partyUuid: string; roleId?: string }[];
+  statusChange?: RiskStatus | string;
+  [key: string]: unknown;
+}
+
 export interface Risk {
   uuid: string;
   title: MarkupLine;
@@ -53,6 +67,7 @@ export interface Risk {
   status: RiskStatus | string;
   deadline?: string;
   remediations?: RiskResponse[];
+  riskLog?: { entries: RiskLogEntry[] };
   relatedObservations?: { observationUuid: string }[];
   [key: string]: unknown;
 }

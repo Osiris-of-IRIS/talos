@@ -114,7 +114,7 @@ function describePoam(poam: PlanOfActionAndMilestones): Describe {
   const rows = new Map(poamRowsOf(poam, () => undefined).map((r) => [r.key, r]));
   return ({ subject, name }) => {
     const row = rows.get(subject.id!);
-    return row && row.status !== 'closed' ? { title: name, ...(row.due ? { due: row.due } : {}) } : undefined;
+    return row && row.state !== 'closed' ? { title: name, ...(row.due ? { due: row.due } : {}) } : undefined;
   };
 }
 
@@ -239,7 +239,7 @@ export function gapsOf(workspace: Workspace, duties: readonly Duty[], directory:
         return [...gap('responsibilities', open.length), ...gap('system', ssp.systemCharacteristics?.responsibleParties?.length ? 0 : 1)];
       }
       case 'planOfActionAndMilestones':
-        return gap('poam', poamRowsOf(record.artifact as PlanOfActionAndMilestones, () => undefined).filter((r) => r.status !== 'closed' && !r.owner && !r.ownerRole).length);
+        return gap('poam', poamRowsOf(record.artifact as PlanOfActionAndMilestones, () => undefined).filter((r) => r.state !== 'closed' && !r.owner && !r.ownerRole).length);
       case 'assessmentResults':
         return gap('assessment', placesOf(record.type, record.artifact).filter((p) => listOf(p).length === 0).length);
       default:

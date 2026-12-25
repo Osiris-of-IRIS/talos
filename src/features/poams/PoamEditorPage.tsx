@@ -114,6 +114,7 @@ export function PoamEditorPage() {
                   onEdit={(controlId, edit) =>
                     setDraft((d) => (d ? withPoamRowPatch(d, controlId, edit) : d))
                   }
+                  onDecide={(change) => setDraft((d) => (d ? change(d) : d))}
                 />
               </>
             ),

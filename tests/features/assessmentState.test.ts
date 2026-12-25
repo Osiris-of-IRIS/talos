@@ -7,7 +7,8 @@
  * Covers TEST-DASH-03.
  */
 import { describe, it, expect } from 'vitest';
-import { computeAssessmentState, monthsBefore } from '@/features/dashboard/assessmentState';
+import { computeAssessmentState } from '@/features/dashboard/assessmentState';
+import { monthsBefore } from '@/models/day';
 import { createAssessmentResults, withResultRow } from '@/data/assessmentResultsGeneration';
 import { createPoam } from '@/data/poamGeneration';
 import { withPoamRow } from '@/data/poamRows';
@@ -62,6 +63,7 @@ describe('Assessment State (TEST-DASH-03)', () => {
     expect(monthsBefore('2027-03-31', 1)).toBe('2027-02-28');
     expect(monthsBefore('2028-03-31', 1)).toBe('2028-02-29');
     expect(monthsBefore('2027-01-15', 3)).toBe('2026-10-15');
+    expect(monthsBefore('2028-02-29', -12)).toBe('2029-02-28');
   });
 
   it('two audits on one day: the one made later counts, however the store returns them (ADR-0060 §1)', () => {
