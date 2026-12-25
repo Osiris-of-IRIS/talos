@@ -53,6 +53,7 @@ const AssessmentResultsEditorPage = page(() => import('@/features/assessmentResu
 const PoamsListPage = page(() => import('@/features/poams/PoamsListPage'), 'PoamsListPage');
 const PoamDetailPage = page(() => import('@/features/poams/PoamDetailPage'), 'PoamDetailPage');
 const PoamEditorPage = page(() => import('@/features/poams/PoamEditorPage'), 'PoamEditorPage');
+const ActionsPage = page(() => import('@/features/poams/ActionsPage'), 'ActionsPage');
 const MappingsListPage = page(() => import('@/features/mappings/MappingsListPage'), 'MappingsListPage');
 const MappingDetailPage = page(() => import('@/features/mappings/MappingDetailPage'), 'MappingDetailPage');
 const StarchartPage = page(() => import('@/features/starchart/StarchartPage'), 'StarchartPage');
@@ -105,6 +106,7 @@ function Shell() {
                 <Route path="/ssps/new" element={<SspEditorPage />} />
                 <Route path="/ssps/:uuid" element={<SspDetailPage />} />
                 <Route path="/ssps/:uuid/edit" element={<SspEditorPage />} />
+                <Route path="/ssps/:uuid/actions" element={<ActionsPage />} />
                 <Route path="/ssp-groups" element={<SspGroupsPage />} />
                 <Route path="/catalogs" element={<CatalogsListPage />} />
                 <Route path="/catalogs/:uuid" element={<CatalogDetailPage />} />

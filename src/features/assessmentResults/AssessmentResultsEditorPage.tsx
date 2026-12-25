@@ -23,6 +23,7 @@ import { Icon } from '@/shared/icon/Icon';
 import { useToast } from '@/shared/toast';
 import { isFutureDay } from '@/models/day';
 import { Field } from '@/shared/form/Field';
+import { AssessorConflicts } from './AssessorConflicts';
 import { ResultsTable } from './ResultsTable';
 import { ResultSummaryLine } from './ResultSummaryLine';
 import { ImportApView } from './AssessmentResultsDetailPage';
@@ -102,6 +103,7 @@ export function AssessmentResultsEditorPage() {
       </p>
       <h1><Icon name="edit" /> {t('ar_edit_heading')}</h1>
       <DraftOpenReferences record={record} draft={draft} setDraft={setDraft} />
+      <AssessorConflicts results={draft} index={index} />
       <ArtifactTabs
         type="assessmentResults"
         metadata={() => <MetadataEditor artifact={draft} onChange={setDraft} />}

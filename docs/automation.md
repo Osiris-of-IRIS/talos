@@ -77,9 +77,9 @@ curl http://127.0.0.1:4747/operations/propose_results -H "Authorization: Bearer 
 | `search` | Documents and assets by words |
 | `get_ssp_controls` | Controls of an SSP: what is required, status, description |
 | `propose_implementation` | Status or description of controls |
-| `propose_results` | Results for a plan, in the format above |
+| `propose_results` | Results for a plan, in the format above; `method` says how: `EXAMINE`, `INTERVIEW` or `TEST` |
 | `propose_plan` | An assessment plan for an SSP |
-| `propose_poam` | A POA&M for the controls that failed |
+| `propose_poam` | Actions for the controls that failed: a new POA&M, or changes of the one the system has |
 
 An answer is `{ "result": … }` or `{ "error": "…" }`: 401 wrong key, 422 TALOS refused it and says why, 429 too many wrong keys,
 503 no TALOS connected, 504 no answer.

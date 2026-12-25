@@ -1,7 +1,7 @@
 # ADR-0058: Assessment Results — One per Plan, Outcome per Control as Observation and Finding
 
 - **Status:** Approved
-  — amended by ADR-0099 (`origins` name who assessed)
+  — amended by ADR-0099 (`origins` name who assessed); §2a and §2b added 2026-12-25
 - **Date:** 2026-12-20
 - **Deciders:** Product owner (2026-12-20, ticket #11b: plan approval "generated from a plan; a table
   to record outcome, evidence and date per control"), engineering (mechanics, marked)
@@ -37,6 +37,15 @@ status = the outcome, linked to the observation). Both carry the TALOS prop `ass
 control id), which ties them to the row. "Not assessed" removes both. An outcome without a date gets
 today's.
 
+### 2a. How it was found out (added 2026-12-25, v0.58.0, PO)
+The methods of the observation are those **really used**: the planned ones at first, changeable per row. A program says its method, else `UNKNOWN`; it stands as the
+**origin** (`tool`, a component of the result) of what it found. *(engineering)* Editing a row keeps what the table does not show: further observations and evidence,
+remarks, and the origin of a program. Before, a document from elsewhere lost them.
+
+### 2b. Assessing one's own work (added 2026-12-25, PO)
+The page names people who assessed controls they implement (role at the control, at its implementation or at the component). A hint only: PERS.2.3.3 says SOLLTE.
+*(engineering)* The same uuid or the same name; a role without a person counts for everybody who has it.
+
 ### 3. Lists and counts *(engineering)*
 The results list and read page show "n satisfied · n not satisfied · n not assessed"
 (`resultSummary`), the input for the dashboard tile (#11d). Both assessment lists share the run filter
@@ -52,4 +61,4 @@ copy); one evidence link per control (more can be added as back-matter or links 
 ## Tests
 TEST-AR-01 (creation, rows, observation + finding, summary, schema validity), TEST-AR-02 (pages:
 record from a plan, gate G10, run recording without duplicates, editor, list), TEST-AR-03 (E2E),
-TEST-SCHEMA-01/02 (schema vendoring, golden fixtures).
+TEST-EVID-01 (methods, tool, own work), TEST-SCHEMA-01/02 (schema vendoring, golden fixtures).

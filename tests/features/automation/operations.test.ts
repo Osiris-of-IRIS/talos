@@ -13,6 +13,7 @@ import { OPERATIONS, runOperation } from '@/features/automation/operations';
 import { accept } from '@/features/automation/accept';
 import { refreshAutomation, reject, setSharing, useAutomation } from '@/features/automation/store';
 import type { AssessmentResults } from '@/models/assessmentResults';
+import type { StoredArtifact } from '@/data/db';
 import type { AssessmentPlan } from '@/models/assessmentPlan';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
 import type { SystemSecurityPlan } from '@/models/ssp';
@@ -122,14 +123,14 @@ it('asks which component is meant when several describe the control', async () =
 it('proposed results become results of the plan', async () => {
   const { controls }: { controls: { id: string }[] } = await run('get_ssp_controls', { ssp: 'S001' });
   const control = controls[0]!.id;
-  await run('propose_results', { plan: 'S001', tool: 'openscap 1.4', results: [{ control, state: 'not-satisfied', evidence: 'Port 445 is open', date: '2026-12-05' }] });
+  await run('propose_results', { plan: 'S001', tool: 'openscap 1.4', results: [{ control, state: 'not-satisfied', evidence: 'Port 445 is open', date: '2026-12-05', method: 'TEST' }] });
   const old = await ArtifactRepository.forType<AssessmentResults>('assessmentResults').getAll();
   await accept([proposals()[0]!.id]);
   const now = await ArtifactRepository.forType<AssessmentResults>('assessmentResults').getAll();
   expect(now).toHaveLength(old.length + 1); // a new assessment; what was assessed before stays as it was
   expect(now).toEqual(expect.arrayContaining(old));
   const rows = (await ArtifactRepository.forType<AssessmentResults>('assessmentResults').getAll()).flatMap((r) => resultRowsOf(r.artifact));
-  expect(rows.find((r) => r.controlId === control && r.date === '2026-12-05')).toMatchObject({ state: 'not-satisfied', evidence: 'Port 445 is open' });
+  expect(rows.find((r) => r.controlId === control && r.date === '2026-12-05')).toMatchObject({ state: 'not-satisfied', evidence: 'Port 445 is open', used: ['TEST'], tool: 'openscap 1.4' });
 });
 
 it('all results of one call are accepted at once, as one assessment by the user, which says where it comes from', async () => {
@@ -140,20 +141,33 @@ it('all results of one call are accepted at once, as one assessment by the user,
   const made = (await ArtifactRepository.forType<AssessmentResults>('assessmentResults').getAll()).filter((r) => r.artifact.metadata.title.includes('openscap'));
   expect(made).toHaveLength(1);
   expect(resultRowsOf(made[0]!.artifact).filter((r) => r.date === '2026-12-05')).toHaveLength(18);
+  // A tool that does not say how it assessed: nobody knows.
+  expect(resultRowsOf(made[0]!.artifact).find((r) => r.date === '2026-12-05')!.used).toEqual(['UNKNOWN']);
   expect(made[0]!.artifact.metadata.revisions).toHaveLength(1);
   expect(made[0]!.artifact.metadata.revisions![0]!.remarks).toMatch(/18 .*openscap 1\.4/);
   expect((await checkRecordCompliance(made[0]!)).status).toBe('compliant');
 
-  // And from there to a POA&M.
-  const before = await ArtifactRepository.forType<PlanOfActionAndMilestones>('planOfActionAndMilestones').getAll();
+  // And from there to actions: in the POA&M the system has (ADR-0101 §1), which gets no second item for a control.
+  const poams = ArtifactRepository.forType<PlanOfActionAndMilestones>('planOfActionAndMilestones');
+  const before = await poams.getAll();
+  const failed = (p: StoredArtifact<PlanOfActionAndMilestones>) => p.artifact.poamItems.filter((i) => JSON.stringify(i.props).includes(controls[0]!.id));
+  expect(before.flatMap(failed)).toEqual([]);
   await run('propose_poam', { results: made[0]!.uuid, reason: 'One control failed' });
-  const now = () => ArtifactRepository.forType<PlanOfActionAndMilestones>('planOfActionAndMilestones').getAll();
-  expect(await now()).toHaveLength(before.length);
+  expect(await poams.getAll()).toEqual(before);
   await accept([proposals().at(-1)!.id]);
-  const poam = (await now()).find((p) => !before.some((b) => b.uuid === p.uuid))!;
-  expect(poam.artifact.poamItems).toHaveLength(1);
-  expect(poam.artifact.metadata.revisions![0]!.remarks).toMatch(/proposed by test: One control failed/);
-  expect((await checkRecordCompliance(poam)).status).toBe('compliant');
+  const after = await poams.getAll();
+  expect(after).toHaveLength(before.length);
+  const [poam] = after.filter((p) => failed(p).length === 1);
+  expect(poam!.artifact.metadata.revisions![0]!.remarks).toMatch(/proposed by test: One control failed[^]*added/);
+  expect((await checkRecordCompliance(poam!)).status).toBe('compliant');
+
+  // Without one it becomes a new document.
+  for (const p of after) await poams.delete(p.uuid);
+  await run('propose_poam', { results: made[0]!.uuid, reason: 'Again' });
+  await accept([proposals().at(-1)!.id]);
+  const [created] = await poams.getAll();
+  expect(created!.artifact.poamItems).toHaveLength(1);
+  expect(created!.artifact.metadata.revisions![0]!.remarks).toMatch(/proposed by test: Again/);
 });
 
 it('a proposed plan is written when it is accepted; one without failed controls gets no POA&M', async () => {

@@ -11,7 +11,7 @@ import type { TargetObjectCategory } from '@/models/targetObjectCategory';
 import type { Catalog } from '@/models/catalog';
 import type { Profile } from '@/models/profile';
 import type { StoredArtifact } from '@/data/db';
-import { buildCategoryIndex } from '@/data/targetObjectHierarchy';
+import { buildCategoryIndex, type UncoveredCategory } from '@/data/targetObjectHierarchy';
 import { resolveProfileControlIds } from '@/data/profileImportResolution';
 import { assetCorrelationKey } from './bootstrapProvenance';
 import {
@@ -46,6 +46,8 @@ export interface GenerateResult {
   /** Baseline profiles to create or update before the SSPs (BSI-style only, ADR-0053 §1). */
   profiles: BootstrapProfilePlan[];
   warnings: AppMessage[];
+  /** BSI-style only: categories no asset has, with their controls (ADR-0102 §3). */
+  uncovered?: UncoveredCategory[];
 }
 
 export function generateNist(params: GenerateNistParams): GenerateResult {

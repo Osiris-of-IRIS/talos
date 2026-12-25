@@ -22,6 +22,9 @@ export const MESSAGE_CODES = [
   'answer-file-newer',
   // Results of a tool
   'result-date',
+  // Actions
+  'action-no-proof',
+  'risk-acceptance-incomplete',
   // Assets
   'asset-id-twice',
   'asset-type-twice',

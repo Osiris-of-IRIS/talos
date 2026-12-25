@@ -11,6 +11,7 @@ import type { Part } from '@/models/control';
 import { ASSESSMENT_METHODS, objectiveProse } from '@/models/assessmentObjectives';
 import { methodEntries, withMethod, withMethodText, withObjectiveText, type MethodEntry } from '@/models/assessmentParts';
 import { Icon } from '@/shared/icon/Icon';
+import { useMethodLabel } from './useMethodLabel';
 
 interface FieldProps {
   controlId: string;
@@ -35,11 +36,20 @@ export function AssessmentObjectiveField({ controlId, name, parts, onChange }: F
   );
 }
 
-/** Methods TALOS has a name for are translated, others shown as written. */
-function useMethodLabel() {
+/** How something was really found out; a method TALOS does not know stays (ADR-0058 §2a). */
+export function MethodsUsed({ name, used, onChange }: { name: string; used: readonly string[]; onChange: (methods: string[]) => void }) {
   const { t } = useI18n();
-  return (method: string) =>
-    (ASSESSMENT_METHODS as readonly string[]).includes(method) ? t(`ap_method_${method.toLowerCase()}`) : method;
+  const label = useMethodLabel();
+  const known = used.filter((m) => m !== 'UNKNOWN');
+  return (
+    <fieldset className="ap-methods" data-testid="ar-methods" aria-label={t('ar_methods_aria', { control: name })}>
+      {[...new Set([...ASSESSMENT_METHODS, ...known])].map((method) => (
+        <label key={method}>
+          <input type="checkbox" checked={known.includes(method)} onChange={() => onChange(known.includes(method) ? known.filter((m) => m !== method) : [...known, method])} /> {label(method)}
+        </label>
+      ))}
+    </fieldset>
+  );
 }
 
 export function AssessmentMethodsField({ controlId, name, parts, onChange }: FieldProps) {

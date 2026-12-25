@@ -6,7 +6,7 @@
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { setAvailableRelease } from '@/data/availableRelease';
 import { claimNotifications } from '@/data/notificationLog';
-import { overdueItems } from '@/data/poamGeneration';
+import { overdueItems } from '@/data/poamRows';
 import { checkRelease } from '@/data/releaseCheck';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
 import type { NotificationSettings } from '@/models/userSettings';

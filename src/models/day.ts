@@ -15,3 +15,14 @@ export function latestToday(now = new Date()): string {
 }
 
 export const isFutureDay = (day: string, now = new Date()): boolean => day > latestToday(now);
+
+/** `today` minus `months` calendar months, the day clamped to the target month's length; a negative number goes forward. */
+export function monthsBefore(today: string, months: number): string {
+  const [y, m, d] = today.split('-').map(Number) as [number, number, number];
+  const total = y * 12 + (m - 1) - months;
+  const year = Math.floor(total / 12);
+  const month = total - year * 12; // 0-based
+  const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${year}-${pad(month + 1)}-${pad(Math.min(d, days))}`;
+}

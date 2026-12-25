@@ -190,6 +190,22 @@ describe('generateBsi', () => {
     expect(warnings.map(inEnglish).some((w) => w.includes('Clients') && /not in the current BSI/i.test(w))).toBe(true);
   });
 
+  it('names the categories no asset has, with the controls that reach no system (ADR-0102 §3)', () => {
+    const only = (...ids: string[]) => generateBsi({ assets: ASSETS.filter((a) => ids.includes(a.assetId)), assetTypes: ASSET_TYPES, categoryRows: CATEGORY_ROWS, catalog, ismsSystemName: 'ISMS' }).uncovered;
+    expect(only('C001', 'S001', 'A019')).toEqual([]);
+    const found = only('C001');
+    expect(found!.map((c) => [c.title, c.controls.map((x) => x.id)])).toEqual([['Anwendungen', ['APP.1.1.2']], ['Hostsysteme', ['SYS.1.1.1']], ['Webanwendungen', ['APP.1.1.1']]]);
+    // The ancestors of a category in use are covered with it.
+    expect(only('A019')!.map((c) => c.title)).toEqual(['Hostsysteme']);
+  });
+
+  it('a control for several categories reaches a system when one of them has an asset', () => {
+    const both = structuredClone(catalog);
+    const tagged = JSON.stringify(both).replace('"value":"Webanwendungen"', '"value":"Webanwendungen, IT-Systeme"');
+    const { uncovered } = generateBsi({ assets: ASSETS.filter((a) => a.assetId === 'C001'), assetTypes: ASSET_TYPES, categoryRows: CATEGORY_ROWS, catalog: JSON.parse(tagged) as Catalog, ismsSystemName: 'ISMS' });
+    expect(uncovered!.map((c) => c.title)).toEqual(['Anwendungen', 'Hostsysteme']);
+  });
+
   it('emits no unknown-category warning when every tag resolves', () => {
     const { warnings } = generateBsi({
       assets: ASSETS,

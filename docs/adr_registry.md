@@ -62,7 +62,7 @@ the order decisions were made.
 | [ADR-0055](adr/ADR-0055-catalog-updates-and-removed-controls.md) | Catalog Updates — Preview, and Controls That Are No Longer a Requirement (ticket #10a) | Approved — amends ADR-0043 §3, ADR-0034, ADR-0035, ADR-0011 | ADR-0055 |
 | [ADR-0056](adr/ADR-0056-bootstrap-information-types.md) | Information Types of Bootstrapped SSPs — Own, by Location, Default; ISMS Gets All | Approved — amends ADR-0026 §2 | ADR-0056 |
 | [ADR-0057](adr/ADR-0057-assessment-plans.md) | Assessment Plans — One per SSP, Tagged Runs, Objectives by Precedence, Generated Objectives | Approved — amends ADR-0040 §6 (G9, AP schema), ADR-0044 (two props), ADR-0053 (generated objectives in bootstrap profiles); amended by ADR-0063 | ADR-0057 |
-| [ADR-0058](adr/ADR-0058-assessment-results.md) | Assessment Results — One per Plan, Outcome per Control as Observation and Finding | Approved — amends ADR-0040 §6 (G10, AR schema), ADR-0044 (one prop) | ADR-0058 |
+| [ADR-0058](adr/ADR-0058-assessment-results.md) | Assessment Results — One per Plan, Outcome per Control as Observation and Finding | Approved — amends ADR-0040 §6 (G10, AR schema), ADR-0044 (one prop); §2a/§2b (method used, own work) added in v0.58.0 | ADR-0058 |
 | [ADR-0059](adr/ADR-0059-poam.md) | POA&M — One per Results Document, Items in Order of Work, Owner as Responsible Role | Approved — amends ADR-0040 §6 (G11, POA&M schema) | ADR-0059 |
 | [ADR-0060](adr/ADR-0060-dashboard-assessment-state.md) | Dashboard Assessment State — Latest Finding per Control, Current for N Months | Approved — amends ADR-0034 (third tile), ADR-0041 (settings section); amended by ADR-0079 (not applicable left out); §3 (which finding is the latest) added in v0.55.0 | ADR-0060 |
 | [ADR-0061](adr/ADR-0061-bsi-rules-on-import.md) | BSI's Own Rules for OSCAL Files, Checked on Import (ticket #10b) | Approved — amends ADR-0039, ADR-0047 | ADR-0061 |
@@ -105,6 +105,8 @@ the order decisions were made.
 | [ADR-0098](adr/ADR-0098-figures-one-can-rely-on.md) | Figures One Can Rely On — What a System Has to Meet | Approved — amends ADR-0034, ADR-0035, ADR-0073, ADR-0076, ADR-0079 | ADR-0098 |
 | [ADR-0099](adr/ADR-0099-responsibilities.md) | Responsibilities — One Field, Assigned by Practice or Family | Approved — amends ADR-0026, ADR-0053, ADR-0058, ADR-0059, ADR-0063, ADR-0068 | ADR-0099 |
 | [ADR-0100](adr/ADR-0100-people-and-their-answers.md) | People — Telling Them Their Responsibilities, and Their Answers as Proposals | Approved — amends ADR-0004, ADR-0081, ADR-0092 | ADR-0100 |
+| [ADR-0101](adr/ADR-0101-actions-and-accepted-risks.md) | Actions Follow the Audits, and Risks Are Accepted for a Time | Approved — amends ADR-0059, ADR-0060, ADR-0092 | ADR-0101 |
+| [ADR-0102](adr/ADR-0102-answer-once.md) | Answer Once, and Check What the Bootstrap Leaves Out | Approved — amends ADR-0026, ADR-0028, ADR-0037 | ADR-0102 |
 
 ## Notes
 

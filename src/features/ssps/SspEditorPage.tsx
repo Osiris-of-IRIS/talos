@@ -23,6 +23,7 @@ import { useWorkspaceSspGroups } from '@/features/shared/useWorkspaceSspGroups';
 import { useWorkspaceSsps } from '@/features/shared/useWorkspaceSsps';
 import { getSspGroupIds, setSspGroupIds } from '@/data/sspGroupMembership';
 import { groupDepth } from '@/data/sspGroupHierarchy';
+import { FillFromDefinitions } from './FillFromDefinitions';
 import { getSspAssetType } from './sspAssetType';
 import {
   propagationScopesFor,
@@ -407,8 +408,17 @@ export function SspEditorPage() {
       />
     </section>
   );
+  const fill = (
+    <FillFromDefinitions
+      ssp={draft}
+      componentDefinitions={compliantComponentDefs}
+      index={catalogIndex}
+      onFill={(change) => setDraft((d) => (d ? change(d) : d))}
+    />
+  );
   const renderImplementation = () => (
     <section data-testid="ssp-section-implementation">
+      {fill}
       <SystemImplementationEditor
         {...responsible}
         value={draft.systemImplementation}
@@ -434,6 +444,7 @@ export function SspEditorPage() {
   );
   const renderControlImplementation = () => (
     <section data-testid="ssp-section-control-impl">
+      {fill}
       <SspControlImplementationEditor
         {...responsible}
         value={draft.controlImplementation}

@@ -1,6 +1,6 @@
 // The POA&M items table (ADR-0059): in order (prerequisites first, then BSI effort 0, 1–5, none),
 // with effort, prerequisites, related controls, owner, due date and status. Read-only on the
-// detail page; with `onEdit` it is the POA&M's table editor (PO Q10). Decision IDs: ADR-0059, ADR-0016, ADR-0079.
+// detail page; with `onEdit` it is the POA&M's table editor (PO Q10). Decision IDs: ADR-0059, ADR-0016, ADR-0079, ADR-0101.
 import { useEffect, useState } from 'react';
 import { useI18n } from '@/shared/i18n';
 import { MarkupView } from '@/shared/MarkupView';
@@ -8,12 +8,14 @@ import { ControlRef } from '@/features/shared/ControlRef';
 import { StackableTable, StackCell, StackRow } from '@/features/shared/StackableTable';
 import { resolveControl, type CatalogIndex } from '@/data/catalogResolution';
 import { getReadableId } from '@/models/readableId';
-import { OWNER_ROLE_ID, type PoamRow, type PoamRowEdit } from '@/data/poamGeneration';
+import { OWNER_ROLE_ID, type PoamRow, type PoamRowEdit } from '@/data/poamRows';
 import type { Metadata } from '@/models/oscalBase';
 import { findPerson, personToParty } from '@/models/people';
 import { documentRoles, rolesFor } from '@/models/roles';
 import { useRoleNames } from '@/features/shared/responsible/useRoles';
+import { ACCEPTED, CLOSED } from '@/data/poamState';
 import { Icon } from '@/shared/icon/Icon';
+import { DecisionDialog, type Decision, type DecisionChange } from './DecisionDialog';
 import { POAM_STATUSES, statusKey } from './poamStatus';
 
 /** Kept as typed until the field is left (or Enter): an owner is a party, not one per keystroke. */
@@ -54,13 +56,21 @@ interface Props {
   owners?: string[];
   /** Called with only the changed field(s); apply them to the latest draft (`withPoamRowPatch`). */
   onEdit?: (rowKey: string, patch: Partial<PoamRowEdit>) => void;
+  /** Closed with proof, or the risk accepted: apply it to the latest draft (ADR-0101). Required to choose these two. */
+  onDecide?: (change: DecisionChange) => void;
 }
 
-export function PoamTable({ metadata, rows, index, owners = [], onEdit }: Props) {
+export function PoamTable({ metadata, rows, index, owners = [], onEdit, onDecide }: Props) {
   const { t } = useI18n();
   const { directory, nameOf } = useRoleNames(metadata);
   const roleIds = [...new Set([...documentRoles(metadata).map((r) => r.id).filter((id) => id !== OWNER_ROLE_ID), ...directory.roles.map((r) => r.id), ...rolesFor('task')])];
   const [hideClosed, setHideClosed] = useState(false);
+  const [deciding, setDeciding] = useState<{ row: PoamRow; decision: Decision } | null>(null);
+  const controlOf = (r: PoamRow) => (index ? resolveControl(index, r.controlId)?.control : undefined);
+  const readable = (r: PoamRow) => {
+    const control = controlOf(r);
+    return control ? getReadableId(control) : r.controlId;
+  };
   const visible = rows.filter((r) => !hideClosed || r.status !== 'closed');
   const ref = (id: string) => (
     <ControlRef
@@ -88,8 +98,7 @@ export function PoamTable({ metadata, rows, index, owners = [], onEdit }: Props)
       </datalist>
       <StackableTable testId="poam-table" columns={['#', t('ap_col_control'), t('poam_col_finding'), t('poam_col_effort'), t('poam_col_prerequisites'), t('poam_col_owner'), t('poam_col_due'), t('poam_col_status')]}>
         {visible.map((r) => {
-          const control = index ? resolveControl(index, r.controlId)?.control : undefined;
-          const name = control ? getReadableId(control) : r.controlId;
+          const name = readable(r);
           const edit = (patch: Partial<PoamRowEdit>) => onEdit?.(r.key, patch);
           return (
             <StackRow
@@ -166,7 +175,11 @@ export function PoamTable({ metadata, rows, index, owners = [], onEdit }: Props)
                   <select
                     aria-label={t('poam_status_aria', { control: name })}
                     value={r.status}
-                    onChange={(e) => edit({ status: e.target.value })}
+                    onChange={(e) => {
+                      const status = e.target.value;
+                      if (status === CLOSED || status === ACCEPTED) setDeciding({ row: r, decision: status });
+                      else edit({ status });
+                    }}
                     data-testid="poam-status"
                   >
                     {POAM_STATUSES.map((s) => (
@@ -183,11 +196,33 @@ export function PoamTable({ metadata, rows, index, owners = [], onEdit }: Props)
                     {t(statusKey(r.status))}
                   </span>
                 )}
+                {r.acceptance && (
+                  <small data-testid="poam-acceptance" className="poam-acceptance">
+                    {t(r.state === 'accepted' ? 'risk_accepted_until' : 'risk_accepted_ended', { day: r.acceptance.until, person: r.acceptance.by, reason: r.acceptance.reason })}{' '}
+                    {onEdit && (
+                      <button type="button" onClick={() => setDeciding({ row: r, decision: ACCEPTED })} data-testid="poam-accept-again">
+                        {t('risk_accept_again')}
+                      </button>
+                    )}
+                  </small>
+                )}
               </StackCell>
             </StackRow>
           );
         })}
       </StackableTable>
+      {deciding && (
+        <DecisionDialog
+          {...deciding}
+          name={readable(deciding.row)}
+          control={controlOf(deciding.row)}
+          onDecided={(change) => {
+            onDecide?.(change);
+            setDeciding(null);
+          }}
+          onCancel={() => setDeciding(null)}
+        />
+      )}
     </div>
   );
 }

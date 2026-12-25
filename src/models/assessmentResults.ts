@@ -75,7 +75,7 @@ export interface AssessmentResult {
   end?: string;
   props?: Prop[];
   links?: Link[];
-  localDefinitions?: unknown;
+  localDefinitions?: { components?: unknown[]; [key: string]: unknown };
   reviewedControls: ReviewedControls;
   attestations?: unknown[];
   assessmentLog?: unknown;

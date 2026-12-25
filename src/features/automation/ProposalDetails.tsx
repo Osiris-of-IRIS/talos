@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { assessmentRowsOf } from '@/data/assessmentPlanGeneration';
 import { resolvePlanSsp } from '@/data/assessmentTags';
-import { poamRowsOf } from '@/data/poamGeneration';
+import { poamRowsOf } from '@/data/poamRows';
 import { requirementStateResolver } from '@/data/requirementState';
 import { loadWorkspaceIndex } from '@/data/workspaceIndex';
 import { ControlDisplay } from '@/features/shared/ControlDisplay';
@@ -12,7 +12,8 @@ import type { AssessmentPlan } from '@/models/assessmentPlan';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import { getControlLabel } from '@/models/controlDisplay';
 import { useI18n } from '@/shared/i18n';
-import { errorMessage } from '@/shared/messages';
+import { errorMessage, type Translate } from '@/shared/messages';
+import { statusKey } from '@/features/poams/poamStatus';
 import { planOf, poamOf } from './drafts';
 import { controlFactsOf } from './facts';
 import type { DocumentProposal, ImplementationProposal, ResultProposal } from './store';
@@ -61,7 +62,7 @@ interface Row {
   name: string;
   text: string;
 }
-async function contentOf(p: DocumentProposal): Promise<{ title: string; rows: Row[] } | null> {
+async function contentOf(p: DocumentProposal, t: Translate): Promise<{ title: string; rows: Row[] } | null> {
   const index = await loadWorkspaceIndex();
   const resolve = requirementStateResolver(index, undefined, undefined);
   const nameOf = (id: string, title: string) => {
@@ -72,15 +73,18 @@ async function contentOf(p: DocumentProposal): Promise<{ title: string; rows: Ro
     const plan = await planOf(p);
     return plan && { title: plan.metadata.title, rows: assessmentRowsOf(plan).map((r) => ({ id: r.controlId, name: nameOf(r.controlId, ''), text: r.objective })) };
   }
-  const poam = await poamOf(p);
-  return poam && { title: poam.metadata.title, rows: poamRowsOf(poam, controlFactsOf(index)).map((r) => ({ id: r.controlId, name: nameOf(r.controlId, r.title), text: r.evidence })) };
+  const draft = await poamOf(p);
+  if (!draft) return null;
+  // Of a POA&M the system has already, only what changes.
+  const rows = poamRowsOf(draft.poam, controlFactsOf(index)).filter((r) => !draft.about || draft.about.has(r.controlId));
+  return { title: draft.poam.metadata.title, rows: rows.map((r) => ({ id: r.controlId, name: nameOf(r.controlId, r.title), text: `${t(statusKey(r.status))}: ${r.evidence}` })) };
 }
 
 /** What a new plan or POA&M will contain, before it exists. */
 export function Preview({ proposal }: { proposal: DocumentProposal }) {
   const { t } = useI18n();
   return (
-    <OnDemand testId="automation-preview" label={t('auto_preview')} load={() => contentOf(proposal)}>
+    <OnDemand testId="automation-preview" label={t('auto_preview')} load={() => contentOf(proposal, t)}>
       {(content) =>
         content ? (
           <>

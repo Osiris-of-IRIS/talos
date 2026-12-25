@@ -15,7 +15,7 @@ import { useArtifactRecord } from '@/features/shared/artifactPage/useArtifactRec
 import { useDraftCompliance } from '@/features/shared/compliance/useCompliance';
 import { DraftCompliancePanel } from '@/features/shared/compliance/DraftCompliancePanel';
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
-import { poamRowsOf, poamSummary, withPoamRowPatch } from '@/data/poamGeneration';
+import { poamRowsOf, poamSummary, withPoamRowPatch } from '@/data/poamRows';
 import { Icon } from '@/shared/icon/Icon';
 import { PoamTable } from './PoamTable';
 import { PoamSummaryLine } from './PoamSummaryLine';
@@ -114,6 +114,7 @@ export function PoamEditorPage() {
                   onEdit={(controlId, edit) =>
                     setDraft((d) => (d ? withPoamRowPatch(d, controlId, edit) : d))
                   }
+                  onDecide={(change) => setDraft((d) => (d ? change(d) : d))}
                 />
               </>
             ),

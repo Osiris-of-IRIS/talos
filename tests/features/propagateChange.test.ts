@@ -4,6 +4,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
 import { _resetDbForTests } from '@/data/db';
+import { _resetComplianceForTests } from '@/data/complianceCheck';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import {
   propagationScopesFor,
@@ -21,8 +22,9 @@ import type { SspGroup } from '@/models/sspGroup';
 const sspRepo = () => ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan');
 
 const cdUuid = 'cd-1';
+const SHARED = 'cccccccc-0000-4000-8000-000000000001';
 const sharedComponent: DefinedComponent = {
-  uuid: 'comp-1',
+  uuid: SHARED,
   type: 'software',
   title: 'Shared Firewall',
   description: 'x',
@@ -62,6 +64,7 @@ function sspWithWiredComponent(uuid: string, title: string, controlId: string, s
 beforeEach(() => {
   globalThis.indexedDB = new IDBFactory();
   _resetDbForTests();
+  _resetComplianceForTests();
 });
 
 describe('propagationScopesFor', () => {
@@ -264,6 +267,15 @@ describe('one shared component, named by different uuids', () => {
       },
     });
   }
+  /** As `adopt`, but valid: only such a component-definition feeds an SSP (ADR-0040). */
+  async function adoptCompliant() {
+    const artifact = {
+      uuid: RECORD,
+      metadata: { title: 'CD', version: '1', oscalVersion: '1.2.3', lastModified: '2026-12-20T10:00:00Z' },
+      components: [sharedComponent],
+    };
+    await ArtifactRepository.forType<ComponentDefinition>('componentDefinition').create({ uuid: RECORD, type: 'componentDefinition', origin: 'user', artifact });
+  }
   function wiredBy(cd: string, uuid: string) {
     const ssp = sspWithWiredComponent(uuid, uuid, 'AC-1');
     ssp.systemImplementation.components = ssp.systemImplementation.components.map((c) => ({
@@ -287,6 +299,42 @@ describe('one shared component, named by different uuids', () => {
     const target = await sspRepo().create({ uuid: 'oth', type: 'systemSecurityPlan', origin: 'user', artifact: wiredBy(OTHER, 'oth') });
     const r = await propagateByComponentField(source.systemImplementation.components[0]!, 'AC-1', { state: 'implemented' }, 'new', [target]);
     expect(r).toEqual({ updated: [], skipped: [{ title: 'oth', reason: 'component-not-wired' }] });
+  });
+
+  // ADR-0102 §2: "Apply to…" creates the missing link, after the preview has said so.
+  describe('a target without the link', () => {
+    const wireless = (uuid: string, withComponent: boolean) => {
+      const ssp = withComponent ? wiredBy(RECORD, uuid) : blankSsp(uuid, uuid);
+      ssp.controlImplementation.implementedRequirements = [{ uuid: 'ir', controlId: 'AC-1' }];
+      return ssp;
+    };
+    const store = (artifact: SystemSecurityPlan) => sspRepo().create({ uuid: artifact.uuid, type: 'systemSecurityPlan', origin: 'user', artifact });
+
+    it.each([true, false])('gets it, and the component if it lacks that (has it: %s)', async (has) => {
+      await adoptCompliant();
+      const from = wiredBy(RECORD, 'src').systemImplementation.components[0]!;
+      const target = await store(wireless('tgt', has));
+      const preview = await previewByComponentField(from, 'AC-1', { state: 'implemented' }, 'new', [target]);
+      expect(preview.changes).toEqual([{ title: 'tgt', creates: has ? 'link' : 'component', before: { status: undefined, description: '' }, after: { status: 'implemented', description: 'new' } }]);
+      expect((await sspRepo().get('tgt'))!.artifact).toEqual(target.artifact);
+      expect((await propagateByComponentField(from, 'AC-1', { state: 'implemented' }, 'new', [target])).updated).toEqual(['tgt']);
+      const { artifact } = (await sspRepo().get('tgt'))!;
+      const [component] = artifact.systemImplementation.components;
+      expect(artifact.systemImplementation.components).toHaveLength(1);
+      expect(artifact.controlImplementation.implementedRequirements[0]!.byComponents).toEqual([
+        { uuid: expect.any(String), componentUuid: component!.uuid, description: 'new', implementationStatus: { state: 'implemented' } },
+      ]);
+      expect(artifact.metadata.revisions?.[0]?.remarks).toContain('linked');
+    });
+
+    it('never adds a control, and nothing from a component-definition that is not OSCAL-compliant', async () => {
+      await adopt(); // without last-modified
+      const from = wiredBy(RECORD, 'src').systemImplementation.components[0]!;
+      const target = await store(wireless('tgt', false));
+      expect((await previewByComponentField(from, 'AC-1', undefined, 'new', [target])).skipped).toEqual([{ title: 'tgt', reason: 'component-not-wired' }]);
+      const without = await store(blankSsp('none', 'none'));
+      expect((await previewByComponentField(from, 'AC-1', undefined, 'new', [without])).skipped).toEqual([{ title: 'none', reason: 'control-missing' }]);
+    });
   });
 
   it('does not import the component a second time, and links a new import', async () => {

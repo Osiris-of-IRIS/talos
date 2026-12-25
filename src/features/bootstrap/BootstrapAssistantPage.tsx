@@ -1,5 +1,7 @@
 // SSP Bootstrap Assistant: generate/update SSPs from an uploaded asset list, each importing a baseline
 // profile; a re-run asks whether to update or recreate. Decision IDs: ADR-0026, ADR-0053, ADR-0006, ADR-0099.
+import type { UncoveredCategory } from '@/data/targetObjectHierarchy';
+import { UncoveredCategories } from './UncoveredCategories';
 import type { AppMessage } from '@/models/appMessage';
 import { errorMessage, messageText } from '@/shared/messages';
 import { useCallback, useEffect, useId, useState, useRef } from 'react';
@@ -79,6 +81,7 @@ export function BootstrapAssistantPage() {
   const saved = useUnsavedChanges([defaultInformationTypes, responsibilities.changed && responsibilities.choices]);
   const [generating, setGenerating] = useState(false);
   const [warnings, setWarnings] = useState<AppMessage[]>([]);
+  const [uncovered, setUncovered] = useState<readonly UncoveredCategory[]>([]);
   const [result, setResult] = useState<ApplyResult | null>(null);
   // A generated result waiting for the re-run answer (update / recreate / cancel, ADR-0053 §3).
   const [pending, setPending] = useState<({ generated: GenerateResult } & ExistingSsps) | null>(null);
@@ -206,6 +209,7 @@ export function BootstrapAssistantPage() {
     }
     if (!generated) return;
     setWarnings(generated.warnings);
+    setUncovered(generated.uncovered ?? []);
     // Ask before touching SSPs an earlier run generated (PO decision Q7, 2026-11-16).
     if (found.existing > 0) setPending({ generated, ...found });
     else await apply(generated, 'update');
@@ -458,6 +462,8 @@ export function BootstrapAssistantPage() {
               </ul>
             </div>
           )}
+
+          <UncoveredCategories categories={uncovered} />
 
           <Modal
             open={pending !== null}

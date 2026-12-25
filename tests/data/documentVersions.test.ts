@@ -154,7 +154,7 @@ describe('references between assessment documents', () => {
       const [r] = await repo<AssessmentResults>('assessmentResults').getAll();
       const [m] = await repo<PlanOfActionAndMilestones>('planOfActionAndMilestones').getAll();
       expect(resultsPlan(r!.artifact, [p!])?.uuid).toBe(p!.uuid);
-      expect(poamResults(m!.artifact, [r!])?.uuid).toBe(r!.uuid);
+      expect(poamResults(m!.artifact, [r!]).map((x) => x.uuid)).toEqual([r!.uuid]);
     };
     await check();
     const all = (await Promise.all((['assessmentPlan', 'assessmentResults', 'planOfActionAndMilestones'] as const).map((t) => repo(t).getAll()))).flat();

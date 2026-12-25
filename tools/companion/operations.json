@@ -76,7 +76,8 @@
               "control": { "type": "string", "maxLength": 100, "description": "Label or id of the control." },
               "state": { "type": "string", "enum": ["satisfied", "not-satisfied"] },
               "evidence": { "type": "string", "minLength": 1, "maxLength": 10000 },
-              "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+              "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+              "method": { "type": "string", "enum": ["EXAMINE", "INTERVIEW", "TEST"], "description": "How you found it out: read documents or settings, asked people, or tested. Leave it out if you do not know." }
             },
             "required": ["control", "state", "evidence"]
           }

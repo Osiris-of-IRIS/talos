@@ -21,7 +21,6 @@ export function useCreatePoams() {
 
   async function create(
     results: readonly StoredArtifact<AssessmentResults>[],
-    skipped = 0,
   ): Promise<CreatePoamsOutcome> {
     setCreating(true);
     try {
@@ -29,7 +28,7 @@ export function useCreatePoams() {
       showToast(
         t('poam_created_toast', {
           count: String(outcome.created.length),
-          skipped: String(skipped),
+          skipped: String(outcome.existing.length),
           nothing: String(outcome.nothingOpen.length),
           blocked: String(outcome.blocked.length),
         }),

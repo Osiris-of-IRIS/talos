@@ -26,6 +26,12 @@ Decision IDs: ADR-0002, ADR-0074.
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
 
+## Release 0.58.0 (ADR-0102, 2026-12-25)
+- Filling an SSP: O(components × their requirements), worked out again when the draft changes. The app shell: see `npm run check:size`.
+
+## Release 0.57.0 (ADR-0101, 2026-12-25)
+- What 1,000 controls in three audits ask for: < 1 s (TEST-ACT-02), O(findings + items + requirements).
+
 ## Release 0.56.0 (ADR-0099, ADR-0100, 2026-12-25)
 - Grundschutz++ (1,014 controls), 97 assets: finding the parameters 2 ms, writing 98 SSPs and 20 profiles 146 ms; the page "Responsibilities": loading 139 ms,
   duties 30 ms, practices 19 ms, gaps 22 ms (Node with fake IndexedDB, one run). App shell: see `npm run check:size`.

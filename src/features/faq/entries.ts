@@ -50,6 +50,7 @@ export const FAQ: Category[] = [
     id: 'assessment',
     entries: [
       { id: 'assess', links: [page('/assessment-plans/assistant', 'assessment_assistant')] },
+      { id: 'actions', links: [page('/poams', 'poams')] },
       { id: 'outdated', links: [page('/dashboard', 'dashboard'), SETTINGS] },
       { id: 'notify', links: [SETTINGS] },
     ],
