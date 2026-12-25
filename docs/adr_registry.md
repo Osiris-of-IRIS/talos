@@ -107,6 +107,7 @@ the order decisions were made.
 | [ADR-0100](adr/ADR-0100-people-and-their-answers.md) | People — Telling Them Their Responsibilities, and Their Answers as Proposals | Approved — amends ADR-0004, ADR-0081, ADR-0092 | ADR-0100 |
 | [ADR-0101](adr/ADR-0101-actions-and-accepted-risks.md) | Actions Follow the Audits, and Risks Are Accepted for a Time | Approved — amends ADR-0059, ADR-0060, ADR-0092 | ADR-0101 |
 | [ADR-0102](adr/ADR-0102-answer-once.md) | Answer Once, and Check What the Bootstrap Leaves Out | Approved — amends ADR-0026, ADR-0028, ADR-0037 | ADR-0102 |
+| [ADR-0103](adr/ADR-0103-risks-of-unmet-requirements.md) | Risks of Unmet Requirements — Classified, Analysed, and Approved by the Management | Approved — amends ADR-0063, ADR-0099, ADR-0101 | ADR-0103 |
 
 ## Notes
 

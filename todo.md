@@ -13,7 +13,7 @@ Effort: S / M / L
 ### New ideas
 From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the PO's approval before it starts.
 
-**Order:** I3 step 1 → I4 → I2 → I3 step 2 with C2 → I1 → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit. The weekly drift check is worth doing early.
+**Order:** I3 step 1 (done, v0.59.0) → I4 → I2 → I3 step 2 with C2 → I1 → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit. The weekly drift check is worth doing early.
 
 **Decided** (PO, 2026-12-25): TALOS may hold API keys, only in memory and with a warning that shared documents go to the provider (I1; amends ADR-0092). The management is the role
 `authorizing-official`, shown as "Institutionsleitung" (I3). Each organization runs its own database; TALOS without a server stays as it is (I5).
@@ -34,15 +34,10 @@ From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the 
   loads it back; changes become proposals. A second format of the exchange of ADR-0100, also for people who are not in the list. Locked columns, choice list for the status, hidden ids; refuse
   what does not fit, show what changed in TALOS meanwhile. Files are untrusted: limits on size and unpacking, formulas never run or written. Needs a library: check `write-excel-file` and
   `read-excel-file` (MIT, maintained, use `fflate` like TALOS) first; `xlsx` and `exceljs` on npm are not maintained.
-- [ ] **I3. Risk management by BSI 300-1 annex 3 (L).** Review against its 35 minimum criteria (v1.0, 2026-10-20), result as a table in an ADR. Contains the former C1 and the approval of risks from C3.
-  **Step 1 (M):** approval and SOLLTE. **Step 2 (L, with C2):** the register. First comparison:
-  - **There:** an accepted risk has a person, reason and end (28, 29); never for a MUSS (4.1.2); threats per control (basis for 17).
-  - **Partly:** owner (16), treatment and measures (23–25): only for actions of the POA&M, not for risks.
-  - **Missing, approval:** the management authorizes residual risks (30), risks above the acceptance criteria (27), and method, roles, criteria and risk appetite (9). Today any person can accept.
-    Risk owners authorize the plan of measures (31).
-  - **Missing, SOLLTE:** tell "not yet met" (reason needed; the management approves the remaining risk, 2.11) from "will not be met" (risk analysis with the threats of the control, 17, 34).
-  - **Missing, register:** id, object, protection goals, likelihood, impact, level, priority (11, 14, 15, 18–22), yearly review (35), analysis for high protection need and assets not covered (32, 33).
-    Scales in the settings; TALOS drafts the risks.
+- [~] **I3. Risk management by BSI 300-1 annex 3 (L).** The table of the 35 criteria is in ADR-0103. Contains the former C1.
+  - [x] **Step 1 (M): unmet SOLLTE and the approval of the management.** **Done** (ADR-0103, v0.59.0). TEST-RISK-01–03, TEST-RISK-E2E-01.
+  - [ ] **Step 2 (L, with C2): the register.** Risks of processes and assets: protection goals, priority, own scales, risk appetite and acceptance criteria (7, 8, 13–15, 21, 22), high
+    protection need and assets not covered (32, 33), the management authorizes method and criteria (9), risk owners authorize the plan (31), yearly review (35). TALOS drafts the risks.
 - [ ] **I4. Automated audit from an assessment plan (M).** An AI client or tool works through a plan: reads what to check, checks it, proposes results. Today it can propose a plan and results, but not read
   a plan: an operation for objectives, methods, subjects and what is still open is missing. Also: evidence per objective, "could not be checked" with a reason instead of a guess,
   INTERVIEW left to people, a prompt that starts the audit, read-only commands advised. Related: D3, D4.

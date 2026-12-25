@@ -149,8 +149,9 @@ OSCAL-compliant plans get results. Details: ADR-0058.
 from the results list): one item per control whose latest finding is not satisfied. After the next audit choose **Update
 actions**: TALOS proposes what to close, to open again and to add, also for gaps the SSP names itself. Items are in order of
 work: a control that another one requires comes first, then by BSI effort (0 first, then 1–5, then none). Set the owner, due
-date and status per item. Closing needs proof; a risk is accepted by a person, with a reason and an end. Details: ADR-0059,
-ADR-0101.
+date and status per item. Closing needs proof; a risk is accepted by a person, with a reason and an end. For an unmet SOLLTE of BSI
+open **Risks and approvals**: say whether it is not yet met or will not be met, analyse the risk of the latter, and record what the
+management approves (BSI 300-1, annex 3). Details: ADR-0059, ADR-0101, ADR-0103.
 
 The **Dashboard** opens with a ring of all SSPs: how much of each is implemented, and its open and overdue POA&M items as
 marks on the rim. With more than 24 SSPs it shows SSP groups; click one to open it. The ring can be saved as a PNG (ADR-0076).

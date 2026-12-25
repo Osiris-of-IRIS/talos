@@ -18,6 +18,7 @@ hand-offs** (library fetch, external viewer).
 - **Notifications (ADR-0090):** opt-in; they name no weakness, as others may see the screen.
 - **Programs on this computer (ADR-0092):** read only what the user shares and can only propose; threats in
   `docs/automation_threat_model.md`. Two more addresses in `connect-src`, both on this computer.
+- **Approvals (ADR-0103):** a record, no proof: there is no sign-in, so the page says so and asks for a link to the signed decision. Programs cannot approve.
 - **People and their answers (ADR-0100):** the list stays in the browser and in the environment file. An answer file is checked against a strict schema and
   only proposes; it is not signed. Threats in ADR-0100.
 - **Network egress:** nothing leaves the computer except through a program the user connects. Otherwise only TALOS's own `version.json` and the read-only BSI fetches over HTTPS `[ADR-0005, ADR-0061, ADR-0070]`; no telemetry, no

@@ -1,6 +1,6 @@
 # ADR-0101: Actions Follow the Audits, and Risks Are Accepted for a Time
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0103 (§5: the risk of a SOLLTE goes to the management, after a risk analysis)
 - **Date:** 2026-12-25
 - **Deciders:** Product owner (package B of the framework review, 2026-12-24; answers to Q1–Q5, "all as recommended"), engineering (marked)
 - **Amends:** ADR-0059 (§1 one POA&M per SSP, §3 status), ADR-0060 (open and overdue items), ADR-0092 (`propose_poam`)

@@ -3329,6 +3329,42 @@ suites:
     feature: ASMT-003
     adr_refs: [ADR-0001, ADR-0101]
 
+  - id: TEST-RISK-01
+    title: "Unmet SOLLTE: not yet or never, risk analysis, approval of the management and what makes it lapse; never for a MUSS; schema-valid; 1,000 actions < 1 s"
+    file: tests/data/riskApproval.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASMT-003
+    adr_refs: [ADR-0001, ADR-0103, ADR-0101]
+
+  - id: TEST-RISK-02
+    title: "The level of a risk is that of the matrix of BSI 200-3"
+    file: tests/data/riskApproval.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASMT-003
+    adr_refs: [ADR-0001, ADR-0103]
+
+  - id: TEST-RISK-03
+    title: "Page of the risks: classify several, analyse, approve, send back, MUSS; notes on the POA&M and in the editor"
+    file: tests/features/risks.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: ASMT-003
+    adr_refs: [ADR-0001, ADR-0103, ADR-0101]
+
+  - id: TEST-RISK-E2E-01
+    title: "E2E: from an unmet SOLLTE over the risk analysis to the approval; width of a phone"
+    file: tests/e2e/risks.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: ASMT-003
+    adr_refs: [ADR-0001, ADR-0103]
+
   - id: TEST-EVID-01
     title: "Method used, tool as origin, nothing lost when a row is edited; who assesses their own work"
     file: tests/data/evidence.test.ts

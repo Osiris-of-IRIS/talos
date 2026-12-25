@@ -1,21 +1,23 @@
 // Closing an action by hand asks for proof; accepting its risk for a person, a reason and an end (ADR-0101 §4, §5). A control that BSI
-// says MUSS cannot be accepted. Decision IDs: ADR-0101, ADR-0100.
+// says MUSS cannot be accepted; the risk of a SOLLTE goes to the management. Decision IDs: ADR-0101, ADR-0103, ADR-0100.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { usePeople } from '@/data/peopleStore';
-import { acceptRisk, closeItem, whyNotAcceptable } from '@/data/poamDecisions';
+import { acceptRisk, closeItem, whyNotAcceptable, MANAGEMENT, RISK_OWNER, type Decider } from '@/data/poamDecisions';
 import type { PoamRow } from '@/data/poamRows';
-import { ACCEPTED, CLOSED } from '@/data/poamState';
+import type { ACCEPTED, REQUESTED } from '@/data/poamState';
+import { CLOSED } from '@/data/poamState';
 import type { Control } from '@/models/control';
 import { isRealDay, monthsBefore } from '@/models/day';
-import { findPerson, personToParty } from '@/models/people';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
 import { Modal } from '@/shared/Modal';
 import { Field } from '@/shared/form/Field';
 import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/icon/Icon';
+import { DialogButtons } from './DialogButtons';
+import { PersonField } from './PersonField';
+import { usePartyOf } from './usePartyOf';
 
-export type Decision = typeof ACCEPTED | typeof CLOSED;
+export type Decision = typeof ACCEPTED | typeof CLOSED | typeof REQUESTED;
 export type DecisionChange = (poam: PlanOfActionAndMilestones) => PlanOfActionAndMilestones;
 
 interface Props {
@@ -23,26 +25,14 @@ interface Props {
   row: PoamRow;
   name: string;
   control: Control | undefined;
+  /** The page where the management decides (ADR-0103). */
+  risksPath?: string;
   onDecided: (change: DecisionChange) => void;
   onCancel: () => void;
 }
 type FormProps = Pick<Props, 'row' | 'onDecided' | 'onCancel'>;
 
 const utcToday = () => new Date().toISOString().slice(0, 10);
-
-function Buttons({ disabled, label, onConfirm, onCancel }: { disabled: boolean; label: string; onConfirm: () => void; onCancel: () => void }) {
-  const { t } = useI18n();
-  return (
-    <p>
-      <button type="button" data-testid="decision-confirm" disabled={disabled} onClick={onConfirm}>
-        {label}
-      </button>{' '}
-      <button type="button" onClick={onCancel}>
-        {t('common_cancel')}
-      </button>
-    </p>
-  );
-}
 
 function CloseForm({ row, onDecided, onCancel }: FormProps) {
   const { t } = useI18n();
@@ -57,7 +47,7 @@ function CloseForm({ row, onDecided, onCancel }: FormProps) {
       <Field label={t('action_close_link')}>
         <input type="url" value={href} onChange={(e) => setHref(e.target.value)} data-testid="close-link" />
       </Field>
-      <Buttons
+      <DialogButtons
         disabled={!proof.trim() && !href.trim()}
         label={t('action_close_confirm')}
         onConfirm={() => onDecided((poam) => closeItem(poam, row.key, { proof, href, day: utcToday() }))}
@@ -69,16 +59,13 @@ function CloseForm({ row, onDecided, onCancel }: FormProps) {
 
 function AcceptForm({ row, onDecided, onCancel }: FormProps) {
   const { t } = useI18n();
-  const directory = usePeople();
+  const partyOf = usePartyOf();
   const today = utcToday();
   const [by, setBy] = useState(row.acceptance?.by ?? '');
+  const [role, setRole] = useState<Decider>(RISK_OWNER);
   const [reason, setReason] = useState('');
   const [until, setUntil] = useState(monthsBefore(today, -12));
-  const accept = () => {
-    const known = findPerson(directory, by);
-    const party = known ? personToParty(known) : { uuid: globalThis.crypto.randomUUID(), type: 'person' as const, name: by.trim() };
-    onDecided((poam) => acceptRisk(poam, row.key, { by: party, reason, until, day: today }));
-  };
+  const accept = () => onDecided((poam) => acceptRisk(poam, row.key, { by: partyOf(by), role, reason, until, day: today }));
   return (
     <div data-testid="accept-risk">
       <p>{t('risk_accept_intro')}</p>
@@ -87,34 +74,42 @@ function AcceptForm({ row, onDecided, onCancel }: FormProps) {
           <Icon name="warning" /> {t('risk_accept_no_control')}
         </p>
       )}
-      <Field label={t('risk_accept_by')}>
-        <input list="risk-owners" value={by} onChange={(e) => setBy(e.target.value)} data-testid="accept-by" />
+      <PersonField label={t('risk_accept_by')} role={role} value={by} onChange={setBy} testId="accept-by" />
+      <Field label={t('risk_accept_role')}>
+        <select value={role} onChange={(e) => setRole(e.target.value as Decider)} data-testid="accept-role">
+          {[RISK_OWNER, MANAGEMENT].map((id) => (
+            <option key={id} value={id}>
+              {t(`role_${id}`)}
+            </option>
+          ))}
+        </select>
       </Field>
-      <datalist id="risk-owners">
-        {directory.people.map((p) => (
-          <option key={p.uuid} value={p.name} />
-        ))}
-      </datalist>
       <Field label={t('risk_accept_reason')}>
         <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} data-testid="accept-reason" />
       </Field>
       <Field label={t('risk_accept_until')} hint={t('risk_accept_until_hint')}>
         <input type="date" value={until} onChange={(e) => setUntil(e.target.value)} data-testid="accept-until" />
       </Field>
-      <Buttons disabled={!by.trim() || !reason.trim() || !isRealDay(until) || until <= today} label={t('risk_accept_confirm')} onConfirm={accept} onCancel={onCancel} />
+      <DialogButtons disabled={!by.trim() || !reason.trim() || !isRealDay(until) || until <= today} label={t('risk_accept_confirm')} onConfirm={accept} onCancel={onCancel} />
     </div>
   );
 }
 
-export function DecisionDialog({ decision, row, name, control, onDecided, onCancel }: Props) {
+const REFUSED = { must: 'risk_accept_must', management: 'risk_accept_management', 'unknown-control': 'risk_accept_unknown' } as const;
+
+export function DecisionDialog({ decision, row, name, control, risksPath, onDecided, onCancel }: Props) {
   const { t } = useI18n();
-  const refused = decision === ACCEPTED ? whyNotAcceptable(row.namesControl, control) : undefined;
+  const refused = decision === CLOSED ? undefined : whyNotAcceptable(row.namesControl, control);
   return (
     <Modal open onClose={onCancel} title={t(decision === CLOSED ? 'action_close_title' : 'risk_accept_title', { control: name })}>
       {refused ? (
         <p role="alert" data-testid="accept-refused">
-          <Icon name="warning" /> {t(refused === 'must' ? 'risk_accept_must' : 'risk_accept_unknown')}{' '}
-          {refused === 'unknown-control' && <Link to="/library">{t('risk_accept_load')}</Link>}
+          <Icon name="warning" /> {t(REFUSED[refused])} {refused === 'unknown-control' && <Link to="/library">{t('risk_accept_load')}</Link>}
+          {refused === 'management' && risksPath && (
+            <>
+              {t('risk_accept_management_save')} <Link to={risksPath}>{t('risks_heading')}</Link>
+            </>
+          )}
         </p>
       ) : decision === CLOSED ? (
         <CloseForm row={row} onDecided={onDecided} onCancel={onCancel} />

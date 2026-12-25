@@ -16,3 +16,31 @@
   gap: 0.5rem;
   align-items: baseline;
 }
+
+/* What the risk analysis says (ADR-0103). */
+.risk-facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+}
+
+.risk-facts dt {
+  font-weight: 600;
+}
+
+.risk-facts dd {
+  margin: 0;
+}
+
+.risk-more:not(:empty) {
+  margin-top: 0.5rem;
+}
+
+.risk-facts {
+  margin: 0.5rem 0;
+}
+
+.poam-acceptance {
+  display: block;
+  margin-top: 0.3rem;
+}

@@ -2,6 +2,7 @@
 // Decision IDs: ADR-0078, ADR-0076.
 import { Link } from 'react-router-dom';
 import { ringNumbers } from '@/features/dashboard/ringNumbers';
+import { RiskNotice } from '@/features/poams/RiskNotice';
 import { formatVersionDate } from '@/models/publishedVersion';
 import { useI18n } from '@/shared/i18n';
 import { RingFigures } from '@/shared/ring/RingFigures';
@@ -64,6 +65,7 @@ export function SspStatePanel({ state }: { state: SspState | null }) {
               <Icon name="warning" /> <Link to="?tab=control-implementation">{t('ssp_missing_controls', { count: state.missing.length })}</Link>
             </p>
           )}
+          {state?.risks.map(({ poam, cases }) => <RiskNotice key={poam} poam={poam} cases={cases} />)}
           {posture && posture.unplanned > 0 && <p className="ssp-state-alarm">✗ {t('ring_unplanned')}</p>}
         </div>
       </div>

@@ -194,6 +194,8 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   and a remediation task that names the owner. `src/data/`: `poamGeneration.ts` (new documents and items), `poamOrder.ts` (prerequisites, then effort),
   `poamState.ts` (open, accepted, closed), `poamRows.ts` (rows, edits, counts), `poamDecisions.ts` (close with proof, accept a risk), `poamUpkeep.ts`
   (what the latest findings and the SSP ask for). Pages in `src/features/poams/`; `actions.ts` loads, gates (G11) and writes.
+- **Risks of unmet controls (ADR-0103):** `src/data/riskApproval.ts` works out from the risk log what is next for each unmet SOLLTE (classify, analyse, decide, approved)
+  and writes each step; `src/models/riskLevel.ts` has the scales. `RisksPage.tsx` is the page, `RiskNotice.tsx` the note on POA&M and SSP.
 - **Answer once (ADR-0102):** `src/features/ssps/fillSsp.ts` fills an SSP from the component-definitions of its components; `propagateChange.ts` also creates
   missing links; `uncoveredCategories` (`src/data/targetObjectHierarchy.ts`) finds BSI's categories without an asset.
 - **Dashboard Assessment State (ADR-0060):** `src/features/dashboard/assessmentState.ts` (pure) takes the

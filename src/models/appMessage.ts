@@ -25,6 +25,12 @@ export const MESSAGE_CODES = [
   // Actions
   'action-no-proof',
   'risk-acceptance-incomplete',
+  'risk-classification-incomplete',
+  'risk-analysis-incomplete',
+  'risk-not-permanent',
+  'risk-not-waiting',
+  'risk-approval-incomplete',
+  'risk-return-incomplete',
   // Assets
   'asset-id-twice',
   'asset-type-twice',

@@ -442,7 +442,7 @@
       },
       {
        "id": "authorizing-official",
-       "title": "Freigabe des Betriebs"
+       "title": "Institutionsleitung"
       }
      ],
      "parties": [
@@ -1420,7 +1420,7 @@
       },
       {
        "id": "authorizing-official",
-       "title": "Freigabe des Betriebs"
+       "title": "Institutionsleitung"
       },
       {
        "id": "asset-owner",
@@ -3835,6 +3835,338 @@
         }
        ]
       },
+      "observations": [
+       {
+        "uuid": "9d6c6fd0-ce67-4a11-8564-d37b6797d528",
+        "description": "Mit einem Testkonto geprüft: Sperre nach fünf Fehlversuchen, Entsperrung nach 15 Minuten.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_c37f30d1-8fd7-4497-b3f1-07d8f54b717c",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "TEST"
+        ],
+        "collected": "2026-11-30T00:00:00Z",
+        "relevant-evidence": [
+         {
+          "href": "https://wiki.community-institute.example/audits/s001/kontosperre",
+          "description": "https://wiki.community-institute.example/audits/s001/kontosperre"
+         }
+        ],
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "5770cbbb-11f9-49aa-88d7-efca9b53ce38",
+        "description": "Vorinstalliertes Konto ist deaktiviert, die Fernwartungskarte lehnt das Werkskennwort ab.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_7e0edf55-22d6-42d8-973f-d3f8635a0913",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "TEST"
+        ],
+        "collected": "2026-11-30T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "66a34e07-a7e6-47ac-89b7-a856dd0bbeb4",
+        "description": "Das älteste Sicherheitsereignis ist 31 Tage alt. Gefordert sind 90 Tage.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_f6a544f6-6e82-4b64-b8a0-f95999372673",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2026-11-30T00:00:00Z",
+        "relevant-evidence": [
+         {
+          "href": "https://wiki.community-institute.example/audits/s001/protokolle",
+          "description": "https://wiki.community-institute.example/audits/s001/protokolle"
+         }
+        ],
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "d48505d9-2bb1-4888-89b1-d1a77ba32d48",
+        "description": "Stichprobe von zehn Anmeldungen, davon drei fehlgeschlagen: alle im Protokoll gefunden.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_c25354d3-ed8f-4bac-ad0c-f0641d1b7f84",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2026-11-30T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "eb386f94-d332-44b2-89b7-b88f892414de",
+        "description": "Bericht der Updateverwaltung vom Prüftag eingesehen, keine kritischen Updates offen.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_d652bc78-8f87-42ef-a52a-7bdd9a43212f",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2026-12-01T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "41921bab-cc1e-46cc-86cf-2c0b3a619c50",
+        "description": "Betriebshandbuch und wirksame Gruppenrichtlinien stimmen in 40 von 40 geprüften Einstellungen überein.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_8bd05aba-b395-43cf-a38e-f4e8656df7c4",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2026-12-01T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "10ba059e-a1f4-4980-88a8-67dcadd50458",
+        "description": "Abgezeichnete Checkliste zur Inbetriebnahme eingesehen.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_14a61781-67a3-41c7-9f73-89d5809ea2b0",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2026-12-01T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "596e5325-091d-4239-8dac-402d5857e161",
+        "description": "SMBv1 und der Druckwarteschlangendienst sind aktiv, eine Begründung liegt nicht vor.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_24c072af-d71b-4d57-8b8f-119194e5cb8a",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "TEST"
+        ],
+        "collected": "2026-12-01T00:00:00Z",
+        "relevant-evidence": [
+         {
+          "href": "https://wiki.community-institute.example/audits/s001/dienste",
+          "description": "https://wiki.community-institute.example/audits/s001/dienste"
+         }
+        ],
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "6cc5bccd-1846-43c9-8c9f-07515f0ead13",
+        "description": "Es gibt keinen regelmäßigen Abgleich. Die letzte manuelle Prüfung ist nicht dokumentiert.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_a37d5c17-d296-4810-ac13-4a15e7b40e97",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2026-12-01T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "eac2c999-248b-4d61-8997-d8142e5e7315",
+        "description": "Testdatei (EICAR) wurde beim Speichern sofort blockiert und gemeldet.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_7356791e-0f8c-4f3a-82f9-37f55a2d66b2",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "TEST"
+        ],
+        "collected": "2026-12-01T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "556b02bb-505c-48ec-8cb8-fff8bb35ad86",
+        "description": "Portscan aus dem Client-Netz: nur die dokumentierten Ports antworten.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_73cfb678-122c-4bca-a8b0-70673e70d285",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "TEST"
+        ],
+        "collected": "2026-12-01T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "c476c744-7bf0-4dcb-8e67-25d67afd1b86",
+        "description": "Tägliche Sicherungen sind vorhanden. Ein Nachweis über eine Wiederherstellung fehlt.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_a77c3a5e-44fc-482c-974a-e4d9dc7cd255",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2026-12-02T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       }
+      ],
       "findings": [
        {
         "uuid": "757425b0-d032-40c2-82b4-e7f2614d8d9b",
@@ -3854,6 +4186,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "9d6c6fd0-ce67-4a11-8564-d37b6797d528"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -3863,11 +4200,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "9d6c6fd0-ce67-4a11-8564-d37b6797d528"
          }
         ]
        },
@@ -3889,6 +4221,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "5770cbbb-11f9-49aa-88d7-efca9b53ce38"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -3898,11 +4235,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "5770cbbb-11f9-49aa-88d7-efca9b53ce38"
          }
         ]
        },
@@ -3924,6 +4256,11 @@
           "state": "not-satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "66a34e07-a7e6-47ac-89b7-a856dd0bbeb4"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -3933,11 +4270,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "66a34e07-a7e6-47ac-89b7-a856dd0bbeb4"
          }
         ]
        },
@@ -3959,6 +4291,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "d48505d9-2bb1-4888-89b1-d1a77ba32d48"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -3968,11 +4305,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "d48505d9-2bb1-4888-89b1-d1a77ba32d48"
          }
         ]
        },
@@ -3994,6 +4326,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "eb386f94-d332-44b2-89b7-b88f892414de"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -4003,11 +4340,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "eb386f94-d332-44b2-89b7-b88f892414de"
          }
         ]
        },
@@ -4029,6 +4361,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "41921bab-cc1e-46cc-86cf-2c0b3a619c50"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -4038,11 +4375,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "41921bab-cc1e-46cc-86cf-2c0b3a619c50"
          }
         ]
        },
@@ -4064,6 +4396,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "10ba059e-a1f4-4980-88a8-67dcadd50458"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -4073,11 +4410,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "10ba059e-a1f4-4980-88a8-67dcadd50458"
          }
         ]
        },
@@ -4099,6 +4431,11 @@
           "state": "not-satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "596e5325-091d-4239-8dac-402d5857e161"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -4108,11 +4445,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "596e5325-091d-4239-8dac-402d5857e161"
          }
         ]
        },
@@ -4134,6 +4466,11 @@
           "state": "not-satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "6cc5bccd-1846-43c9-8c9f-07515f0ead13"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -4143,11 +4480,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "6cc5bccd-1846-43c9-8c9f-07515f0ead13"
          }
         ]
        },
@@ -4169,6 +4501,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "eac2c999-248b-4d61-8997-d8142e5e7315"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -4178,11 +4515,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "eac2c999-248b-4d61-8997-d8142e5e7315"
          }
         ]
        },
@@ -4204,6 +4536,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "556b02bb-505c-48ec-8cb8-fff8bb35ad86"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -4213,11 +4550,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "556b02bb-505c-48ec-8cb8-fff8bb35ad86"
          }
         ]
        },
@@ -4239,354 +4571,22 @@
           "state": "not-satisfied"
          }
         },
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
         "related-observations": [
          {
           "observation-uuid": "c476c744-7bf0-4dcb-8e67-25d67afd1b86"
          }
+        ],
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
         ]
-       }
-      ],
-      "observations": [
-       {
-        "uuid": "9d6c6fd0-ce67-4a11-8564-d37b6797d528",
-        "description": "Mit einem Testkonto geprüft: Sperre nach fünf Fehlversuchen, Entsperrung nach 15 Minuten.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_c37f30d1-8fd7-4497-b3f1-07d8f54b717c",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "TEST"
-        ],
-        "relevant-evidence": [
-         {
-          "href": "https://wiki.community-institute.example/audits/s001/kontosperre",
-          "description": "https://wiki.community-institute.example/audits/s001/kontosperre"
-         }
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-11-30T00:00:00Z"
-       },
-       {
-        "uuid": "5770cbbb-11f9-49aa-88d7-efca9b53ce38",
-        "description": "Vorinstalliertes Konto ist deaktiviert, die Fernwartungskarte lehnt das Werkskennwort ab.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_7e0edf55-22d6-42d8-973f-d3f8635a0913",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "TEST"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-11-30T00:00:00Z"
-       },
-       {
-        "uuid": "66a34e07-a7e6-47ac-89b7-a856dd0bbeb4",
-        "description": "Das älteste Sicherheitsereignis ist 31 Tage alt. Gefordert sind 90 Tage.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_f6a544f6-6e82-4b64-b8a0-f95999372673",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "relevant-evidence": [
-         {
-          "href": "https://wiki.community-institute.example/audits/s001/protokolle",
-          "description": "https://wiki.community-institute.example/audits/s001/protokolle"
-         }
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-11-30T00:00:00Z"
-       },
-       {
-        "uuid": "d48505d9-2bb1-4888-89b1-d1a77ba32d48",
-        "description": "Stichprobe von zehn Anmeldungen, davon drei fehlgeschlagen: alle im Protokoll gefunden.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_c25354d3-ed8f-4bac-ad0c-f0641d1b7f84",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-11-30T00:00:00Z"
-       },
-       {
-        "uuid": "eb386f94-d332-44b2-89b7-b88f892414de",
-        "description": "Bericht der Updateverwaltung vom Prüftag eingesehen, keine kritischen Updates offen.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_d652bc78-8f87-42ef-a52a-7bdd9a43212f",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-12-01T00:00:00Z"
-       },
-       {
-        "uuid": "41921bab-cc1e-46cc-86cf-2c0b3a619c50",
-        "description": "Betriebshandbuch und wirksame Gruppenrichtlinien stimmen in 40 von 40 geprüften Einstellungen überein.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_8bd05aba-b395-43cf-a38e-f4e8656df7c4",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-12-01T00:00:00Z"
-       },
-       {
-        "uuid": "10ba059e-a1f4-4980-88a8-67dcadd50458",
-        "description": "Abgezeichnete Checkliste zur Inbetriebnahme eingesehen.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_14a61781-67a3-41c7-9f73-89d5809ea2b0",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-12-01T00:00:00Z"
-       },
-       {
-        "uuid": "596e5325-091d-4239-8dac-402d5857e161",
-        "description": "SMBv1 und der Druckwarteschlangendienst sind aktiv, eine Begründung liegt nicht vor.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_24c072af-d71b-4d57-8b8f-119194e5cb8a",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "TEST"
-        ],
-        "relevant-evidence": [
-         {
-          "href": "https://wiki.community-institute.example/audits/s001/dienste",
-          "description": "https://wiki.community-institute.example/audits/s001/dienste"
-         }
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-12-01T00:00:00Z"
-       },
-       {
-        "uuid": "6cc5bccd-1846-43c9-8c9f-07515f0ead13",
-        "description": "Es gibt keinen regelmäßigen Abgleich. Die letzte manuelle Prüfung ist nicht dokumentiert.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_a37d5c17-d296-4810-ac13-4a15e7b40e97",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-12-01T00:00:00Z"
-       },
-       {
-        "uuid": "eac2c999-248b-4d61-8997-d8142e5e7315",
-        "description": "Testdatei (EICAR) wurde beim Speichern sofort blockiert und gemeldet.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_7356791e-0f8c-4f3a-82f9-37f55a2d66b2",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "TEST"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-12-01T00:00:00Z"
-       },
-       {
-        "uuid": "556b02bb-505c-48ec-8cb8-fff8bb35ad86",
-        "description": "Portscan aus dem Client-Netz: nur die dokumentierten Ports antworten.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_73cfb678-122c-4bca-a8b0-70673e70d285",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "TEST"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-12-01T00:00:00Z"
-       },
-       {
-        "uuid": "c476c744-7bf0-4dcb-8e67-25d67afd1b86",
-        "description": "Tägliche Sicherungen sind vorhanden. Ein Nachweis über eine Wiederherstellung fehlt.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_a77c3a5e-44fc-482c-974a-e4d9dc7cd255",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-12-02T00:00:00Z"
        }
       ],
       "end": "2026-12-02T16:00:00Z"
@@ -4658,6 +4658,87 @@
         }
        ]
       },
+      "observations": [
+       {
+        "uuid": "d2bcb699-ae06-4e5c-8596-2b454a51dee5",
+        "description": "Wartungsprotokolle der letzten sechs Monate vollständig.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_f4508940-fad1-49ff-b7f7-d6612790f145",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2025-10-17T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "25e13f13-de50-4e32-8c92-ac49b50a036e",
+        "description": "Zeitquellen geprüft, Abweichung unter einer Sekunde.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_92eee157-2b9b-4a80-8f17-4b124590d72f",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2025-10-17T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "114ccf6b-584e-4ef1-8857-019432d212d6",
+        "description": "Begehung des Serverraums: Rack verschlossen.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_25dfb04d-3274-446e-9bb0-f2fb1a2e511a",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE",
+         "INTERVIEW"
+        ],
+        "collected": "2025-10-17T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       }
+      ],
       "findings": [
        {
         "uuid": "97f7eaaf-7daa-428b-888f-079080f54497",
@@ -4677,6 +4758,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "d2bcb699-ae06-4e5c-8596-2b454a51dee5"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -4686,11 +4772,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "d2bcb699-ae06-4e5c-8596-2b454a51dee5"
          }
         ]
        },
@@ -4712,6 +4793,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "25e13f13-de50-4e32-8c92-ac49b50a036e"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -4721,11 +4807,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "25e13f13-de50-4e32-8c92-ac49b50a036e"
          }
         ]
        },
@@ -4747,103 +4828,22 @@
           "state": "satisfied"
          }
         },
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
         "related-observations": [
          {
           "observation-uuid": "114ccf6b-584e-4ef1-8857-019432d212d6"
          }
+        ],
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
         ]
-       }
-      ],
-      "observations": [
-       {
-        "uuid": "d2bcb699-ae06-4e5c-8596-2b454a51dee5",
-        "description": "Wartungsprotokolle der letzten sechs Monate vollständig.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_f4508940-fad1-49ff-b7f7-d6612790f145",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2025-10-17T00:00:00Z"
-       },
-       {
-        "uuid": "25e13f13-de50-4e32-8c92-ac49b50a036e",
-        "description": "Zeitquellen geprüft, Abweichung unter einer Sekunde.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_92eee157-2b9b-4a80-8f17-4b124590d72f",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2025-10-17T00:00:00Z"
-       },
-       {
-        "uuid": "114ccf6b-584e-4ef1-8857-019432d212d6",
-        "description": "Begehung des Serverraums: Rack verschlossen.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_25dfb04d-3274-446e-9bb0-f2fb1a2e511a",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE",
-         "INTERVIEW"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2025-10-17T00:00:00Z"
        }
       ],
       "end": "2025-10-17T16:00:00Z"
@@ -4873,12 +4873,6 @@
      "version": "autosemver-1.0.0",
      "oscal-version": "1.2.3",
      "last-modified": "2026-12-14T09:00:00Z",
-     "document-ids": [
-      {
-       "scheme": "https://www.ietf.org/rfc/rfc9562",
-       "identifier": "bb40ba07-3825-4d60-891f-d1ed623e69e1"
-      }
-     ],
      "roles": [
       {
        "id": "creator",
@@ -4891,6 +4885,14 @@
       {
        "id": "it-operations",
        "title": "IT-Betrieb"
+      },
+      {
+       "id": "risk-owner",
+       "title": "Risikoverantwortung"
+      },
+      {
+       "id": "authorizing-official",
+       "title": "Institutionsleitung"
       }
      ],
      "props": [
@@ -4898,6 +4900,12 @@
        "name": "keywords",
        "value": "Internes Audit Community Institute Auckland",
        "ns": "https://osiris-of-iris.github.io/talos/ns"
+      }
+     ],
+     "document-ids": [
+      {
+       "scheme": "https://www.ietf.org/rfc/rfc9562",
+       "identifier": "bb40ba07-3825-4d60-891f-d1ed623e69e1"
       }
      ],
      "links": [
@@ -4923,6 +4931,14 @@
        "email-addresses": [
         "selin.aydin@community-institute.example"
        ]
+      },
+      {
+       "uuid": "66701d0e-6638-44b4-808f-284e9f5c6be0",
+       "type": "person",
+       "name": "Jonas Berg",
+       "email-addresses": [
+        "jonas.berg@community-institute.example"
+       ]
       }
      ],
      "responsible-parties": [
@@ -4935,6 +4951,258 @@
      ],
      "remarks": "Maßnahmen zu den nicht erfüllten Anforderungen aus dem internen Audit für „Domänen-Controller“."
     },
+    "poam-items": [
+     {
+      "uuid": "f11adcd9-6952-4f8c-8799-00bdbe5c4629",
+      "title": "DET.3.2 Protokollierung in IT-Systemen",
+      "description": "Das älteste Sicherheitsereignis ist 31 Tage alt. Gefordert sind 90 Tage.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_f6a544f6-6e82-4b64-b8a0-f95999372673",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "related-risks": [
+       {
+        "risk-uuid": "80c55392-6ee3-45e7-8bd7-5a50f9e83f5e"
+       }
+      ],
+      "related-findings": [
+       {
+        "finding-uuid": "e464e9e9-a997-44e7-82cf-95bf50922239"
+       }
+      ],
+      "related-observations": [
+       {
+        "observation-uuid": "66a34e07-a7e6-47ac-89b7-a856dd0bbeb4"
+       }
+      ]
+     },
+     {
+      "uuid": "4e0bfd82-299c-4126-833f-2eb44a81fb76",
+      "title": "KONF.2.4 Deaktivierung nicht benötigter Systemfunktionen",
+      "description": "SMBv1 und der Druckwarteschlangendienst sind aktiv, eine Begründung liegt nicht vor.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_24c072af-d71b-4d57-8b8f-119194e5cb8a",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "related-risks": [
+       {
+        "risk-uuid": "162b9248-f989-422f-80f0-dbc291d8f793"
+       }
+      ],
+      "related-findings": [
+       {
+        "finding-uuid": "4215296c-dc1d-4b71-8420-324823970d15"
+       }
+      ],
+      "related-observations": [
+       {
+        "observation-uuid": "596e5325-091d-4239-8dac-402d5857e161"
+       }
+      ]
+     },
+     {
+      "uuid": "e40c1002-90aa-45ea-8e27-74194d32e340",
+      "title": "NOT.4.2 Sicherung des Systems",
+      "description": "Tägliche Sicherungen sind vorhanden. Ein Nachweis über eine Wiederherstellung fehlt.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_a77c3a5e-44fc-482c-974a-e4d9dc7cd255",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "related-risks": [
+       {
+        "risk-uuid": "90adc7f1-3792-46f5-8c1c-cff324760ff6"
+       }
+      ],
+      "related-findings": [
+       {
+        "finding-uuid": "c88f68f1-ec2a-44b2-89e3-f2b3d2ec596e"
+       }
+      ],
+      "related-observations": [
+       {
+        "observation-uuid": "c476c744-7bf0-4dcb-8e67-25d67afd1b86"
+       }
+      ]
+     },
+     {
+      "uuid": "ad5ae6d6-40e2-4677-893f-e7066d36428a",
+      "title": "KONF.2.5 Überprüfung der Systemkonfiguration",
+      "description": "Es gibt keinen regelmäßigen Abgleich. Die letzte manuelle Prüfung ist nicht dokumentiert.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_a37d5c17-d296-4810-ac13-4a15e7b40e97",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "related-risks": [
+       {
+        "risk-uuid": "f6ba585f-5ffd-4eaa-804d-40aba4cf79d2"
+       }
+      ],
+      "related-findings": [
+       {
+        "finding-uuid": "3f07e692-4298-441f-8718-34261057ab41"
+       }
+      ],
+      "related-observations": [
+       {
+        "observation-uuid": "6cc5bccd-1846-43c9-8c9f-07515f0ead13"
+       }
+      ]
+     }
+    ],
+    "findings": [
+     {
+      "uuid": "e464e9e9-a997-44e7-82cf-95bf50922239",
+      "title": "DET.3.2 Protokollierung in IT-Systemen",
+      "description": "Das älteste Sicherheitsereignis ist 31 Tage alt. Gefordert sind 90 Tage.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_f6a544f6-6e82-4b64-b8a0-f95999372673",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "target": {
+       "type": "objective-id",
+       "target-id": "_f6a544f6-6e82-4b64-b8a0-f95999372673_obj",
+       "status": {
+        "state": "not-satisfied"
+       }
+      },
+      "related-observations": [
+       {
+        "observation-uuid": "66a34e07-a7e6-47ac-89b7-a856dd0bbeb4"
+       }
+      ],
+      "origins": [
+       {
+        "actors": [
+         {
+          "type": "party",
+          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+          "role-id": "assessor"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "4215296c-dc1d-4b71-8420-324823970d15",
+      "title": "KONF.2.4 Deaktivierung nicht benötigter Systemfunktionen",
+      "description": "SMBv1 und der Druckwarteschlangendienst sind aktiv, eine Begründung liegt nicht vor.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_24c072af-d71b-4d57-8b8f-119194e5cb8a",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "target": {
+       "type": "objective-id",
+       "target-id": "_24c072af-d71b-4d57-8b8f-119194e5cb8a_obj",
+       "status": {
+        "state": "not-satisfied"
+       }
+      },
+      "related-observations": [
+       {
+        "observation-uuid": "596e5325-091d-4239-8dac-402d5857e161"
+       }
+      ],
+      "origins": [
+       {
+        "actors": [
+         {
+          "type": "party",
+          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+          "role-id": "assessor"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "c88f68f1-ec2a-44b2-89e3-f2b3d2ec596e",
+      "title": "NOT.4.2 Sicherung des Systems",
+      "description": "Tägliche Sicherungen sind vorhanden. Ein Nachweis über eine Wiederherstellung fehlt.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_a77c3a5e-44fc-482c-974a-e4d9dc7cd255",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "target": {
+       "type": "objective-id",
+       "target-id": "_a77c3a5e-44fc-482c-974a-e4d9dc7cd255_obj",
+       "status": {
+        "state": "not-satisfied"
+       }
+      },
+      "related-observations": [
+       {
+        "observation-uuid": "c476c744-7bf0-4dcb-8e67-25d67afd1b86"
+       }
+      ],
+      "origins": [
+       {
+        "actors": [
+         {
+          "type": "party",
+          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+          "role-id": "assessor"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "3f07e692-4298-441f-8718-34261057ab41",
+      "title": "KONF.2.5 Überprüfung der Systemkonfiguration",
+      "description": "Es gibt keinen regelmäßigen Abgleich. Die letzte manuelle Prüfung ist nicht dokumentiert.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_a37d5c17-d296-4810-ac13-4a15e7b40e97",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "target": {
+       "type": "objective-id",
+       "target-id": "_a37d5c17-d296-4810-ac13-4a15e7b40e97_obj",
+       "status": {
+        "state": "not-satisfied"
+       }
+      },
+      "related-observations": [
+       {
+        "observation-uuid": "6cc5bccd-1846-43c9-8c9f-07515f0ead13"
+       }
+      ],
+      "origins": [
+       {
+        "actors": [
+         {
+          "type": "party",
+          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+          "role-id": "assessor"
+         }
+        ]
+       }
+      ]
+     }
+    ],
     "observations": [
      {
       "uuid": "66a34e07-a7e6-47ac-89b7-a856dd0bbeb4",
@@ -4949,6 +5217,7 @@
       "methods": [
        "EXAMINE"
       ],
+      "collected": "2026-11-30T00:00:00Z",
       "relevant-evidence": [
        {
         "href": "https://wiki.community-institute.example/audits/s001/protokolle",
@@ -4965,8 +5234,7 @@
          }
         ]
        }
-      ],
-      "collected": "2026-11-30T00:00:00Z"
+      ]
      },
      {
       "uuid": "596e5325-091d-4239-8dac-402d5857e161",
@@ -4981,6 +5249,7 @@
       "methods": [
        "TEST"
       ],
+      "collected": "2026-12-01T00:00:00Z",
       "relevant-evidence": [
        {
         "href": "https://wiki.community-institute.example/audits/s001/dienste",
@@ -4997,8 +5266,7 @@
          }
         ]
        }
-      ],
-      "collected": "2026-12-01T00:00:00Z"
+      ]
      },
      {
       "uuid": "c476c744-7bf0-4dcb-8e67-25d67afd1b86",
@@ -5013,6 +5281,7 @@
       "methods": [
        "EXAMINE"
       ],
+      "collected": "2026-12-02T00:00:00Z",
       "origins": [
        {
         "actors": [
@@ -5023,8 +5292,7 @@
          }
         ]
        }
-      ],
-      "collected": "2026-12-02T00:00:00Z"
+      ]
      },
      {
       "uuid": "6cc5bccd-1846-43c9-8c9f-07515f0ead13",
@@ -5039,6 +5307,7 @@
       "methods": [
        "EXAMINE"
       ],
+      "collected": "2026-12-01T00:00:00Z",
       "origins": [
        {
         "actors": [
@@ -5049,8 +5318,7 @@
          }
         ]
        }
-      ],
-      "collected": "2026-12-01T00:00:00Z"
+      ]
      }
     ],
     "risks": [
@@ -5095,7 +5363,44 @@
         "observation-uuid": "66a34e07-a7e6-47ac-89b7-a856dd0bbeb4"
        }
       ],
-      "deadline": "2027-02-04T23:59:59Z"
+      "deadline": "2027-02-04T23:59:59Z",
+      "risk-log": {
+       "entries": [
+        {
+         "uuid": "013f816a-06c6-464f-8629-63ad6ded8b5a",
+         "title": "Not met yet",
+         "remarks": "Der Protokollserver ist bestellt, aber noch nicht geliefert.",
+         "start": "2026-12-15T00:00:00Z",
+         "props": [
+          {
+           "name": "non-fulfilment",
+           "value": "temporary",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          }
+         ]
+        },
+        {
+         "uuid": "67901214-1d7d-4a27-8839-d08bd40d24f2",
+         "title": "Approved by the management",
+         "description": "Beschluss der Geschäftsführung",
+         "start": "2026-12-18T00:00:00Z",
+         "logged-by": [
+          {
+           "party-uuid": "66701d0e-6638-44b4-808f-284e9f5c6be0",
+           "role-id": "authorizing-official"
+          }
+         ],
+         "props": [
+          {
+           "name": "management-decision",
+           "value": "approved",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          }
+         ],
+         "end": "2027-02-04T23:59:59Z"
+        }
+       ]
+      }
      },
      {
       "uuid": "162b9248-f989-422f-80f0-dbc291d8f793",
@@ -5221,259 +5526,24 @@
         "observation-uuid": "6cc5bccd-1846-43c9-8c9f-07515f0ead13"
        }
       ],
-      "deadline": "2027-03-21T23:59:59Z"
-     }
-    ],
-    "findings": [
-     {
-      "uuid": "e464e9e9-a997-44e7-82cf-95bf50922239",
-      "title": "DET.3.2 Protokollierung in IT-Systemen",
-      "description": "Das älteste Sicherheitsereignis ist 31 Tage alt. Gefordert sind 90 Tage.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_f6a544f6-6e82-4b64-b8a0-f95999372673",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "target": {
-       "type": "objective-id",
-       "target-id": "_f6a544f6-6e82-4b64-b8a0-f95999372673_obj",
-       "status": {
-        "state": "not-satisfied"
-       }
-      },
-      "origins": [
-       {
-        "actors": [
-         {
-          "type": "party",
-          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-          "role-id": "assessor"
-         }
-        ]
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "66a34e07-a7e6-47ac-89b7-a856dd0bbeb4"
-       }
-      ]
-     },
-     {
-      "uuid": "4215296c-dc1d-4b71-8420-324823970d15",
-      "title": "KONF.2.4 Deaktivierung nicht benötigter Systemfunktionen",
-      "description": "SMBv1 und der Druckwarteschlangendienst sind aktiv, eine Begründung liegt nicht vor.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_24c072af-d71b-4d57-8b8f-119194e5cb8a",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "target": {
-       "type": "objective-id",
-       "target-id": "_24c072af-d71b-4d57-8b8f-119194e5cb8a_obj",
-       "status": {
-        "state": "not-satisfied"
-       }
-      },
-      "origins": [
-       {
-        "actors": [
-         {
-          "type": "party",
-          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-          "role-id": "assessor"
-         }
-        ]
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "596e5325-091d-4239-8dac-402d5857e161"
-       }
-      ]
-     },
-     {
-      "uuid": "c88f68f1-ec2a-44b2-89e3-f2b3d2ec596e",
-      "title": "NOT.4.2 Sicherung des Systems",
-      "description": "Tägliche Sicherungen sind vorhanden. Ein Nachweis über eine Wiederherstellung fehlt.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_a77c3a5e-44fc-482c-974a-e4d9dc7cd255",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "target": {
-       "type": "objective-id",
-       "target-id": "_a77c3a5e-44fc-482c-974a-e4d9dc7cd255_obj",
-       "status": {
-        "state": "not-satisfied"
-       }
-      },
-      "origins": [
-       {
-        "actors": [
-         {
-          "type": "party",
-          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-          "role-id": "assessor"
-         }
-        ]
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "c476c744-7bf0-4dcb-8e67-25d67afd1b86"
-       }
-      ]
-     },
-     {
-      "uuid": "3f07e692-4298-441f-8718-34261057ab41",
-      "title": "KONF.2.5 Überprüfung der Systemkonfiguration",
-      "description": "Es gibt keinen regelmäßigen Abgleich. Die letzte manuelle Prüfung ist nicht dokumentiert.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_a37d5c17-d296-4810-ac13-4a15e7b40e97",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "target": {
-       "type": "objective-id",
-       "target-id": "_a37d5c17-d296-4810-ac13-4a15e7b40e97_obj",
-       "status": {
-        "state": "not-satisfied"
-       }
-      },
-      "origins": [
-       {
-        "actors": [
-         {
-          "type": "party",
-          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-          "role-id": "assessor"
-         }
-        ]
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "6cc5bccd-1846-43c9-8c9f-07515f0ead13"
-       }
-      ]
-     }
-    ],
-    "poam-items": [
-     {
-      "uuid": "f11adcd9-6952-4f8c-8799-00bdbe5c4629",
-      "title": "DET.3.2 Protokollierung in IT-Systemen",
-      "description": "Das älteste Sicherheitsereignis ist 31 Tage alt. Gefordert sind 90 Tage.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_f6a544f6-6e82-4b64-b8a0-f95999372673",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "related-findings": [
-       {
-        "finding-uuid": "e464e9e9-a997-44e7-82cf-95bf50922239"
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "66a34e07-a7e6-47ac-89b7-a856dd0bbeb4"
-       }
-      ],
-      "related-risks": [
-       {
-        "risk-uuid": "80c55392-6ee3-45e7-8bd7-5a50f9e83f5e"
-       }
-      ]
-     },
-     {
-      "uuid": "4e0bfd82-299c-4126-833f-2eb44a81fb76",
-      "title": "KONF.2.4 Deaktivierung nicht benötigter Systemfunktionen",
-      "description": "SMBv1 und der Druckwarteschlangendienst sind aktiv, eine Begründung liegt nicht vor.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_24c072af-d71b-4d57-8b8f-119194e5cb8a",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "related-findings": [
-       {
-        "finding-uuid": "4215296c-dc1d-4b71-8420-324823970d15"
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "596e5325-091d-4239-8dac-402d5857e161"
-       }
-      ],
-      "related-risks": [
-       {
-        "risk-uuid": "162b9248-f989-422f-80f0-dbc291d8f793"
-       }
-      ]
-     },
-     {
-      "uuid": "e40c1002-90aa-45ea-8e27-74194d32e340",
-      "title": "NOT.4.2 Sicherung des Systems",
-      "description": "Tägliche Sicherungen sind vorhanden. Ein Nachweis über eine Wiederherstellung fehlt.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_a77c3a5e-44fc-482c-974a-e4d9dc7cd255",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "related-findings": [
-       {
-        "finding-uuid": "c88f68f1-ec2a-44b2-89e3-f2b3d2ec596e"
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "c476c744-7bf0-4dcb-8e67-25d67afd1b86"
-       }
-      ],
-      "related-risks": [
-       {
-        "risk-uuid": "90adc7f1-3792-46f5-8c1c-cff324760ff6"
-       }
-      ]
-     },
-     {
-      "uuid": "ad5ae6d6-40e2-4677-893f-e7066d36428a",
-      "title": "KONF.2.5 Überprüfung der Systemkonfiguration",
-      "description": "Es gibt keinen regelmäßigen Abgleich. Die letzte manuelle Prüfung ist nicht dokumentiert.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_a37d5c17-d296-4810-ac13-4a15e7b40e97",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "related-findings": [
-       {
-        "finding-uuid": "3f07e692-4298-441f-8718-34261057ab41"
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "6cc5bccd-1846-43c9-8c9f-07515f0ead13"
-       }
-      ],
-      "related-risks": [
-       {
-        "risk-uuid": "f6ba585f-5ffd-4eaa-804d-40aba4cf79d2"
-       }
-      ]
+      "deadline": "2027-03-21T23:59:59Z",
+      "risk-log": {
+       "entries": [
+        {
+         "uuid": "6846474f-e737-4699-8c40-a33d0ecf0657",
+         "title": "Not met yet",
+         "remarks": "Das Werkzeug für den Abgleich wird gerade ausgewählt.",
+         "start": "2026-12-15T00:00:00Z",
+         "props": [
+          {
+           "name": "non-fulfilment",
+           "value": "temporary",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          }
+         ]
+        }
+       ]
+      }
      }
     ],
     "back-matter": {
@@ -5683,7 +5753,7 @@
       },
       {
        "id": "authorizing-official",
-       "title": "Freigabe des Betriebs"
+       "title": "Institutionsleitung"
       },
       {
        "id": "asset-owner",
@@ -7844,6 +7914,312 @@
         }
        ]
       },
+      "observations": [
+       {
+        "uuid": "28d55f20-5e6b-4f17-81d2-b1998f5790c3",
+        "description": "Anmeldung mit deaktiviertem Verzeichniskonto wird abgelehnt.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_494391e7-774c-4cc4-b9ed-dc8ab652e83b",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "TEST"
+        ],
+        "collected": "2026-11-18T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "8106d476-3112-4cb2-822b-c2c8fea08e2b",
+        "description": "Kontosperre über die Anmeldemaske der Anwendung ausgelöst und bestätigt.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_265ee5bc-059a-4bde-b480-9bc1611171bf",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "TEST"
+        ],
+        "collected": "2026-11-18T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "c686d121-23f7-453c-845b-b22346919270",
+        "description": "Die Sperre griff im Test erst nach 60 Minuten.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_5c8bb88d-6692-4904-908a-ed3f7a81b34e",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "TEST"
+        ],
+        "collected": "2026-11-18T00:00:00Z",
+        "relevant-evidence": [
+         {
+          "href": "https://wiki.community-institute.example/audits/a008/sperre",
+          "description": "https://wiki.community-institute.example/audits/a008/sperre"
+         }
+        ],
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "f02e2aeb-2645-4430-8e4e-9667dcd70166",
+        "description": "Das Herstellerkonto ist deaktiviert, die letzte Freischaltung ist im Ticketsystem begründet.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_ad063966-ffdb-42d1-a231-351d2526b8b0",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "TEST"
+        ],
+        "collected": "2026-11-18T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "318fecdd-40b6-4d3e-83fc-c9c0c8658118",
+        "description": "Stichprobe von fünf Zahlungsfreigaben: alle mit Konto und Zeitpunkt protokolliert.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_dc58d353-86e1-4070-9f86-b7f0e0f93305",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2026-11-19T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "e305890d-2d54-4188-8a4f-6a0d8d4cfff2",
+        "description": "Ein testweise direkt in der Datenbank geänderter Datensatz erscheint in keinem Protokoll.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_e7d500ff-393c-4c14-baed-c87b676efe5c",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2026-11-19T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "8a949bbf-0ba6-4679-81c6-cebcc7a64ef3",
+        "description": "Mit einem Testkonto der Buchhaltung war kein Zugriff auf den zweiten Mandanten möglich.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_55e2c264-c09d-4967-83ab-f4430f898099",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "TEST"
+        ],
+        "collected": "2026-11-19T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "12ad9e4d-b180-454e-8d4b-d09a7349e712",
+        "description": "Rollenmatrix geprüft: Zahlungsfreigabe und Rollenpflege sind nie in einer Hand.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_91968d63-7ef1-4625-a3a5-039c340577b1",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "TEST"
+        ],
+        "collected": "2026-11-19T00:00:00Z",
+        "relevant-evidence": [
+         {
+          "href": "https://wiki.community-institute.example/audits/a008/rollen",
+          "description": "https://wiki.community-institute.example/audits/a008/rollen"
+         }
+        ],
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "8a88197a-c55a-41f5-8869-2f5333d0d39a",
+        "description": "Updateprotokolle der letzten sechs Monate geprüft. Kritische Updates kamen nach höchstens drei Tagen.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_5a8998f1-d49f-45aa-8b08-7eafd9b17415",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "TEST"
+        ],
+        "collected": "2026-11-19T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "390c87c7-624e-4897-81c3-4348833cda99",
+        "description": "Mitschnitt zwischen Anwendungsdienst und Datenbank zeigt Klartext.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_99806244-514d-43e2-be34-4ac7ab0517ad",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "TEST"
+        ],
+        "collected": "2026-11-20T00:00:00Z",
+        "relevant-evidence": [
+         {
+          "href": "https://wiki.community-institute.example/audits/a008/transport",
+          "description": "https://wiki.community-institute.example/audits/a008/transport"
+         }
+        ],
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "317f92fa-bbc5-4de6-881d-81862251e3c6",
+        "description": "Protokoll der letzten Wiederherstellung eingesehen, Dauer 70 Minuten.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_dcfb7d28-71df-45f4-ada5-a284415e8c90",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2026-11-20T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       }
+      ],
       "findings": [
        {
         "uuid": "e305706f-1e1f-4d99-8341-92bf97dd202e",
@@ -7863,6 +8239,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "28d55f20-5e6b-4f17-81d2-b1998f5790c3"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -7872,11 +8253,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "28d55f20-5e6b-4f17-81d2-b1998f5790c3"
          }
         ]
        },
@@ -7898,6 +8274,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "8106d476-3112-4cb2-822b-c2c8fea08e2b"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -7907,11 +8288,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "8106d476-3112-4cb2-822b-c2c8fea08e2b"
          }
         ]
        },
@@ -7933,6 +8309,11 @@
           "state": "not-satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "c686d121-23f7-453c-845b-b22346919270"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -7942,11 +8323,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "c686d121-23f7-453c-845b-b22346919270"
          }
         ]
        },
@@ -7968,6 +8344,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "f02e2aeb-2645-4430-8e4e-9667dcd70166"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -7977,11 +8358,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "f02e2aeb-2645-4430-8e4e-9667dcd70166"
          }
         ]
        },
@@ -8003,6 +8379,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "318fecdd-40b6-4d3e-83fc-c9c0c8658118"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -8012,11 +8393,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "318fecdd-40b6-4d3e-83fc-c9c0c8658118"
          }
         ]
        },
@@ -8038,6 +8414,11 @@
           "state": "not-satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "e305890d-2d54-4188-8a4f-6a0d8d4cfff2"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -8047,11 +8428,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "e305890d-2d54-4188-8a4f-6a0d8d4cfff2"
          }
         ]
        },
@@ -8073,6 +8449,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "8a949bbf-0ba6-4679-81c6-cebcc7a64ef3"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -8082,11 +8463,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "8a949bbf-0ba6-4679-81c6-cebcc7a64ef3"
          }
         ]
        },
@@ -8108,6 +8484,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "12ad9e4d-b180-454e-8d4b-d09a7349e712"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -8117,11 +8498,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "12ad9e4d-b180-454e-8d4b-d09a7349e712"
          }
         ]
        },
@@ -8143,6 +8519,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "8a88197a-c55a-41f5-8869-2f5333d0d39a"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -8152,11 +8533,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "8a88197a-c55a-41f5-8869-2f5333d0d39a"
          }
         ]
        },
@@ -8178,6 +8554,11 @@
           "state": "not-satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "390c87c7-624e-4897-81c3-4348833cda99"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -8187,11 +8568,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "390c87c7-624e-4897-81c3-4348833cda99"
          }
         ]
        },
@@ -8213,328 +8589,22 @@
           "state": "satisfied"
          }
         },
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
         "related-observations": [
          {
           "observation-uuid": "317f92fa-bbc5-4de6-881d-81862251e3c6"
          }
+        ],
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
         ]
-       }
-      ],
-      "observations": [
-       {
-        "uuid": "28d55f20-5e6b-4f17-81d2-b1998f5790c3",
-        "description": "Anmeldung mit deaktiviertem Verzeichniskonto wird abgelehnt.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_494391e7-774c-4cc4-b9ed-dc8ab652e83b",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "TEST"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-11-18T00:00:00Z"
-       },
-       {
-        "uuid": "8106d476-3112-4cb2-822b-c2c8fea08e2b",
-        "description": "Kontosperre über die Anmeldemaske der Anwendung ausgelöst und bestätigt.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_265ee5bc-059a-4bde-b480-9bc1611171bf",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "TEST"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-11-18T00:00:00Z"
-       },
-       {
-        "uuid": "c686d121-23f7-453c-845b-b22346919270",
-        "description": "Die Sperre griff im Test erst nach 60 Minuten.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_5c8bb88d-6692-4904-908a-ed3f7a81b34e",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "TEST"
-        ],
-        "relevant-evidence": [
-         {
-          "href": "https://wiki.community-institute.example/audits/a008/sperre",
-          "description": "https://wiki.community-institute.example/audits/a008/sperre"
-         }
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-11-18T00:00:00Z"
-       },
-       {
-        "uuid": "f02e2aeb-2645-4430-8e4e-9667dcd70166",
-        "description": "Das Herstellerkonto ist deaktiviert, die letzte Freischaltung ist im Ticketsystem begründet.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_ad063966-ffdb-42d1-a231-351d2526b8b0",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "TEST"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-11-18T00:00:00Z"
-       },
-       {
-        "uuid": "318fecdd-40b6-4d3e-83fc-c9c0c8658118",
-        "description": "Stichprobe von fünf Zahlungsfreigaben: alle mit Konto und Zeitpunkt protokolliert.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_dc58d353-86e1-4070-9f86-b7f0e0f93305",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-11-19T00:00:00Z"
-       },
-       {
-        "uuid": "e305890d-2d54-4188-8a4f-6a0d8d4cfff2",
-        "description": "Ein testweise direkt in der Datenbank geänderter Datensatz erscheint in keinem Protokoll.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_e7d500ff-393c-4c14-baed-c87b676efe5c",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-11-19T00:00:00Z"
-       },
-       {
-        "uuid": "8a949bbf-0ba6-4679-81c6-cebcc7a64ef3",
-        "description": "Mit einem Testkonto der Buchhaltung war kein Zugriff auf den zweiten Mandanten möglich.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_55e2c264-c09d-4967-83ab-f4430f898099",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "TEST"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-11-19T00:00:00Z"
-       },
-       {
-        "uuid": "12ad9e4d-b180-454e-8d4b-d09a7349e712",
-        "description": "Rollenmatrix geprüft: Zahlungsfreigabe und Rollenpflege sind nie in einer Hand.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_91968d63-7ef1-4625-a3a5-039c340577b1",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "TEST"
-        ],
-        "relevant-evidence": [
-         {
-          "href": "https://wiki.community-institute.example/audits/a008/rollen",
-          "description": "https://wiki.community-institute.example/audits/a008/rollen"
-         }
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-11-19T00:00:00Z"
-       },
-       {
-        "uuid": "8a88197a-c55a-41f5-8869-2f5333d0d39a",
-        "description": "Updateprotokolle der letzten sechs Monate geprüft. Kritische Updates kamen nach höchstens drei Tagen.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_5a8998f1-d49f-45aa-8b08-7eafd9b17415",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "TEST"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-11-19T00:00:00Z"
-       },
-       {
-        "uuid": "390c87c7-624e-4897-81c3-4348833cda99",
-        "description": "Mitschnitt zwischen Anwendungsdienst und Datenbank zeigt Klartext.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_99806244-514d-43e2-be34-4ac7ab0517ad",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "TEST"
-        ],
-        "relevant-evidence": [
-         {
-          "href": "https://wiki.community-institute.example/audits/a008/transport",
-          "description": "https://wiki.community-institute.example/audits/a008/transport"
-         }
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-11-20T00:00:00Z"
-       },
-       {
-        "uuid": "317f92fa-bbc5-4de6-881d-81862251e3c6",
-        "description": "Protokoll der letzten Wiederherstellung eingesehen, Dauer 70 Minuten.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_dcfb7d28-71df-45f4-ada5-a284415e8c90",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-11-20T00:00:00Z"
        }
       ],
       "end": "2026-11-20T16:00:00Z"
@@ -8600,6 +8670,60 @@
         }
        ]
       },
+      "observations": [
+       {
+        "uuid": "804e8566-6f43-4cf8-83e4-197aeaffbe9c",
+        "description": "Betriebshandbuch liegt vor und ist freigegeben.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_23571325-0e60-4d28-96e1-ed57f794f790",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2025-11-06T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "537a92ee-1473-4a87-8cb6-0449f2cb3c7d",
+        "description": "Abnahmeprotokoll der Einführung eingesehen.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_f154f8a8-8abb-4c9c-a3d8-f2d20d6fd339",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2025-11-06T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       }
+      ],
       "findings": [
        {
         "uuid": "b4125c4a-98bf-4b05-8536-f8f6f5386d7a",
@@ -8619,6 +8743,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "804e8566-6f43-4cf8-83e4-197aeaffbe9c"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -8628,11 +8757,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "804e8566-6f43-4cf8-83e4-197aeaffbe9c"
          }
         ]
        },
@@ -8654,76 +8778,22 @@
           "state": "satisfied"
          }
         },
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
         "related-observations": [
          {
           "observation-uuid": "537a92ee-1473-4a87-8cb6-0449f2cb3c7d"
          }
+        ],
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
         ]
-       }
-      ],
-      "observations": [
-       {
-        "uuid": "804e8566-6f43-4cf8-83e4-197aeaffbe9c",
-        "description": "Betriebshandbuch liegt vor und ist freigegeben.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_23571325-0e60-4d28-96e1-ed57f794f790",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2025-11-06T00:00:00Z"
-       },
-       {
-        "uuid": "537a92ee-1473-4a87-8cb6-0449f2cb3c7d",
-        "description": "Abnahmeprotokoll der Einführung eingesehen.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_f154f8a8-8abb-4c9c-a3d8-f2d20d6fd339",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2025-11-06T00:00:00Z"
        }
       ],
       "end": "2025-11-06T16:00:00Z"
@@ -8753,12 +8823,6 @@
      "version": "autosemver-1.0.0",
      "oscal-version": "1.2.3",
      "last-modified": "2026-12-14T09:00:00Z",
-     "document-ids": [
-      {
-       "scheme": "https://www.ietf.org/rfc/rfc9562",
-       "identifier": "8800ce80-5155-40a5-8c8b-6f1b6f5aa522"
-      }
-     ],
      "roles": [
       {
        "id": "creator",
@@ -8782,6 +8846,12 @@
        "name": "keywords",
        "value": "Internes Audit Community Institute Auckland",
        "ns": "https://osiris-of-iris.github.io/talos/ns"
+      }
+     ],
+     "document-ids": [
+      {
+       "scheme": "https://www.ietf.org/rfc/rfc9562",
+       "identifier": "8800ce80-5155-40a5-8c8b-6f1b6f5aa522"
       }
      ],
      "links": [
@@ -8819,6 +8889,196 @@
      ],
      "remarks": "Maßnahmen zu den nicht erfüllten Anforderungen aus dem internen Audit für „Finanzbuchhaltung“."
     },
+    "poam-items": [
+     {
+      "uuid": "3d71af4b-f3e7-4ca2-810a-01a4d86f5908",
+      "title": "BER.3.13 Sperre der Anwendung bei Inaktivität",
+      "description": "Die Sperre griff im Test erst nach 60 Minuten.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_5c8bb88d-6692-4904-908a-ed3f7a81b34e",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "related-risks": [
+       {
+        "risk-uuid": "a08d2be3-3a61-44c1-85a0-15bdf0aa7b34"
+       }
+      ],
+      "related-findings": [
+       {
+        "finding-uuid": "726034c0-eefb-46c7-83f1-0c7e0845002a"
+       }
+      ],
+      "related-observations": [
+       {
+        "observation-uuid": "c686d121-23f7-453c-845b-b22346919270"
+       }
+      ]
+     },
+     {
+      "uuid": "d66c25d5-cd90-43d9-89e2-5e9d21851dce",
+      "title": "DET.3.1.2 Privilegierte Ereignisse",
+      "description": "Ein testweise direkt in der Datenbank geänderter Datensatz erscheint in keinem Protokoll.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_e7d500ff-393c-4c14-baed-c87b676efe5c",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "related-risks": [
+       {
+        "risk-uuid": "c9f2d4ed-bd87-433b-81e7-cd5732f14217"
+       }
+      ],
+      "related-findings": [
+       {
+        "finding-uuid": "291385af-4776-459e-8393-60cc4e0a7471"
+       }
+      ],
+      "related-observations": [
+       {
+        "observation-uuid": "e305890d-2d54-4188-8a4f-6a0d8d4cfff2"
+       }
+      ]
+     },
+     {
+      "uuid": "771ce678-9836-4c5d-8841-b35fec3dd4f4",
+      "title": "KONF.14.1 Verschlüsselung beim Transport",
+      "description": "Mitschnitt zwischen Anwendungsdienst und Datenbank zeigt Klartext.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_99806244-514d-43e2-be34-4ac7ab0517ad",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "related-risks": [
+       {
+        "risk-uuid": "bf69e460-cc95-4d52-834d-9f0cb64e7d70"
+       }
+      ],
+      "related-findings": [
+       {
+        "finding-uuid": "cb2586fe-94f5-4fa3-818b-a87c68ec9a7a"
+       }
+      ],
+      "related-observations": [
+       {
+        "observation-uuid": "390c87c7-624e-4897-81c3-4348833cda99"
+       }
+      ]
+     }
+    ],
+    "findings": [
+     {
+      "uuid": "726034c0-eefb-46c7-83f1-0c7e0845002a",
+      "title": "BER.3.13 Sperre der Anwendung bei Inaktivität",
+      "description": "Die Sperre griff im Test erst nach 60 Minuten.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_5c8bb88d-6692-4904-908a-ed3f7a81b34e",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "target": {
+       "type": "objective-id",
+       "target-id": "_5c8bb88d-6692-4904-908a-ed3f7a81b34e_obj",
+       "status": {
+        "state": "not-satisfied"
+       }
+      },
+      "related-observations": [
+       {
+        "observation-uuid": "c686d121-23f7-453c-845b-b22346919270"
+       }
+      ],
+      "origins": [
+       {
+        "actors": [
+         {
+          "type": "party",
+          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+          "role-id": "assessor"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "291385af-4776-459e-8393-60cc4e0a7471",
+      "title": "DET.3.1.2 Privilegierte Ereignisse",
+      "description": "Ein testweise direkt in der Datenbank geänderter Datensatz erscheint in keinem Protokoll.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_e7d500ff-393c-4c14-baed-c87b676efe5c",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "target": {
+       "type": "objective-id",
+       "target-id": "_e7d500ff-393c-4c14-baed-c87b676efe5c_obj",
+       "status": {
+        "state": "not-satisfied"
+       }
+      },
+      "related-observations": [
+       {
+        "observation-uuid": "e305890d-2d54-4188-8a4f-6a0d8d4cfff2"
+       }
+      ],
+      "origins": [
+       {
+        "actors": [
+         {
+          "type": "party",
+          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+          "role-id": "assessor"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "cb2586fe-94f5-4fa3-818b-a87c68ec9a7a",
+      "title": "KONF.14.1 Verschlüsselung beim Transport",
+      "description": "Mitschnitt zwischen Anwendungsdienst und Datenbank zeigt Klartext.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_99806244-514d-43e2-be34-4ac7ab0517ad",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "target": {
+       "type": "objective-id",
+       "target-id": "_99806244-514d-43e2-be34-4ac7ab0517ad_obj",
+       "status": {
+        "state": "not-satisfied"
+       }
+      },
+      "related-observations": [
+       {
+        "observation-uuid": "390c87c7-624e-4897-81c3-4348833cda99"
+       }
+      ],
+      "origins": [
+       {
+        "actors": [
+         {
+          "type": "party",
+          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+          "role-id": "assessor"
+         }
+        ]
+       }
+      ]
+     }
+    ],
     "observations": [
      {
       "uuid": "c686d121-23f7-453c-845b-b22346919270",
@@ -8833,6 +9093,7 @@
       "methods": [
        "TEST"
       ],
+      "collected": "2026-11-18T00:00:00Z",
       "relevant-evidence": [
        {
         "href": "https://wiki.community-institute.example/audits/a008/sperre",
@@ -8849,8 +9110,7 @@
          }
         ]
        }
-      ],
-      "collected": "2026-11-18T00:00:00Z"
+      ]
      },
      {
       "uuid": "e305890d-2d54-4188-8a4f-6a0d8d4cfff2",
@@ -8865,6 +9125,7 @@
       "methods": [
        "EXAMINE"
       ],
+      "collected": "2026-11-19T00:00:00Z",
       "origins": [
        {
         "actors": [
@@ -8875,8 +9136,7 @@
          }
         ]
        }
-      ],
-      "collected": "2026-11-19T00:00:00Z"
+      ]
      },
      {
       "uuid": "390c87c7-624e-4897-81c3-4348833cda99",
@@ -8891,6 +9151,7 @@
       "methods": [
        "TEST"
       ],
+      "collected": "2026-11-20T00:00:00Z",
       "relevant-evidence": [
        {
         "href": "https://wiki.community-institute.example/audits/a008/transport",
@@ -8907,8 +9168,7 @@
          }
         ]
        }
-      ],
-      "collected": "2026-11-20T00:00:00Z"
+      ]
      }
     ],
     "risks": [
@@ -9034,196 +9294,6 @@
        }
       ],
       "deadline": "2026-12-09T23:59:59Z"
-     }
-    ],
-    "findings": [
-     {
-      "uuid": "726034c0-eefb-46c7-83f1-0c7e0845002a",
-      "title": "BER.3.13 Sperre der Anwendung bei Inaktivität",
-      "description": "Die Sperre griff im Test erst nach 60 Minuten.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_5c8bb88d-6692-4904-908a-ed3f7a81b34e",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "target": {
-       "type": "objective-id",
-       "target-id": "_5c8bb88d-6692-4904-908a-ed3f7a81b34e_obj",
-       "status": {
-        "state": "not-satisfied"
-       }
-      },
-      "origins": [
-       {
-        "actors": [
-         {
-          "type": "party",
-          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-          "role-id": "assessor"
-         }
-        ]
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "c686d121-23f7-453c-845b-b22346919270"
-       }
-      ]
-     },
-     {
-      "uuid": "291385af-4776-459e-8393-60cc4e0a7471",
-      "title": "DET.3.1.2 Privilegierte Ereignisse",
-      "description": "Ein testweise direkt in der Datenbank geänderter Datensatz erscheint in keinem Protokoll.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_e7d500ff-393c-4c14-baed-c87b676efe5c",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "target": {
-       "type": "objective-id",
-       "target-id": "_e7d500ff-393c-4c14-baed-c87b676efe5c_obj",
-       "status": {
-        "state": "not-satisfied"
-       }
-      },
-      "origins": [
-       {
-        "actors": [
-         {
-          "type": "party",
-          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-          "role-id": "assessor"
-         }
-        ]
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "e305890d-2d54-4188-8a4f-6a0d8d4cfff2"
-       }
-      ]
-     },
-     {
-      "uuid": "cb2586fe-94f5-4fa3-818b-a87c68ec9a7a",
-      "title": "KONF.14.1 Verschlüsselung beim Transport",
-      "description": "Mitschnitt zwischen Anwendungsdienst und Datenbank zeigt Klartext.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_99806244-514d-43e2-be34-4ac7ab0517ad",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "target": {
-       "type": "objective-id",
-       "target-id": "_99806244-514d-43e2-be34-4ac7ab0517ad_obj",
-       "status": {
-        "state": "not-satisfied"
-       }
-      },
-      "origins": [
-       {
-        "actors": [
-         {
-          "type": "party",
-          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-          "role-id": "assessor"
-         }
-        ]
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "390c87c7-624e-4897-81c3-4348833cda99"
-       }
-      ]
-     }
-    ],
-    "poam-items": [
-     {
-      "uuid": "3d71af4b-f3e7-4ca2-810a-01a4d86f5908",
-      "title": "BER.3.13 Sperre der Anwendung bei Inaktivität",
-      "description": "Die Sperre griff im Test erst nach 60 Minuten.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_5c8bb88d-6692-4904-908a-ed3f7a81b34e",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "related-findings": [
-       {
-        "finding-uuid": "726034c0-eefb-46c7-83f1-0c7e0845002a"
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "c686d121-23f7-453c-845b-b22346919270"
-       }
-      ],
-      "related-risks": [
-       {
-        "risk-uuid": "a08d2be3-3a61-44c1-85a0-15bdf0aa7b34"
-       }
-      ]
-     },
-     {
-      "uuid": "d66c25d5-cd90-43d9-89e2-5e9d21851dce",
-      "title": "DET.3.1.2 Privilegierte Ereignisse",
-      "description": "Ein testweise direkt in der Datenbank geänderter Datensatz erscheint in keinem Protokoll.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_e7d500ff-393c-4c14-baed-c87b676efe5c",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "related-findings": [
-       {
-        "finding-uuid": "291385af-4776-459e-8393-60cc4e0a7471"
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "e305890d-2d54-4188-8a4f-6a0d8d4cfff2"
-       }
-      ],
-      "related-risks": [
-       {
-        "risk-uuid": "c9f2d4ed-bd87-433b-81e7-cd5732f14217"
-       }
-      ]
-     },
-     {
-      "uuid": "771ce678-9836-4c5d-8841-b35fec3dd4f4",
-      "title": "KONF.14.1 Verschlüsselung beim Transport",
-      "description": "Mitschnitt zwischen Anwendungsdienst und Datenbank zeigt Klartext.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_99806244-514d-43e2-be34-4ac7ab0517ad",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "related-findings": [
-       {
-        "finding-uuid": "cb2586fe-94f5-4fa3-818b-a87c68ec9a7a"
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "390c87c7-624e-4897-81c3-4348833cda99"
-       }
-      ],
-      "related-risks": [
-       {
-        "risk-uuid": "bf69e460-cc95-4d52-834d-9f0cb64e7d70"
-       }
-      ]
      }
     ],
     "back-matter": {
@@ -9413,7 +9483,7 @@
       },
       {
        "id": "authorizing-official",
-       "title": "Freigabe des Betriebs"
+       "title": "Institutionsleitung"
       },
       {
        "id": "asset-owner",
@@ -10123,7 +10193,7 @@
       },
       {
        "id": "authorizing-official",
-       "title": "Freigabe des Betriebs"
+       "title": "Institutionsleitung"
       },
       {
        "id": "asset-owner",
@@ -12695,6 +12765,334 @@
         }
        ]
       },
+      "observations": [
+       {
+        "uuid": "71704b09-9721-4a14-850f-e95201939023",
+        "description": "Zwanzig zufällig gewählte Personalakten enthalten die unterschriebene Verpflichtung.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_6f72a6a1-b8fc-42e4-b0aa-479b2ad48f40",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2026-12-07T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "5433196c-1dc6-4f53-8c95-cd72e57c22b6",
+        "description": "Teilnahmequote 97 Prozent in der Verwaltung, 60 Prozent in der Produktion.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_f5c0d014-bafa-4672-ad7d-fdb1fb16f3c4",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2026-12-07T00:00:00Z",
+        "relevant-evidence": [
+         {
+          "href": "https://wiki.community-institute.example/audits/u001/schulungsquote",
+          "description": "https://wiki.community-institute.example/audits/u001/schulungsquote"
+         }
+        ],
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "edbe9bf3-62b8-439d-8073-7f20d157b737",
+        "description": "Bei zehn Austritten wurden alle Zugänge am letzten Arbeitstag gesperrt.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_3ad14c05-a8e1-45de-99bf-c3eecd11f3ae",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE",
+         "INTERVIEW"
+        ],
+        "collected": "2026-12-07T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "65cc2a26-eacb-4370-8a1e-0c3110ec72cf",
+        "description": "Zwölf Befragte an drei Standorten konnten den Meldeweg nennen.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_08dde2c0-4676-493f-bf6f-71453113b852",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2026-12-08T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "1a3a4841-8e3f-42f9-8eab-f87a30678880",
+        "description": "Richtlinie ist veröffentlicht, die Befragten kennen die wichtigsten Regeln.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_fbdb73ce-38c5-466f-84a3-218a7d73eda9",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2026-12-08T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "13d864de-4079-48a5-857b-b8f6bc03a68f",
+        "description": "Verbot ist in der Richtlinie enthalten und den Befragten bekannt.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_0573247f-65f3-4768-9d27-6c9c0f42c6cd",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2026-12-08T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "10c8def6-bb9e-4c92-8a2c-5b9d8163e9fb",
+        "description": "Begehung der Produktion: an drei von zwölf Terminals klebten Passwörter.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_7734048a-d797-49f0-87e6-f9c08ce5f5e7",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2026-12-08T00:00:00Z",
+        "relevant-evidence": [
+         {
+          "href": "https://wiki.community-institute.example/audits/u001/begehung",
+          "description": "https://wiki.community-institute.example/audits/u001/begehung"
+         }
+        ],
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "bb6e5d74-8191-4035-8508-a2857cf217cd",
+        "description": "Zwei Schichten nutzen ein gemeinsames persönliches Konto.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_b25f3f5e-0738-4794-b130-cc9a1e29084f",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2026-12-08T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "a460b7b4-37c5-44eb-8aef-59bdef3ffa8d",
+        "description": "Der Passwortmanager fehlt auf allen zwölf Terminals der Produktion.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_c1cfa733-340c-497d-a3b6-8480d78e1278",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "TEST",
+         "EXAMINE"
+        ],
+        "collected": "2026-12-08T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "40a78b11-3880-48cb-8d73-25a29dcb2f1c",
+        "description": "Ein zuvor benutztes Passwort wurde beim Wechsel abgelehnt.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_d7c76736-0c1d-4693-92d5-894a8b740204",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "TEST"
+        ],
+        "collected": "2026-12-08T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "b4d152b1-0466-4a65-84e3-e340f4a3009d",
+        "description": "Das Passwort „Auckland2024!“ wurde im Test angenommen.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_f0722999-f8c4-4c75-810b-94d7563dd698",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "TEST"
+        ],
+        "collected": "2026-12-08T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "bf1f4247-f3e3-4430-8f0d-ab476d1e6860",
+        "description": "Abendliche Begehung der Verwaltung ohne Beanstandung.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_b5fcf9c6-b6e5-4018-bb9b-64344a2e0a4e",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2026-12-08T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       }
+      ],
       "findings": [
        {
         "uuid": "fc9a3ac9-a236-454c-8077-49ebc37d9bfc",
@@ -12714,6 +13112,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "71704b09-9721-4a14-850f-e95201939023"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -12723,11 +13126,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "71704b09-9721-4a14-850f-e95201939023"
          }
         ]
        },
@@ -12749,6 +13147,11 @@
           "state": "not-satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "5433196c-1dc6-4f53-8c95-cd72e57c22b6"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -12758,11 +13161,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "5433196c-1dc6-4f53-8c95-cd72e57c22b6"
          }
         ]
        },
@@ -12784,6 +13182,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "edbe9bf3-62b8-439d-8073-7f20d157b737"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -12793,11 +13196,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "edbe9bf3-62b8-439d-8073-7f20d157b737"
          }
         ]
        },
@@ -12819,6 +13217,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "65cc2a26-eacb-4370-8a1e-0c3110ec72cf"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -12828,11 +13231,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "65cc2a26-eacb-4370-8a1e-0c3110ec72cf"
          }
         ]
        },
@@ -12854,6 +13252,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "1a3a4841-8e3f-42f9-8eab-f87a30678880"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -12863,11 +13266,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "1a3a4841-8e3f-42f9-8eab-f87a30678880"
          }
         ]
        },
@@ -12889,6 +13287,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "13d864de-4079-48a5-857b-b8f6bc03a68f"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -12898,11 +13301,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "13d864de-4079-48a5-857b-b8f6bc03a68f"
          }
         ]
        },
@@ -12924,6 +13322,11 @@
           "state": "not-satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "10c8def6-bb9e-4c92-8a2c-5b9d8163e9fb"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -12933,11 +13336,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "10c8def6-bb9e-4c92-8a2c-5b9d8163e9fb"
          }
         ]
        },
@@ -12959,6 +13357,11 @@
           "state": "not-satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "bb6e5d74-8191-4035-8508-a2857cf217cd"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -12968,11 +13371,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "bb6e5d74-8191-4035-8508-a2857cf217cd"
          }
         ]
        },
@@ -12994,6 +13392,11 @@
           "state": "not-satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "a460b7b4-37c5-44eb-8aef-59bdef3ffa8d"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -13003,11 +13406,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "a460b7b4-37c5-44eb-8aef-59bdef3ffa8d"
          }
         ]
        },
@@ -13029,6 +13427,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "40a78b11-3880-48cb-8d73-25a29dcb2f1c"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -13038,11 +13441,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "40a78b11-3880-48cb-8d73-25a29dcb2f1c"
          }
         ]
        },
@@ -13064,6 +13462,11 @@
           "state": "not-satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "b4d152b1-0466-4a65-84e3-e340f4a3009d"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -13073,11 +13476,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "b4d152b1-0466-4a65-84e3-e340f4a3009d"
          }
         ]
        },
@@ -13099,350 +13497,22 @@
           "state": "satisfied"
          }
         },
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
         "related-observations": [
          {
           "observation-uuid": "bf1f4247-f3e3-4430-8f0d-ab476d1e6860"
          }
+        ],
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
         ]
-       }
-      ],
-      "observations": [
-       {
-        "uuid": "71704b09-9721-4a14-850f-e95201939023",
-        "description": "Zwanzig zufällig gewählte Personalakten enthalten die unterschriebene Verpflichtung.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_6f72a6a1-b8fc-42e4-b0aa-479b2ad48f40",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-12-07T00:00:00Z"
-       },
-       {
-        "uuid": "5433196c-1dc6-4f53-8c95-cd72e57c22b6",
-        "description": "Teilnahmequote 97 Prozent in der Verwaltung, 60 Prozent in der Produktion.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_f5c0d014-bafa-4672-ad7d-fdb1fb16f3c4",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "relevant-evidence": [
-         {
-          "href": "https://wiki.community-institute.example/audits/u001/schulungsquote",
-          "description": "https://wiki.community-institute.example/audits/u001/schulungsquote"
-         }
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-12-07T00:00:00Z"
-       },
-       {
-        "uuid": "edbe9bf3-62b8-439d-8073-7f20d157b737",
-        "description": "Bei zehn Austritten wurden alle Zugänge am letzten Arbeitstag gesperrt.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_3ad14c05-a8e1-45de-99bf-c3eecd11f3ae",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE",
-         "INTERVIEW"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-12-07T00:00:00Z"
-       },
-       {
-        "uuid": "65cc2a26-eacb-4370-8a1e-0c3110ec72cf",
-        "description": "Zwölf Befragte an drei Standorten konnten den Meldeweg nennen.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_08dde2c0-4676-493f-bf6f-71453113b852",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-12-08T00:00:00Z"
-       },
-       {
-        "uuid": "1a3a4841-8e3f-42f9-8eab-f87a30678880",
-        "description": "Richtlinie ist veröffentlicht, die Befragten kennen die wichtigsten Regeln.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_fbdb73ce-38c5-466f-84a3-218a7d73eda9",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-12-08T00:00:00Z"
-       },
-       {
-        "uuid": "13d864de-4079-48a5-857b-b8f6bc03a68f",
-        "description": "Verbot ist in der Richtlinie enthalten und den Befragten bekannt.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_0573247f-65f3-4768-9d27-6c9c0f42c6cd",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-12-08T00:00:00Z"
-       },
-       {
-        "uuid": "10c8def6-bb9e-4c92-8a2c-5b9d8163e9fb",
-        "description": "Begehung der Produktion: an drei von zwölf Terminals klebten Passwörter.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_7734048a-d797-49f0-87e6-f9c08ce5f5e7",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "relevant-evidence": [
-         {
-          "href": "https://wiki.community-institute.example/audits/u001/begehung",
-          "description": "https://wiki.community-institute.example/audits/u001/begehung"
-         }
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-12-08T00:00:00Z"
-       },
-       {
-        "uuid": "bb6e5d74-8191-4035-8508-a2857cf217cd",
-        "description": "Zwei Schichten nutzen ein gemeinsames persönliches Konto.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_b25f3f5e-0738-4794-b130-cc9a1e29084f",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-12-08T00:00:00Z"
-       },
-       {
-        "uuid": "a460b7b4-37c5-44eb-8aef-59bdef3ffa8d",
-        "description": "Der Passwortmanager fehlt auf allen zwölf Terminals der Produktion.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_c1cfa733-340c-497d-a3b6-8480d78e1278",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "TEST",
-         "EXAMINE"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-12-08T00:00:00Z"
-       },
-       {
-        "uuid": "40a78b11-3880-48cb-8d73-25a29dcb2f1c",
-        "description": "Ein zuvor benutztes Passwort wurde beim Wechsel abgelehnt.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_d7c76736-0c1d-4693-92d5-894a8b740204",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "TEST"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-12-08T00:00:00Z"
-       },
-       {
-        "uuid": "b4d152b1-0466-4a65-84e3-e340f4a3009d",
-        "description": "Das Passwort „Auckland2024!“ wurde im Test angenommen.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_f0722999-f8c4-4c75-810b-94d7563dd698",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "TEST"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-12-08T00:00:00Z"
-       },
-       {
-        "uuid": "bf1f4247-f3e3-4430-8f0d-ab476d1e6860",
-        "description": "Abendliche Begehung der Verwaltung ohne Beanstandung.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_b5fcf9c6-b6e5-4018-bb9b-64344a2e0a4e",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2026-12-08T00:00:00Z"
        }
       ],
       "end": "2026-12-08T16:00:00Z"
@@ -13514,6 +13584,60 @@
         }
        ]
       },
+      "observations": [
+       {
+        "uuid": "741e50b4-2e60-42f3-87c7-b2349198f9ee",
+        "description": "Checklisten der Einarbeitung vollständig.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_5c23386c-7f57-436a-9906-9b34d4f94462",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2025-11-16T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "3b55e44d-0d35-43e4-85b8-c2244c973edb",
+        "description": "Phishing-Übung: 4 Prozent haben den Anhang geöffnet, 61 Prozent haben gemeldet.",
+        "props": [
+         {
+          "name": "assessed-control",
+          "value": "_5003cefa-020f-445f-8e23-4add09f63a47",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ],
+        "methods": [
+         "EXAMINE"
+        ],
+        "collected": "2025-11-16T00:00:00Z",
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
+        ]
+       }
+      ],
       "findings": [
        {
         "uuid": "e6cf89a7-3265-4598-852b-4528bcf549e8",
@@ -13533,6 +13657,11 @@
           "state": "satisfied"
          }
         },
+        "related-observations": [
+         {
+          "observation-uuid": "741e50b4-2e60-42f3-87c7-b2349198f9ee"
+         }
+        ],
         "origins": [
          {
           "actors": [
@@ -13542,11 +13671,6 @@
             "role-id": "assessor"
            }
           ]
-         }
-        ],
-        "related-observations": [
-         {
-          "observation-uuid": "741e50b4-2e60-42f3-87c7-b2349198f9ee"
          }
         ]
        },
@@ -13568,76 +13692,22 @@
           "state": "satisfied"
          }
         },
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
         "related-observations": [
          {
           "observation-uuid": "3b55e44d-0d35-43e4-85b8-c2244c973edb"
          }
+        ],
+        "origins": [
+         {
+          "actors": [
+           {
+            "type": "party",
+            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+            "role-id": "assessor"
+           }
+          ]
+         }
         ]
-       }
-      ],
-      "observations": [
-       {
-        "uuid": "741e50b4-2e60-42f3-87c7-b2349198f9ee",
-        "description": "Checklisten der Einarbeitung vollständig.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_5c23386c-7f57-436a-9906-9b34d4f94462",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2025-11-16T00:00:00Z"
-       },
-       {
-        "uuid": "3b55e44d-0d35-43e4-85b8-c2244c973edb",
-        "description": "Phishing-Übung: 4 Prozent haben den Anhang geöffnet, 61 Prozent haben gemeldet.",
-        "props": [
-         {
-          "name": "assessed-control",
-          "value": "_5003cefa-020f-445f-8e23-4add09f63a47",
-          "ns": "https://osiris-of-iris.github.io/talos/ns"
-         }
-        ],
-        "methods": [
-         "EXAMINE"
-        ],
-        "origins": [
-         {
-          "actors": [
-           {
-            "type": "party",
-            "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-            "role-id": "assessor"
-           }
-          ]
-         }
-        ],
-        "collected": "2025-11-16T00:00:00Z"
        }
       ],
       "end": "2025-11-16T16:00:00Z"
@@ -13667,12 +13737,6 @@
      "version": "autosemver-1.0.0",
      "oscal-version": "1.2.3",
      "last-modified": "2026-12-14T09:00:00Z",
-     "document-ids": [
-      {
-       "scheme": "https://www.ietf.org/rfc/rfc9562",
-       "identifier": "987913c2-9874-4938-8267-b9e181ad08d2"
-      }
-     ],
      "roles": [
       {
        "id": "creator",
@@ -13693,6 +13757,14 @@
       {
        "id": "it-operations",
        "title": "IT-Betrieb"
+      },
+      {
+       "id": "risk-owner",
+       "title": "Risikoverantwortung"
+      },
+      {
+       "id": "authorizing-official",
+       "title": "Institutionsleitung"
       }
      ],
      "props": [
@@ -13700,6 +13772,12 @@
        "name": "keywords",
        "value": "Internes Audit Community Institute Auckland",
        "ns": "https://osiris-of-iris.github.io/talos/ns"
+      }
+     ],
+     "document-ids": [
+      {
+       "scheme": "https://www.ietf.org/rfc/rfc9562",
+       "identifier": "987913c2-9874-4938-8267-b9e181ad08d2"
       }
      ],
      "links": [
@@ -13733,6 +13811,14 @@
        "email-addresses": [
         "selin.aydin@community-institute.example"
        ]
+      },
+      {
+       "uuid": "09e27bec-af78-460c-8079-3adce6dd9440",
+       "type": "person",
+       "name": "Nora Feldkamp",
+       "email-addresses": [
+        "nora.feldkamp@community-institute.example"
+       ]
       }
      ],
      "responsible-parties": [
@@ -13745,6 +13831,320 @@
      ],
      "remarks": "Maßnahmen zu den nicht erfüllten Anforderungen aus dem internen Audit für „Mitarbeitende (alle Standorte)“."
     },
+    "poam-items": [
+     {
+      "uuid": "bd65de62-b163-41e7-8f73-466f7859ed6c",
+      "title": "PERS.4.2 Rollenspezifische Schulungen und Sensibilisierungen",
+      "description": "Teilnahmequote 97 Prozent in der Verwaltung, 60 Prozent in der Produktion.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_f5c0d014-bafa-4672-ad7d-fdb1fb16f3c4",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "related-risks": [
+       {
+        "risk-uuid": "e96ca291-2f99-40ca-89e5-b38c748e58df"
+       }
+      ],
+      "related-findings": [
+       {
+        "finding-uuid": "3945dd3e-f382-44e9-8265-745027e35255"
+       }
+      ],
+      "related-observations": [
+       {
+        "observation-uuid": "5433196c-1dc6-4f53-8c95-cd72e57c22b6"
+       }
+      ]
+     },
+     {
+      "uuid": "83411411-f6f3-46b6-8adf-7d8b80a0758a",
+      "title": "BER.6.1 Passwortmanager",
+      "description": "Der Passwortmanager fehlt auf allen zwölf Terminals der Produktion.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_c1cfa733-340c-497d-a3b6-8480d78e1278",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "related-risks": [
+       {
+        "risk-uuid": "0d8eac17-ae6f-4ba5-8149-59e939d15fde"
+       }
+      ],
+      "related-findings": [
+       {
+        "finding-uuid": "04472873-97bd-4006-85aa-c29d13f17a2d"
+       }
+      ],
+      "related-observations": [
+       {
+        "observation-uuid": "a460b7b4-37c5-44eb-8aef-59bdef3ffa8d"
+       }
+      ]
+     },
+     {
+      "uuid": "7516e839-2628-49a0-8b11-498c4613e23a",
+      "title": "BER.6.3 Trivialpasswörter",
+      "description": "Das Passwort „Auckland2024!“ wurde im Test angenommen.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_f0722999-f8c4-4c75-810b-94d7563dd698",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "related-risks": [
+       {
+        "risk-uuid": "a6ad9805-aa64-4e4f-8796-1cd1a92078c4"
+       }
+      ],
+      "related-findings": [
+       {
+        "finding-uuid": "0342b144-ccbc-4520-8cc2-d51e5fd147e4"
+       }
+      ],
+      "related-observations": [
+       {
+        "observation-uuid": "b4d152b1-0466-4a65-84e3-e340f4a3009d"
+       }
+      ]
+     },
+     {
+      "uuid": "47b3580d-ad08-4931-8971-c6017817b4d5",
+      "title": "SENS.4.1.4 Passwörter nur im Passwortmanager",
+      "description": "Begehung der Produktion: an drei von zwölf Terminals klebten Passwörter.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_7734048a-d797-49f0-87e6-f9c08ce5f5e7",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "related-risks": [
+       {
+        "risk-uuid": "b9a870c1-cf94-44b0-8cc6-6aadfa33faf8"
+       }
+      ],
+      "related-findings": [
+       {
+        "finding-uuid": "6aa9f88f-7038-4f62-83ad-1e0087a2c202"
+       }
+      ],
+      "related-observations": [
+       {
+        "observation-uuid": "10c8def6-bb9e-4c92-8a2c-5b9d8163e9fb"
+       }
+      ]
+     },
+     {
+      "uuid": "6c949e26-7da0-48ff-8730-d10354ccd97f",
+      "title": "SENS.4.1.6 Keine Weitergabe personengebundener Authentisierungsmittel",
+      "description": "Zwei Schichten nutzen ein gemeinsames persönliches Konto.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_b25f3f5e-0738-4794-b130-cc9a1e29084f",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "related-risks": [
+       {
+        "risk-uuid": "9c7f4de6-deac-4152-8cd4-423490ab37ae"
+       }
+      ],
+      "related-findings": [
+       {
+        "finding-uuid": "f1bf06c0-2a33-4b45-8fae-34a8c29cd120"
+       }
+      ],
+      "related-observations": [
+       {
+        "observation-uuid": "bb6e5d74-8191-4035-8508-a2857cf217cd"
+       }
+      ]
+     }
+    ],
+    "findings": [
+     {
+      "uuid": "3945dd3e-f382-44e9-8265-745027e35255",
+      "title": "PERS.4.2 Rollenspezifische Schulungen und Sensibilisierungen",
+      "description": "Teilnahmequote 97 Prozent in der Verwaltung, 60 Prozent in der Produktion.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_f5c0d014-bafa-4672-ad7d-fdb1fb16f3c4",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "target": {
+       "type": "objective-id",
+       "target-id": "_f5c0d014-bafa-4672-ad7d-fdb1fb16f3c4_obj",
+       "status": {
+        "state": "not-satisfied"
+       }
+      },
+      "related-observations": [
+       {
+        "observation-uuid": "5433196c-1dc6-4f53-8c95-cd72e57c22b6"
+       }
+      ],
+      "origins": [
+       {
+        "actors": [
+         {
+          "type": "party",
+          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+          "role-id": "assessor"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "04472873-97bd-4006-85aa-c29d13f17a2d",
+      "title": "BER.6.1 Passwortmanager",
+      "description": "Der Passwortmanager fehlt auf allen zwölf Terminals der Produktion.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_c1cfa733-340c-497d-a3b6-8480d78e1278",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "target": {
+       "type": "objective-id",
+       "target-id": "_c1cfa733-340c-497d-a3b6-8480d78e1278_obj",
+       "status": {
+        "state": "not-satisfied"
+       }
+      },
+      "related-observations": [
+       {
+        "observation-uuid": "a460b7b4-37c5-44eb-8aef-59bdef3ffa8d"
+       }
+      ],
+      "origins": [
+       {
+        "actors": [
+         {
+          "type": "party",
+          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+          "role-id": "assessor"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "0342b144-ccbc-4520-8cc2-d51e5fd147e4",
+      "title": "BER.6.3 Trivialpasswörter",
+      "description": "Das Passwort „Auckland2024!“ wurde im Test angenommen.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_f0722999-f8c4-4c75-810b-94d7563dd698",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "target": {
+       "type": "objective-id",
+       "target-id": "_f0722999-f8c4-4c75-810b-94d7563dd698_obj",
+       "status": {
+        "state": "not-satisfied"
+       }
+      },
+      "related-observations": [
+       {
+        "observation-uuid": "b4d152b1-0466-4a65-84e3-e340f4a3009d"
+       }
+      ],
+      "origins": [
+       {
+        "actors": [
+         {
+          "type": "party",
+          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+          "role-id": "assessor"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "6aa9f88f-7038-4f62-83ad-1e0087a2c202",
+      "title": "SENS.4.1.4 Passwörter nur im Passwortmanager",
+      "description": "Begehung der Produktion: an drei von zwölf Terminals klebten Passwörter.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_7734048a-d797-49f0-87e6-f9c08ce5f5e7",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "target": {
+       "type": "objective-id",
+       "target-id": "_7734048a-d797-49f0-87e6-f9c08ce5f5e7_obj",
+       "status": {
+        "state": "not-satisfied"
+       }
+      },
+      "related-observations": [
+       {
+        "observation-uuid": "10c8def6-bb9e-4c92-8a2c-5b9d8163e9fb"
+       }
+      ],
+      "origins": [
+       {
+        "actors": [
+         {
+          "type": "party",
+          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+          "role-id": "assessor"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "f1bf06c0-2a33-4b45-8fae-34a8c29cd120",
+      "title": "SENS.4.1.6 Keine Weitergabe personengebundener Authentisierungsmittel",
+      "description": "Zwei Schichten nutzen ein gemeinsames persönliches Konto.",
+      "props": [
+       {
+        "name": "assessed-control",
+        "value": "_b25f3f5e-0738-4794-b130-cc9a1e29084f",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       }
+      ],
+      "target": {
+       "type": "objective-id",
+       "target-id": "_b25f3f5e-0738-4794-b130-cc9a1e29084f_obj",
+       "status": {
+        "state": "not-satisfied"
+       }
+      },
+      "related-observations": [
+       {
+        "observation-uuid": "bb6e5d74-8191-4035-8508-a2857cf217cd"
+       }
+      ],
+      "origins": [
+       {
+        "actors": [
+         {
+          "type": "party",
+          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
+          "role-id": "assessor"
+         }
+        ]
+       }
+      ]
+     }
+    ],
     "observations": [
      {
       "uuid": "5433196c-1dc6-4f53-8c95-cd72e57c22b6",
@@ -13759,6 +14159,7 @@
       "methods": [
        "EXAMINE"
       ],
+      "collected": "2026-12-07T00:00:00Z",
       "relevant-evidence": [
        {
         "href": "https://wiki.community-institute.example/audits/u001/schulungsquote",
@@ -13775,8 +14176,7 @@
          }
         ]
        }
-      ],
-      "collected": "2026-12-07T00:00:00Z"
+      ]
      },
      {
       "uuid": "a460b7b4-37c5-44eb-8aef-59bdef3ffa8d",
@@ -13792,6 +14192,7 @@
        "TEST",
        "EXAMINE"
       ],
+      "collected": "2026-12-08T00:00:00Z",
       "origins": [
        {
         "actors": [
@@ -13802,8 +14203,7 @@
          }
         ]
        }
-      ],
-      "collected": "2026-12-08T00:00:00Z"
+      ]
      },
      {
       "uuid": "b4d152b1-0466-4a65-84e3-e340f4a3009d",
@@ -13818,6 +14218,7 @@
       "methods": [
        "TEST"
       ],
+      "collected": "2026-12-08T00:00:00Z",
       "origins": [
        {
         "actors": [
@@ -13828,8 +14229,7 @@
          }
         ]
        }
-      ],
-      "collected": "2026-12-08T00:00:00Z"
+      ]
      },
      {
       "uuid": "10c8def6-bb9e-4c92-8a2c-5b9d8163e9fb",
@@ -13844,6 +14244,7 @@
       "methods": [
        "EXAMINE"
       ],
+      "collected": "2026-12-08T00:00:00Z",
       "relevant-evidence": [
        {
         "href": "https://wiki.community-institute.example/audits/u001/begehung",
@@ -13860,8 +14261,7 @@
          }
         ]
        }
-      ],
-      "collected": "2026-12-08T00:00:00Z"
+      ]
      },
      {
       "uuid": "bb6e5d74-8191-4035-8508-a2857cf217cd",
@@ -13876,6 +14276,7 @@
       "methods": [
        "EXAMINE"
       ],
+      "collected": "2026-12-08T00:00:00Z",
       "origins": [
        {
         "actors": [
@@ -13886,8 +14287,7 @@
          }
         ]
        }
-      ],
-      "collected": "2026-12-08T00:00:00Z"
+      ]
      }
     ],
     "risks": [
@@ -14061,7 +14461,7 @@
       "uuid": "9c7f4de6-deac-4152-8cd4-423490ab37ae",
       "title": "SENS.4.1.6 Keine Weitergabe personengebundener Authentisierungsmittel",
       "description": "Zwei Schichten nutzen ein gemeinsames persönliches Konto.",
-      "statement": "Zwei Schichten nutzen ein gemeinsames persönliches Konto.",
+      "statement": "Jemand ändert unter dem gemeinsamen Konto einen Auftrag. Niemand kann später feststellen, wer es war.",
       "props": [
        {
         "name": "assessed-control",
@@ -14069,13 +14469,13 @@
         "ns": "https://osiris-of-iris.github.io/talos/ns"
        }
       ],
-      "status": "open",
+      "status": "deviation-requested",
       "remediations": [
        {
         "uuid": "73ee72fd-9bef-4b3a-8c63-16b6b6330e24",
         "lifecycle": "planned",
         "title": "Maßnahme: Keine Weitergabe personengebundener Authentisierungsmittel",
-        "description": "Für jede Person ein eigenes Konto mit schneller Ummeldung per Werksausweis einrichten.",
+        "description": "Das gemeinsame Konto darf nur Aufträge melden. Der Schichtplan zeigt, wer am Terminal gearbeitet hat.",
         "tasks": [
          {
           "uuid": "b7ff4334-fa41-4e20-88a1-9ac0cbe51362",
@@ -14087,183 +14487,11 @@
            }
           ]
          }
-        ]
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "bb6e5d74-8191-4035-8508-a2857cf217cd"
-       }
-      ],
-      "deadline": "2027-01-20T23:59:59Z"
-     }
-    ],
-    "findings": [
-     {
-      "uuid": "3945dd3e-f382-44e9-8265-745027e35255",
-      "title": "PERS.4.2 Rollenspezifische Schulungen und Sensibilisierungen",
-      "description": "Teilnahmequote 97 Prozent in der Verwaltung, 60 Prozent in der Produktion.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_f5c0d014-bafa-4672-ad7d-fdb1fb16f3c4",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "target": {
-       "type": "objective-id",
-       "target-id": "_f5c0d014-bafa-4672-ad7d-fdb1fb16f3c4_obj",
-       "status": {
-        "state": "not-satisfied"
-       }
-      },
-      "origins": [
-       {
-        "actors": [
+        ],
+        "props": [
          {
-          "type": "party",
-          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-          "role-id": "assessor"
-         }
-        ]
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "5433196c-1dc6-4f53-8c95-cd72e57c22b6"
-       }
-      ]
-     },
-     {
-      "uuid": "04472873-97bd-4006-85aa-c29d13f17a2d",
-      "title": "BER.6.1 Passwortmanager",
-      "description": "Der Passwortmanager fehlt auf allen zwölf Terminals der Produktion.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_c1cfa733-340c-497d-a3b6-8480d78e1278",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "target": {
-       "type": "objective-id",
-       "target-id": "_c1cfa733-340c-497d-a3b6-8480d78e1278_obj",
-       "status": {
-        "state": "not-satisfied"
-       }
-      },
-      "origins": [
-       {
-        "actors": [
-         {
-          "type": "party",
-          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-          "role-id": "assessor"
-         }
-        ]
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "a460b7b4-37c5-44eb-8aef-59bdef3ffa8d"
-       }
-      ]
-     },
-     {
-      "uuid": "0342b144-ccbc-4520-8cc2-d51e5fd147e4",
-      "title": "BER.6.3 Trivialpasswörter",
-      "description": "Das Passwort „Auckland2024!“ wurde im Test angenommen.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_f0722999-f8c4-4c75-810b-94d7563dd698",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "target": {
-       "type": "objective-id",
-       "target-id": "_f0722999-f8c4-4c75-810b-94d7563dd698_obj",
-       "status": {
-        "state": "not-satisfied"
-       }
-      },
-      "origins": [
-       {
-        "actors": [
-         {
-          "type": "party",
-          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-          "role-id": "assessor"
-         }
-        ]
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "b4d152b1-0466-4a65-84e3-e340f4a3009d"
-       }
-      ]
-     },
-     {
-      "uuid": "6aa9f88f-7038-4f62-83ad-1e0087a2c202",
-      "title": "SENS.4.1.4 Passwörter nur im Passwortmanager",
-      "description": "Begehung der Produktion: an drei von zwölf Terminals klebten Passwörter.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_7734048a-d797-49f0-87e6-f9c08ce5f5e7",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "target": {
-       "type": "objective-id",
-       "target-id": "_7734048a-d797-49f0-87e6-f9c08ce5f5e7_obj",
-       "status": {
-        "state": "not-satisfied"
-       }
-      },
-      "origins": [
-       {
-        "actors": [
-         {
-          "type": "party",
-          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-          "role-id": "assessor"
-         }
-        ]
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "10c8def6-bb9e-4c92-8a2c-5b9d8163e9fb"
-       }
-      ]
-     },
-     {
-      "uuid": "f1bf06c0-2a33-4b45-8fae-34a8c29cd120",
-      "title": "SENS.4.1.6 Keine Weitergabe personengebundener Authentisierungsmittel",
-      "description": "Zwei Schichten nutzen ein gemeinsames persönliches Konto.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_b25f3f5e-0738-4794-b130-cc9a1e29084f",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "target": {
-       "type": "objective-id",
-       "target-id": "_b25f3f5e-0738-4794-b130-cc9a1e29084f_obj",
-       "status": {
-        "state": "not-satisfied"
-       }
-      },
-      "origins": [
-       {
-        "actors": [
-         {
-          "type": "party",
-          "actor-uuid": "3ce1b0e9-76a8-4963-8912-184b532076fd",
-          "role-id": "assessor"
+          "name": "type",
+          "value": "mitigate"
          }
         ]
        }
@@ -14272,142 +14500,86 @@
        {
         "observation-uuid": "bb6e5d74-8191-4035-8508-a2857cf217cd"
        }
-      ]
-     }
-    ],
-    "poam-items": [
-     {
-      "uuid": "bd65de62-b163-41e7-8f73-466f7859ed6c",
-      "title": "PERS.4.2 Rollenspezifische Schulungen und Sensibilisierungen",
-      "description": "Teilnahmequote 97 Prozent in der Verwaltung, 60 Prozent in der Produktion.",
-      "props": [
+      ],
+      "deadline": "2027-01-20T23:59:59Z",
+      "risk-log": {
+       "entries": [
+        {
+         "uuid": "a50f3af2-5c4c-4877-88d2-135b38b4d091",
+         "title": "Will not be met",
+         "remarks": "An den Terminals der Produktion dauert eine Ummeldung zu lange. Der Hersteller bietet keine schnellere Anmeldung an.",
+         "start": "2026-12-15T00:00:00Z",
+         "props": [
+          {
+           "name": "non-fulfilment",
+           "value": "permanent",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          }
+         ]
+        },
+        {
+         "uuid": "e8a19c8f-b5d8-4803-80b8-e921bf6d3803",
+         "title": "Submitted to the management",
+         "start": "2026-12-16T00:00:00Z",
+         "logged-by": [
+          {
+           "party-uuid": "09e27bec-af78-460c-8079-3adce6dd9440",
+           "role-id": "risk-owner"
+          }
+         ],
+         "props": [
+          {
+           "name": "non-fulfilment",
+           "value": "permanent",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          }
+         ],
+         "remarks": "An den Terminals der Produktion dauert eine Ummeldung zu lange. Der Hersteller bietet keine schnellere Anmeldung an.",
+         "status-change": "deviation-requested"
+        }
+       ]
+      },
+      "threat-ids": [
        {
-        "name": "assessed-control",
-        "value": "_f5c0d014-bafa-4672-ad7d-fdb1fb16f3c4",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
+        "system": "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/main/documentation/namespaces/basethreats.csv",
+        "id": "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/main/documentation/namespaces/basethreats.csv#G%200.23"
+       },
+       {
+        "system": "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/main/documentation/namespaces/basethreats.csv",
+        "id": "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/main/documentation/namespaces/basethreats.csv#G%200.30"
+       },
+       {
+        "system": "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/main/documentation/namespaces/basethreats.csv",
+        "id": "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/main/documentation/namespaces/basethreats.csv#G%200.36"
        }
       ],
-      "related-findings": [
+      "characterizations": [
        {
-        "finding-uuid": "3945dd3e-f382-44e9-8265-745027e35255"
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "5433196c-1dc6-4f53-8c95-cd72e57c22b6"
-       }
-      ],
-      "related-risks": [
-       {
-        "risk-uuid": "e96ca291-2f99-40ca-89e5-b38c748e58df"
-       }
-      ]
-     },
-     {
-      "uuid": "83411411-f6f3-46b6-8adf-7d8b80a0758a",
-      "title": "BER.6.1 Passwortmanager",
-      "description": "Der Passwortmanager fehlt auf allen zwölf Terminals der Produktion.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_c1cfa733-340c-497d-a3b6-8480d78e1278",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "related-findings": [
-       {
-        "finding-uuid": "04472873-97bd-4006-85aa-c29d13f17a2d"
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "a460b7b4-37c5-44eb-8aef-59bdef3ffa8d"
-       }
-      ],
-      "related-risks": [
-       {
-        "risk-uuid": "0d8eac17-ae6f-4ba5-8149-59e939d15fde"
-       }
-      ]
-     },
-     {
-      "uuid": "7516e839-2628-49a0-8b11-498c4613e23a",
-      "title": "BER.6.3 Trivialpasswörter",
-      "description": "Das Passwort „Auckland2024!“ wurde im Test angenommen.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_f0722999-f8c4-4c75-810b-94d7563dd698",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "related-findings": [
-       {
-        "finding-uuid": "0342b144-ccbc-4520-8cc2-d51e5fd147e4"
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "b4d152b1-0466-4a65-84e3-e340f4a3009d"
-       }
-      ],
-      "related-risks": [
-       {
-        "risk-uuid": "a6ad9805-aa64-4e4f-8796-1cd1a92078c4"
-       }
-      ]
-     },
-     {
-      "uuid": "47b3580d-ad08-4931-8971-c6017817b4d5",
-      "title": "SENS.4.1.4 Passwörter nur im Passwortmanager",
-      "description": "Begehung der Produktion: an drei von zwölf Terminals klebten Passwörter.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_7734048a-d797-49f0-87e6-f9c08ce5f5e7",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "related-findings": [
-       {
-        "finding-uuid": "6aa9f88f-7038-4f62-83ad-1e0087a2c202"
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "10c8def6-bb9e-4c92-8a2c-5b9d8163e9fb"
-       }
-      ],
-      "related-risks": [
-       {
-        "risk-uuid": "b9a870c1-cf94-44b0-8cc6-6aadfa33faf8"
-       }
-      ]
-     },
-     {
-      "uuid": "6c949e26-7da0-48ff-8730-d10354ccd97f",
-      "title": "SENS.4.1.6 Keine Weitergabe personengebundener Authentisierungsmittel",
-      "description": "Zwei Schichten nutzen ein gemeinsames persönliches Konto.",
-      "props": [
-       {
-        "name": "assessed-control",
-        "value": "_b25f3f5e-0738-4794-b130-cc9a1e29084f",
-        "ns": "https://osiris-of-iris.github.io/talos/ns"
-       }
-      ],
-      "related-findings": [
-       {
-        "finding-uuid": "f1bf06c0-2a33-4b45-8fae-34a8c29cd120"
-       }
-      ],
-      "related-observations": [
-       {
-        "observation-uuid": "bb6e5d74-8191-4035-8508-a2857cf217cd"
-       }
-      ],
-      "related-risks": [
-       {
-        "risk-uuid": "9c7f4de6-deac-4152-8cd4-423490ab37ae"
+        "origin": {
+         "actors": [
+          {
+           "type": "party",
+           "actor-uuid": "09e27bec-af78-460c-8079-3adce6dd9440"
+          }
+         ]
+        },
+        "facets": [
+         {
+          "name": "likelihood",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "frequent"
+         },
+         {
+          "name": "impact",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "limited"
+         },
+         {
+          "name": "level",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "medium"
+         }
+        ]
        }
       ]
      }
@@ -14639,7 +14811,7 @@
       },
       {
        "id": "authorizing-official",
-       "title": "Freigabe des Betriebs"
+       "title": "Institutionsleitung"
       },
       {
        "id": "asset-owner",

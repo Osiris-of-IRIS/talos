@@ -5,6 +5,8 @@
  * (tests/data/golden/community-institute/Beschreibung_Recplast.txt). No absolute dates in texts: dates move with
  * the day the example is loaded.
  */
+import type { Impact, Likelihood, Treatment } from '@/models/riskLevel';
+
 export type Status = 'implemented' | 'partial' | 'planned' | 'alternative' | 'not-applicable';
 
 export interface ComponentContent {
@@ -27,6 +29,11 @@ export type FindingContent = [string, 'satisfied' | 'not-satisfied', number, str
 
 /** `[control label, status, due in days (negative = overdue), role, person, remediation]` */
 export type PoamContent = [string, string, number, string, string, string];
+
+/** `not-yet`: planned, and approved by the management or not. `never`: with the risk analysis, waiting for the management. */
+export type RiskContent =
+  | { control: string; kind: 'not-yet'; reason: string; approved: boolean }
+  | { control: string; kind: 'never'; reason: string; description: string; likelihood: Likelihood; impact: Impact; treatment: Treatment; measures: string };
 
 /** `[control label, roles]`: BSI's controls that ask who is responsible. The value of the parameter follows from it. */
 export type ResponsibilityContent = [string, string[]];
@@ -55,6 +62,8 @@ export interface SystemContent {
     /** Findings of the audit before (older than a year): shown as outdated where not repeated. */
     previous: FindingContent[];
     poam: PoamContent[];
+    /** What was decided about some of them (ADR-0103); the others are not classified yet. */
+    risks?: RiskContent[];
   };
 }
 
@@ -223,6 +232,10 @@ export const SYSTEMS: SystemContent[] = [
         ['KONF.2.4', 'open', -5, 'it-operations', 'Selin Aydin', 'Abhängigkeiten von SMBv1 prüfen, dann SMBv1 und den Druckwarteschlangendienst abschalten.'],
         ['KONF.2.5', 'open', 90, 'it-operations', 'Selin Aydin', 'Werkzeug zum Konfigurationsabgleich einführen und vierteljährlich auswerten.'],
         ['NOT.4.2', 'investigating', 60, 'it-operations', '', 'Wiederherstellung des Verzeichnisdienstes in einer getrennten Umgebung üben und dokumentieren.'],
+      ],
+      risks: [
+        { control: 'DET.3.2', kind: 'not-yet', reason: 'Der Protokollserver ist bestellt, aber noch nicht geliefert.', approved: true },
+        { control: 'KONF.2.5', kind: 'not-yet', reason: 'Das Werkzeug für den Abgleich wird gerade ausgewählt.', approved: false },
       ],
     },
   },
@@ -411,6 +424,18 @@ export const SYSTEMS: SystemContent[] = [
         ['SENS.4.1.6', 'open', 30, 'production', '', 'Für jede Person ein eigenes Konto mit schneller Ummeldung per Werksausweis einrichten.'],
         ['BER.6.1', 'open', 120, 'it-operations', '', 'Terminals der Produktion austauschen und den Passwortmanager verteilen.'],
         ['BER.6.3', 'investigating', 50, 'it-operations', 'Selin Aydin', 'Sperrliste im Verzeichnisdienst testen und aktivieren.'],
+      ],
+      risks: [
+        {
+          control: 'SENS.4.1.6',
+          kind: 'never',
+          reason: 'An den Terminals der Produktion dauert eine Ummeldung zu lange. Der Hersteller bietet keine schnellere Anmeldung an.',
+          description: 'Jemand ändert unter dem gemeinsamen Konto einen Auftrag. Niemand kann später feststellen, wer es war.',
+          likelihood: 'frequent',
+          impact: 'limited',
+          treatment: 'mitigate',
+          measures: 'Das gemeinsame Konto darf nur Aufträge melden. Der Schichtplan zeigt, wer am Terminal gearbeitet hat.',
+        },
       ],
     },
   },

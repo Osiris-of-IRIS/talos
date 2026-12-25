@@ -96,7 +96,7 @@ describe('Decisions about an action (TEST-ACT-01)', () => {
   it('never lets a MUSS be accepted, nor a control it cannot look up', () => {
     const control = (verb?: string): Control => ({ id: 'X', title: 'X', parts: [{ name: 'statement', prose: '', ...(verb ? { props: [{ name: 'modal_verb', value: verb }] } : {}) }] });
     expect(whyNotAcceptable(true, control('MUSS'))).toBe('must');
-    expect(whyNotAcceptable(true, control('SOLLTE'))).toBeUndefined();
+    expect(whyNotAcceptable(true, control('SOLLTE'))).toBe('management'); // ADR-0103
     expect(whyNotAcceptable(true, control())).toBeUndefined(); // NIST and ISO have no modal verb
     expect(whyNotAcceptable(true, undefined)).toBe('unknown-control');
     expect(whyNotAcceptable(false, undefined)).toBeUndefined(); // an item from elsewhere that names no control

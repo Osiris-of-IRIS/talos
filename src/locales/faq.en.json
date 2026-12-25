@@ -50,7 +50,7 @@
   "assess.a": "1. Create an {@assessment_plan} for the {@ssp} with the {@common_assessment_plan_assistant}.\n2. Record the result and the evidence for each {@control}.\n3. Create a {@poam} from the {@assessment_results}. It holds what is not satisfied yet.",
   "assess.words": "audit",
   "actions.q": "What happens to actions after the next audit?",
-  "actions.a": "A system keeps one {@poam}. When a later audit finds something else, TALOS proposes to close actions, to open them again or to add new ones. You find the proposals on the list of {@poams}, and on the page of a system under \"Update actions\".\n\nYou can close an action yourself if you give proof. You can also accept a risk for a while: name a person, a reason and an end. BSI does not allow this for a {@control} with MUSS.",
+  "actions.a": "A system keeps one {@poam}. When a later audit finds something else, TALOS proposes to close actions, to open them again or to add new ones. You find the proposals on the list of {@poams}, and on the page of a system under \"Update actions\".\n\nYou can close an action yourself if you give proof. You can also accept a risk for a while: name a person, a reason and an end. BSI does not allow this for a {@control} with MUSS. For SOLLTE the management decides: open \"Risks and approvals\" in the {@poam}.",
   "actions.words": "close accept risk proof deadline",
   "outdated.q": "Why does an assessment count as outdated?",
   "outdated.a": "An assessment stays current for twelve months. After that the dashboard counts it as outdated. You can change the period in the settings.",

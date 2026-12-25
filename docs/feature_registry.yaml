@@ -373,12 +373,13 @@
     - "CRUD; track findings to closure; OSCAL round-trip lossless; schema-valid at every step."
     - "One POA&M per SSP; after an audit TALOS proposes to close, open again or add actions, and takes over known gaps; the user selects (ADR-0101 §1–§3)."
     - "Closing needs proof; a risk is accepted by a person with a reason and an end, never for a MUSS; until then neither open nor overdue (ADR-0101 §4, §5)."
+    - "Each unmet SOLLTE is classified as not yet met or will not be met; the latter needs a risk analysis; the management approves until a day or sends back, never for a MUSS (ADR-0103)."
     - "Created from assessment results (their page, or a whole run for systems without one): one item per control whose latest finding is not satisfied; only compliant results (gate G11)."
     - "Items in order of work: required controls first, then BSI effort 0, 1–5, none; related controls shown; owner, due date and status per item; open/overdue/closed counts; run filter and run zip."
   status: "Implemented"
   scope_note: "Ticket #11c (2026-12-21, ADR-0059, v0.14.0). src/models/poam.ts, src/data/poamGeneration.ts, src/features/poams/. POA&M schema vendored: every OSCAL model is now validated (ADR-0040). Not yet: milestones beyond one remediation task, risk characterizations."
-  linked_adr_ids: ["ADR-0003", "ADR-0007", "ADR-0059", "ADR-0040", "ADR-0101"]
-  linked_test_ids: ["TEST-POAM-01", "TEST-POAM-02", "TEST-POAM-03", "TEST-POAM-04", "TEST-ACT-01", "TEST-ACT-02", "TEST-ACT-03", "TEST-ACT-E2E-01"]
+  linked_adr_ids: ["ADR-0003", "ADR-0007", "ADR-0059", "ADR-0040", "ADR-0101", "ADR-0103"]
+  linked_test_ids: ["TEST-POAM-01", "TEST-POAM-02", "TEST-POAM-03", "TEST-POAM-04", "TEST-ACT-01", "TEST-ACT-02", "TEST-ACT-03", "TEST-ACT-E2E-01", "TEST-RISK-01", "TEST-RISK-02", "TEST-RISK-03", "TEST-RISK-E2E-01"]
 
 - id: ASST-001
   title: "Assistant: create a tailored solution"
