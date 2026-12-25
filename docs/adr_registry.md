@@ -109,6 +109,7 @@ the order decisions were made.
 | [ADR-0102](adr/ADR-0102-answer-once.md) | Answer Once, and Check What the Bootstrap Leaves Out | Approved — amends ADR-0026, ADR-0028, ADR-0037 | ADR-0102 |
 | [ADR-0103](adr/ADR-0103-risks-of-unmet-requirements.md) | Risks of Unmet Requirements — Classified, Analysed, and Approved by the Management | Approved — amends ADR-0063, ADR-0099, ADR-0101 | ADR-0103 |
 | [ADR-0104](adr/ADR-0104-automated-audits.md) | Automated Audits — an AI Client Works through an Assessment Plan | Approved — amends ADR-0058, ADR-0092 | ADR-0104 |
+| [ADR-0105](adr/ADR-0105-local-models.md) | Language Models on This Computer | Approved — amends ADR-0092, ADR-0104 | ADR-0105 |
 
 ## Notes
 

@@ -48,9 +48,9 @@ export const MESSAGE_CODES = [
   'bootstrap-asset-no-control',
   'bootstrap-no-information-types',
   'bootstrap-responsibility-nowhere',
-  // Ollama
-  'ollama-status',
-  'ollama-no-answer',
+  // Language models on this computer
+  'model-status',
+  'model-no-answer',
 ] as const;
 export type MessageCode = (typeof MESSAGE_CODES)[number];
 

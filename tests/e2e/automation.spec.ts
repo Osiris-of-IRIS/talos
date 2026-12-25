@@ -7,6 +7,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -154,7 +155,7 @@ test('an AI client audits a system by its plan', async ({ page, baseURL }) => {
   }
 });
 
-test('a question to Ollama', async ({ page }) => {
+test('a question to a model on this computer', async ({ page }) => {
   await openExample(page);
   await useEnglishUi(page);
   await page.route('http://localhost:11434/**', async (route) => {
@@ -166,10 +167,19 @@ test('a question to Ollama', async ({ page }) => {
     const message = last.role === 'tool' ? { role: 'assistant', content: `Found ${last.content}` } : { role: 'assistant', content: '', tool_calls: [{ function: { name: 'search', arguments: { text: 'wiki' } } }] };
     return route.fulfill({ headers, json: { message } });
   });
+  for (const port of [9931, 8000]) await page.route(`http://localhost:${port}/**`, (route) => route.abort());
+  // A real one: Playwright adds the permission to what it answers itself.
+  const lmStudio = createServer((_req, res) => res.end('{"data":[{"id":"hidden"}]}'));
+  await new Promise<void>((ready) => lmStudio.listen(1234, '127.0.0.1', ready));
   await page.goto('/#/settings?tab=automation&section=sharing');
   await page.getByTestId('sharing-all').check();
   await page.getByTestId('tab-connect').click();
-  await page.getByTestId('automation-ollama-find').click();
+  await page.getByTestId('local-find').click();
+  // LM Studio runs, but forbids web pages; the others are not there.
+  await expect(page.getByTestId('local-obstacle')).toHaveAttribute('data-server', 'lmstudio');
+  await expect(page.getByTestId('local-model').locator('option')).toHaveText(['small:1b']);
+  lmStudio.closeAllConnections();
+  lmStudio.close();
   await page.getByTestId('automation-question').fill('Is there a wiki?');
   await page.getByTestId('automation-ask').click();
   await expect(page.getByTestId('automation-talk')).toContainText('Internes Wiki');

@@ -377,7 +377,7 @@ flowchart LR
   `src/models/peopleParams.ts` (parameters that name people) → `src/features/bootstrap/responsibilities.ts` (plan) → `assignResponsibilities.ts` (writes).
   Overview: `src/data/responsibilityOverview.ts`. People: `src/data/peopleStore.ts` (row `people` in `settings`); files and answers:
   `src/features/responsibilities/exchange.ts` → proposals of the automation.
-- **Automation (ADR-0092):** `src/features/automation/`: `companion.ts` (handshake, connection) or `ollama.ts` → `operations.ts` (checks, reads through
+- **Automation (ADR-0092):** `src/features/automation/`: `companion.ts` (handshake, connection) or `localModels.ts` (Ollama and OpenAI's interface, ADR-0105) → `operations.ts` (checks, reads through
   `visible.ts`) → `store.ts` (proposals, sharing; row `automation` in `settings`) → `accept.ts` (writes, with an entry in `metadata.revisions`).
   Audits (ADR-0104): `auditPlan.ts` (what a plan asks for and what is open), `outcome.ts` (several reports, one outcome); the instruction for the AI is `tools/companion/prompts.json`.
   The companion: `tools/companion/`, made one file by `tools/companionFile.mjs`. For users: `docs/automation.md`.

@@ -1,5 +1,5 @@
 // The way from an assessment plan to an audit by Claude Code or Codex (ADR-0104): what is missing for it, what to watch, and what to enter
-// there. TALOS starts nothing itself. Decision IDs: ADR-0104, ADR-0092.
+// there. TALOS starts nothing itself. Decision IDs: ADR-0104, ADR-0105, ADR-0092.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Field } from '@/shared/form/Field';
@@ -8,6 +8,10 @@ import { Icon } from '@/shared/icon/Icon';
 import { Modal } from '@/shared/Modal';
 import { auditPrompt, claudeCommand } from './auditPrompt';
 import { useAutomation } from './store';
+
+/** Ollama sets the client up for the model one chooses; the companion stays connected. */
+const LOCAL_COMMANDS = ['ollama launch claude', 'ollama launch codex'];
+const LM_STUDIO_COMMAND = 'codex --oss --local-provider lmstudio';
 
 function Instructions({ plan, ssp }: { plan: string; ssp: string | undefined }) {
   const { t } = useI18n();
@@ -33,7 +37,7 @@ function Instructions({ plan, ssp }: { plan: string; ssp: string | undefined }) 
       <p>
         <Icon name="warning" /> {t('audit_read_only')}
       </p>
-      <p>{t('auto_cloud_warning')}</p>
+      <p>{t('audit_cloud', { warning: t('auto_cloud_warning') })}</p>
       <p>
         {t('audit_claude')}
         <br />
@@ -49,6 +53,16 @@ function Instructions({ plan, ssp }: { plan: string; ssp: string | undefined }) 
         </button>{' '}
         {copied && <span role="status">{t(copied === 'yes' ? 'audit_copied' : 'audit_copy_failed')}</span>}
       </p>
+      <details data-testid="audit-local">
+        <summary>{t('audit_local')}</summary>
+        <p>{t('audit_local_intro')}</p>
+        <pre>
+          <code>{LOCAL_COMMANDS.join('\n')}</code>
+        </pre>
+        <p>{t('audit_local_then')}</p>
+        <p>{t('audit_local_context')}</p>
+        <p>{t('audit_local_other', { command: LM_STUDIO_COMMAND })}</p>
+      </details>
     </div>
   );
 }

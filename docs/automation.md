@@ -97,11 +97,35 @@ curl http://127.0.0.1:4747/operations/propose_results -H "Authorization: Bearer 
 An answer is `{ "result": … }` or `{ "error": "…" }`: 401 wrong key, 422 TALOS refused it and says why, 429 too many wrong keys,
 503 no TALOS connected, 504 no answer.
 
-## Ollama
-TALOS talks to it directly. Allow the address of TALOS, not `*`, which would open Ollama to every website:
+## Models on this computer
+Nothing leaves your computer, except with models of Ollama that have "cloud" in their name (ADR-0105).
+
+**Ask about your documents:** start one of these, then Settings → "Automation" → "Connect" → "Find models". No companion needed.
+
+| Program | Port | What it needs |
+| --- | --- | --- |
+| Ollama | 11434 | `OLLAMA_ORIGINS`, see below |
+| LM Studio | 1234 | "Enable CORS" in the settings of its server, or `lms server start --cors` |
+| llama.cpp | 9931 | nothing; older versions: `llama-server --port 9931` |
+| vLLM | 8000 | `--enable-auto-tool-choice` and a `--tool-call-parser` for the model |
+
+Allow Ollama the address of TALOS, not `*`, which would open it to every website:
 
 ```bash
 OLLAMA_ORIGINS=https://osiris-of-iris.github.io ollama serve
 ```
 
-Not every model can use operations. Models with "cloud" in their name run on servers of Ollama.
+The model has to be able to use tools. Safari does not allow the connection.
+
+**Audit a system:** the model needs a program that can run commands. Ollama sets it up; add TALOS to it once, as the companion says:
+
+```bash
+ollama launch claude
+```
+
+```bash
+ollama launch codex
+```
+
+Then go on as in "Audit a system with an AI". Use a context of at least 64,000 tokens (`OLLAMA_CONTEXT_LENGTH=64000`), and read each piece of evidence: small models check less reliably.
+With LM Studio: `codex --oss --local-provider lmstudio`.

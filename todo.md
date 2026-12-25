@@ -13,17 +13,17 @@ Effort: S / M / L
 ### New ideas
 From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the PO's approval before it starts.
 
-**Order:** I3 step 1 (done, v0.59.0) → I4 (done, v0.60.0) → I2 → I3 step 2 with C2 → I1 → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit. The weekly drift check is worth doing early.
+**Order:** I3 step 1 (done, v0.59.0) → I4 (done, v0.60.0) → I6 (built, v0.61.0) → I2 → I3 step 2 with C2 → I1 → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit. The weekly drift check is worth doing early.
 
 **Decided** (PO, 2026-12-25): TALOS may hold API keys, only in memory and with a warning that shared documents go to the provider (I1; amends ADR-0092). The management is the role
 `authorizing-official`, shown as "Institutionsleitung" (I3). Each organization runs its own database; TALOS without a server stays as it is (I5).
 
-- [ ] **I1. AI chat in TALOS (L).** Chat beside the documents, with the sharing, operations and proposals of ADR-0092. Starts from the Ollama chat in the settings (`ollama.ts`):
+- [ ] **I1. AI chat in TALOS (L).** Chat beside the documents, with the sharing, operations and proposals of ADR-0092. Starts from the Ollama chat in the settings (`localModels.ts`):
   one conversation, one adapter per provider. What works where (checked 2026-12-25):
 
   | The user has | Way | State |
   | --- | --- | --- |
-  | Ollama | Page → Ollama | Works today, in the settings only |
+  | Ollama, LM Studio, llama.cpp, vLLM | Page → server on this computer | Works today, in the settings only (I6) |
   | Key of Anthropic | Page → API; it answers browsers (CORS preflight seen) | Allowed by the PO, in memory only; one more address in the CSP |
   | Key of OpenRouter | The same; sign-in by OAuth PKCE instead of pasting a key | The same; CORS not checked |
   | Claude subscription | Chat in Claude Code, proposals in TALOS (companion) | Works today. Anthropic forbids other apps to offer its login or to use a plan for their users; whether the companion may start Claude Code for a chat has to be asked |
@@ -39,14 +39,9 @@ From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the 
   - [ ] **Step 2 (L, with C2): the register.** Risks of processes and assets: protection goals, priority, own scales, risk appetite and acceptance criteria (7, 8, 13–15, 21, 22), high
     protection need and assets not covered (32, 33), the management authorizes method and criteria (9), risk owners authorize the plan (31), yearly review (35). TALOS drafts the risks.
 - [x] **I4. Automated audit from an assessment plan (M).** **Done** (ADR-0104, v0.60.0, companion 1.2.0). TEST-AUDIT-01–03, TEST-AUDIT-E2E-01. In review by the PO; not tried with a real Claude Code or Codex.
-- [ ] **I6. Local language models, as easy as possible (M).** Accepted 2026-12-25 (PO); plan and questions wait for the PO's approval. Goes with I1, which gets its adapters.
-  - [ ] **One connection for local servers (S–M).** Beside Ollama those with OpenAI's interface: LM Studio, llama.cpp, vLLM. TALOS looks which one answers. Each needs a fixed local address in the CSP
-    and the server's permission for the page (LM Studio: CORS is off at first).
-  - [ ] **Audit one control per request (M).** TALOS leads: one control at a time to the model, small requests with a fixed form of answer (JSON schema), and builds one assessment from them. The audit as
-    a whole by Claude Code or Codex (ADR-0104) stays.
-  - [ ] **One control at a time for AI clients too (S).** A second prompt of the companion; a new session can continue the same assessment.
-  - [ ] **Say the truth about privacy, and try it (S).** The audit page says that Claude Code and Codex send to Anthropic and OpenAI, which is not so with a local model. Guide for `codex --oss` and
-    `ollama launch claude`; one trial audit in the cloud and one local, with the models that are good enough.
+- [~] **I6. Local language models, as easy as possible (M).** **Built** (ADR-0105, v0.61.0): four local servers with one button, the audit with a local model. In review by the PO. TEST-LOCAL-01/02.
+  No audit control by control (PO, 2026-12-25): users would copy hundreds of commands.
+  - [ ] **Try it (S).** One audit with a cloud model and one with a local one; the guide then names models that are good enough. Needs the PO: no real model was available here.
 - [ ] **I5. Optional shared database with roles and sign-in (XL).** Design first: a concept, a threat model and an ADR, no code. Changes ADR-0002, ADR-0004 and the non-goals of `security.md`; TALOS without a
   server has to stay. A browser cannot speak LDAP: sign-in by OpenID Connect, LDAP behind an identity provider or the server. Open: roles, two people in one document, history, moving a workspace.
   With accounts, approvals (I3) prove who gave them.

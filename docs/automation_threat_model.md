@@ -1,7 +1,7 @@
 # Threat Model: Programs that Read and Change TALOS
 
 - **Status:** In force with v0.45.0 (ADR-0092, 2026-12-23)
-- **Scope:** AI clients (Claude Code, Codex, Ollama) and assessment tools. Method: STRIDE per boundary.
+- **Scope:** AI clients (Claude Code, Codex), models on this computer and assessment tools. Method: STRIDE per boundary.
 
 ## What is worth protecting
 SSPs, results and POA&Ms say where an organization is weak. Two things matter: **who reads them**, and **that nobody makes a system look
@@ -13,11 +13,11 @@ safer than it is**.
 Claude Code / Codex ─(stdio, MCP)─► companion mcp ─┐
 Assessment tool ───────(HTTP + key)────────────────┼─► companion serve ◄─(HTTP + code)─ TALOS tab ─► proposals ─► user ─► documents
                                                    │      127.0.0.1                        │
-                                                   └── key file, only for the user         └─(HTTP)─► Ollama, localhost:11434
+                                                   └── key file, only for the user         └─(HTTP)─► local models, ports 11434, 1234, 9931, 8000
 ```
 
 Boundaries: **A** web pages ↔ companion, **B** other programs on the computer ↔ companion, **C** AI client ↔ its provider,
-**D** texts in documents ↔ AI, **E** proposal ↔ document, **F** TALOS ↔ Ollama.
+**D** texts in documents ↔ AI, **E** proposal ↔ document, **F** TALOS ↔ local models.
 
 ## Threats
 
@@ -44,9 +44,9 @@ Boundaries: **A** web pages ↔ companion, **B** other programs on the computer 
 | E5 | Nobody knows later who changed what | Entry in the document's history: who proposed it (as it calls itself), why, when | Tested |
 | E6 | Flooding | 1 MB per call, limits per list, 1,000 open proposals | Partly tested |
 | E7 | A settings file from elsewhere shares documents | Sharing is not part of the settings file | In place |
-| F1 | Another program answers as Ollama | It sees what is asked about. Same as B4 | Accepted |
+| F1 | Another program answers as a local model | It sees what is asked about, but only if the user chooses it. A search asks for the list of models and nothing else. Same as B4 | Accepted |
 | F2 | `OLLAMA_ORIGINS=*` opens Ollama to every website | The guide and the message name the one address of TALOS | In place |
-| G1 | A released page may talk to local programs, which it could not before | `connect-src` gets two fixed addresses, not all ports | In place |
+| G1 | A released page may talk to local programs, which it could not before | `connect-src` gets five fixed addresses, not all ports | In place |
 | G2 | A manipulated companion is installed | One readable file without dependencies, from the address of TALOS, with its checksum on the page | Reduced: who controls the site controls both |
 
 ## What browsers allow (measured or from MDN's data, 2026-12)

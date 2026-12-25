@@ -2005,7 +2005,7 @@ suites:
 
   - id: TEST-AUTO-03
     title: "Automation: conversation with Ollama runs operations and ends"
-    file: tests/features/automation/ollama.test.ts
+    file: tests/features/automation/localModels.test.ts
     type: unit
     runner: vitest
     status: implemented
@@ -2074,6 +2074,24 @@ suites:
     status: implemented
     feature: AUTO-001
     adr_refs: [ADR-0001, ADR-0104]
+
+  - id: TEST-LOCAL-01
+    title: "Local models: servers found at once, one that forbids the page is told from none, OpenAI interface, addresses of the CSP"
+    file: tests/features/automation/localModels.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0105, ADR-0092]
+
+  - id: TEST-LOCAL-02
+    title: "Local models: choose and ask, what each server lacks, failures; the way to an audit with a local model"
+    file: tests/features/automation/localModelChat.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0105, ADR-0092]
 
   - id: TEST-AUTO-E2E-01
     title: "E2E: downloaded companion, connect, share, propose, accept, history; a question to Ollama"

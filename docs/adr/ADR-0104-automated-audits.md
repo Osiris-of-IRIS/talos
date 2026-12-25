@@ -1,6 +1,6 @@
 # ADR-0104: Automated Audits — an AI Client Works through an Assessment Plan
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0105 (with a local model)
 - **Date:** 2026-12-25
 - **Deciders:** Product owner (idea I4 and its scope: read the plan, evidence per objective, "could not be checked", interviews left to people, read-only; "implement I4"),
   engineering (marked; to be confirmed in the review of the product owner)
