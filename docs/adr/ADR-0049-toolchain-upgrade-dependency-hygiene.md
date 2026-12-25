@@ -64,3 +64,8 @@ TEST-DEPS-01 (`tests/tools/toolchain.test.ts`): toolchain majors in `package.jso
   used fields of a tab that was not open; they now open the tab first. No app change.
 - **TypeScript 7 (#46) is held back** *(engineering)*: `typescript-eslint` supports TypeScript < 6.1 only,
   so `npm ci` fails. Dependabot ignores `>=6.1`; TEST-DEPS-01 fails when `typescript-eslint` raises its limit.
+
+## Amendment 2026-12-25 — TypeScript 6 (PR #1, product owner: "check out the typescript bump PR")
+- **TypeScript 5.9 → 6.0.** It refuses `baseUrl`, which TypeScript 7 removes; `paths` in `tsconfig.app.json` is relative now. The option that only
+  silences the error (`ignoreDeprecations`) is not used. No source changes.
+- *(engineering)* Declared as `~6.0.3`: `^` would allow 6.1, which `typescript-eslint` cannot be installed with. TEST-DEPS-01 checks both.

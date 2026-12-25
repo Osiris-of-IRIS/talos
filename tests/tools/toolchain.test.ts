@@ -25,6 +25,7 @@ const MAJORS: [string, number, 'dependencies' | 'devDependencies'][] = [
   ['vitest', 5, 'devDependencies'],
   ['@vitejs/plugin-react', 6, 'devDependencies'],
   ['react-router-dom', 7, 'dependencies'],
+  ['typescript', 6, 'devDependencies'],
 ];
 
 describe('toolchain versions', () => {
@@ -58,6 +59,7 @@ describe('Dependabot', () => {
       .peerDependencies!.typescript!;
     const limit = /<(\d+\.\d+)/.exec(peer)![1];
     // When typescript-eslint supports more, this fails: raise or drop the ignore entry.
+    expect(pkg.devDependencies.typescript).toMatch(/^~/); // "^" would let the next minor in, past that limit
     expect(cfg).toContain(`- dependency-name: typescript\n        versions: ['>=${limit}']`);
   });
 
