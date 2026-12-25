@@ -32,6 +32,14 @@ Focus: automate the management process; one solution for all three frameworks.
 - [x] **B4. Answer once (M).** **Done** (ADR-0102 §1/§2, v0.58.0). TEST-FILL-01/02.
 - [x] **B5. Check after the bootstrap (S–M).** **Done** (ADR-0102 §3, v0.58.0): 15 categories, 146 controls in the example. TEST-FILL-02.
 
+**Follow-ups from v0.57.0 and v0.58.0** (ADR-0101, ADR-0102; accepted 2026-12-25, PO):
+
+- [ ] **Record why a category does not apply (S–M).** The bootstrap names categories without an asset again on every run (ADR-0102 §3).
+- [ ] **Show when a component-definition changed after it was taken over (M).** The SSP keeps the old text without a hint (ADR-0102 §1).
+- [ ] **Merge duplicate actions from older POA&Ms (S).** Today they are only shown (ADR-0101 §1).
+- [ ] **Notify before an accepted risk ends (S).** Today only after it has ended (ADR-0090, ADR-0101 §5).
+- [ ] **Accepted risks on the dashboard (S).** They appear only in the POA&M views.
+
 **C. Foundations:**
 - [ ] **C1. Risk register (L).** Owner, likelihood, impact, treatment; scales in the settings; TALOS drafts risks (high need, SOLLTE never met, not covered assets). 300-1 annex 3.
 - [ ] **C2. Business processes and protection need (L).** Passed on to assets; FIPS 199 levels for NIST.
