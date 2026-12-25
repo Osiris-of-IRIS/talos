@@ -15,8 +15,8 @@ From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the 
 
 **Order:** I3 step 1 → I4 → I2 → I3 step 2 with C2 → I1 → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit. The weekly drift check is worth doing early.
 
-**Open questions to the PO** (recommended answer): may TALOS hold API keys, I1 (only in memory, with a warning)? Who is the management, I3 (role `authorizing-official`)? Who runs
-the database, I5 (each organization its own)?
+**Decided** (PO, 2026-12-25): TALOS may hold API keys, only in memory and with a warning that shared documents go to the provider (I1; amends ADR-0092). The management is the role
+`authorizing-official`, shown as "Institutionsleitung" (I3). Each organization runs its own database; TALOS without a server stays as it is (I5).
 
 - [ ] **I1. AI chat in TALOS (L).** Chat beside the documents, with the sharing, operations and proposals of ADR-0092. Starts from the Ollama chat in the settings (`ollama.ts`):
   one conversation, one adapter per provider. What works where (checked 2026-12-25):
@@ -24,8 +24,8 @@ the database, I5 (each organization its own)?
   | The user has | Way | State |
   | --- | --- | --- |
   | Ollama | Page → Ollama | Works today, in the settings only |
-  | Key of Anthropic | Page → API; it answers browsers (CORS preflight seen) | Needs a new decision: ADR-0092 excludes keys in the browser; one more address in the CSP |
-  | Key of OpenRouter | The same; sign-in by OAuth PKCE instead of pasting a key | The same decision; CORS not checked |
+  | Key of Anthropic | Page → API; it answers browsers (CORS preflight seen) | Allowed by the PO, in memory only; one more address in the CSP |
+  | Key of OpenRouter | The same; sign-in by OAuth PKCE instead of pasting a key | The same; CORS not checked |
   | Claude subscription | Chat in Claude Code, proposals in TALOS (companion) | Works today. Anthropic forbids other apps to offer its login or to use a plan for their users; whether the companion may start Claude Code for a chat has to be asked |
   | ChatGPT subscription | Chat in Codex (companion) | Codex not tried yet. "Sign in with ChatGPT" is said to be open to local and open-source apps, hosted ones have to apply: check at OpenAI |
 
@@ -47,7 +47,7 @@ the database, I5 (each organization its own)?
   a plan: an operation for objectives, methods, subjects and what is still open is missing. Also: evidence per objective, "could not be checked" with a reason instead of a guess,
   INTERVIEW left to people, a prompt that starts the audit, read-only commands advised. Related: D3, D4.
 - [ ] **I5. Optional shared database with roles and sign-in (XL).** Design first: a concept, a threat model and an ADR, no code. Changes ADR-0002, ADR-0004 and the non-goals of `security.md`; TALOS without a
-  server has to stay. A browser cannot speak LDAP: sign-in by OpenID Connect, LDAP behind an identity provider or the server. Open: who runs it, roles, two people in one document, history, moving a workspace.
+  server has to stay. A browser cannot speak LDAP: sign-in by OpenID Connect, LDAP behind an identity provider or the server. Open: roles, two people in one document, history, moving a workspace.
   With accounts, approvals (I3) prove who gave them.
 
 ### Framework review: BSI-Standard 300-1, NIST SP 800-53, ISO/IEC 27001
