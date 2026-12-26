@@ -5,6 +5,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useI18n } from '@/shared/i18n';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
 import type { AssessmentResults } from '@/models/assessmentResults';
+import { HeaderAction } from '@/features/shared/artifactPage/ArtifactHeader';
 import { ArtifactPage, ArtifactNotFound } from '@/features/shared/artifactPage/ArtifactPage';
 import { EmptyTab } from '@/features/shared/artifactPage/ArtifactTabs';
 import { useArtifactRecord } from '@/features/shared/artifactPage/useArtifactRecord';
@@ -89,20 +90,8 @@ export function PoamDetailPage() {
       listLabel={t('landing_feature_poams')}
       editPath={`/poams/${record.uuid}/edit`}
       editTestId="poam-edit"
-      actions={
-        <>
-          {ssp && (
-            <Link to={`/ssps/${ssp.uuid}/actions`} data-testid="poam-update-actions">
-              <Icon name="poam" /> {t('actions_heading')}
-            </Link>
-          )}{' '}
-          {risks.size > 0 && (
-            <Link to={risksPath} data-testid="poam-risks">
-              <Icon name="overdue" /> {t('risks_heading')}
-            </Link>
-          )}
-        </>
-      }
+      actions={ssp && <HeaderAction icon="poam" label={t('actions_heading')} to={`/ssps/${ssp.uuid}/actions`} testId="poam-update-actions" />}
+      menu={risks.size > 0 ? [{ icon: 'overdue', label: t('risks_heading'), to: risksPath, testId: 'poam-risks' }] : []}
       banner={
         <>
           <PoamSummaryLine summary={poamSummary(record.artifact)} />

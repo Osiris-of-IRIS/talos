@@ -20,7 +20,7 @@ export const FAQ: Category[] = [
     entries: [
       { id: 'what' },
       { id: 'first-steps', links: [page('/library', 'library'), page('/assets', 'assets'), page('/bootstrap', 'bootstrap')] },
-      { id: 'example', links: [page('/assets', 'assets')] },
+      { id: 'example', links: [page('/assets?tab=load', 'assets')] },
       { id: 'oscal', links: [SETTINGS] },
     ],
   },
@@ -28,8 +28,8 @@ export const FAQ: Category[] = [
     id: 'data',
     entries: [
       { id: 'data-where' },
-      { id: 'data-lost', links: [page('/assets', 'assets'), SETTINGS] },
-      { id: 'data-share', links: [page('/assets', 'assets')] },
+      { id: 'data-lost', links: [page('/assets?tab=load', 'assets'), SETTINGS] },
+      { id: 'data-share', links: [page('/assets?tab=load', 'assets')] },
       { id: 'data-network' },
     ],
   },
@@ -62,7 +62,7 @@ export const FAQ: Category[] = [
       { id: 'companion-why' },
       { id: 'ai-providers', links: [{ to: '/settings?tab=automation&section=sharing', label: 'auto_tab_sharing' }] },
       { id: 'ai-changes', links: [{ to: '/settings?tab=automation', label: 'settings_tab_automation' }] },
-      { id: 'ai-review', links: [{ to: '/settings?tab=automation', label: 'auto_tab_proposals' }] },
+      { id: 'ai-review', links: [{ to: '/settings?tab=automation&section=proposals', label: 'auto_tab_proposals' }] },
       { id: 'claude-folder', links: [{ to: '/settings?tab=automation&section=connect', label: 'auto_tab_connect' }] },
       { id: 'no-connection', links: [{ to: '/settings?tab=automation&section=connect', label: 'auto_tab_connect' }] },
       { id: 'tools', links: [{ to: '/settings?tab=automation&section=tools', label: 'auto_tab_tools' }] },

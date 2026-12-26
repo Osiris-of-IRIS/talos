@@ -1,6 +1,7 @@
 # ADR-0081: The Homepage — the Workflow, the State, and an Environment That Loads as a Whole
 
 - **Status:** Approved — amended by ADR-0082, ADR-0083 (icons of the features), ADR-0084 (OSCAL explained beyond the homepage)
+  — amended by ADR-0106 (tabs of the Assets page)
   — amended by ADR-0100 (people in the environment file)
   — amended by ADR-0091 (architecture in the overview)
 - **Date:** 2026-12-23

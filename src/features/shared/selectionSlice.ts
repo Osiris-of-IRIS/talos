@@ -8,7 +8,7 @@ import type { StoreApi } from 'zustand';
 export interface SelectionSlice {
   selected: Set<string>;
   toggleSelected: (uuid: string) => void;
-  /** Selects every given uuid, or clears the selection if all of them are already selected (toggle-off). */
+  /** Selects every given uuid, or takes them all out if they are already selected. Others stay as they are: a filter may hide them (ADR-0106). */
   selectAll: (uuids: string[]) => void;
   clearSelection: () => void;
 }
@@ -30,7 +30,12 @@ export function createSelectionSlice<T extends SelectionSlice>(
     selectAll: (uuids) => {
       const current = get().selected;
       const allSelected = uuids.length > 0 && uuids.every((id) => current.has(id));
-      set({ selected: allSelected ? new Set() : new Set(uuids) } as Partial<T>);
+      const next = new Set(current);
+      for (const id of uuids) {
+        if (allSelected) next.delete(id);
+        else next.add(id);
+      }
+      set({ selected: next } as Partial<T>);
     },
 
     clearSelection: () => set({ selected: new Set() } as Partial<T>),

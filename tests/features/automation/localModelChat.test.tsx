@@ -80,8 +80,7 @@ describe('models on this computer (TEST-LOCAL-02)', () => {
   });
 
   it('the audit has a way for local models', async () => {
-    render(<MemoryRouter><AutomatedAudit plan="p" ssp={undefined} /></MemoryRouter>);
-    await userEvent.click(screen.getByTestId('audit-open'));
+    render(<MemoryRouter><AutomatedAudit plan="p" ssp={undefined} open onClose={() => {}} /></MemoryRouter>);
     const local = screen.getByTestId('audit-local');
     expect(local).toHaveTextContent('ollama launch claude');
     expect(local).toHaveTextContent('ollama launch codex');

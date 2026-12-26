@@ -72,14 +72,14 @@ describe('AssetsListPage', () => {
   it('shows an error toast when a file is missing', async () => {
     const user = userEvent.setup();
     renderPage();
-    await user.click(screen.getByTestId('assets-upload-submit'));
+    await user.click(await screen.findByTestId('assets-upload-submit'));
     expect(await screen.findByTestId('toast')).toHaveAttribute('data-level', 'error');
   });
 
   it('shows an error toast when the JSON upload has no file (ADR-0031)', async () => {
     const user = userEvent.setup();
     renderPage();
-    await user.click(screen.getByTestId('assets-upload-json-submit'));
+    await user.click(await screen.findByTestId('assets-upload-json-submit'));
     expect(await screen.findByTestId('toast')).toHaveAttribute('data-level', 'error');
   });
 
@@ -173,6 +173,11 @@ describe('bulk selection (ADR-0027)', () => {
 
   it('downloads the whole workspace as JSON (ADR-0031)', async () => {
     const user = userEvent.setup();
+    await act(async () => {
+      await seedTwoAssets();
+    });
+    renderPage();
+    await user.click(screen.getByTestId('tab-load')); // before the stub: the router needs URL
     const createObjectURL = vi.fn((blob: Blob) => {
       void blob;
       return 'blob:mock';
@@ -181,10 +186,6 @@ describe('bulk selection (ADR-0027)', () => {
     vi.stubGlobal('URL', { ...URL, createObjectURL, revokeObjectURL });
     const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
-    await act(async () => {
-      await seedTwoAssets();
-    });
-    renderPage();
     await user.click(screen.getByTestId('assets-download-json'));
 
     expect(createObjectURL).toHaveBeenCalledOnce();

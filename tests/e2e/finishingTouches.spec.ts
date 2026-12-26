@@ -30,6 +30,7 @@ test('every icon fits its square', async ({ page }) => {
 
 test('the fields of a row and their button stand on one line', async ({ page }) => {
   await page.goto('/#/ssp-groups');
+  await page.getByTestId('ssp-groups-new').click();
   const middles = await Promise.all(
     ['ssp-group-new-title', 'ssp-group-new-parent', 'ssp-group-add'].map(async (id) => {
       const box = (await page.getByTestId(id).boundingBox())!;

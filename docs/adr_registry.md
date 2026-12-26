@@ -110,6 +110,8 @@ the order decisions were made.
 | [ADR-0103](adr/ADR-0103-risks-of-unmet-requirements.md) | Risks of Unmet Requirements — Classified, Analysed, and Approved by the Management | Approved — amends ADR-0063, ADR-0099, ADR-0101 | ADR-0103 |
 | [ADR-0104](adr/ADR-0104-automated-audits.md) | Automated Audits — an AI Client Works through an Assessment Plan | Approved — amends ADR-0058, ADR-0092 | ADR-0104 |
 | [ADR-0105](adr/ADR-0105-local-models.md) | Language Models on This Computer | Approved — amends ADR-0092, ADR-0104 | ADR-0105 |
+| [ADR-0106](adr/ADR-0106-less-scrolling.md) | Less Scrolling — Actions at the Top, Lists One Can Search, Results in a Dialog | Approved — amends ADR-0022, ADR-0037, ADR-0042, ADR-0047, ADR-0053, ADR-0078, ADR-0081, ADR-0092 | ADR-0106 |
+| [ADR-0107](adr/ADR-0107-suggested-roles.md) | Suggested Roles for BSI's Practices | Approved — amends ADR-0063, ADR-0099 | ADR-0107 |
 
 ## Notes
 

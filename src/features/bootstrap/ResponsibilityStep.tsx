@@ -1,6 +1,7 @@
 // The step "Who is responsible?" of the bootstrap assistant (ADR-0099 §2–§3): one row per practice or family; what is within a practice
-// follows it until it gets its own. Closed until somebody wants it, as it is optional. Decision IDs: ADR-0099, ADR-0079, ADR-0082.
-import { useState } from 'react';
+// follows it until it gets its own. Closed until somebody wants it, as it is optional; how many have a role, and suggestions for the others, stand
+// above it (ADR-0107). Decision IDs: ADR-0099, ADR-0107, ADR-0079, ADR-0082.
+import { useId, useState } from 'react';
 import { ControlRef } from '@/features/shared/ControlRef';
 import { StackableTable, StackCell, StackRow } from '@/features/shared/StackableTable';
 import { omit } from '@/models/omit';
@@ -90,9 +91,19 @@ function Level({ param, state }: { param: PeopleParam; state: ResponsibilityChoi
 export function ResponsibilityStep({ state, onProfile }: { state: ResponsibilityChoices; onProfile: boolean }) {
   const { t } = useI18n();
   const [title, setTitle] = useState('');
-  const { rows } = state;
+  const hint = useId();
+  const [shown, setShown] = useState(false);
+  const [filled, setFilled] = useState(0);
+  const { rows, open, suggestions } = state;
   if (rows.length === 0) return null;
   const families = rows.some((r) => r.recipients || r.level);
+  const kind = families ? 'families' : 'practices';
+  const suggested = Object.keys(suggestions).length;
+  const fillIn = () => {
+    state.setChoices((c) => ({ ...c, roles: { ...c.roles, ...suggestions } }));
+    setFilled(suggested);
+    setShown(true); // to be checked
+  };
   const add = () => {
     state.addRole(title);
     setTitle('');
@@ -105,7 +116,21 @@ export function ResponsibilityStep({ state, onProfile }: { state: Responsibility
           {t('bootstrap_resp_intro')} {onProfile && t('bootstrap_resp_nist')} {state.startedFromEarlier && t('bootstrap_resp_again')}
         </small>
       </p>
-      <details>
+      <p data-testid="resp-state">
+        {t(`bootstrap_resp_state_${kind}`, { done: rows.length - open.length, total: rows.length })} {open.length > 0 && t('bootstrap_resp_without', { list: open.map((r) => r.key).join(', ') })}
+      </p>
+      {suggested > 0 && (
+        <p>
+          <button type="button" data-testid="resp-suggest" aria-describedby={hint} onClick={fillIn}>
+            <Icon name="tip" /> {t('bootstrap_resp_suggest', { count: suggested })}
+          </button>{' '}
+          <small id={hint}>{t('bootstrap_resp_suggest_hint')}</small>
+        </p>
+      )}
+      <p role="status" data-testid="resp-suggested">
+        {filled > 0 && t('bootstrap_resp_suggested')}
+      </p>
+      <details open={shown} onToggle={(e) => setShown(e.currentTarget.open)}>
         <summary data-testid="resp-open">{t('bootstrap_resp_show', { count: rows.length })}</summary>
         <div className="fields fields--bar">
           <Field label={t('bootstrap_resp_new_role')} hint={t('bootstrap_resp_new_role_hint')}>
@@ -145,7 +170,7 @@ export function ResponsibilityStep({ state, onProfile }: { state: Responsibility
                 {row.level && <Level param={row.level} state={state} />}
                 {row.within.length + row.named.length > 0 && (
                   <details data-testid="resp-within">
-                    <summary>{t(`bootstrap_resp_within${row.within.length === 1 ? '_one' : ''}`, { count: row.within.length })}</summary>
+                    <summary>{row.within.length === 0 ? t('bootstrap_resp_only_named', { count: row.named.length }) : t(`bootstrap_resp_within${row.within.length === 1 ? '_one' : ''}`, { count: row.within.length })}</summary>
                     <Further row={row} params={row.within} state={state} />
                     {row.named.length > 0 && (
                       <>

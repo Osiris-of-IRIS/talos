@@ -9,6 +9,7 @@ import type { AssessmentResults } from '@/models/assessmentResults';
 import { MetadataEditor } from '@/features/shared/MetadataEditor';
 import { BackMatterEditor } from '@/features/shared/BackMatterEditor';
 import { DraftOpenReferences } from '@/features/shared/references/DraftOpenReferences';
+import { ArtifactHeader, SaveAction } from '@/features/shared/artifactPage/ArtifactHeader';
 import { ArtifactTabs } from '@/features/shared/artifactPage/ArtifactTabs';
 import { ArtifactNotFound } from '@/features/shared/artifactPage/ArtifactPage';
 import { useArtifactRecord } from '@/features/shared/artifactPage/useArtifactRecord';
@@ -19,7 +20,6 @@ import { resultRowsOf, resultSummary, withResultRow } from '@/data/assessmentRes
 import { changePlace } from '@/data/responsiblePlaces';
 import { ASSESSOR } from '@/models/roles';
 import { ResponsibleField } from '@/features/shared/responsible/ResponsibleField';
-import { Icon } from '@/shared/icon/Icon';
 import { useToast } from '@/shared/toast';
 import { isFutureDay } from '@/models/day';
 import { Field } from '@/shared/form/Field';
@@ -95,13 +95,15 @@ export function AssessmentResultsEditorPage() {
   }
 
   return (
-    <main data-testid="ar-editor">
+    <main className="document-page" data-testid="ar-editor">
       <p>
         <Link to={`/assessment-results/${draft.uuid}`}>
           ← {draft.metadata.title || t('landing_feature_assessment_results')}
         </Link>
       </p>
-      <h1><Icon name="edit" /> {t('ar_edit_heading')}</h1>
+      <ArtifactHeader icon="edit" title={t('ar_edit_heading')} sticky>
+        <SaveAction testId="save-ar" onSave={() => void save()} disabled={saving} />
+      </ArtifactHeader>
       <DraftOpenReferences record={record} draft={draft} setDraft={setDraft} />
       <AssessorConflicts results={draft} index={index} />
       <ArtifactTabs
@@ -171,12 +173,7 @@ export function AssessmentResultsEditorPage() {
           },
         ]}
       />
-      <div>
-        <button type="button" data-testid="save-ar" onClick={() => void save()} disabled={saving}>
-          <Icon name="save" /> {t('common_save')}
-        </button>
-        <DraftCompliancePanel report={draftCompliance} title={draft.metadata.title} />
-      </div>
+      <DraftCompliancePanel report={draftCompliance} title={draft.metadata.title} />
     </main>
   );
 }

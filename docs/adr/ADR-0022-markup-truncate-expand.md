@@ -1,6 +1,7 @@
 # ADR-0022: Markup Truncate-and-Expand Display Helper
 
 - **Status:** Approved
+  — amended by ADR-0106 (the modal takes and returns the focus)
 - **Date:** 2026-07-07
 - **Deciders:** Human supervisor, engineering
 - **Decision IDs:** ADR-0022 (references ADR-0009, ADR-0011, ADR-0016)

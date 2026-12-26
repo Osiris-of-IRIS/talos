@@ -11,6 +11,7 @@ import type { AssessmentPlan } from '@/models/assessmentPlan';
 import { MetadataEditor } from '@/features/shared/MetadataEditor';
 import { BackMatterEditor } from '@/features/shared/BackMatterEditor';
 import { DraftOpenReferences } from '@/features/shared/references/DraftOpenReferences';
+import { ArtifactHeader, SaveAction } from '@/features/shared/artifactPage/ArtifactHeader';
 import { ArtifactTabs } from '@/features/shared/artifactPage/ArtifactTabs';
 import { ArtifactNotFound } from '@/features/shared/artifactPage/ArtifactPage';
 import { useArtifactRecord } from '@/features/shared/artifactPage/useArtifactRecord';
@@ -18,7 +19,6 @@ import { useDraftCompliance } from '@/features/shared/compliance/useCompliance';
 import { DraftCompliancePanel } from '@/features/shared/compliance/DraftCompliancePanel';
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
 import { assessmentRowsOf, withRowParts, withoutRow } from '@/data/assessmentPlanGeneration';
-import { Icon } from '@/shared/icon/Icon';
 import { AddControls } from './AddControls';
 import { TasksTab } from './TasksTab';
 import { TermsTab } from './TermsTab';
@@ -80,13 +80,15 @@ export function AssessmentPlanEditorPage() {
   }
 
   return (
-    <main data-testid="ap-editor">
+    <main className="document-page" data-testid="ap-editor">
       <p>
         <Link to={`/assessment-plans/${draft.uuid}`}>
           ← {draft.metadata.title || t('landing_feature_assessment_plans')}
         </Link>
       </p>
-      <h1><Icon name="edit" /> {t('ap_edit_heading')}</h1>
+      <ArtifactHeader icon="edit" title={t('ap_edit_heading')} sticky>
+        <SaveAction testId="save-ap" onSave={() => void save()} disabled={saving} />
+      </ArtifactHeader>
       <DraftOpenReferences record={record} draft={draft} setDraft={setDraft} />
       <ArtifactTabs
         type="assessmentPlan"
@@ -132,12 +134,7 @@ export function AssessmentPlanEditorPage() {
           },
         ]}
       />
-      <div>
-        <button type="button" data-testid="save-ap" onClick={() => void save()} disabled={saving}>
-          <Icon name="save" /> {t('common_save')}
-        </button>
-        <DraftCompliancePanel report={draftCompliance} title={draft.metadata.title} />
-      </div>
+      <DraftCompliancePanel report={draftCompliance} title={draft.metadata.title} />
     </main>
   );
 }

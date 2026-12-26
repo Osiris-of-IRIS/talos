@@ -76,7 +76,8 @@ describe('opened from one document (ADR-0080)', () => {
   it('shows all its controls and its own links at once, and leads back to where one came from, also after a change', async () => {
     await seed();
     const user = open(`/catalogs/${CATALOG_UUID}?tab=controls`);
-    await user.click(await screen.findByTestId('starchart-link'));
+    await user.click(await screen.findByTestId('artifact-more-toggle'));
+    await user.click(screen.getByTestId('starchart-link'));
     expect(await screen.findByTestId('starchart-unrelated')).toHaveTextContent(/without/);
     expect(within(screen.getByTestId('starchart-unrelated')).getByRole('checkbox')).toBeChecked();
     expect(within(screen.getByTestId('starchart-kind-required')).getByRole('checkbox')).toBeChecked();

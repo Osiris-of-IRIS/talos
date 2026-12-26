@@ -1,6 +1,7 @@
 # ADR-0047: Common Artifact Page with Tabs (Read Pages and Editors)
 
 - **Status:** Approved
+  — amended by ADR-0106 (actions at the top right, also "Save"; width)
   — amended by ADR-0089 (capabilities and all alters edited)
 - **Date:** 2026-12-13
 - **Deciders:** Product owner (backlog "common artifact page with tabbed layout"; answers of

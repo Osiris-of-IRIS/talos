@@ -3,7 +3,7 @@
 import { useDraftCompliance } from '@/features/shared/compliance/useCompliance';
 import { DraftCompliancePanel } from '@/features/shared/compliance/DraftCompliancePanel';
 import { useInputGate } from '@/features/shared/compliance/useInputGate';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { saveProfile } from '@/data/saveProfile';
@@ -38,6 +38,7 @@ import type { Profile, ProfileImport, ProfileSetParameter } from '@/models/profi
 import { applyInclusion, applyExclusion } from '@/models/profile';
 import { parseCommaList } from '@/data/commaList';
 import { CommaListInput } from '@/shared/CommaListInput';
+import { ArtifactHeader, SaveAction } from '@/features/shared/artifactPage/ArtifactHeader';
 import { ArtifactTabs } from '@/features/shared/artifactPage/ArtifactTabs';
 import { unresolvedTailoring } from '@/models/profileTailoring';
 import { ProfileGroupsTab } from './ProfileGroupsTab';
@@ -52,7 +53,6 @@ export function ProfileEditorPage() {
   const { uuid } = useParams();
   const navigate = useNavigate();
   const { t } = useI18n();
-  const titleRequired = useId();
   const isNew = !uuid;
   const [draft, setDraft] = useState<Profile | null>(isNew ? createBlankProfile() : null);
   const [notFound, setNotFound] = useState(false);
@@ -558,13 +558,13 @@ export function ProfileEditorPage() {
   );
 
   return (
-    <main data-testid="profile-editor">
+    <main className="document-page" data-testid="profile-editor">
       <p>
         <Link to="/profiles">← {t('landing_feature_profiles')}</Link>
       </p>
-      <h1>
-        <Icon name={isNew ? 'add' : 'edit'} /> {t(isNew ? 'profile_new' : 'profile_edit_heading')}
-      </h1>
+      <ArtifactHeader icon={isNew ? 'add' : 'edit'} title={t(isNew ? 'profile_new' : 'profile_edit_heading')} sticky>
+        <SaveAction testId="save-profile" onSave={() => void save()} disabled={saving} hint={!draft.metadata.title.trim() && t('profile_title_required')} />
+      </ArtifactHeader>
 
       <ArtifactTabs
         type="profile"
@@ -601,19 +601,7 @@ export function ProfileEditorPage() {
         ]}
       />
 
-      <div>
-        <button
-          type="button"
-          data-testid="save-profile"
-          aria-describedby={draft.metadata.title.trim() ? undefined : titleRequired}
-          onClick={() => void save()}
-          disabled={saving}
-        >
-          <Icon name="save" /> {t('common_save')}
-        </button>{' '}
-        {!draft.metadata.title.trim() && <small id={titleRequired}>{t('profile_title_required')}</small>}
-        <DraftCompliancePanel report={draftCompliance} title={draft.metadata.title} />
-      </div>
+      <DraftCompliancePanel report={draftCompliance} title={draft.metadata.title} />
     </main>
   );
 }

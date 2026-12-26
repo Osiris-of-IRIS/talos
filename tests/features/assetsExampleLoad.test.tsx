@@ -36,6 +36,8 @@ const EXAMPLE_TYPES = 26;
 
 /** The button is disabled while the page's initial load() runs; clicking it then is a no-op. */
 async function readyButton() {
+  const tab = await screen.findByTestId('tab-load');
+  if (tab.getAttribute('aria-selected') !== 'true') await userEvent.click(tab);
   const button = await screen.findByTestId('assets-load-example');
   await waitFor(() => expect(button).toBeEnabled());
   return button;
@@ -157,13 +159,16 @@ describe('useAssetsStore.loadExample', () => {
   });
 });
 
+/** The number at the tab: the list itself shows 25 at a time (ADR-0106 §4). */
+const listed = () => Number(screen.getByTestId('tab-list').textContent?.match(/\d+/)?.[0]);
+
 describe('AssetsListPage — load example environment', () => {
   it('loads directly (no dialog) on an empty workspace', async () => {
     const user = userEvent.setup();
     renderPage();
     await user.click(await readyButton());
     expect(screen.queryByTestId('assets-example-dialog')).not.toBeInTheDocument();
-    await waitFor(() => expect(screen.getAllByTestId('assets-row')).toHaveLength(EXAMPLE_ASSETS), { timeout: 5000 });
+    await waitFor(() => expect(listed()).toBe(EXAMPLE_ASSETS), { timeout: 5000 });
     expect(screen.getByTestId('assets-count')).toHaveTextContent(`${EXAMPLE_ASSETS} assets, ${EXAMPLE_TYPES} asset types`);
     expect(await screen.findByTestId('toast')).toHaveAttribute('data-level', 'success');
   });
@@ -186,13 +191,13 @@ describe('AssetsListPage — load example environment', () => {
 
     await user.click(screen.getByTestId('assets-load-example'));
     await user.click(await screen.findByTestId('assets-example-merge'));
-    await waitFor(() => expect(screen.getAllByTestId('assets-row')).toHaveLength(EXAMPLE_ASSETS + 1), { timeout: 5000 });
+    await waitFor(() => expect(listed()).toBe(EXAMPLE_ASSETS + 1), { timeout: 5000 });
 
     // The library documents are still on their way (ADR-0081 §5).
     await waitFor(() => expect(screen.getByTestId('assets-load-example')).toBeEnabled(), { timeout: 8000 });
     await user.click(screen.getByTestId('assets-load-example'));
     await user.click(await screen.findByTestId('assets-example-replace'));
-    await waitFor(() => expect(screen.getAllByTestId('assets-row')).toHaveLength(EXAMPLE_ASSETS), { timeout: 5000 });
+    await waitFor(() => expect(listed()).toBe(EXAMPLE_ASSETS), { timeout: 5000 });
   }, 20000);
 
   it('asks even when only asset types remain (all assets deleted)', async () => {

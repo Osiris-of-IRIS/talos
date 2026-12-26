@@ -148,6 +148,8 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
   word; TEST-TERMS-01 names the one to use. Tests that need the texts import `tests/resolvedTexts.ts`, not the JSON files.
 - **Plain language** `[ADR-0085]`: say who acts ("Sie", "TALOS"), use verbs, at most 20 words in a German sentence, no masculine forms
   (TEST-LANG-01). English follows in spirit.
+- **Actions of a whole document** `[ADR-0106]`: a `<HeaderAction>` in `<ArtifactHeader>`; Edit, Download and one main action, all others in `menu`. An editor has
+  `<SaveAction>` there. A page of a document has the class `document-page`. Results of a long form: a `<Modal>`. A filter of a list is in the address, and bulk actions never take what it hides.
 - **Artifact pages are tabbed** `[ADR-0047]`: a read page is `<ArtifactPage>`, an editor wraps its
   sections in `<ArtifactTabs>` (Metadata first, Back-Matter last, list tabs carry a count, empty tabs
   show `<EmptyTab>`). Tab ids are lower-case and stable — they are URLs (`?tab=<id>`); never reuse a

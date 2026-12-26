@@ -78,7 +78,7 @@ test('assets: blocks with a "select all" of their own on a phone, a table where 
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto('/#/assets');
   const table = page.getByTestId('assets-table');
-  await expect(page.getByTestId('assets-row')).toHaveCount(97);
+  await expect(page.getByTestId('assets-row')).toHaveCount(25); // of 97 (ADR-0106)
   expect(await table.evaluate((e) => e.scrollWidth - e.parentElement!.clientWidth)).toBeLessThanOrEqual(0);
   await expect(page.getByTestId('assets-select-all')).toBeHidden();
   await page.getByTestId('assets-select-all-stacked').check();

@@ -80,7 +80,7 @@ export const ROLES: [id: string, title: string][] = [
   ['purchasing', 'Einkaufsleitung'],
 ];
 
-/** Made up, like the company. The last four roles have nobody yet: TALOS shows them as gaps. */
+/** Made up, like the company. Production and sales have nobody yet: TALOS shows a gap where such a role is used. */
 export const PEOPLE: [name: string, address: string, roles: string[]][] = [
   ['Nora Feldkamp', 'nora.feldkamp', ['information-system-security-officer', 'risk-owner']],
   ['Jonas Berg', 'jonas.berg', ['management', 'authorizing-official']],
@@ -89,6 +89,8 @@ export const PEOPLE: [name: string, address: string, roles: string[]][] = [
   ['Tomasz Lind', 'tomasz.lind', ['hr']],
   ['Mirko Haas', 'mirko.haas', ['facility']],
   ['Ines Okoye', 'ines.okoye', ['assessor']],
+  ['Emre Falk', 'emre.falk', ['development']],
+  ['Priya Sommer', 'priya.sommer', ['purchasing']],
 ];
 
 export const SYSTEMS: SystemContent[] = [
@@ -147,9 +149,16 @@ export const SYSTEMS: SystemContent[] = [
       ['PERS.1.1.2', 'team', 'implemented', 'Die Personalabteilung ist für die Verfahren bei Einstellung, Wechsel und Austritt zuständig.'],
       ['SENS.1.1.2', 'team', 'partial', 'Die ISB plant die Schulungen, die Personalabteilung lädt ein.', 'Für die Vertriebsbüros ist die Vertretung noch offen.'],
       ['BER.1.1.2', 'team', 'implemented', 'Der IT-Betrieb richtet Zugänge ein und entzieht sie, nach Freigabe durch die Fachabteilungen.'],
+      ['BES.1.1.2', 'team', 'implemented', 'Der Einkauf prüft bei jeder Beschaffung die Sicherheitsanforderungen und beteiligt die ISB ab 10.000 Euro.'],
+      ['TEST.1.1.2', 'team', 'implemented', 'Der IT-Betrieb plant, testet und dokumentiert Änderungen. Größere Änderungen gibt die Fachabteilung frei.'],
+      ['ARCH.1.1.2', 'team', 'implemented', 'Der IT-Betrieb plant Netze und Übergänge und hält den Netzplan aktuell.'],
+      ['NOT.1.1.2', 'team', 'partial', 'Die ISB schreibt das Notfallhandbuch und plant die Übungen.', 'Für den Standort Beuel fehlt noch eine Vertretung.'],
+      ['DET.1.1.2', 'team', 'partial', 'Der IT-Betrieb wertet Protokolle und Meldungen aus.', 'Am Wochenende gibt es noch keine Bereitschaft dafür.'],
+      ['KONF.1.1.2', 'team', 'implemented', 'Der IT-Betrieb pflegt die Grundkonfigurationen und prüft Abweichungen.'],
+      ['DEV.1.1.2', 'team', 'implemented', 'Die Entwicklungsleitung verantwortet die Regeln für sichere Entwicklung und benennt je Projekt eine Ansprechperson.'],
       ['REA.1.1.2', 'team', 'planned', 'Wer Sicherheitsvorfälle bearbeitet, wird mit dem neuen Vorfallsplan festgelegt.'],
     ],
-    // REA.1.1.2 has nobody on purpose: a gap to find.
+    // REA.1.1.2 has nobody on purpose: a gap to find. DLS.1.1.2 is about services, and none of these systems is one (ADR-0107 §3).
     responsibilities: [
       ['GC.9.1.1', ['information-system-security-officer']],
       ['GC.9.1.1.1', ['information-system-security-officer']],
@@ -157,6 +166,13 @@ export const SYSTEMS: SystemContent[] = [
       ['PERS.1.1.2', ['hr']],
       ['SENS.1.1.2', ['information-system-security-officer', 'hr']],
       ['BER.1.1.2', ['it-operations']],
+      ['BES.1.1.2', ['purchasing']],
+      ['TEST.1.1.2', ['it-operations']],
+      ['ARCH.1.1.2', ['it-operations']],
+      ['NOT.1.1.2', ['information-system-security-officer']],
+      ['DET.1.1.2', ['it-operations']],
+      ['KONF.1.1.2', ['it-operations']],
+      ['DEV.1.1.2', ['development']],
     ],
   },
   {
@@ -441,7 +457,7 @@ export const SYSTEMS: SystemContent[] = [
   },
   {
     key: 'R002',
-    responsibilities: [['GEB.7.1', ['facility']]],
+    responsibilities: [['GEB.1.1.2', ['facility']], ['GEB.7.1', ['facility']]],
     owner: ['facility', 'Mirko Haas'],
     assetId: 'R002',
     title: 'Serverraum Bad Godesberg',
@@ -469,6 +485,7 @@ export const SYSTEMS: SystemContent[] = [
       ['Haustechnik', 'HT', 'Wartet Strom, Klima und Brandschutz. Zutritt nur nach Anmeldung.', 'facility'],
     ],
     controls: [
+      ['GEB.1.1.2', 'this-system', 'implemented', 'Die Haustechnik betreut Gebäude und Räume. Für den Serverraum stimmt sie sich mit dem IT-Betrieb ab.'],
       ['GEB.1.3', 'this-system', 'implemented', 'Die Geschäftsführung hat den Raum für den Betrieb von Servern mit hohem Schutzbedarf freigegeben.'],
       ['GEB.3.3', 'zutritt', 'implemented', 'Zutritt haben nur sechs Personen mit freigeschaltetem Werksausweis. Externe werden begleitet.'],
       ['GEB.3.3.2', 'zutritt', 'implemented', 'Das elektronische Schloss speichert Ausweis und Zeitpunkt jedes Zutritts für 90 Tage.'],

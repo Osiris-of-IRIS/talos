@@ -5,7 +5,7 @@
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { practiceFocus } from '@/data/practices';
-import { StarchartLink } from '@/features/starchart/StarchartLink';
+import { useStarchartTarget } from '@/features/starchart/StarchartLink';
 import { groupStars } from '@/models/groupStars';
 import type { PracticeFocus } from '@/models/practice';
 import { useI18n, type I18nContextValue } from '@/shared/i18n';
@@ -194,6 +194,7 @@ export function CatalogDetailPage() {
     [record],
   );
   const relations = useCatalogRelations(uuid);
+  const starchart = useStarchartTarget({ documents: [uuid], from: record?.artifact.metadata.title ?? '' });
 
   if (record === undefined) return <main>{t('common_loading')}</main>;
   if (record === null) {
@@ -216,19 +217,10 @@ export function CatalogDetailPage() {
       listPath="/catalogs"
       listLabel={t('landing_feature_catalogs')}
       onUpdated={reload}
-      actions={
-        <>
-          <a
-            href={viewerHref(libraryPath)}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-testid="catalog-viewer-link"
-          >
-            ≡ {t('catalog_view_in_viewer')}
-          </a>{' '}
-          {entries.length > 0 && <StarchartLink documents={[record.uuid]} from={catalog.metadata.title} />}{' '}
-        </>
-      }
+      menu={[
+        ...(entries.length > 0 ? [{ icon: 'starchart' as const, label: t('starchart_open_selected'), ...starchart, testId: 'starchart-link' }] : []),
+        { icon: 'link', label: t('catalog_view_in_viewer'), href: viewerHref(libraryPath), testId: 'catalog-viewer-link' },
+      ]}
       tabs={[
         {
           id: 'grouping',

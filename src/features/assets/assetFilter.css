@@ -1,0 +1,4 @@
+/* Search and three filters on one line of the page (ADR-0106 §4). */
+.asset-filter > .field {
+  flex-basis: 13rem;
+}

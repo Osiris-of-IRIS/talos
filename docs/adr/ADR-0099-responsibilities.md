@@ -1,6 +1,7 @@
 # ADR-0099: Responsibilities — One Field, Assigned by Practice or Family
 
 - **Status:** Approved
+  — amended by ADR-0107 (suggested roles)
 - **Date:** 2026-12-25
 - **Deciders:** Product owner (package R of the framework review, 2026-12-24; answers to Q1–Q4 and Q7, "all as recommended"), engineering (marked)
 - **Amends:** ADR-0026 §2 (column `responsible`), ADR-0053 §3 (what counts as typed by hand), ADR-0058 (`origins`), ADR-0059 §3 (owner), ADR-0063 (example), ADR-0068 §3 (tasks)

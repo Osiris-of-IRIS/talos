@@ -1,6 +1,7 @@
 # ADR-0092: Automation — AI Clients and Assessment Tools through a Local Companion
 
 - **Status:** Approved — amended 2026-12-24 (§17, §18)
+  — amended by ADR-0106 (opens "Connect" first)
   — amended by ADR-0100 (answers of people as proposals) and ADR-0101 (`propose_poam` changes the POA&M a system has); companion 1.1.0: `propose_results` takes a `method` (ADR-0058 §2a);
   companion 1.2.0: `get_assessment_plan`, results that could not be checked, and the prompt `audit` (ADR-0104);
   more local servers than Ollama, three more addresses in the CSP (ADR-0105)

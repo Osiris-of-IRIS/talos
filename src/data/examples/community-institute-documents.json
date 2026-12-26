@@ -144,6 +144,22 @@
     "roleIds": [
      "assessor"
     ]
+   },
+   {
+    "uuid": "bd8f4d3e-9566-4650-8275-fb0c14767515",
+    "name": "Emre Falk",
+    "email": "emre.falk@community-institute.example",
+    "roleIds": [
+     "development"
+    ]
+   },
+   {
+    "uuid": "c609dc9a-fb7d-4147-8e9a-c2d1e1d84e71",
+    "name": "Priya Sommer",
+    "email": "priya.sommer@community-institute.example",
+    "roleIds": [
+     "purchasing"
+    ]
    }
   ]
  },
@@ -179,6 +195,14 @@
       {
        "id": "hr",
        "title": "Personalabteilung"
+      },
+      {
+       "id": "purchasing",
+       "title": "Einkaufsleitung"
+      },
+      {
+       "id": "development",
+       "title": "Entwicklungsleitung"
       }
      ],
      "parties": [
@@ -238,6 +262,13 @@
          "_e72ceb25-e617-43c9-b40f-e9f908580d6b",
          "_9293fc7a-8459-4d4a-a1f3-08b01c03786d",
          "_9d1f9325-ae2e-471f-8ce1-b05def44443c",
+         "_6412af95-f83a-4b0c-ba66-edcecfaafd85",
+         "_c6cf1fc0-2c5f-473d-858a-ca7c417f272a",
+         "_d3792075-d03a-414c-b28c-43d78dbaded9",
+         "_1077ed85-d0a3-462b-b8fd-107a050b0538",
+         "_e77e84bc-da99-4a39-97da-41393c6422ac",
+         "_38cab308-1e4a-4b41-a544-ed8ad0e9aed6",
+         "_a2cc6c12-cf80-4284-896c-5a12482c452a",
          "_faee003e-0688-4625-b1df-859ee523d39e"
         ]
        }
@@ -286,7 +317,7 @@
        "props": [
         {
          "name": "bootstrap-value",
-         "value": "Informationssicherheitsbeauftragte Person (ISB) | IT-Betrieb | Personalabteilung",
+         "value": "Informationssicherheitsbeauftragte Person (ISB) | IT-Betrieb | Personalabteilung | Einkaufsleitung | Entwicklungsleitung",
          "ns": "https://osiris-of-iris.github.io/talos/ns"
         },
         {
@@ -298,7 +329,9 @@
        "values": [
         "Informationssicherheitsbeauftragte Person (ISB)",
         "IT-Betrieb",
-        "Personalabteilung"
+        "Personalabteilung",
+        "Einkaufsleitung",
+        "Entwicklungsleitung"
        ]
       },
       {
@@ -391,6 +424,132 @@
        "values": [
         "IT-Betrieb"
        ]
+      },
+      {
+       "param-id": "_17de7346-fa29-4f0f-95a2-d458d1abab2d",
+       "props": [
+        {
+         "name": "bootstrap-value",
+         "value": "Einkaufsleitung",
+         "ns": "https://osiris-of-iris.github.io/talos/ns"
+        },
+        {
+         "name": "bootstrap-roles",
+         "value": "purchasing",
+         "ns": "https://osiris-of-iris.github.io/talos/ns"
+        }
+       ],
+       "values": [
+        "Einkaufsleitung"
+       ]
+      },
+      {
+       "param-id": "_8cd8f11f-dfaa-4460-aa0a-08876147316f",
+       "props": [
+        {
+         "name": "bootstrap-value",
+         "value": "IT-Betrieb",
+         "ns": "https://osiris-of-iris.github.io/talos/ns"
+        },
+        {
+         "name": "bootstrap-roles",
+         "value": "it-operations",
+         "ns": "https://osiris-of-iris.github.io/talos/ns"
+        }
+       ],
+       "values": [
+        "IT-Betrieb"
+       ]
+      },
+      {
+       "param-id": "_9f37aab3-abd4-45a1-b35b-637ae96d5172",
+       "props": [
+        {
+         "name": "bootstrap-value",
+         "value": "IT-Betrieb",
+         "ns": "https://osiris-of-iris.github.io/talos/ns"
+        },
+        {
+         "name": "bootstrap-roles",
+         "value": "it-operations",
+         "ns": "https://osiris-of-iris.github.io/talos/ns"
+        }
+       ],
+       "values": [
+        "IT-Betrieb"
+       ]
+      },
+      {
+       "param-id": "_a03cc14a-77c0-4154-9353-eae3dcc22732",
+       "props": [
+        {
+         "name": "bootstrap-value",
+         "value": "Informationssicherheitsbeauftragte Person (ISB)",
+         "ns": "https://osiris-of-iris.github.io/talos/ns"
+        },
+        {
+         "name": "bootstrap-roles",
+         "value": "information-system-security-officer",
+         "ns": "https://osiris-of-iris.github.io/talos/ns"
+        }
+       ],
+       "values": [
+        "Informationssicherheitsbeauftragte Person (ISB)"
+       ]
+      },
+      {
+       "param-id": "_d9cc2f23-3ab3-47d0-97c1-cbfbbae060b6",
+       "props": [
+        {
+         "name": "bootstrap-value",
+         "value": "IT-Betrieb",
+         "ns": "https://osiris-of-iris.github.io/talos/ns"
+        },
+        {
+         "name": "bootstrap-roles",
+         "value": "it-operations",
+         "ns": "https://osiris-of-iris.github.io/talos/ns"
+        }
+       ],
+       "values": [
+        "IT-Betrieb"
+       ]
+      },
+      {
+       "param-id": "_1abf99cd-3113-411e-987d-28f219c921a2",
+       "props": [
+        {
+         "name": "bootstrap-value",
+         "value": "IT-Betrieb",
+         "ns": "https://osiris-of-iris.github.io/talos/ns"
+        },
+        {
+         "name": "bootstrap-roles",
+         "value": "it-operations",
+         "ns": "https://osiris-of-iris.github.io/talos/ns"
+        }
+       ],
+       "values": [
+        "IT-Betrieb"
+       ]
+      },
+      {
+       "param-id": "_fdbdec11-5812-4364-9501-57e59632ce34",
+       "props": [
+        {
+         "name": "bootstrap-value",
+         "value": "Entwicklungsleitung",
+         "ns": "https://osiris-of-iris.github.io/talos/ns"
+        },
+        {
+         "name": "bootstrap-roles",
+         "value": "development",
+         "ns": "https://osiris-of-iris.github.io/talos/ns"
+        }
+       ],
+       "values": [
+        "Entwicklungsleitung"
+       ]
       }
      ]
     }
@@ -439,6 +598,14 @@
       {
        "id": "facility",
        "title": "Haustechnik"
+      },
+      {
+       "id": "purchasing",
+       "title": "Einkaufsleitung"
+      },
+      {
+       "id": "development",
+       "title": "Entwicklungsleitung"
       },
       {
        "id": "authorizing-official",
@@ -1198,11 +1365,230 @@
       },
       {
        "uuid": "363b4cde-3c7e-4fb9-83fb-0c56050de7ef",
-       "control-id": "_faee003e-0688-4625-b1df-859ee523d39e",
+       "control-id": "_6412af95-f83a-4b0c-ba66-edcecfaafd85",
        "by-components": [
         {
          "component-uuid": "3399d0af-a2d6-4563-80d3-6c3fb874ea34",
          "uuid": "8c5eff4c-50e1-4cc2-8ba5-b77f96252a3b",
+         "description": "Der Einkauf prüft bei jeder Beschaffung die Sicherheitsanforderungen und beteiligt die ISB ab 10.000 Euro.",
+         "implementation-status": {
+          "state": "implemented"
+         },
+         "responsible-roles": [
+          {
+           "role-id": "information-system-security-officer"
+          }
+         ]
+        }
+       ],
+       "responsible-roles": [
+        {
+         "role-id": "purchasing",
+         "props": [
+          {
+           "name": "bootstrap-value",
+           "value": "purchasing",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "uuid": "b44d3f39-97dc-4683-8a26-e98dc5cb7937",
+       "control-id": "_c6cf1fc0-2c5f-473d-858a-ca7c417f272a",
+       "by-components": [
+        {
+         "component-uuid": "3399d0af-a2d6-4563-80d3-6c3fb874ea34",
+         "uuid": "ab24c03d-4c2b-47af-8b52-10ee861004a7",
+         "description": "Der IT-Betrieb plant, testet und dokumentiert Änderungen. Größere Änderungen gibt die Fachabteilung frei.",
+         "implementation-status": {
+          "state": "implemented"
+         },
+         "responsible-roles": [
+          {
+           "role-id": "information-system-security-officer"
+          }
+         ]
+        }
+       ],
+       "responsible-roles": [
+        {
+         "role-id": "it-operations",
+         "props": [
+          {
+           "name": "bootstrap-value",
+           "value": "it-operations",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "uuid": "4cbce189-de1b-4043-8748-2d64e608e272",
+       "control-id": "_d3792075-d03a-414c-b28c-43d78dbaded9",
+       "by-components": [
+        {
+         "component-uuid": "3399d0af-a2d6-4563-80d3-6c3fb874ea34",
+         "uuid": "20e11ffc-8fb2-497f-85c0-3dc30e937363",
+         "description": "Der IT-Betrieb plant Netze und Übergänge und hält den Netzplan aktuell.",
+         "implementation-status": {
+          "state": "implemented"
+         },
+         "responsible-roles": [
+          {
+           "role-id": "information-system-security-officer"
+          }
+         ]
+        }
+       ],
+       "responsible-roles": [
+        {
+         "role-id": "it-operations",
+         "props": [
+          {
+           "name": "bootstrap-value",
+           "value": "it-operations",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "uuid": "2db9f298-ba36-4c33-856b-66ee38ae9075",
+       "control-id": "_1077ed85-d0a3-462b-b8fd-107a050b0538",
+       "by-components": [
+        {
+         "component-uuid": "3399d0af-a2d6-4563-80d3-6c3fb874ea34",
+         "uuid": "37525520-2c8a-4b2b-80c6-c1abe49f5ecd",
+         "description": "Die ISB schreibt das Notfallhandbuch und plant die Übungen.",
+         "implementation-status": {
+          "state": "partial",
+          "remarks": "Für den Standort Beuel fehlt noch eine Vertretung."
+         },
+         "responsible-roles": [
+          {
+           "role-id": "information-system-security-officer"
+          }
+         ]
+        }
+       ],
+       "responsible-roles": [
+        {
+         "role-id": "information-system-security-officer",
+         "props": [
+          {
+           "name": "bootstrap-value",
+           "value": "information-system-security-officer",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "uuid": "0a5cb66e-8896-46e3-8015-3d27140dbe79",
+       "control-id": "_e77e84bc-da99-4a39-97da-41393c6422ac",
+       "by-components": [
+        {
+         "component-uuid": "3399d0af-a2d6-4563-80d3-6c3fb874ea34",
+         "uuid": "588799b7-4604-474c-8f2c-2cea2638ee9e",
+         "description": "Der IT-Betrieb wertet Protokolle und Meldungen aus.",
+         "implementation-status": {
+          "state": "partial",
+          "remarks": "Am Wochenende gibt es noch keine Bereitschaft dafür."
+         },
+         "responsible-roles": [
+          {
+           "role-id": "information-system-security-officer"
+          }
+         ]
+        }
+       ],
+       "responsible-roles": [
+        {
+         "role-id": "it-operations",
+         "props": [
+          {
+           "name": "bootstrap-value",
+           "value": "it-operations",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "uuid": "b8a042b9-9ab8-4290-8f2b-a7d58b7b57d6",
+       "control-id": "_38cab308-1e4a-4b41-a544-ed8ad0e9aed6",
+       "by-components": [
+        {
+         "component-uuid": "3399d0af-a2d6-4563-80d3-6c3fb874ea34",
+         "uuid": "b4a59a65-b680-465f-846f-c5b6bc60c546",
+         "description": "Der IT-Betrieb pflegt die Grundkonfigurationen und prüft Abweichungen.",
+         "implementation-status": {
+          "state": "implemented"
+         },
+         "responsible-roles": [
+          {
+           "role-id": "information-system-security-officer"
+          }
+         ]
+        }
+       ],
+       "responsible-roles": [
+        {
+         "role-id": "it-operations",
+         "props": [
+          {
+           "name": "bootstrap-value",
+           "value": "it-operations",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "uuid": "ea76b8dd-4bb5-456a-8b09-fd5086c33055",
+       "control-id": "_a2cc6c12-cf80-4284-896c-5a12482c452a",
+       "by-components": [
+        {
+         "component-uuid": "3399d0af-a2d6-4563-80d3-6c3fb874ea34",
+         "uuid": "b8b0765d-c727-443f-8116-d12d6c28b300",
+         "description": "Die Entwicklungsleitung verantwortet die Regeln für sichere Entwicklung und benennt je Projekt eine Ansprechperson.",
+         "implementation-status": {
+          "state": "implemented"
+         },
+         "responsible-roles": [
+          {
+           "role-id": "information-system-security-officer"
+          }
+         ]
+        }
+       ],
+       "responsible-roles": [
+        {
+         "role-id": "development",
+         "props": [
+          {
+           "name": "bootstrap-value",
+           "value": "development",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "uuid": "a1cc9447-efda-4c7c-8605-bbf487ebbe65",
+       "control-id": "_faee003e-0688-4625-b1df-859ee523d39e",
+       "by-components": [
+        {
+         "component-uuid": "3399d0af-a2d6-4563-80d3-6c3fb874ea34",
+         "uuid": "e51fc302-17f3-4d2c-8ece-8abf8e0638f3",
          "description": "Wer Sicherheitsvorfälle bearbeitet, wird mit dem neuen Vorfallsplan festgelegt.",
          "implementation-status": {
           "state": "planned"
@@ -14669,6 +15055,7 @@
       "include-controls": [
        {
         "with-ids": [
+         "_3a95d0e2-6727-4b21-bf13-24d08781e26b",
          "_b25c2cfd-431c-4996-9041-47ae0e516432",
          "_5ac8362d-3e6b-4922-8e12-66a80d8d883b",
          "_a0b89dd6-4aec-41bd-b4bf-01e704072ed5",
@@ -14741,6 +15128,24 @@
        "param-id": "_49f04e92-33d6-403d-a63f-2e195f83168a",
        "values": [
         "27 °C und 60 % Luftfeuchtigkeit"
+       ]
+      },
+      {
+       "param-id": "_3ba4b36d-0de9-4d99-aa3c-e23fe5b830d1",
+       "props": [
+        {
+         "name": "bootstrap-value",
+         "value": "Haustechnik",
+         "ns": "https://osiris-of-iris.github.io/talos/ns"
+        },
+        {
+         "name": "bootstrap-roles",
+         "value": "facility",
+         "ns": "https://osiris-of-iris.github.io/talos/ns"
+        }
+       ],
+       "values": [
+        "Haustechnik"
        ]
       },
       {
@@ -15087,11 +15492,37 @@
      "implemented-requirements": [
       {
        "uuid": "211eed7d-5c98-49a8-82e4-0b1c1b7d206a",
-       "control-id": "_b25c2cfd-431c-4996-9041-47ae0e516432",
+       "control-id": "_3a95d0e2-6727-4b21-bf13-24d08781e26b",
        "by-components": [
         {
          "component-uuid": "97fc034d-d718-4675-8d1e-c0805b940533",
          "uuid": "9f2ed651-0c37-4b6e-88c4-470d60c4b3b6",
+         "description": "Die Haustechnik betreut Gebäude und Räume. Für den Serverraum stimmt sie sich mit dem IT-Betrieb ab.",
+         "implementation-status": {
+          "state": "implemented"
+         }
+        }
+       ],
+       "responsible-roles": [
+        {
+         "role-id": "facility",
+         "props": [
+          {
+           "name": "bootstrap-value",
+           "value": "facility",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "uuid": "53f72e19-79e5-4bf8-83c8-5cbfa24e158c",
+       "control-id": "_b25c2cfd-431c-4996-9041-47ae0e516432",
+       "by-components": [
+        {
+         "component-uuid": "97fc034d-d718-4675-8d1e-c0805b940533",
+         "uuid": "c8385bc9-6156-4450-82fa-6f4e17008671",
          "description": "Die Geschäftsführung hat den Raum für den Betrieb von Servern mit hohem Schutzbedarf freigegeben.",
          "implementation-status": {
           "state": "implemented"
@@ -15100,12 +15531,12 @@
        ]
       },
       {
-       "uuid": "53f72e19-79e5-4bf8-83c8-5cbfa24e158c",
+       "uuid": "aea3c6e7-ede6-48e4-8f2b-22362cd4b3ff",
        "control-id": "_5ac8362d-3e6b-4922-8e12-66a80d8d883b",
        "by-components": [
         {
          "component-uuid": "cee6127f-555a-439e-8df9-9885ee688c79",
-         "uuid": "c8385bc9-6156-4450-82fa-6f4e17008671",
+         "uuid": "342de508-d7b9-47d3-89b8-3147dda02588",
          "description": "Zutritt haben nur sechs Personen mit freigeschaltetem Werksausweis. Externe werden begleitet.",
          "implementation-status": {
           "state": "implemented"
@@ -15119,12 +15550,12 @@
        ]
       },
       {
-       "uuid": "aea3c6e7-ede6-48e4-8f2b-22362cd4b3ff",
+       "uuid": "9677ca0f-f7e8-4f9b-86e7-f40cdd4dc7d8",
        "control-id": "_a0b89dd6-4aec-41bd-b4bf-01e704072ed5",
        "by-components": [
         {
          "component-uuid": "cee6127f-555a-439e-8df9-9885ee688c79",
-         "uuid": "342de508-d7b9-47d3-89b8-3147dda02588",
+         "uuid": "0c50b1ef-d9ef-41a2-8d4e-11c0d6469545",
          "description": "Das elektronische Schloss speichert Ausweis und Zeitpunkt jedes Zutritts für 90 Tage.",
          "implementation-status": {
           "state": "implemented"
@@ -15138,12 +15569,12 @@
        ]
       },
       {
-       "uuid": "9677ca0f-f7e8-4f9b-86e7-f40cdd4dc7d8",
+       "uuid": "69ef7025-8df9-4bcc-8ed8-b14b3f583c9e",
        "control-id": "_01193c74-a4fc-4669-816c-651fcdca362e",
        "by-components": [
         {
          "component-uuid": "cee6127f-555a-439e-8df9-9885ee688c79",
-         "uuid": "0c50b1ef-d9ef-41a2-8d4e-11c0d6469545",
+         "uuid": "6f57dae2-0737-488b-8d0a-403fc8aca738",
          "description": "Die Tür soll an die Einbruchmeldeanlage des Gebäudes angeschlossen werden.",
          "implementation-status": {
           "state": "planned",
@@ -15158,12 +15589,12 @@
        ]
       },
       {
-       "uuid": "69ef7025-8df9-4bcc-8ed8-b14b3f583c9e",
+       "uuid": "edbbc340-8ce0-4408-83d4-19bf077ac3a9",
        "control-id": "_280b1dd1-f839-473f-8e71-3cd871fc55b1",
        "by-components": [
         {
          "component-uuid": "97fc034d-d718-4675-8d1e-c0805b940533",
-         "uuid": "6f57dae2-0737-488b-8d0a-403fc8aca738",
+         "uuid": "2c0d333e-3bbf-47ec-89b8-f2397ab5d688",
          "description": "Ein normgerechtes Rechenzentrum ist für die Größe der Verwaltung nicht wirtschaftlich. Die Geschäftsführung hat die Entscheidung dokumentiert.",
          "implementation-status": {
           "state": "not-applicable"
@@ -15172,12 +15603,12 @@
        ]
       },
       {
-       "uuid": "edbbc340-8ce0-4408-83d4-19bf077ac3a9",
+       "uuid": "b909256e-752e-4795-884f-61c3cc694d50",
        "control-id": "_989b0846-7561-4d14-99d0-ce46a749cde0",
        "by-components": [
         {
          "component-uuid": "cee6127f-555a-439e-8df9-9885ee688c79",
-         "uuid": "2c0d333e-3bbf-47ec-89b8-f2397ab5d688",
+         "uuid": "0806b8ce-d627-4a2c-8e4e-8cb1acd815fe",
          "description": "Die Haustechnik verwaltet den Notschlüssel im Schlüsseltresor und dokumentiert jede Ausgabe.",
          "implementation-status": {
           "state": "implemented"
@@ -15203,12 +15634,12 @@
        ]
       },
       {
-       "uuid": "b909256e-752e-4795-884f-61c3cc694d50",
+       "uuid": "de319195-2c01-4f11-8eb7-231741cf251d",
        "control-id": "_30ed7bd0-4d41-4bc3-880d-cc0e66fd592e",
        "by-components": [
         {
          "component-uuid": "382e272c-040d-4ae4-87f6-e03763a60f54",
-         "uuid": "0806b8ce-d627-4a2c-8e4e-8cb1acd815fe",
+         "uuid": "7aec1d78-9ee6-4d86-86df-231f25d4d152",
          "description": "Zwei getrennte Stromkreise versorgen die Racks. Die Anlage wird alle vier Jahre geprüft.",
          "implementation-status": {
           "state": "implemented"
@@ -15222,12 +15653,12 @@
        ]
       },
       {
-       "uuid": "de319195-2c01-4f11-8eb7-231741cf251d",
+       "uuid": "0a135f74-4c88-4fa3-8f72-b2134c47ffd7",
        "control-id": "_eeaa8977-05e5-4eaa-a5b7-ea490eb543cd",
        "by-components": [
         {
          "component-uuid": "382e272c-040d-4ae4-87f6-e03763a60f54",
-         "uuid": "7aec1d78-9ee6-4d86-86df-231f25d4d152",
+         "uuid": "e5415190-1775-430c-8f1e-316cc1c897a7",
          "description": "Die USV überbrückt 20 Minuten und fährt die Server danach geordnet herunter.",
          "implementation-status": {
           "state": "partial",
@@ -15242,12 +15673,12 @@
        ]
       },
       {
-       "uuid": "0a135f74-4c88-4fa3-8f72-b2134c47ffd7",
+       "uuid": "b3b0092e-adb5-48a3-823f-4e31a2799dee",
        "control-id": "_dfdda615-4afc-4889-b7a0-95c91240add7",
        "by-components": [
         {
          "component-uuid": "51ed3470-5be8-43e1-81eb-8cd58e8ac4f8",
-         "uuid": "e5415190-1775-430c-8f1e-316cc1c897a7",
+         "uuid": "2187916c-e494-46df-837e-1842d6f8137e",
          "description": "Das Klimagerät hält den Raum auf 22 bis 25 °C.",
          "implementation-status": {
           "state": "implemented"
@@ -15261,12 +15692,12 @@
        ]
       },
       {
-       "uuid": "b3b0092e-adb5-48a3-823f-4e31a2799dee",
+       "uuid": "57c62921-2070-47ef-84d7-b5fb750b8742",
        "control-id": "_338031dd-f3c6-4245-b411-7c46852edfcb",
        "by-components": [
         {
          "component-uuid": "51ed3470-5be8-43e1-81eb-8cd58e8ac4f8",
-         "uuid": "2187916c-e494-46df-837e-1842d6f8137e",
+         "uuid": "3420262b-685d-4dcf-84d7-40100fff599f",
          "description": "Temperatur und Luftfeuchtigkeit werden laufend gemessen. Bei Überschreitung erhält der IT-Betrieb eine Nachricht.",
          "implementation-status": {
           "state": "implemented"
@@ -15280,12 +15711,12 @@
        ]
       },
       {
-       "uuid": "57c62921-2070-47ef-84d7-b5fb750b8742",
+       "uuid": "1b7fdf0b-fb62-4c0b-8e43-4205533c3263",
        "control-id": "_56c85ba9-d534-4b2a-b895-06b24de6ab92",
        "by-components": [
         {
          "component-uuid": "11ef5316-7915-426e-8c1f-e6d6750aa0a4",
-         "uuid": "3420262b-685d-4dcf-84d7-40100fff599f",
+         "uuid": "ef124f6e-26d8-4dc7-802a-1938c1fcccf7",
          "description": "Der Raum ist im Brandschutzkonzept des Gebäudes enthalten, Kartons und Papier sind verboten.",
          "implementation-status": {
           "state": "implemented"
@@ -15299,12 +15730,12 @@
        ]
       },
       {
-       "uuid": "1b7fdf0b-fb62-4c0b-8e43-4205533c3263",
+       "uuid": "49b1203f-9876-4ea1-871b-52e529f20689",
        "control-id": "_92dfd98d-40ed-4854-a3d8-00a84fe77cec",
        "by-components": [
         {
          "component-uuid": "11ef5316-7915-426e-8c1f-e6d6750aa0a4",
-         "uuid": "ef124f6e-26d8-4dc7-802a-1938c1fcccf7",
+         "uuid": "70867b79-1ea6-444a-8ba4-c85f96205411",
          "description": "Rauchmelder in Raum und Zwischendecke alarmieren die Hauszentrale und den Bereitschaftsdienst.",
          "implementation-status": {
           "state": "implemented"
@@ -15318,12 +15749,12 @@
        ]
       },
       {
-       "uuid": "49b1203f-9876-4ea1-871b-52e529f20689",
+       "uuid": "97050e32-7969-4606-856a-a9bca7d1d012",
        "control-id": "_6f00e3ab-1053-42c0-8c40-0a9d79b0656d",
        "by-components": [
         {
          "component-uuid": "97fc034d-d718-4675-8d1e-c0805b940533",
-         "uuid": "70867b79-1ea6-444a-8ba4-c85f96205411",
+         "uuid": "e1d302af-38fc-4626-8b1f-e547d360f47c",
          "description": "Über dem Raum verläuft eine Wasserleitung.",
          "implementation-status": {
           "state": "alternative",
@@ -15333,12 +15764,12 @@
        ]
       },
       {
-       "uuid": "97050e32-7969-4606-856a-a9bca7d1d012",
+       "uuid": "2e7e88bf-35d5-4196-851c-6a5b2226cea6",
        "control-id": "_a7d0e63e-e589-4587-bf0b-043e36515dac",
        "by-components": [
         {
          "component-uuid": "97fc034d-d718-4675-8d1e-c0805b940533",
-         "uuid": "e1d302af-38fc-4626-8b1f-e547d360f47c",
+         "uuid": "48001bd4-8024-4761-8a54-57430d0f7d7c",
          "description": "Unter der Auffangwanne soll ein Wassermelder angebracht werden.",
          "implementation-status": {
           "state": "planned",

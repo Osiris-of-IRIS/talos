@@ -86,7 +86,7 @@ describe('what one needs to decide', () => {
   const stored = (type: 'assessmentPlan' | 'planOfActionAndMilestones') => ArtifactRepository.forType(type).getAll();
 
   it('says where to check and what happens then', async () => {
-    show();
+    show('/settings?tab=automation&section=proposals');
     expect(await screen.findByTestId('automation-intro')).toHaveTextContent(/Check here.*only when you accept/s);
   });
 

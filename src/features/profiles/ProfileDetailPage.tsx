@@ -8,6 +8,7 @@ import { ControlDisplay } from '@/features/shared/ControlDisplay';
 import { ControlRef } from '@/features/shared/ControlRef';
 import { useWorkspaceCatalogs } from '@/features/shared/useWorkspaceCatalogs';
 import { useWorkspaceProfiles } from '@/features/shared/useWorkspaceProfiles';
+import { HeaderAction } from '@/features/shared/artifactPage/ArtifactHeader';
 import { ArtifactPage, ArtifactNotFound } from '@/features/shared/artifactPage/ArtifactPage';
 import { EmptyTab } from '@/features/shared/artifactPage/ArtifactTabs';
 import { useArtifactRecord } from '@/features/shared/artifactPage/useArtifactRecord';
@@ -23,7 +24,7 @@ import { NO_ATTRIBUTE_FILTER, filterByAttributes } from '@/models/controlAttribu
 import type { Control } from '@/models/control';
 import { controlMatchesSearch } from '@/models/controlDisplay';
 import { uniqueCatalogControlEntries } from '@/data/catalogResolution';
-import { StarchartLink } from '@/features/starchart/StarchartLink';
+import { useStarchartTarget } from '@/features/starchart/StarchartLink';
 import { useI18n } from '@/shared/i18n';
 import type { StoredArtifact } from '@/data/db';
 import type { Profile, ProfileImport } from '@/models/profile';
@@ -218,6 +219,7 @@ export function ProfileDetailPage() {
     [record, workspaceCatalogs, workspaceProfiles],
   );
 
+  const starchart = useStarchartTarget({ documents: [uuid], from: record?.artifact.metadata.title ?? '' });
   if (record === undefined) return <main>{t('common_loading')}</main>;
   if (record === null) {
     return (
@@ -258,7 +260,7 @@ export function ProfileDetailPage() {
       editPath={`/profiles/${record.uuid}/edit`}
       editTestId="profile-edit"
       onUpdated={reload}
-      actions={controlsById.size > 0 && <StarchartLink documents={[record.uuid]} from={profile.metadata.title} />}
+      actions={controlsById.size > 0 && <HeaderAction icon="starchart" label={t('starchart_open_selected')} {...starchart} testId="starchart-link" />}
       banner={
         unresolvedCount > 0 && (
           <p

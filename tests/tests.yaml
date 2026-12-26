@@ -20,6 +20,8 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0107 # suggested roles
+  - ADR-0106 # less scrolling
   - ADR-0098 # figures one can rely on
   - ADR-0097 # filter by BSI attributes
   - ADR-0094 # keep the workspace
@@ -1510,6 +1512,15 @@ suites:
     adr_refs: [ADR-0001, ADR-0012, ADR-0016, ADR-0037]
 
   # ---- Assessment layer (ASMT-00x) -----------------------------------------------
+  - id: TEST-SGRP-04
+    title: "SSP groups as a tree: innermost group, one count, cycles, search and filter"
+    file: tests/data/sspGroupTree.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: IMPL-002
+    adr_refs: [ADR-0001, ADR-0106, ADR-0037, ADR-0087]
+
   - id: TEST-AP-01
     title: "Assessment objectives and methods of a control: authored vs generated (TALOS prop), legacy 'objective', BSI action-word type → method (policy EXAMINE, process-procedure EXAMINE+INTERVIEW, software TEST, hardware TEST+EXAMINE, else EXAMINE), bootstrap alters merge (idempotent, keeps the user's alters)"
     file: tests/models/assessmentObjectives.test.ts
@@ -1764,6 +1775,24 @@ suites:
     feature: ASST-002
     adr_refs: [ADR-0001, ADR-0042]
 
+  - id: TEST-ASSET-09
+    title: "Search and filters of the asset list: words, addresses, nobody, options with numbers"
+    file: tests/models/assetFilter.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0106]
+
+  - id: TEST-ASSET-10
+    title: "Assets page: first tab, 25 rows, filters in the address, bulk actions spare what is hidden"
+    file: tests/features/assetsTabs.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0106, ADR-0027, ADR-0031]
+
   - id: TEST-TOC-01
     title: BSI target-object-category namespace CSV model (Zielobjekt/ChildOfUUID parsing)
     file: tests/models/targetObjectCategory.test.ts
@@ -1913,6 +1942,15 @@ suites:
     feature: ASST-002
     adr_refs: [ADR-0001, ADR-0037, ADR-0053, ADR-0087]
 
+  - id: TEST-BOOTSTRAP-14
+    title: "The result of a bootstrap run is a dialog with warnings and categories without assets"
+    file: tests/features/bootstrapResult.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0106, ADR-0053, ADR-0102]
+
   - id: TEST-TALOSRULE-03
     title: "Ids that occur twice are a warning, except in resolved catalogs, which are recognised by document-id, path or NIST's markers"
     file: tests/data/duplicateIds.test.ts
@@ -2038,6 +2076,15 @@ suites:
     status: implemented
     feature: AUTO-001
     adr_refs: [ADR-0001, ADR-0092]
+
+  - id: TEST-AUTO-07
+    title: "First tab of the automation: Connect until a companion was connected, unless a proposal waits"
+    file: tests/features/automation/firstTab.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: AUTO-001
+    adr_refs: [ADR-0001, ADR-0106, ADR-0092]
 
   - id: TEST-AUDIT-01
     title: "Audit results: outcome of several reports, what could not be checked keeps its reason, an observation per objective, schema-valid"
@@ -2647,6 +2694,24 @@ suites:
     feature: PLAT-009
     adr_refs: [ADR-0001, ADR-0047, ADR-0012]
 
+  - id: TEST-HEADER-01
+    title: "Header of document pages and editors: names of icon buttons, the menu, Save in every editor"
+    file: tests/features/artifactHeader.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-009
+    adr_refs: [ADR-0001, ADR-0106, ADR-0047]
+
+  - id: TEST-MODAL-01
+    title: "A modal takes the focus, keeps it and gives it back"
+    file: tests/shared/modal.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-009
+    adr_refs: [ADR-0001, ADR-0106, ADR-0022]
+
   - id: TEST-ARTPAGE-01
     title: "Common artifact page: Metadata first and Back-Matter last on every read page and editor (profile, component-definition, SSP), per-type tab sets, default Metadata tab, deep link, full metadata and back-matter views, empty-state notes, list counts, save visible on every editor tab"
     file: tests/features/artifactPage.test.tsx
@@ -2727,6 +2792,15 @@ suites:
     status: implemented
     feature: PLAT-009
     adr_refs: [ADR-0001, ADR-0047, ADR-0008]
+
+  - id: TEST-LESSSCROLL-E2E-01
+    title: "E2E: header, tabs, lists and result dialog in a real browser, at three widths and in both themes"
+    file: tests/e2e/lessScrolling.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-009
+    adr_refs: [ADR-0001, ADR-0106, ADR-0107]
 
   - id: TEST-CI-01
     title: "CI workflow contract: ci.yml triggers (pull_request, non-main push, workflow_call), every gate command in its job, read-only permissions, cancel superseded runs, job timeouts, report-only audit, uploaded reports, Pages artifact on request; Apple silicon only when the companion has changed; deploy.yml reuses ci.yml and repeats no gate step"
@@ -3319,6 +3393,15 @@ suites:
     status: implemented
     feature: IMPL-004
     adr_refs: [ADR-0001, ADR-0099, ADR-0100]
+
+  - id: TEST-RESP-07
+    title: "Suggested roles for BSI's practices: own roles first, then those of OSCAL"
+    file: tests/models/roleSuggestions.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: IMPL-004
+    adr_refs: [ADR-0001, ADR-0107]
 
   - id: TEST-PEOPLE-01
     title: "File, mail link and answers of a person; files nobody should trust"

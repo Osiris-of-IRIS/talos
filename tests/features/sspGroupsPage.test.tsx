@@ -1,21 +1,31 @@
 /**
- * SSP groups CRUD page (T-512, ADR-0037). Covers TEST-SGRP-01.
+ * Page of the SSP groups (T-512, ADR-0037; ADR-0106 §5): a closed tree with search, the form only on "Edit". Covers TEST-SGRP-01.
  */
-import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { IDBFactory } from 'fake-indexeddb';
 import { _resetDbForTests } from '@/data/db';
-import { createSspGroup } from '@/data/sspGroupRepository';
+import { ArtifactRepository } from '@/data/artifactRepository';
+import { setSspGroupIds } from '@/data/sspGroupMembership';
+import { createSspGroup, getAllSspGroups } from '@/data/sspGroupRepository';
+import { createBlankSsp } from '@/features/ssps/blank';
 import { SspGroupsPage } from '@/features/sspGroups/SspGroupsPage';
+import type { SystemSecurityPlan } from '@/models/ssp';
 
-function renderPage() {
-  return render(
-    <MemoryRouter>
-      <SspGroupsPage />
-    </MemoryRouter>,
-  );
+const show = () => render(<MemoryRouter><SspGroupsPage /></MemoryRouter>);
+const titles = () => screen.queryAllByTestId('ssp-group-row').map((r) => r.dataset.title);
+const row = (title: string) => screen.getAllByTestId('ssp-group-row').find((r) => r.dataset.title === title)!;
+/** In the row itself, not in the groups within it. */
+const inRow = (title: string, testId: string) => within(row(title)).getAllByTestId(testId)[0]!;
+
+async function addSsp(title: string, groups: string[]) {
+  const ssp = createBlankSsp();
+  ssp.metadata.title = title;
+  setSspGroupIds(ssp, groups);
+  await ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').create({ uuid: ssp.uuid, type: 'systemSecurityPlan', origin: 'user', artifact: ssp });
+  return ssp.uuid;
 }
 
 beforeEach(() => {
@@ -23,58 +33,123 @@ beforeEach(() => {
   _resetDbForTests();
 });
 
-describe('SspGroupsPage', () => {
-  it('shows the empty state, then adds a new top-level group', async () => {
-    renderPage();
-    expect(await screen.findByTestId('ssp-groups-empty')).toBeInTheDocument();
+describe('finding', () => {
+  let ssp: string;
+  beforeEach(async () => {
+    await createSspGroup({ uuid: 'it', title: 'IT systems' });
+    await createSspGroup({ uuid: 'server', title: 'Servers', parentGroupUuid: 'it' });
+    await createSspGroup({ uuid: 'rooms', title: 'Rooms' });
+    ssp = await addSsp('Domain Controller', ['it', 'server']);
+  });
 
+  it('is closed at first, says how many SSPs there are, and opens to groups and SSPs', async () => {
     const user = userEvent.setup();
+    show();
+    await screen.findAllByTestId('ssp-group-row');
+    expect(titles()).toEqual(['IT systems', 'Rooms']);
+    expect(screen.queryByTestId('ssp-group-title')).not.toBeInTheDocument();
+    await waitFor(() => expect(inRow('IT systems', 'ssp-group-count')).toHaveTextContent('1 group · 1 SSP'));
+    const toggle = inRow('IT systems', 'ssp-group-toggle');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await user.click(toggle);
+    expect(titles()).toEqual(['IT systems', 'Servers', 'Rooms']);
+    expect(screen.queryByTestId('ssp-group-ssp')).not.toBeInTheDocument();
+    await user.click(inRow('Servers', 'ssp-group-toggle'));
+    expect(screen.getByRole('link', { name: 'Domain Controller' })).toHaveAttribute('href', `/ssps/${ssp}`);
+    // Nothing is in it, so there is nothing to open.
+    expect(within(row('Rooms')).queryByTestId('ssp-group-toggle')).not.toBeInTheDocument();
+  });
+
+  it('opens and closes all', async () => {
+    const user = userEvent.setup();
+    show();
+    await waitFor(() => expect(inRow('IT systems', 'ssp-group-count')).toHaveTextContent('1 SSP'));
+    await user.click(screen.getByTestId('ssp-groups-open-all'));
+    expect(titles()).toHaveLength(3);
+    expect(screen.getByTestId('ssp-group-ssp')).toBeVisible();
+    await user.click(screen.getByTestId('ssp-groups-close-all'));
+    expect(titles()).toEqual(['IT systems', 'Rooms']);
+  });
+
+  it('a search opens the way to a hit, which can be closed again; the filter shows groups without SSPs', async () => {
+    const user = userEvent.setup();
+    show();
+    await waitFor(() => expect(inRow('IT systems', 'ssp-group-count')).toHaveTextContent('1 SSP'));
+    await user.type(screen.getByTestId('ssp-groups-search'), 'domain');
+    expect(titles()).toEqual(['IT systems', 'Servers']);
+    expect(screen.getByTestId('ssp-group-ssp')).toHaveTextContent('Domain Controller');
+    await user.click(inRow('IT systems', 'ssp-group-toggle'));
+    expect(titles()).toEqual(['IT systems']);
+    await user.clear(screen.getByTestId('ssp-groups-search'));
+    expect(titles()).toEqual(['IT systems', 'Rooms']);
+    await user.click(screen.getByTestId('ssp-groups-without'));
+    expect(titles()).toEqual(['Rooms']);
+    await user.type(screen.getByTestId('ssp-groups-search'), 'servers');
+    expect(screen.getByTestId('ssp-groups-no-match')).toBeVisible();
+  });
+});
+
+describe('changing', () => {
+  it('shows the empty state, then adds a group', async () => {
+    const user = userEvent.setup();
+    show();
+    expect(await screen.findByTestId('ssp-groups-empty')).toBeInTheDocument();
+    await user.click(screen.getByTestId('ssp-groups-new'));
     await user.type(screen.getByTestId('ssp-group-new-title'), 'Berlin Site');
     await user.click(screen.getByTestId('ssp-group-add'));
+    await waitFor(() => expect(titles()).toEqual(['Berlin Site']));
+  });
 
-    await waitFor(() => expect(screen.getAllByTestId('ssp-group-row')).toHaveLength(1));
-    expect(screen.getByTestId('ssp-group-title')).toHaveValue('Berlin Site');
+  it('a new group within another is shown at once', async () => {
+    const user = userEvent.setup();
+    await createSspGroup({ uuid: 'root', title: 'Root' });
+    show();
+    await screen.findByTestId('ssp-group-row');
+    await user.click(screen.getByTestId('ssp-groups-new'));
+    await user.type(screen.getByTestId('ssp-group-new-title'), 'Within');
+    await user.selectOptions(screen.getByTestId('ssp-group-new-parent'), 'root');
+    await user.click(screen.getByTestId('ssp-group-add'));
+    await waitFor(() => expect(titles()).toEqual(['Root', 'Within']));
   });
 
   it('renames a group on blur', async () => {
-    await createSspGroup({ uuid: 'g1', title: 'Original' });
-    renderPage();
     const user = userEvent.setup();
-    const input = await screen.findByTestId('ssp-group-title');
+    await createSspGroup({ uuid: 'g1', title: 'Original' });
+    show();
+    await user.click(await screen.findByTestId('ssp-group-edit'));
+    const input = screen.getByTestId('ssp-group-title');
     await user.clear(input);
     await user.type(input, 'Renamed');
-    await user.tab(); // blur
-
-    await waitFor(async () => expect((await screen.findByTestId('ssp-group-title'))).toHaveValue('Renamed'));
+    await user.tab();
+    await waitFor(() => expect(titles()).toEqual(['Renamed']));
+    expect((await getAllSspGroups())[0]!.title).toBe('Renamed');
   });
 
-  it('reparents a group and excludes itself/descendants from the parent picker (no cycles)', async () => {
+  it('a group cannot move into itself or a group within it; one that moves stays visible', async () => {
+    const user = userEvent.setup();
     await createSspGroup({ uuid: 'root', title: 'Root' });
     await createSspGroup({ uuid: 'child', title: 'Child', parentGroupUuid: 'root' });
-    renderPage();
-
-    const rows = await screen.findAllByTestId('ssp-group-row');
-    expect(rows).toHaveLength(2);
-
-    // Root's own parent-picker must not offer "Child" (its descendant) as an option.
-    const rootRowIdx = (await screen.findAllByTestId('ssp-group-title')).findIndex((el) => (el as HTMLInputElement).value === 'Root');
-    const rootParentSelect = screen.getAllByTestId('ssp-group-parent')[rootRowIdx]!;
-    const optionLabels = [...rootParentSelect.querySelectorAll('option')].map((o) => o.textContent);
-    expect(optionLabels).not.toContain('Child');
+    await createSspGroup({ uuid: 'other', title: 'Other' });
+    show();
+    await screen.findAllByTestId('ssp-group-row');
+    await user.click(inRow('Root', 'ssp-group-edit'));
+    const parent = screen.getByTestId('ssp-group-parent');
+    expect([...parent.querySelectorAll('option')].slice(1).map((o) => o.textContent)).toEqual(['Other']);
+    await user.selectOptions(parent, 'other');
+    await waitFor(() => expect(titles()).toEqual(['Other', 'Root']));
   });
 
-  it('deleting a group reparents its children (visible immediately in the list)', async () => {
-    globalThis.confirm = () => true;
+  it('deleting a group moves the groups in it up', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal('confirm', () => true);
     await createSspGroup({ uuid: 'root', title: 'Root' });
     await createSspGroup({ uuid: 'mid', title: 'Mid', parentGroupUuid: 'root' });
     await createSspGroup({ uuid: 'leaf', title: 'Leaf', parentGroupUuid: 'mid' });
-    renderPage();
-
-    const user = userEvent.setup();
+    show();
     await screen.findAllByTestId('ssp-group-row');
-    const midIdx = (await screen.findAllByTestId('ssp-group-title')).findIndex((el) => (el as HTMLInputElement).value === 'Mid');
-    await user.click(screen.getAllByRole('button', { name: /Delete group/i })[midIdx]!);
-
-    await waitFor(async () => expect(await screen.findAllByTestId('ssp-group-row')).toHaveLength(2));
+    await user.click(screen.getByTestId('ssp-groups-open-all'));
+    await user.click(screen.getByRole('button', { name: 'Delete group "Mid"' }));
+    await waitFor(() => expect(titles()).toEqual(['Root', 'Leaf']));
+    vi.unstubAllGlobals();
   });
 });

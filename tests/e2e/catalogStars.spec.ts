@@ -38,8 +38,9 @@ test('practices have their colours, and nothing is wider than a phone', async ({
 
 test('to the starchart and back, from a catalog and a profile', async ({ page }) => {
   await page.getByTestId('tab-controls').click();
+  await page.getByTestId('artifact-more-toggle').click();
   await page.getByTestId('starchart-link').click();
-  await expect(page.getByTestId('starchart-canvas')).toHaveAccessibleName(/^Star chart: 105 controls, [1-9]/);
+  await expect(page.getByTestId('starchart-canvas')).toHaveAccessibleName(/^Star chart: 113 controls, [1-9]/);
   await page.reload();
   await page.getByTestId('starchart-back').click();
   await expect(page).toHaveURL(/#\/catalogs\/.+tab=controls/);

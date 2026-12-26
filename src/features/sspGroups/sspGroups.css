@@ -1,0 +1,53 @@
+/* The tree of SSP groups (ADR-0106 §5): one line per group, a guide line shows what is within. */
+main > .ssp-groups {
+  margin: 0 0 1.5rem;
+  gap: 0.4rem;
+}
+
+main > .ssp-groups > li {
+  display: block;
+  padding: 0.3rem 0.6rem;
+}
+
+.ssp-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ssp-group-head > small {
+  margin-left: auto;
+  text-align: right;
+}
+
+.ssp-group-toggle {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* In line with the titles that have a sign before them. */
+span.ssp-group-toggle {
+  padding-left: 1.6rem;
+}
+
+.ssp-group-content {
+  margin: 0 0 0.3rem 0.9rem;
+  padding: 0 0 0 0.8rem;
+  border-left: 2px solid var(--color-border);
+  list-style: none;
+}
+
+.ssp-group-ssp {
+  padding: 0.25rem 0.5rem;
+}
+
+.ssp-groups-choice {
+  align-self: center;
+}
