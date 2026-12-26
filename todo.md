@@ -43,6 +43,8 @@ From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the 
   Only a program on the computer (companion with Claude Code or Codex) can check how a system is really set up; a chat in the page knows only the documents, and should say so.
 - [~] **I2. Excel round trip for implementations (M–L).** **Built** (ADR-0109, v0.64.0). TEST-XLSX-01, TEST-EXCEL-01/02, TEST-EXCEL-E2E-01. In review by the PO.
   - [ ] **Try it in Excel (S).** Checked with LibreOffice only; no Excel was available here.
+  - [ ] **Proposals outside the settings (S–M).** They are under "Automatisierung", which is hard to find for changes that come from people (ADR-0092 §13, ADR-0100, ADR-0109; accepted 2026-12-26, PO).
+  - [ ] **Excel for people in the list (S).** Save only what one person is responsible for, as the file of ADR-0100 does (accepted 2026-12-26, PO).
 - [~] **I3. Risk management by BSI 300-1 annex 3 (L).** The table of the 35 criteria is in ADR-0103. Contains the former C1.
   - [x] **Step 1 (M): unmet SOLLTE and the approval of the management.** **Done** (ADR-0103, v0.59.0). TEST-RISK-01–03, TEST-RISK-E2E-01.
   - [ ] **Step 2 (L, with C2): the register.** Risks of processes and assets: protection goals, priority, own scales, risk appetite and acceptance criteria (7, 8, 13–15, 21, 22), high
