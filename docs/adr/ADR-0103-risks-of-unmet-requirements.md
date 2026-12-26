@@ -64,7 +64,7 @@ never to be met, it needs a risk analysis and the approval of the management (an
 **Added 2026-12-26 (v0.62.1, bugs):** a new day for a single action, or for one the management sent back, replaces the old one also when that is ahead; among several the old one stays.
 A request that is taken back is an entry in the log, so that an acceptance before it does not come back.
 
-**Added 2026-12-26 (ADR-0110):** two rows above said more than was true: the form asks for no reason for the impact (19), and nobody rates what remains after the treatment (30). Both come with v0.66.0.
+**Added 2026-12-26 (ADR-0110):** two rows above said more than was true: the form asks for no reason for the impact (19), and nobody rates what remains after the treatment (30). Both come with the risk register.
 
 ## Consequences
 

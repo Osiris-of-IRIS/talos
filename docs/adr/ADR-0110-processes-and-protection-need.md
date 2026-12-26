@@ -32,8 +32,8 @@ Rejected: writing at once (in the example many PCs would become "high" through o
 
 ## Consequences
 
-**Positive:** the protection need has a source and a reason, and the risk register (v0.66.0) knows which processes need an analysis.
-**Negative:** percentages hardly move, since controls of level "erhöht" are optional but for three. The approval of the need by the management (2.10) comes with v0.66.0. A comma can not be part of the name of an information type (ADR-0056). A new upload of the asset list replaces the need per goal too, unless its columns have it.
+**Positive:** the protection need has a source and a reason, and the risk register (I3 step 2) knows which processes need an analysis.
+**Negative:** percentages hardly move, since controls of level "erhöht" are optional but for three. The approval of the need by the management (2.10) comes with the risk register. A comma can not be part of the name of an information type (ADR-0056). A new upload of the asset list replaces the need per goal too, unless its columns have it.
 
 ## Tests
 TEST-NEED-01 (processes, CSV, proposals), TEST-NEED-02 (passing on), TEST-NEED-03 (SSPs, storage, runs), TEST-NEED-04 (pages), TEST-NEED-E2E-01.
