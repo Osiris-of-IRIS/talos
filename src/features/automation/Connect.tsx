@@ -1,6 +1,5 @@
 // Connect AI clients and tools: the companion, and models on this computer straight from the page. Decision IDs: ADR-0092, ADR-0105, ADR-0085.
 import { useId, useState, type ReactNode } from 'react';
-import { isNewerRelease } from '@/data/releaseCheck';
 import { FaqHint } from '@/features/faq/FaqHint';
 import { Field } from '@/shared/form/Field';
 import { useI18n } from '@/shared/i18n';
@@ -8,7 +7,7 @@ import { Icon } from '@/shared/icon/Icon';
 import { connect, disconnect, type ConnectionProblem } from './connection';
 import { LocalModelChat } from './LocalModelChat';
 import { Shared } from './Shared';
-import { useAutomation } from './store';
+import { isOutdated, useAutomation } from './store';
 import { detectSystem, startCommand, SYSTEM_NAME, SYSTEMS } from './system';
 
 const FILE = 'talos-companion.mjs';
@@ -90,7 +89,7 @@ function Companion() {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<ConnectionProblem | null>(null);
-  const outdated = companion !== null && isNewerRelease(__COMPANION_VERSION__, companion.version);
+  const outdated = isOutdated(companion);
   const short = companion !== null && !outdated && !allSteps;
   async function onConnect() {
     setBusy(true);

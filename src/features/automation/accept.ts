@@ -86,16 +86,18 @@ async function applyResults(all: ResultProposal[]): Promise<boolean> {
   if (!plan || !(await gateRecord(plan, 'assessment-results-plan')).usable) return false;
   const existing = await results().get(first.run);
   const { creator, documents } = await loadUserSettings();
+  // A program can use several tools for one assessment.
+  const tools = [...new Set(all.map((p) => p.reason))].join(', ');
   const start = all.map((p) => p.after.date).sort()[0];
   let next =
     existing?.artifact ??
-    createAssessmentResults({ plan, title: `${first.document.title} – ${first.reason}`, creator, versioning: documents.versioning, start: `${start}T00:00:00Z` });
-  for (const { control, after } of all) {
+    createAssessmentResults({ plan, title: `${first.document.title} – ${tools}`, creator, versioning: documents.versioning, start: `${start}T00:00:00Z` });
+  for (const { control, after, reason } of all) {
     const { state, ...found } = after;
     const outcome = state === 'not-checked' ? { state: 'not-assessed' as const, notChecked: after.evidence } : { state };
-    next = withResultRow(next, control.id, { ...found, ...outcome, methods: after.methods ?? [], tool: first.reason, evidenceHref: '', title: control.label });
+    next = withResultRow(next, control.id, { ...found, ...outcome, methods: after.methods ?? [], tool: reason, evidenceHref: '', title: control.label });
   }
-  const note = `${all.length} results accepted, ${origin(first)}`;
+  const note = `${all.length} results accepted, ${origin({ ...first, reason: tools })}`;
   if (existing) await results().update(first.run, next, undefined, note);
   else await results().create({ uuid: first.run, type: 'assessmentResults', origin: 'user', artifact: { ...next, metadata: withRevision(next.metadata, note) } });
   return true;

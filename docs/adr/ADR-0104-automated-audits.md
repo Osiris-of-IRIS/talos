@@ -28,6 +28,9 @@ so what it could not find out became a guess or was missing without a word.
 7. **What the user decides stays as it was** (ADR-0092 §6): results are proposals, one by one or all of a call.
 8. **Ollama** *(engineering)* sees documents only. It is told to propose no results but "not checked" and what the user says they have seen.
 
+**Added 2026-12-26 (v0.62.1, bugs):** each result names the tool that found it, also when several calls with different tools are one assessment. The page of the audit says when
+the connected companion is too old for it.
+
 ## Consequences
 
 **Positive:** an audit that names its gaps, in every client the companion serves. **Negative:** "only read" is an instruction, not a barrier: the permission prompts of the client are what protects

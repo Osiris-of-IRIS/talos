@@ -3,7 +3,7 @@
  * the planned and the used methods and what could not be checked; the results keep the reason. Decision IDs: ADR-0001, ADR-0104. Covers TEST-AUDIT-03.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { IDBFactory } from 'fake-indexeddb';
@@ -69,6 +69,18 @@ describe('the way to an audit (TEST-AUDIT-03)', () => {
     await userEvent.click(screen.getByTestId('audit-open'));
     expect(screen.queryByTestId('audit-not-connected')).not.toBeInTheDocument();
     expect(screen.queryByTestId('audit-not-shared')).not.toBeInTheDocument();
+  });
+
+  it('says that a connected companion is too old for it', async () => {
+    useAutomation.setState({ connected: true, sharing: ALL, companion: { version: '1.0.1', seen: '2026-12-24T10:00:00Z' } });
+    show(`/assessment-plans/${(await plan()).uuid}`);
+    await userEvent.click(await screen.findByTestId('artifact-more-toggle'));
+    await userEvent.click(screen.getByTestId('audit-open'));
+    const note = screen.getByTestId('audit-outdated');
+    expect(note).toHaveTextContent('1.0.1');
+    expect(within(note).getByRole('link')).toHaveAttribute('href', '/settings?tab=automation&section=connect');
+    act(() => useAutomation.setState({ companion: { version: __COMPANION_VERSION__, seen: '2026-12-24T10:00:00Z' } }));
+    expect(screen.queryByTestId('audit-outdated')).not.toBeInTheDocument();
   });
 
   it('a proposal shows methods and what could not be checked; the results keep the reason', async () => {

@@ -10,6 +10,7 @@ import { _resetComplianceForTests, checkDocumentCompliance } from '@/data/compli
 import { acceptRisk, closeItem, whyNotAcceptable } from '@/data/poamDecisions';
 import { overdueItems, poamRowsOf, poamSummary, withPoamRowPatch } from '@/data/poamRows';
 import { analysisOf, analyse, approve, classify, riskCases, sendBack, type RiskCase } from '@/data/riskApproval';
+import { itemState } from '@/data/poamState';
 import { buildExportDocument } from '@/models/exportDocument';
 import { IMPACTS, LIKELIHOODS, riskLevel } from '@/models/riskLevel';
 import type { Control } from '@/models/control';
@@ -81,6 +82,24 @@ describe('Unmet SOLLTE: not yet, or never (TEST-RISK-01)', () => {
     const dated = withPoamRowPatch(withPoamRowPatch(base, 'S1', { due: '2027-05-01' }), 'S2', { due: '2027-01-20' });
     const poam = later(dated, ['S1', 'S2']);
     expect([caseOf(poam, 'S1').due, caseOf(poam, 'S2').due]).toEqual(['2027-05-01', '2027-08-31']);
+  });
+
+  it('takes the new day of a single one, and of those the management sent back, also when the old one is ahead', () => {
+    const first = later(plan(), ['S1', 'S2'], { due: '2027-12-31' });
+    expect(caseOf(later(first, ['S1'], { due: '2027-03-31' }), 'S1').due).toBe('2027-03-31');
+    const returned = sendBack(first, [keyOf(first, 'S1')], { by: JONAS, reason: 'Too late, by March.', day: DAY, controlOf });
+    const again = later(returned, ['S1', 'S2'], { due: '2027-03-31' });
+    expect([caseOf(again, 'S1'), caseOf(again, 'S2')].map((c) => [c.step, c.due])).toEqual([['decide', '2027-03-31'], ['decide', '2027-12-31']]);
+  });
+
+  it('an acceptance taken back while the next one is asked for does not come back', () => {
+    const accepted = yes(submitted(plan()));
+    const asked = analyse(accepted, keyOf(accepted, 'S1'), { ...ANALYSIS, day: DAY });
+    expect(itemState(riskFor(asked, 'S1'), DAY)).toBe('accepted');
+    const open = withPoamRowPatch(asked, 'S1', { status: 'open' });
+    expect(riskFor(open, 'S1').riskLog!.entries.at(-1)).toMatchObject({ title: 'Open again', statusChange: 'open' });
+    const askedAgain = analyse(open, keyOf(open, 'S1'), { ...ANALYSIS, day: DAY });
+    expect(itemState(riskFor(askedAgain, 'S1'), DAY)).toBe('open');
   });
 
   it('refuses a classification without reason, or "not yet" without a day ahead that exists', () => {

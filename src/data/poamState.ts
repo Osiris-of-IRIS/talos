@@ -88,12 +88,13 @@ export function addLogEntry(risk: Risk, entry: Omit<RiskLogEntry, 'uuid' | 'star
 }
 
 /**
- * Sets the status; a decision, and taking one back, is an entry in the log. `entry`: what to write there. Changes `risk`.
+ * Sets the status; a decision, and taking one or a request for one back, is an entry in the log: without it an old acceptance would come back. `entry`: what to write there. Changes `risk`.
  * The remediation is completed when the action is closed.
  */
 export function setRiskStatus(risk: Risk, status: string, entry?: LogText): void {
   const reopened = decided(risk.status) && !decided(status);
-  const written: LogText | undefined = entry ?? (reopened ? { title: 'Open again', start: nowTimestamp() } : undefined);
+  const takenBack = risk.status === REQUESTED && status !== REQUESTED && !decided(status);
+  const written: LogText | undefined = entry ?? (reopened || takenBack ? { title: 'Open again', start: nowTimestamp() } : undefined);
   if (written) addLogEntry(risk, { ...written, statusChange: status });
   const response = risk.remediations?.[0];
   if (response && status === CLOSED && entry) response.lifecycle = 'completed';

@@ -301,9 +301,12 @@ export function withResultRow(ar: AssessmentResults, controlId: string, record: 
         collected,
       }),
     );
-    // What the last recording said about the same objectives, and that it could not be checked.
+    // What the last recording said about the same objectives, and that it could not be checked. With another outcome it says nothing true
+    // about any of them any more; TALOS wrote those: its prop, the id of an objective as title, and its state (ADR-0058 §2a).
+    const changed = oldFinding !== undefined && oldFinding.target.status.state !== record.state;
+    const ofObjective = (o: Observation) => /^\S+$/.test(o.title ?? '') && /^(not-)?satisfied: /.test(o.description);
     const outdated = new Set([NOT_CHECKED, ...perObjective.map((o) => o.title)]);
-    const replaced = new Set(observations.filter((o) => o.uuid !== oldUuid && o.title && outdated.has(o.title) && controlOf(o.props) === controlId).map((o) => o.uuid));
+    const replaced = new Set(observations.filter((o) => o.uuid !== oldUuid && o.title && (outdated.has(o.title) || (changed && ofObjective(o))) && controlOf(o.props) === controlId).map((o) => o.uuid));
     const objectiveId = row?.objectiveIds[0];
     const finding: Finding = {
       ...oldFinding,

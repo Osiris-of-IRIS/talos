@@ -55,6 +55,21 @@ describe('Evidence (TEST-EVID-01)', () => {
     expect(await valid(ar)).toBe('compliant');
   });
 
+  it('another outcome takes the observations per objective with it, but none from elsewhere', async () => {
+    const objective = (id: string, state: 'satisfied' | 'not-satisfied') => ({ id, state, evidence: 'seen', methods: ['TEST'] });
+    const ar = withResultRow(blank(), 'IA-5', record({ state: 'not-satisfied', objectives: [objective('a', 'not-satisfied'), objective('b', 'satisfied')] } as Partial<RowRecord>));
+    const elsewhere = { uuid: 'bbbbbbbb-0000-4000-8000-000000000001', title: 'a', description: 'not-satisfied: their own', methods: ['TEST'], collected: '2027-01-10T00:00:00Z' };
+    ar.results[0]!.observations!.push(elsewhere);
+    ar.results[0]!.findings![0]!.relatedObservations!.push({ observationUuid: elsewhere.uuid });
+    // The same outcome: they still say why.
+    expect(withResultRow(ar, 'IA-5', record({ state: 'not-satisfied', evidence: 'typo' })).results[0]!.observations).toHaveLength(4);
+    const fixed = withResultRow(ar, 'IA-5', record());
+    const [result] = fixed.results;
+    expect(result!.observations!.map((o) => o.description)).toEqual(['ok', 'not-satisfied: their own']);
+    expect(result!.findings![0]!.relatedObservations!.map((r) => r.observationUuid)).toEqual(result!.observations!.map((o) => o.uuid));
+    expect(await valid(fixed)).toBe('compliant');
+  });
+
   it('keeps what a document from elsewhere says beside the fields of the row', async () => {
     const ar = withResultRow(blank(), 'IA-5', record({ evidenceHref: 'https://a.example/1' }));
     const [result] = ar.results;

@@ -11,17 +11,11 @@ Effort: S / M / L
 ## High Priority
 
 ### Feedback of users
-Six items of 2026-12-25, plan approved the same day. **Built** (ADR-0106, ADR-0107, v0.62.0), in review by the PO: result of the bootstrap as a dialog, tabs and search for assets, actions at
-the top right, tree of the SSP groups, "Connect" first, suggested roles. No suggestions for NIST (PO, 2026-12-26). Next (PO): v0.62.1 with the bugs below, v0.63.0 "Record why
+Six items of 2026-12-25, plan approved the same day. **Done** (ADR-0106, ADR-0107, v0.62.0): result of the bootstrap as a dialog, tabs and search for assets, actions at
+the top right, tree of the SSP groups, "Connect" first, suggested roles. No suggestions for NIST (PO, 2026-12-26). Next (PO): v0.63.0 "Record why
 a category does not apply", then I2.
 
-**Bugs of earlier releases** (found by the code review of v0.62.0; accepted 2026-12-26, PO), for v0.62.1:
-
-- [ ] **A new due date is ignored after the management sent a risk back (S).** `classify` in `riskApproval.ts` writes it only when the old one has passed (ADR-0103).
-- [ ] **A withdrawn acceptance of a risk comes back when it is submitted again (S).** `setRiskStatus` in `poamState.ts` logs nothing when it leaves `deviation-requested` (ADR-0101, ADR-0103).
-- [ ] **A corrected result keeps the observations that contradict it (S).** `withResultRow` replaces only those of the objectives it gets; keep what comes from elsewhere (ADR-0058 §2a).
-- [ ] **"Accept all" names the first tool for the evidence of all (S).** `applyResults` in `accept.ts`; one assessment can span several calls (ADR-0104).
-- [ ] **No warning in the audit dialog when the companion is outdated (S).** `AutomatedAudit.tsx` checks only the connection; compare the version as `Connect.tsx` does.
+**Bugs of earlier releases** (found by the code review of v0.62.0; accepted 2026-12-26, PO): all five fixed in v0.62.1 (ADR-0058 §2a, ADR-0103, ADR-0104).
 
 **Follow-up of v0.62.0** (accepted 2026-12-26, PO):
 
@@ -30,7 +24,7 @@ a category does not apply", then I2.
 ### New ideas
 From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the PO's approval before it starts.
 
-**Order:** I3 step 1 (done, v0.59.0) → I4 (done, v0.60.0) → I6 (built, v0.61.0) → feedback of users (built, v0.62.0) → bugs (v0.62.1) → why a category does not apply (v0.63.0) → I2 → I3 step 2 with C2 → I1 → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit. The weekly drift check is worth doing early.
+**Order:** I3 step 1 (done, v0.59.0) → I4 (done, v0.60.0) → I6 (built, v0.61.0) → feedback of users (done, v0.62.0) → bugs (built, v0.62.1) → why a category does not apply (v0.63.0) → I2 → I3 step 2 with C2 → I1 → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit. The weekly drift check is worth doing early.
 
 **Decided** (PO, 2026-12-25): TALOS may hold API keys, only in memory and with a warning that shared documents go to the provider (I1; amends ADR-0092). The management is the role
 `authorizing-official`, shown as "Institutionsleitung" (I3). Each organization runs its own database; TALOS without a server stays as it is (I5).

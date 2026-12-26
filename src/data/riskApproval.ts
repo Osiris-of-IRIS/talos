@@ -150,13 +150,14 @@ function changeRisks(poam: PlanOfActionAndMilestones, keys: readonly string[], c
 const at = (day: string) => `${day}T00:00:00Z`;
 const endOf = (day: string) => `${day}T23:59:59Z`;
 
-/** `due`: for those that have no due date ahead. @throws UserError without a reason, or a day ahead for what is not yet met. */
+/** `due`: for a single one, and among several for those that have no due date ahead or that the management sent back. @throws UserError without a reason, or a day ahead for what is not yet met. */
 export function classify(poam: PlanOfActionAndMilestones, keys: readonly string[], { kind, reason, due, day }: { kind: NonFulfilment; reason: string; due: string; day: string }): PlanOfActionAndMilestones {
   if (!reason.trim() || (kind === 'temporary' && (!isRealDay(due) || due < day))) throw new UserError('risk-classification-incomplete', {}, 'A reason is missing, or a day ahead.');
   return changeRisks(poam, keys, (risk) => {
     const entry = { title: kind === 'temporary' ? 'Not met yet' : 'Will not be met', remarks: reason.trim(), start: at(day), props: withTalosProp(undefined, TALOS_PROP.nonFulfilment, kind) };
     if (kind === 'temporary') {
-      if (dayOf(risk.deadline) < day) risk.deadline = endOf(due);
+      const returned = decisionOf(history(risk).decision) === 'returned';
+      if (keys.length === 1 || returned || dayOf(risk.deadline) < day) risk.deadline = endOf(due);
       // It is worked on again: a risk that was accepted or submitted is not any more.
       if (risk.status === ACCEPTED || risk.status === REQUESTED) return setRiskStatus(risk, 'open', entry);
     }

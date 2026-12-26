@@ -43,6 +43,8 @@ The methods of the observation are those **really used**: the planned ones at fi
 **origin** (`tool`, a component of the result) of what it found. *(engineering)* Editing a row keeps what the table does not show: further observations and evidence,
 remarks, and the origin of a program. Before, a document from elsewhere lost them.
 
+*(Added 2026-12-26, v0.62.1)* With another outcome the observations TALOS wrote per objective (ADR-0104 §3) go; those from elsewhere stay.
+
 ### 2b. Assessing one's own work (added 2026-12-25, PO)
 The page names people who assessed controls they implement (role at the control, at its implementation or at the component). A hint only: PERS.2.3.3 says SOLLTE.
 *(engineering)* The same uuid or the same name; a role without a person counts for everybody who has it.
