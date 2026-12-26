@@ -78,15 +78,15 @@ export function navigationGroups(hasAssets: boolean): FeatureGroup[] {
       descriptionKey: 'home_step_implementation_desc',
       step: 2,
       features: [
-        feature('component_definitions', '/component-definitions', 'componentDefinition', 'componentDefinition'),
-        feature('processes', '/processes', 'process'),
         feature('assets', '/assets', 'assets', 'assets'),
+        feature('processes', '/processes', 'process'),
         feature('ssps', '/ssps', 'ssp', 'systemSecurityPlan'),
         feature('ssp_groups', '/ssp-groups', 'group'),
+        feature('component_definitions', '/component-definitions', 'componentDefinition', 'componentDefinition'),
       ],
       actions: [
-        action('component_definition_assistant', '/component-definitions/assistant', 'componentDefinitionAssistant', 'home_action_component_definition', 'componentDefinition'),
         action('bootstrap', '/bootstrap', 'bootstrap', 'home_action_bootstrap', 'systemSecurityPlan', hasAssets ? undefined : 'landing_bootstrap_disabled_title'),
+        action('component_definition_assistant', '/component-definitions/assistant', 'componentDefinitionAssistant', 'home_action_component_definition', 'componentDefinition'),
       ],
     },
     {

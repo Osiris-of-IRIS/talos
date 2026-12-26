@@ -2,6 +2,7 @@
 
 - **Status:** Approved — amended by ADR-0081 (§4: the example fetches BSI's documents)
   — amended by ADR-0107 (more roles in the example)
+  — amended 2026-12-26 (titles of plans and results)
   — amended by ADR-0087 (the example brings SSP groups)
 - **Date:** 2026-12-21
 - **Deciders:** Product owner (todo "example data for component-definition, SSP and Assessments";
@@ -13,6 +14,8 @@
 - **Decision IDs:** ADR-0063 (references ADR-0040, ADR-0053, ADR-0054, ADR-0060)
 
 > **Amended by ADR-0072 (2026-12-22)**, §3: the example documents use autosemver.
+
+> **Amended 2026-12-26 (PO, F6)**, §3: plans and results are called "Prüfplan — <system>" and "Ergebnisse — <system>". The name of the audit is only their tag.
 
 ## Context
 

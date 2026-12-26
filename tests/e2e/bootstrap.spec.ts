@@ -92,6 +92,7 @@ test('generates SSPs (NIST-style) from the uploaded asset list, then updates in 
   await page
     .getByTestId('bootstrap-profile-select')
     .selectOption({ label: 'Kernel excerpt (all controls)' });
+  await page.getByTestId('bootstrap-next').click();
   await page.getByTestId('bootstrap-generate').click();
   await expect(page.getByTestId('bootstrap-result')).toContainText('SSP(s) created', {
     timeout: 30_000,
@@ -120,6 +121,7 @@ test('generates SSPs (NIST-style) from the uploaded asset list, then updates in 
   await page
     .getByTestId('bootstrap-profile-select')
     .selectOption({ label: 'Kernel excerpt (all controls)' });
+  await page.getByTestId('bootstrap-next').click();
   await page.getByTestId('bootstrap-generate').click();
   // Existing SSPs: the assistant asks first (ADR-0053 §3).
   await expect(page.getByTestId('bootstrap-rerun-dialog')).toBeVisible();
@@ -153,6 +155,7 @@ test('BSI-style generates baseline profiles; a re-run with "update" keeps a hand
   await page
     .getByTestId('bootstrap-catalog-select')
     .selectOption({ label: 'BSI Kernel (target-object-category excerpt)' });
+  await page.getByTestId('bootstrap-next').click();
   await page.getByTestId('bootstrap-generate').click();
   await expect(page.getByTestId('bootstrap-result')).toContainText('profile(s) created', {
     timeout: 30_000,
@@ -206,6 +209,7 @@ test('BSI-style generates baseline profiles; a re-run with "update" keeps a hand
   await page
     .getByTestId('bootstrap-catalog-select')
     .selectOption({ label: 'BSI Kernel (target-object-category excerpt)' });
+  await page.getByTestId('bootstrap-next').click();
   await page.getByTestId('bootstrap-generate').click();
   await expect(page.getByTestId('bootstrap-rerun-dialog')).toBeVisible();
   await page.getByTestId('bootstrap-rerun-update').click();
@@ -268,6 +272,7 @@ test('why a category does not apply is asked once; information gets an SSP of it
     await page.goto('/#/bootstrap');
     await page.getByTestId('bootstrap-methodology-bsi').check();
     await page.getByTestId('bootstrap-catalog-select').selectOption({ label: 'BSI Kernel (target-object-category excerpt)' });
+    await page.getByTestId('bootstrap-next').click();
     await page.getByTestId('bootstrap-generate').click();
   };
   await generate();

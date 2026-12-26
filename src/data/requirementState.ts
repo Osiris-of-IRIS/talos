@@ -6,7 +6,7 @@
 import type { Control } from '@/models/control';
 import { isWithdrawn } from '@/models/controlDiff';
 import type { BackMatter } from '@/models/oscalBase';
-import { findSourceEntry, normalizeControlIdKey, resolveControl, type CatalogIndex } from './catalogResolution';
+import { catalogLibraryPathOf, findSourceEntry, normalizeControlIdKey, resolveControl, type CatalogIndex } from './catalogResolution';
 
 export type RequirementState = 'required' | 'withdrawn' | 'removed' | 'unknown';
 
@@ -42,7 +42,7 @@ export function requirementStateResolver(
     if (!controlId.trim()) return { state: 'unknown' };
     const key = normalizeControlIdKey(controlId);
     const inBaseline = baseline?.controlsById.get(key);
-    if (inBaseline) return present(inBaseline, baseline?.libraryPath);
+    if (baseline && inBaseline) return present(inBaseline, catalogLibraryPathOf(index, baseline, key));
     const lastKnown = baseline?.removedControlsById?.get(key);
     if (lastKnown) return { state: 'removed', control: lastKnown };
     const elsewhere = resolveControl(index, controlId);

@@ -207,7 +207,7 @@ export function CatalogDetailPage() {
     );
   }
   const catalog = record.artifact;
-  const libraryPath = (record as { libraryPath?: string }).libraryPath;
+  const viewer = viewerHref(record.identity?.libraryPath);
 
   return (
     <ArtifactPage
@@ -219,7 +219,7 @@ export function CatalogDetailPage() {
       onUpdated={reload}
       menu={[
         ...(entries.length > 0 ? [{ icon: 'starchart' as const, label: t('starchart_open_selected'), ...starchart, testId: 'starchart-link' }] : []),
-        { icon: 'link', label: t('catalog_view_in_viewer'), href: viewerHref(libraryPath), testId: 'catalog-viewer-link' },
+        ...(viewer ? [{ icon: 'link' as const, label: t('catalog_view_in_viewer'), href: viewer, testId: 'catalog-viewer-link' }] : []),
       ]}
       tabs={[
         {

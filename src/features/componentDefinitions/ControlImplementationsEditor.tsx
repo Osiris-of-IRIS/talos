@@ -358,7 +358,7 @@ export function ControlImplementationsEditor<T extends ImplementsControls>({
                           <ControlDisplay
                             control={shownControl}
                             setParameters={ir.setParameters}
-                            viewerUrl={resolvedControl ? viewerHref(resolvedControl.catalogLibraryPath) : undefined}
+                            viewerUrl={viewerHref(resolvedControl?.catalogLibraryPath)}
                             removed={!!removedControl}
                           />
                         ) : (

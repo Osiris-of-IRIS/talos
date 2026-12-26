@@ -2,7 +2,7 @@
  * Catalog read page (ADR-0047 §5, amends ADR-0008): opened from the catalog list; tabs
  * Metadata · Groups · Controls · Back-Matter; group tree with nested groups and enhancements; flat,
  * filterable control list (ADR-0038); viewer hand-off stays in the header.
- * Decision IDs: ADR-0047, ADR-0008, ADR-0016, ADR-0038. ADR-0080. Covers TEST-CATDETAIL-01, TEST-CATSTAR-03.
+ * Decision IDs: ADR-0047, ADR-0008, ADR-0016, ADR-0038. ADR-0080. Covers TEST-CATDETAIL-01, TEST-CATSTAR-03, TEST-VIEWER-02.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
@@ -13,6 +13,7 @@ import { _resetDbForTests } from '@/data/db';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { CatalogDetailPage } from '@/features/catalogs/CatalogDetailPage';
 import { CatalogsListPage } from '@/features/catalogs/CatalogsListPage';
+import { viewerHref } from '@/config';
 import { ToastProvider } from '@/shared/toast';
 import type { Catalog } from '@/models/catalog';
 
@@ -65,12 +66,15 @@ beforeEach(() => {
   _resetDbForTests();
 });
 
-async function seed(artifact: Catalog = catalog) {
+const LIBRARY_PATH = 'control_layer/Tab/Tab-catalog.json';
+
+async function seed(artifact: Catalog = catalog, libraryPath: string | undefined = LIBRARY_PATH) {
   await ArtifactRepository.forType<Catalog>('catalog').create({
     uuid: catalogUuid,
     type: 'catalog',
     origin: 'user',
     artifact,
+    ...(libraryPath ? { identity: { libraryPath } } : {}),
   });
 }
 
@@ -111,7 +115,17 @@ describe('catalog read page', () => {
     expect(screen.getByTestId('metadata-language')).toHaveTextContent('en');
     await userEvent.click(screen.getByTestId('artifact-more-toggle'));
     expect(screen.getByTestId('catalog-viewer-link')).toHaveAttribute('target', '_blank');
+    expect(screen.getByTestId('catalog-viewer-link')).toHaveAttribute('href', viewerHref(LIBRARY_PATH));
     expect(screen.queryByTestId('artifact-edit')).toBeNull();
+  });
+
+  it('offers no viewer for a catalog without a public address (TEST-VIEWER-02)', async () => {
+    await seed(catalog, '');
+    renderAt(`/catalogs/${catalogUuid}`);
+    await screen.findByTestId('catalog-detail');
+    await userEvent.click(screen.getByTestId('artifact-more-toggle'));
+    expect(screen.getByTestId('starchart-link')).toBeInTheDocument();
+    expect(screen.queryByTestId('catalog-viewer-link')).toBeNull();
   });
 
   it('Groups shows the collapsed tree; expanding reveals controls, enhancements and sub-groups', async () => {

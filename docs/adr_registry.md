@@ -12,7 +12,7 @@ the order decisions were made.
 | [ADR-0005](adr/ADR-0005-bsi-library-integration.md) | BSI Stand-der-Technik-Bibliothek Integration | Approved — amended by ADR-0039 (layout, manifest semantics, refresh policy, errors) and ADR-0043 (adopt once per document) | ADR-0005 |
 | [ADR-0006](adr/ADR-0006-landing-page-navigation.md) | Landing Page & Feature Navigation Hub | Approved; amended by ADR-0081 | ADR-0006 |
 | [ADR-0007](adr/ADR-0007-oscal-version-support.md) | OSCAL Version Support & Compatibility | Approved — amended 2026-11-16 by the product owner (authoring/export 1.2.3; 1.2.x imports silent; library loads use the same policy); schema validation/bundling implemented by ADR-0040 | ADR-0007 |
-| [ADR-0008](adr/ADR-0008-external-catalog-viewer.md) | Catalog & Control Viewing via External SdT-Viewer | Approved — amended by ADR-0047 (TALOS has its own read-only catalog page; the viewer hand-off stays) | ADR-0008 |
+| [ADR-0008](adr/ADR-0008-external-catalog-viewer.md) | Catalog & Control Viewing via External SdT-Viewer | Approved — amended by ADR-0047 (TALOS has its own read-only catalog page; the viewer hand-off stays) and 2026-12-26 (the link opens the document) | ADR-0008 |
 | [ADR-0009](adr/ADR-0009-oscal-markdown-rendering.md) | OSCAL Markdown Rendering Strategy | Approved | ADR-0009 |
 | [ADR-0010](adr/ADR-0010-color-palette.md) | Color Palette (OSCAL layers) | Approved; amended by ADR-0080 (colours of the practices) | ADR-0010 |
 | [ADR-0011](adr/ADR-0011-ui-symbol-conventions.md) | Symbols — the Icons and Signs TALOS Uses | Approved — rewritten 2026-12-23 as the one ADR about symbols | ADR-0011 |
@@ -67,9 +67,9 @@ the order decisions were made.
 | [ADR-0060](adr/ADR-0060-dashboard-assessment-state.md) | Dashboard Assessment State — Latest Finding per Control, Current for N Months | Approved — amends ADR-0034 (third tile), ADR-0041 (settings section); amended by ADR-0079 (not applicable left out); §3 (which finding is the latest) added in v0.55.0 | ADR-0060 |
 | [ADR-0061](adr/ADR-0061-bsi-rules-on-import.md) | BSI's Own Rules for OSCAL Files, Checked on Import (ticket #10b) | Approved — amends ADR-0039, ADR-0047 | ADR-0061 |
 | [ADR-0062](adr/ADR-0062-document-versions-and-what-talos-writes.md) | Document Versions and What TALOS Writes — Root UUID, Document-id, Timestamps, Group Labels (ticket #10c) | Approved — amends ADR-0043 §3/§5, ADR-0046 §2, ADR-0047 §6, ADR-0054 §4, ADR-0058, ADR-0059 | ADR-0062 |
-| [ADR-0063](adr/ADR-0063-example-documents-and-component-source.md) | Example SSPs and Assessments, and a Portable Component Source | Approved — amends ADR-0023 §2, ADR-0037, ADR-0042, ADR-0057 §6; amended by ADR-0078 (missing catalogs on the SSP page); amended by ADR-0081 | ADR-0063 |
+| [ADR-0063](adr/ADR-0063-example-documents-and-component-source.md) | Example SSPs and Assessments, and a Portable Component Source | Approved — amends ADR-0023 §2, ADR-0037, ADR-0042, ADR-0057 §6; amended by ADR-0078 (missing catalogs on the SSP page); amended by ADR-0081; amended 2026-12-26 (titles) | ADR-0063 |
 | [ADR-0064](adr/ADR-0064-reference-resolution-order-and-picker.md) | Reference Resolution — Order, Picker and Open References Everywhere | Superseded by ADR-0067 | ADR-0064 |
-| [ADR-0065](adr/ADR-0065-library-search-filters-ranking.md) | BSI Library — Search, Filters and Ranking | Approved — amends ADR-0005, ADR-0039 §2, ADR-0010, ADR-0045 | ADR-0065 |
+| [ADR-0065](adr/ADR-0065-library-search-filters-ranking.md) | BSI Library — Search, Filters and Ranking | Approved — amends ADR-0005, ADR-0039 §2, ADR-0010, ADR-0045; §1 amended 2026-12-26 (mappings preselected) | ADR-0065 |
 | [ADR-0066](adr/ADR-0066-oscal-expert-option.md) | OSCAL Expert Option | Approved — amends ADR-0040 §5, ADR-0041, ADR-0061 §5; amended by ADR-0081, ADR-0084 | ADR-0066 |
 | [ADR-0067](adr/ADR-0067-reference-requirements-and-resolution.md) | References Between Documents — Requirements and Resolution | Approved — supersedes ADR-0054 (except §6), ADR-0064; amends ADR-0040 §1a | ADR-0067 |
 | [ADR-0068](adr/ADR-0068-assessment-information.md) | Assessment Information — One Editor for Plans and Profiles, Own Objectives, Tasks and Terms | Approved — amends ADR-0057 §2/§4, ADR-0047 §6 | ADR-0068 |
@@ -85,7 +85,7 @@ the order decisions were made.
 | [ADR-0078](adr/ADR-0078-ssp-page-state-first.md) | SSP Page — the State First | Approved — amends ADR-0011, ADR-0046, ADR-0047, ADR-0063; amended by ADR-0079 (links to the filtered lists), ADR-0097 (filter by BSI's attributes) | ADR-0078 |
 | [ADR-0079](adr/ADR-0079-one-count-ssp-filter-stackable-tables.md) | One Count of Applicable Controls, Lists of One SSP, Tables That Fit a Phone | Approved — amends ADR-0060, ADR-0077, ADR-0078; §5 dashboard tables (v0.54.0) | ADR-0079 |
 | [ADR-0080](adr/ADR-0080-catalog-star-clusters-practices.md) | Star Clusters on the Catalog Page, and the Colours of BSI's Practices | Approved — amends ADR-0010, ADR-0039, ADR-0047, ADR-0075 | ADR-0080 |
-| [ADR-0081](adr/ADR-0081-homepage-workflow-and-environment.md) | The Homepage — the Workflow, the State, and an Environment That Loads as a Whole | Approved — amends ADR-0006, ADR-0029, ADR-0041, ADR-0063, ADR-0066, ADR-0076; amended by ADR-0082, ADR-0083, ADR-0084 | ADR-0081 |
+| [ADR-0081](adr/ADR-0081-homepage-workflow-and-environment.md) | The Homepage — the Workflow, the State, and an Environment That Loads as a Whole | Approved — amends ADR-0006, ADR-0029, ADR-0041, ADR-0063, ADR-0066, ADR-0076; amended by ADR-0082, ADR-0083, ADR-0084; amended 2026-12-26 (order of step 2) | ADR-0081 |
 | [ADR-0082](adr/ADR-0082-icons-forms-sidebar.md) | One Icon Set, One Form Field, and a Sidebar That Makes Room | Approved — amends ADR-0011, ADR-0029, ADR-0081 | ADR-0082 |
 | [ADR-0083](adr/ADR-0083-one-word-for-one-thing.md) | One Word for One Thing — Terms Written Once | Approved — amends ADR-0012, ADR-0052, ADR-0081 | ADR-0083 |
 | [ADR-0084](adr/ADR-0084-oscal-explained-where-one-works.md) | OSCAL Explained Where One Works | Approved — amends ADR-0047, ADR-0066, ADR-0081 | ADR-0084 |
@@ -115,6 +115,7 @@ the order decisions were made.
 | [ADR-0108](adr/ADR-0108-categories-that-do-not-apply.md) | Categories That Do Not Apply, and Information as a Target Object | Approved — amends ADR-0044, ADR-0053, ADR-0056, ADR-0102 | ADR-0108 |
 | [ADR-0109](adr/ADR-0109-excel-round-trip.md) | The Implementation as an Excel File, and Back | Approved — amends ADR-0092, ADR-0100 | ADR-0109 |
 | [ADR-0110](adr/ADR-0110-processes-and-protection-need.md) | Business Processes and Protection Need, Passed on to Assets | Approved — amends ADR-0004, ADR-0026, ADR-0081, ADR-0098 | ADR-0110 |
+| [ADR-0111](adr/ADR-0111-links-to-documents-and-two-steps.md) | Back-Matter Leads to Documents, and the Bootstrap Assistant in Two Steps | Approved — amends ADR-0026, ADR-0047, ADR-0099 | ADR-0111 |
 
 ## Notes
 

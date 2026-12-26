@@ -80,7 +80,7 @@ async function openFilter(user: ReturnType<typeof userEvent.setup>, name: string
 }
 
 describe('listing + attribution (TEST-LIB-01)', () => {
-  it('shows Anwenderkataloge + Komponenten by default and hides Quellkataloge', () => {
+  it('shows Anwenderkataloge, Komponenten and Mappings by default and hides Quellkataloge', () => {
     render(
       <ToastProvider>
         <MemoryRouter>
@@ -90,6 +90,8 @@ describe('listing + attribution (TEST-LIB-01)', () => {
     );
     expect(screen.getByText('Grundschutz++')).toBeInTheDocument(); // Anwenderkatalog
     expect(screen.getByText('Passwortrichtlinie')).toBeInTheDocument(); // Komponente
+    const mappings = screen.getAllByTestId('library-item').filter((li) => li.dataset.artifactType === 'mapping-collection');
+    expect(mappings).toHaveLength(2);
     expect(screen.queryByText('BSI Stand der Technik Kernel')).not.toBeInTheDocument(); // Quellkatalog, hidden
     expect(screen.queryByTestId('library-badge')).not.toBeInTheDocument(); // everything is read-only (ADR-0065 §5)
     expect(screen.getByTestId('library-attribution')).toHaveTextContent('CC-BY-SA-4.0');
@@ -145,11 +147,11 @@ describe('search, filters, order (TEST-LIB-11)', () => {
     renderLibrary();
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     const type = screen.getByTestId('library-type-toggle');
-    expect(type).toHaveTextContent('Type (2)');
+    expect(type).toHaveTextContent('Type (3)');
     expect(type).toHaveAttribute('aria-expanded', 'false');
     await user.click((await openFilter(user, 'type')).getByRole('checkbox', { name: 'Profiles' }));
     expect(type).toHaveAttribute('aria-expanded', 'true'); // stays open to select several
-    expect(type).toHaveTextContent('Type (3)');
+    expect(type).toHaveTextContent('Type (4)');
     await openFilter(user, 'norm');
     expect(type).toHaveAttribute('aria-expanded', 'false');
     expect(screen.getAllByRole('checkbox')).toHaveLength(1);
@@ -218,17 +220,16 @@ function renderLibrary() {
 }
 
 describe('new upstream layout (TEST-LIB-06)', () => {
-  it('hides profiles and mapping collections by default, reveals them with the type filter', async () => {
+  it('hides profiles by default, reveals them with the type filter', async () => {
     const user = userEvent.setup();
     renderLibrary();
     const listText = () => screen.getByTestId('library-list').textContent ?? '';
     expect(listText()).not.toMatch(/\[profile\]/);
-    expect(listText()).not.toMatch(/\[mapping-collection\]/);
+    expect(listText()).toMatch(/\[mapping-collection\]/); // since ADR-0065's amendment of 2026-12-26
     expect(screen.getByText('Keycloak')).toBeInTheDocument(); // new upstream component
     await openFilter(user, 'type');
     await user.click(screen.getByTestId('library-type-clear'));
     expect(listText()).toMatch(/\[profile\]/);
-    expect(listText()).toMatch(/\[mapping-collection\]/);
   });
 
   it('offers mapping collections (ADR-0071); a kind TALOS has no page for is marked, with a disabled button', async () => {

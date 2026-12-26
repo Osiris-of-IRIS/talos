@@ -3,7 +3,7 @@
  * Back-Matter last with the type's own tabs between, opens on Metadata, deep-links by `?tab=`,
  * shows the full metadata and back-matter, an empty-state note in empty tabs, list counts in the
  * labels, and (editors) the save button and compliance panel on every tab.
- * Decision IDs: ADR-0047, ADR-0009, ADR-0012. Covers TEST-ARTPAGE-01.
+ * Decision IDs: ADR-0047, ADR-0009, ADR-0012, ADR-0111. Covers TEST-ARTPAGE-01, TEST-BACKMATTER-02.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
@@ -254,6 +254,18 @@ describe('metadata view', () => {
 });
 
 describe('back-matter view', () => {
+  it('an entry that names a document of the workspace leads to it (TEST-BACKMATTER-02)', async () => {
+    const target = await seedProfile(false);
+    const ssp = createBlankSsp();
+    const artifact = { ...ssp, backMatter: { resources: [{ uuid: '4d5e6f70-8a9b-4cad-8ebf-0a1b2c3d4e60', title: 'Baseline', documentIds: [{ identifier: target }] }, ...richBackMatter.resources!] } };
+    await ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').create({ uuid: ssp.uuid, type: 'systemSecurityPlan', origin: 'user', artifact });
+    renderAt(`/ssps/${ssp.uuid}?tab=back-matter`);
+    const line = await screen.findByTestId('back-matter-document');
+    expect(line).toHaveTextContent('Profile');
+    expect(within(line).getByRole('link', { name: 'Empty Profile' })).toHaveAttribute('href', `/profiles/${target}`);
+    expect(screen.getAllByTestId('back-matter-document')).toHaveLength(1);
+  });
+
   it('lists resources with description, ids, rlinks, citation and embedded file info', async () => {
     const uuid = await seedProfile();
     const user = userEvent.setup();

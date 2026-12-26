@@ -65,6 +65,7 @@ test('from the BSI library to the dashboard: catalog, assets, SSP, plan, results
   await page.goto('/#/bootstrap');
   await page.getByTestId('bootstrap-methodology-bsi').check();
   await page.getByTestId('bootstrap-catalog-select').selectOption({ index: 1 });
+  await page.getByTestId('bootstrap-next').click();
   await page.getByTestId('bootstrap-generate').click();
   await page.getByTestId('bootstrap-rerun-update').click();
   const result = page.getByTestId('bootstrap-result');

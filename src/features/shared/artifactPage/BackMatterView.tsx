@@ -1,16 +1,31 @@
 // Read-only view of an OSCAL `back-matter` — the last tab of every artifact page (ADR-0047 §4).
 // rlinks are neutral underlined links opening in a new tab (ADR-0010). Decision IDs: ADR-0047,
-// ADR-0015, ADR-0009, ADR-0012.
+// ADR-0015, ADR-0009, ADR-0012, ADR-0111 (an entry leads to the document of the workspace it names).
 import { MarkupView } from '@/shared/MarkupView';
 import { useI18n } from '@/shared/i18n';
-import type { BackMatter } from '@/models/oscalBase';
+import { Link } from 'react-router-dom';
+import type { StoredArtifact } from '@/data/db';
+import type { OscalArtifact } from '@/models/oscalBase';
+import { DOCUMENT_ICON, documentPath } from '../documentPath';
+import { useBackMatterTargets } from './useBackMatterTargets';
 import { PropsTable } from './MetadataView';
 import { base64ByteSize } from '@/models/backMatter';
 import { Icon } from '@/shared/icon/Icon';
 
-export function BackMatterView({ backMatter }: { backMatter: BackMatter | undefined }) {
+function DocumentLink({ target }: { target: StoredArtifact }) {
   const { t } = useI18n();
-  const resources = backMatter?.resources ?? [];
+  return (
+    <p data-testid="back-matter-document">
+      {t('bmv_in_workspace')} <Icon name={DOCUMENT_ICON[target.type]} /> <Link to={documentPath(target.type, target.uuid)}>{(target.artifact as OscalArtifact).metadata.title}</Link>{' '}
+      <small>({t(`document_type_${target.type}`)})</small>
+    </p>
+  );
+}
+
+export function BackMatterView({ record }: { record: StoredArtifact }) {
+  const { t } = useI18n();
+  const targets = useBackMatterTargets(record);
+  const resources = (record.artifact as OscalArtifact).backMatter?.resources ?? [];
   if (resources.length === 0) {
     return (
       <p className="tab-empty" data-testid="back-matter-empty">
@@ -26,6 +41,7 @@ export function BackMatterView({ backMatter }: { backMatter: BackMatter | undefi
             <strong>{r.title ? <MarkupView value={r.title} /> : <code>{r.uuid}</code>}</strong>
             <br />
             <small>uuid {r.uuid}</small>
+            {targets.has(r.uuid) && <DocumentLink target={targets.get(r.uuid)!} />}
             {r.description && (
               <MarkupView value={r.description} multiline label={t('common_description')} />
             )}

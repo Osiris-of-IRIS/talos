@@ -2466,7 +2466,7 @@
    "assessment-plan": {
     "uuid": "2192ae38-e915-4e20-8950-7f326ef2af60",
     "metadata": {
-     "title": "Internes Audit Community Institute Auckland — Domänen-Controller",
+     "title": "Prüfplan — Domänen-Controller",
      "version": "autosemver-1.0.0",
      "oscal-version": "1.2.3",
      "last-modified": "2026-11-16T09:00:00Z",
@@ -3349,7 +3349,7 @@
    "assessment-results": {
     "uuid": "2c967fa9-488c-42ed-82ff-171c395c0103",
     "metadata": {
-     "title": "Ergebnisse — Internes Audit Community Institute Auckland — Domänen-Controller",
+     "title": "Ergebnisse — Domänen-Controller",
      "version": "autosemver-1.0.0",
      "oscal-version": "1.2.3",
      "last-modified": "2026-12-02T09:00:00Z",
@@ -4156,7 +4156,7 @@
     "results": [
      {
       "uuid": "525ea887-4abf-457d-85a0-a9bb27e31e91",
-      "title": "Ergebnisse — Internes Audit Community Institute Auckland — Domänen-Controller",
+      "title": "Ergebnisse — Domänen-Controller",
       "description": "Internes Audit durch die Informationssicherheit: Einsicht in Dokumente, Gespräche und technische Stichproben. Anforderungen ohne Ergebnis folgen im nächsten Termin.",
       "start": "2026-11-30T08:00:00Z",
       "reviewed-controls": {
@@ -5239,7 +5239,7 @@
      "resources": [
       {
        "uuid": "a8bb4186-f348-47fb-88c8-22b756181be1",
-       "title": "Internes Audit Community Institute Auckland — Domänen-Controller",
+       "title": "Prüfplan — Domänen-Controller",
        "document-ids": [
         {
          "identifier": "2192ae38-e915-4e20-8950-7f326ef2af60"
@@ -5298,7 +5298,7 @@
       {
        "href": "#17dbc822-25e3-4cce-89c0-a7b8b9872ada",
        "rel": "source",
-       "text": "Ergebnisse — Internes Audit Community Institute Auckland — Domänen-Controller"
+       "text": "Ergebnisse — Domänen-Controller"
       }
      ],
      "parties": [
@@ -5945,7 +5945,7 @@
       },
       {
        "uuid": "17dbc822-25e3-4cce-89c0-a7b8b9872ada",
-       "title": "Ergebnisse — Internes Audit Community Institute Auckland — Domänen-Controller",
+       "title": "Ergebnisse — Domänen-Controller",
        "document-ids": [
         {
          "identifier": "2c967fa9-488c-42ed-82ff-171c395c0103"
@@ -6749,7 +6749,7 @@
    "assessment-plan": {
     "uuid": "aa9a0903-7829-4f6a-8ab1-7011826f9011",
     "metadata": {
-     "title": "Internes Audit Community Institute Auckland — Finanzbuchhaltung",
+     "title": "Prüfplan — Finanzbuchhaltung",
      "version": "autosemver-1.0.0",
      "oscal-version": "1.2.3",
      "last-modified": "2026-11-04T09:00:00Z",
@@ -7530,7 +7530,7 @@
    "assessment-results": {
     "uuid": "2345f729-9767-424d-8980-3beae3e9cdaa",
     "metadata": {
-     "title": "Ergebnisse — Internes Audit Community Institute Auckland — Finanzbuchhaltung",
+     "title": "Ergebnisse — Finanzbuchhaltung",
      "version": "autosemver-1.0.0",
      "oscal-version": "1.2.3",
      "last-modified": "2026-11-20T09:00:00Z",
@@ -8241,7 +8241,7 @@
     "results": [
      {
       "uuid": "a0af8b84-b9f6-46f4-8247-3edc1996c4bf",
-      "title": "Ergebnisse — Internes Audit Community Institute Auckland — Finanzbuchhaltung",
+      "title": "Ergebnisse — Finanzbuchhaltung",
       "description": "Internes Audit durch die Informationssicherheit: Einsicht in Dokumente, Gespräche und technische Stichproben. Anforderungen ohne Ergebnis folgen im nächsten Termin.",
       "start": "2026-11-18T08:00:00Z",
       "reviewed-controls": {
@@ -9189,7 +9189,7 @@
      "resources": [
       {
        "uuid": "1ca8ed61-b727-4cfa-8dc3-7684ecfc5655",
-       "title": "Internes Audit Community Institute Auckland — Finanzbuchhaltung",
+       "title": "Prüfplan — Finanzbuchhaltung",
        "document-ids": [
         {
          "identifier": "aa9a0903-7829-4f6a-8ab1-7011826f9011"
@@ -9244,7 +9244,7 @@
       {
        "href": "#a095a635-4d8a-4492-8366-e0c6e737135c",
        "rel": "source",
-       "text": "Ergebnisse — Internes Audit Community Institute Auckland — Finanzbuchhaltung"
+       "text": "Ergebnisse — Finanzbuchhaltung"
       }
      ],
      "parties": [
@@ -9695,7 +9695,7 @@
       },
       {
        "uuid": "a095a635-4d8a-4492-8366-e0c6e737135c",
-       "title": "Ergebnisse — Internes Audit Community Institute Auckland — Finanzbuchhaltung",
+       "title": "Ergebnisse — Finanzbuchhaltung",
        "document-ids": [
         {
          "identifier": "2345f729-9767-424d-8980-3beae3e9cdaa"
@@ -11364,7 +11364,7 @@
    "assessment-plan": {
     "uuid": "7c424818-8ff3-4fce-82dc-2e54eac936e5",
     "metadata": {
-     "title": "Internes Audit Community Institute Auckland — Mitarbeitende (alle Standorte)",
+     "title": "Prüfplan — Mitarbeitende (alle Standorte)",
      "version": "autosemver-1.0.0",
      "oscal-version": "1.2.3",
      "last-modified": "2026-11-23T09:00:00Z",
@@ -12263,7 +12263,7 @@
    "assessment-results": {
     "uuid": "fb46c201-34da-4b4a-8c76-b8e174954418",
     "metadata": {
-     "title": "Ergebnisse — Internes Audit Community Institute Auckland — Mitarbeitende (alle Standorte)",
+     "title": "Ergebnisse — Mitarbeitende (alle Standorte)",
      "version": "autosemver-1.0.0",
      "oscal-version": "1.2.3",
      "last-modified": "2026-12-08T09:00:00Z",
@@ -13086,7 +13086,7 @@
     "results": [
      {
       "uuid": "f8bec952-d0a0-4b35-8de1-08ebf9f20c14",
-      "title": "Ergebnisse — Internes Audit Community Institute Auckland — Mitarbeitende (alle Standorte)",
+      "title": "Ergebnisse — Mitarbeitende (alle Standorte)",
       "description": "Internes Audit durch die Informationssicherheit: Einsicht in Dokumente, Gespräche und technische Stichproben. Anforderungen ohne Ergebnis folgen im nächsten Termin.",
       "start": "2026-12-07T08:00:00Z",
       "reviewed-controls": {
@@ -14103,7 +14103,7 @@
      "resources": [
       {
        "uuid": "8b3d11a0-21ef-4762-8f26-b648f5e20eb9",
-       "title": "Internes Audit Community Institute Auckland — Mitarbeitende (alle Standorte)",
+       "title": "Prüfplan — Mitarbeitende (alle Standorte)",
        "document-ids": [
         {
          "identifier": "7c424818-8ff3-4fce-82dc-2e54eac936e5"
@@ -14170,7 +14170,7 @@
       {
        "href": "#bb6a1cef-ef4d-44da-8490-90ec08d9a589",
        "rel": "source",
-       "text": "Ergebnisse — Internes Audit Community Institute Auckland — Mitarbeitende (alle Standorte)"
+       "text": "Ergebnisse — Mitarbeitende (alle Standorte)"
       }
      ],
      "parties": [
@@ -14983,7 +14983,7 @@
       },
       {
        "uuid": "bb6a1cef-ef4d-44da-8490-90ec08d9a589",
-       "title": "Ergebnisse — Internes Audit Community Institute Auckland — Mitarbeitende (alle Standorte)",
+       "title": "Ergebnisse — Mitarbeitende (alle Standorte)",
        "document-ids": [
         {
          "identifier": "fb46c201-34da-4b4a-8c76-b8e174954418"

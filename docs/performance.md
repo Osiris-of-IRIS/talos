@@ -26,6 +26,9 @@ Decision IDs: ADR-0002, ADR-0074.
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
 
+## Release 0.66.0 (ADR-0111, 2026-12-26)
+- Links in the back-matter: O(entries × documents), read when the tab opens; 300 × 300 in less than a second (TEST-BACKMATTER-01). App shell 198.1 KB gzip.
+
 ## Release 0.65.0 (ADR-0110, 2026-12-26)
 - Passing the need on: O(processes × assets reached); 200 processes and 1,000 assets in less than 0.5 s (TEST-NEED-02). App shell: see `npm run check:size`.
 

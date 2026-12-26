@@ -250,6 +250,8 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   entry incl. edits) or **replace** (exactly the example); never duplicates `[ADR-0042]`. The example's profiles, SSPs and assessments come with it
   (`src/data/exampleDocuments.ts`, dates relative to today; built by `tools/gen-community-institute-example.mjs` from
   `tools/community-institute-example/content.ts`) `[ADR-0063]`.
+- *Steps of the bootstrap assistant* `[ADR-0111]` → `useBootstrapStep.ts` (address), `BaselineStep.tsx` with `baselineChoice.ts`, then `ResponsibilityStep.tsx`; the input is in the page.
+- *Back-matter → document* `[ADR-0111]` → `src/data/backMatterTargets.ts` over `resolveReference`; shown only, nothing is written.
 - *Bootstrap SSP groups* `[ADR-0087]` → `src/features/bootstrap/groupPlans.ts`: category or profile, asset type within; the uuid is
   computed from the key, so runs and workspaces share a group.
 - *Bootstrap information types* → an asset's comma-separated `information-types`, else those of
@@ -283,8 +285,8 @@ on quota error, warn + guide to export, never drop data.
   standalone catalogs → **Anwenderkatalog**; catalogs imported by a BSI profile → **Quellkatalog**;
   `-profile.json` → **Profil**; `implementation_layer/**-component_definition.json` →
   **Komponente**; `-mapping_collection.json` → **Mapping** (read-only since ADR-0071);
-  assessment-layer suffixes → **Assessment** (anticipated). Default view: Anwenderkataloge +
-  Komponenten; everything else through the type filter (ADR-0065). Adoptable kinds: catalog, profile,
+  assessment-layer suffixes → **Assessment** (anticipated). Default view: Anwenderkataloge,
+  Komponenten and mappings; everything else through the type filter (ADR-0065). Adoptable kinds: catalog, profile,
   component-definition.
 - **Namespaces:** `target_object_categories.csv` (ADR-0026) and `basethreats.csv` (ADR-0035) are
   located by file name at generation time and stored in the manifest's `namespaces`;
@@ -301,7 +303,8 @@ on quota error, warn + guide to export, never drop data.
   (ADR-0043: same version → "already loaded", other version → update in place / keep both). A root `"$schema"`
   key in a BSI file is ignored on parse.
 - **Catalog viewing:** read-only catalog page in TALOS (`#/catalogs/:uuid`, group tree + filterable
-  control list) `[ADR-0047]`; the Stand-der-Technik-Viewer hand-off stays in its header `[ADR-0008]`.
+  control list) `[ADR-0047]`; the Stand-der-Technik-Viewer opens a document by its full address (`viewerHref`;
+  of a control: `catalogLibraryPathOf`), only for what BSI publishes `[ADR-0008]`.
 - **Attribution:** CC-BY-SA-4.0 surfaced in the library browser + README.
 
 ```mermaid
@@ -587,8 +590,8 @@ catalog page), `src/features/mappings/mappingCoverage.ts` (pure: SSP status → 
    name:"threats"` is live — 899/998 Grundschutz++ controls carry it, comma-separated threat IDs
    referencing `basethreats.csv` in the BSI namespace folder, exactly as anticipated. Loader
    mirrors the target-object-category namespace CSV loader (item 4 below).
-2. **External viewer deep-linking** — no per-control URL API today; revisit if the viewer adds
-   one `[ADR-0008]`. Less pressing since TALOS has its own catalog page `[ADR-0047]`.
+2. **External viewer deep-linking** — documents since 2026-12-26; no address for a single control yet
+   `[ADR-0008]`. Less pressing since TALOS has its own catalog page `[ADR-0047]`.
 3. **Multi-version OSCAL conversion** — deferred; revisit if BSI/user files diverge from 1.2.3
    materially `[ADR-0007]`.
 4. ~~**Assistant SSP-bootstrap input format**~~ — **Resolved (ADR-0026, T-301):** 3-file CSV asset

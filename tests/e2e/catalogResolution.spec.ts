@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const catalog = fileURLToPath(new URL('../data/catalog-minimal.json', import.meta.url));
 const compdef = fileURLToPath(new URL('../data/component-definition-referencing.json', import.meta.url));
 
-test('resolved control renders with headline, statement param, and viewer link', async ({ page }) => {
+test('resolved control renders with headline, statement param, and no link to the BSI viewer', async ({ page }) => {
   // 1. Upload the catalog.
   await page.goto('/#/catalogs');
   await page.getByTestId('catalog-upload-input').setInputFiles(catalog);
@@ -30,8 +30,8 @@ test('resolved control renders with headline, statement param, and viewer link',
   await expect(page.getByTestId('control-param')).toHaveText('den IT-Betrieb');
   await expect(page.getByTestId('control-param')).toHaveAttribute('data-param-source', 'requirement');
 
-  // headline links to the external viewer (ADR-0008)
-  await expect(page.getByTestId('control-headline')).toHaveAttribute('target', '_blank');
+  // The BSI viewer cannot open an uploaded catalog, so there is no link (ADR-0008, 2026-12-26; with one: feedbackTwo.spec.ts).
+  await expect(page.getByTestId('control-headline')).not.toHaveAttribute('href');
 });
 
 test.afterEach(async ({ page }) => {

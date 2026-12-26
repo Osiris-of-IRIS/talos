@@ -119,6 +119,7 @@ test('suggestions fill the practices, and the result comes as a dialog', async (
   await page.goto('/#/bootstrap');
   await page.getByTestId('bootstrap-methodology-bsi').check();
   await page.getByTestId('bootstrap-catalog-select').selectOption({ index: 1 });
+  await page.getByTestId('bootstrap-next').click();
   // The example has a role for all but this one; its catalog here has no control about services.
   await expect(page.getByTestId('resp-state')).toContainText('Without a role: REA.');
   await page.getByTestId('resp-suggest').click();

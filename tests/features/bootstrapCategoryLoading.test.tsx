@@ -103,7 +103,7 @@ async function pickCatalogBsi(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('BootstrapAssistantPage — target-object-category hierarchy loading (TEST-BOOTSTRAP-05)', () => {
-  it('keeps Generate disabled with a loading note until the hierarchy has loaded, then generates every asset', async () => {
+  it('keeps the next step closed with a loading note until the hierarchy has loaded, then generates every asset', async () => {
     const pending = deferred<LoadedTargetObjectCategories>();
     loaderMock.mockReturnValue(pending.promise);
     await seed();
@@ -116,9 +116,10 @@ describe('BootstrapAssistantPage — target-object-category hierarchy loading (T
     expect(screen.getByTestId('bootstrap-categories-loading')).toHaveTextContent(
       en.bootstrap_categories_loading,
     );
-    expect(screen.getByTestId('bootstrap-generate')).toBeDisabled();
+    expect(screen.getByTestId('bootstrap-next')).toBeDisabled();
     // An early click does nothing (before the fix it created only the ISMS SSP).
-    await user.click(screen.getByTestId('bootstrap-generate'));
+    await user.click(screen.getByTestId('bootstrap-next'));
+    expect(screen.queryByTestId('bootstrap-generate')).not.toBeInTheDocument();
     expect(screen.queryByTestId('bootstrap-result')).not.toBeInTheDocument();
     expect(await ArtifactRepository.forType('systemSecurityPlan').getAll()).toHaveLength(0);
 
@@ -126,8 +127,9 @@ describe('BootstrapAssistantPage — target-object-category hierarchy loading (T
       pending.resolve(ROWS);
       await pending.promise;
     });
-    await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
+    await waitFor(() => expect(screen.getByTestId('bootstrap-next')).toBeEnabled());
     expect(screen.queryByTestId('bootstrap-categories-loading')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('bootstrap-next'));
     await user.click(screen.getByTestId('bootstrap-generate'));
     await waitFor(() => expect(screen.getByTestId('bootstrap-result')).toBeInTheDocument());
     // ISMS + the one mapped asset — the asset is not skipped.
@@ -140,7 +142,7 @@ describe('BootstrapAssistantPage — target-object-category hierarchy loading (T
     );
   });
 
-  it('shows the localized upstream error and keeps Generate disabled when the hierarchy cannot be loaded; retry recovers', async () => {
+  it('shows the localized upstream error and keeps the next step closed when the hierarchy cannot be loaded; retry recovers', async () => {
     const problem = {
       resource: 'target-object-categories' as const,
       url: 'https://raw.githubusercontent.com/x/target_object_categories.csv',
@@ -156,12 +158,12 @@ describe('BootstrapAssistantPage — target-object-category hierarchy loading (T
     const error = await screen.findByTestId('bootstrap-categories-error');
     expect(error).toHaveTextContent(en.upstream_resource_target_object_categories);
     expect(error).toHaveTextContent(problem.url);
-    expect(screen.getByTestId('bootstrap-generate')).toBeDisabled();
+    expect(screen.getByTestId('bootstrap-next')).toBeDisabled();
     expect(screen.queryByTestId('bootstrap-categories-loading')).not.toBeInTheDocument();
 
     loaderMock.mockResolvedValueOnce(ROWS);
     await user.click(screen.getByTestId('bootstrap-categories-retry'));
-    await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
+    await waitFor(() => expect(screen.getByTestId('bootstrap-next')).toBeEnabled());
     expect(screen.queryByTestId('bootstrap-categories-error')).not.toBeInTheDocument();
     expect(loaderMock).toHaveBeenCalledTimes(2);
   });
@@ -180,7 +182,7 @@ describe('BootstrapAssistantPage — target-object-category hierarchy loading (T
       screen.getByTestId('bootstrap-single-source-select'),
       catalogDoc.catalog.uuid,
     );
-    await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
+    await waitFor(() => expect(screen.getByTestId('bootstrap-next')).toBeEnabled());
     expect(screen.queryByTestId('bootstrap-categories-loading')).not.toBeInTheDocument();
   });
 });

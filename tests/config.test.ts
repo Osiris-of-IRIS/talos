@@ -1,6 +1,6 @@
-// Covers TEST-CONFIG-01 (runtime config schema validation, fail-fast on invalid config, T-025)
+// Covers TEST-CONFIG-01 (runtime config schema validation, fail-fast on invalid config, T-025), TEST-VIEWER-01 (address of the BSI viewer, ADR-0008)
 import { describe, it, expect } from 'vitest';
-import { TALOS_CONFIG, validateConfig, type TalosConfig } from '@/config';
+import { TALOS_CONFIG, validateConfig, viewerHref, type TalosConfig } from '@/config';
 import { OSCAL_AUTHORING_VERSION } from '@/models/oscalBase';
 
 function withOverride(overrides: Partial<TalosConfig>): TalosConfig {
@@ -78,5 +78,19 @@ describe('validateConfig', () => {
       }),
     );
     expect(errors.length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('viewerHref (TEST-VIEWER-01, ADR-0008)', () => {
+  it('passes the full address, encoded so that the viewer reads it unchanged', () => {
+    const href = viewerHref('control_layer/Grundschutz++/Grund schutz++-resolved_catalog.json')!;
+    expect(new URL(href).searchParams.getAll('url')).toEqual([
+      'https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/main/control_layer/Grundschutz%2B%2B/Grund%20schutz%2B%2B-resolved_catalog.json',
+    ]);
+  });
+
+  it('there is no link without a public document: the viewer would open empty', () => {
+    expect(viewerHref(undefined)).toBeUndefined();
+    expect(viewerHref('')).toBeUndefined();
   });
 });

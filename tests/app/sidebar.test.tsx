@@ -144,6 +144,12 @@ describe('Sidebar', () => {
     expect(screen.getByTestId('sidebar-nav')).toBeInTheDocument();
   });
 
+  it('step 2 starts with the assets, as the others build on them; templates come last (ADR-0081 §1)', () => {
+    const step = navigationGroups(true).find((g) => g.layer === 'Implementation')!;
+    expect(step.features.map((f) => f.path)).toEqual(['/assets', '/processes', '/ssps', '/ssp-groups', '/component-definitions']);
+    expect(step.actions.map((f) => f.path)).toEqual(['/bootstrap', '/component-definitions/assistant']);
+  });
+
   it('lists the Profile creation assistant before the SSP bootstrap assistant (ADR-0032)', async () => {
     // Seed an asset so the bootstrap-assistant link is a real <a> too (otherwise it renders
     // disabled, not a link — see "renders the bootstrap-assistant link live" below).

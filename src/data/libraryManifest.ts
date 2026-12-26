@@ -72,8 +72,8 @@ export function getLibraryManifest(): LibraryManifest {
   return manifestJson as LibraryManifest;
 }
 
-/** Categories preselected in the type filter (PLAT-002: user catalogs + components, ADR-0065). */
-export const DEFAULT_LIBRARY_CATEGORIES: ReadonlySet<string> = new Set(['Anwenderkatalog', 'Komponente']);
+/** Categories preselected in the type filter (PLAT-002: user catalogs, components and mappings, ADR-0065 §1). */
+export const DEFAULT_LIBRARY_CATEGORIES: ReadonlySet<string> = new Set(['Anwenderkatalog', 'Komponente', 'Mapping']);
 
 /** OSCAL root keys TALOS can adopt from the library (ADR-0039, ADR-0071). */
 const ADOPTABLE_KINDS: ReadonlySet<string> = new Set(['catalog', 'profile', 'component-definition', 'mapping-collection']);

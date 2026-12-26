@@ -20,6 +20,7 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0111 # back-matter leads to documents; bootstrap in two steps
   - ADR-0110 # processes and protection need
   - ADR-0109 # Excel round trip
   - ADR-0108 # categories that do not apply, information
@@ -473,7 +474,7 @@ suites:
     golden: [tests/data/catalog-minimal.json]
 
   - id: TEST-CATRES-02
-    title: E2E resolved control renders headline/statement/param + viewer link
+    title: E2E resolved control renders headline/statement/param; no link to the BSI viewer for an uploaded catalog
     file: tests/e2e/catalogResolution.spec.ts
     type: e2e
     runner: playwright
@@ -3666,3 +3667,66 @@ suites:
     status: implemented
     feature: IMPL-007
     adr_refs: [ADR-0001, ADR-0110]
+
+  - id: TEST-VIEWER-01
+    title: "Link to the BSI viewer: the full address, encoded; none without a library path"
+    file: tests/config.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-009
+    adr_refs: [ADR-0001, ADR-0008]
+
+  - id: TEST-VIEWER-02
+    title: "Catalog page: the viewer opens the catalog; no entry for one without a public address"
+    file: tests/features/catalogDetail.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-009
+    adr_refs: [ADR-0001, ADR-0008]
+
+  - id: TEST-VIEWER-03
+    title: "The catalog a control comes from, through profiles of profiles; not another one with the same control id"
+    file: tests/data/viewerAddress.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-009
+    adr_refs: [ADR-0001, ADR-0008]
+
+  - id: TEST-BACKMATTER-01
+    title: "Which document a back-matter entry names: choice, id, path, file name; never by title or a guess; speed"
+    file: tests/data/backMatterTargets.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: PLAT-009
+    adr_refs: [ADR-0001, ADR-0111, ADR-0067]
+
+  - id: TEST-BACKMATTER-02
+    title: "A back-matter entry that names a document of the workspace leads to it"
+    file: tests/features/artifactPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-009
+    adr_refs: [ADR-0001, ADR-0111]
+
+  - id: TEST-BOOTSTRAP-15
+    title: "Bootstrap in two steps: what is missing, back and forward, another source, reload, double-click"
+    file: tests/features/bootstrapTwoSteps.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0111, ADR-0096]
+
+  - id: TEST-FEEDBACK2-E2E-01
+    title: "E2E: controls and catalogs open in the BSI viewer; from results to plan to SSP by back-matter; bootstrap in two steps"
+    file: tests/e2e/feedbackTwo.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-009
+    adr_refs: [ADR-0001, ADR-0008, ADR-0111]

@@ -120,6 +120,8 @@ export interface ProfileSourceEntry {
   controlsById: Map<string, Control>;
   /** Identity facts for reference resolution (ADR-0054); absent → uuid and title only. */
   reference?: Omit<ReferenceCandidate<unknown>, 'value' | 'type'>;
+  /** The catalogs it builds on, through all levels: where its controls come from (ADR-0008). */
+  catalogUuids?: string[];
   /** True when every import resolved, so an absent control is known to be absent (ADR-0055 §3). */
   complete?: boolean;
   /** Controls this source or one it builds on dropped in updates, indexed like `controlsById` (ADR-0055 §4). */
@@ -145,8 +147,8 @@ export interface SourceEntry {
   uuid: string;
   title: string;
   controlsById: Map<string, Control>;
-  /** public/library path, catalog sources only (for the viewer hand-off, ADR-0008). */
-  libraryPath?: string;
+  /** Itself, or the catalogs a profile builds on; ask `catalogLibraryPathOf` for the one of a control. */
+  catalogUuids: string[];
   reference?: Omit<ReferenceCandidate<unknown>, 'value' | 'type'>;
   /** ADR-0055: see `ProfileSourceEntry`; a catalog is always complete. */
   complete?: boolean;
@@ -173,7 +175,7 @@ function combinedSourceEntries(index: CatalogIndex): SourceEntry[] {
         uuid: c.uuid,
         title: c.title,
         controlsById: c.controlsById,
-        ...(c.libraryPath ? { libraryPath: c.libraryPath } : {}),
+        catalogUuids: [c.uuid],
         ...(c.reference ? { reference: c.reference } : {}),
         complete: true,
         ...(c.removedControlsById ? { removedControlsById: c.removedControlsById } : {}),
@@ -185,6 +187,7 @@ function combinedSourceEntries(index: CatalogIndex): SourceEntry[] {
         uuid: p.uuid,
         title: p.title,
         controlsById: p.controlsById,
+        catalogUuids: p.catalogUuids ?? [],
         ...(p.reference ? { reference: p.reference } : {}),
         complete: p.complete ?? false,
         ...(p.removedControlsById ? { removedControlsById: p.removedControlsById } : {}),
@@ -277,6 +280,12 @@ export function findSourceEntry(
   return refUuid ? combinedSourceEntries(index).find((s) => s.uuid === refUuid) : undefined;
 }
 
+/** Library path of the catalog that a control of `source` comes from, for the viewer (ADR-0008). Other catalogs can have the same control id. */
+export function catalogLibraryPathOf(index: CatalogIndex, source: SourceEntry, controlId: string): string | undefined {
+  const key = normalizeControlIdKey(controlId);
+  return index.catalogs.find((c) => source.catalogUuids.includes(c.uuid) && c.controlsById.has(key))?.libraryPath;
+}
+
 /** Look up a source entry directly by its own uuid (not via a `source` href) — used when a picker
  * offers a raw workspace uuid to "upgrade" into a back-matter-mediated reference (item 5). */
 export function findSourceEntryByUuid(index: CatalogIndex, uuid: string): SourceEntry | undefined {
@@ -362,11 +371,12 @@ export function resolveControlForSource(
   const entry = findSourceEntry(index, source, backMatter);
   const control = entry?.controlsById.get(normalizeControlIdKey(controlId));
   if (!entry || !control) return undefined;
+  const catalogLibraryPath = catalogLibraryPathOf(index, entry, controlId);
   return {
     control,
     catalogUuid: entry.uuid,
     catalogTitle: entry.title,
-    ...(entry.libraryPath ? { catalogLibraryPath: entry.libraryPath } : {}),
+    ...(catalogLibraryPath ? { catalogLibraryPath } : {}),
   };
 }
 

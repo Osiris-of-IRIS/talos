@@ -33,6 +33,7 @@ test('the example says who is responsible, and a run assigns what is open', asyn
   await open(page, '/bootstrap');
   await page.getByTestId('bootstrap-methodology-bsi').check();
   await page.getByTestId('bootstrap-catalog-select').selectOption({ index: 1 });
+  await page.getByTestId('bootstrap-next').click();
   await page.getByTestId('resp-open').click();
   const rea = page.locator('[data-testid="resp-row"][data-practice="REA"]');
   await rea.getByRole('combobox').first().selectOption('incident-response');
@@ -78,6 +79,7 @@ for (const path of ['/responsibilities', '/responsibilities?tab=roles', '/respon
     if (path === '/bootstrap') {
       await page.getByTestId('bootstrap-methodology-bsi').check();
       await page.getByTestId('bootstrap-catalog-select').selectOption({ index: 1 });
+      await page.getByTestId('bootstrap-next').click();
       await page.getByTestId('resp-open').click();
       await page.getByTestId('resp-within').first().click();
     }

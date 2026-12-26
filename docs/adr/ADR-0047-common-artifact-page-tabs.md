@@ -2,6 +2,7 @@
 
 - **Status:** Approved
   — amended by ADR-0106 (actions at the top right, also "Save"; width)
+  — amended by ADR-0111 (back-matter leads to documents of the workspace)
   — amended by ADR-0089 (capabilities and all alters edited)
 - **Date:** 2026-12-13
 - **Deciders:** Product owner (backlog "common artifact page with tabbed layout"; answers of

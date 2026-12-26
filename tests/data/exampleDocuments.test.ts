@@ -35,6 +35,7 @@ import type { AssessmentResults } from '@/models/assessmentResults';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
 import { riskCases } from '@/data/riskApproval';
 import type { OscalArtifact, OscalArtifactType } from '@/models/oscalBase';
+import { getDocumentKeywords } from '@/models/documentProps';
 import { loadPeople } from '@/data/peopleStore';
 import { gapsOf, practicesOf, readDuties } from '@/data/responsibilityOverview';
 import { indexCatalogControls } from '@/data/catalogResolution';
@@ -71,6 +72,14 @@ beforeAll(async () => {
 });
 
 describe('content', () => {
+  it('titles name kind and system, the run is only the tag (ADR-0063 §3)', () => {
+    const titles = (list: StoredArtifact<OscalArtifact>[]) => list.map((r) => r.artifact.metadata.title).sort();
+    const systems = ['Domänen-Controller', 'Finanzbuchhaltung', STAFF];
+    expect(titles(plans)).toEqual(systems.map((s) => `Prüfplan — ${s}`));
+    expect(titles(results)).toEqual(systems.map((s) => `Ergebnisse — ${s}`));
+    for (const r of [...plans, ...results]) expect(getDocumentKeywords(r.artifact.metadata.props)).toContain('Internes Audit Community Institute Auckland');
+  });
+
   it('is what the generator makes of the authored content (no drift)', async () => {
     expect(shipped).toEqual(JSON.parse(JSON.stringify(await buildExampleDocuments())));
   });

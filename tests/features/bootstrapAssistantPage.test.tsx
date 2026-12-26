@@ -87,11 +87,13 @@ async function seedProfile() {
   });
 }
 
-async function runBsi(user: ReturnType<typeof userEvent.setup>) {
+async function runBsi(user: ReturnType<typeof userEvent.setup>, informationTypes = '') {
   await waitFor(() => expect(screen.getByTestId('bootstrap-methodology-bsi')).toBeInTheDocument());
   await user.click(screen.getByTestId('bootstrap-methodology-bsi'));
   await user.selectOptions(screen.getByTestId('bootstrap-catalog-select'), catalogDoc.catalog.uuid);
-  await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
+  await waitFor(() => expect(screen.getByTestId('bootstrap-next')).toBeEnabled());
+  await user.click(screen.getByTestId('bootstrap-next'));
+  if (informationTypes) await user.type(screen.getByTestId('bootstrap-default-information-types'), informationTypes);
   await user.click(screen.getByTestId('bootstrap-generate'));
 }
 
@@ -107,9 +109,7 @@ describe('BootstrapAssistantPage', () => {
         <BootstrapAssistantPage />
       </MemoryRouter>,
     );
-    await waitFor(() => expect(screen.getByTestId('bootstrap-default-information-types')).toBeInTheDocument());
-    await user.type(screen.getByTestId('bootstrap-default-information-types'), 'Bürodokumente, Personaldaten');
-    await runBsi(user);
+    await runBsi(user, 'Bürodokumente, Personaldaten');
     await waitFor(() => expect(screen.getByTestId('bootstrap-result')).toBeInTheDocument());
     const all = await ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').getAll();
     expect(all).toHaveLength(2);
@@ -196,7 +196,8 @@ describe('BootstrapAssistantPage', () => {
       screen.getByTestId('bootstrap-catalog-select'),
       catalogDoc.catalog.uuid,
     );
-    await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
+    await waitFor(() => expect(screen.getByTestId('bootstrap-next')).toBeEnabled());
+    await user.click(screen.getByTestId('bootstrap-next'));
     await user.click(screen.getByTestId('bootstrap-generate'));
 
     await waitFor(() => expect(screen.getByTestId('bootstrap-result')).toBeInTheDocument());
@@ -335,7 +336,8 @@ describe('BootstrapAssistantPage', () => {
       expect(screen.getByTestId('bootstrap-profile-select')).toHaveTextContent('Baseline Profile'),
     );
     await user.selectOptions(screen.getByTestId('bootstrap-profile-select'), PROFILE_UUID);
-    await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
+    await waitFor(() => expect(screen.getByTestId('bootstrap-next')).toBeEnabled());
+    await user.click(screen.getByTestId('bootstrap-next'));
     await user.click(screen.getByTestId('bootstrap-generate'));
     await waitFor(() =>
       expect(screen.getByTestId('bootstrap-result')).toHaveTextContent('1 SSP(s) created'),
@@ -361,7 +363,7 @@ describe('BootstrapAssistantPage', () => {
       </MemoryRouter>,
     );
     await waitFor(() => expect(screen.getByTestId('bootstrap-no-profiles')).toBeInTheDocument());
-    expect(screen.getByTestId('bootstrap-generate')).toBeDisabled();
+    expect(screen.getByTestId('bootstrap-next')).toBeDisabled();
   });
 
   it('Single System variant: generates exactly one SSP for the picked asset + catalog', async () => {
@@ -385,7 +387,8 @@ describe('BootstrapAssistantPage', () => {
       screen.getByTestId('bootstrap-single-source-select'),
       catalogDoc.catalog.uuid,
     );
-    await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
+    await waitFor(() => expect(screen.getByTestId('bootstrap-next')).toBeEnabled());
+    await user.click(screen.getByTestId('bootstrap-next'));
     await user.click(screen.getByTestId('bootstrap-generate'));
 
     await waitFor(() => expect(screen.getByTestId('bootstrap-result')).toBeInTheDocument());
@@ -436,7 +439,8 @@ describe('BootstrapAssistantPage', () => {
       screen.getByTestId('bootstrap-single-source-select'),
       '9f9f9f9f-0000-4000-8000-000000000001',
     );
-    await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
+    await waitFor(() => expect(screen.getByTestId('bootstrap-next')).toBeEnabled());
+    await user.click(screen.getByTestId('bootstrap-next'));
     await user.click(screen.getByTestId('bootstrap-generate'));
 
     await waitFor(() => expect(screen.getByTestId('bootstrap-result')).toBeInTheDocument());
