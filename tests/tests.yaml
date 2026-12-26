@@ -20,6 +20,7 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0109 # Excel round trip
   - ADR-0108 # categories that do not apply, information
   - ADR-0107 # suggested roles
   - ADR-0106 # less scrolling
@@ -3583,3 +3584,39 @@ suites:
     status: implemented
     feature: ASST-002
     adr_refs: [ADR-0001, ADR-0108]
+
+  - id: TEST-XLSX-01
+    title: "Reading and writing .xlsx: any text survives, also after LibreOffice; locks, lists, hidden columns; crafted files are refused"
+    file: tests/data/xlsx.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: IMPL-006
+    adr_refs: [ADR-0001, ADR-0109]
+
+  - id: TEST-EXCEL-01
+    title: "SSPs as rows and back: changes per field, conflicts, emptied cells, rows that do not fit; accepted as one version"
+    file: tests/features/sspExcel.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: IMPL-006
+    adr_refs: [ADR-0001, ADR-0109, ADR-0092, ADR-0100]
+
+  - id: TEST-EXCEL-02
+    title: "Pages: save what the filter shows or several SSPs, load, accept all but the conflicts"
+    file: tests/features/sspExcelPages.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-006
+    adr_refs: [ADR-0001, ADR-0109, ADR-0092]
+
+  - id: TEST-EXCEL-E2E-01
+    title: "E2E: an Excel file goes out, is filled in, comes back and is accepted"
+    file: tests/e2e/sspExcel.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: IMPL-006
+    adr_refs: [ADR-0001, ADR-0109]

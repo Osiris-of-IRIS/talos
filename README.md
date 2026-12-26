@@ -169,6 +169,8 @@ The **SSP Bootstrap Assistant** asks who is responsible for each practice (BSI) 
 and SSPs. The asset list may have a column `responsible`. **Responsibilities** shows who does what and what has nobody. There you also keep the list of people,
 save a file for each of them, and load their answers as proposals (ADR-0099, ADR-0100).
 
+Anybody else can fill in **Excel**: save one or several SSPs as a file, and load it again. Each change is a proposal (ADR-0109).
+
 ## AI clients and assessment tools
 Claude Code, Codex and scanners can look things up in TALOS and propose changes; you accept or reject them in the settings, tab "Automation". They read
 only what you share. Claude Code or Codex can also audit a system by its assessment plan (ADR-0104). Models on your computer work too: Ollama, LM Studio, llama.cpp, vLLM (ADR-0105). See [docs/automation.md](docs/automation.md) (ADR-0092).

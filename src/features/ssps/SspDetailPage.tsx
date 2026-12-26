@@ -1,6 +1,6 @@
 // SSP read page (ADR-0047): Metadata · Import profile · System characteristics · System implementation ·
 // Control implementation · Back-Matter. Decision IDs: ADR-0003, ADR-0009, ADR-0008, ADR-0016, ADR-0023,
-// ADR-0028, ADR-0047, ADR-0055, ADR-0063, ADR-0078, ADR-0097, ADR-0098, ADR-0108 (feature IMPL-002).
+// ADR-0028, ADR-0047, ADR-0055, ADR-0063, ADR-0078, ADR-0097, ADR-0098, ADR-0108, ADR-0109 (feature IMPL-002).
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MarkupView } from '@/shared/MarkupView';
@@ -45,6 +45,7 @@ import { categoryDecisions } from '@/models/categoryDecisions';
 import { CategoryDecisions } from './CategoryDecisions';
 import { controlsOutside } from './controlsOutside';
 import { filterStatusOf } from './filterStatus';
+import { SaveExcelOfPage } from './excel/SaveExcel';
 import { SspStatePanel } from './SspStatePanel';
 import { StatusFilter } from './StatusFilter';
 import { useSspState } from './useSspState';
@@ -433,6 +434,7 @@ export function SspDetailPage() {
   const { t } = useI18n();
   const { record, reload } = useArtifactRecord<SystemSecurityPlan>('systemSecurityPlan', uuid);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [saving, setSaving] = useState(false);
   const state = useSspState(uuid, refreshKey);
   const changed = () => {
     reload();
@@ -461,7 +463,16 @@ export function SspDetailPage() {
       editPath={`/ssps/${record.uuid}/edit`}
       editTestId="ssp-edit"
       actions={<HeaderAction icon="poam" label={t('actions_heading')} to={`/ssps/${record.uuid}/actions`} testId="ssp-update-actions" />}
-      summary={<SspStatePanel state={state} />}
+      menu={[
+        { icon: 'download', label: t('excel_save'), onClick: () => setSaving(true), testId: 'ssp-excel-save' },
+        { icon: 'upload', label: t('excel_load'), to: '/ssps/excel', testId: 'ssp-excel-load' },
+      ]}
+      summary={
+        <>
+          <SspStatePanel state={state} />
+          {saving && <SaveExcelOfPage record={record} onClose={() => setSaving(false)} />}
+        </>
+      }
       banner={<MissingLibraryCatalogs ssp={ssp} refreshKey={refreshKey} onImported={changed} />}
       tabs={[
         {

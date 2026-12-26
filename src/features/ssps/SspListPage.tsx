@@ -1,5 +1,5 @@
 // SSP list + upload; a row says how far the system is, as its segment of the dashboard's ring does.
-// Decision IDs: ADR-0077, ADR-0076 (feature IMPL-002).
+// Decision IDs: ADR-0077, ADR-0076, ADR-0109 (feature IMPL-002).
 import { useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useSspPostures } from '@/features/dashboard/useSspPostures';
@@ -9,6 +9,7 @@ import { useI18n } from '@/shared/i18n';
 import { ProgressBar } from '@/shared/ProgressBar';
 import { percentOf } from '@/shared/ring/geometry';
 import { Icon } from '@/shared/icon/Icon';
+import { SaveExcelOfList } from './excel/SaveExcel';
 import { useSspsStore } from './store';
 
 export function SspListPage() {
@@ -57,10 +58,16 @@ export function SspListPage() {
       heading={t('landing_feature_ssps')}
       empty={t('ssp_empty')}
       actions={
-        <Link to="/ssps/new" data-testid="ssp-new">
-          <Icon name="add" /> {t('ssp_new')}
-        </Link>
+        <>
+          <Link to="/ssps/new" data-testid="ssp-new">
+            <Icon name="add" /> {t('ssp_new')}
+          </Link>{' '}
+          <Link to="/ssps/excel" data-testid="ssp-excel-load">
+            <Icon name="upload" /> {t('excel_load')}
+          </Link>
+        </>
       }
+      bulkActions={(uuids) => <SaveExcelOfList uuids={uuids} />}
       row={row}
     />
   );

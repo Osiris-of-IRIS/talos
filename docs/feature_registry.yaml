@@ -557,3 +557,15 @@
   status: "Implemented"
   linked_adr_ids: ["ADR-0100", "ADR-0092"]
   linked_test_ids: ["TEST-PEOPLE-01", "TEST-PEOPLE-02", "TEST-RESP-E2E-01"]
+
+- id: IMPL-006
+  title: "Implementation as an Excel file"
+  user_story: "As a security officer, I want admins and departments to fill in how controls are implemented in Excel, and take over what they wrote."
+  acceptance_criteria:
+    - "One or several SSPs are saved as one sheet; only status, description and reason can be changed, the status from a list (ADR-0109 §2, §3)."
+    - "A loaded file changes nothing: each change is a proposal, conflicts with TALOS are shown, rows that do not fit are named (§4, §5)."
+    - "Changes without a conflict are accepted at once and are one version of the SSP (§6)."
+    - "Crafted files are refused; formulas are neither written nor worked out (§8)."
+  status: "Implemented"
+  linked_adr_ids: ["ADR-0109", "ADR-0092", "ADR-0100"]
+  linked_test_ids: ["TEST-XLSX-01", "TEST-EXCEL-01", "TEST-EXCEL-02", "TEST-EXCEL-E2E-01"]

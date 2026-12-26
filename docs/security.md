@@ -21,6 +21,7 @@ hand-offs** (library fetch, external viewer).
 - **Approvals (ADR-0103):** a record, no proof: there is no sign-in, so the page says so and asks for a link to the signed decision. Programs cannot approve.
 - **People and their answers (ADR-0100):** the list stays in the browser and in the environment file. An answer file is checked against a strict schema and
   only proposes; it is not signed. Threats in ADR-0100.
+- **Excel files (ADR-0109):** read by a small parser of our own with limits on size, unpacking and rows; no document type, no formulas; a file only proposes. Threats in ADR-0109.
 - **Network egress:** nothing leaves the computer except through a program the user connects. Otherwise only TALOS's own `version.json` and the read-only BSI fetches over HTTPS `[ADR-0005, ADR-0061, ADR-0070]`; no telemetry, no
   third-party analytics.
 - **Loss of data (ADR-0094):** TALOS asks the browser to keep the workspace when space runs out; the backup stays necessary.

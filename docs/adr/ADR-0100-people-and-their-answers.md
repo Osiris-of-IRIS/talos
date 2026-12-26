@@ -1,6 +1,7 @@
 # ADR-0100: People — Telling Them Their Responsibilities, and Their Answers as Proposals
 
 - **Status:** Approved
+  — amended by ADR-0109 (a second way: Excel)
 - **Date:** 2026-12-25
 - **Deciders:** Product owner (R5; answers to Q5 and Q6), engineering (marked)
 - **Amends:** ADR-0004 (a row for people), ADR-0081 §6 (environment file), ADR-0092 §6 (a kind of proposal, a second source)

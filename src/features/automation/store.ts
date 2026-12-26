@@ -35,12 +35,20 @@ interface AboutControl extends Common {
 export interface Implementation {
   status?: string;
   description: string;
+  /** The reason, at the status. Absent: the proposal says nothing about it. */
+  remarks?: string;
 }
 export interface ImplementationProposal extends AboutControl {
   kind: 'implementation';
   component: { uuid: string; title: string };
   before: Implementation;
   after: Implementation;
+  /** Which one, if the SSP names the control twice. */
+  requirementUuid?: string;
+  /** From a file that a person filled in: those of one file can be accepted at once (ADR-0109 §6). */
+  fromFile?: true;
+  /** TALOS has another text than when the file was saved (ADR-0109 §4). */
+  conflict?: true;
 }
 export interface ResultProposal extends AboutControl {
   kind: 'result';
@@ -92,7 +100,7 @@ interface AutomationState extends Row {
   loaded: boolean;
 }
 
-const MAX_OPEN = 1000;
+export const MAX_OPEN = 1000;
 const KEEP_DECIDED = 200;
 
 export const useAutomation = create<AutomationState>(() => ({ ...rowOf(undefined), connected: false, loaded: false }));

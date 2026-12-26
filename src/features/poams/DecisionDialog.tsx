@@ -14,7 +14,7 @@ import { Field } from '@/shared/form/Field';
 import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/icon/Icon';
 import { DialogButtons } from '@/features/shared/DialogButtons';
-import { PersonField } from './PersonField';
+import { PersonField } from '@/features/shared/PersonField';
 import { usePartyOf } from './usePartyOf';
 
 export type Decision = typeof ACCEPTED | typeof CLOSED | typeof REQUESTED;

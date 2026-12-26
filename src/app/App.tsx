@@ -32,6 +32,7 @@ const ComponentDefinitionEditorPage = page(() => import('@/features/componentDef
 const ComponentDefinitionAssistantPage = page(() => import('@/features/componentDefinitions/ComponentDefinitionAssistantPage'), 'ComponentDefinitionAssistantPage');
 const SspListPage = page(() => import('@/features/ssps/SspListPage'), 'SspListPage');
 const SspDetailPage = page(() => import('@/features/ssps/SspDetailPage'), 'SspDetailPage');
+const ExcelPage = page(() => import('@/features/ssps/excel/ExcelPage'), 'ExcelPage');
 const SspEditorPage = page(() => import('@/features/ssps/SspEditorPage'), 'SspEditorPage');
 const CatalogDetailPage = page(() => import('@/features/catalogs/CatalogDetailPage'), 'CatalogDetailPage');
 const CatalogsListPage = page(() => import('@/features/catalogs/CatalogsListPage'), 'CatalogsListPage');
@@ -106,6 +107,7 @@ function Shell() {
                 <Route path="/starchart" element={<StarchartPage />} />
                 <Route path="/ssps" element={<SspListPage />} />
                 <Route path="/ssps/new" element={<SspEditorPage />} />
+                <Route path="/ssps/excel" element={<ExcelPage />} />
                 <Route path="/ssps/:uuid" element={<SspDetailPage />} />
                 <Route path="/ssps/:uuid/edit" element={<SspEditorPage />} />
                 <Route path="/ssps/:uuid/actions" element={<ActionsPage />} />
