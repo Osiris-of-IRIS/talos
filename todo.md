@@ -24,6 +24,7 @@ apply, and information as a target object: done** (ADR-0108, v0.63.0).
 ### Feedback of users, second round
 Seven items of 2026-12-26 (PO). **Built** in v0.66.0 (plan approved the same day; ADR-0111, amendments of ADR-0008, 0063, 0065, 0081), in review by the PO: the BSI viewer opens the document (F1),
 order of step 2 (F2), back-matter leads to documents (F4), mappings in the default view of the library (F5), short titles of the audits (F6), bootstrap in two steps (F7).
+Two follow-ups are in it too: roles are kept for each source, and "Resolve…" in the back-matter when several documents fit.
 Open, each needs a proposal and the PO's approval first:
 
 - [ ] **F3. Use the room on the right of large screens (M–L).** A second view, for example a chat when a language model is connected (with I1), quick links, or the list of all assistants, which would

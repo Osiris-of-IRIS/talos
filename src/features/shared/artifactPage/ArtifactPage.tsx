@@ -127,7 +127,7 @@ export function ArtifactPage<T extends OscalArtifact>({
               ]
             : tabs
         }
-        backMatter={() => <BackMatterView record={record} />}
+        backMatter={() => <BackMatterView record={record} onChanged={onUpdated} />}
         backMatterCount={artifact.backMatter?.resources?.length ?? 0}
       />
     </main>

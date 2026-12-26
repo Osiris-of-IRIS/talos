@@ -101,20 +101,44 @@ describe('two steps (TEST-BOOTSTRAP-15)', () => {
     expect(lead()).toHaveTextContent('Help desk');
   });
 
-  it('with another source the roles start again and the information types stay', async () => {
+  it('with another source the roles start again and the information types stay; back at the first source its roles are there', async () => {
     const user = userEvent.setup();
     open();
     await chooseBsi(user);
     await next(user);
     await user.type(screen.getByTestId('bootstrap-default-information-types'), 'Office documents');
     await user.click(screen.getByTestId('resp-open'));
-    await user.selectOptions(within(lead()).getByRole('combobox'), 'Help desk');
+    await user.type(screen.getByTestId('resp-new-role'), 'Haustechnik{Enter}');
+    await user.selectOptions(within(lead()).getByRole('combobox'), 'Haustechnik');
     await user.click(screen.getByTestId('bootstrap-back'));
     await user.selectOptions(screen.getByTestId('bootstrap-catalog-select'), OTHER);
     expect(screen.queryByTestId('bootstrap-roles-note')).toBeNull();
     await next(user);
     expect(screen.getByTestId('bootstrap-default-information-types')).toHaveValue('Office documents');
     expect(within(lead()).queryByRole('button', { name: /^Remove/ })).toBeNull();
+    // What waits at the other source is unsaved input too (ADR-0096).
+    await user.clear(screen.getByTestId('bootstrap-default-information-types'));
+    expect(hasUnsavedChanges()).toBe(true);
+
+    await user.click(screen.getByTestId('bootstrap-back'));
+    await user.click(screen.getByTestId('bootstrap-methodology-nist'));
+    await user.click(screen.getByTestId('bootstrap-methodology-bsi'));
+    await user.selectOptions(screen.getByTestId('bootstrap-catalog-select'), catalog.uuid);
+    expect(screen.getByTestId('bootstrap-roles-note')).toBeInTheDocument();
+    await next(user);
+    expect(within(lead()).getByRole('button', { name: /^Remove Haustechnik/ })).toBeInTheDocument();
+  });
+
+  it('a run settles the roles of its source: nothing is unsaved, and they are where the next run starts', async () => {
+    const user = userEvent.setup();
+    open();
+    await chooseBsi(user);
+    await next(user);
+    await user.click(screen.getByTestId('resp-open'));
+    await user.selectOptions(within(lead()).getByRole('combobox'), 'Help desk');
+    await user.click(screen.getByTestId('bootstrap-generate'));
+    await screen.findByTestId('bootstrap-result');
+    await waitFor(() => expect(hasUnsavedChanges()).toBe(false));
   });
 
   it('a double-click on "Next" does not start a run: "Generate" can be right under the pointer then', async () => {

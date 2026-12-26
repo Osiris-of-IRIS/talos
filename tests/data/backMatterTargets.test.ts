@@ -28,7 +28,7 @@ function doc(type: OscalArtifactType, title: string, over: { id?: string; path?:
 }
 const entry = (over: Partial<Resource> = {}): Resource => ({ uuid: uuid(), title: 'Entry', ...over });
 const named = (resource: Resource, pool: StoredArtifact[], type: OscalArtifactType = 'catalog', body?: object) =>
-  backMatterTargets(doc(type, 'From', { resources: [resource], body }), pool).get(resource.uuid)?.uuid;
+  backMatterTargets(doc(type, 'From', { resources: [resource], body }), pool).get(resource.uuid)?.document?.uuid;
 
 describe('backMatterTargets', () => {
   const ssp = doc('systemSecurityPlan', 'Domänen-Controller', { id: 'ssp-1' });
@@ -56,6 +56,17 @@ describe('backMatterTargets', () => {
     const either = entry({ documentIds: [{ identifier: 'v' }] });
     expect(named(either, versions)).toBeUndefined();
     expect(named({ ...either, props: withTalosProp(undefined, TALOS_PROP.resolvedRecord, versions[1]!.uuid) }, versions)).toBe(versions[1]!.uuid);
+  });
+
+  it('several that fit are said, with what the document uses the entry for; not those that only share a title', () => {
+    const versions = [doc('profile', 'v1', { id: 'v' }), doc('profile', 'v2', { id: 'v' })];
+    const either = entry({ documentIds: [{ identifier: 'v' }] });
+    const of = (resource: Resource, type: OscalArtifactType, body?: object) => backMatterTargets(doc(type, 'From', { resources: [resource], body }), versions).get(resource.uuid);
+    expect(of(either, 'systemSecurityPlan')).toMatchObject({ count: 2, document: undefined, reference: undefined });
+    expect(of(either, 'systemSecurityPlan', { importProfile: { href: `#${either.uuid}` } })).toMatchObject({ count: 2, reference: { kind: 'ssp-baseline', targetTypes: ['profile'] } });
+    const twins = [doc('profile', 'Same'), doc('profile', 'Same')];
+    const byTitle = entry({ title: 'Same' });
+    expect(backMatterTargets(doc('systemSecurityPlan', 'From', { resources: [byTitle] }), twins).size).toBe(0);
   });
 
   it('a file name is no proof where the reference needs an id (ADR-0067 §5)', () => {

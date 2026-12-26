@@ -3713,6 +3713,15 @@ suites:
     feature: PLAT-009
     adr_refs: [ADR-0001, ADR-0111]
 
+  - id: TEST-BACKMATTER-03
+    title: "Several documents fit a back-matter entry: the choice is saved; compliance and cycles are checked; catalogs offer nothing"
+    file: tests/features/backMatterResolve.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-009
+    adr_refs: [ADR-0001, ADR-0111, ADR-0040, ADR-0067]
+
   - id: TEST-BOOTSTRAP-15
     title: "Bootstrap in two steps: what is missing, back and forward, another source, reload, double-click"
     file: tests/features/bootstrapTwoSteps.test.tsx

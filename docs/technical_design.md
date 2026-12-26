@@ -251,7 +251,7 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   (`src/data/exampleDocuments.ts`, dates relative to today; built by `tools/gen-community-institute-example.mjs` from
   `tools/community-institute-example/content.ts`) `[ADR-0063]`.
 - *Steps of the bootstrap assistant* `[ADR-0111]` → `useBootstrapStep.ts` (address), `BaselineStep.tsx` with `baselineChoice.ts`, then `ResponsibilityStep.tsx`; the input is in the page.
-- *Back-matter → document* `[ADR-0111]` → `src/data/backMatterTargets.ts` over `resolveReference`; shown only, nothing is written.
+- *Back-matter → document* `[ADR-0111]` → `src/data/backMatterTargets.ts` over `resolveReference`; shown only; a choice among several is saved like any resolved reference.
 - *Bootstrap SSP groups* `[ADR-0087]` → `src/features/bootstrap/groupPlans.ts`: category or profile, asset type within; the uuid is
   computed from the key, so runs and workspaces share a group.
 - *Bootstrap information types* → an asset's comma-separated `information-types`, else those of

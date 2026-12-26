@@ -252,7 +252,7 @@ export function BootstrapAssistantPage() {
           </h2>
           {step === 1 ? (
             <>
-              {responsibilities.changed && (
+              {responsibilities.changedHere && (
                 <p data-testid="bootstrap-roles-note">
                   <Icon name="tip" /> {t('bootstrap_roles_note')}
                 </p>

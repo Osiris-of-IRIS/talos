@@ -72,6 +72,16 @@ test('the bootstrap assistant has two steps; "back" keeps what was typed, a relo
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
+  // Roles wait at their source while one looks at another.
+  await page.getByTestId('resp-suggest').click();
+  await page.getByTestId('bootstrap-back').click();
+  await page.getByTestId('bootstrap-methodology-nist').check();
+  await expect(page.getByTestId('bootstrap-roles-note')).toHaveCount(0);
+  await page.getByTestId('bootstrap-methodology-bsi').check();
+  await expect(page.getByTestId('bootstrap-roles-note')).toBeVisible();
+  await page.getByTestId('bootstrap-next').click();
+  await expect(page.locator('[data-practice="REA"]')).toContainText('Incident response');
+  page.on('dialog', (dialog) => void dialog.accept()); // the browser asks before the reload
   await page.getByTestId('bootstrap-default-information-types').fill('');
   await page.reload();
   await expect(page.getByTestId('bootstrap-next')).toBeDisabled();
