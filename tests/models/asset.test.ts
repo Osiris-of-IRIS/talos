@@ -263,7 +263,7 @@ describe('serializeAssetsCsv', () => {
   });
 
   it('produces an empty-body CSV (header only) for an empty selection', () => {
-    expect(serializeAssetsCsv([])).toBe(`${ASSETS_CSV_HEADER},located-in,runs-on,connected-to,used-by,responsible\n`);
+    expect(serializeAssetsCsv([])).toBe(`${ASSETS_CSV_HEADER},located-in,runs-on,connected-to,used-by,responsible,confidentiality,integrity,availability,protection-need-kept,protection-need-reason\n`);
   });
 });
 

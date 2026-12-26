@@ -19,7 +19,7 @@ import { RequirementStateBadge } from '@/features/shared/RequirementStateBadge';
 import { isNotRequired, requirementStateResolver } from '@/data/requirementState';
 import { viewerHref } from '@/config';
 import type { Control } from '@/models/control';
-import type { ByComponent, SspImplementedRequirement, SystemSecurityPlan } from '@/models/ssp';
+import type { ByComponent, SspImplementedRequirement, SystemCharacteristics, SystemSecurityPlan } from '@/models/ssp';
 import { useWorkspaceProfiles } from '@/features/shared/useWorkspaceProfiles';
 import { resolveSspImportProfile } from '@/data/talosRules';
 import { HeaderAction } from '@/features/shared/artifactPage/ArtifactHeader';
@@ -119,6 +119,19 @@ function ImportProfileView({ record, onBind }: { record: StoredArtifact<SystemSe
   );
 }
 
+/** The level, and OSCAL's impact on each goal when the SSP says it (ADR-0110 §7). */
+function ProtectionNeed({ sc }: { sc: SystemCharacteristics | undefined }) {
+  const { t } = useI18n();
+  const impact = sc?.securityImpactLevel;
+  const goals = [
+    ['confidentiality', impact?.securityObjectiveConfidentiality],
+    ['integrity', impact?.securityObjectiveIntegrity],
+    ['availability', impact?.securityObjectiveAvailability],
+  ].flatMap(([goal, level]) => (level ? [`${t(`attribute_${goal}`)}: ${level}`] : []));
+  const text = [sc?.securitySensitivityLevel, goals.length > 0 && `(${goals.join(', ')})`].filter(Boolean).join(' ');
+  return text ? <p data-testid="ssp-need">{t('ssp_need', { level: text })}</p> : null;
+}
+
 function CharacteristicsView({ ssp, sspUuid, onChanged }: { ssp: SystemSecurityPlan; sspUuid: string; onChanged: () => void }) {
   const { t } = useI18n();
   return (
@@ -132,6 +145,7 @@ function CharacteristicsView({ ssp, sspUuid, onChanged }: { ssp: SystemSecurityP
         label={t('common_description')}
       />
       <ResponsibleView metadata={ssp.metadata} value={ssp.systemCharacteristics?.responsibleParties} testId="ssp-responsible" />
+      <ProtectionNeed sc={ssp.systemCharacteristics} />
       <p>
         <small>
           {t('ssp_imports_profile')} <code>{ssp.importProfile?.href}</code>

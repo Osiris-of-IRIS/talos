@@ -18,6 +18,7 @@ const ICONS = {
   mapping: 'git-compare-arrows',
   starchart: 'sparkles',
   componentDefinition: 'puzzle',
+  process: 'workflow',
   assets: 'server',
   ssp: 'shield-check',
   group: 'folder-tree',

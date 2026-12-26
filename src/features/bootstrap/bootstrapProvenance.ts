@@ -6,16 +6,16 @@
  * `metadata.props` carries the same prop naming its target-object category (or the ISMS sentinel).
  */
 import type { Prop } from '@/models/oscalBase';
-import { TALOS_PROP, getTalosProp, withTalosProp } from '@/models/talosProps';
+import { BOOTSTRAP_OF_ALL, TALOS_PROP, getTalosProp, withTalosProp } from '@/models/talosProps';
 import type { StoredArtifact } from '@/data/db';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import type { Profile } from '@/models/profile';
 
 /** Correlation key for the single BSI-style "ISMS as a whole" SSP. */
-export const ISMS_CORRELATION_KEY = 'isms';
+export const ISMS_CORRELATION_KEY = BOOTSTRAP_OF_ALL.isms;
 
 /** Correlation key for the one BSI-style SSP of all information and data (ADR-0108 §5). */
-export const INFORMATION_CORRELATION_KEY = 'information';
+export const INFORMATION_CORRELATION_KEY = BOOTSTRAP_OF_ALL.information;
 
 /** Correlation key for a per-asset generated SSP. */
 export function assetCorrelationKey(assetId: string): string {

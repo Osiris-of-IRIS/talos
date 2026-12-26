@@ -55,6 +55,9 @@ export const TALOS_PROP = {
   resolvedRecord: 'resolved-record',
 } as const;
 
+/** Values of `bootstrap-source` for the SSPs that stand for no single asset (ADR-0053, ADR-0108). */
+export const BOOTSTRAP_OF_ALL = { isms: 'isms', information: 'information' } as const;
+
 export type TalosPropName = (typeof TALOS_PROP)[keyof typeof TALOS_PROP];
 
 /** True when `prop` is TALOS's own prop (named `name`, when given). */

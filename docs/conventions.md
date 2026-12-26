@@ -98,6 +98,7 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
 - **Who is responsible** `[ADR-0099]`: read and change it only through `src/data/responsiblePlaces.ts`, edit with `<ResponsibleField>`, show with
   `<ResponsibleView>`; a new place in a document is added there. Which parameters name people: `src/models/peopleParams.ts`. People: `src/data/peopleStore.ts`;
   never write somebody into a document who has no task there, and never hand the list to a program `[ADR-0100]`.
+- **Protection need** `[ADR-0110]`: processes only through `src/data/processStore.ts`; what follows for assets says `needChanges`, for an SSP `withNeedInSsp`. Whether a word means a high need: `needOf`, `isHighNeed`.
 - **Why a target-object category does not apply** `[ADR-0108]`: only through `src/models/categoryDecisions.ts`; what is still open says `checkCategories`. Information never counts as not applicable.
 - **BSI scope properties** only through `src/models/scopeProps.ts` `[ADR-0069, ADR-0088]`; which ones a type may have is said there. Whether a catalog
   is a resolved profile: `isResolvedCatalog` (`src/data/resolvedCatalog.ts`). A new OSCAL release goes into `OSCAL_RELEASES`.

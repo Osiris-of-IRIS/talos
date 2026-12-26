@@ -44,6 +44,9 @@ export const MESSAGE_CODES = [
   'asset-type-twice',
   'asset-type-unknown',
   'asset-relation-unknown',
+  // Processes and protection need
+  'process-id-twice',
+  'need-reason-missing',
   // SSP bootstrap
   'bootstrap-profile-unresolved',
   'bootstrap-profile-empty',

@@ -20,6 +20,7 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0110 # processes and protection need
   - ADR-0109 # Excel round trip
   - ADR-0108 # categories that do not apply, information
   - ADR-0107 # suggested roles
@@ -3620,3 +3621,48 @@ suites:
     status: implemented
     feature: IMPL-006
     adr_refs: [ADR-0001, ADR-0109]
+
+  - id: TEST-NEED-01
+    title: "Processes: file formats, order, what is missing, the need TALOS proposes from information types"
+    file: tests/models/businessProcess.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: IMPL-007
+    adr_refs: [ADR-0001, ADR-0110]
+
+  - id: TEST-NEED-02
+    title: "The need passed on to assets: paths, highest need, circles, lowering, staying lower with a reason, speed"
+    file: tests/models/needInheritance.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: IMPL-007
+    adr_refs: [ADR-0001, ADR-0110]
+
+  - id: TEST-NEED-03
+    title: "The need in SSPs, in the database, in the environment file, in a bootstrap run and in the example"
+    file: tests/features/processes/needInSsps.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: IMPL-007
+    adr_refs: [ADR-0001, ADR-0110]
+
+  - id: TEST-NEED-04
+    title: "Pages: add a process, take over a proposal, rate information, change assets and SSPs only when asked, CSV"
+    file: tests/features/processes/processesPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: IMPL-007
+    adr_refs: [ADR-0001, ADR-0110]
+
+  - id: TEST-NEED-E2E-01
+    title: "E2E: the processes of the example decide the need of its assets and SSPs; the pages fit a phone"
+    file: tests/e2e/processes.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: IMPL-007
+    adr_refs: [ADR-0001, ADR-0110]

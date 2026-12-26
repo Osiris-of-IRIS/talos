@@ -114,6 +114,7 @@ the order decisions were made.
 | [ADR-0107](adr/ADR-0107-suggested-roles.md) | Suggested Roles for BSI's Practices | Approved — amends ADR-0063, ADR-0099 | ADR-0107 |
 | [ADR-0108](adr/ADR-0108-categories-that-do-not-apply.md) | Categories That Do Not Apply, and Information as a Target Object | Approved — amends ADR-0044, ADR-0053, ADR-0056, ADR-0102 | ADR-0108 |
 | [ADR-0109](adr/ADR-0109-excel-round-trip.md) | The Implementation as an Excel File, and Back | Approved — amends ADR-0092, ADR-0100 | ADR-0109 |
+| [ADR-0110](adr/ADR-0110-processes-and-protection-need.md) | Business Processes and Protection Need, Passed on to Assets | Approved — amends ADR-0004, ADR-0026, ADR-0081, ADR-0098 | ADR-0110 |
 
 ## Notes
 

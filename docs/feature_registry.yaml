@@ -558,6 +558,18 @@
   linked_adr_ids: ["ADR-0100", "ADR-0092"]
   linked_test_ids: ["TEST-PEOPLE-01", "TEST-PEOPLE-02", "TEST-RESP-E2E-01"]
 
+- id: IMPL-007
+  title: "Business processes and protection need"
+  user_story: "As a security officer, I want to say what my organization does and how much protection that needs, so that every asset gets the need with a reason."
+  acceptance_criteria:
+    - "Processes with what BSI asks for (300-1, annex 2 and 2.6), as a list, as CSV and in the environment file (ADR-0110 §1)."
+    - "TALOS proposes the need from the impact of the information types (FIPS 199); a high need has a reason (§2, §3)."
+    - "The need is passed on to what an asset runs on and where it stands; nothing changes until the user adopts it, and an asset can stay lower with a reason (§4, §5)."
+    - "SSPs get the need per goal and the impact of their information types, by a bootstrap run or on a click (§7)."
+  status: "Implemented"
+  linked_adr_ids: ["ADR-0110", "ADR-0098", "ADR-0053"]
+  linked_test_ids: ["TEST-NEED-01", "TEST-NEED-02", "TEST-NEED-03", "TEST-NEED-04", "TEST-NEED-E2E-01"]
+
 - id: IMPL-006
   title: "Implementation as an Excel file"
   user_story: "As a security officer, I want admins and departments to fill in how controls are implemented in Excel, and take over what they wrote."

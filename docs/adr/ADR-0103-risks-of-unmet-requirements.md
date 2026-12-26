@@ -49,12 +49,12 @@ never to be met, it needs a risk analysis and the approval of the management (an
 | 15 | Risk register | ◐ id, description, level, owner, treatment, measures; no goals, no priority |
 | 16 | Risk owner | ✓ |
 | 17 | Threats of a SOLLTE that will not be met | ✓ BSI names none for 18 of 637 |
-| 18–20 | Likelihood, impact, level | ✓ with fixed scales |
+| 18–20 | Likelihood, impact, level | ◐ with fixed scales; no reason for the impact |
 | 21, 22 | Priority; comparison with the acceptance criteria | — |
 | 23 | Treatment option | ✓ |
 | 24, 25 | Measures, tied to their risk | ✓ |
 | 26 | Again, if the criteria are not met | ◐ sent back by hand |
-| 27, 30 | Management authorizes exceptions and what remains | ✓ |
+| 27, 30 | Management authorizes exceptions and what remains | ◐ what remains is not rated by itself |
 | 28, 29 | Accepted for a time, documented | ✓ |
 | 31 | Risk owner authorizes the plan of measures | — |
 | 32, 33 | High protection need; assets not covered | — |
@@ -63,6 +63,8 @@ never to be met, it needs a risk analysis and the approval of the management (an
 
 **Added 2026-12-26 (v0.62.1, bugs):** a new day for a single action, or for one the management sent back, replaces the old one also when that is ahead; among several the old one stays.
 A request that is taken back is an entry in the log, so that an acceptance before it does not come back.
+
+**Added 2026-12-26 (ADR-0110):** two rows above said more than was true: the form asks for no reason for the impact (19), and nobody rates what remains after the treatment (30). Both come with v0.66.0.
 
 ## Consequences
 

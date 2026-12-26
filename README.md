@@ -164,6 +164,10 @@ The Assessment State tile shows, per SSP, how many required controls were satisf
 not satisfied in their latest assessment within the last N months (set in ⚙️ Settings; "not applicable" ones are left
 out unless they fail), how many are outdated or never assessed, and the open and overdue POA&M items. Details: ADR-0060.
 
+## Business processes and protection need
+Under **Business processes** you list what your organization does and how much protection it needs. TALOS proposes the need from the information types and passes it on
+to the assets; you decide what to adopt, and update the SSPs on a click (ADR-0110). The example has seven processes.
+
 ## Responsibilities
 The **SSP Bootstrap Assistant** asks who is responsible for each practice (BSI) or family (NIST), and for the parts of it. It writes the answer into the profiles
 and SSPs. The asset list may have a column `responsible`. **Responsibilities** shows who does what and what has nobody. There you also keep the list of people,

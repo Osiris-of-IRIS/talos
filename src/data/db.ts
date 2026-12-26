@@ -9,6 +9,7 @@ import type { Control } from '@/models/control';
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { OscalArtifactType } from '@/models/oscalBase';
 import type { Asset, AssetType } from '@/models/asset';
+import type { BusinessProcess, InformationRating } from '@/models/businessProcess';
 import type { SspGroup } from '@/models/sspGroup';
 import type { StoredIdentity } from '@/models/artifactIdentity';
 import type { BsiCheck } from '@/models/bsiFindings';
@@ -18,7 +19,7 @@ import { getDatabaseUpdate, setDatabaseUpdate, type DatabaseUpdate } from './dat
 export type { StoredIdentity };
 
 export const DB_NAME = 'talos';
-export const DB_VERSION = 7;
+export const DB_VERSION = 8;
 
 export type ArtifactStore =
   | 'catalogs'
@@ -136,6 +137,9 @@ interface TalosDB extends DBSchema {
   threatCatalogCache: { key: string; value: ThreatCatalogCacheEntry };
   /** SSP organizational groups (T-512, ADR-0037) — not an OSCAL artifact type. */
   sspGroups: { key: string; value: SspGroup };
+  /** Business processes, and the impact of information types (ADR-0110) — no OSCAL artifact types. */
+  businessProcesses: { key: string; value: BusinessProcess };
+  informationRatings: { key: string; value: InformationRating };
 }
 
 let dbPromise: Promise<IDBPDatabase<TalosDB>> | null = null;
@@ -214,6 +218,13 @@ export function getDb(): Promise<IDBPDatabase<TalosDB>> {
         // v5->v6 (ADR-0037): new SSP-groups store — additive only, no migration.
         if (!db.objectStoreNames.contains('sspGroups')) {
           db.createObjectStore('sspGroups', { keyPath: 'uuid' });
+        }
+        // v7->v8 (ADR-0110): processes and information types — additive only, no migration.
+        if (!db.objectStoreNames.contains('businessProcesses')) {
+          db.createObjectStore('businessProcesses', { keyPath: 'uuid' });
+        }
+        if (!db.objectStoreNames.contains('informationRatings')) {
+          db.createObjectStore('informationRatings', { keyPath: 'key' });
         }
       },
     });

@@ -1,0 +1,11 @@
+/* Business processes and protection need (ADR-0110). */
+.need-high {
+  font-weight: 600;
+}
+.asset-choice {
+  max-height: 18rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}

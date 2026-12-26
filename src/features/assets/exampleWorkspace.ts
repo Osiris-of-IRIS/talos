@@ -11,6 +11,7 @@
  * Decision IDs: ADR-0042, ADR-0063, ADR-0002 (references ADR-0026, ADR-0031).
  */
 import { parseAssetWorkspaceJson, type AssetWorkspace } from '@/models/asset';
+import { parseProcessData, type ProcessData } from '@/models/businessProcess';
 import type { WorkspaceLoadMode, WorkspaceMergeResult } from '@/models/assetWorkspaceMerge';
 import type { ExampleDocumentsResult } from '@/data/exampleDocuments';
 import { logger } from '@/shared/logger';
@@ -23,6 +24,12 @@ export async function loadExampleWorkspace(): Promise<AssetWorkspace> {
   // Re-validate through the same parser as an uploaded workspace file: one code path, one notion
   // of a well-formed workspace (the contract test TEST-ASSET-05 checks the content itself).
   return parseAssetWorkspaceJson(JSON.stringify(mod.default));
+}
+
+/** The processes of the example, and the impact of its information types (ADR-0110). */
+export async function loadExampleProcesses(): Promise<ProcessData> {
+  const mod = await import('@/data/examples/community-institute-processes.json');
+  return parseProcessData(JSON.stringify(mod.default));
 }
 
 /** `fresh` = the workspace was empty, so there was nothing to merge with or replace. */
