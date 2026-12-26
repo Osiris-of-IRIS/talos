@@ -41,7 +41,7 @@ import { applyBootstrapPlans } from '@/features/bootstrap/applyPlans';
 import { generateSingleSystem } from '@/features/bootstrap/generateSingleSystem';
 import {
   buildControlImplementation,
-  buildIsmsSystemCharacteristics,
+  buildOverallSystemCharacteristics,
 } from '@/features/bootstrap/planBuilders';
 import { ISMS_CORRELATION_KEY } from '@/features/bootstrap/bootstrapProvenance';
 import type { ComplianceReport } from '@/models/compliance';
@@ -332,7 +332,7 @@ describe('bootstrap-generated SSPs are validated like any draft (no crash)', () 
   it('system-ids stay stable across a bootstrap re-run', async () => {
     const plan = {
       correlationKey: ISMS_CORRELATION_KEY,
-      systemCharacteristics: buildIsmsSystemCharacteristics('ISMS', ISMS_CORRELATION_KEY),
+      systemCharacteristics: buildOverallSystemCharacteristics('ISMS', ISMS_CORRELATION_KEY),
       controlImplementation: buildControlImplementation('ISMS', [{ id: 'ASST.1.1.2', title: 'x' }]),
     };
     await applyBootstrapPlans([plan]);
@@ -341,7 +341,7 @@ describe('bootstrap-generated SSPs are validated like any draft (no crash)', () 
     await applyBootstrapPlans([
       {
         ...plan,
-        systemCharacteristics: buildIsmsSystemCharacteristics('ISMS', ISMS_CORRELATION_KEY),
+        systemCharacteristics: buildOverallSystemCharacteristics('ISMS', ISMS_CORRELATION_KEY),
       },
     ]);
     const ssp = await onlyRecord<SystemSecurityPlan>('systemSecurityPlan');

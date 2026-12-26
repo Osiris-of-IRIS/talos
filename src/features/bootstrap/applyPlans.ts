@@ -12,7 +12,7 @@
  *      system-characteristics merged (`mergeSystemCharacteristics`: what was typed stays), inventory-items regenerated,
  *      everything else kept;
  *    - `recreate`: content reset to a freshly generated SSP in place — uuid, document-ids, system ids
- *      and metadata (creator, parties, version) are kept so references to the SSP still resolve.
+ *      and metadata (creator, parties, version) are kept so references to the SSP still resolve; so are decisions about categories (ADR-0108).
  *    Both are saved as a new version (ADR-0072).
  * 3. Every SSP with a baseline gets `import-profile` → a back-matter resource naming the profile
  *    (ADR-0032 §7 convention), so it resolves in TALOS and passes the import-profile rule (ADR-0040).
@@ -30,6 +30,7 @@ import type { UserSettings } from '@/models/userSettings';
 import { ensureArtifactResource } from '@/models/backMatter';
 import { applyInclusion, type Profile } from '@/models/profile';
 import { describeStructure } from '@/models/profileTailoring';
+import { categoryDecisions, withCategoryDecision } from '@/models/categoryDecisions';
 import { getScope, withScope } from '@/models/scopeProps';
 import { withThisSystemComponent } from '@/features/ssps/thisSystem';
 import {
@@ -49,12 +50,13 @@ import {
   withBootstrapSource,
 } from './bootstrapProvenance';
 import { assignInProfile, assignInSsp, NOTHING_ASSIGNED, withOwner } from './assignResponsibilities';
+import { withInformationTypeUuids } from './informationTypes';
 import { createPlannedGroups, joinPlannedGroups } from './groupPlans';
 import { mergeControlImplementation } from './mergeControlImplementation';
 import { hasGeneratedName, mergeSystemCharacteristics } from './mergeSystemCharacteristics';
 import { withKnownInventoryUuids, type BaselineRef, type BootstrapProfilePlan, type BootstrapSspPlan } from './planBuilders';
 
-export const BOOTSTRAP_APPLY_DECISION_IDS = ['ADR-0053', 'ADR-0026', 'ADR-0087', 'ADR-0088', 'ADR-0099'];
+export const BOOTSTRAP_APPLY_DECISION_IDS = ['ADR-0053', 'ADR-0026', 'ADR-0087', 'ADR-0088', 'ADR-0099', 'ADR-0108'];
 
 /** What to do with SSPs a previous run generated (PO decision Q7, 2026-11-16). */
 export type ApplyMode = 'update' | 'recreate';
@@ -95,6 +97,12 @@ function withSystemIds(
   if (sc.systemIds.length > 0) return sc;
   return { ...sc, systemIds: existing && existing.length > 0 ? existing : [uuidSystemId(sspUuid)] };
 }
+
+/** Why categories do not apply was decided by a person, not generated: it stays when the rest is made anew (ADR-0108 §4). */
+const withDecisionsOf = (before: SystemSecurityPlan, sc: SystemCharacteristics): SystemCharacteristics => ({
+  ...sc,
+  props: categoryDecisions(before.systemCharacteristics?.props).reduce(withCategoryDecision, sc.props ?? []),
+});
 
 /** Point the SSP's import-profile at `profile` through a back-matter resource (mutates `ssp`). */
 function setImportProfile(ssp: SystemSecurityPlan, profile: ProfileRef): void {
@@ -197,7 +205,7 @@ async function applySspPlan(
       ...current,
       metadata: { ...current.metadata, title: hasGeneratedName(current) ? title : current.metadata.title },
       systemCharacteristics: withSystemIds(
-        mergeSystemCharacteristics(current, plan.systemCharacteristics),
+        mergeSystemCharacteristics(current, plan.systemCharacteristics, plan.informationTypesElsewhere),
         current.systemCharacteristics?.systemIds,
         match.uuid,
       ),
@@ -222,7 +230,7 @@ async function applySspPlan(
       uuid: current.uuid,
       metadata: { ...structuredClone(current.metadata), title },
       systemCharacteristics: withSystemIds(
-        plan.systemCharacteristics,
+        withDecisionsOf(current, plan.systemCharacteristics),
         current.systemCharacteristics?.systemIds,
         match.uuid,
       ),
@@ -295,10 +303,11 @@ export async function existingBootstrapSsps(
 }
 
 export async function applyBootstrapPlans(
-  plans: BootstrapSspPlan[],
+  generated: BootstrapSspPlan[],
   options: ApplyOptions = {},
 ): Promise<ApplyResult> {
   const started = performance.now();
+  const plans = await Promise.all(generated.map(async (plan) => ({ ...plan, systemCharacteristics: await withInformationTypeUuids(plan.systemCharacteristics) })));
   const mode = options.mode ?? 'update';
   const sspRepo = ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan');
   const profileRepo = ArtifactRepository.forType<Profile>('profile');
@@ -317,12 +326,12 @@ export async function applyBootstrapPlans(
     })),
   );
   const groups = await createPlannedGroups(plans.flatMap((p) => (p.groups ? [p.groups] : [])));
-  const generated = new Map(profileOutcomes.map((o) => [o.key, o.ref]));
+  const profileRefs = new Map(profileOutcomes.map((o) => [o.key, o.ref]));
   const assignedIn = new Map(profileOutcomes.map((o) => [o.key, o.assigned]));
 
   const sspOutcomes = await Promise.all(
     plans.map((plan) => {
-      const profile = baselineProfile(plan.baseline, generated);
+      const profile = baselineProfile(plan.baseline, profileRefs);
       if (plan.baseline && !profile) {
         throw new Error(
           `Bootstrap plan "${plan.correlationKey}" names baseline profile "${plan.baseline.kind === 'generated' ? plan.baseline.correlationKey : plan.baseline.profileUuid}", which was not planned.`,

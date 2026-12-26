@@ -45,6 +45,7 @@ Decision IDs: ADR-0002, ADR-0074.
 - What 1,000 controls in three audits ask for: < 1 s (TEST-ACT-02), O(findings + items + requirements).
 
 ## Release 0.56.0 (ADR-0099, ADR-0100, 2026-12-25)
+- One more SSP for information, uuids for information types (ADR-0108, v0.63.0): a whole run in the browser 1.1 s for 99 SSPs and 21 profiles, linear in assets and controls.
 - Grundschutz++ (1,014 controls), 97 assets: finding the parameters 2 ms, writing 98 SSPs and 20 profiles 146 ms; the page "Responsibilities": loading 139 ms,
   duties 30 ms, practices 19 ms, gaps 22 ms (Node with fake IndexedDB, one run). App shell: see `npm run check:size`.
 

@@ -123,6 +123,8 @@ test('suggestions fill the practices, and the result comes as a dialog', async (
   await expect(page.getByTestId('resp-state')).toContainText('Without a role: REA.');
   await page.getByTestId('resp-suggest').click();
   await expect(page.locator('[data-practice="REA"]')).toContainText('Incident response');
+  // As on a slow computer: what a run saved must not count as unsaved while the page reads it again (ADR-0096 §1).
+  await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 6 });
   await page.getByTestId('bootstrap-generate').click();
   await page.getByTestId('bootstrap-rerun-update').click();
   const dialog = page.getByRole('dialog');

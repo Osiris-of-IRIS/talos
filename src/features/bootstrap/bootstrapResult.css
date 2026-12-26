@@ -7,3 +7,21 @@
   background: var(--color-bg-elevated);
   border-top: 1px solid var(--color-border);
 }
+
+/* The controls stand beside the name, and below it once they are shown: the list stays half as long. */
+.category-list {
+  list-style: none;
+  padding-left: 0;
+}
+.category-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 1rem;
+}
+.category-list > li > details[open] {
+  flex-basis: 100%;
+}
+.category-decided {
+  margin-top: 1rem;
+}

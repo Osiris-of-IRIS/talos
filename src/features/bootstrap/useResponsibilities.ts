@@ -86,6 +86,8 @@ export function useResponsibilities(catalogs: StoredArtifact<Catalog>[], profile
       setState((s) => ({ ...s, titles: { ...s.titles, [newRoleId(name, [...own, ...OSCAL_ROLES])]: name } }));
     },
     assign: (result: GenerateResult, overlayTitle: string) => withResponsibilities(result, planResponsibilities(rows, choices, nameOf, state.start), overlayTitle, profiles),
+    /** A run wrote the choices. What is read again after it can come later than the next key (ADR-0096 §1). */
+    saved: () => setState((s) => ({ ...s, start: s.choices })),
     /** The user's own roles are known to all documents from now on. */
     async keepRoles() {
       const used = new Set(Object.values(choices.roles).flat());

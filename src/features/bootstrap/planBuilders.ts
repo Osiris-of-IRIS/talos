@@ -65,6 +65,8 @@ export interface BootstrapSspPlan {
   responsibilities?: ResponsibilityPlan;
   /** Who answers for the asset, as its list says (ADR-0099 §5). */
   owner?: string;
+  /** Information types that got an SSP of their own and leave this one, unless somebody described them here (ADR-0108 §6). */
+  informationTypesElsewhere?: string[];
 }
 
 /** Every distinct control in a catalog (deduped across its literal-id / alt-id index entries). */
@@ -103,9 +105,9 @@ export function buildAssetSystemCharacteristics(
   };
 }
 
-/** Seed `system-characteristics` for the BSI-style "ISMS as a whole" SSP; it holds every
- * information type of the assets in scope (ADR-0056). */
-export function buildIsmsSystemCharacteristics(
+/** Seed `system-characteristics` for a BSI-style SSP that stands for no single asset: the ISMS as a whole, with every
+ * information type of the assets in scope (ADR-0056), or their information (ADR-0108). */
+export function buildOverallSystemCharacteristics(
   systemName: string,
   correlationKey: string,
   informationTypes: readonly string[] = [],

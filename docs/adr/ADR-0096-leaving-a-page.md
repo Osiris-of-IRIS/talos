@@ -33,6 +33,8 @@ A new page starts at its heading. "Back" and "forward" return to the link or but
 - *(engineering)* Pages load their data later, so TALOS waits: until the page is quiet for 0.4 s, at most 5 s, and no longer than until the
   user does something. Within a page (tabs, groups of the ring) the page itself takes care.
 
+**Added 2026-12-26 (v0.63.0, bug):** on a slow computer the bootstrap assistant asked after a run, although the run had saved everything.
+
 ## Consequences
 
 **Positive:** no silent loss; the keyboard goes on where it was.

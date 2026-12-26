@@ -19,7 +19,7 @@ import { buildExportDocument } from '@/models/exportDocument';
 import { loadSchemaValidator } from '@/models/schemaValidator';
 import { SspEditorPage } from '@/features/ssps/SspEditorPage';
 import { applyBootstrapPlans } from '@/features/bootstrap/applyPlans';
-import { buildIsmsSystemCharacteristics, buildControlImplementation } from '@/features/bootstrap/planBuilders';
+import { buildOverallSystemCharacteristics, buildControlImplementation } from '@/features/bootstrap/planBuilders';
 import { ISMS_CORRELATION_KEY } from '@/features/bootstrap/bootstrapProvenance';
 import {
   THIS_SYSTEM_COMPONENT_TYPE,
@@ -128,7 +128,7 @@ describe('SSP editor', () => {
 describe('bootstrap', () => {
   const plan = () => ({
     correlationKey: ISMS_CORRELATION_KEY,
-    systemCharacteristics: buildIsmsSystemCharacteristics('ISMS', ISMS_CORRELATION_KEY),
+    systemCharacteristics: buildOverallSystemCharacteristics('ISMS', ISMS_CORRELATION_KEY),
     controlImplementation: buildControlImplementation('ISMS', [{ id: 'A.1', title: 'x' }]),
   });
 

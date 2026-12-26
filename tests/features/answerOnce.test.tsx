@@ -1,7 +1,6 @@
 /**
  * Pages of "answer once" and of the check after the bootstrap (ADR-0102), and of evidence (ADR-0058 §2a, §2b): the SSP editor offers what
- * component-definitions describe and fills what is selected; "Apply to…" says what it adds; the bootstrap names categories without
- * assets; results show the method used, the tool, and who assesses their own work. Decision IDs: ADR-0001, ADR-0102, ADR-0058, ADR-0040.
+ * component-definitions describe and fills what is selected; "Apply to…" says what it adds; results show the method used, the tool, and who assesses their own work. Decision IDs: ADR-0001, ADR-0102, ADR-0058, ADR-0040.
  * Covers TEST-FILL-02.
  */
 import { act, render, screen, waitFor, within } from '@testing-library/react';
@@ -15,7 +14,6 @@ import { _resetComplianceForTests } from '@/data/complianceCheck';
 import { _resetDbForTests } from '@/data/db';
 import { changePlace } from '@/data/responsiblePlaces';
 import { AssessmentResultsEditorPage } from '@/features/assessmentResults/AssessmentResultsEditorPage';
-import { UncoveredCategories } from '@/features/bootstrap/UncoveredCategories';
 import { ApplyToControl } from '@/features/ssps/ApplyToControl';
 import { withComponentFromDefinition } from '@/features/ssps/componentImport';
 import { SspEditorPage } from '@/features/ssps/SspEditorPage';
@@ -104,14 +102,6 @@ describe('Answer once (TEST-FILL-02)', () => {
     expect(items[0]).toHaveTextContent('adds the component');
     expect(items[1]).toHaveTextContent('links the component');
     expect(within(items[2]!).queryByTestId('apply-to-creates')).not.toBeInTheDocument();
-  });
-
-  it('names categories without assets with their controls', () => {
-    render(<MemoryRouter><UncoveredCategories categories={[{ title: 'Daten', controls: [{ id: 'X', title: 'Löschen', props: [{ name: 'label', value: 'ASST.9' }] }, { id: 'Y', title: 'Sichern' }] }]} /></MemoryRouter>);
-    const list = screen.getByTestId('bootstrap-uncovered');
-    expect(list).toHaveTextContent('Daten');
-    expect(list).toHaveTextContent('ASST.9 Löschen');
-    expect(within(list).getByRole('link')).toHaveAttribute('href', '/assets');
   });
 });
 

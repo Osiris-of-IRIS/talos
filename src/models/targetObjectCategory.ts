@@ -18,6 +18,11 @@ export interface TargetObjectCategory {
   uuid: string;
 }
 
+/** BSI's categories for what NIST has as information types of a system (ADR-0108 §5): "Informationen", and "Daten" within it. */
+export const INFORMATION_CATEGORY = '5a5eceda-172c-4500-a19d-956dbb5de4a4';
+export const DATA_CATEGORY = '69d48234-d4c2-463d-9b76-c3a1580edd85';
+export const isInformationCategory = (uuid: string): boolean => uuid === INFORMATION_CATEGORY || uuid === DATA_CATEGORY;
+
 /** Parse the BSI `target_object_categories.csv` namespace file. */
 export function parseTargetObjectCategoriesCsv(text: string): TargetObjectCategory[] {
   return parseCsv(text).map((row, i) => {

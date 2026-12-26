@@ -12,8 +12,8 @@ Effort: S / M / L
 
 ### Feedback of users
 Six items of 2026-12-25, plan approved the same day. **Done** (ADR-0106, ADR-0107, v0.62.0): result of the bootstrap as a dialog, tabs and search for assets, actions at
-the top right, tree of the SSP groups, "Connect" first, suggested roles. No suggestions for NIST (PO, 2026-12-26). Next (PO): v0.63.0 "Record why
-a category does not apply", then I2.
+the top right, tree of the SSP groups, "Connect" first, suggested roles. No suggestions for NIST (PO, 2026-12-26). **Categories that do not
+apply, and information as a target object: done** (ADR-0108, v0.63.0). Next (PO): I2.
 
 **Bugs of earlier releases** (found by the code review of v0.62.0; accepted 2026-12-26, PO): all five fixed in v0.62.1 (ADR-0058 §2a, ADR-0103, ADR-0104).
 
@@ -24,7 +24,7 @@ a category does not apply", then I2.
 ### New ideas
 From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the PO's approval before it starts.
 
-**Order:** I3 step 1 (done, v0.59.0) → I4 (done, v0.60.0) → I6 (built, v0.61.0) → feedback of users (done, v0.62.0) → bugs (built, v0.62.1) → why a category does not apply (v0.63.0) → I2 → I3 step 2 with C2 → I1 → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit. The weekly drift check is worth doing early.
+**Order:** I3 step 1 (done, v0.59.0) → I4 (done, v0.60.0) → I6 (built, v0.61.0) → feedback of users (done, v0.62.0) → bugs (built, v0.62.1) → why a category does not apply (built, v0.63.0) → I2 → I3 step 2 with C2 → I1 → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit.
 
 **Decided** (PO, 2026-12-25): TALOS may hold API keys, only in memory and with a warning that shared documents go to the provider (I1; amends ADR-0092). The management is the role
 `authorizing-official`, shown as "Institutionsleitung" (I3). Each organization runs its own database; TALOS without a server stays as it is (I5).
@@ -69,7 +69,6 @@ Focus: automate the management process; one solution for all three frameworks.
 
 **Follow-ups from v0.57.0 and v0.58.0** (ADR-0101, ADR-0102; accepted 2026-12-25, PO):
 
-- [ ] **Record why a category does not apply (S–M).** The bootstrap names categories without an asset again on every run (ADR-0102 §3).
 - [ ] **Show when a component-definition changed after it was taken over (M).** The SSP keeps the old text without a hint (ADR-0102 §1).
 - [ ] **Merge duplicate actions from older POA&Ms (S).** Today they are only shown (ADR-0101 §1).
 - [ ] **Notify before an accepted risk ends (S).** Today only after it has ended (ADR-0090, ADR-0101 §5).
@@ -118,8 +117,7 @@ first, then a new approval (Claude Code and Codex through a local companion, Oll
   (1) Decide whether 250 KB and 400 KB per image still fit: v0.30.0 needs 135 KB. (2) Look for more to trim: the logo (135 KB PNG shown at 140 px),
   the bundled BSI library index and `fflate` in the shell, and the validators (11–29 KB each).
 - [ ] **Library cache freshness (S).** Re-check cached library files against BSI on adopt with a conditional GET (ETag). PO-approved, ADR-0039.
-- [ ] **Weekly drift check (S).** A scheduled GitHub Actions job runs `npm run check:library -- --json`. It only reports and never blocks a deploy. PO-approved, ADR-0039.
-  Run `tools/gen-library-index.mjs` in its GitHub API mode once with a token as well; only `--clone` is verified.
+- [ ] **Try `tools/gen-library-index.mjs` in its GitHub API mode (S).** Once, with a token; only `--clone` is verified. The weekly drift check is done (v0.63.0, `library-drift.yml`).
 - [ ] **Unknown-category warning in the Profile Assistant picker (S).** Today only the bootstrap warns.
 - [ ] **Low priority (S).** Detail pages show "exports as 1.2.3" next to an older stored `oscal-version`.
 - [ ] **Follow-ups from #5 (ADR-0043):**

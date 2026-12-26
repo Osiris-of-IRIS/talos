@@ -14,6 +14,8 @@
 import type { AppMessage } from '@/models/appMessage';
 import { parseCommaList } from '@/data/commaList';
 import type { Asset } from '@/models/asset';
+import { nameUuid } from '@/models/nameUuid';
+import type { SystemCharacteristics } from '@/models/ssp';
 
 export type InformationTypeSource = 'own' | 'location' | 'default' | 'none';
 
@@ -75,6 +77,23 @@ export function resolveInformationTypes(
     if (types.length === 0) missing.push(a.assetId);
   }
   return { byAssetId, sourceByAssetId, missing };
+}
+
+const sameName = (name: string) => name.normalize('NFC').trim().toLowerCase();
+
+/**
+ * Splits information types into those of the shared SSP and those that have an asset of their own (ADR-0108 §6): one with the name of the
+ * asset, or that the asset itself lists.
+ */
+export function withoutOwnAssets(types: readonly string[], dataAssets: readonly Asset[]): { shared: string[]; elsewhere: string[] } {
+  const own = new Set(dataAssets.flatMap((a) => [a.name, ...parseInformationTypes(a.informationTypes)]).map(sameName));
+  return { shared: types.filter((name) => !own.has(sameName(name))), elsewhere: types.filter((name) => own.has(sameName(name))) };
+}
+
+/** Gives every information type the uuid of its name: the same one in every SSP, as OSCAL asks for (ADR-0108 §7). */
+export async function withInformationTypeUuids(sc: SystemCharacteristics): Promise<SystemCharacteristics> {
+  const informationTypes = await Promise.all(sc.systemInformation.informationTypes.map(async (type) => ({ uuid: await nameUuid(`talos-information-type:${type.title}`), ...type })));
+  return { ...sc, systemInformation: { ...sc.systemInformation, informationTypes } };
 }
 
 /** The bootstrap warning for assets left without information types, or none. */

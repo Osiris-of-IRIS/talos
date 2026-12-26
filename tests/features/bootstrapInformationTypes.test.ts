@@ -15,7 +15,7 @@ import {
   resolveInformationTypes,
   unionInformationTypes,
 } from '@/features/bootstrap/informationTypes';
-import { buildAssetSystemCharacteristics, buildIsmsSystemCharacteristics } from '@/features/bootstrap/planBuilders';
+import { buildAssetSystemCharacteristics, buildOverallSystemCharacteristics } from '@/features/bootstrap/planBuilders';
 import { generateBsi } from '@/features/bootstrap/generateBsi';
 import { generateNist } from '@/features/bootstrap/generateNist';
 import { generateSingleSystem } from '@/features/bootstrap/generateSingleSystem';
@@ -70,7 +70,7 @@ describe('information types (TEST-BOOTSTRAP-12)', () => {
     const sc = buildAssetSystemCharacteristics(asset('S2', 'Personaldaten, Finanzdaten'), 'k', ['Personaldaten', 'Finanzdaten']);
     expect(sc.systemInformation.informationTypes.map((t) => t.title)).toEqual(['Personaldaten', 'Finanzdaten']);
     expect(unionInformationTypes([['b', 'a'], ['a', 'c']])).toEqual(['a', 'b', 'c']);
-    const isms = buildIsmsSystemCharacteristics('ISMS', ISMS_CORRELATION_KEY, ['a', 'b']);
+    const isms = buildOverallSystemCharacteristics('ISMS', ISMS_CORRELATION_KEY, ['a', 'b']);
     expect(isms.systemInformation.informationTypes.map((t) => t.title)).toEqual(['a', 'b']);
   });
 
