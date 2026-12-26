@@ -20,6 +20,14 @@ export const MESSAGE_CODES = [
   'people-file-invalid',
   'answer-file-invalid',
   'answer-file-newer',
+  // Excel files
+  'excel-file-invalid',
+  'excel-file-too-large',
+  'excel-not-ours',
+  'excel-newer',
+  'excel-columns',
+  'excel-too-many',
+  'excel-other-workspace',
   // Results of a tool
   'result-date',
   // Actions

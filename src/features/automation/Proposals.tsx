@@ -1,5 +1,5 @@
 // What programs proposed, by call, and the user's decision (ADR-0092). A change of an SSP is accepted one by one; only the results of a
-// tool all at once. What a program wrote is plain text here: no markup, no links. Decision IDs: ADR-0092, ADR-0104, ADR-0079.
+// tool, and what a person filled in, all at once. What a program wrote is plain text here: no markup, no links. Decision IDs: ADR-0092, ADR-0104, ADR-0079, ADR-0109.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMethodLabel } from '@/features/shared/assessment/useMethodLabel';
@@ -53,7 +53,19 @@ function Change({ p }: { p: Proposal }) {
           {p.before.description && <del>{p.before.description}</del>} <ins>{p.after.description}</ins>
         </div>
       )}
+      {p.after.remarks !== p.before.remarks && (
+        <div className="automation-text">
+          <small>{t('bc_status_remarks_label')}:</small> {p.before.remarks && <del>{p.before.remarks}</del>} <ins>{p.after.remarks}</ins>
+        </div>
+      )}
       <small>{p.component.title}</small>
+      {p.conflict && (
+        <div role="note" data-testid="automation-conflict">
+          <small>
+            <Icon name="warning" /> {t('excel_conflict')}
+          </small>
+        </div>
+      )}
     </>
   );
 }
@@ -62,7 +74,10 @@ function Call({ proposals }: { proposals: Proposal[] }) {
   const { t, language } = useI18n();
   const [busy, setBusy] = useState(false);
   const [first] = proposals as [Proposal];
-  const open = proposals.filter((p) => p.state === 'open').map((p) => p.id);
+  const waiting = proposals.filter((p) => p.state === 'open');
+  const open = waiting.map((p) => p.id);
+  // Those of a tool, and of a file somebody filled in unless TALOS has another text by now; what a program wants to change is looked at one by one.
+  const together = waiting.filter((p) => p.kind === 'result' || (p.kind === 'implementation' && p.fromFile && !p.conflict)).map((p) => p.id);
   const decide = async (action: (ids: readonly string[]) => Promise<void>, ids: readonly string[]) => {
     setBusy(true);
     await action(ids);
@@ -82,9 +97,9 @@ function Call({ proposals }: { proposals: Proposal[] }) {
       </p>
       {open.length > 1 && (
         <p className="button-row">
-          {first.kind === 'result' && (
-            <button type="button" disabled={busy} data-testid="automation-accept-all" onClick={() => void decide(accept, open)}>
-              <Icon name="confirm" /> {t('auto_accept_all', { count: open.length })}
+          {together.length > 0 && (
+            <button type="button" disabled={busy} data-testid="automation-accept-all" onClick={() => void decide(accept, together)}>
+              <Icon name="confirm" /> {t(together.length < open.length ? 'auto_accept_rest' : 'auto_accept_all', { count: together.length })}
             </button>
           )}
           <button type="button" disabled={busy} data-testid="automation-reject-all" onClick={() => void decide(reject, open)}>

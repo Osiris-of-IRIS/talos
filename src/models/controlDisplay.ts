@@ -147,3 +147,9 @@ export function getStatementSegments(
 ): Segment[] {
   return truncateSegments(toSegments(getStatementProse(control), control.params, setParameters), max);
 }
+
+/** The whole statement as plain text, with the values of its parameters. */
+export const statementText = (control: Control, setParameters?: Parameters<typeof toSegments>[2]): string =>
+  toSegments(getStatementProse(control), control.params, setParameters)
+    .map((s) => s.text)
+    .join('');

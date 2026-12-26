@@ -12,7 +12,7 @@ import { IMPACTS, LIKELIHOODS, TREATMENTS, riskLevel, type Impact, type Likeliho
 import { Field } from '@/shared/form/Field';
 import { useI18n } from '@/shared/i18n';
 import { DialogButtons } from '@/features/shared/DialogButtons';
-import { PersonField } from './PersonField';
+import { PersonField } from '@/features/shared/PersonField';
 import { useOnlyPersonWith, usePartyOf } from './usePartyOf';
 
 export interface RiskChange {

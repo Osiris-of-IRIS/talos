@@ -378,6 +378,8 @@ flowchart LR
   (focus between pages).
 - **Keeping the workspace (ADR-0094):** `src/data/persistence.ts`, asked from `main.tsx` after the first render; shown by `KeepData.tsx`.
 - **FAQ (ADR-0093):** `src/features/faq/`: `entries.ts` (categories, order, links), texts in `src/locales/faq.{de,en}.json`, loaded with the page.
+- **Excel round trip (ADR-0109):** `src/data/xlsxWrite.ts`, `xlsxRead.ts` (files, nothing about SSPs) → `src/features/ssps/excel/`: `rows.ts` (an SSP as rows), `save.ts`, `load.ts` (compares file, saved
+  state and TALOS; makes proposals), pages. Accepted by `src/features/automation/accept.ts`, one version per file and SSP.
 - **Responsibilities (ADR-0099, ADR-0100):** `src/models/responsible.ts` (lists and metadata together), `src/data/responsiblePlaces.ts` (every place of a document),
   `src/models/peopleParams.ts` (parameters that name people) → `src/features/bootstrap/responsibilities.ts` (plan) → `assignResponsibilities.ts` (writes).
   Overview: `src/data/responsibilityOverview.ts`. People: `src/data/peopleStore.ts` (row `people` in `settings`); files and answers:

@@ -55,7 +55,8 @@ export function serializeArtifact(record: StoredArtifact): string {
   return JSON.stringify(buildExportDocument(record.type, record.artifact), null, 2);
 }
 
-function slugify(title: string): string {
+/** A title as a part of a file name. */
+export function slugify(title: string): string {
   return (
     title
       .toLowerCase()

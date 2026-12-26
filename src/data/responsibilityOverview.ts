@@ -4,7 +4,7 @@
  * linear in requirements and places. Decision IDs: ADR-0099, ADR-0100, ADR-0098.
  */
 import type { Control } from '@/models/control';
-import { getControlLabel, getStatementProse, toSegments } from '@/models/controlDisplay';
+import { getControlLabel, statementText } from '@/models/controlDisplay';
 import { getImplementationStatus, type ControlStatus } from '@/models/implementationStatus';
 import type { OscalArtifact, OscalArtifactType, Party } from '@/models/oscalBase';
 import type { Directory, Person } from '@/models/people';
@@ -104,7 +104,7 @@ function describeSsp(ssp: SystemSecurityPlan, requirements: SspRequirements): De
       controlId: r.controlId,
       practice: practiceKey(label),
       status: requirements.statusOf(r),
-      ...(control ? { requires: toSegments(getStatementProse(control), control.params, r.setParameters).map((s) => s.text).join(''), leads: subject.kind === 'requirement' && leadsPractice(control) } : {}),
+      ...(control ? { requires: statementText(control, r.setParameters), leads: subject.kind === 'requirement' && leadsPractice(control) } : {}),
       ...(implementation ? { implementation } : {}),
     };
   };

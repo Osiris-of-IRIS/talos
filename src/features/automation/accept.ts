@@ -1,12 +1,12 @@
 // Writes what the user accepted (ADR-0092), and into the document's history where it came from. Refuses when the document is no longer
-// as it was when the change was proposed. Texts in documents are not translated. Decision IDs: ADR-0092, ADR-0040, ADR-0072.
+// as it was when the change was proposed. Texts in documents are not translated. Decision IDs: ADR-0092, ADR-0040, ADR-0072, ADR-0109.
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { createAssessmentResults, withResultRow } from '@/data/assessmentResultsGeneration';
 import { gateRecord } from '@/data/complianceCheck';
 import { loadUserSettings } from '@/data/userSettingsStore';
 import type { AssessmentPlan } from '@/models/assessmentPlan';
 import type { AssessmentResults } from '@/models/assessmentResults';
-import { setImplementationStatus, type ImplementationStatus } from '@/models/implementationStatus';
+import { getImplementationStatusRemarks, setImplementationStatus, setImplementationStatusRemarks, type ImplementationStatus } from '@/models/implementationStatus';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
 import { withRevision } from '@/models/revision';
 import type { SystemSecurityPlan } from '@/models/ssp';
@@ -26,16 +26,16 @@ const poams = () => ArtifactRepository.forType<PlanOfActionAndMilestones>('planO
 
 const origin = ({ source, reason }: Proposal) => `proposed by ${source}${reason ? `: ${reason}` : ''}`;
 
-/** false: the document is no longer as it was. */
-async function applyImplementation(p: ImplementationProposal): Promise<boolean> {
-  const next = structuredClone((await ssps().get(p.document.uuid))?.artifact);
-  const requirement = next?.controlImplementation.implementedRequirements.find((r) => r.controlId === p.control.id);
+/** What was changed in `next`; undefined: it is no longer as it was. */
+function implement(next: SystemSecurityPlan, p: ImplementationProposal): string[] | undefined {
+  const requirement = next.controlImplementation.implementedRequirements.find((r) => (p.requirementUuid ? r.uuid === p.requirementUuid : r.controlId === p.control.id));
   // A person may describe what has no description yet (ADR-0100 §3); a program only changes one.
-  if (requirement && !requirement.byComponents?.length && !p.before.status && !p.before.description && next!.systemImplementation.components.some((c) => c.uuid === p.component.uuid)) {
+  if (requirement && !requirement.byComponents?.length && !p.before.status && !p.before.description && next.systemImplementation.components.some((c) => c.uuid === p.component.uuid)) {
     requirement.byComponents = [{ uuid: globalThis.crypto.randomUUID(), componentUuid: p.component.uuid, description: '' }];
   }
   const by = requirement?.byComponents?.find((b) => b.componentUuid === p.component.uuid);
-  if (!next || !by || by.description !== p.before.description || by.implementationStatus?.state !== p.before.status) return false;
+  if (!by || by.description !== p.before.description || by.implementationStatus?.state !== p.before.status) return undefined;
+  if (p.before.remarks !== undefined && (getImplementationStatusRemarks(by) ?? '') !== p.before.remarks) return undefined;
   const changes: string[] = [];
   if (p.after.status !== p.before.status) {
     Object.assign(by, setImplementationStatus(by, p.after.status as ImplementationStatus));
@@ -45,8 +45,31 @@ async function applyImplementation(p: ImplementationProposal): Promise<boolean> 
     by.description = p.after.description;
     changes.push('new description');
   }
-  await ssps().update(p.document.uuid, next, undefined, `Change ${origin(p)}\n\n${p.control.label} (${p.component.title}): ${changes.join(', ')}`);
-  return true;
+  if (p.after.remarks !== p.before.remarks) {
+    Object.assign(by, setImplementationStatusRemarks(by, p.after.remarks ?? ''));
+    changes.push('new reason');
+  }
+  return changes;
+}
+
+/** Longer lists make the history of the document hard to read. */
+const NAMED_IN_HISTORY = 50;
+
+/** Those of one file are one new version (ADR-0109 §6). Returns the ids of those that still fit. */
+async function applyImplementations(all: ImplementationProposal[]): Promise<Set<string>> {
+  const [first] = all as [ImplementationProposal];
+  const next = structuredClone((await ssps().get(first.document.uuid))?.artifact);
+  const done = new Set<string>();
+  const lines: string[] = [];
+  for (const p of next ? all : []) {
+    const changes = implement(next!, p);
+    if (!changes) continue;
+    done.add(p.id);
+    lines.push(`${p.control.label} (${p.component.title}): ${changes.join(', ')}`);
+  }
+  if (lines.length > NAMED_IN_HISTORY) lines.splice(NAMED_IN_HISTORY, Infinity, `and ${lines.length - NAMED_IN_HISTORY} more`);
+  if (done.size > 0) await ssps().update(first.document.uuid, next!, undefined, `Change ${origin(first)}\n\n${lines.join('\n')}`);
+  return done;
 }
 
 /** Who is responsible, as the person answered (ADR-0100 §3). */
@@ -119,10 +142,11 @@ async function applyPoam(p: DocumentProposal): Promise<boolean> {
   return true;
 }
 
-function apply(group: Proposal[]): Promise<boolean> {
+/** true or false for all of them, or the ids of those that were applied. */
+function apply(group: Proposal[]): Promise<boolean | Set<string>> {
   const [first] = group as [Proposal];
   if (first.kind === 'result') return applyResults(group as ResultProposal[]);
-  if (first.kind === 'implementation') return applyImplementation(first);
+  if (first.kind === 'implementation') return applyImplementations(group as ImplementationProposal[]);
   if (first.kind === 'responsibility') return applyResponsibility(first);
   return first.type === 'assessmentPlan' ? applyPlan(first) : applyPoam(first);
 }
@@ -134,7 +158,7 @@ export function accept(ids: readonly string[]): Promise<void> {
   queue = queue.then(async () => {
     const groups = new Map<string, Proposal[]>();
     for (const p of await claim(ids)) {
-      const key = p.kind === 'result' ? p.run : p.id;
+      const key = p.kind === 'result' || (p.kind === 'implementation' && p.fromFile) ? p.run : p.id;
       groups.set(key, [...(groups.get(key) ?? []), p]);
     }
     for (const group of groups.values()) {
@@ -142,7 +166,12 @@ export function accept(ids: readonly string[]): Promise<void> {
         logger.error('Proposal could not be applied', ['ADR-0092'], { component: 'automation', kind: group[0]!.kind, error: String(error) });
         return null;
       });
-      await settle(group.map((p) => p.id), applied === null ? 'failed' : applied ? 'accepted' : 'outdated');
+      const ids = group.map((p) => p.id);
+      if (applied instanceof Set) {
+        const outdated = ids.filter((id) => !applied.has(id));
+        if (applied.size > 0) await settle([...applied], 'accepted');
+        if (outdated.length > 0) await settle(outdated, 'outdated');
+      } else await settle(ids, applied === null ? 'failed' : applied ? 'accepted' : 'outdated');
     }
   });
   return queue;

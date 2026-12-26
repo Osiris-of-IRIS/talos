@@ -13,7 +13,7 @@ Effort: S / M / L
 ### Feedback of users
 Six items of 2026-12-25, plan approved the same day. **Done** (ADR-0106, ADR-0107, v0.62.0): result of the bootstrap as a dialog, tabs and search for assets, actions at
 the top right, tree of the SSP groups, "Connect" first, suggested roles. No suggestions for NIST (PO, 2026-12-26). **Categories that do not
-apply, and information as a target object: done** (ADR-0108, v0.63.0). Next (PO): I2.
+apply, and information as a target object: done** (ADR-0108, v0.63.0).
 
 **Bugs of earlier releases** (found by the code review of v0.62.0; accepted 2026-12-26, PO): all five fixed in v0.62.1 (ADR-0058 §2a, ADR-0103, ADR-0104).
 
@@ -24,7 +24,7 @@ apply, and information as a target object: done** (ADR-0108, v0.63.0). Next (PO)
 ### New ideas
 From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the PO's approval before it starts.
 
-**Order:** I3 step 1 (done, v0.59.0) → I4 (done, v0.60.0) → I6 (built, v0.61.0) → feedback of users (done, v0.62.0) → bugs (built, v0.62.1) → why a category does not apply (built, v0.63.0) → I2 → I3 step 2 with C2 → I1 → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit.
+**Order:** I3 step 1 (done, v0.59.0) → I4 (done, v0.60.0) → I6 (built, v0.61.0) → feedback of users (done, v0.62.0) → bugs (built, v0.62.1) → why a category does not apply (done, v0.63.0) → I2 (built, v0.64.0) → I3 step 2 with C2 → I1 → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit.
 
 **Decided** (PO, 2026-12-25): TALOS may hold API keys, only in memory and with a warning that shared documents go to the provider (I1; amends ADR-0092). The management is the role
 `authorizing-official`, shown as "Institutionsleitung" (I3). Each organization runs its own database; TALOS without a server stays as it is (I5).
@@ -41,10 +41,8 @@ From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the 
   | ChatGPT subscription | Chat in Codex (companion) | Codex not tried yet. "Sign in with ChatGPT" is said to be open to local and open-source apps, hosted ones have to apply: check at OpenAI |
 
   Only a program on the computer (companion with Claude Code or Codex) can check how a system is really set up; a chat in the page knows only the documents, and should say so.
-- [ ] **I2. Excel round trip for implementations (M–L).** The security officer saves a simple list (control, what is required, status, description, note) for an admin or a department and
-  loads it back; changes become proposals. A second format of the exchange of ADR-0100, also for people who are not in the list. Locked columns, choice list for the status, hidden ids; refuse
-  what does not fit, show what changed in TALOS meanwhile. Files are untrusted: limits on size and unpacking, formulas never run or written. Needs a library: check `write-excel-file` and
-  `read-excel-file` (MIT, maintained, use `fflate` like TALOS) first; `xlsx` and `exceljs` on npm are not maintained.
+- [~] **I2. Excel round trip for implementations (M–L).** **Built** (ADR-0109, v0.64.0). TEST-XLSX-01, TEST-EXCEL-01/02, TEST-EXCEL-E2E-01. In review by the PO.
+  - [ ] **Try it in Excel (S).** Checked with LibreOffice only; no Excel was available here.
 - [~] **I3. Risk management by BSI 300-1 annex 3 (L).** The table of the 35 criteria is in ADR-0103. Contains the former C1.
   - [x] **Step 1 (M): unmet SOLLTE and the approval of the management.** **Done** (ADR-0103, v0.59.0). TEST-RISK-01–03, TEST-RISK-E2E-01.
   - [ ] **Step 2 (L, with C2): the register.** Risks of processes and assets: protection goals, priority, own scales, risk appetite and acceptance criteria (7, 8, 13–15, 21, 22), high
