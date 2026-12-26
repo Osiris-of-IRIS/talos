@@ -16,7 +16,7 @@ BSI asks for each practice who does its tasks. In the example 10 of 15 practices
 2. **Own roles first (PO):** a role of the user whose title fits ("IT-Betrieb" for KONF, "Einkaufsleitung" for BES), else the role of OSCAL that means the task. *(engineering)* Where
    neither exists (OSCAL has no role for personnel, buildings, purchasing or development), nothing is suggested. The table is `src/models/roleSuggestions.ts`.
 3. **Example (PO):** all practices have a role but two. REA is a gap on purpose; DLS applies to services, and no SSP of the example is one.
-4. **BSI only** *(engineering)*: NIST's families have no suggestions yet.
+4. **BSI only (PO, 2026-12-26):** NIST's families get no suggestions.
 
 ## Consequences
 
