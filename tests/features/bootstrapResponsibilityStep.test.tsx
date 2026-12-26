@@ -1,6 +1,6 @@
 /**
  * The step "Who is responsible?" of the bootstrap assistant (ADR-0099 §2–§3): optional, by practice, prefilled from earlier runs.
- * Decision IDs: ADR-0001, ADR-0099. Covers TEST-RESP-05.
+ * Decision IDs: ADR-0001, ADR-0099, ADR-0106, ADR-0107. Covers TEST-RESP-05.
  */
 import { beforeEach, expect, it, vi } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
@@ -10,7 +10,7 @@ import { MemoryRouter } from 'react-router-dom';
 import bsi from '../data/bsi/grundschutz-plusplus-people-excerpt.json';
 import { _resetDbForTests } from '@/data/db';
 import { ArtifactRepository } from '@/data/artifactRepository';
-import { loadPeople } from '@/data/peopleStore';
+import { changePeople, loadPeople } from '@/data/peopleStore';
 import { parseOscalDocument } from '@/models/envelope';
 import type { Catalog } from '@/models/catalog';
 import type { Profile } from '@/models/profile';
@@ -89,4 +89,42 @@ it('changes nothing when nobody opens it', async () => {
   expect(await values()).toEqual([]);
   const ssps = await ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').getAll();
   expect(JSON.stringify(ssps)).not.toContain('responsibleRoles');
+});
+
+it('says who is missing while it is closed, and fills it with suggestions on a click only (ADR-0107)', async () => {
+  const user = userEvent.setup();
+  await changePeople(() => ({ roles: [{ id: 'it', title: 'IT-Betrieb' }, { id: 'buying', title: 'Einkaufsleitung' }], people: [] }));
+  await open(user);
+  await waitFor(() => expect(screen.getByTestId('resp-suggest')).toHaveTextContent('(13)'));
+  expect(screen.getByTestId('resp-state')).toHaveTextContent('0 of 15 practices have a role. Without a role: GC, ASST,');
+  await user.selectOptions(within(lead('KONF')).getByRole('combobox'), 'Help desk');
+  expect(screen.getByTestId('resp-state')).toHaveTextContent('1 of 15');
+  await user.click(screen.getByTestId('resp-open'));
+  expect(screen.getByTestId('resp-table').closest('details')).not.toHaveAttribute('open');
+
+  await user.click(screen.getByTestId('resp-suggest'));
+  // Open again, to be checked; what was chosen stays.
+  expect(screen.getByTestId('resp-table').closest('details')).toHaveAttribute('open');
+  expect(screen.getByTestId('resp-suggested')).toHaveTextContent('Check whether they fit');
+  expect(lead('KONF')).toHaveTextContent('Help desk');
+  expect(lead('KONF')).not.toHaveTextContent(/IT-Betrieb\s*—/);
+  expect(within(lead('BER')).getByRole('button', { name: 'Remove IT-Betrieb from Berechtigung' })).toBeInTheDocument();
+  expect(within(lead('BES')).getByRole('button', { name: /^Remove Einkaufsleitung/ })).toBeInTheDocument();
+  // The officer is asked for beside the practice.
+  expect(within(row('GC')).getAllByTestId('resp-roles').slice(0, 2).every((r) => r.textContent!.includes('Information security officer'))).toBe(true);
+  // For these there is neither a role of the user nor one of OSCAL.
+  expect(screen.getByTestId('resp-state')).toHaveTextContent('12 of 15 practices have a role. Without a role: PERS, GEB, DEV.');
+  expect(screen.queryByTestId('resp-suggest')).not.toBeInTheDocument();
+});
+
+it('the result can be closed and shown again (ADR-0106)', async () => {
+  const user = userEvent.setup();
+  await open(user);
+  await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
+  expect(screen.queryByTestId('bootstrap-result-open')).not.toBeInTheDocument();
+  await user.click(screen.getByTestId('bootstrap-generate'));
+  await user.click(await screen.findByTestId('bootstrap-result-close'));
+  expect(screen.queryByTestId('bootstrap-result')).not.toBeInTheDocument();
+  await user.click(screen.getByTestId('bootstrap-result-open'));
+  expect(screen.getByTestId('bootstrap-result')).toBeVisible();
 });

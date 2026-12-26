@@ -19,7 +19,7 @@ export function AutomationStatus() {
   if (!connected && open === 0) return null;
   const label = [connected && t('auto_connected'), t('auto_open_proposals', { count: open })].filter(Boolean).join(' · ');
   return (
-    <Link to="/settings?tab=automation" className="theme-toggle automation-status" data-connected={connected} data-testid="automation-status" aria-label={label} title={label}>
+    <Link to="/settings?tab=automation&section=proposals" className="theme-toggle automation-status" data-connected={connected} data-testid="automation-status" aria-label={label} title={label}>
       <Icon name="automation" /> {open > 0 && open}
     </Link>
   );

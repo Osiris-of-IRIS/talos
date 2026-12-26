@@ -334,7 +334,9 @@ flowchart LR
   Modify; component-definition: Imports · Components · Capabilities (edited, ADR-0089); SSP: Import profile · System
   characteristics · System implementation · Control implementation). Opens on Metadata; `?tab=<id>`
   deep-links; panels mount on first open and stay mounted. Profile Groups/Modify edit `merge` and
-  `modify` through the pure helpers in `src/models/profileTailoring.ts`; all of OSCAL's alters `[ADR-0089]`.
+  `modify` through the pure helpers in `src/models/profileTailoring.ts`; all of OSCAL's alters `[ADR-0089]`. Title and actions: `<ArtifactHeader>` `[ADR-0106]`.
+- **Lists of the user's own data** `[ADR-0106]`: Assets (`AssetsTab.tsx`, `LoadTab.tsx`; pure filter `src/models/assetFilter.ts`, state in the address) and SSP groups
+  (pure tree `src/data/sspGroupTree.ts`: an SSP stands in its innermost group). Suggested roles of the bootstrap: `src/models/roleSuggestions.ts` `[ADR-0107]`.
 - **Cross-artifact references** `[ADR-0067]`: found by `src/data/referenceResolution.ts` (§ above). Open ones offer
   `<ResolveReferenceButton>` (adopt / choose / pick / upload / URL, with `exclude`/`admit` guards for cycles and the
   compliance gate; `src/features/shared/references/`), which binds the choice into the back-matter resource

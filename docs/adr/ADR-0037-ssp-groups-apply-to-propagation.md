@@ -1,6 +1,7 @@
 # ADR-0037: SSP Groups & "Apply to..." Change Propagation
 
 - **Status:** Approved — §5a added 2026-12-24
+  — amended by ADR-0106 (page of the groups: a closed tree with search)
   — amended 2026-12-07: the `groups` prop carries the TALOS `ns`; Apply-to copies the native status with its remarks (ADR-0044)
   — amended by ADR-0087 (groups made by the bootstrap assistant) and ADR-0102 (§5: creates missing links after the preview)
 - **Date:** 2026-07-13

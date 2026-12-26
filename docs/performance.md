@@ -26,6 +26,9 @@ Decision IDs: ADR-0002, ADR-0074.
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
 
+## Release 0.62.0 (ADR-0106, ADR-0107, 2026-12-25)
+- Assets: 25 rows are drawn, not all; search and filters O(assets × words). SSP groups: O(groups + memberships), only open groups are drawn. App shell 190.8 KB gzip.
+
 ## Release 0.61.0 (ADR-0105, 2026-12-25)
 - Looking for local models: four requests at once, each given up after 3 s.
 

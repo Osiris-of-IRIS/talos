@@ -1,5 +1,5 @@
 // Common read page of an OSCAL artifact (ADR-0047 §1): shared header + <ArtifactTabs> with the
-// read-only Metadata and Back-Matter views. Decision IDs: ADR-0047, ADR-0040, ADR-0043, ADR-0045, ADR-0046, ADR-0061, ADR-0064, ADR-0066, ADR-0078.
+// read-only Metadata and Back-Matter views. Decision IDs: ADR-0047, ADR-0040, ADR-0043, ADR-0045, ADR-0046, ADR-0061, ADR-0064, ADR-0066, ADR-0078, ADR-0106.
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { MarkupView } from '@/shared/MarkupView';
@@ -17,8 +17,8 @@ import type { OscalArtifact, OscalArtifactType } from '@/models/oscalBase';
 import type { TabItem } from '@/shared/Tabs';
 import { FindingsPanel } from '@/features/shared/bsiRules/FindingsPanel';
 import { OpenReferences } from '@/features/shared/references/OpenReferences';
-import { Icon } from '@/shared/icon/Icon';
 import { DOCUMENT_ICON } from '../documentPath';
+import { ArtifactHeader, HeaderAction, type MenuEntry } from './ArtifactHeader';
 import { ArtifactTabs } from './ArtifactTabs';
 import { MetadataView } from './MetadataView';
 import { BackMatterView } from './BackMatterView';
@@ -45,8 +45,10 @@ interface Props<T extends OscalArtifact> {
   /** Omit for read-only types (catalogs, mappings) and library records. */
   editPath?: string;
   editTestId?: string;
-  /** Extra header actions (e.g. the catalog's viewer hand-off). */
+  /** The main action of the type: a `HeaderAction`. */
   actions?: ReactNode;
+  /** Its other actions, behind "⋯" (ADR-0106). */
+  menu?: readonly MenuEntry[];
   /** How the document stands, above warnings and tabs (ADR-0078). */
   summary?: ReactNode;
   /** Warnings shown above the tabs (e.g. unresolved references). */
@@ -64,6 +66,7 @@ export function ArtifactPage<T extends OscalArtifact>({
   editPath,
   editTestId,
   actions,
+  menu,
   summary,
   banner,
   tabs,
@@ -80,32 +83,19 @@ export function ArtifactPage<T extends OscalArtifact>({
   const editable = !!editPath && record.origin !== 'library';
 
   return (
-    <main data-testid={testId}>
+    <main className="document-page" data-testid={testId}>
       <p>
         <Link to={listPath}>← {listLabel}</Link>
       </p>
-      <h1>
-        <Icon name={DOCUMENT_ICON[type]} /> <MarkupView value={md.title} label={t('md_title_label')} />
-      </h1>
-      <DocumentIdentity artifact={artifact} origin={record.origin} />
-      <p className="artifact-actions">
-        {editable && (
-          <>
-            <Link to={editPath} data-testid={editTestId ?? 'artifact-edit'}>
-              <Icon name="edit" /> {t('common_edit')}
-            </Link>{' '}
-          </>
-        )}
-        <button
-          type="button"
-          data-testid="download-artifact"
-          onClick={() => void requestDownload(record)}
-        >
-          <Icon name="download" /> {t('common_download')}
-        </button>{' '}
+      <ArtifactHeader icon={DOCUMENT_ICON[type]} title={<MarkupView value={md.title} label={t('md_title_label')} />} menu={menu}>
+        {editable && <HeaderAction icon="edit" label={t('common_edit')} to={editPath} testId={editTestId ?? 'artifact-edit'} />}
+        <HeaderAction icon="download" label={t('common_download')} short={t('artifact_download_short')} onClick={() => void requestDownload(record)} testId="download-artifact" />
         {actions}
+      </ArtifactHeader>
+      <div className="artifact-facts">
+        <DocumentIdentity artifact={artifact} origin={record.origin} />
         <ComplianceBadge report={compliance} title={md.title} />
-      </p>
+      </div>
       <LanguageNote language={getDocumentLanguage(md.props)} />
       {PUBLISHED_TYPES.includes(type) && (
         <PublishedVersionNote type={type} record={record} onUpdated={onUpdated} />

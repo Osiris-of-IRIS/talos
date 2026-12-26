@@ -22,6 +22,7 @@ import type { Control } from '@/models/control';
 import type { ByComponent, SspImplementedRequirement, SystemSecurityPlan } from '@/models/ssp';
 import { useWorkspaceProfiles } from '@/features/shared/useWorkspaceProfiles';
 import { resolveSspImportProfile } from '@/data/talosRules';
+import { HeaderAction } from '@/features/shared/artifactPage/ArtifactHeader';
 import { ArtifactPage, ArtifactNotFound } from '@/features/shared/artifactPage/ArtifactPage';
 import { EmptyTab } from '@/features/shared/artifactPage/ArtifactTabs';
 import { useArtifactRecord } from '@/features/shared/artifactPage/useArtifactRecord';
@@ -456,11 +457,7 @@ export function SspDetailPage() {
       listLabel={t('landing_feature_ssps')}
       editPath={`/ssps/${record.uuid}/edit`}
       editTestId="ssp-edit"
-      actions={
-        <Link to={`/ssps/${record.uuid}/actions`} data-testid="ssp-update-actions">
-          <Icon name="poam" /> {t('actions_heading')}
-        </Link>
-      }
+      actions={<HeaderAction icon="poam" label={t('actions_heading')} to={`/ssps/${record.uuid}/actions`} testId="ssp-update-actions" />}
       summary={<SspStatePanel state={state} />}
       banner={<MissingLibraryCatalogs ssp={ssp} refreshKey={refreshKey} onImported={changed} />}
       tabs={[

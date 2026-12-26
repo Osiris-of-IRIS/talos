@@ -192,17 +192,3 @@ input[type='radio'] {
   width: 1.8rem;
   height: 1.8rem;
 }
-
-.ssp-groups {
-  margin: 0 0 1.5rem;
-  padding: 0;
-  list-style: none;
-}
-
-.ssp-groups > li {
-  margin-bottom: 0.6rem;
-  padding: 0.8rem 1rem 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-bg-elevated);
-}

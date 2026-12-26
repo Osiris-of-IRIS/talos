@@ -1,5 +1,6 @@
 // Component-definition editor (create + edit), tabbed like the read page (ADR-0047): Metadata · Imports ·
 // Components · Capabilities · Back-Matter. Decision IDs: ADR-0003, ADR-0015, ADR-0047, ADR-0088, ADR-0089 (feature IMPL-001, T-101).
+import { ArtifactHeader, SaveAction } from '@/features/shared/artifactPage/ArtifactHeader';
 import { ArtifactTabs } from '@/features/shared/artifactPage/ArtifactTabs';
 import { CapabilitiesEditor } from './CapabilitiesEditor';
 import { ReferenceCatalogField } from './ReferenceCatalogField';
@@ -525,13 +526,13 @@ export function ComponentDefinitionEditorPage() {
   );
 
   return (
-    <main data-testid="compdef-editor">
+    <main className="document-page" data-testid="compdef-editor">
       <p>
         <Link to="/component-definitions">← {t('landing_feature_component_definitions')}</Link>
       </p>
-      <h1>
-        <Icon name={isNew ? 'add' : 'edit'} /> {t(isNew ? 'cdef_new' : 'cdef_edit_heading')}
-      </h1>
+      <ArtifactHeader icon={isNew ? 'add' : 'edit'} title={t(isNew ? 'cdef_new' : 'cdef_edit_heading')} sticky>
+        <SaveAction testId="save-compdef" onSave={() => void save()} disabled={saving} hint={!draft.metadata.title.trim() && t('cdef_title_required')} />
+      </ArtifactHeader>
 
       <ArtifactTabs
         type="componentDefinition"
@@ -570,18 +571,7 @@ export function ComponentDefinitionEditorPage() {
         ]}
       />
 
-      <div>
-        <button
-          type="button"
-          data-testid="save-compdef"
-          onClick={() => void save()}
-          disabled={saving}
-        >
-          <Icon name="save" /> {t('common_save')}
-        </button>{' '}
-        {!draft.metadata.title.trim() && <small>{t('cdef_title_required')}</small>}
-        <DraftCompliancePanel report={draftCompliance} title={draft.metadata.title} />
-      </div>
+      <DraftCompliancePanel report={draftCompliance} title={draft.metadata.title} />
     </main>
   );
 }

@@ -28,9 +28,10 @@ test('loads the example environment on an empty workspace, then merging again ad
   await expect(page.getByTestId('assets-count')).toHaveText(
     `${EXAMPLE_ASSETS} assets, ${EXAMPLE_TYPES} asset types`,
   );
-  await expect(page.getByTestId('assets-row')).toHaveCount(EXAMPLE_ASSETS);
+  await expect(page.getByTestId('tab-list')).toHaveText(`Assets (${EXAMPLE_ASSETS})`);
 
   await expect(page.getByTestId('environment-retry')).toBeVisible({ timeout: 15000 });
+  await page.getByTestId('tab-load').click();
   await button.click();
   await expect(page.getByTestId('assets-example-dialog')).toBeVisible();
   await page.getByTestId('assets-example-merge').click();
@@ -38,12 +39,13 @@ test('loads the example environment on an empty workspace, then merging again ad
   await expect(page.getByTestId('toast').filter({ hasText: 'merged' })).toContainText(
     `0 assets and 0 asset types added; ${EXAMPLE_ASSETS} assets were already present`,
   );
+  await page.getByTestId('tab-list').click();
   await expect(page.getByTestId('assets-count')).toHaveText(
     `${EXAMPLE_ASSETS} assets, ${EXAMPLE_TYPES} asset types`,
   );
-  await expect(page.getByTestId('assets-row')).toHaveCount(EXAMPLE_ASSETS);
+  await expect(page.getByTestId('tab-list')).toHaveText(`Assets (${EXAMPLE_ASSETS})`);
 
   // Persisted, not just in memory.
   await page.reload();
-  await expect(page.getByTestId('assets-row')).toHaveCount(EXAMPLE_ASSETS);
+  await expect(page.getByTestId('tab-list')).toHaveText(`Assets (${EXAMPLE_ASSETS})`);
 });

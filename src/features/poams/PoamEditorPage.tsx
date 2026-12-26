@@ -9,6 +9,7 @@ import type { PlanOfActionAndMilestones } from '@/models/poam';
 import { MetadataEditor } from '@/features/shared/MetadataEditor';
 import { BackMatterEditor } from '@/features/shared/BackMatterEditor';
 import { DraftOpenReferences } from '@/features/shared/references/DraftOpenReferences';
+import { ArtifactHeader, SaveAction } from '@/features/shared/artifactPage/ArtifactHeader';
 import { ArtifactTabs } from '@/features/shared/artifactPage/ArtifactTabs';
 import { ArtifactNotFound } from '@/features/shared/artifactPage/ArtifactPage';
 import { useArtifactRecord } from '@/features/shared/artifactPage/useArtifactRecord';
@@ -16,7 +17,6 @@ import { useDraftCompliance } from '@/features/shared/compliance/useCompliance';
 import { DraftCompliancePanel } from '@/features/shared/compliance/DraftCompliancePanel';
 import { useCatalogIndex } from '@/features/shared/useCatalogIndex';
 import { poamRowsOf, poamSummary, withPoamRowPatch } from '@/data/poamRows';
-import { Icon } from '@/shared/icon/Icon';
 import { PoamTable } from './PoamTable';
 import { PoamSummaryLine } from './PoamSummaryLine';
 import { PoamSourceView } from './PoamDetailPage';
@@ -80,13 +80,15 @@ export function PoamEditorPage() {
   }
 
   return (
-    <main data-testid="poam-editor">
+    <main className="document-page" data-testid="poam-editor">
       <p>
         <Link to={`/poams/${draft.uuid}`}>
           ← {draft.metadata.title || t('landing_feature_poams')}
         </Link>
       </p>
-      <h1><Icon name="edit" /> {t('poam_edit_heading')}</h1>
+      <ArtifactHeader icon="edit" title={t('poam_edit_heading')} sticky>
+        <SaveAction testId="save-poam" onSave={() => void save()} disabled={saving} />
+      </ArtifactHeader>
       <DraftOpenReferences record={record} draft={draft} setDraft={setDraft} />
       <ArtifactTabs
         type="planOfActionAndMilestones"
@@ -126,12 +128,7 @@ export function PoamEditorPage() {
           },
         ]}
       />
-      <div>
-        <button type="button" data-testid="save-poam" onClick={() => void save()} disabled={saving}>
-          <Icon name="save" /> {t('common_save')}
-        </button>
-        <DraftCompliancePanel report={draftCompliance} title={draft.metadata.title} />
-      </div>
+      <DraftCompliancePanel report={draftCompliance} title={draft.metadata.title} />
     </main>
   );
 }

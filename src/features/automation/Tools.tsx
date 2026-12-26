@@ -39,7 +39,7 @@ export function Tools() {
         <FileField label={t('auto_file_label')} accept=".json,application/json" file={null} onFile={(f) => void onFile(f)} dataTestId="automation-file" />
         {outcome && (
           <p role={outcome.ok ? 'status' : 'alert'} data-testid="automation-file-outcome">
-            <Icon name={outcome.ok ? 'confirm' : 'warning'} /> {outcome.text} {outcome.ok && <Link to="/settings?tab=automation">{t('auto_file_see')}</Link>}
+            <Icon name={outcome.ok ? 'confirm' : 'warning'} /> {outcome.text} {outcome.ok && <Link to="/settings?tab=automation&section=proposals">{t('auto_file_see')}</Link>}
           </p>
         )}
         <p>{t('auto_file_format')}</p>

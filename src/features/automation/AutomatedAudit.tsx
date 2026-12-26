@@ -67,17 +67,11 @@ function Instructions({ plan, ssp }: { plan: string; ssp: string | undefined }) 
   );
 }
 
-export function AutomatedAudit(props: { plan: string; ssp: string | undefined }) {
+export function AutomatedAudit({ open, onClose, ...about }: { plan: string; ssp: string | undefined; open: boolean; onClose: () => void }) {
   const { t } = useI18n();
-  const [open, setOpen] = useState(false);
   return (
-    <>
-      <button type="button" onClick={() => setOpen(true)} data-testid="audit-open">
-        <Icon name="automation" /> {t('audit_open')}
-      </button>
-      <Modal open={open} onClose={() => setOpen(false)} title={t('audit_heading')}>
-        <Instructions {...props} />
-      </Modal>
-    </>
+    <Modal open={open} onClose={onClose} title={t('audit_heading')}>
+      <Instructions {...about} />
+    </Modal>
   );
 }

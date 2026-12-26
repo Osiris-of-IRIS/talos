@@ -84,12 +84,14 @@ interface Row {
 const rowOf = (stored: Partial<Row> | undefined): Row => ({ sharing: stored?.sharing ?? { all: false, ssps: [] }, proposals: stored?.proposals ?? [], companion: stored?.companion ?? null });
 interface AutomationState extends Row {
   connected: boolean;
+  /** Read from the store once. */
+  loaded: boolean;
 }
 
 const MAX_OPEN = 1000;
 const KEEP_DECIDED = 200;
 
-export const useAutomation = create<AutomationState>(() => ({ ...rowOf(undefined), connected: false }));
+export const useAutomation = create<AutomationState>(() => ({ ...rowOf(undefined), connected: false, loaded: false }));
 
 /** Changes the stored row. `quietly`: without showing it yet. */
 async function change<T>(edit: (row: Row) => T, quietly = false): Promise<T> {
@@ -108,7 +110,7 @@ async function change<T>(edit: (row: Row) => T, quietly = false): Promise<T> {
 /** Reads it again: at the start, and when another tab may have changed it. */
 export async function refreshAutomation(): Promise<void> {
   const row = (await (await getDb()).get('settings', 'automation')) as Partial<Row> | undefined;
-  useAutomation.setState(rowOf(row));
+  useAutomation.setState({ ...rowOf(row), loaded: true });
 }
 
 /** Shown and in force at once, then stored: the next click builds on it. */

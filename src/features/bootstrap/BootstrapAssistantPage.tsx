@@ -1,9 +1,7 @@
 // SSP Bootstrap Assistant: generate/update SSPs from an uploaded asset list, each importing a baseline
-// profile; a re-run asks whether to update or recreate. Decision IDs: ADR-0026, ADR-0053, ADR-0006, ADR-0099.
-import type { UncoveredCategory } from '@/data/targetObjectHierarchy';
-import { UncoveredCategories } from './UncoveredCategories';
-import type { AppMessage } from '@/models/appMessage';
-import { errorMessage, messageText } from '@/shared/messages';
+// profile; a re-run asks whether to update or recreate. Decision IDs: ADR-0026, ADR-0053, ADR-0006, ADR-0099, ADR-0106.
+import { BootstrapResult, type BootstrapRun } from './BootstrapResult';
+import { errorMessage } from '@/shared/messages';
 import { useCallback, useEffect, useId, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { OscalNote } from '@/shared/OscalNote';
@@ -28,7 +26,6 @@ import {
   applyBootstrapPlans,
   existingBootstrapSsps,
   type ApplyMode,
-  type ApplyResult,
   type ExistingSsps,
 } from './applyPlans';
 import { useGatedSelection } from '@/features/shared/compliance/useInputGate';
@@ -80,9 +77,8 @@ export function BootstrapAssistantPage() {
   // The other choices are two or three clicks; only what was typed or assigned is worth a question.
   const saved = useUnsavedChanges([defaultInformationTypes, responsibilities.changed && responsibilities.choices]);
   const [generating, setGenerating] = useState(false);
-  const [warnings, setWarnings] = useState<AppMessage[]>([]);
-  const [uncovered, setUncovered] = useState<readonly UncoveredCategory[]>([]);
-  const [result, setResult] = useState<ApplyResult | null>(null);
+  const [run, setRun] = useState<BootstrapRun | null>(null);
+  const [resultOpen, setResultOpen] = useState(false);
   // A generated result waiting for the re-run answer (update / recreate / cancel, ADR-0053 §3).
   const [pending, setPending] = useState<({ generated: GenerateResult } & ExistingSsps) | null>(null);
   // Compliance gate (ADR-0040, G8): the baseline (catalog, or catalog/profile for single-system)
@@ -181,7 +177,9 @@ export function BootstrapAssistantPage() {
     setGenerating(true);
     try {
       await responsibilities.keepRoles();
-      setResult(await applyBootstrapPlans(generated.plans, { profiles: generated.profiles, mode }));
+      const result = await applyBootstrapPlans(generated.plans, { profiles: generated.profiles, mode });
+      setRun({ result, warnings: generated.warnings, uncovered: generated.uncovered ?? [] });
+      setResultOpen(true);
       setProfilesKey((k) => k + 1);
       saved();
     } catch (e) {
@@ -192,7 +190,7 @@ export function BootstrapAssistantPage() {
   }
 
   async function onGenerate() {
-    setResult(null);
+    setRun(null);
     if (!baselineGate.usable) return;
     let generated: GenerateResult | undefined;
     let found: ExistingSsps = { existing: 0, otherBaseline: [] };
@@ -208,8 +206,6 @@ export function BootstrapAssistantPage() {
       setGenerating(false);
     }
     if (!generated) return;
-    setWarnings(generated.warnings);
-    setUncovered(generated.uncovered ?? []);
     // Ask before touching SSPs an earlier run generated (PO decision Q7, 2026-11-16).
     if (found.existing > 0) setPending({ generated, ...found });
     else await apply(generated, 'update');
@@ -450,20 +446,15 @@ export function BootstrapAssistantPage() {
             data-testid="bootstrap-generate"
           >
             {generating ? t('bootstrap_generating') : t('bootstrap_generate_button')}
-          </button>
-
-          {warnings.length > 0 && (
-            <div data-testid="bootstrap-warnings">
-              <strong>{t('bootstrap_warnings_heading')}</strong>
-              <ul>
-                {warnings.map((w) => messageText(t, w)).map((text) => (
-                  <li key={text}><Icon name="warning" /> {text}</li>
-                ))}
-              </ul>
-            </div>
+          </button>{' '}
+          {run && (
+            <>
+              <button type="button" onClick={() => setResultOpen(true)} data-testid="bootstrap-result-open">
+                {t('bootstrap_result_again')}
+              </button>
+              <BootstrapResult run={run} open={resultOpen} onClose={() => setResultOpen(false)} />
+            </>
           )}
-
-          <UncoveredCategories categories={uncovered} />
 
           <Modal
             open={pending !== null}
@@ -518,26 +509,6 @@ export function BootstrapAssistantPage() {
               </p>
             </div>
           </Modal>
-
-          {result && (
-            <p data-testid="bootstrap-result">
-              <Icon name="confirm" />{' '}
-              {t('bootstrap_result_summary', {
-                created: String(result.created),
-                updated: String(result.updated),
-              })}{' '}
-              {result.profilesCreated + result.profilesUpdated > 0 &&
-                `${t('bootstrap_result_profiles', {
-                  created: String(result.profilesCreated),
-                  updated: String(result.profilesUpdated),
-                })} `}
-              {result.groupsCreated > 0 && `${t('bootstrap_result_groups', { count: String(result.groupsCreated) })} `}
-              {result.keptControls > 0 &&
-                `${t('bootstrap_result_kept', { count: String(result.keptControls) })} `}
-              {result.keptResponsibilities > 0 && `${t(result.keptResponsibilities === 1 ? 'bootstrap_result_resp_kept_one' : 'bootstrap_result_resp_kept', { count: result.keptResponsibilities })} `}
-              <Link to="/ssps">{t('bootstrap_result_view_link')}</Link>
-            </p>
-          )}
         </>
       )}
     </main>

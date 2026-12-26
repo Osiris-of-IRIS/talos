@@ -161,8 +161,9 @@ test('BSI-style generates baseline profiles; a re-run with "update" keeps a hand
   await expect(page.getByTestId('bootstrap-result')).toContainText('SSP group(s) created');
   await page.goto('/#/ssp-groups');
   await expect(page.getByTestId('ssp-group-row').first()).toBeVisible();
+  await page.getByTestId('ssp-groups-open-all').click(); // the tree is closed (ADR-0106)
   const groupCount = await page.getByTestId('ssp-group-row').count();
-  expect(await page.getByTestId('ssp-group-title').evaluateAll((all) => all.map((e) => (e as HTMLInputElement).value))).toContain('IT-Systeme');
+  expect(await page.getByTestId('ssp-group-row').evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.title))).toContain('IT-Systeme');
 
   // The generated profiles are ordinary workspace profiles.
   await page.goto('/#/profiles');
@@ -214,6 +215,7 @@ test('BSI-style generates baseline profiles; a re-run with "update" keeps a hand
   await expect(page.getByTestId('bootstrap-result')).not.toContainText('group(s) created');
 
   await page.goto('/#/ssp-groups');
+  await page.getByTestId('ssp-groups-open-all').click();
   await expect(page.getByTestId('ssp-group-row')).toHaveCount(groupCount);
   await page.goto('/#/profiles');
   await expect(page.getByTestId('profile-item')).toHaveCount(profileCount);

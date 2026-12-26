@@ -109,6 +109,7 @@ describe('catalog read page', () => {
     expect(screen.getByTestId('tab-metadata')).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByTestId('metadata-view')).toBeVisible();
     expect(screen.getByTestId('metadata-language')).toHaveTextContent('en');
+    await userEvent.click(screen.getByTestId('artifact-more-toggle'));
     expect(screen.getByTestId('catalog-viewer-link')).toHaveAttribute('target', '_blank');
     expect(screen.queryByTestId('artifact-edit')).toBeNull();
   });
@@ -152,13 +153,15 @@ describe('catalog read page', () => {
   it('leads to the starchart of this catalog, unless it has no controls', async () => {
     await seed();
     const view = renderAt(`/catalogs/${catalogUuid}`);
-    expect(await screen.findByTestId('starchart-link')).toHaveAttribute('href', `/starchart?docs=${catalogUuid}`);
+    await userEvent.click(await screen.findByTestId('artifact-more-toggle'));
+    expect(screen.getByTestId('starchart-link')).toHaveAttribute('href', `/starchart?docs=${catalogUuid}`);
     view.unmount();
     globalThis.indexedDB = new IDBFactory();
     _resetDbForTests();
     await seed({ ...catalog, groups: [], controls: [] });
     renderAt(`/catalogs/${catalogUuid}`);
     await screen.findByTestId('catalog-detail');
+    await userEvent.click(screen.getByTestId('artifact-more-toggle'));
     expect(screen.queryByTestId('starchart-link')).toBeNull();
   });
 

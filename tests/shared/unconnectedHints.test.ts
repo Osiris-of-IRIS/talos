@@ -15,7 +15,6 @@ const INTRODUCES: Record<string, string> = {
   ap_filters_hint: 'the filters behind "Filters", each a field with its own label',
   ar_editor_hint: 'the table below it',
   arch_dependents_hint: 'a list of assets',
-  assets_upload_hint: 'the page',
   ci_control_unresolved_hint: 'a warning in place of the control',
   compliance_panel_hint: 'a list of findings',
   modify_unresolved_hint: 'a warning above the table',

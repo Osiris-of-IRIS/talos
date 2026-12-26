@@ -37,7 +37,7 @@ function AnswerFile() {
       <FileField label={t('answer_load')} accept=".json,application/json" file={null} onFile={(f) => void onFile(f)} dataTestId="answer-file" />
       {outcome && (
         <p role={outcome.ok ? 'status' : 'alert'} data-testid="answer-outcome">
-          <Icon name={outcome.ok ? 'confirm' : 'warning'} /> {outcome.text} {outcome.ok && <Link to="/settings?tab=automation">{t('auto_file_see')}</Link>}
+          <Icon name={outcome.ok ? 'confirm' : 'warning'} /> {outcome.text} {outcome.ok && <Link to="/settings?tab=automation&section=proposals">{t('auto_file_see')}</Link>}
         </p>
       )}
     </>

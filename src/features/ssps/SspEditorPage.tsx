@@ -2,6 +2,7 @@
 // profile · System characteristics · System implementation · Control implementation · Back-Matter. The
 // tabs replace the collapsible sections. Decision IDs: ADR-0003, ADR-0017, ADR-0019, ADR-0023, ADR-0032,
 // ADR-0040, ADR-0041, ADR-0047 (feature IMPL-002, T-111, T-204).
+import { ArtifactHeader, SaveAction } from '@/features/shared/artifactPage/ArtifactHeader';
 import { ArtifactTabs } from '@/features/shared/artifactPage/ArtifactTabs';
 import {
   useDraftCompliance,
@@ -55,7 +56,6 @@ import type { SystemSecurityPlan } from '@/models/ssp';
 import type { DefinedComponent } from '@/models/componentDefinition';
 import { stampNew } from '@/models/documentVersion';
 import { changePlace, type ResponsibleChange, type ResponsibleSubject } from '@/data/responsiblePlaces';
-import { Icon } from '@/shared/icon/Icon';
 import { Field } from '@/shared/form/Field';
 
 const repo = () => ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan');
@@ -462,13 +462,13 @@ export function SspEditorPage() {
   );
 
   return (
-    <main data-testid="ssp-editor">
+    <main className="document-page" data-testid="ssp-editor">
       <p>
         <Link to="/ssps">← {t('landing_feature_ssps')}</Link>
       </p>
-      <h1>
-        <Icon name={isNew ? 'add' : 'edit'} /> {t(isNew ? 'ssp_new' : 'ssp_edit_heading')}
-      </h1>
+      <ArtifactHeader icon={isNew ? 'add' : 'edit'} title={t(isNew ? 'ssp_new' : 'ssp_edit_heading')} sticky>
+        <SaveAction testId="save-ssp" onSave={() => void save()} disabled={saving} hint={!draft.metadata.title.trim() && t('cdef_title_required')} />
+      </ArtifactHeader>
 
       <ArtifactTabs
         type="systemSecurityPlan"
@@ -493,13 +493,7 @@ export function SspEditorPage() {
         ]}
       />
 
-      <div>
-        <button type="button" data-testid="save-ssp" onClick={() => void save()} disabled={saving}>
-          <Icon name="save" /> {t('common_save')}
-        </button>{' '}
-        {!draft.metadata.title.trim() && <small>{t('cdef_title_required')}</small>}
-        <DraftCompliancePanel report={draftCompliance} title={draft.metadata.title} />
-      </div>
+      <DraftCompliancePanel report={draftCompliance} title={draft.metadata.title} />
     </main>
   );
 }

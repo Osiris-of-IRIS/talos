@@ -105,6 +105,7 @@ test('an AI client audits a system by its plan', async ({ page, baseURL }) => {
 
     await page.getByRole('link', { name: 'Assessment plans' }).first().click();
     await page.getByTestId('ap-item').filter({ hasText: 'Domänen-Controller' }).getByRole('link').first().click();
+    await page.getByTestId('artifact-more-toggle').click();
     await page.getByTestId('audit-open').click();
     await expect(page.getByTestId('audit-instructions')).toBeVisible();
     await expect(page.getByTestId('audit-not-connected')).toHaveCount(0);

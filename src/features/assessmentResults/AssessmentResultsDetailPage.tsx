@@ -6,6 +6,7 @@ import { useCreatePoams } from '@/features/poams/useCreatePoams';
 import { useI18n } from '@/shared/i18n';
 import type { AssessmentResults } from '@/models/assessmentResults';
 import type { AssessmentPlan } from '@/models/assessmentPlan';
+import { HeaderAction } from '@/features/shared/artifactPage/ArtifactHeader';
 import { ArtifactPage, ArtifactNotFound } from '@/features/shared/artifactPage/ArtifactPage';
 import { EmptyTab } from '@/features/shared/artifactPage/ArtifactTabs';
 import { useArtifactRecord } from '@/features/shared/artifactPage/useArtifactRecord';
@@ -86,22 +87,19 @@ export function AssessmentResultsDetailPage() {
       editTestId="ar-edit"
       actions={
         hasPoam ? (
-        <Link to={`/ssps/${ssp.uuid}/actions`} data-testid="ar-update-actions">
-          <Icon name="poam" /> {t('actions_heading')}
-        </Link>
+          <HeaderAction icon="poam" label={t('actions_heading')} to={`/ssps/${ssp.uuid}/actions`} testId="ar-update-actions" />
         ) : (
-        <button
-          type="button"
-          disabled={creating}
-          data-testid="ar-create-poam"
-          onClick={() =>
-            void create([record]).then(({ created }) => {
-              if (created[0]) navigate(`/poams/${created[0].uuid}/edit?tab=items`);
-            })
-          }
-        >
-          <Icon name="poam" /> {t('poam_create')}
-        </button>
+          <HeaderAction
+            icon="poam"
+            label={t('poam_create')}
+            disabled={creating}
+            testId="ar-create-poam"
+            onClick={() =>
+              void create([record]).then(({ created }) => {
+                if (created[0]) navigate(`/poams/${created[0].uuid}/edit?tab=items`);
+              })
+            }
+          />
         )
       }
       banner={

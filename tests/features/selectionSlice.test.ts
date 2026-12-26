@@ -51,10 +51,13 @@ describe('createSelectionSlice', () => {
     expect(useTestStore.getState().selected.size).toBe(0);
   });
 
-  it('selectAll with an empty list clears rather than no-op selecting nothing', () => {
+  it('selectAll changes only what it is given: a filter may hide the others (ADR-0106)', () => {
     useTestStore.getState().selectAll(['a']);
     useTestStore.getState().selectAll([]);
-    expect(useTestStore.getState().selected.size).toBe(0);
+    expect([...useTestStore.getState().selected]).toEqual(['a']);
+    useTestStore.getState().selectAll(['b', 'c']);
+    useTestStore.getState().selectAll(['b', 'c']);
+    expect([...useTestStore.getState().selected]).toEqual(['a']);
   });
 
   it('clearSelection empties the selection regardless of prior state', () => {

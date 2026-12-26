@@ -1,4 +1,4 @@
-// What there is to assign for the chosen baseline, starting with what earlier runs assigned (ADR-0099 §2). Decision IDs: ADR-0099.
+// What there is to assign for the chosen baseline, starting with what earlier runs assigned (ADR-0099 §2), and suggestions (ADR-0107). Decision IDs: ADR-0099, ADR-0107.
 import { useEffect, useMemo, useState } from 'react';
 import { findSourceEntryByUuid, uniqueCatalogControlEntries } from '@/data/catalogResolution';
 import type { StoredArtifact } from '@/data/db';
@@ -6,13 +6,14 @@ import { changePeople } from '@/data/peopleStore';
 import { buildWorkspaceIndex } from '@/data/workspaceIndex';
 import type { Catalog } from '@/models/catalog';
 import { activeControlEntries } from '@/models/controlDiff';
-import { practiceTitles, responsibilityRows, type ResponsibilityRow } from '@/models/peopleParams';
+import { practiceTitles, responsibilityRows, type PeopleParam, type ResponsibilityRow } from '@/models/peopleParams';
 import type { Profile } from '@/models/profile';
 import type { SystemSecurityPlan } from '@/models/ssp';
+import { suggestedRole } from '@/models/roleSuggestions';
 import { newRoleId, OSCAL_ROLES, rolesFor } from '@/models/roles';
 import { useRoleNames } from '@/features/shared/responsible/useRoles';
 import { catalogCorrelationKey, getBootstrapSource, RESPONSIBILITIES_PREFIX } from './bootstrapProvenance';
-import { choicesFromProfiles, NO_CHOICES, planResponsibilities, withResponsibilities, type Choices } from './responsibilities';
+import { choicesFromProfiles, keyOf, NO_CHOICES, planResponsibilities, withResponsibilities, type Choices } from './responsibilities';
 import type { GenerateResult } from './generateNist';
 
 /** Profiles of earlier runs that belong to this baseline. */
@@ -33,6 +34,10 @@ export interface ResponsibilityChoices {
   nameOf: (roleId: string) => string;
   addRole: (title: string) => void;
   startedFromEarlier: boolean;
+  /** Rows whose tasks nobody has yet. */
+  open: ResponsibilityRow[];
+  /** Roles for them, by parameter (ADR-0107). */
+  suggestions: Record<string, string[]>;
 }
 
 export function useResponsibilities(catalogs: StoredArtifact<Catalog>[], profiles: StoredArtifact<Profile>[], sourceUuid: string, byCategory: boolean, ssps: StoredArtifact<SystemSecurityPlan>[]) {
@@ -55,8 +60,19 @@ export function useResponsibilities(catalogs: StoredArtifact<Catalog>[], profile
   const nameOf = (id: string) => titles[id] ?? knownName(id);
   const own = [...new Set([...Object.keys(titles), ...directory.roles.map((r) => r.id)])].filter((id) => !OSCAL_ROLES.includes(id));
 
+  const has = (param: PeopleParam | undefined) => !param || (choices.roles[keyOf(param)]?.length ?? 0) > 0;
+  const ownRoles = own.map((id) => ({ id, title: nameOf(id) }));
+  const suggestions = Object.fromEntries(
+    rows.flatMap((row) => {
+      const role = suggestedRole(row.key, ownRoles);
+      return role ? [row.lead, row.officer].filter((p) => p !== undefined && !has(p)).map((p) => [keyOf(p!), [role]]) : [];
+    }),
+  );
+
   return {
     rows,
+    open: rows.filter((r) => !has(r.lead)),
+    suggestions,
     choices,
     /** Only what differs from the start is worth a question before leaving. */
     changed: choices !== state.start,

@@ -1,6 +1,7 @@
 # ADR-0042: Shipped Example Asset Workspace — Bundled Community Institute Auckland Data, Replace/Merge Semantics
 
 - **Status:** Approved — amended by ADR-0081 (the example fetches documents from the BSI library)
+  — amended by ADR-0106 (tabs, search and filters on the Assets page)
   — amended on 2026-12-23 by the PO (the example organization is called Community Institute Auckland; RECPLAST is the name of BSI's own example)
   — amended by ADR-0091 (the example has relations)
 - **Date:** 2026-12-05

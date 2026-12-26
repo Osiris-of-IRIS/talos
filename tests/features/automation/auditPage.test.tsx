@@ -45,7 +45,8 @@ describe('the way to an audit (TEST-AUDIT-03)', () => {
     const user = userEvent.setup();
     const { uuid } = await plan();
     show(`/assessment-plans/${uuid}`);
-    await user.click(await screen.findByTestId('audit-open'));
+    await user.click(await screen.findByTestId('artifact-more-toggle'));
+    await user.click(screen.getByTestId('audit-open'));
     expect(screen.getByTestId('audit-not-connected')).toBeInTheDocument();
     expect(screen.getByTestId('audit-not-shared')).toBeInTheDocument();
     expect(screen.getByTestId('audit-command')).toHaveTextContent(`/mcp__talos__audit ${uuid}`);
@@ -64,7 +65,8 @@ describe('the way to an audit (TEST-AUDIT-03)', () => {
   it('says nothing is missing when it is connected and shared', async () => {
     useAutomation.setState({ connected: true, sharing: ALL });
     show(`/assessment-plans/${(await plan()).uuid}`);
-    await userEvent.click(await screen.findByTestId('audit-open'));
+    await userEvent.click(await screen.findByTestId('artifact-more-toggle'));
+    await userEvent.click(screen.getByTestId('audit-open'));
     expect(screen.queryByTestId('audit-not-connected')).not.toBeInTheDocument();
     expect(screen.queryByTestId('audit-not-shared')).not.toBeInTheDocument();
   });

@@ -1,0 +1,90 @@
+/* Title and actions of a document (ADR-0106). The room of the header decides, not the window: a sidebar takes some of it. */
+.document-page {
+  max-width: 1280px;
+}
+
+.artifact-header-room {
+  container: artifact-header / inline-size;
+}
+
+/* A sticky element stays within its parent, so here the parent sticks. */
+.artifact-header-room[data-sticky='true'] {
+  position: sticky;
+  top: 3.25rem; /* below the top bar */
+  z-index: 20;
+  margin-bottom: 1rem;
+  background: var(--color-bg);
+}
+
+/* What gets the focus must not be hidden behind the bar. */
+html:has(.artifact-header--sticky) {
+  scroll-padding-top: 9rem;
+}
+
+.artifact-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 0.25rem 1rem;
+}
+
+/* Below this width of the title the actions get a row of their own. */
+.artifact-header > h1 {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.artifact-header--sticky > h1 {
+  flex-basis: 10rem;
+  margin: 0.25rem 0;
+  font-size: 1.35rem;
+}
+
+.artifact-header--sticky > h1::before {
+  display: none; /* the bar would cut the glow off */
+}
+
+/* A title is text to read in full, not a cell. */
+.artifact-header h1 .markup-view--inline {
+  display: inline;
+  max-width: none;
+}
+
+.artifact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  padding: 0.5rem 0;
+}
+
+.artifact-header--sticky .artifact-actions {
+  padding: 0.25rem 0;
+}
+
+.artifact-actions .popover {
+  left: auto;
+  right: 0;
+  width: max-content;
+  max-width: min(22rem, 80vw);
+}
+
+.popover a.popover-choice:hover,
+.popover button.popover-choice:hover:not(:disabled) {
+  background: rgba(193, 125, 63, 0.16);
+}
+
+@container artifact-header (max-width: 52rem) {
+  .artifact-header:not(.artifact-header--sticky) .action-label {
+    display: none;
+  }
+}
+
+.artifact-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1rem;
+}

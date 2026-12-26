@@ -10,10 +10,14 @@ Effort: S / M / L
 
 ## High Priority
 
+### Feedback of users
+Six items of 2026-12-25, plan approved the same day. **Built** (ADR-0106, ADR-0107, v0.62.0), in review by the PO: result of the bootstrap as a dialog, tabs and search for assets, actions at
+the top right, tree of the SSP groups, "Connect" first, suggested roles. Next (PO): v0.63.0 "Record why a category does not apply", then I2.
+
 ### New ideas
 From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the PO's approval before it starts.
 
-**Order:** I3 step 1 (done, v0.59.0) → I4 (done, v0.60.0) → I6 (built, v0.61.0) → I2 → I3 step 2 with C2 → I1 → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit. The weekly drift check is worth doing early.
+**Order:** I3 step 1 (done, v0.59.0) → I4 (done, v0.60.0) → I6 (built, v0.61.0) → feedback of users (built, v0.62.0) → why a category does not apply (v0.63.0) → I2 → I3 step 2 with C2 → I1 → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit. The weekly drift check is worth doing early.
 
 **Decided** (PO, 2026-12-25): TALOS may hold API keys, only in memory and with a warning that shared documents go to the provider (I1; amends ADR-0092). The management is the role
 `authorizing-official`, shown as "Institutionsleitung" (I3). Each organization runs its own database; TALOS without a server stays as it is (I5).

@@ -7,6 +7,7 @@ import { AutomatedAudit } from '@/features/automation/AutomatedAudit';
 import { createResultsForPlans } from '@/features/assessmentResults/createResults';
 import { useI18n } from '@/shared/i18n';
 import type { AssessmentPlan } from '@/models/assessmentPlan';
+import { HeaderAction } from '@/features/shared/artifactPage/ArtifactHeader';
 import { ArtifactPage, ArtifactNotFound } from '@/features/shared/artifactPage/ArtifactPage';
 import { EmptyTab } from '@/features/shared/artifactPage/ArtifactTabs';
 import { useArtifactRecord } from '@/features/shared/artifactPage/useArtifactRecord';
@@ -72,6 +73,7 @@ export function AssessmentPlanDetailPage() {
   const navigate = useNavigate();
   const { showToast } = useToast();
   const [creating, setCreating] = useState(false);
+  const [auditing, setAuditing] = useState(false);
   if (record === undefined) return <p>{t('common_loading')}</p>;
   if (record === null) {
     return (
@@ -95,27 +97,24 @@ export function AssessmentPlanDetailPage() {
       editPath={`/assessment-plans/${record.uuid}/edit`}
       editTestId="ap-edit"
       actions={
-        <>
-          <button
-            type="button"
-            disabled={creating}
-            data-testid="ap-record-results"
-            onClick={() => {
-              setCreating(true);
-              void createResultsForPlans([record])
-                .then(({ created }) => {
-                  if (created[0]) navigate(`/assessment-results/${created[0].uuid}/edit?tab=results`);
-                  else showToast(t('ar_plan_blocked_toast'), 'warning');
-                })
-                .finally(() => setCreating(false));
-            }}
-          >
-            <Icon name="results" /> {t('ar_record_results')}
-          </button>
-          {' '}
-          <AutomatedAudit plan={record.uuid} ssp={resolvePlanSsp(plan, ssps)?.uuid} />
-        </>
+        <HeaderAction
+          icon="results"
+          label={t('ar_record_results')}
+          disabled={creating}
+          testId="ap-record-results"
+          onClick={() => {
+            setCreating(true);
+            void createResultsForPlans([record])
+              .then(({ created }) => {
+                if (created[0]) navigate(`/assessment-results/${created[0].uuid}/edit?tab=results`);
+                else showToast(t('ar_plan_blocked_toast'), 'warning');
+              })
+              .finally(() => setCreating(false));
+          }}
+        />
       }
+      menu={[{ icon: 'automation', label: t('audit_open'), onClick: () => setAuditing(true), testId: 'audit-open' }]}
+      banner={<AutomatedAudit plan={record.uuid} ssp={resolvePlanSsp(plan, ssps)?.uuid} open={auditing} onClose={() => setAuditing(false)} />}
       tabs={[
         {
           id: 'import-ssp',

@@ -1,6 +1,6 @@
 {
   "name": "talos",
-  "version": "0.61.0",
+  "version": "0.62.0",
   "private": true,
   "description": "TALOS — Trust and Assessment Lifecycle for Organizational Security. A static, client-side web app for the OSCAL compliance workflow.",
   "license": "MIT",
