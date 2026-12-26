@@ -66,6 +66,7 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
   ids or titles in a feature. A new kind of reference is added to `referencesOf`
   (`src/data/artifactReferences.ts`): it is then required, listed when open and offered "Resolve…". A test
   that uses a document as an input stores what it references (`tests/data/referencedDocument.ts`).
+- **Link to the BSI viewer** only with `viewerHref(libraryPath)`; it gives none for what BSI does not publish `[ADR-0008]`. **Which document a back-matter entry names:** `backMatterTargets` `[ADR-0111]`. **Which document a reference may name** (cycle, compliance): `useReferenceAdmission`.
 - **The latest finding per control** comes from `latestFindings` (`src/data/latestFindings.ts`), with the documents in the order
   `inOrderMade`; did a control fail its last audit: `failedControls` (`src/data/assessedSsp.ts`). Days: `src/models/day.ts` `[ADR-0060 §3]`.
 - **Actions** `[ADR-0101]`: close an item or accept its risk only with `poamDecisions.ts`; ask `itemState`, never the status, whether it is open.

@@ -53,6 +53,7 @@ test('a removed control stays open until it is added; a bootstrap update keeps t
   await page.goto('/#/bootstrap');
   await page.getByTestId('bootstrap-methodology-bsi').check();
   await page.getByTestId('bootstrap-catalog-select').selectOption({ index: 1 });
+  await page.getByTestId('bootstrap-next').click();
   await page.getByTestId('bootstrap-generate').click();
   await expect(page.getByTestId('bootstrap-rerun-baselines')).toContainText('ISMS');
   await page.getByTestId('bootstrap-rerun-update').click();

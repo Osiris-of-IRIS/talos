@@ -1,6 +1,7 @@
 # ADR-0081: The Homepage — the Workflow, the State, and an Environment That Loads as a Whole
 
 - **Status:** Approved — amended by ADR-0082, ADR-0083 (icons of the features), ADR-0084 (OSCAL explained beyond the homepage)
+  — amended 2026-12-26 (order of step 2)
   — amended by ADR-0106 (tabs of the Assets page)
   — amended by ADR-0100 (people in the environment file)
   — amended by ADR-0091 (architecture in the overview)
@@ -25,6 +26,9 @@ fix** (assessment). Every feature is in the step it belongs to; "Data" and "Assi
 the actions of a step, named after what one gets: "Pick and tailor controls for a system or solution", "Make a solution
 template", "Set up many systems". The sidebar has the same order, the dashboard first. *(engineering)* Both read
 `src/app/navigation.ts`; the sidebar keeps the short names of the pages.
+
+**Order of step 2** (PO, 2026-12-26, F2): assets, business processes, SSPs, SSP groups, component-definitions; then the assistants, SSPs before
+templates. Everything there builds on the assets.
 
 ### 2. Three views (PO)
 - **Start** (nothing in the workspace): two doors, *look around* and *set up your organization*, below them the workflow.

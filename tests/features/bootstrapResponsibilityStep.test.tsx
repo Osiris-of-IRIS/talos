@@ -42,6 +42,8 @@ async function open(user: UserEvent) {
   await user.click(await screen.findByTestId('bootstrap-methodology-bsi'));
   expect(screen.queryByTestId('bootstrap-responsibilities')).not.toBeInTheDocument();
   await user.selectOptions(screen.getByTestId('bootstrap-catalog-select'), catalog.uuid);
+  await waitFor(() => expect(screen.getByTestId('bootstrap-next')).toBeEnabled());
+  await user.click(screen.getByTestId('bootstrap-next'));
   await user.click(await screen.findByTestId('resp-open'));
   return view;
 }

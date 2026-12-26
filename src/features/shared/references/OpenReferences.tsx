@@ -3,34 +3,16 @@
 // document, in an editor (`onEdit`) it changes the draft. Decision IDs: ADR-0067, ADR-0040, ADR-0012.
 import { useEffect, useState } from 'react';
 import { ArtifactRepository } from '@/data/artifactRepository';
-import { openReferencesOf, referencesOf, type OpenReference, type ReferenceKind } from '@/data/artifactReferences';
-import { wouldCreateCycle } from '@/data/componentImportResolution';
-import type { GateConsumer } from '@/data/complianceCheck';
+import { openReferencesOf, referencesOf, type OpenReference } from '@/data/artifactReferences';
 import type { StoredArtifact } from '@/data/db';
 import { getLibraryManifest } from '@/data/libraryManifest';
 import { useLibraryAdopt } from '@/features/library/useLibraryAdopt';
-import { useInputGate } from '@/features/shared/compliance/useInputGate';
-import type { ComponentDefinition } from '@/models/componentDefinition';
 import type { OscalArtifact, OscalArtifactType } from '@/models/oscalBase';
 import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/icon/Icon';
 import { saveResolvedReference } from './binding';
+import { useReferenceAdmission } from './useReferenceAdmission';
 import { ResolveReferenceButton } from './ResolveReferenceButton';
-
-/** The compliance gate each reference already has where it is first picked (ADR-0040 §6). */
-const CONSUMER: Record<ReferenceKind, GateConsumer> = {
-  'profile-import': 'profile-import',
-  'component-import': 'cdef-import',
-  'control-source': 'cdef-control-implementation-source',
-  'ssp-baseline': 'ssp-import-profile',
-  'plan-ssp': 'assessment-plan-ssp',
-  'results-plan': 'assessment-results-plan',
-  'poam-ssp': 'poam-ssp',
-  'poam-results': 'poam-results',
-  'mapping-source': 'mapping-resource',
-  'mapping-target': 'mapping-resource',
-};
-const NO_CANDIDATES: StoredArtifact[] = [];
 
 interface Props {
   record: StoredArtifact<OscalArtifact>;
@@ -101,10 +83,7 @@ interface LineProps {
 function OpenReferenceLine({ open, record, pool, importing, onImport, onEdit, onChanged }: LineProps) {
   const { t } = useI18n();
   const { reference, status, title } = open;
-  const gate = useInputGate(NO_CANDIDATES, CONSUMER[reference.kind]);
-  // `r` may have been imported in the dialog just now, after `pool` was read.
-  const cycle = (r: StoredArtifact) =>
-    reference.kind === 'component-import' && wouldCreateCycle(record.uuid, r.uuid, [...pool, r] as StoredArtifact<ComponentDefinition>[]);
+  const { exclude, admit, notice } = useReferenceAdmission(record, reference, pool);
   return (
     <li data-testid="open-reference" data-status={status}>
       <Icon name="warning" /> {t(`open_reference_kind_${reference.kind}`)}: <strong>{title || '—'}</strong> — {t(`open_reference_${status}`)}{' '}
@@ -119,11 +98,8 @@ function OpenReferenceLine({ open, record, pool, importing, onImport, onEdit, on
         backMatter={record.artifact.backMatter}
         baseLibraryPath={record.identity?.libraryPath}
         targetTypes={reference.targetTypes}
-        exclude={cycle}
-        admit={async (r) => {
-          if (cycle(r)) return t('cdef_imports_cycle_error');
-          return (await gate.admit(r)) ? true : t('resolve_ref_blocked');
-        }}
+        exclude={exclude}
+        admit={admit}
         onBind={async (bind) => {
           const change = (draft: OscalArtifact) => reference.set(draft, bind(draft));
           if (onEdit) onEdit(change);
@@ -131,7 +107,7 @@ function OpenReferenceLine({ open, record, pool, importing, onImport, onEdit, on
           onChanged();
         }}
       />
-      {gate.notice}
+      {notice}
     </li>
   );
 }

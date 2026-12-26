@@ -479,7 +479,7 @@ describe('G8 bootstrap assistant › baseline', () => {
       );
   }
 
-  it('BSI-style: a non-compliant catalog baseline is blocked, Generate disabled', async () => {
+  it('BSI-style: a non-compliant catalog baseline is blocked, the next step closed', async () => {
     await act(async () => {
       await seedAsset();
     });
@@ -490,12 +490,12 @@ describe('G8 bootstrap assistant › baseline', () => {
     await user.click(screen.getByTestId('bootstrap-methodology-bsi'));
     await user.selectOptions(screen.getByTestId('bootstrap-catalog-select'), BAD_CATALOG);
     await expectBlocked('Broken Catalog');
-    expect(screen.getByTestId('bootstrap-generate')).toBeDisabled();
+    expect(screen.getByTestId('bootstrap-next')).toBeDisabled();
     await user.selectOptions(screen.getByTestId('bootstrap-catalog-select'), GOOD_CATALOG);
-    await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
+    await waitFor(() => expect(screen.getByTestId('bootstrap-next')).toBeEnabled());
   });
 
-  it('NIST-style: a non-compliant profile baseline is blocked, Generate disabled (ADR-0053 §2)', async () => {
+  it('NIST-style: a non-compliant profile baseline is blocked, the next step closed (ADR-0053 §2)', async () => {
     await act(async () => {
       await seedAsset();
     });
@@ -504,9 +504,9 @@ describe('G8 bootstrap assistant › baseline', () => {
     await waitFor(() => expect(screen.getByTestId('bootstrap-profile-select')).toBeInTheDocument());
     await user.selectOptions(screen.getByTestId('bootstrap-profile-select'), BAD_PROFILE);
     await expectBlocked('Broken Profile');
-    expect(screen.getByTestId('bootstrap-generate')).toBeDisabled();
+    expect(screen.getByTestId('bootstrap-next')).toBeDisabled();
     await user.selectOptions(screen.getByTestId('bootstrap-profile-select'), GOOD_PROFILE);
-    await waitFor(() => expect(screen.getByTestId('bootstrap-generate')).toBeEnabled());
+    await waitFor(() => expect(screen.getByTestId('bootstrap-next')).toBeEnabled());
   });
 
   it('single-system: a non-compliant profile baseline is blocked; nothing is generated', async () => {
@@ -522,7 +522,7 @@ describe('G8 bootstrap assistant › baseline', () => {
     await user.selectOptions(screen.getByTestId('bootstrap-single-asset-select'), 'S001');
     await user.selectOptions(screen.getByTestId('bootstrap-single-source-select'), BAD_PROFILE);
     await expectBlocked('Broken Profile');
-    expect(screen.getByTestId('bootstrap-generate')).toBeDisabled();
+    expect(screen.getByTestId('bootstrap-next')).toBeDisabled();
     expect(
       await ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').getAll(),
     ).toHaveLength(0);

@@ -2,6 +2,7 @@
 
 - **Status:** Approved — §2a added 2026-12-24
   — amended by ADR-0099 (responsibilities)
+  — amended by ADR-0111 (two steps)
   — amended 2026-12-07: the `bootstrap-source` correlation prop carries the TALOS `ns` (ADR-0044)
   — §1 and §7 superseded 2026-12-13 by ADR-0053 (baseline profiles; re-run asks update/recreate)
   — amended by ADR-0091 (relations of assets) and ADR-0102 (names categories without assets)

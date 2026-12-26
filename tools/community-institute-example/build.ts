@@ -312,7 +312,7 @@ async function build(): Promise<BuiltExample> {
       profiles: [profileRecord],
       filters: {},
       keyword: RUN,
-      title: RUN,
+      title: 'Prüfplan',
       creator: CREATOR,
     });
     if (skipped.length > 0) throw new Error(`${s.key}: controls skipped by the plan generator.`);
@@ -322,7 +322,7 @@ async function build(): Promise<BuiltExample> {
     add('assessmentPlan', plan);
 
     const recordAll = (list: typeof findings) => {
-      const blank = createAssessmentResults({ plan: record('assessmentPlan', plan), title: `Ergebnisse — ${plan.metadata.title}`, creator: CREATOR, start: at(-Math.max(...list.map((f) => f[2])), '08:00:00') });
+      const blank = createAssessmentResults({ plan: record('assessmentPlan', plan), title: `Ergebnisse — ${s.title}`, creator: CREATOR, start: at(-Math.max(...list.map((f) => f[2])), '08:00:00') });
       let ar = changePlace('assessmentResults', blank, { kind: 'assessment' }, (st) => changeResponsible(st, role(ASSESSOR), [personToParty(person('Ines Okoye'))], 'parties'));
       for (const [label, state, daysAgo, evidence, evidenceHref] of list) {
         ar = withResultRow(ar, control(label).id, { state, evidence, evidenceHref: evidenceHref ?? '', date: daysFrom(-daysAgo), title: `${label} ${control(label).title}` });

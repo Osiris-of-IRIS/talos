@@ -472,6 +472,7 @@ export function SspDetailPage() {
       type="systemSecurityPlan"
       record={record}
       testId="ssp-detail"
+      onUpdated={reload}
       listPath="/ssps"
       listLabel={t('landing_feature_ssps')}
       editPath={`/ssps/${record.uuid}/edit`}

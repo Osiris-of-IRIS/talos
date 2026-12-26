@@ -1,4 +1,4 @@
-// What there is to assign for the chosen baseline, starting with what earlier runs assigned (ADR-0099 §2), and suggestions (ADR-0107). Decision IDs: ADR-0099, ADR-0107.
+// What there is to assign for the chosen baseline, starting with what earlier runs assigned (ADR-0099 §2), and suggestions (ADR-0107). Decision IDs: ADR-0099, ADR-0107, ADR-0111.
 import { useEffect, useMemo, useState } from 'react';
 import { findSourceEntryByUuid, uniqueCatalogControlEntries } from '@/data/catalogResolution';
 import type { StoredArtifact } from '@/data/db';
@@ -40,10 +40,22 @@ export interface ResponsibilityChoices {
   suggestions: Record<string, string[]>;
 }
 
+interface Assigned {
+  /** What earlier runs assigned. */
+  start: Choices;
+  choices: Choices;
+  titles: Record<string, string>;
+}
+const NOTHING: Assigned = { start: NO_CHOICES, choices: NO_CHOICES, titles: {} };
+
 export function useResponsibilities(catalogs: StoredArtifact<Catalog>[], profiles: StoredArtifact<Profile>[], sourceUuid: string, byCategory: boolean, ssps: StoredArtifact<SystemSecurityPlan>[]) {
   const { directory, nameOf: knownName } = useRoleNames();
-  const [state, setState] = useState<{ start: Choices; choices: Choices; titles: Record<string, string> }>({ start: NO_CHOICES, choices: NO_CHOICES, titles: {} });
+  // One for each source, so that what was assigned is there again when one comes back to it (ADR-0111 §2).
+  const [states, setStates] = useState<Record<string, Assigned>>({});
+  const key = `${byCategory} ${sourceUuid}`;
+  const state = states[key] ?? NOTHING;
   const { choices, titles } = state;
+  const change = (next: (s: Assigned) => Assigned) => setStates((all) => ({ ...all, [key]: next(all[key] ?? NOTHING) }));
 
   const rows = useMemo(() => {
     const source = sourceUuid ? findSourceEntryByUuid(buildWorkspaceIndex(catalogs, profiles), sourceUuid) : undefined;
@@ -54,8 +66,12 @@ export function useResponsibilities(catalogs: StoredArtifact<Catalog>[], profile
   useEffect(() => {
     const isProfile = profiles.some((p) => p.uuid === sourceUuid);
     const { choices: start, titles: used } = choicesFromProfiles(rows, earlier(profiles, sourceUuid, isProfile, byCategory), (id) => id, ssps);
-    setState({ start, choices: start, titles: used });
-  }, [rows, profiles, ssps, sourceUuid, byCategory]);
+    setStates((all) => {
+      const known = all[key];
+      const changed = known && known.choices !== known.start;
+      return { ...all, [key]: changed ? { start, choices: known.choices, titles: { ...used, ...known.titles } } : { start, choices: start, titles: used } };
+    });
+  }, [rows, profiles, ssps, sourceUuid, byCategory, key]);
 
   const nameOf = (id: string) => titles[id] ?? knownName(id);
   const own = [...new Set([...Object.keys(titles), ...directory.roles.map((r) => r.id)])].filter((id) => !OSCAL_ROLES.includes(id));
@@ -74,20 +90,21 @@ export function useResponsibilities(catalogs: StoredArtifact<Catalog>[], profile
     open: rows.filter((r) => !has(r.lead)),
     suggestions,
     choices,
-    /** Only what differs from the start is worth a question before leaving. */
-    changed: choices !== state.start,
+    /** Only what differs from the start is worth a question before leaving, whatever the source. */
+    changed: Object.values(states).some((s) => s.choices !== s.start),
+    changedHere: choices !== state.start,
     startedFromEarlier: state.start !== NO_CHOICES && Object.keys(state.start.roles).length > 0,
-    setChoices: (change: (c: Choices) => Choices) => setState((s) => ({ ...s, choices: change(s.choices) })),
+    setChoices: (next: (c: Choices) => Choices) => change((s) => ({ ...s, choices: next(s.choices) })),
     roles: [...own, ...rolesFor('requirement')],
     nameOf,
     addRole(title: string) {
       const name = title.trim();
       if (!name || own.some((id) => nameOf(id) === name)) return;
-      setState((s) => ({ ...s, titles: { ...s.titles, [newRoleId(name, [...own, ...OSCAL_ROLES])]: name } }));
+      change((s) => ({ ...s, titles: { ...s.titles, [newRoleId(name, [...own, ...OSCAL_ROLES])]: name } }));
     },
     assign: (result: GenerateResult, overlayTitle: string) => withResponsibilities(result, planResponsibilities(rows, choices, nameOf, state.start), overlayTitle, profiles),
     /** A run wrote the choices. What is read again after it can come later than the next key (ADR-0096 §1). */
-    saved: () => setState((s) => ({ ...s, start: s.choices })),
+    saved: () => change((s) => ({ ...s, start: s.choices })),
     /** The user's own roles are known to all documents from now on. */
     async keepRoles() {
       const used = new Set(Object.values(choices.roles).flat());

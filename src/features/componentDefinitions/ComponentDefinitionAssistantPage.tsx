@@ -21,6 +21,7 @@ import { useWorkspaceProfiles } from '@/features/shared/useWorkspaceProfiles';
 import { useGatedSelection } from '@/features/shared/compliance/useInputGate';
 import {
   sourceOptions,
+  catalogLibraryPathOf,
   findSourceEntryByUuid,
   uniqueCatalogControlEntries,
 } from '@/data/catalogResolution';
@@ -273,7 +274,7 @@ export function ComponentDefinitionAssistantPage() {
                         <ControlDisplay
                           control={control}
                           setParameters={req.setParameters}
-                          viewerUrl={viewerHref(sourceEntry.libraryPath)}
+                          viewerUrl={catalogIndex ? viewerHref(catalogLibraryPathOf(catalogIndex, sourceEntry, req.controlId)) : undefined}
                         />
                       )}
                       {hasParams && (

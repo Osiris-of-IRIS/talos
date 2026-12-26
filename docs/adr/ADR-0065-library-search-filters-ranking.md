@@ -1,6 +1,6 @@
 # ADR-0065: BSI Library — Search, Filters and Ranking
 
-- **Status:** Approved
+- **Status:** Approved — §1 amended 2026-12-26 (mappings preselected)
 - **Date:** 2026-12-21
 - **Deciders:** Product owner (todo "BSI library with filters and search"; plan and Q1–Q4 approved
   2026-12-21), engineering (marked)
@@ -20,7 +20,7 @@ One search field over file title, official title, keywords, target group, norm a
 occur. Filters: type, keyword, target group (`scope_target_audience`), norm (`scope_implements_norm`), each a dropdown with checkboxes on one bar;
 the button says how many values are selected (PO 2026-12-22). Values
 of one filter are alternatives, different filters combine; an empty filter shows everything. The type filter
-replaces the advanced switch: user catalogs and component-definitions are preselected. Matches of other
+replaces the advanced switch: user catalogs, component-definitions and, since 2026-12-26 (PO, F5), mappings are preselected. Matches of other
 types are counted, with a button that shows them. A match found only in the remarks shows the passage.
 
 ### 2. Older BSI spellings count

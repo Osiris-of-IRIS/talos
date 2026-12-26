@@ -66,12 +66,11 @@ export type HeroBackgroundKey = 'epic' | 'simple';
 export const HERO_BACKGROUND: HeroBackgroundKey = 'epic';
 
 /**
- * Build the href that opens a catalog in the external Stand-der-Technik-Viewer (ADR-0008).
- * The viewer has no documented per-control deep-link; we open it and (when known) pass the
- * catalog's public URL for its URL-import.
+ * The address that opens a document of the BSI library in the external Stand-der-Technik-Viewer, which reads the full public address
+ * from `?url=` (ADR-0008). None without a library path: the viewer would open empty.
  */
-export function viewerHref(catalogPublicUrl?: string): string {
-  return catalogPublicUrl ? `${VIEWER_URL}?url=${encodeURIComponent(catalogPublicUrl)}` : VIEWER_URL;
+export function viewerHref(libraryPath: string | undefined): string | undefined {
+  return libraryPath ? `${VIEWER_URL}?url=${encodeURIComponent(libraryRawUrl(libraryPath))}` : undefined;
 }
 
 /**

@@ -1,5 +1,5 @@
 // SSP Bootstrap Assistant: generate/update SSPs from an uploaded asset list, each importing a baseline
-// profile; a re-run asks whether to update or recreate. Decision IDs: ADR-0026, ADR-0053, ADR-0006, ADR-0099, ADR-0106.
+// profile; a re-run asks whether to update or recreate. Two steps: what to build on, then the details. Decision IDs: ADR-0026, ADR-0053, ADR-0006, ADR-0099, ADR-0106, ADR-0111.
 import { BootstrapResult, type BootstrapRun } from './BootstrapResult';
 import { errorMessage } from '@/shared/messages';
 import { useCallback, useEffect, useId, useState, useRef } from 'react';
@@ -7,10 +7,10 @@ import { Link } from 'react-router-dom';
 import { OscalNote } from '@/shared/OscalNote';
 import { useUnsavedChanges } from '@/shared/unsavedChanges';
 import { useI18n } from '@/shared/i18n';
-import { Modal } from '@/shared/Modal';
 import { useToast } from '@/shared/toast';
 import { useAssetsStore } from '@/features/assets/store';
 import { useCatalogsStore } from '@/features/catalogs/store';
+import type { OscalArtifact } from '@/models/oscalBase';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import { useWorkspaceArtifacts } from '@/features/shared/useWorkspaceArtifacts';
 import { useWorkspaceProfiles } from '@/features/shared/useWorkspaceProfiles';
@@ -19,6 +19,10 @@ import { upstreamWarningMessage } from '@/shared/upstreamMessages';
 import type { TargetObjectCategory } from '@/models/targetObjectCategory';
 import { ResponsibilityStep } from './ResponsibilityStep';
 import { useResponsibilities } from './useResponsibilities';
+import { BaselineStep } from './BaselineStep';
+import { isChosen, NO_BASELINE, sourceUuidOf } from './baselineChoice';
+import { RerunDialog } from './RerunDialog';
+import { useBootstrapStep } from './useBootstrapStep';
 import { generateNist, type GenerateResult } from './generateNist';
 import { generateBsi } from './generateBsi';
 import { generateSingleSystem, type SingleSystemSource } from './generateSingleSystem';
@@ -33,10 +37,6 @@ import { Icon } from '@/shared/icon/Icon';
 import { Field } from '@/shared/form/Field';
 
 const ISMS_SYSTEM_NAME = 'ISMS';
-/** Baseline changes the re-run question names one by one. */
-const SHOWN = 3;
-
-type Methodology = 'nist' | 'bsi' | 'single-system';
 
 /** State of the BSI target-object-category hierarchy NIST/BSI-style generation needs (ADR-0026). */
 type CategoryState =
@@ -44,7 +44,7 @@ type CategoryState =
 
 export function BootstrapAssistantPage() {
   const { t } = useI18n();
-  const hints = useId();
+  const missingHint = useId();
   // `t` is not memoized (I18nProvider): read it via a ref so the one-shot namespace load
   // effect below does not re-fire on every render (ADR-0039 localized upstream errors).
   const tRef = useRef(t);
@@ -60,17 +60,16 @@ export function BootstrapAssistantPage() {
   // Generate (NIST/BSI-style) waits for the hierarchy: generating without it skipped every asset
   // and reported every catalog category as unknown (todo.md follow-up of #4).
   const [categoryState, setCategoryState] = useState<CategoryState>({ status: 'loading' });
-  const [catalogUuid, setCatalogUuid] = useState('');
-  const [profileUuid, setProfileUuid] = useState('');
-  const [methodology, setMethodology] = useState<Methodology>('nist');
-  const [singleAssetId, setSingleAssetId] = useState('');
-  const [singleSourceUuid, setSingleSourceUuid] = useState('');
+  const [choice, setChoice] = useState(NO_BASELINE);
+  const { methodology } = choice;
+  const sourceUuid = sourceUuidOf(choice);
+  const { step, heading, go } = useBootstrapStep(isChosen(choice));
   // Comma-separated information types for assets without any (ADR-0056); not a setting: per run.
   const [defaultInformationTypes, setDefaultInformationTypes] = useState('');
   const responsibilities = useResponsibilities(
     catalogs,
     profiles,
-    methodology === 'single-system' ? singleSourceUuid : methodology === 'nist' ? profileUuid : catalogUuid,
+    sourceUuid,
     methodology === 'bsi',
     ssps,
   );
@@ -84,19 +83,7 @@ export function BootstrapAssistantPage() {
   const [pending, setPending] = useState<({ generated: GenerateResult } & ExistingSsps) | null>(null);
   // Compliance gate (ADR-0040, G8): the baseline (catalog, or catalog/profile for single-system)
   // must be OSCAL-compliant. Bootstrap *output* is not gated: generated SSPs are drafts, flagged.
-  const catalogGate = useGatedSelection(catalogs, catalogUuid, 'bootstrap-baseline');
-  const profileGate = useGatedSelection(profiles, profileUuid, 'bootstrap-baseline');
-  const singleSourceGate = useGatedSelection(
-    [...catalogs, ...profiles],
-    singleSourceUuid,
-    'bootstrap-baseline',
-  );
-  const baselineGate =
-    methodology === 'single-system'
-      ? singleSourceGate
-      : methodology === 'nist'
-        ? profileGate
-        : catalogGate;
+  const baselineGate = useGatedSelection([...catalogs, ...profiles], sourceUuid, 'bootstrap-baseline');
 
   const mounted = useRef(true);
   useEffect(() => {
@@ -130,9 +117,9 @@ export function BootstrapAssistantPage() {
   }, [loadAssets, loadCatalogs, loadCategories]);
 
   function resolveSingleSystemSource(): SingleSystemSource | undefined {
-    const catalogRecord = catalogs.find((c) => c.uuid === singleSourceUuid);
+    const catalogRecord = catalogs.find((c) => c.uuid === sourceUuid);
     if (catalogRecord) return { type: 'catalog', catalog: catalogRecord.artifact, uuid: catalogRecord.uuid };
-    const profileRecord = profiles.find((p) => p.uuid === singleSourceUuid);
+    const profileRecord = profiles.find((p) => p.uuid === sourceUuid);
     if (profileRecord) return { type: 'profile', profile: profileRecord.artifact, uuid: profileRecord.uuid };
     return undefined;
   }
@@ -140,7 +127,7 @@ export function BootstrapAssistantPage() {
   /** Pure generation for the chosen methodology; undefined when an input is missing. */
   function generate(): GenerateResult | undefined {
     if (methodology === 'single-system') {
-      const asset = assets.find((a) => a.assetId === singleAssetId);
+      const asset = assets.find((a) => a.assetId === choice.singleAssetId);
       const source = resolveSingleSystemSource();
       if (!asset || !source) return undefined;
       return generateSingleSystem({
@@ -155,12 +142,12 @@ export function BootstrapAssistantPage() {
     }
     if (categoryState.status !== 'ready') return undefined;
     if (methodology === 'nist') {
-      const profile = profiles.find((p) => p.uuid === profileUuid);
+      const profile = profiles.find((p) => p.uuid === sourceUuid);
       return profile
         ? generateNist({ assets, assetTypes, categoryRows, profile, catalogs, profiles, defaultInformationTypes })
         : undefined;
     }
-    const catalogRecord = catalogs.find((c) => c.uuid === catalogUuid);
+    const catalogRecord = catalogs.find((c) => c.uuid === sourceUuid);
     return catalogRecord
       ? generateBsi({
           assets,
@@ -219,13 +206,14 @@ export function BootstrapAssistantPage() {
   // Single System uses no target-object categories, so only NIST/BSI-style wait for them.
   const needsCategories = methodology !== 'single-system';
   const categoriesReady = !needsCategories || categoryState.status === 'ready';
-  const baselinePicked =
-    methodology === 'single-system'
-      ? Boolean(singleAssetId && singleSourceUuid)
-      : methodology === 'nist'
-        ? Boolean(profileUuid)
-        : Boolean(catalogUuid);
-  const canGenerate = baselinePicked && baselineGate.usable && categoriesReady;
+  // Required here (ADR-0086).
+  const missing = [
+    methodology === 'single-system' && !choice.singleAssetId && t('bootstrap_single_asset_label'),
+    !sourceUuid && t({ nist: 'bootstrap_profile_label', bsi: 'bootstrap_catalog_label', 'single-system': 'bootstrap_single_source_label' }[methodology]),
+  ].filter((name): name is string => Boolean(name));
+  const canGenerate = isChosen(choice) && baselineGate.usable && categoriesReady;
+  const methodologyName = t(`bootstrap_methodology_${methodology === 'single-system' ? 'single' : methodology}_label`);
+  const chosen = [methodologyName, assets.find((a) => methodology === 'single-system' && a.assetId === choice.singleAssetId)?.name, baselineGate.selected && (baselineGate.selected.artifact as OscalArtifact).metadata.title].filter(Boolean).join(' · ');
 
   return (
     <main data-testid="bootstrap-page">
@@ -259,149 +247,25 @@ export function BootstrapAssistantPage() {
 
       {!loading && hasAssets && hasCatalogs && (
         <>
-          <fieldset>
-            <legend>{t('bootstrap_step_methodology_heading')}</legend>
-            <label>
-              <input
-                type="radio"
-                name="methodology"
-                value="nist"
-                checked={methodology === 'nist'}
-                onChange={() => setMethodology('nist')}
-                data-testid="bootstrap-methodology-nist"
-                aria-describedby={`${hints}-nist`}
-              />{' '}
-              {t('bootstrap_methodology_nist_label')}
-            </label>
-            <p>
-              <small id={`${hints}-nist`}>{t('bootstrap_methodology_nist_hint')}</small>
-            </p>
-            <label>
-              <input
-                type="radio"
-                name="methodology"
-                value="bsi"
-                checked={methodology === 'bsi'}
-                onChange={() => setMethodology('bsi')}
-                data-testid="bootstrap-methodology-bsi"
-                aria-describedby={`${hints}-bsi`}
-              />{' '}
-              {t('bootstrap_methodology_bsi_label')}
-            </label>
-            <p>
-              <small id={`${hints}-bsi`}>{t('bootstrap_methodology_bsi_hint')}</small>
-            </p>
-            <label>
-              <input
-                type="radio"
-                name="methodology"
-                value="single-system"
-                checked={methodology === 'single-system'}
-                onChange={() => setMethodology('single-system')}
-                data-testid="bootstrap-methodology-single-system"
-                aria-describedby={`${hints}-single`}
-              />{' '}
-              {t('bootstrap_methodology_single_label')}
-            </label>
-            <p>
-              <small id={`${hints}-single`}>{t('bootstrap_methodology_single_hint')}</small>
-            </p>
-          </fieldset>
-
-          {methodology === 'single-system' ? (
-            <fieldset>
-              <legend>{t('bootstrap_step_single_heading')}</legend>
-              <Field label={t('bootstrap_single_asset_label')}>
-                <select
-                  data-testid="bootstrap-single-asset-select"
-                  value={singleAssetId}
-                  onChange={(e) => setSingleAssetId(e.target.value)}
-                >
-                  <option value="">{t('bootstrap_single_asset_placeholder')}</option>
-                  {assets.map((a) => (
-                    <option key={a.assetId} value={a.assetId}>
-                      {a.name} ({a.assetId})
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field label={t('bootstrap_single_source_label')}>
-                <select
-                  data-testid="bootstrap-single-source-select"
-                  value={singleSourceUuid}
-                  onChange={(e) => setSingleSourceUuid(e.target.value)}
-                >
-                  <option value="">{t('bootstrap_single_source_placeholder')}</option>
-                  <optgroup label={t('bootstrap_single_source_group_catalogs')}>
-                    {catalogs.map((c) => (
-                      <option key={c.uuid} value={c.uuid}>
-                        {c.artifact.metadata.title}
-                        {singleSourceGate.markerFor(c.uuid) &&
-                          ` — ${singleSourceGate.markerFor(c.uuid)}`}
-                      </option>
-                    ))}
-                  </optgroup>
-                  <optgroup label={t('bootstrap_single_source_group_profiles')}>
-                    {profiles.map((p) => (
-                      <option key={p.uuid} value={p.uuid}>
-                        {p.artifact.metadata.title}
-                        {singleSourceGate.markerFor(p.uuid) &&
-                          ` — ${singleSourceGate.markerFor(p.uuid)}`}
-                      </option>
-                    ))}
-                  </optgroup>
-                </select>
-              </Field>
-            </fieldset>
-          ) : methodology === 'nist' ? (
-            <fieldset>
-              <legend>{t('bootstrap_step_profile_heading')}</legend>
-              {profiles.length === 0 ? (
-                <p data-testid="bootstrap-no-profiles" role="alert">
-                  <Icon name="warning" /> {t('bootstrap_no_profiles_hint_pre')}{' '}
-                  <Link to="/profiles">{t('landing_feature_profiles')}</Link>
-                  {t('bootstrap_no_profiles_hint_mid')}
+          <h2 ref={heading} tabIndex={-1}>
+            {t(step === 1 ? 'bootstrap_step_1' : 'bootstrap_step_2')}
+          </h2>
+          {step === 1 ? (
+            <>
+              {responsibilities.changedHere && (
+                <p data-testid="bootstrap-roles-note">
+                  <Icon name="tip" /> {t('bootstrap_roles_note')}
                 </p>
-              ) : (
-                <Field label={t('bootstrap_profile_label')}>
-                  <select
-                    data-testid="bootstrap-profile-select"
-                    value={profileUuid}
-                    onChange={(e) => setProfileUuid(e.target.value)}
-                  >
-                    <option value="">{t('bootstrap_profile_placeholder')}</option>
-                    {profiles.map((p) => (
-                      <option key={p.uuid} value={p.uuid}>
-                        {p.artifact.metadata.title}
-                        {profileGate.markerFor(p.uuid) && ` — ${profileGate.markerFor(p.uuid)}`}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
               )}
-            </fieldset>
+              <BaselineStep choice={choice} onChange={(change) => setChoice((c) => ({ ...c, ...change }))} assets={assets} catalogs={catalogs} profiles={profiles} markerFor={baselineGate.markerFor} />
+            </>
           ) : (
-            <fieldset>
-              <legend>{t('bootstrap_step_catalog_heading')}</legend>
-              <Field label={t('bootstrap_catalog_label')}>
-                <select
-                  data-testid="bootstrap-catalog-select"
-                  value={catalogUuid}
-                  onChange={(e) => setCatalogUuid(e.target.value)}
-                >
-                  <option value="">{t('bootstrap_catalog_placeholder')}</option>
-                  {catalogs.map((c) => (
-                    <option key={c.uuid} value={c.uuid}>
-                      {c.artifact.metadata.title}
-                      {catalogGate.markerFor(c.uuid) && ` — ${catalogGate.markerFor(c.uuid)}`}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <p>
-                <small>{t('bootstrap_profile_note')}</small>
-              </p>
-            </fieldset>
+            <p data-testid="bootstrap-choice">
+              {t('bootstrap_choice', { choice: chosen })}{' '}
+              <button type="button" onClick={() => go(1)} data-testid="bootstrap-back">
+                <Icon name="edit" /> {t('bootstrap_back')}
+              </button>
+            </p>
           )}
 
           {baselineGate.pending && (
@@ -429,88 +293,60 @@ export function BootstrapAssistantPage() {
             </p>
           )}
 
-          <Field label={t('bootstrap_default_information_types_label')} hint={t('bootstrap_default_information_types_hint')}>
-              <input
-                type="text"
-                value={defaultInformationTypes}
-                onChange={(e) => setDefaultInformationTypes(e.target.value)}
-                placeholder={t('bootstrap_default_information_types_placeholder')}
-                data-testid="bootstrap-default-information-types"
-              />
-          </Field>
-
-          <ResponsibilityStep state={responsibilities} onProfile={profiles.some((p) => p.uuid === (methodology === 'nist' ? profileUuid : singleSourceUuid)) && methodology !== 'bsi'} />
-
-          <button
-            type="button"
-            disabled={!canGenerate || generating}
-            onClick={() => void onGenerate()}
-            data-testid="bootstrap-generate"
-          >
-            {generating ? t('bootstrap_generating') : t('bootstrap_generate_button')}
-          </button>{' '}
-          {run && (
+          {step === 1 ? (
             <>
-              <button type="button" onClick={() => setResultOpen(true)} data-testid="bootstrap-result-open">
-                {t('bootstrap_result_again')}
+              {missing.length > 0 && (
+                <p id={missingHint} role="status">
+                  <Icon name="tip" /> {t('form_still_missing', { fields: missing.join(', ') })}
+                </p>
+              )}
+              <button type="button" disabled={!canGenerate} aria-describedby={missing.length > 0 ? missingHint : undefined} onClick={() => go(2)} data-testid="bootstrap-next">
+                {t('bootstrap_next')} →
               </button>
-              <BootstrapResult run={run} open={resultOpen} onClose={() => setResultOpen(false)} />
+            </>
+          ) : (
+            <>
+              <Field label={t('bootstrap_default_information_types_label')} hint={t('bootstrap_default_information_types_hint')}>
+                <input
+                  type="text"
+                  value={defaultInformationTypes}
+                  onChange={(e) => setDefaultInformationTypes(e.target.value)}
+                  placeholder={t('bootstrap_default_information_types_placeholder')}
+                  data-testid="bootstrap-default-information-types"
+                />
+              </Field>
+
+              <ResponsibilityStep state={responsibilities} onProfile={methodology !== 'bsi' && profiles.some((p) => p.uuid === sourceUuid)} />
+
+              {/* The second click of a double-click on "Next" can land here: it must not start a run. */}
+              <button
+                type="button"
+                disabled={!canGenerate || generating}
+                onClick={(e) => {
+                  if (e.detail < 2) void onGenerate();
+                }}
+                data-testid="bootstrap-generate"
+              >
+                {generating ? t('bootstrap_generating') : t('bootstrap_generate_button')}
+              </button>{' '}
+              {run && (
+                <>
+                  <button type="button" onClick={() => setResultOpen(true)} data-testid="bootstrap-result-open">
+                    {t('bootstrap_result_again')}
+                  </button>
+                  <BootstrapResult run={run} open={resultOpen} onClose={() => setResultOpen(false)} />
+                </>
+              )}
             </>
           )}
 
-          <Modal
-            open={pending !== null}
-            onClose={() => setPending(null)}
-            title={t('bootstrap_rerun_dialog_title')}
-          >
-            <div data-testid="bootstrap-rerun-dialog">
-              <p>{t('bootstrap_rerun_dialog_intro', { count: String(pending?.existing ?? 0) })}</p>
-              {pending && pending.otherBaseline.length > 0 && (
-                <div role="note" data-testid="bootstrap-rerun-baselines">
-                  <p>
-                    <strong>{t('bootstrap_rerun_baseline', { count: pending.otherBaseline.length })}</strong> {t('bootstrap_rerun_baseline_effect')}
-                  </p>
-                  <ul>
-                    {pending.otherBaseline.slice(0, SHOWN).map((c, i) => (
-                      <li key={i}>{t('bootstrap_rerun_baseline_item', c)}</li>
-                    ))}
-                    {pending.otherBaseline.length > SHOWN && <li>{t('bootstrap_rerun_baseline_more', { count: pending.otherBaseline.length - SHOWN })}</li>}
-                  </ul>
-                </div>
-              )}
-              <p>
-                <button
-                  type="button"
-                  onClick={() => pending && void apply(pending.generated, 'update')}
-                  data-testid="bootstrap-rerun-update"
-                  aria-describedby={`${hints}-update`}
-                >
-                  {t('bootstrap_rerun_update')}
-                </button>{' '}
-                <small id={`${hints}-update`}>{t('bootstrap_rerun_update_hint')}</small>
-              </p>
-              <p>
-                <button
-                  type="button"
-                  onClick={() => pending && void apply(pending.generated, 'recreate')}
-                  data-testid="bootstrap-rerun-recreate"
-                  aria-describedby={`${hints}-recreate`}
-                >
-                  {t('bootstrap_rerun_recreate')}
-                </button>{' '}
-                <small id={`${hints}-recreate`}>{t('bootstrap_rerun_recreate_hint')}</small>
-              </p>
-              <p>
-                <button
-                  type="button"
-                  onClick={() => setPending(null)}
-                  data-testid="bootstrap-rerun-cancel"
-                >
-                  {t('common_cancel')}
-                </button>
-              </p>
-            </div>
-          </Modal>
+          <RerunDialog
+            question={pending}
+            onAnswer={(mode) => {
+              if (mode && pending) void apply(pending.generated, mode);
+              else setPending(null);
+            }}
+          />
         </>
       )}
     </main>

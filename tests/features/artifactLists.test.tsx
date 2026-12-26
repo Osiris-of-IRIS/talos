@@ -22,6 +22,7 @@ import { PoamsListPage } from '@/features/poams/PoamsListPage';
 import { ProfilesListPage } from '@/features/profiles/ProfilesListPage';
 import { SspListPage } from '@/features/ssps/SspListPage';
 import { ArtifactListPage } from '@/features/shared/artifactList/ArtifactListPage';
+import { viewerHref } from '@/config';
 import { useProfilesStore } from '@/features/profiles/store';
 import * as fileIo from '@/data/fileIo';
 
@@ -49,9 +50,9 @@ const BODY: Partial<Record<OscalArtifactType, object>> = {
   planOfActionAndMilestones: { poamItems: [] },
 };
 
-async function store(type: OscalArtifactType, uuid: string, title: string, extra: object = {}, origin: Origin = 'user', lastModified = '2026-03-04T10:00:00Z') {
+async function store(type: OscalArtifactType, uuid: string, title: string, extra: object = {}, origin: Origin = 'user', lastModified = '2026-03-04T10:00:00Z', libraryPath?: string) {
   const artifact = { uuid, metadata: { title, version: '1', oscalVersion: '1.2.3', lastModified }, ...BODY[type], ...extra } as OscalArtifact;
-  await ArtifactRepository.forType(type).create({ uuid, type, origin, artifact });
+  await ArtifactRepository.forType(type).create({ uuid, type, origin, artifact, ...(libraryPath ? { identity: { libraryPath } } : {}) });
 }
 const open = (Page: ComponentType) =>
   render(
@@ -170,12 +171,18 @@ describe('What a row says (TEST-LIST-02)', () => {
     expect(within(await rowOf('profile', 'Undated')).queryByTestId('list-date')).toBeNull();
   });
 
-  it('catalogs: the external viewer is in the menu', async () => {
-    await store('catalog', 'c1', 'Cat');
+  it('catalogs: the external viewer is in the menu and opens the catalog; one without a public address has none', async () => {
+    await store('catalog', 'c1', 'Cat', {}, 'user', undefined, 'control_layer/Cat++.json');
+    await store('catalog', 'c2', 'Own');
     open(CatalogsListPage);
     const row = await rowOf('catalog', 'Cat');
     await userEvent.setup().click(menuOf(row));
-    expect(within(row).getByRole('link', { name: /SdT-Viewer/ })).toHaveAttribute('target', '_blank');
+    const link = within(row).getByRole('link', { name: /SdT-Viewer/ });
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('href', viewerHref('control_layer/Cat++.json'));
+    const own = await rowOf('catalog', 'Own');
+    await userEvent.setup().click(menuOf(own));
+    expect(within(own).queryByRole('link', { name: /SdT-Viewer/ })).toBeNull();
   });
 
   it('bulk actions leave out selected rows that the run filter hides', async () => {

@@ -18,12 +18,14 @@ export function buildWorkspaceIndex(
 ): CatalogIndex {
   const entries = profiles.map((p): ProfileSourceEntry => {
     const { controlsById, hasUnresolved } = resolveProfileEffectiveControls(p.artifact, catalogs, profiles);
-    const removed = profileSourceRecords(p, catalogs, profiles).flatMap((r) => r.removedControls ?? []);
+    const sources = profileSourceRecords(p, catalogs, profiles);
+    const removed = sources.flatMap((r) => r.removedControls ?? []);
     return {
       uuid: p.uuid,
       title: p.artifact.metadata.title,
       controlsById,
       reference: referenceFactsOf(p),
+      catalogUuids: sources.filter((r) => r.type === 'catalog').map((r) => r.uuid),
       complete: !hasUnresolved && (p.artifact.imports ?? []).length > 0,
       ...(removed.length > 0 ? { removedControlsById: indexControls(removed) } : {}),
     };

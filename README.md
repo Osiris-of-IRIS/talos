@@ -125,7 +125,7 @@ Every catalog, profile, component-definition and SSP opens on the same tabbed pa
 *Modify* (the resolved controls with parameter values and alters, shown as tailored). A profile's
 values and alters also appear wherever its controls are shown, e.g. in an SSP that imports it. Editors use the same tabs, with
 *Save* below. A link can open any tab: `#/profiles/<uuid>?tab=modify`. Catalogs are read-only and
-can also be opened in the external Stand-der-Technik-Viewer.
+those BSI publishes can also be opened in its Stand-der-Technik-Viewer (ADR-0008). A **Back-Matter** entry that names a document of your workspace leads to it.
 
 ## Assessment plans
 
