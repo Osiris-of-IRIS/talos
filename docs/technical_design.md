@@ -54,7 +54,7 @@ flowchart TB
 |---|---|---|
 | **UI** | `src/features/*`, `src/app/` (shell, router, landing) | Views, editors, navigation `[ADR-0002,0006]` |
 | **Shared** | `src/shared/*` | markup render `[ADR-0009]`, entity-search `[ADR-0013]`, i18n `[ADR-0012]` (texts loaded per language, references to terms resolved: `locales.ts`, `[ADR-0074, ADR-0083]`), theme/tokens `[ADR-0010]`, icons `[ADR-0011]` (`src/shared/icon/`), form fields (`src/shared/form/`), logging, `useUserSettings` `[ADR-0041]` |
-| **User settings** | `src/models/userSettings.ts` (schema, defaults, validation, migration, file format), `src/data/userSettingsStore.ts` (load/persist/live updates, import/export, logs, metrics), `src/shared/useUserSettings.ts` | every per-user preference: language, theme, default creator, SSP `this-system` default, OSCAL expert option `[ADR-0066]`, version strategy `[ADR-0072]`, homepage `[ADR-0081]` `[ADR-0041]` (§11a) |
+| **User settings** | `src/models/userSettings.ts` (schema, defaults, validation, migration, file format), `src/data/userSettingsStore.ts` (load/persist/live updates, import/export, logs, metrics), `src/shared/useUserSettings.ts` | every per-user preference: language, theme, default creator, SSP `this-system` default, OSCAL expert option `[ADR-0066]`, version strategy `[ADR-0072]`, homepage `[ADR-0081]`, panel `[ADR-0113]` `[ADR-0041]` (§11a) |
 | **Domain** | `src/models/*` | OSCAL base + per-type models, codecs, export document, compliance model + lazily loaded schema validators `[ADR-0003,0007,0040]` |
 | **Data** | `src/data/*` | IndexedDB repositories, file I/O, library loader `[ADR-0004,0005]` |
 | **State** | `src/stores/*` (Zustand) | UI/workspace state synced to repositories |
@@ -251,6 +251,8 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   (`src/data/exampleDocuments.ts`, dates relative to today; built by `tools/gen-community-institute-example.mjs` from
   `tools/community-institute-example/content.ts`) `[ADR-0063]`.
 - *Steps of the bootstrap assistant* `[ADR-0111]` → `useBootstrapStep.ts` (address), `BaselineStep.tsx` with `baselineChoice.ts`, then `ResponsibilityStep.tsx`; the input is in the page.
+- *Panel beside the page* `[ADR-0113]` → `src/features/sidePanel/` (state in `usePanel.ts`, pages in `panelPage.ts`) over `src/data/relatedDocuments.ts`.
+- *Libraries of other publishers* `[ADR-0112]` → `tools/otherLibraries.mjs` (which files) → `src/data/library-others.json` → `getLibraryManifest`; paths start with `nist/` or `ism/`.
 - *Back-matter → document* `[ADR-0111]` → `src/data/backMatterTargets.ts` over `resolveReference`; shown only; a choice among several is saved like any resolved reference.
 - *Bootstrap SSP groups* `[ADR-0087]` → `src/features/bootstrap/groupPlans.ts`: category or profile, asset type within; the uuid is
   computed from the key, so runs and workspaces share a group.
@@ -527,7 +529,7 @@ interface UserSettings {            // src/models/userSettings.ts, USER_SETTINGS
   assessment: { currentForMonths: number };  // 1–120, default 12                    (ADR-0060)
   expert: { showOscalDetails: boolean };     // default false                        (ADR-0066)
   documents: { versioning: 'timestamp' | 'autosemver' | 'manual' };               // (ADR-0072)
-  views: { homepage: 'auto' | 'path' | 'state' }; // default 'auto'                  (ADR-0081)
+  views: { homepage: 'auto' | 'path' | 'state'; sidePanel: boolean }; // default 'auto', true (ADR-0081, ADR-0113)
   notifications: { appUpdates: boolean; overdue: boolean }; // default false         (ADR-0090)
 }
 ```

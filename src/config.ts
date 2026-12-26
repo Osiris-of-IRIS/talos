@@ -8,6 +8,7 @@
  */
 import { OSCAL_AUTHORING_VERSION } from '@/models/oscalBase';
 import libraryIndex from '@/data/library-index.json' with { type: 'json' };
+import otherLibraries from '@/data/library-others.json' with { type: 'json' };
 
 /** Vite `base` / GitHub Pages sub-path (mirrors `vite.config.ts`'s `base`, ADR-0002). Kept as a
  * plain constant, not `import.meta.env.BASE_URL` — this module is imported directly under Node
@@ -36,8 +37,23 @@ export const LIBRARY_NAMESPACE_PATHS: { targetObjectCategories: string; threats:
   threats: libraryIndex.namespaces.threats,
 };
 
-/** Absolute raw URL for a repo path; encoded per segment (BSI paths contain spaces and `+`). */
+/** The libraries besides BSI's, by the first part of their paths; a BSI path never starts with one of them (ADR-0112). */
+export const OTHER_LIBRARIES: Readonly<Record<string, { publisher: string; source: string; rawBase: string; license: string }>> = otherLibraries.sources;
+
+/** Is this path one of BSI's own library, not of another publisher's? */
+export const isBsiLibraryPath = (path: string): boolean => !Object.hasOwn(OTHER_LIBRARIES, path.split('/')[0]!);
+
+/** The library path of a public address, or undefined; the inverse of `libraryRawUrl`. Still encoded. */
+export function libraryPathOfUrl(url: string): string | undefined {
+  if (url.startsWith(LIBRARY_RAW_BASE)) return url.slice(LIBRARY_RAW_BASE.length);
+  const other = Object.entries(OTHER_LIBRARIES).find(([, l]) => url.startsWith(l.rawBase));
+  return other && `${other[0]}/${url.slice(other[1].rawBase.length)}`;
+}
+
+/** Absolute raw URL for a library path; encoded per segment (BSI paths contain spaces and `+`). */
 export function libraryRawUrl(path: string): string {
+  const [first, ...rest] = path.replace(/^\/+/, '').split('/');
+  if (!isBsiLibraryPath(path)) return OTHER_LIBRARIES[first!]!.rawBase + rest.map((segment) => encodeURIComponent(segment)).join('/');
   const encoded = path
     .replace(/^\/+/, '')
     .split('/')

@@ -25,17 +25,12 @@ apply, and information as a target object: done** (ADR-0108, v0.63.0).
 Seven items of 2026-12-26 (PO). **Built** in v0.66.0 (plan approved the same day; ADR-0111, amendments of ADR-0008, 0063, 0065, 0081), in review by the PO: the BSI viewer opens the document (F1),
 order of step 2 (F2), back-matter leads to documents (F4), mappings in the default view of the library (F5), short titles of the audits (F6), bootstrap in two steps (F7).
 Two follow-ups are in it too: roles are kept for each source, and "Resolve…" in the back-matter when several documents fit.
-Open, each needs a proposal and the PO's approval first:
-
-- [ ] **F3. Use the room on the right of large screens (M–L).** A second view, for example a chat when a language model is connected (with I1), quick links, or the list of all assistants, which would
-  make the navigation on the left shorter. Needs a design first: what it shows on which page, and what happens on small screens.
-- [ ] **F5b. Other OSCAL libraries (M–L, optional).** If it is not much trouble, other well-known OSCAL libraries; many are less
-  curated than BSI's. Needs a choice of sources first, with license, quality and address (CSP; amends ADR-0005, ADR-0039).
+**Panel on the right (F3) and other OSCAL libraries (F5b): built** in v0.67.0 (ADR-0113, ADR-0112; approved 2026-12-26), in review by the PO. CIS is left out: only XML and outdated on GitHub, and its license forbids derived works.
 
 ### New ideas
 From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the PO's approval before it starts.
 
-**Order:** I3 step 1 (done, v0.59.0) → I4 (done, v0.60.0) → I6 (built, v0.61.0) → feedback of users (done, v0.62.0) → bugs (built, v0.62.1) → why a category does not apply (done, v0.63.0) → I2 (built, v0.64.0) → C2 (built, v0.65.0) → feedback of users, second round (built, v0.66.0; F3 and F5b open) → I3 step 2 → I1 → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit.
+**Order:** I3 step 1 (done, v0.59.0) → I4 (done, v0.60.0) → I6 (built, v0.61.0) → feedback of users (done, v0.62.0) → bugs (built, v0.62.1) → why a category does not apply (done, v0.63.0) → I2 (built, v0.64.0) → C2 (built, v0.65.0) → feedback of users, second round (built, v0.66.0 and v0.67.0) → I3 step 2 → I1 → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit.
 
 **Decided** (PO, 2026-12-25): TALOS may hold API keys, only in memory and with a warning that shared documents go to the provider (I1; amends ADR-0092). The management is the role
 `authorizing-official`, shown as "Institutionsleitung" (I3). Each organization runs its own database; TALOS without a server stays as it is (I5).
@@ -58,7 +53,7 @@ From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the 
   - [ ] **Excel for people in the list (S).** Save only what one person is responsible for, as the file of ADR-0100 does (accepted 2026-12-26, PO).
 - [~] **I3. Risk management by BSI 300-1 annex 3 (L).** The table of the 35 criteria is in ADR-0103. Contains the former C1.
   - [x] **Step 1 (M): unmet SOLLTE and the approval of the management.** **Done** (ADR-0103, v0.59.0). TEST-RISK-01–03, TEST-RISK-E2E-01.
-  - [~] **Step 2 (L): the register. After the feedback of users; plan approved 2026-12-26 (PO).** Method, register, drafts and decisions as one ADR (0112). Four grades stay, names, criteria and matrix can change; the method is in the SSP
+  - [~] **Step 2 (L): the register. After the feedback of users; plan approved 2026-12-26 (PO).** Method, register, drafts and decisions as one ADR (0114). Four grades stay, names, criteria and matrix can change; the method is in the SSP
     of the ISMS, new risks in its POA&M. The management also approves protection need and order of the processes (2.10). Closes two gaps of v0.59.0: a reason for the impact (19), and the risk after treatment (30). Risks of processes and assets: protection goals, priority, own scales, risk appetite and acceptance criteria (7, 8, 13–15, 21, 22), high
     protection need and assets not covered (32, 33), the management authorizes method and criteria (9), risk owners authorize the plan (31), yearly review (35). TALOS drafts the risks.
 - [x] **I4. Automated audit from an assessment plan (M).** **Done** (ADR-0104, v0.60.0, companion 1.2.0). TEST-AUDIT-01–03, TEST-AUDIT-E2E-01. In review by the PO; not tried with a real Claude Code or Codex.
@@ -97,8 +92,7 @@ Focus: automate the management process; one solution for all three frameworks.
 
 **D. Outputs and connections:**
 - [ ] **D1.** Management report and Statement of Applicability to print (M). **D2.** ISO status proposed from Grundschutz++ (M). **D3.** Audit programme: what is due (M–L).
-- [ ] **D4.** Read XCCDF and SARIF (L). **D5.** Small ones (S each): parameter values in assessment objectives, NIST's aggregated parameters, NIST baselines find their
-  catalog by file name, scope and protection need on the page of the SSP, grades of findings. **D6.** Edit descriptions per statement (M).
+- [ ] **D4.** Read XCCDF and SARIF (L). **D5.** Small ones (S each): parameter values in assessment objectives, NIST's aggregated parameters, scope and protection need on the page of the SSP, grades of findings. **D6.** Edit descriptions per statement (M).
 
 **Follow-ups from v0.44.0** (ADR-0091; accepted 2026-12-23, PO):
 

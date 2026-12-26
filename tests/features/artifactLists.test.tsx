@@ -76,7 +76,7 @@ describe.each(LISTS)('%s list (TEST-LIST-01)', (name, type, path, Page) => {
     expect(within(alpha).getByRole('link', { name: 'Alpha' })).toHaveAttribute('href', `${path}/u1`);
     expect(alpha).not.toHaveTextContent(/user/);
     expect(within(alpha).queryByTestId('list-origin')).toBeNull();
-    expect(within(await rowOf(name, 'Beta')).getByTestId('list-origin')).toHaveTextContent('BSI library');
+    expect(within(await rowOf(name, 'Beta')).getByTestId('list-origin')).toHaveTextContent(/^library$/);
     expect(within(alpha).getByTestId('list-date')).toHaveTextContent('Mar 4, 2026');
   });
 

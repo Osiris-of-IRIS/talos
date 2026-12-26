@@ -35,7 +35,7 @@ export interface ArtifactStoreState<T extends ArtifactLike> extends SelectionSli
    * `already-loaded`; another version → `resolve` decides (default: cancel, never overwrite unasked).
    * A uuid held by a different document still imports as a copy with a new uuid (Q7).
    */
-  importFromText: (text: string, resolve?: IdentityResolver) => Promise<IdentityImportResult>;
+  importFromText: (text: string, resolve?: IdentityResolver, fileName?: string) => Promise<IdentityImportResult>;
   remove: (uuid: string) => Promise<void>;
   /** Bulk delete (ADR-0027): one reload afterward, not one per item; clears the selection. */
   removeMany: (uuids: string[]) => Promise<void>;
@@ -68,14 +68,14 @@ export function createArtifactStore<T extends ArtifactLike>(
       }
     },
 
-    importFromText: async (text: string, resolve?: IdentityResolver) => {
+    importFromText: async (text: string, resolve?: IdentityResolver, fileName?: string) => {
       set({ warnings: [] });
       const parsed = parseOscalUpload<T>(text);
       if (parsed.type !== type) {
         throw new UserError('oscal-type-wrong', { expected: type, got: parsed.type }, `Expected ${type}, got ${parsed.type}.`);
       }
       const result = await importWithIdentity(
-        { type, artifact: parsed.record.artifact, origin: parsed.record.origin, source: 'upload', document: parsed.document },
+        { type, artifact: parsed.record.artifact, origin: parsed.record.origin, source: 'upload', document: parsed.document, ...(fileName ? { fileName } : {}) },
         resolve,
       );
       await get().load();

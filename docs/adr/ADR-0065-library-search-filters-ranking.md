@@ -1,6 +1,7 @@
 # ADR-0065: BSI Library — Search, Filters and Ranking
 
 - **Status:** Approved — §1 amended 2026-12-26 (mappings preselected)
+  — amended by ADR-0112 (filter by publisher)
 - **Date:** 2026-12-21
 - **Deciders:** Product owner (todo "BSI library with filters and search"; plan and Q1–Q4 approved
   2026-12-21), engineering (marked)

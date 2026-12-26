@@ -2,7 +2,7 @@
  * User settings (ADR-0041): the one typed schema for every per-user preference TALOS keeps —
  * language (ADR-0012), theme (ADR-0020), the default creator identity (ADR-0033, ADR-0019) and the
  * SSP `this-system` default component (ADR-0023 amendment) and how many months an assessment counts as
- * current (ADR-0060), the OSCAL expert option (ADR-0066) the version strategy (ADR-0072), what the homepage shows (ADR-0081) and browser notifications (ADR-0090). Pure: defaults, migration of older
+ * current (ADR-0060), the OSCAL expert option (ADR-0066) the version strategy (ADR-0072), what the homepage shows (ADR-0081), the panel beside the page (ADR-0113) and browser notifications (ADR-0090). Pure: defaults, migration of older
  * versions, validation with structured problems (localized by src/shared/settingsMessages.ts) and
  * the downloadable/uploadable JSON file format. Persistence, caching, logging and metrics live in
  * src/data/userSettingsStore.ts.
@@ -71,6 +71,8 @@ export const HOMEPAGE_VIEWS = ['auto', 'path', 'state'] as const;
 export type HomepageView = (typeof HOMEPAGE_VIEWS)[number];
 export interface ViewSettings {
   homepage: HomepageView;
+  /** The panel beside the page on a large screen (ADR-0113). */
+  sidePanel: boolean;
 }
 
 /** Browser notifications (ADR-0090), off until the user agrees. */
@@ -110,7 +112,7 @@ export function defaultUserSettings(env: SettingsDefaultsEnv = {}): UserSettings
     assessment: { currentForMonths: 12 },
     expert: { showOscalDetails: false },
     documents: { versioning: 'timestamp' },
-    views: { homepage: 'auto' },
+    views: { homepage: 'auto', sidePanel: true },
     notifications: { appUpdates: false, overdue: false },
   };
 }
@@ -240,7 +242,7 @@ const TOP_KEYS = ['key', 'format', 'version', 'exportedAt', 'language', 'theme',
 const ASSESSMENT_KEYS = ['currentForMonths'] as const;
 const EXPERT_KEYS = ['showOscalDetails'] as const;
 const DOCUMENTS_KEYS = ['versioning'] as const;
-const VIEWS_KEYS = ['homepage'] as const;
+const VIEWS_KEYS = ['homepage', 'sidePanel'] as const;
 const NOTIFICATIONS_KEYS = ['appUpdates', 'overdue'] as const;
 const CREATOR_KEYS = ['name', 'email', 'uuid'] as const;
 const SSP_KEYS = ['seedThisSystemComponent'] as const;
@@ -368,6 +370,11 @@ export function validateUserSettings(input: unknown, options: ValidateOptions): 
     } else {
       unknownKeys(v1.views, VIEWS_KEYS, 'views', warnings);
       views.homepage = readEnum(v1.views, 'homepage', HOMEPAGE_VIEWS, views.homepage, errors, 'views.homepage');
+      const panel = v1.views.sidePanel;
+      if (panel !== undefined && panel !== null) {
+        if (typeof panel !== 'boolean') errors.push(problem('type', 'views.sidePanel', { expected: 'boolean' }));
+        else views.sidePanel = panel;
+      }
     }
   }
 

@@ -1,6 +1,7 @@
 # ADR-0061: BSI's Own Rules for OSCAL Files, Checked on Import
 
 - **Status:** Approved
+  — amended by ADR-0112 (not for other publishers)
 - **Amended by ADR-0066:** the findings dialog and tab show only with the OSCAL expert option on.
 - **Date:** 2026-12-21
 - **Deciders:** Product owner (2026-12-18 and 2026-12-21, ticket #10b), engineering (mechanics, marked)

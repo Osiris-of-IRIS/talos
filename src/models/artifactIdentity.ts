@@ -29,6 +29,8 @@ import type { DocumentId, Metadata, OscalArtifact } from './oscalBase';
 export interface StoredIdentity {
   sourceUuids?: string[];
   libraryPath?: string;
+  /** Name of the uploaded file: other documents of its publisher name it by that (ADR-0112). */
+  fileName?: string;
 }
 
 /** The part of a stored record identity matching needs (structurally a `StoredArtifact`). */

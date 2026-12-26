@@ -1,6 +1,7 @@
 # ADR-0043: Artifact Identity and Versioning — One Entry per OSCAL Document (ticket #5)
 
 - **Status:** Approved
+  — amended by ADR-0112 (name of the uploaded file)
 - **Date:** 2026-12-06
 - **Deciders:** Product owner (ticket #5 scope: identify by `metadata.document-ids` with uuid and
   library-path fallback; same version → keep and say "already loaded"; other version → offer update

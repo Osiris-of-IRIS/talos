@@ -2,7 +2,7 @@
  * BSI library browser page. Decision IDs: ADR-0001, ADR-0005, ADR-0010, ADR-0065.
  * Covers TEST-LIB-01 (listing/badge/attribution), TEST-LIB-02 (adopt) and TEST-LIB-06 (new upstream
  * layout: profiles/mapping collections behind the type filter, unsupported kinds are marked,
- * a 404 on adopt shows a localized, actionable error — ADR-0039) and TEST-LIB-11 (search, filters, order: ADR-0065) and TEST-LIB-07 (ADR-0007 version
+ * a 404 on adopt shows a localized, actionable error — ADR-0039) and TEST-LIB-11 (search, filters, order: ADR-0065) and TEST-LIB-14 (other publishers: ADR-0112) and TEST-LIB-07 (ADR-0007 version
  * policy on adopt: localized warning for 1.0/1.1 library files, silent for 1.2.x). Toasts are
  * identified by their message (locale key), never by count or order, and the post-adopt compliance
  * check is awaited explicitly (ADR-0040 adds an asynchronous "not compliant" toast).
@@ -18,7 +18,7 @@ import { checkRecordCompliance } from '@/data/complianceCheck';
 import type { StoredArtifact } from '@/data/db';
 import { de, en } from '../resolvedTexts';
 import { LibraryPage } from '@/features/library/LibraryPage';
-import { DEFAULT_LIBRARY_CATEGORIES } from '@/data/libraryManifest';
+import { DEFAULT_LIBRARY_CATEGORIES, DEFAULT_LIBRARY_PUBLISHERS } from '@/data/libraryManifest';
 import { useLibraryStore } from '@/features/library/store';
 import { ToastProvider } from '@/shared/toast';
 import { I18nProvider } from '@/shared/i18n';
@@ -30,6 +30,7 @@ beforeEach(() => {
   _resetDbForTests();
   useLibraryStore.setState({
     categories: DEFAULT_LIBRARY_CATEGORIES,
+    publishers: DEFAULT_LIBRARY_PUBLISHERS,
     busyPath: null,
     warning: null,
     error: null,
@@ -108,6 +109,38 @@ describe('listing + attribution (TEST-LIB-01)', () => {
     );
     await user.click((await openFilter(user, 'type')).getByRole('checkbox', { name: 'Source catalogs' }));
     expect(screen.getByText('BSI Stand der Technik Kernel')).toBeInTheDocument();
+  });
+});
+
+describe('other publishers (TEST-LIB-14)', () => {
+  const titles = () => screen.queryAllByTestId('library-item').map((li) => li.querySelector('strong')?.textContent);
+
+  it('BSI only at first, with its license; NIST on request, with its own and a hint at its profiles', async () => {
+    const user = userEvent.setup();
+    renderLibrary();
+    expect(titles().some((x) => /NIST|ISM/.test(x!))).toBe(false);
+    expect(screen.getByTestId('library-attribution')).not.toHaveTextContent('CC0-1.0');
+    const publisher = await openFilter(user, 'publisher');
+    await user.click(publisher.getByRole('checkbox', { name: 'BSI' }));
+    await user.click(publisher.getByRole('checkbox', { name: 'NIST (USA)' }));
+    expect(titles()).toHaveLength(6);
+    expect(titles()).toContain('NIST Cybersecurity Framework 2.0');
+    expect(screen.getAllByTestId('library-publisher')).toHaveLength(6);
+    expect(screen.getByTestId('library-attribution')).toHaveTextContent('CC0-1.0');
+    expect(screen.getByTestId('library-attribution')).not.toHaveTextContent('CC-BY-SA-4.0');
+    await user.click(within(screen.getByTestId('library-other-types')).getByRole('button'));
+    expect(titles()).toHaveLength(10);
+  });
+
+  it('a search says what other publishers have', async () => {
+    const user = userEvent.setup();
+    renderLibrary();
+    await user.type(screen.getByTestId('library-search'), 'Information security manual');
+    expect(titles()).toEqual([]);
+    expect(screen.getByTestId('library-other-publishers')).toHaveTextContent('6');
+    await user.click(within(screen.getByTestId('library-other-publishers')).getByRole('button'));
+    expect(titles()).toContain('Information security manual (ISM)');
+    expect(screen.getByTestId('library-attribution')).toHaveTextContent('CC-BY-4.0');
   });
 });
 

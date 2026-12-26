@@ -138,7 +138,7 @@ describe('the state (TEST-LAND-04)', () => {
 
   it('gives way to the workflow if the user prefers that, next step included', async () => {
     await example();
-    await set({ views: { homepage: 'path' } });
+    await set({ views: { homepage: 'path', sidePanel: true } });
     open();
     expect(await screen.findByTestId('home-next-step')).toHaveTextContent('3 measures are overdue');
     expect(screen.queryByTestId('ring')).not.toBeInTheDocument();

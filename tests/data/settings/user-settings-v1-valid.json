@@ -22,6 +22,7 @@
     "versioning": "autosemver"
   },
   "views": {
-    "homepage": "path"
+    "homepage": "path",
+    "sidePanel": false
   }
 }

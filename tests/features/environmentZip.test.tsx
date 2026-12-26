@@ -60,7 +60,7 @@ describe('the example', () => {
     online();
     open();
     await click('assets-load-example');
-    await waitFor(() => expect(screen.getByTestId('environment-status')).toHaveTextContent('4 documents from the BSI library are ready'), { timeout: 5000 });
+    await waitFor(() => expect(screen.getByTestId('environment-status')).toHaveTextContent('4 documents from the library are ready'), { timeout: 5000 });
     expect([await count('catalog'), await count('componentDefinition'), await count('mappingCollection')]).toEqual([1, 1, 2]);
     expect(screen.queryByTestId('missing-library-catalogs')).not.toBeInTheDocument();
   });
@@ -73,7 +73,7 @@ describe('the example', () => {
     expect(screen.getByTestId('environment-status')).toHaveTextContent('Passwortrichtlinie');
     online();
     await userEvent.setup().click(retry);
-    await waitFor(() => expect(screen.getByTestId('environment-status')).toHaveTextContent('4 documents from the BSI library are ready'), { timeout: 5000 });
+    await waitFor(() => expect(screen.getByTestId('environment-status')).toHaveTextContent('4 documents from the library are ready'), { timeout: 5000 });
     expect(await count('catalog')).toBe(1);
   }, 20000);
 

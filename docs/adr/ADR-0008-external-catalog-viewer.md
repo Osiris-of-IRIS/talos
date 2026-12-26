@@ -1,6 +1,7 @@
 # ADR-0008: Catalog & Control Viewing via the External Stand-der-Technik-Viewer
 
 - **Status:** Approved — amended 2026-12-13 by ADR-0047 (TALOS has its own read-only catalog page); amended 2026-12-26 (the link opens the document)
+  — amended by ADR-0112 (opens NIST and ISM too)
 - **Date:** 2026-07-02
 - **Deciders:** Human supervisor (Q2 of technical-design clarification), engineering
 - **Decision IDs:** ADR-0008

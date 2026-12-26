@@ -6,6 +6,7 @@
  * Decision IDs: ADR-0005, ADR-0039, ADR-0045, ADR-0046, ADR-0055.
  */
 import manifestJson from './library-index.json';
+import othersJson from './library-others.json';
 
 /**
  * Library categories (ADR-0039 mapping of BSI's layout): resolved/standalone catalogs are
@@ -31,6 +32,8 @@ export interface LibraryManifestEntry {
   category: LibraryCategory | string;
   sha: string;
   size: number;
+  /** Who publishes it, if not BSI (ADR-0112). */
+  publisher?: string;
   /** the document's root uuid when the index was generated (ADR-0064) */
   uuid?: string;
   /** BSI's own title (`metadata.title`), where it differs from `title`, which comes from the file name (ADR-0064) */
@@ -67,10 +70,18 @@ export interface LibraryManifest {
   entries: LibraryManifestEntry[];
 }
 
+/** BSI's documents first, then those of the other publishers (ADR-0112). */
+const manifest: LibraryManifest = { ...(manifestJson as LibraryManifest), entries: [...(manifestJson as LibraryManifest).entries, ...(othersJson.entries as LibraryManifestEntry[])] };
+
 /** The bundled library index (read at startup, ADR-0005). */
 export function getLibraryManifest(): LibraryManifest {
-  return manifestJson as LibraryManifest;
+  return manifest;
 }
+
+export const BSI = 'BSI';
+export const publisherOf = (entry: Pick<LibraryManifestEntry, 'publisher'>): string => entry.publisher ?? BSI;
+/** Preselected in the publisher filter (ADR-0112). */
+export const DEFAULT_LIBRARY_PUBLISHERS: ReadonlySet<string> = new Set([BSI]);
 
 /** Categories preselected in the type filter (PLAT-002: user catalogs, components and mappings, ADR-0065 §1). */
 export const DEFAULT_LIBRARY_CATEGORIES: ReadonlySet<string> = new Set(['Anwenderkatalog', 'Komponente', 'Mapping']);

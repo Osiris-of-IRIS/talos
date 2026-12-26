@@ -20,6 +20,8 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0113 # panel beside the page
+  - ADR-0112 # libraries of other publishers
   - ADR-0111 # back-matter leads to documents; bootstrap in two steps
   - ADR-0110 # processes and protection need
   - ADR-0109 # Excel round trip
@@ -3739,3 +3741,57 @@ suites:
     status: implemented
     feature: PLAT-009
     adr_refs: [ADR-0001, ADR-0008, ADR-0111]
+
+  - id: TEST-LIB-13
+    title: "NIST and ISM: addresses, references between the files, uploads by file name, v1.2.3, no BSI rules"
+    file: tests/data/otherLibraries.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-002
+    adr_refs: [ADR-0001, ADR-0112, ADR-0067, ADR-0007]
+
+  - id: TEST-LIB-14
+    title: "Library page: publisher filter, licenses of what is shown, hint at matches of other publishers"
+    file: tests/features/library.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-002
+    adr_refs: [ADR-0001, ADR-0112, ADR-0065]
+
+  - id: TEST-LIB-E2E-15
+    title: "E2E: a NIST baseline and its catalog from the library fit together"
+    file: tests/e2e/sidePanel.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-002
+    adr_refs: [ADR-0001, ADR-0112]
+
+  - id: TEST-PANEL-01
+    title: "What belongs to a document and what to do next, with the example; speed"
+    file: tests/data/relatedDocuments.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: PLAT-018
+    adr_refs: [ADR-0001, ADR-0113, ADR-0067]
+
+  - id: TEST-PANEL-02
+    title: "Panel: on which pages, open and closed on large and small screens, content, follows changes"
+    file: tests/features/sidePanel.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: PLAT-018
+    adr_refs: [ADR-0001, ADR-0113, ADR-0041]
+
+  - id: TEST-PANEL-E2E-01
+    title: "E2E: the panel beside the page leads through the assessment and stays closed; over the page at 360 and 1280 px"
+    file: tests/e2e/sidePanel.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: PLAT-018
+    adr_refs: [ADR-0001, ADR-0113]

@@ -12,7 +12,7 @@ import type { StoredArtifact } from './db';
 import { parseOscalUpload } from './fileIo';
 import { importWithIdentity, type IdentityImportResult, type IdentityResolver } from './identityImport';
 import { fetchUpstream, type UpstreamFetchDeps } from './upstreamFetch';
-import { REFERENCE_DECISION_IDS } from './referenceResolution';
+import { fileNameOf, REFERENCE_DECISION_IDS } from './referenceResolution';
 
 export class ReferenceImportError extends Error {
   constructor(
@@ -34,6 +34,7 @@ export async function importReferenceTarget(
   resolve?: IdentityResolver,
   from: 'upload' | 'url' = 'upload',
   onImported?: (result: IdentityImportResult) => void,
+  fileName?: string,
 ): Promise<StoredArtifact> {
   const parsed = parseOscalUpload(text);
   if (!targetTypes.includes(parsed.type)) {
@@ -42,7 +43,7 @@ export async function importReferenceTarget(
     });
   }
   const result = await importWithIdentity(
-    { type: parsed.type, artifact: parsed.record.artifact, origin: parsed.record.origin, source: 'upload', document: parsed.document },
+    { type: parsed.type, artifact: parsed.record.artifact, origin: parsed.record.origin, source: 'upload', document: parsed.document, ...(fileName ? { fileName } : {}) },
     resolve,
   );
   onImported?.(result);
@@ -67,5 +68,5 @@ export async function importReferenceTargetFromUrl(
   onImported?: (result: IdentityImportResult) => void,
 ): Promise<StoredArtifact> {
   const doc = await fetchUpstream(url, 'json', { retries: 0, ...deps });
-  return importReferenceTarget(JSON.stringify(doc), targetTypes, resolve, 'url', onImported);
+  return importReferenceTarget(JSON.stringify(doc), targetTypes, resolve, 'url', onImported, fileNameOf(url));
 }

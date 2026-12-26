@@ -1,6 +1,7 @@
 # ADR-0106: Less Scrolling — Actions at the Top, Lists One Can Search, Results in a Dialog
 
 - **Status:** Approved
+  — amended by ADR-0113 (panel on the right)
 - **Date:** 2026-12-25
 - **Deciders:** Product owner (feedback of users, items 1–5; answers to Q1–Q3, "as recommended"), engineering (marked)
 - **Amends:** ADR-0022 (modal), ADR-0037 §2 (page of the groups), ADR-0042 and ADR-0081 §6 (Assets page), ADR-0047 §1 (header, save button), ADR-0053 (what a run says),

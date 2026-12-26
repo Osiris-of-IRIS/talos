@@ -281,6 +281,7 @@ export function ResolveReferenceDialog(props: ResolveReferenceDialogProps) {
                     finish(
                       await importReferenceTarget(await readFileAsText(file), targetTypes, resolveIdentity, 'upload', (r) =>
                         void announceBsiFindings(r),
+                        file.name,
                       ),
                     ),
                   );

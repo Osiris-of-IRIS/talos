@@ -63,6 +63,7 @@ Thin line icons, drawn with `<Icon name>`. The name says what it means in TALOS,
 | `fullscreen` | `maximize` | Use the whole screen |
 | `menu` | `menu` | Open the navigation |
 | `collapse` | `panel-left-close` | Close the navigation |
+| `panel` | `panel-right` | Open or close the panel on the right (ADR-0113) |
 | `more` | `ellipsis` | More actions |
 | `warning` | `triangle-alert` | Warning |
 | `blocked` | `ban` | Not possible |

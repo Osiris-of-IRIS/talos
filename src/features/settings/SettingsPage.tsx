@@ -367,6 +367,26 @@ export function SettingsPage() {
       </fieldset>
 
       <fieldset>
+        <legend>{t('panel_title')}</legend>
+        <label>
+          <input
+            type="checkbox"
+            data-testid="settings-side-panel"
+            aria-describedby={`${hints}-panel`}
+            checked={settings.views.sidePanel}
+            onChange={(e) => {
+              const sidePanel = e.target.checked;
+              void change((s) => ({ ...s, views: { ...s.views, sidePanel } }));
+            }}
+          />{' '}
+          {t('settings_panel_label')}
+        </label>
+        <p>
+          <small id={`${hints}-panel`}>{t('settings_panel_hint')}</small>
+        </p>
+      </fieldset>
+
+      <fieldset>
         <legend>{t('settings_expert_legend')}</legend>
         <label>
           <input

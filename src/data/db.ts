@@ -156,6 +156,14 @@ let artifactWrites = 0;
 /** Call after every write to an artifact store, so caches over the workspace are read again. */
 export function artifactsWritten(): void {
   artifactWrites++;
+  workspaceListeners.forEach((listener) => listener());
+}
+
+const workspaceListeners = new Set<() => void>();
+/** Hears of every write to the artifact stores in this tab; returns how to stop. */
+export function subscribeWorkspace(listener: () => void): () => void {
+  workspaceListeners.add(listener);
+  return () => void workspaceListeners.delete(listener);
 }
 
 /** Changes with every write to the artifact stores in this tab, and with the database. */

@@ -25,3 +25,14 @@ export const DOCUMENT_ICON: Record<OscalArtifactType, IconName> = {
   assessmentResults: 'results',
   planOfActionAndMilestones: 'poam',
 };
+
+export const documentListPath = (type: OscalArtifactType) => LIST_PATH[type];
+
+const NO_DOCUMENT = new Set(['new', 'assistant', 'excel']);
+
+/** The document a page is about, read page or editor; the inverse of `documentPath`. */
+export function documentOfPath(pathname: string): { type: OscalArtifactType; uuid: string } | null {
+  const [, list, uuid] = pathname.split('/');
+  const type = (Object.keys(LIST_PATH) as OscalArtifactType[]).find((t) => LIST_PATH[t] === `/${list}`);
+  return type && uuid && !NO_DOCUMENT.has(uuid) ? { type, uuid } : null;
+}
