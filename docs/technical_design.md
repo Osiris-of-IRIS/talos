@@ -218,7 +218,7 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
 **IndexedDB `talos`** — object stores: `mappingCollections` (v7, ADR-0071), `profiles`, `componentDefinitions`, `ssps`,
 `assessmentPlans`, `assessmentResults`, `poams`, `libraryCache`, `unresolvedReferences`,
 `settings`, `assets`, `assetTypes`, `targetObjectCategoryCache` (ADR-0026),
-`threatCatalogCache` (ADR-0035). Each artifact record carries `origin`
+`threatCatalogCache` (ADR-0035), `sspGroups` (ADR-0037), `businessProcesses` and `informationRatings` (v8, ADR-0110). Each artifact record carries `origin`
 (`user` | `imported` | `library`), `createdAt`, `updatedAt`.
 
 **Flows**
@@ -255,6 +255,8 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
 - *Bootstrap information types* → an asset's comma-separated `information-types`, else those of
   the assets at its location, else the assistant's default; the ISMS-wide SSP gets the union, so
   every SSP can pass the compliance gate `[ADR-0056]`. BSI-style adds one SSP for all of them (`bootstrap-source` = `information`) `[ADR-0108]`.
+- *Protection need* `[ADR-0110]` → processes and ratings (`src/data/processStore.ts`) → proposals for assets (`src/models/needInheritance.ts`), taken over on a click →
+  SSPs (`src/models/needInSsp.ts`) by the bootstrap (`applyPlans.ts`) or on a click (`src/features/processes/needInSsps.ts`).
 - *Categories without assets* `[ADR-0108]` → `uncoveredCategories` (generator) → `src/data/categoryCheck.ts` (open, decided, outdated) with the decisions of
   `src/models/categoryDecisions.ts`, saved in the SSP of the ISMS by `src/data/categoryDecisionStore.ts`.
 

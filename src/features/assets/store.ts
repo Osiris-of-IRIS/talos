@@ -25,7 +25,9 @@ import {
   type WorkspaceLoadMode,
 } from '@/models/assetWorkspaceMerge';
 import { loadExampleDocuments, storeExampleDocuments } from '@/data/exampleDocuments';
+import { addProcessData } from '@/data/processStore';
 import {
+  loadExampleProcesses,
   loadExampleWorkspace,
   reportExampleLoaded,
   reportExampleLoadFailed,
@@ -49,7 +51,7 @@ export interface AssetsState extends SelectionSlice {
    * user's own (by asset-id / asset-type uuid), `replace` makes the workspace exactly the example.
    * Reads the current lists from IndexedDB, not from in-memory state, so it is correct even
    * before the first `load()`. The example's SSPs and assessments are stored with it: `merge` adds
-   * missing ones, `replace` resets them; the user's own documents stay (ADR-0063 §4). Returns the counts for the caller's feedback.
+   * missing ones, `replace` resets them; the user's own documents stay (ADR-0063 §4). Its processes are treated like its assets (ADR-0110). Returns the counts for the caller's feedback.
    */
   loadExample: (mode: WorkspaceLoadMode) => Promise<ExampleLoadResult>;
   clear: () => Promise<void>;
@@ -118,12 +120,13 @@ export const useAssetsStore = create<AssetsState>((set, get) => ({
     set({ error: null, warnings: [], selected: new Set() });
     const started = performance.now();
     try {
-      const [example, exampleDocuments] = await Promise.all([loadExampleWorkspace(), loadExampleDocuments()]);
+      const [example, exampleDocuments, exampleProcesses] = await Promise.all([loadExampleWorkspace(), loadExampleDocuments(), loadExampleProcesses()]);
       const db = await getDb();
       const [assets, assetTypes] = await Promise.all([db.getAll('assets'), db.getAll('assetTypes')]);
       const wasEmpty = assets.length === 0 && assetTypes.length === 0;
       const merged = mergeAssetWorkspace({ assets, assetTypes }, example, mode);
       await replaceAssetLists(db, merged.workspace.assetTypes, merged.workspace.assets);
+      await addProcessData(exampleProcesses, mode);
       const result = { ...merged, documents: await storeExampleDocuments(exampleDocuments, mode) };
       reportExampleLoaded(wasEmpty ? 'fresh' : mode, result, Math.round(performance.now() - started));
       await get().load();

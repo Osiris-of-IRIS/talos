@@ -1,0 +1,337 @@
+{
+  "processes": [
+    {
+      "uuid": "a2c2d888-15bf-5d36-a91e-fb0a043f4827",
+      "id": "GP-01",
+      "name": "Aufträge und Kunden betreuen",
+      "responsible": "Vertriebsleitung",
+      "purpose": "Nimmt Anfragen an, erstellt Angebote und verfolgt Aufträge bis zur Lieferung. Davon lebt das Institut.",
+      "assets": [
+        "A009",
+        "A002",
+        "A024"
+      ],
+      "informationTypes": [
+        "Kundendaten",
+        "E-Mail-Kommunikation"
+      ],
+      "needs": {
+        "confidentiality": {
+          "need": "high",
+          "reason": "Kundendaten und Preise sind vertraulich, auch nach dem Datenschutzrecht."
+        },
+        "integrity": {
+          "need": "high",
+          "reason": "Falsche Aufträge führen zu falschen Lieferungen und Vertragsstrafen."
+        },
+        "availability": {
+          "need": "normal",
+          "reason": ""
+        }
+      },
+      "order": 2
+    },
+    {
+      "uuid": "0f1672d4-a249-592a-aad7-380e31b66559",
+      "id": "GP-02",
+      "name": "Fertigung planen und steuern",
+      "responsible": "Produktionsleitung",
+      "purpose": "Plant und steuert die Anlagen, damit bestellte Teile rechtzeitig und in der richtigen Qualität fertig werden.",
+      "assets": [
+        "A004",
+        "A016"
+      ],
+      "informationTypes": [
+        "Produktionsdaten",
+        "Produktionssteuerung"
+      ],
+      "needs": {
+        "confidentiality": {
+          "need": "normal",
+          "reason": ""
+        },
+        "integrity": {
+          "need": "high",
+          "reason": "Falsche Steuerdaten beschädigen Anlagen und können Menschen verletzen."
+        },
+        "availability": {
+          "need": "high",
+          "reason": "Steht die Fertigung länger als einen Tag, drohen existenzbedrohende Verluste."
+        }
+      },
+      "order": 1
+    },
+    {
+      "uuid": "0f0ef6fe-a971-5102-9d72-af224c4cecd9",
+      "id": "GP-03",
+      "name": "Produkte entwickeln",
+      "responsible": "Entwicklungsleitung",
+      "purpose": "Entwirft neue Produkte und pflegt die Konstruktionsunterlagen. Sie sichern den Vorsprung vor dem Wettbewerb.",
+      "assets": [
+        "A032",
+        "A005"
+      ],
+      "informationTypes": [
+        "Konstruktionsdaten",
+        "Entwicklungsdaten",
+        "Quellcode"
+      ],
+      "needs": {
+        "confidentiality": {
+          "need": "high",
+          "reason": "Verliert das Institut die Konstruktionsdaten, verliert es seinen Vorsprung auf dem Markt."
+        },
+        "integrity": {
+          "need": "normal",
+          "reason": ""
+        },
+        "availability": {
+          "need": "normal",
+          "reason": ""
+        }
+      }
+    },
+    {
+      "uuid": "e4fa3bb3-070d-5377-b4bc-0625c1c103ee",
+      "id": "GP-04",
+      "name": "Finanzen führen",
+      "responsible": "Karla Nowak",
+      "purpose": "Bucht, bezahlt Rechnungen und erstellt den Jahresabschluss. Damit erfüllt das Institut seine gesetzlichen Pflichten.",
+      "assets": [
+        "A008"
+      ],
+      "informationTypes": [
+        "Finanzdaten"
+      ],
+      "needs": {
+        "confidentiality": {
+          "need": "high",
+          "reason": "Finanzdaten sind bis zum Abschluss vertraulich."
+        },
+        "integrity": {
+          "need": "high",
+          "reason": "Falsche Buchungen verstoßen gegen das Handelsrecht und das Steuerrecht."
+        },
+        "availability": {
+          "need": "normal",
+          "reason": "inige Tage ohne Buchhaltung sind zu überbrücken."
+        }
+      },
+      "order": 4
+    },
+    {
+      "uuid": "c41d74b6-ea70-5e69-bf93-034d79d2f1a1",
+      "id": "GP-05",
+      "name": "Personal betreuen",
+      "responsible": "Tomasz Lind",
+      "purpose": "Stellt Menschen ein, führt Personalakten und zahlt Gehälter.",
+      "assets": [
+        "A006",
+        "A007"
+      ],
+      "informationTypes": [
+        "Personaldaten",
+        "Reisekosten"
+      ],
+      "needs": {
+        "confidentiality": {
+          "need": "high",
+          "reason": "Die Akten enthalten Gesundheitsdaten und andere besonders geschützte Angaben."
+        },
+        "integrity": {
+          "need": "normal",
+          "reason": ""
+        },
+        "availability": {
+          "need": "normal",
+          "reason": "ehälter lassen sich notfalls mit der Liste des Vormonats zahlen."
+        }
+      },
+      "order": 5
+    },
+    {
+      "uuid": "ab519bd7-d5bd-5868-bf89-4c17c05a4388",
+      "id": "GP-06",
+      "name": "IT betreiben",
+      "responsible": "Selin Aydin",
+      "purpose": "Hält Anmeldung, Netz und Datensicherung am Laufen. Alle anderen Prozesse brauchen das.",
+      "assets": [
+        "A010",
+        "A011",
+        "A018",
+        "N901"
+      ],
+      "informationTypes": [
+        "Identitätsdaten",
+        "Systemdaten",
+        "Backup-Daten",
+        "Netzwerk-Verkehr"
+      ],
+      "needs": {
+        "confidentiality": {
+          "need": "high",
+          "reason": "Wer Zugriff auf die Anmeldedaten hat, erreicht alle Systeme."
+        },
+        "integrity": {
+          "need": "high",
+          "reason": "Manipulierte Rechte öffnen alle anderen Systeme."
+        },
+        "availability": {
+          "need": "high",
+          "reason": "Ohne Anmeldung und Netz steht der ganze Betrieb."
+        }
+      },
+      "order": 3
+    },
+    {
+      "uuid": "53a06933-ad36-5aea-b85d-81ea62d9e0f8",
+      "id": "GP-07",
+      "name": "Öffentlich auftreten",
+      "responsible": "Vertriebsleitung",
+      "purpose": "Pflegt die Website und beantwortet Anfragen, damit Interessierte das Institut finden.",
+      "assets": [
+        "A017",
+        "A019"
+      ],
+      "informationTypes": [
+        "Web-Inhalte"
+      ],
+      "needs": {
+        "confidentiality": {
+          "need": "normal",
+          "reason": ""
+        },
+        "integrity": {
+          "need": "normal",
+          "reason": ""
+        },
+        "availability": {
+          "need": "normal",
+          "reason": ""
+        }
+      }
+    }
+  ],
+  "ratings": [
+    {
+      "name": "Kundendaten",
+      "impact": {
+        "confidentiality": "moderate",
+        "integrity": "moderate",
+        "availability": "low"
+      }
+    },
+    {
+      "name": "E-Mail-Kommunikation",
+      "impact": {
+        "confidentiality": "moderate",
+        "integrity": "low",
+        "availability": "low"
+      }
+    },
+    {
+      "name": "Produktionsdaten",
+      "impact": {
+        "confidentiality": "low",
+        "integrity": "moderate",
+        "availability": "high"
+      }
+    },
+    {
+      "name": "Produktionssteuerung",
+      "impact": {
+        "confidentiality": "low",
+        "integrity": "high",
+        "availability": "high"
+      }
+    },
+    {
+      "name": "Konstruktionsdaten",
+      "impact": {
+        "confidentiality": "high",
+        "integrity": "low",
+        "availability": "low"
+      }
+    },
+    {
+      "name": "Entwicklungsdaten",
+      "impact": {
+        "confidentiality": "moderate",
+        "integrity": "low",
+        "availability": "low"
+      }
+    },
+    {
+      "name": "Quellcode",
+      "impact": {
+        "confidentiality": "low",
+        "integrity": "low",
+        "availability": "low"
+      }
+    },
+    {
+      "name": "Finanzdaten",
+      "impact": {
+        "confidentiality": "moderate",
+        "integrity": "moderate",
+        "availability": "low"
+      }
+    },
+    {
+      "name": "Personaldaten",
+      "impact": {
+        "confidentiality": "moderate",
+        "integrity": "low",
+        "availability": "low"
+      }
+    },
+    {
+      "name": "Reisekosten",
+      "impact": {
+        "confidentiality": "low",
+        "integrity": "low",
+        "availability": "low"
+      }
+    },
+    {
+      "name": "Identitätsdaten",
+      "impact": {
+        "confidentiality": "high",
+        "integrity": "high",
+        "availability": "high"
+      }
+    },
+    {
+      "name": "Systemdaten",
+      "impact": {
+        "confidentiality": "low",
+        "integrity": "moderate",
+        "availability": "low"
+      }
+    },
+    {
+      "name": "Backup-Daten",
+      "impact": {
+        "confidentiality": "high",
+        "integrity": "high",
+        "availability": "moderate"
+      }
+    },
+    {
+      "name": "Netzwerk-Verkehr",
+      "impact": {
+        "confidentiality": "moderate",
+        "integrity": "low",
+        "availability": "high"
+      }
+    },
+    {
+      "name": "Web-Inhalte",
+      "impact": {
+        "confidentiality": "low",
+        "integrity": "low",
+        "availability": "low"
+      }
+    }
+  ]
+}

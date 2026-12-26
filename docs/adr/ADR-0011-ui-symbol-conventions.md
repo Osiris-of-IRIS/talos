@@ -29,6 +29,7 @@ Thin line icons, drawn with `<Icon name>`. The name says what it means in TALOS,
 | `mapping` | `git-compare-arrows` | Mapping |
 | `starchart` | `sparkles` | Star chart |
 | `componentDefinition` | `puzzle` | Component-definition |
+| `process` | `workflow` | Business processes |
 | `assets` | `server` | Assets |
 | `ssp` | `shield-check` | SSP |
 | `group` | `folder-tree` | SSP groups |

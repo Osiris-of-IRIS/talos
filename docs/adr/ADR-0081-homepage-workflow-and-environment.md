@@ -4,6 +4,7 @@
   — amended by ADR-0106 (tabs of the Assets page)
   — amended by ADR-0100 (people in the environment file)
   — amended by ADR-0091 (architecture in the overview)
+  — amended by ADR-0110 (processes in the environment file and the navigation)
 - **Date:** 2026-12-23
 - **Deciders:** Product owner (ticket "Beautification 5", part of #14, answers Q1–Q8 and the choice among three drawn options),
   engineering (marked)

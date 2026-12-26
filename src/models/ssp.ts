@@ -30,12 +30,22 @@ export function uuidSystemId(uuid: string): SystemId {
   return { identifierType: SYSTEM_ID_TYPE_UUID, id: uuid };
 }
 
+/** FIPS 199, `fips-199-low|moderate|high`; `selected`: what somebody chose instead, and why (ADR-0110 §7). */
+export interface InformationImpact {
+  base: string;
+  selected?: string;
+  adjustmentJustification?: MarkupMultiline;
+}
+
 export interface Information {
   uuid?: string;
   informationTypes: {
     uuid?: string;
     title: MarkupLine;
     description: MarkupMultiline;
+    confidentialityImpact?: InformationImpact;
+    integrityImpact?: InformationImpact;
+    availabilityImpact?: InformationImpact;
     props?: Prop[];
     links?: Link[];
   }[];

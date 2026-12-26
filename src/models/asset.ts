@@ -33,6 +33,11 @@ const ASSETS_CSV_HEADER = [
   'connected-to',
   'used-by',
   'responsible',
+  'confidentiality',
+  'integrity',
+  'availability',
+  'protection-need-kept',
+  'protection-need-reason',
 ];
 
 export interface AssetType {
@@ -85,6 +90,13 @@ export interface Asset {
   usedBy?: string;
   /** Who answers for it: a person or unit by name, or a person's e-mail address (ADR-0099 §5). */
   responsible?: string;
+  /** Protection need per goal, `normal` or `hoch`, taken over from the business processes (ADR-0110). */
+  confidentiality?: string;
+  integrity?: string;
+  availability?: string;
+  /** Goals (comma-separated) for which it stays lower than its processes ask for, and why. */
+  needKept?: string;
+  needReason?: string;
 }
 
 export const ASSET_RELATIONS = ['locatedIn', 'runsOn', 'connectedTo', 'usedBy'] as const;
@@ -95,7 +107,8 @@ export interface AssetWorkspace {
   assets: Asset[];
 }
 
-function requireField(row: Record<string, string>, key: string, file: string, index: number): string {
+/** @throws UserError when the cell is empty. */
+export function requireField(row: Record<string, string>, key: string, file: string, index: number): string {
   const value = row[key];
   if (!value || value.trim() === '') {
     const line = index + 2; // behind the header, counted from 1
@@ -153,6 +166,11 @@ export function parseAssetsCsv(text: string): Asset[] {
       connectedTo: optionalField(row, 'connected-to'),
       usedBy: optionalField(row, 'used-by'),
       responsible: optionalField(row, 'responsible'),
+      confidentiality: optionalField(row, 'confidentiality'),
+      integrity: optionalField(row, 'integrity'),
+      availability: optionalField(row, 'availability'),
+      needKept: optionalField(row, 'protection-need-kept'),
+      needReason: optionalField(row, 'protection-need-reason'),
     };
   }));
 }
@@ -183,6 +201,11 @@ export function serializeAssetsCsv(assets: Asset[]): string {
       'connected-to': a.connectedTo ?? '',
       'used-by': a.usedBy ?? '',
       responsible: a.responsible ?? '',
+      confidentiality: a.confidentiality ?? '',
+      integrity: a.integrity ?? '',
+      availability: a.availability ?? '',
+      'protection-need-kept': a.needKept ?? '',
+      'protection-need-reason': a.needReason ?? '',
     })),
   );
 }

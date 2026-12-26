@@ -21,10 +21,29 @@ apply, and information as a target object: done** (ADR-0108, v0.63.0).
 
 - [ ] **Edit who belongs to a group on the page of the SSP groups (S–M).** Today only in the editor of each SSP (ADR-0037 §3, ADR-0106 §5).
 
+### Feedback of users, second round
+Seven items of 2026-12-26 (PO), next after v0.65.0 and before the risk register. Each needs a plan and the PO's approval before it starts. "Today" was looked up in the code on the same day.
+
+- [ ] **F1. "Im SdT-Viewer ansehen" opens the document (S, bug).** Today the viewer opens without it, although it supports deep links. Looked up 2026-12-26: the viewer reads
+  `?url=` (full address, may repeat) and `kind=` (`catalog`, `component-definition`, `mapping-collection`; optional); `viewerHref` (`src/config.ts`) uses the right parameter but gets the wrong value. In SSPs, component-definitions and their assistant it is the path within
+  BSI's repository instead of the full address. The page of a catalog looks for that path where the record does not keep it (`CatalogDetailPage.tsx`; it is in `identity.libraryPath`), so nothing is passed. Amends ADR-0008.
+- [ ] **F2. Order of step 2 in the navigation (S).** Assets first, then SSPs and their groups, then component-definitions, then the assistants (`src/app/navigation.ts`, ADR-0081; homepage and sidebar follow).
+  To decide: where "Geschäftsprozesse" (v0.65.0) goes; today it stands before the assets, as BSI starts there.
+- [ ] **F3. Use the room on the right of large screens (M–L).** A second view, for example a chat when a language model is connected (with I1), quick links, or the list of all assistants, which would
+  make the navigation on the left shorter. Needs a design first: what it shows on which page, and what happens on small screens.
+- [ ] **F4. Back-matter leads to what TALOS has (M).** Entries often name a document or an asset of the workspace, such as the domain controller, but are plain text (`BackMatterView.tsx`). Find it by uuid or
+  document-id with `resolveReference` (ADR-0067) and make it a link. To decide: only shown, or written into the document as a relative link too (matters for exports, ADR-0054).
+- [ ] **F5. The library shows mappings by default (S); other OSCAL libraries (M–L, optional).** They are left out by the type filter that is set at the start (`DEFAULT_LIBRARY_CATEGORIES`, ADR-0065). Then, if it is not much trouble, other well-known OSCAL libraries; many are less
+  curated than BSI's. Needs a choice of sources first, with license, quality and address (CSP; amends ADR-0005, ADR-0039).
+- [ ] **F6. Short titles of the audits in the example (S).** "Internes Audit Community Institute Auckland" is in the title of plans and results, and again their tag; the tag is enough.
+  `tools/community-institute-example/build.ts`, then generate the example again (ADR-0063).
+- [ ] **F7. The bootstrap assistant in two steps (M).** Today everything is on one page that grows once style and source are chosen. First style and source with a button to confirm, then a second page for
+  information types and responsibilities. `BootstrapAssistantPage.tsx` (ADR-0026, ADR-0099, ADR-0106); going back must keep what was typed (ADR-0096).
+
 ### New ideas
 From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the PO's approval before it starts.
 
-**Order:** I3 step 1 (done, v0.59.0) → I4 (done, v0.60.0) → I6 (built, v0.61.0) → feedback of users (done, v0.62.0) → bugs (built, v0.62.1) → why a category does not apply (done, v0.63.0) → I2 (built, v0.64.0) → I3 step 2 with C2 → I1 → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit.
+**Order:** I3 step 1 (done, v0.59.0) → I4 (done, v0.60.0) → I6 (built, v0.61.0) → feedback of users (done, v0.62.0) → bugs (built, v0.62.1) → why a category does not apply (done, v0.63.0) → I2 (built, v0.64.0) → C2 (built, v0.65.0) → feedback of users, second round (F1–F7) → I3 step 2 → I1 → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit.
 
 **Decided** (PO, 2026-12-25): TALOS may hold API keys, only in memory and with a warning that shared documents go to the provider (I1; amends ADR-0092). The management is the role
 `authorizing-official`, shown as "Institutionsleitung" (I3). Each organization runs its own database; TALOS without a server stays as it is (I5).
@@ -47,7 +66,8 @@ From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the 
   - [ ] **Excel for people in the list (S).** Save only what one person is responsible for, as the file of ADR-0100 does (accepted 2026-12-26, PO).
 - [~] **I3. Risk management by BSI 300-1 annex 3 (L).** The table of the 35 criteria is in ADR-0103. Contains the former C1.
   - [x] **Step 1 (M): unmet SOLLTE and the approval of the management.** **Done** (ADR-0103, v0.59.0). TEST-RISK-01–03, TEST-RISK-E2E-01.
-  - [ ] **Step 2 (L, with C2): the register.** Risks of processes and assets: protection goals, priority, own scales, risk appetite and acceptance criteria (7, 8, 13–15, 21, 22), high
+  - [~] **Step 2 (L): the register. After the feedback of users; plan approved 2026-12-26 (PO).** Method, register, drafts and decisions as one ADR (0111). Four grades stay, names, criteria and matrix can change; the method is in the SSP
+    of the ISMS, new risks in its POA&M. The management also approves protection need and order of the processes (2.10). Closes two gaps of v0.59.0: a reason for the impact (19), and the risk after treatment (30). Risks of processes and assets: protection goals, priority, own scales, risk appetite and acceptance criteria (7, 8, 13–15, 21, 22), high
     protection need and assets not covered (32, 33), the management authorizes method and criteria (9), risk owners authorize the plan (31), yearly review (35). TALOS drafts the risks.
 - [x] **I4. Automated audit from an assessment plan (M).** **Done** (ADR-0104, v0.60.0, companion 1.2.0). TEST-AUDIT-01–03, TEST-AUDIT-E2E-01. In review by the PO; not tried with a real Claude Code or Codex.
 - [~] **I6. Local language models, as easy as possible (M).** **Built** (ADR-0105, v0.61.0): four local servers with one button, the audit with a local model. In review by the PO. TEST-LOCAL-01/02.
@@ -79,8 +99,7 @@ Focus: automate the management process; one solution for all three frameworks.
 - [ ] **Say on the page of the ISMS SSP that a reason is outdated (S).** When the category has an asset by now; today only the next run says so.
 
 **C. Foundations:**
-- [ ] **C2. Business processes and protection need (L).** Passed on to assets; FIPS 199 levels for NIST. Impact on confidentiality, integrity and availability per information type: the link
-  between BSI's protection need and NIST (ADR-0108; accepted 2026-12-26, PO).
+- [~] **C2. Business processes and protection need (L).** **Built** (ADR-0110, v0.65.0). TEST-NEED-01 to 04, TEST-NEED-E2E-01. In review by the PO.
 - [ ] **C3. Approval of documents and history (M).** `content-approver`; an entry per change. Approval of risks is in I3.
 - [ ] **C4. Inherited controls (L).** `export`, `inherited`, `leveraged-authorizations`.
 

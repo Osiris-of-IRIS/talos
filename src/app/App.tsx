@@ -42,6 +42,8 @@ const ProfileEditorPage = page(() => import('@/features/profiles/ProfileEditorPa
 const ProfileCreationAssistantPage = page(() => import('@/features/profiles/ProfileCreationAssistantPage'), 'ProfileCreationAssistantPage');
 const LibraryPage = page(() => import('@/features/library/LibraryPage'), 'LibraryPage');
 const AssetsListPage = page(() => import('@/features/assets/AssetsListPage'), 'AssetsListPage');
+const ProcessesPage = page(() => import('@/features/processes/ProcessesPage'), 'ProcessesPage');
+const ProcessFormPage = page(() => import('@/features/processes/ProcessFormPage'), 'ProcessFormPage');
 const SspGroupsPage = page(() => import('@/features/sspGroups/SspGroupsPage'), 'SspGroupsPage');
 const BootstrapAssistantPage = page(() => import('@/features/bootstrap/BootstrapAssistantPage'), 'BootstrapAssistantPage');
 const AssessmentPlansListPage = page(() => import('@/features/assessmentPlans/AssessmentPlansListPage'), 'AssessmentPlansListPage');
@@ -120,6 +122,9 @@ function Shell() {
                 <Route path="/profiles/:uuid" element={<ProfileDetailPage />} />
                 <Route path="/profiles/:uuid/edit" element={<ProfileEditorPage />} />
                 <Route path="/library" element={<LibraryPage />} />
+                <Route path="/processes" element={<ProcessesPage />} />
+                <Route path="/processes/new" element={<ProcessFormPage />} />
+                <Route path="/processes/:uuid" element={<ProcessFormPage />} />
                 <Route path="/assets" element={<AssetsListPage />} />
                 <Route path="/bootstrap" element={<BootstrapAssistantPage />} />
                 <Route path="/settings" element={<SettingsPage />} />

@@ -1,6 +1,7 @@
 # ADR-0098: Figures One Can Rely On — What a System Has to Meet
 
 - **Status:** Approved
+  — amended by ADR-0110 (the need of a system comes from the processes)
 - **Date:** 2026-12-24
 - **Deciders:** Product owner (package A of the framework review; answers of 2026-12-24), engineering (marked)
 - **Amends:** ADR-0034 (coverage), ADR-0035 (threats), ADR-0073 (other standards), ADR-0076, ADR-0079

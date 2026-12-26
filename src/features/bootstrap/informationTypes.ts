@@ -14,6 +14,7 @@
 import type { AppMessage } from '@/models/appMessage';
 import { parseCommaList } from '@/data/commaList';
 import type { Asset } from '@/models/asset';
+import { informationKey } from '@/models/businessProcess';
 import { nameUuid } from '@/models/nameUuid';
 import type { SystemCharacteristics } from '@/models/ssp';
 
@@ -79,15 +80,13 @@ export function resolveInformationTypes(
   return { byAssetId, sourceByAssetId, missing };
 }
 
-const sameName = (name: string) => name.normalize('NFC').trim().toLowerCase();
-
 /**
  * Splits information types into those of the shared SSP and those that have an asset of their own (ADR-0108 §6): one with the name of the
  * asset, or that the asset itself lists.
  */
 export function withoutOwnAssets(types: readonly string[], dataAssets: readonly Asset[]): { shared: string[]; elsewhere: string[] } {
-  const own = new Set(dataAssets.flatMap((a) => [a.name, ...parseInformationTypes(a.informationTypes)]).map(sameName));
-  return { shared: types.filter((name) => !own.has(sameName(name))), elsewhere: types.filter((name) => own.has(sameName(name))) };
+  const own = new Set(dataAssets.flatMap((a) => [a.name, ...parseInformationTypes(a.informationTypes)]).map(informationKey));
+  return { shared: types.filter((name) => !own.has(informationKey(name))), elsewhere: types.filter((name) => own.has(informationKey(name))) };
 }
 
 /** Gives every information type the uuid of its name: the same one in every SSP, as OSCAL asks for (ADR-0108 §7). */

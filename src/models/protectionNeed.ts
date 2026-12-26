@@ -10,6 +10,12 @@ const NOT_HIGH = new Set(['', 'normal', 'normal-sdt', 'niedrig', 'low']);
 export const isHighNeed = (securitySensitivityLevel: string | undefined): boolean =>
   !NOT_HIGH.has((securitySensitivityLevel ?? '').trim().toLowerCase());
 
+/** The highest of several levels, in the words of whoever wrote it; else the first one that says anything. */
+export function highestNeed(levels: readonly (string | undefined)[]): string | undefined {
+  const high = levels.filter((n) => isHighNeed(n));
+  return high.find((n) => /hoch|high/i.test(n ?? '')) ?? high[0] ?? levels.find((n) => n?.trim());
+}
+
 export function isAdditional(control: Control, highNeed: boolean): boolean {
   const [level] = attributeValues(control, 'securityLevel');
   if (!level || level === SECURITY_LEVEL_NORMAL) return false;

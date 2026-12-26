@@ -18,6 +18,7 @@
  *    (ADR-0032 §7 convention), so it resolves in TALOS and passes the import-profile rule (ADR-0040).
  * 4. SSP groups the plans name are created once; SSPs join them (ADR-0087).
  * 5. Responsibilities: values in the profiles, roles in the SSPs, and who answers for the asset (ADR-0099).
+ * 6. The protection need per goal and the impact of information types, as stored with the assets and processes (ADR-0110 §7).
  */
 import { withGeneratedAssessmentAlters } from '@/models/assessmentObjectives';
 import { ArtifactRepository } from '@/data/artifactRepository';
@@ -41,7 +42,9 @@ import {
 } from '@/models/ssp';
 import { createBlankSsp } from '@/features/ssps/blank';
 import { createBlankProfile } from '@/features/profiles/blank';
+import { getNeedFacts } from '@/data/needFacts';
 import { loadPeople } from '@/data/peopleStore';
+import { withNeedInSsp, type NeedFacts } from '@/models/needInSsp';
 import type { Directory } from '@/models/people';
 import { logger } from '@/shared/logger';
 import {
@@ -56,7 +59,7 @@ import { mergeControlImplementation } from './mergeControlImplementation';
 import { hasGeneratedName, mergeSystemCharacteristics } from './mergeSystemCharacteristics';
 import { withKnownInventoryUuids, type BaselineRef, type BootstrapProfilePlan, type BootstrapSspPlan } from './planBuilders';
 
-export const BOOTSTRAP_APPLY_DECISION_IDS = ['ADR-0053', 'ADR-0026', 'ADR-0087', 'ADR-0088', 'ADR-0099', 'ADR-0108'];
+export const BOOTSTRAP_APPLY_DECISION_IDS = ['ADR-0053', 'ADR-0026', 'ADR-0087', 'ADR-0088', 'ADR-0099', 'ADR-0108', 'ADR-0110'];
 
 /** What to do with SSPs a previous run generated (PO decision Q7, 2026-11-16). */
 export type ApplyMode = 'update' | 'recreate';
@@ -183,6 +186,7 @@ async function applySspPlan(
   groupUuids: readonly string[] | undefined,
   people: Directory,
   assigned: ReadonlySet<string>,
+  need: NeedFacts,
 ): Promise<{ outcome: 'created' | 'updated'; kept: number }> {
   const title = plan.systemCharacteristics.systemName;
   /** `before`: the stored SSP, if this one continues it. */
@@ -190,7 +194,7 @@ async function applySspPlan(
     if (profile) setImportProfile(ssp, profile);
     if (groupUuids) joinPlannedGroups(ssp, groupUuids);
     const owned = await withOwner(ssp, plan.owner, people, before);
-    return plan.responsibilities ? assignInSsp(owned, plan.responsibilities, before, assigned) : owned;
+    return withNeedInSsp(plan.responsibilities ? await assignInSsp(owned, plan.responsibilities, before, assigned) : owned, need);
   };
   const match = findSspByCorrelationKey(existing, plan.correlationKey);
 
@@ -311,11 +315,12 @@ export async function applyBootstrapPlans(
   const mode = options.mode ?? 'update';
   const sspRepo = ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan');
   const profileRepo = ArtifactRepository.forType<Profile>('profile');
-  const [existingSsps, profileWorkspace, settings, people] = await Promise.all([
+  const [existingSsps, profileWorkspace, settings, people, need] = await Promise.all([
     sspRepo.getAll(),
     loadProfileWorkspace(),
     loadUserSettings(),
     loadPeople(),
+    getNeedFacts(),
   ]);
 
   // Profiles first: the SSPs reference them.
@@ -338,7 +343,7 @@ export async function applyBootstrapPlans(
         );
       }
       return applySspPlan(sspRepo, existingSsps, plan, settings, mode, profile, plan.groups?.map((g) => groups.byKey.get(g.key)!.uuid), people,
-        (plan.baseline?.kind === 'generated' && assignedIn.get(plan.baseline.correlationKey)) || new Set());
+        (plan.baseline?.kind === 'generated' && assignedIn.get(plan.baseline.correlationKey)) || new Set(), need);
     }),
   );
 
