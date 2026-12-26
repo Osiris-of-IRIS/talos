@@ -74,8 +74,13 @@ Focus: automate the management process; one solution for all three frameworks.
 - [ ] **Notify before an accepted risk ends (S).** Today only after it has ended (ADR-0090, ADR-0101 §5).
 - [ ] **Accepted risks on the dashboard (S).** They appear only in the POA&M views.
 
+**Follow-up from v0.63.0** (ADR-0108; accepted 2026-12-26, PO):
+
+- [ ] **Say on the page of the ISMS SSP that a reason is outdated (S).** When the category has an asset by now; today only the next run says so.
+
 **C. Foundations:**
-- [ ] **C2. Business processes and protection need (L).** Passed on to assets; FIPS 199 levels for NIST.
+- [ ] **C2. Business processes and protection need (L).** Passed on to assets; FIPS 199 levels for NIST. Impact on confidentiality, integrity and availability per information type: the link
+  between BSI's protection need and NIST (ADR-0108; accepted 2026-12-26, PO).
 - [ ] **C3. Approval of documents and history (M).** `content-approver`; an entry per change. Approval of risks is in I3.
 - [ ] **C4. Inherited controls (L).** `export`, `inherited`, `leveraged-authorizations`.
 
@@ -86,7 +91,7 @@ Focus: automate the management process; one solution for all three frameworks.
 
 **Follow-ups from v0.44.0** (ADR-0091; accepted 2026-12-23, PO):
 
-- [ ] **Departments as staff groups in the example (S).** Today there is only "Mitarbeitende (alle Standorte)". BSI's description says who uses which application; the
+- [ ] **Departments and roles as staff groups in the example (S).** Also administrators, managers and the "Institutionsleitung": a run lists their categories as without an asset (ADR-0108; accepted 2026-12-26, PO). Today there is only "Mitarbeitende (alle Standorte)". BSI's description says who uses which application; the
   number of assets (97) is written in texts and tests.
 - [ ] **The architecture view as PNG (S–M).** Like ring and starchart; it is made of page elements, so it needs a drawing of its own.
 
