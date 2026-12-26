@@ -24,9 +24,9 @@ apply, and information as a target object: done** (ADR-0108, v0.63.0).
 ### Feedback of users, second round
 Seven items of 2026-12-26 (PO), next after v0.65.0 and before the risk register. Each needs a plan and the PO's approval before it starts. "Today" was looked up in the code on the same day.
 
-- [ ] **F1. "Im SdT-Viewer ansehen" opens the document (S, bug).** Today the viewer opens without it, although it supports deep links. `viewerHref` (`src/config.ts`) was written when it had none (ADR-0008): it adds `?url=` with
-  the path within BSI's repository instead of the full address, and the page of a catalog looks for that path where the record does not keep it
-  (`CatalogDetailPage.tsx`, it is in `identity.libraryPath`), so nothing is passed. To check first: which parameter the viewer reads; it could not be reached from here. Same link in SSPs, component-definitions and their assistant.
+- [ ] **F1. "Im SdT-Viewer ansehen" opens the document (S, bug).** Today the viewer opens without it, although it supports deep links. Looked up 2026-12-26: the viewer reads
+  `?url=` (full address, may repeat) and `kind=` (`catalog`, `component-definition`, `mapping-collection`; optional); `viewerHref` (`src/config.ts`) uses the right parameter but gets the wrong value. In SSPs, component-definitions and their assistant it is the path within
+  BSI's repository instead of the full address. The page of a catalog looks for that path where the record does not keep it (`CatalogDetailPage.tsx`; it is in `identity.libraryPath`), so nothing is passed. Amends ADR-0008.
 - [ ] **F2. Order of step 2 in the navigation (S).** Assets first, then SSPs and their groups, then component-definitions, then the assistants (`src/app/navigation.ts`, ADR-0081; homepage and sidebar follow).
   To decide: where "Geschäftsprozesse" (v0.65.0) goes; today it stands before the assets, as BSI starts there.
 - [ ] **F3. Use the room on the right of large screens (M–L).** A second view, for example a chat when a language model is connected (with I1), quick links, or the list of all assistants, which would
