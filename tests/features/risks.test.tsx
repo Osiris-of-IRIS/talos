@@ -3,6 +3,7 @@
  * that will not be met with its analysis, the management approves or sends back, a MUSS is only named. The table and the pages of POA&M
  * and SSP say what waits. Decision IDs: ADR-0001, ADR-0103, ADR-0101. Covers TEST-RISK-03.
  */
+import { ClassifyForm } from '@/features/poams/RiskDialogs';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IDBFactory } from 'fake-indexeddb';
@@ -175,4 +176,17 @@ describe('Risks and approvals (TEST-RISK-03)', () => {
     renderAt('/poams/none/risks');
     expect(await screen.findByTestId('poam-not-found')).toBeInTheDocument();
   });
+});
+
+it('changing a single one starts with its day; several say what happens to days there are', () => {
+  const show = (keys: string[], due?: string) => render(<ClassifyForm keys={keys} kind="temporary" reason="r" due={due} onDone={() => {}} onCancel={() => {}} />);
+  const one = show(['a'], SOON);
+  expect(screen.getByTestId('risk-due')).toHaveValue(SOON);
+  expect(screen.getByTestId('risk-due')).not.toHaveAccessibleDescription();
+  one.unmount();
+  const past = show(['a'], '2020-01-01');
+  expect(screen.getByTestId('risk-due')).toHaveValue('');
+  past.unmount();
+  show(['a', 'b']);
+  expect(screen.getByTestId('risk-due')).toHaveAccessibleDescription(/stays/);
 });

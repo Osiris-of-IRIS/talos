@@ -28,11 +28,11 @@ interface FormProps {
   onCancel: () => void;
 }
 
-export function ClassifyForm({ keys, kind, reason: known = '', onDone, onCancel }: FormProps & { kind: NonFulfilment; reason?: string }) {
+export function ClassifyForm({ keys, kind, reason: known = '', due: knownDue = '', onDone, onCancel }: FormProps & { kind: NonFulfilment; reason?: string; due?: string }) {
   const { t } = useI18n();
   const [reason, setReason] = useState(known);
-  const [due, setDue] = useState('');
   const day = utcToday();
+  const [due, setDue] = useState(knownDue >= day ? knownDue : '');
   const temporary = kind === 'temporary';
   return (
     <div data-testid="risk-classify-form">
@@ -41,7 +41,7 @@ export function ClassifyForm({ keys, kind, reason: known = '', onDone, onCancel 
         <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} data-testid="risk-reason" />
       </Field>
       {temporary && (
-        <Field label={t('risks_planned')} hint={t('risks_planned_hint')}>
+        <Field label={t('risks_planned')} hint={keys.length > 1 ? t('risks_planned_hint') : undefined}>
           <input type="date" value={due} min={day} onChange={(e) => setDue(e.target.value)} data-testid="risk-due" />
         </Field>
       )}

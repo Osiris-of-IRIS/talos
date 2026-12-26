@@ -309,7 +309,7 @@ function RiskDialog({ dialog, risks, onDone, onCancel }: { dialog: Dialog; risks
   if (dialog.form === 'classify')
     return (
       <Modal open onClose={onCancel} title={t(`risks_kind_${dialog.kind}`)}>
-        <ClassifyForm {...form} kind={dialog.kind} reason={dialog.keys.length === 1 ? first.reason : ''} />
+        <ClassifyForm {...form} kind={dialog.kind} {...(dialog.keys.length === 1 ? { reason: first.reason, due: first.due } : {})} />
       </Modal>
     );
   if (dialog.form === 'analyse') {

@@ -3,6 +3,7 @@
 // that row, so two tabs do not lose or repeat one. Decision IDs: ADR-0092, ADR-0004, ADR-0041.
 import { create } from 'zustand';
 import { getDb } from '@/data/db';
+import { isNewerRelease } from '@/data/releaseCheck';
 import type { ResponsibleSubject } from '@/data/responsiblePlaces';
 import type { OscalArtifactType } from '@/models/oscalBase';
 import { logger } from '@/shared/logger';
@@ -75,6 +76,9 @@ export interface Companion {
   /** ISO time. */
   seen: string;
 }
+
+/** An older one lacks what TALOS can ask for now. */
+export const isOutdated = (companion: Companion | null): boolean => companion !== null && isNewerRelease(__COMPANION_VERSION__, companion.version);
 
 interface Row {
   sharing: Sharing;

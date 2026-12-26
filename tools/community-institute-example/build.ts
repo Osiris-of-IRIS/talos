@@ -281,7 +281,9 @@ async function build(): Promise<BuiltExample> {
     const key = poam.poamItems.find((item) => controlOfItem(item) === id)!.uuid!;
     const [owner, management] = [person('Nora Feldkamp'), person('Jonas Berg')].map(personToParty) as [Party, Party];
     const named = { ...poam, metadata: [RISK_OWNER, MANAGEMENT].reduce((m, r) => withRole(m, role(r)), poam.metadata) };
-    const known = classify(named, [key], { kind: risk.kind === 'not-yet' ? 'temporary' : 'permanent', reason: risk.reason, due: daysFrom(1), day: daysFrom(-6) });
+    // The action has its day from the content.
+    const due = poam.risks!.find((r) => r.uuid === poam.poamItems.find((item) => item.uuid === key)!.relatedRisks![0]!.riskUuid)!.deadline!.slice(0, 10);
+    const known = classify(named, [key], { kind: risk.kind === 'not-yet' ? 'temporary' : 'permanent', reason: risk.reason, due, day: daysFrom(-6) });
     if (risk.kind === 'never') return analyse(known, key, { ...risk, by: owner, threats: attributeValues(control(risk.control), 'threats'), day: daysFrom(-5) });
     if (!risk.approved) return known;
     return approve(known, [key], { by: management, until: '', note: 'Beschluss der Geschäftsführung', href: '', day: daysFrom(-3), controlOf: () => control(risk.control) });

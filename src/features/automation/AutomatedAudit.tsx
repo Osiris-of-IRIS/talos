@@ -7,7 +7,7 @@ import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/icon/Icon';
 import { Modal } from '@/shared/Modal';
 import { auditPrompt, claudeCommand } from './auditPrompt';
-import { useAutomation } from './store';
+import { isOutdated, useAutomation } from './store';
 
 /** Ollama sets the client up for the model one chooses; the companion stays connected. */
 const LOCAL_COMMANDS = ['ollama launch claude', 'ollama launch codex'];
@@ -15,7 +15,7 @@ const LM_STUDIO_COMMAND = 'codex --oss --local-provider lmstudio';
 
 function Instructions({ plan, ssp }: { plan: string; ssp: string | undefined }) {
   const { t } = useI18n();
-  const { connected, sharing } = useAutomation();
+  const { connected, companion, sharing } = useAutomation();
   const [copied, setCopied] = useState<'yes' | 'no' | null>(null);
   const shared = sharing.all || (ssp !== undefined && sharing.ssps.includes(ssp));
   const prompt = auditPrompt(plan);
@@ -27,6 +27,11 @@ function Instructions({ plan, ssp }: { plan: string; ssp: string | undefined }) 
       {!connected && (
         <p role="note" data-testid="audit-not-connected">
           <Icon name="warning" /> {t('audit_not_connected')} <Link to="/settings?tab=automation&section=connect">{t('auto_tab_connect')}</Link>
+        </p>
+      )}
+      {connected && companion && isOutdated(companion) && (
+        <p role="note" data-testid="audit-outdated">
+          <Icon name="warning" /> {t('audit_outdated', { version: companion.version })} <Link to="/settings?tab=automation&section=connect">{t('auto_tab_connect')}</Link>
         </p>
       )}
       {!shared && (

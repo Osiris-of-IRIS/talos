@@ -176,6 +176,17 @@ describe('reporting (TEST-AUDIT-02)', () => {
     expect(resultRowsOf((await made(assessment)).artifact).filter((r) => r.state === 'satisfied').map((r) => r.controlId).sort()).toEqual([controls[0]!.id, controls[1]!.id].sort());
   });
 
+  it('each result names the tool that found it, also when all are accepted at once', async () => {
+    const { controls } = await read({ limit: 100 });
+    const { assessment } = await propose([result(controls[0]!.id)], { tool: 'nmap 7.9' });
+    await propose([result(controls[1]!.id)], { tool: 'OpenSCAP 1.4', assessment });
+    await accept(proposals().map((p) => p.id));
+    const { artifact } = await made(assessment);
+    const tools = new Map(resultRowsOf(artifact).map((r) => [r.controlId, r.tool]));
+    expect([tools.get(controls[0]!.id), tools.get(controls[1]!.id)]).toEqual(['nmap 7.9', 'OpenSCAP 1.4']);
+    expect(artifact.metadata.title).toContain('nmap 7.9, OpenSCAP 1.4');
+  });
+
   it('a second report on a control replaces the open one', async () => {
     const { controls } = await read({ limit: 100 });
     const { assessment } = await propose([result(controls[0]!.id)]);

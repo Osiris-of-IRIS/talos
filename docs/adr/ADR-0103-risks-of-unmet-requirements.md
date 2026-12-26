@@ -61,6 +61,9 @@ never to be met, it needs a risk analysis and the approval of the management (an
 | 34 | Analysis of a SOLLTE that will not be met | ✓ |
 | 35 | Yearly review | ◐ an approval ends; no review of the whole |
 
+**Added 2026-12-26 (v0.62.1, bugs):** a new day for a single action, or for one the management sent back, replaces the old one also when that is ahead; among several the old one stays.
+A request that is taken back is an entry in the log, so that an acceptance before it does not come back.
+
 ## Consequences
 
 **Positive:** what the management has to decide is one list per system. **Negative:** hundreds of SOLLTE can be open at first; filters and "select all" help. The texts in
