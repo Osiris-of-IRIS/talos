@@ -148,7 +148,8 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   Coverage and "Apply to…". Data OSCAL has no field for is a prop with `ns` =
   `https://osiris-of-iris.github.io/talos/ns`: `source-component-definition-uuid`,
   `source-component-uuid`, `source-snapshot` (imported SSP component), `bootstrap-source`
-  (`system-characteristics`; generated profile `metadata`, ADR-0053), `groups` (SSP `metadata`), `bootstrap-groups` (the ones the last bootstrap run chose, ADR-0087).
+  (`system-characteristics`; generated profile `metadata`, ADR-0053), `groups` (SSP `metadata`), `bootstrap-groups` (the ones the last bootstrap run chose, ADR-0087),
+  `category-not-applicable` and `category-decided-on` (`system-characteristics` of the ISMS, ADR-0108).
   `src/models/talosProps.ts` is the only
   module that names them; readers ignore same-named props without that `ns` and keep them. NIST- and
   BSI-defined props keep no `ns`.
@@ -253,7 +254,9 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   computed from the key, so runs and workspaces share a group.
 - *Bootstrap information types* → an asset's comma-separated `information-types`, else those of
   the assets at its location, else the assistant's default; the ISMS-wide SSP gets the union, so
-  every SSP can pass the compliance gate `[ADR-0056]`.
+  every SSP can pass the compliance gate `[ADR-0056]`. BSI-style adds one SSP for all of them (`bootstrap-source` = `information`) `[ADR-0108]`.
+- *Categories without assets* `[ADR-0108]` → `uncoveredCategories` (generator) → `src/data/categoryCheck.ts` (open, decided, outdated) with the decisions of
+  `src/models/categoryDecisions.ts`, saved in the SSP of the ISMS by `src/data/categoryDecisionStore.ts`.
 
 **Durability:** request `navigator.storage.persist()`; surface quota via `storage.estimate()`;
 on quota error, warn + guide to export, never drop data.
@@ -289,7 +292,7 @@ on quota error, warn + guide to export, never drop data.
 - **Failure handling:** shared `src/data/upstreamFetch.ts` (see §8); a failure is a structured
   `UpstreamProblem`, logged with `decision_ids` and shown as a localized toast
   (`src/shared/upstreamMessages.ts`).
-- **Drift check:** `npm run check:library` (network, opt-in, not CI) verifies every indexed path
+- **Drift check:** `npm run check:library` (network, opt-in, not CI; every Monday in `library-drift.yml`) verifies every indexed path
   and namespace URL still returns 200 on `main`; on failure regenerate the index and redeploy.
 - **Provenance:** `origin: library`, read-only, muted-green dashed badge `[ADR-0010]`; **adopt**
   copies into the workspace as `origin: user` with a new `uuid` for tailoring — once per document

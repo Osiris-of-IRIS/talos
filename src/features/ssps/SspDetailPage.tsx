@@ -1,6 +1,6 @@
 // SSP read page (ADR-0047): Metadata · Import profile · System characteristics · System implementation ·
 // Control implementation · Back-Matter. Decision IDs: ADR-0003, ADR-0009, ADR-0008, ADR-0016, ADR-0023,
-// ADR-0028, ADR-0047, ADR-0055, ADR-0063, ADR-0078, ADR-0097, ADR-0098 (feature IMPL-002).
+// ADR-0028, ADR-0047, ADR-0055, ADR-0063, ADR-0078, ADR-0097, ADR-0098, ADR-0108 (feature IMPL-002).
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MarkupView } from '@/shared/MarkupView';
@@ -41,6 +41,8 @@ import { activeAttributes, filterByAttributes } from '@/models/controlAttributes
 import type { Metadata } from '@/models/oscalBase';
 import { suggestsImplemented } from '@/data/responsiblePlaces';
 import { ResponsibleView } from '@/features/shared/responsible/ResponsibleField';
+import { categoryDecisions } from '@/models/categoryDecisions';
+import { CategoryDecisions } from './CategoryDecisions';
 import { controlsOutside } from './controlsOutside';
 import { filterStatusOf } from './filterStatus';
 import { SspStatePanel } from './SspStatePanel';
@@ -116,7 +118,7 @@ function ImportProfileView({ record, onBind }: { record: StoredArtifact<SystemSe
   );
 }
 
-function CharacteristicsView({ ssp }: { ssp: SystemSecurityPlan }) {
+function CharacteristicsView({ ssp, sspUuid, onChanged }: { ssp: SystemSecurityPlan; sspUuid: string; onChanged: () => void }) {
   const { t } = useI18n();
   return (
     <section data-testid="ssp-section-characteristics">
@@ -134,6 +136,7 @@ function CharacteristicsView({ ssp }: { ssp: SystemSecurityPlan }) {
           {t('ssp_imports_profile')} <code>{ssp.importProfile?.href}</code>
         </small>
       </p>
+      <CategoryDecisions sspUuid={sspUuid} decisions={categoryDecisions(ssp.systemCharacteristics?.props)} onChanged={onChanged} />
     </section>
   );
 }
@@ -479,7 +482,7 @@ export function SspDetailPage() {
         {
           id: 'characteristics',
           label: t('tab_characteristics'),
-          render: () => <CharacteristicsView ssp={ssp} />,
+          render: () => <CharacteristicsView ssp={ssp} sspUuid={record.uuid} onChanged={changed} />,
         },
         {
           id: 'implementation',

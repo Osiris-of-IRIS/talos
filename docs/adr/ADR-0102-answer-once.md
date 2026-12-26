@@ -1,6 +1,7 @@
 # ADR-0102: Answer Once, and Check What the Bootstrap Leaves Out
 
 - **Status:** Approved
+  — amended by ADR-0108 (§3: why a category does not apply is recorded)
 - **Date:** 2026-12-25
 - **Deciders:** Product owner (package B of the framework review, 2026-12-24; answers to Q7 and Q8, "all as recommended"), engineering (marked)
 - **Amends:** ADR-0026 (result of a run), ADR-0028 (prefilled description), ADR-0037 §5 (creates missing links)

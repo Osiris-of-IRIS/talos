@@ -1,7 +1,7 @@
 /**
  * What a re-run in "update" mode does with `system-characteristics` (ADR-0053 §3a): what the user typed stays, what nobody
  * edited follows the asset. A description counts as untouched while it is still the text of the asset (kept in the
- * inventory item) or the name of the system. Pure. Decision IDs: ADR-0053, ADR-0026.
+ * inventory item) or the name of the system. An information type is known by its name or uuid. Pure. Decision IDs: ADR-0053, ADR-0026, ADR-0108.
  */
 import type { SystemCharacteristics, SystemSecurityPlan } from '@/models/ssp';
 
@@ -10,12 +10,19 @@ export function hasGeneratedName({ metadata, systemCharacteristics }: SystemSecu
   return !metadata.title.trim() || metadata.title === systemCharacteristics?.systemName;
 }
 
-export function mergeSystemCharacteristics(ssp: SystemSecurityPlan, generated: SystemCharacteristics): SystemCharacteristics {
+/** `elsewhere`: names of information types that have an SSP of their own now; they go if nobody described them here (ADR-0108 §6). */
+export function mergeSystemCharacteristics(ssp: SystemSecurityPlan, generated: SystemCharacteristics, elsewhere: readonly string[] = []): SystemCharacteristics {
   const current = ssp.systemCharacteristics;
   if (!current) return generated;
   const untouched = ['', current.systemName, ...(ssp.systemImplementation?.inventoryItems ?? []).map((i) => i.description)];
-  const types = current.systemInformation?.informationTypes ?? [];
-  const known = new Set(types.map((i) => i.title));
+  const planned = generated.systemInformation.informationTypes;
+  const types = (current.systemInformation?.informationTypes ?? [])
+    .filter((i) => !(elsewhere.includes(i.title) && i.description === i.title))
+    .map((i) => {
+      const uuid = i.uuid ?? planned.find((p) => p.title === i.title)?.uuid;
+      return uuid ? { ...i, uuid } : i;
+    });
+  const known = new Set(types.flatMap((i) => [i.title, i.uuid]));
   const boundary = current.authorizationBoundary;
   return {
     ...current,
@@ -25,7 +32,7 @@ export function mergeSystemCharacteristics(ssp: SystemSecurityPlan, generated: S
     props: [...(current.props ?? []).filter((p) => !generated.props?.some((g) => g.name === p.name && g.ns === p.ns)), ...(generated.props ?? [])],
     systemInformation: {
       ...current.systemInformation,
-      informationTypes: [...types, ...generated.systemInformation.informationTypes.filter((i) => !known.has(i.title))],
+      informationTypes: [...types, ...planned.filter((i) => !known.has(i.title) && !(i.uuid && known.has(i.uuid)))],
     },
     status: current.status?.state ? current.status : generated.status,
     authorizationBoundary: boundary?.description?.trim() ? boundary : { ...boundary, ...generated.authorizationBoundary },

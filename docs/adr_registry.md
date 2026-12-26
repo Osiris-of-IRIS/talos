@@ -112,6 +112,7 @@ the order decisions were made.
 | [ADR-0105](adr/ADR-0105-local-models.md) | Language Models on This Computer | Approved — amends ADR-0092, ADR-0104 | ADR-0105 |
 | [ADR-0106](adr/ADR-0106-less-scrolling.md) | Less Scrolling — Actions at the Top, Lists One Can Search, Results in a Dialog | Approved — amends ADR-0022, ADR-0037, ADR-0042, ADR-0047, ADR-0053, ADR-0078, ADR-0081, ADR-0092 | ADR-0106 |
 | [ADR-0107](adr/ADR-0107-suggested-roles.md) | Suggested Roles for BSI's Practices | Approved — amends ADR-0063, ADR-0099 | ADR-0107 |
+| [ADR-0108](adr/ADR-0108-categories-that-do-not-apply.md) | Categories That Do Not Apply, and Information as a Target Object | Approved — amends ADR-0044, ADR-0053, ADR-0056, ADR-0102 | ADR-0108 |
 
 ## Notes
 

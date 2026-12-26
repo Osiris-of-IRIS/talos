@@ -1,0 +1,33 @@
+# Weekly check that the files of the BSI library are still where TALOS looks for them. It only reports: a failed run sends GitHub's
+# mail and blocks neither a merge nor a deploy. What to do then: docs/ops.md. Decision IDs: ADR-0039, ADR-0048.
+name: BSI library drift
+
+on:
+  schedule:
+    - cron: '43 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Files of the BSI library
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Check every address
+        run: |
+          set -o pipefail
+          npm run -s check:library -- --json | tee library-check.jsonl
+      - name: Say what is missing
+        if: ${{ failure() }}
+        run: |
+          {
+            echo '### Not found in the BSI library'
+            jq -r 'select(.path and .status != 200) | "- `\(.path)`: \(.status)"' library-check.jsonl
+          } >> "$GITHUB_STEP_SUMMARY"

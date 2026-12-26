@@ -143,7 +143,10 @@ export function controlMatchesCategoryOrAncestor(
 }
 
 export interface UncoveredCategory {
+  uuid: string;
   title: string;
+  /** Ids of the categories above it. */
+  ancestors: string[];
   controls: Control[];
 }
 
@@ -152,7 +155,8 @@ export interface UncoveredCategory {
  * titles of the categories in use with their ancestors. Categories the hierarchy does not know are `unknownCategoryTitles`.
  */
 export function uncoveredCategories(controls: Iterable<Control>, covered: ReadonlySet<string>, rows: TargetObjectCategory[]): UncoveredCategory[] {
-  const known = new Set(rows.map((r) => normalizeCategoryTitle(r.title)));
+  const known = new Map(rows.map((r) => [normalizeCategoryTitle(r.title), r.uuid]));
+  const byUuid = buildCategoryIndex(rows);
   const found = new Map<string, Control[]>();
   for (const control of controls) {
     const titles = new Set(controlTargetCategories(control));
@@ -160,6 +164,6 @@ export function uncoveredCategories(controls: Iterable<Control>, covered: Readon
     for (const title of titles) if (known.has(title)) found.set(title, [...(found.get(title) ?? []), control]);
   }
   return [...found]
-    .map(([title, list]) => ({ title, controls: list }))
+    .map(([title, list]) => ({ uuid: known.get(title)!, title, ancestors: ancestorChain(known.get(title)!, byUuid).slice(1), controls: list }))
     .sort((a, b) => b.controls.length - a.controls.length || a.title.localeCompare(b.title, 'de'));
 }

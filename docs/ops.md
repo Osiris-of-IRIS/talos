@@ -41,8 +41,8 @@ then told to update (ADR-0092 §16). Try the commands it shows with the real Cla
   3. Refresh `tests/data/bsi/target_object_categories.csv` from the same commit and run
      `npm run check` (TEST-TOC-05 flags golden asset mappings that no longer exist upstream).
   4. Re-run `npm run check:library`, commit, deploy.
-- Recommended: a scheduled, **non-blocking** job running `npm run check:library -- --json`
-  (e.g. weekly); never wire it into the deploy gate — CI must not depend on GitHub availability.
+- `library-drift.yml` runs this check every Monday and on demand. A failed run names the missing files in its summary; continue with step 2.
+  Never wire it into the deploy gate: CI must not depend on BSI's repository.
 
 ## Runtime observability (client-side)
 - Structured JSON-shaped logs via a logging util, each with `decision_ids`; in-app ring buffer

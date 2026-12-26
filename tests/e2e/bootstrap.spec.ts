@@ -2,10 +2,11 @@
  * E2E: SSP-bootstrap assistant major flow — prerequisite gating, asset-list upload, catalog
  * upload, generate SSPs, idempotent re-run (asks first: update / recreate, ADR-0053), BSI-style
  * baseline profiles. Follows the E2E convention in docs/testing.md.
- * Decision IDs: ADR-0001, ADR-0026, ADR-0053 (feature ASST-002).
- * Covers TEST-ASST-03, TEST-BOOTSTRAP-10.
+ * Decision IDs: ADR-0001, ADR-0026, ADR-0053, ADR-0108 (feature ASST-002).
+ * Covers TEST-ASST-03, TEST-BOOTSTRAP-10, TEST-CATDEC-E2E-01.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { useEnglishUi } from './i18nHelpers';
 import { TARGET_OBJECT_CATEGORIES_URL } from '../../src/config';
@@ -243,6 +244,54 @@ test('BSI-style generates baseline profiles; a re-run with "update" keeps a hand
     )?.remarks;
   }, marked);
   expect(remark).toBe('Hand-entered remark');
+});
+
+test('why a category does not apply is asked once; information gets an SSP of its own (ADR-0108)', async ({ page }) => {
+  const rows = TARGET_OBJECT_CATEGORIES_CSV + 'Anwendungen,"x",Anwendungen,Technisch,,,7e41ecf5-1831-4691-ad0c-4fc7bbc1b871\nInformationen,"x",Informationen,-,,,5a5eceda-172c-4500-a19d-956dbb5de4a4\nDaten,"x",Informationen,-,,5a5eceda-172c-4500-a19d-956dbb5de4a4,69d48234-d4c2-463d-9b76-c3a1580edd85\n';
+  await page.route(TARGET_OBJECT_CATEGORIES_URL, (route) => route.fulfill({ status: 200, contentType: 'text/csv', body: rows }));
+  const catalog = JSON.parse(readFileSync(catalogFixture, 'utf-8')) as { catalog: { groups?: unknown[]; controls?: unknown[] } };
+  catalog.catalog.controls = [...(catalog.catalog.controls ?? []), { id: 'ASST.9.1', title: 'Backup', props: [{ name: 'target_object_categories', value: 'Daten' }], parts: [{ id: 'ASST.9.1_stm', name: 'statement', prose: 'SOLLTE Daten sichern.' }] }];
+  await page.goto('/#/assets');
+  await useEnglishUi(page);
+  // Only the clients: nothing in the list is an application.
+  const [head, ...assets] = readFileSync(assetsCsv, 'utf-8').split('\n');
+  await page.getByTestId('assets-upload-types').setInputFiles(assetTypesCsv);
+  await page.getByTestId('assets-upload-assets').setInputFiles({ name: 'assets.csv', mimeType: 'text/csv', buffer: Buffer.from([head, ...assets.filter((l) => l.startsWith('C00'))].join('\n')) });
+  await page.getByTestId('assets-upload-mappings').setInputFiles(mappingsCsv);
+  await page.getByTestId('assets-upload-submit').click();
+  await expect(page.getByTestId('assets-count')).toBeVisible();
+  await page.goto('/#/catalogs');
+  await page.getByTestId('catalog-upload-input').setInputFiles({ name: 'catalog.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(catalog)) });
+  await expect(page.getByTestId('catalog-item')).toHaveCount(1);
+
+  const generate = async () => {
+    await page.goto('/#/bootstrap');
+    await page.getByTestId('bootstrap-methodology-bsi').check();
+    await page.getByTestId('bootstrap-catalog-select').selectOption({ label: 'BSI Kernel (target-object-category excerpt)' });
+    await page.getByTestId('bootstrap-generate').click();
+  };
+  await generate();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByTestId('bootstrap-uncovered')).toContainText('Anwendungen', { timeout: 30_000 });
+  await expect(dialog.getByTestId('bootstrap-uncovered')).not.toContainText('Daten');
+  await dialog.getByRole('checkbox', { name: /^Anwendungen/ }).check();
+  await dialog.getByTestId('category-reason').fill('Our applications are run by the parent company.');
+  await dialog.getByTestId('category-save').click();
+  await expect(dialog.getByTestId('category-decided')).toContainText('Does not apply (1)');
+
+  await dialog.getByTestId('category-decided').locator('> summary').click();
+  await dialog.getByRole('link', { name: 'Change in the SSP of the ISMS' }).click();
+  await expect(page.getByTestId('ssp-category-decisions')).toContainText('Our applications are run by the parent company.');
+
+  await generate();
+  await page.getByTestId('bootstrap-rerun-recreate').click();
+  await expect(dialog.getByTestId('category-decided')).toContainText('Does not apply (1)', { timeout: 30_000 });
+  await expect(dialog.getByRole('checkbox', { name: /^Anwendungen/ })).toHaveCount(0);
+
+  await page.goto('/#/ssps');
+  await page.getByTestId('ssp-item').filter({ hasText: 'Informationen und Daten' }).getByRole('link').first().click();
+  await page.getByRole('tab', { name: /Control implementation/ }).click();
+  await expect(page.getByTestId('ssp-detail')).toContainText('Backup');
 });
 
 test.afterEach(async ({ page }) => {

@@ -6,7 +6,8 @@ import type { StoredArtifact } from '@/data/db';
 import { riskCases, type RiskCase } from '@/data/riskApproval';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
 import type { SystemSecurityPlan } from '@/models/ssp';
-import { controlFinder, utcToday } from './risks';
+import { utcToday } from '@/models/day';
+import { controlFinder } from './risks';
 
 /** By item; empty until the catalogs are loaded. */
 export function useRiskCases(poam: PlanOfActionAndMilestones | null | undefined, index: CatalogIndex | null, ssps: StoredArtifact<SystemSecurityPlan>[]): ReadonlyMap<string, RiskCase> {

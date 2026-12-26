@@ -8,7 +8,7 @@ import { resolveSspImportProfile, type SspImportProfileResolution } from '@/data
 import { sspPostures, type SspPosture } from '@/features/dashboard/posture';
 import { useDashboardData } from '@/features/dashboard/useDashboardData';
 import { usePoamsStore } from '@/features/poams/store';
-import { utcToday } from '@/features/poams/risks';
+import { utcToday } from '@/models/day';
 import type { Control } from '@/models/control';
 import type { Profile } from '@/models/profile';
 import { logger } from '@/shared/logger';

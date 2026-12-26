@@ -26,3 +26,6 @@ export function monthsBefore(today: string, months: number): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${year}-${pad(month + 1)}-${pad(Math.min(d, days))}`;
 }
+
+/** The day TALOS writes into documents. */
+export const utcToday = (): string => new Date().toISOString().slice(0, 10);

@@ -9,6 +9,7 @@ import { riskCases, type RiskCase } from '@/data/riskApproval';
 import { sspRequirements } from '@/data/sspRequirements';
 import { loadWorkspaceIndex } from '@/data/workspaceIndex';
 import type { Control } from '@/models/control';
+import { utcToday } from '@/models/day';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import { logger } from '@/shared/logger';
@@ -17,7 +18,6 @@ import { loadActions } from './actions';
 type Ssp = StoredArtifact<SystemSecurityPlan>;
 type Poam = StoredArtifact<PlanOfActionAndMilestones>;
 const poamRepo = () => ArtifactRepository.forType<PlanOfActionAndMilestones>('planOfActionAndMilestones');
-export const utcToday = () => new Date().toISOString().slice(0, 10);
 
 /** As the profile of the system tailors it; without a system, as the catalog has it. */
 export function controlFinder(index: CatalogIndex, ssp: Ssp | undefined): (id: string) => Control | undefined {

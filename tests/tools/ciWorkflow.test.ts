@@ -2,7 +2,7 @@
  * CI workflow contract (ADR-0048): ci.yml runs the whole gate on pull requests, non-main branch pushes
  * and as a reusable workflow; deploy.yml reuses it instead of repeating it. Text-level checks (no YAML
  * dependency): every gate command appears exactly where it should. Decision IDs: ADR-0048, ADR-0002,
- * ADR-0018. Covers TEST-CI-01.
+ * ADR-0018, ADR-0039. Covers TEST-CI-01, TEST-CI-02.
  */
 import { describe, it, expect } from 'vitest';
 import { execFileSync } from 'node:child_process';
@@ -118,5 +118,21 @@ describe('deploy.yml', () => {
 
   it('defines no gate step of its own', () => {
     for (const [, command] of GATE) expect(deploy).not.toContain(`run: ${command}`);
+  });
+});
+
+describe('library-drift.yml (TEST-CI-02)', () => {
+  const drift = readFileSync(join(root, '.github', 'workflows', 'library-drift.yml'), 'utf8');
+
+  it('checks the BSI library every week and on demand, reads only the repository, and has a timeout', () => {
+    expect(drift).toMatch(/^on:\n {2}schedule:\n {4}- cron: '\d+ \d+ \* \* [0-6]'\n {2}workflow_dispatch:/m);
+    expect(drift).toMatch(/^permissions:\n {2}contents: read/m);
+    expect(drift).toMatch(/timeout-minutes: \d+/);
+    expect(drift).toContain('npm run -s check:library -- --json');
+  });
+
+  it('never blocks a merge or a deploy', () => {
+    expect(drift).not.toMatch(/^ {2}(push|pull_request|workflow_call):/m);
+    expect(ci + deploy).not.toMatch(/library-drift|check:library/);
   });
 });

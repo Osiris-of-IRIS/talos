@@ -28,8 +28,8 @@ fetches the Grundschutz++ catalog, two mappings and the Passwortrichtlinie from 
 then leads to the **Management Dashboard** and the **star chart**. The same button is on the **Assets** page, which also saves and
 loads a whole environment as a zip.
 
-Then run the **SSP Bootstrap Assistant** (BSI-style) to generate one SSP per asset plus an ISMS-wide SSP, each importing a
-generated baseline profile for its target-object category (ADR-0053). Loading the example
+Then run the **SSP Bootstrap Assistant** (BSI-style) to generate one SSP per asset plus one for the ISMS and one for all information and data, each importing a
+generated baseline profile (ADR-0053, ADR-0108). It asks once why a category without assets does not apply. Loading the example
 into a non-empty workspace asks whether to replace or merge (ADR-0042). References between documents
 (also BSI's own profiles) resolve by document-id and link; anything unresolved offers **Resolve…**
 (ADR-0067).
@@ -52,7 +52,7 @@ For the big picture, import *Grundschutz++* and the two mappings from the **BSI 
 | `npm run test:harness` | Traceability & golden-data gate (`tests/test_harness/runner.py`, requires `pip install -r tests/test_harness/requirements.txt`) |
 | `npm run check:size` | Size budget of the last build (ADR-0074); CI runs it |
 | `npm run check` | lint + typecheck + test |
-| `npm run check:library` | **Network, opt-in, not CI:** checks that every BSI library path and namespace CSV in `src/data/library-index.json` still resolves on BSI's live `main` |
+| `npm run check:library` | **Network, opt-in, not CI (weekly in `library-drift.yml`):** checks that every BSI library path and namespace CSV in `src/data/library-index.json` still resolves on BSI's live `main` |
 | `npm run gen:library-index` | Regenerate the BSI library index, its ranking and remarks (add `-- --clone <dir>` to use a local clone) |
 
 CI (`.github/workflows/ci.yml`, ADR-0048) runs lint, typecheck, the harness, Vitest, Playwright and the

@@ -20,6 +20,7 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0108 # categories that do not apply, information
   - ADR-0107 # suggested roles
   - ADR-0106 # less scrolling
   - ADR-0098 # figures one can rely on
@@ -2811,6 +2812,15 @@ suites:
     feature: PLAT-010
     adr_refs: [ADR-0001, ADR-0048, ADR-0002, ADR-0018]
 
+  - id: TEST-CI-02
+    title: "The weekly check of the BSI library only reports: own workflow, read-only, never part of a merge or deploy"
+    file: tests/tools/ciWorkflow.test.ts
+    type: contract
+    runner: vitest
+    status: implemented
+    feature: PLAT-010
+    adr_refs: [ADR-0001, ADR-0039, ADR-0048]
+
   - id: TEST-DEPS-01
     title: "Toolchain contract: vite 8 / vitest 5 / @vitejs/plugin-react 6 / react-router-dom >=7.18.7 declared and locked, engines.node >=20.19, Dependabot weekly grouped updates for npm and GitHub Actions"
     file: tests/tools/toolchain.test.ts
@@ -3521,7 +3531,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0102, ADR-0055]
 
   - id: TEST-FILL-02
-    title: "Pages: take over from component-definitions, what Apply to… adds, categories without assets, method and tool, own work"
+    title: "Pages: take over from component-definitions, what Apply to… adds, method and tool, own work"
     file: tests/features/answerOnce.test.tsx
     type: component
     runner: vitest
@@ -3537,3 +3547,39 @@ suites:
     status: implemented
     feature: IMPL-002
     adr_refs: [ADR-0001, ADR-0102]
+
+  - id: TEST-CATDEC-01
+    title: "Why a category does not apply: properties of the SSP of the ISMS; what is open, decided or outdated; information is never left out"
+    file: tests/data/categoryCheck.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0108, ADR-0044]
+
+  - id: TEST-CATDEC-02
+    title: "Pages: one reason for several categories after a run; the SSP of the ISMS shows, changes and takes back decisions"
+    file: tests/features/categoryDecisions.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0108, ADR-0102, ADR-0106]
+
+  - id: TEST-INFO-01
+    title: "One SSP for all information and data, data with an asset of its own apart, same uuid of an information type in every SSP; decisions survive a re-run"
+    file: tests/features/bootstrapInformation.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0108, ADR-0056, ADR-0053]
+
+  - id: TEST-CATDEC-E2E-01
+    title: "E2E: a reason is asked once and survives 'recreate'; information gets an SSP of its own"
+    file: tests/e2e/bootstrap.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: ASST-002
+    adr_refs: [ADR-0001, ADR-0108]

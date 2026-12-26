@@ -48,6 +48,9 @@ export const TALOS_PROP = {
   nonFulfilment: 'non-fulfilment',
   /** Risk log entry of a POA&M: what the management decided, `approved` or `returned`, ADR-0103. */
   managementDecision: 'management-decision',
+  /** SSP of the ISMS, `system-characteristics`: a target-object category that does not apply (title; the reason in `remarks`), and since when (ADR-0108). */
+  categoryNotApplicable: 'category-not-applicable',
+  categoryDecidedOn: 'category-decided-on',
   /** Back-matter resource: the workspace record the user chose for this reference; never exported (ADR-0064). */
   resolvedRecord: 'resolved-record',
 } as const;

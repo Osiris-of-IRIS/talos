@@ -75,7 +75,8 @@ export function BootstrapAssistantPage() {
     ssps,
   );
   // The other choices are two or three clicks; only what was typed or assigned is worth a question.
-  const saved = useUnsavedChanges([defaultInformationTypes, responsibilities.changed && responsibilities.choices]);
+  const [usedInformationTypes, setUsedInformationTypes] = useState('');
+  useUnsavedChanges([defaultInformationTypes, responsibilities.changed], [usedInformationTypes, false]);
   const [generating, setGenerating] = useState(false);
   const [run, setRun] = useState<BootstrapRun | null>(null);
   const [resultOpen, setResultOpen] = useState(false);
@@ -178,10 +179,11 @@ export function BootstrapAssistantPage() {
     try {
       await responsibilities.keepRoles();
       const result = await applyBootstrapPlans(generated.plans, { profiles: generated.profiles, mode });
-      setRun({ result, warnings: generated.warnings, uncovered: generated.uncovered ?? [] });
+      setRun({ result, warnings: generated.warnings, uncovered: generated.uncovered ?? [], covered: generated.covered ?? [] });
       setResultOpen(true);
       setProfilesKey((k) => k + 1);
-      saved();
+      setUsedInformationTypes(defaultInformationTypes);
+      responsibilities.saved();
     } catch (e) {
       showToast(errorMessage(t, e), 'error');
     } finally {

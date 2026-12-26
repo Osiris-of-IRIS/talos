@@ -22,10 +22,11 @@ export interface PlannedGroup {
 
 const within = (parent: PlannedGroup, type: AssetType): PlannedGroup[] => [parent, { key: `${parent.key}/type:${type.uuid}`, title: type.title }];
 
-/** BSI-style: the root of the asset's category ("IT-Systeme"), and its asset type within it. */
-export function bsiGroups(type: AssetType, category: TargetObjectCategory, byUuid: Map<string, TargetObjectCategory>): PlannedGroup[] {
+/** BSI-style: the root of the asset's category ("IT-Systeme"), and its asset type within it, if it has one. */
+export function bsiGroups(type: AssetType | undefined, category: TargetObjectCategory, byUuid: Map<string, TargetObjectCategory>): PlannedGroup[] {
   const root = byUuid.get(ancestorChain(category.uuid, byUuid).at(-1)!) ?? category;
-  return within({ key: `category:${root.uuid}`, title: root.title }, type);
+  const group = { key: `category:${root.uuid}`, title: root.title };
+  return type ? within(group, type) : [group];
 }
 
 /** NIST-style: the baseline profile, and the asset type within it. */

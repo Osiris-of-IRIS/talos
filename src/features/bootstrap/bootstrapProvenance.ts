@@ -14,6 +14,9 @@ import type { Profile } from '@/models/profile';
 /** Correlation key for the single BSI-style "ISMS as a whole" SSP. */
 export const ISMS_CORRELATION_KEY = 'isms';
 
+/** Correlation key for the one BSI-style SSP of all information and data (ADR-0108 §5). */
+export const INFORMATION_CORRELATION_KEY = 'information';
+
 /** Correlation key for a per-asset generated SSP. */
 export function assetCorrelationKey(assetId: string): string {
   return `asset:${assetId}`;

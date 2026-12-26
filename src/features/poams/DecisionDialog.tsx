@@ -7,13 +7,13 @@ import type { PoamRow } from '@/data/poamRows';
 import type { ACCEPTED, REQUESTED } from '@/data/poamState';
 import { CLOSED } from '@/data/poamState';
 import type { Control } from '@/models/control';
-import { isRealDay, monthsBefore } from '@/models/day';
+import { isRealDay, monthsBefore, utcToday } from '@/models/day';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
 import { Modal } from '@/shared/Modal';
 import { Field } from '@/shared/form/Field';
 import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/icon/Icon';
-import { DialogButtons } from './DialogButtons';
+import { DialogButtons } from '@/features/shared/DialogButtons';
 import { PersonField } from './PersonField';
 import { usePartyOf } from './usePartyOf';
 
@@ -32,7 +32,6 @@ interface Props {
 }
 type FormProps = Pick<Props, 'row' | 'onDecided' | 'onCancel'>;
 
-const utcToday = () => new Date().toISOString().slice(0, 10);
 
 function CloseForm({ row, onDecided, onCancel }: FormProps) {
   const { t } = useI18n();

@@ -6,14 +6,13 @@ import { analyse, approve, classify, sendBack, type NonFulfilment, type RiskAnal
 import { useThreatTitles } from '@/features/shared/controlFilter/useThreatTitles';
 import type { Control } from '@/models/control';
 import { attributeValues } from '@/models/controlAttributes';
-import { isRealDay, monthsBefore } from '@/models/day';
+import { isRealDay, monthsBefore, utcToday } from '@/models/day';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
 import { IMPACTS, LIKELIHOODS, TREATMENTS, riskLevel, type Impact, type Likelihood, type Treatment } from '@/models/riskLevel';
 import { Field } from '@/shared/form/Field';
 import { useI18n } from '@/shared/i18n';
-import { DialogButtons } from './DialogButtons';
+import { DialogButtons } from '@/features/shared/DialogButtons';
 import { PersonField } from './PersonField';
-import { utcToday } from './risks';
 import { useOnlyPersonWith, usePartyOf } from './usePartyOf';
 
 export interface RiskChange {

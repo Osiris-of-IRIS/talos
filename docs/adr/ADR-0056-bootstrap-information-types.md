@@ -1,6 +1,7 @@
 # ADR-0056: Information Types of Bootstrapped SSPs — Own, by Location, Default; ISMS Gets All
 
 - **Status:** Approved
+  — amended by ADR-0108 (one SSP for all information; same uuid everywhere)
 - **Date:** 2026-12-20
 - **Deciders:** Product owner (2026-12-20, preparation of ticket #11, Q2), engineering (mechanics, marked)
 - **Decided by:** product owner (§1 rules, §3 example data), engineering (everything marked)

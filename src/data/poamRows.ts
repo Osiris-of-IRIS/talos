@@ -4,12 +4,12 @@
  * need more than a status: `poamDecisions.ts`. Pure. Decision IDs: ADR-0059, ADR-0099, ADR-0101.
  */
 import type { Party } from '@/models/oscalBase';
+import { utcToday } from '@/models/day';
 import type { PlanOfActionAndMilestones, PoamItem, RemediationTask, RiskStatus } from '@/models/poam';
 import { changeResponsible, peopleOf, withoutUnusedParties } from '@/models/responsible';
 import { acceptanceOf, controlOfItem, itemState, overdueSince, poamItemKey, riskOf, setRiskStatus, withRisk, type Acceptance, type ItemState } from './poamState';
 import { orderPoamEntries, type ControlFacts } from './poamOrder';
 
-const utcToday = () => new Date().toISOString().slice(0, 10);
 
 export const OWNER_ROLE_ID = 'poam-item-owner';
 

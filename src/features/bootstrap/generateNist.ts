@@ -48,6 +48,8 @@ export interface GenerateResult {
   warnings: AppMessage[];
   /** BSI-style only: categories no asset has, with their controls (ADR-0102 §3). */
   uncovered?: UncoveredCategory[];
+  /** BSI-style only: ids of the categories that have an asset, with those above them (ADR-0108 §3). */
+  covered?: string[];
 }
 
 export function generateNist(params: GenerateNistParams): GenerateResult {
