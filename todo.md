@@ -36,6 +36,7 @@ From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the 
 `authorizing-official`, shown as "Institutionsleitung" (I3). Each organization runs its own database; TALOS without a server stays as it is (I5).
 
 - [~] **I1. AI chat in TALOS (L).** **Built** (ADR-0116, v0.72.0, companion 1.3.0). TEST-CHAT-01 to 04, TEST-CHAT-E2E-01. In review by the PO. Tried with a real Ollama and Qwen3 1.7B through the companion.
+  - [x] **Feedback of the PO (2026-12-27):** a proposal that did not exist, less room for the sharing, output of the companion. **Built** in v0.73.0 (ADR-0116 §8, §9), in review by the PO.
   - [ ] **Try it with a real key and on the PO's Mac with its Qwen (S).** No key was available, and the Mac could not be reached from the cloud session.
 - [~] **I2. Excel round trip for implementations (M–L).** **Built** (ADR-0109, v0.64.0). TEST-XLSX-01, TEST-EXCEL-01/02, TEST-EXCEL-E2E-01. In review by the PO.
   - [ ] **Try it in Excel (S).** Checked with LibreOffice only; no Excel was available here.

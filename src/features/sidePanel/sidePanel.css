@@ -19,6 +19,8 @@
   top: var(--top-bar);
   align-self: flex-start;
   height: calc(100vh - var(--top-bar));
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   padding: 1.25rem;
   background: var(--color-bg-elevated);

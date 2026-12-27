@@ -1,6 +1,6 @@
 // The chat in the panel beside the page (ADR-0116 §1): one conversation for all pages. It says where a question goes and whether the model may read
 // the open document. What a model writes is shown as plain text. Decision IDs: ADR-0116, ADR-0113, ADR-0092.
-import { useEffect, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { subscribeWorkspace } from '@/data/db';
 import type { PanelPage } from '@/features/sidePanel/panelPage';
@@ -9,6 +9,8 @@ import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/icon/Icon';
 import { logger } from '@/shared/logger';
 import { messageText } from '@/shared/messages';
+import { Tip } from '@/shared/Tip';
+import { useTooltip } from '@/shared/useTooltip';
 import { refreshAutomation, setSharing, useAutomation } from '../store';
 import { documentInSight } from '../visible';
 import '../automation.css';
@@ -41,24 +43,35 @@ function useDocumentInSight(page: PanelPage): InSight {
   return type && seen.of === uuid ? seen.is : null;
 }
 
-function OpenDocumentLine({ document }: { document: NonNullable<InSight> }) {
+/** At the bottom, in one line: whether the model may read the open document, with more on hover, and the ways to the choice and to the proposals. */
+function Access({ page, document }: { page: PanelPage; document: InSight }) {
   const { t } = useI18n();
-  const { title, readable, ssp } = document;
+  const tooltip = useTooltip();
+  const { all, ssps } = useAutomation((s) => s.sharing);
+  const open = useAutomation((s) => s.proposals.filter((p) => p.state === 'open').length);
+  const about = page.kind === 'document' ? document : null;
   const share = () => {
     const now = useAutomation.getState().sharing;
-    if (ssp) void setSharing({ ...now, ssps: [...now.ssps, ssp] });
+    if (about?.ssp) void setSharing({ ...now, ssps: [...now.ssps, about.ssp] });
   };
   return (
-    <p data-testid="chat-document">
-      <small>
-        {readable ? t('chat_document', { title }) : t('chat_document_hidden')}{' '}
-        {!readable && !ssp && <Link to="/settings?tab=automation&section=sharing">{t('auto_shared_change')}</Link>}
-      </small>
-      {!readable && ssp && (
+    <p className="chat-access">
+      <Link to="/settings?tab=automation&section=sharing" data-testid="chat-access" {...tooltip.owner}>
+        {about && <Icon name={about.readable ? 'confirm' : 'blocked'} />} {t(!about ? 'chat_access' : about.readable ? 'chat_access_yes' : 'chat_access_no')}
+        <Tip tooltip={tooltip}>
+          {about && <strong>{about.readable ? t('chat_document', { title: about.title }) : t('chat_document_hidden')}</strong>}
+          {all ? t('auto_shared_all') : ssps.length > 0 ? t('auto_shared_some', { count: ssps.length }) : t('auto_shared_none')}
+          <small>{t('chat_access_more')}</small>
+        </Tip>
+      </Link>
+      {about && !about.readable && about.ssp && (
         <button type="button" data-testid="chat-share" onClick={share}>
           {t('chat_share')}
         </button>
       )}
+      <Link to="/settings?tab=automation&section=proposals" data-testid="chat-proposals">
+        {t('auto_tab_proposals')} ({open})
+      </Link>
     </p>
   );
 }
@@ -108,15 +121,36 @@ function Talk() {
   const { t } = useI18n();
   const turns = useChat((s) => s.turns);
   const busy = useChat((s) => s.busy);
+  const list = useRef<HTMLDListElement>(null);
+  // The newest words are in sight, unless the user scrolled up to read.
+  const follow = useRef(true);
+  useEffect(() => {
+    if (follow.current && list.current) list.current.scrollTop = list.current.scrollHeight;
+  }, [turns]);
   if (turns.length === 0) return null;
   return (
-    <dl className="automation-talk" data-testid="automation-talk" aria-live="polite" aria-busy={busy}>
+    <dl
+      ref={list}
+      onScroll={({ currentTarget: l }) => {
+        follow.current = l.scrollHeight - l.scrollTop - l.clientHeight < 40;
+      }}
+      tabIndex={0}
+      className="automation-talk"
+      data-testid="automation-talk"
+      aria-live="polite"
+      aria-busy={busy}
+    >
       {turns.map((turn, i) =>
         turn.role === 'model' && !turn.text && !turn.proposed && !turn.cutOff ? null : (
           <div key={i}>
             <dt>{turn.role === 'user' ? t('auto_local_you') : turn.name}</dt>
             <dd>
               {turn.text}
+              {turn.noProposal && (
+                <small className="chat-note" data-testid="chat-no-proposal">
+                  <Icon name="warning" /> {t('chat_no_proposal')}
+                </small>
+              )}
               {turn.cutOff && <small> {t('chat_cut_off')}</small>}
               {turn.proposed && (
                 <>
@@ -213,16 +247,18 @@ export function ChatPanel({ page }: { page: PanelPage }) {
     if (!loaded) refreshAutomation().catch((error: unknown) => logger.warn('What is shared could not be read', ['ADR-0116'], { component: 'chat', error: String(error) }));
   }, [loaded]);
   return (
-    <div data-testid="chat">
+    <div className="chat" data-testid="chat">
       {models.length > 0 && <ModelChoice models={models} current={model} />}
-      {model && inSight && <OpenDocumentLine document={inSight} />}
       {models.length === 0 && (
         <p data-testid="chat-none">
           {t('chat_none')} <Link to="/settings?tab=automation&section=connect">{t('chat_none_link')}</Link>
         </p>
       )}
       <Talk />
-      {model && <Question model={model} page={page} inSight={inSight} />}
+      <div className="chat-foot">
+        {model && <Question model={model} page={page} inSight={inSight} />}
+        <Access page={page} document={inSight} />
+      </div>
     </div>
   );
 }

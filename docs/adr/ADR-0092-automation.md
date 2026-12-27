@@ -6,7 +6,7 @@
   — amended by ADR-0100 (answers of people as proposals) and ADR-0101 (`propose_poam` changes the POA&M a system has); companion 1.1.0: `propose_results` takes a `method` (ADR-0058 §2a);
   companion 1.2.0: `get_assessment_plan`, results that could not be checked, and the prompt `audit` (ADR-0104);
   more local servers than Ollama, three more addresses in the CSP (ADR-0105);
-  chat beside the documents, API keys in memory, a confirmation before programs read, two more operations, companion 1.3.0 (ADR-0116)
+  chat beside the documents, API keys in memory, a confirmation before programs read, two more operations, companion 1.3.0; companion 1.4.0 with colours and keys to copy, a control without a description can get one (ADR-0116 §8, §9)
 - **Date:** 2026-12-23
 - **Deciders:** Product owner (Claude Code and Codex through a local companion, Ollama directly, no API keys stored; proposals only;
   sharing; "accept all" for tool results only; files as a second way; never delete; the systems), engineering (marked)

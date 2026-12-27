@@ -18,7 +18,7 @@ const PROGRAM = 'tools/companion/talos-companion.mjs';
 const ORIGIN = 'https://osiris-of-iris.github.io';
 /** The real path: on macOS the folder for temporary files is a link. */
 const home = realpathSync(mkdtempSync(join(tmpdir(), 'talos-companion-')));
-const env = { ...process.env, TALOS_COMPANION_HOME: home };
+const env = { ...process.env, FORCE_COLOR: '', TALOS_COMPANION_HOME: home };
 let program: ChildProcess;
 let port = 0;
 let code = '';
@@ -90,26 +90,31 @@ async function openTab(answer: (r: { operation: string; args: unknown; client: s
 }
 
 interface Running {
+  /** With colours, if there are any. */
+  said: string;
   program: ChildProcess;
   port: number;
   code: string;
   key: string;
 }
 /** With a folder of its own for the key, but for the first one. */
-async function start(options: string[] = []): Promise<Running> {
+async function start(options: string[] = [], more: Record<string, string> = {}): Promise<Running> {
   const folder = options.length > 0 ? mkdtempSync(join(home, 'more-')) : home;
-  const started = spawn(process.execPath, [PROGRAM, 'serve', '--port', '0', ...options], { env: { ...env, TALOS_COMPANION_HOME: folder } });
+  const started = spawn(process.execPath, [PROGRAM, 'serve', '--port', '0', ...options], { env: { ...env, ...more, TALOS_COMPANION_HOME: folder } });
+  let all = '';
   const said = await new Promise<RegExpExecArray>((resolve, reject) => {
     let out = '';
     started.stdout.on('data', (d) => {
-      out += d;
-      const m = /127\.0\.0\.1:(\d+)[\s\S]*code: +(\S+)/i.exec(out);
+      all += d;
+      // eslint-disable-next-line no-control-regex -- the colours of a terminal
+      out = all.replace(/\u001b\[[\d;]*m/g, '');
+      const m = /127\.0\.0\.1:(\d+)[\s\S]*code: +(\S+)\s[\s\S]*Ctrl\+C/i.exec(out);
       if (m) resolve(m);
     });
     started.on('exit', () => reject(new Error(out)));
   });
   const { key: its } = JSON.parse(readFileSync(join(folder, 'companion.json'), 'utf8')) as { key: string };
-  return { program: started, port: Number(said[1]), code: said[2]!, key: its };
+  return { said: all, program: started, port: Number(said[1]), code: said[2]!, key: its };
 }
 
 beforeAll(async () => {
@@ -397,11 +402,29 @@ describe('the file users download', () => {
     // Without a scope, Claude Code knows TALOS only in the folder the command was run in.
     expect(said).toContain(`claude mcp add --scope user talos -- node "${file}" mcp`);
     expect(said).not.toContain('claude mcp add talos');
-    expect(said).toContain('claude mcp remove --scope local talos');
-    expect(said).toMatch(/in every folder/);
     expect(said).toMatch(/Leave this file where it is/);
+    // A command stands alone in its line, so that one can take the whole line.
+    expect(said.split('\n').map((l) => l.trim())).toContain(`claude mcp add --scope user talos -- node "${file}" mcp`);
+    expect(said).not.toContain('\u001b['); // no colours in a file or a pipe
     expect(said).toContain(`codex mcp add talos -- node "${file}" mcp`);
   });
+});
+
+it('in a terminal: the code and the commands stand out, and what happens is said in words', async () => {
+  const shown = await start(['--ollama', '9'], { FORCE_COLOR: '1' });
+  let log = '';
+  shown.program.stderr!.on('data', (d) => (log += d));
+  const before = { port, code, key, token };
+  ({ port, code, key } = shown);
+  // eslint-disable-next-line no-control-regex -- the colours of a terminal
+  expect(shown.said).toMatch(/\u001b\[[\d;]*m +[0-9a-f]{5}(-[0-9a-f]{5}){3} +\u001b\[0m/);
+  const close = await openTab(() => null);
+  await soon(() => log).toMatch(/TALOS is connected/);
+  expect(log).not.toContain('{"timestamp"');
+  close();
+  await soon(() => log).toMatch(/TALOS was closed/);
+  shown.program.kill();
+  ({ port, code, key, token } = before);
 });
 
 it('says so when its port is taken, and leaves the key of the running one alone', async () => {

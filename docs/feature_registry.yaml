@@ -531,6 +531,8 @@
     - "Anthropic, OpenRouter and OpenAI with a key of the user, kept in memory only (§6)."
     - "Before anything goes to a provider, through the chat or through programs of the companion, the user confirms once who gets what (§4)."
     - "The model reads only what is shared, also results and actions, without the fields that name people; it can only propose (§5)."
+    - "A proposal of the chat is on the page of the proposals; if none came about, the chat says so (§8, v0.73.0)."
+    - "What is shared and the proposals are one click away, in one line below the question (§9, v0.73.0)."
   status: "Implemented"
   linked_adr_ids: ["ADR-0116", "ADR-0092", "ADR-0105", "ADR-0113"]
   linked_test_ids: ["TEST-CHAT-01", "TEST-CHAT-02", "TEST-CHAT-03", "TEST-CHAT-04", "TEST-CHAT-E2E-01"]

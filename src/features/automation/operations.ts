@@ -51,10 +51,17 @@ async function search({ text, limit = 50 }: { text: string; limit?: number }, { 
 /** The same for what does not exist and what was not shared. */
 const notFound = (what: string, reference: string) => new Error(`No ${what} "${reference}" among what the user shared in TALOS. Use search to see what there is.`);
 
-/** By uuid, or by the asset that its inventory names. */
+/** By its title, as people and small models name it, if only one has it. */
+function byTitle<T extends { metadata: { title: string } }>(records: readonly StoredArtifact<T>[], reference: string) {
+  const wanted = reference.trim().toLowerCase();
+  const found = records.filter((r) => r.artifact.metadata.title.trim().toLowerCase() === wanted);
+  return found.length === 1 ? found[0] : undefined;
+}
+
+/** By uuid, by the asset that its inventory names, or by title. */
 async function findSsp(reference: string, { sharing }: Asker): Promise<StoredArtifact<SystemSecurityPlan>> {
   const { ssps } = await visibleWorkspace(sharing);
-  const found = ssps.find((r) => r.uuid === reference) ?? ssps.find((r) => assetIdsOf(r.artifact).includes(reference));
+  const found = ssps.find((r) => r.uuid === reference) ?? ssps.find((r) => assetIdsOf(r.artifact).includes(reference)) ?? byTitle(ssps, reference);
   if (!found) throw notFound('SSP', reference);
   return found;
 }
@@ -82,7 +89,12 @@ async function controlsOf({ artifact }: StoredArtifact<SystemSecurityPlan>) {
   });
 }
 type SspControl = Awaited<ReturnType<typeof controlsOf>>[number];
-const named = <T extends { id: string; label: string }>(controls: readonly T[], name: string) => controls.find((c) => c.id === name || c.label === name);
+/** As it is written, else in other letters, else at the start, with the title behind it: small models copy both. */
+function named<T extends { id: string; label: string }>(controls: readonly T[], name: string): T | undefined {
+  const wanted = name.trim().toLowerCase();
+  const says = (test: (key: string) => boolean) => controls.find((c) => test(c.id.toLowerCase()) || test(c.label.toLowerCase()));
+  return controls.find((c) => c.id === name || c.label === name) ?? says((key) => key === wanted) ?? says((key) => wanted.startsWith(`${key} `));
+}
 
 async function getSspControls({ ssp, status: wanted, offset = 0, limit = PAGE }: { ssp: string; status?: string; offset?: number; limit?: number }, asker: Asker) {
   const record = await findSsp(ssp, asker);
@@ -104,6 +116,10 @@ const call = (record: StoredArtifact<{ metadata: { title: string } }>, reason: s
   document: { uuid: record.uuid, title: record.artifact.metadata.title },
   state: 'open' as const,
 });
+/** Else a model tells the user of a proposal that does not exist. */
+const NOTHING = 'No proposal was made, so there is nothing to check. Do not tell the user that there is one. See why in this answer, and call again with what fits.';
+const NO_CATALOG = 'The catalog of some controls is not in TALOS, so it does not know their labels: use the id from get_ssp_controls, or ask the user to import the catalog.';
+const noteOn = (proposed: number) => (proposed > 0 ? NOTE : NOTHING);
 /** A program passes it on: users ask it where the drafts are. With the names of the page in both languages. */
 const NOTE =
   'Nothing has changed yet. Tell the user to check each proposal in TALOS under "Settings" > "Automation" > "Proposals" (in German "Einstellungen" > "Automatisierung" > "Vorschläge") and to accept or reject it there.';
@@ -122,7 +138,16 @@ async function proposeImplementation({ ssp, reason, changes }: { ssp: string; re
   const unknown: string[] = [];
   const nameTheComponent: { control: string; components: string[] }[] = [];
   let unchanged = 0;
-  const componentOf = (c: SspControl, title: string | undefined) => (title ? c.byComponents.find((b) => c.componentTitle(b.componentUuid) === title) : c.byComponents.length === 1 ? c.byComponents[0] : undefined);
+  const { components } = record.artifact.systemImplementation;
+  const system = components.find((c) => c.type === 'this-system');
+  const componentOf = (c: SspControl, title: string | undefined) => {
+    // The only one is meant, whatever it is called: the proposal shows its name.
+    if (c.byComponents.length === 1) return c.byComponents[0];
+    if (c.byComponents.length > 1) return c.byComponents.find((b) => c.componentTitle(b.componentUuid) === title);
+    // Nobody described the control yet: accepting makes the entry.
+    const its = components.find((x) => x.title === title) ?? system;
+    return its && { componentUuid: its.uuid, description: '', implementationStatus: undefined };
+  };
   for (const change of changes) {
     const control = named(controls, change.control);
     if (!control) {
@@ -151,13 +176,14 @@ async function proposeImplementation({ ssp, reason, changes }: { ssp: string; re
     });
   }
   await addProposals(proposals);
-  return { proposed: proposals.length, unchanged, unknown, nameTheComponent, note: NOTE };
+  const blind = unknown.length > 0 && controls.some((c) => !c.known) ? ` ${NO_CATALOG}` : '';
+  return { proposed: proposals.length, unchanged, unknown, nameTheComponent, note: noteOn(proposals.length) + blind };
 }
 
 async function findPlan(reference: string, { sharing }: Asker): Promise<StoredArtifact<AssessmentPlan>> {
   const { ssps, plans } = await visibleWorkspace(sharing);
   const ssp = ssps.find((r) => assetIdsOf(r.artifact).includes(reference));
-  const found = plans.find((p) => p.uuid === reference) ?? (ssp && plans.find((p) => resolvePlanSsp(p.artifact, ssps)?.uuid === ssp.uuid));
+  const found = plans.find((p) => p.uuid === reference) ?? (ssp && plans.find((p) => resolvePlanSsp(p.artifact, ssps)?.uuid === ssp.uuid)) ?? byTitle(plans, reference);
   if (!found) throw notFound('assessment plan', reference);
   return found;
 }
@@ -198,7 +224,7 @@ async function controlNames() {
 async function getAssessmentResults({ results: reference, state: wanted, offset = 0, limit = PAGE }: { results: string; state?: string; offset?: number; limit?: number }, { sharing }: Asker) {
   const { ssps, plans, results } = await visibleWorkspace(sharing);
   const ssp = ssps.find((r) => assetIdsOf(r.artifact).includes(reference));
-  const record = results.find((r) => r.uuid === reference) ?? (ssp && resultsBySsp(results, plans, ssps).get(ssp.uuid)?.at(-1));
+  const record = results.find((r) => r.uuid === reference) ?? (ssp && resultsBySsp(results, plans, ssps).get(ssp.uuid)?.at(-1)) ?? byTitle(results, reference);
   if (!record) throw notFound('assessment results', reference);
   const nameOf = await controlNames();
   const all = resultRowsOf(record.artifact)
@@ -211,7 +237,7 @@ async function getAssessmentResults({ results: reference, state: wanted, offset 
 async function getPoam({ poam: reference, state: wanted, offset = 0, limit = PAGE }: { poam: string; state?: string; offset?: number; limit?: number }, { sharing }: Asker) {
   const { ssps, poams } = await visibleWorkspace(sharing);
   const ssp = ssps.find((r) => assetIdsOf(r.artifact).includes(reference));
-  const record = poams.find((r) => r.uuid === reference) ?? (ssp && poamsBySsp(poams, ssps).get(ssp.uuid)?.at(-1));
+  const record = poams.find((r) => r.uuid === reference) ?? (ssp && poamsBySsp(poams, ssps).get(ssp.uuid)?.at(-1)) ?? byTitle(poams, reference);
   if (!record) throw notFound('POA&M', reference);
   const { artifact } = record;
   const today = utcToday();
@@ -280,7 +306,7 @@ async function proposeResults({ plan, tool, results, assessment }: { plan: strin
     }),
   );
   await addProposals(proposals);
-  return { proposed: proposals.length, unknown, assessment: common.run, note: NOTE };
+  return { proposed: proposals.length, unknown, assessment: common.run, note: noteOn(proposals.length) };
 }
 
 async function proposePlan({ ssp, title, reason }: { ssp: string; title: string; reason: string }, asker: Asker) {

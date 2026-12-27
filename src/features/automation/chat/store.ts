@@ -24,6 +24,8 @@ export interface ChatTurn {
   /** How many changes it proposed. */
   proposed?: number;
   cutOff?: true;
+  /** It speaks of a proposal, or tried to make one, and none came about. */
+  noProposal?: true;
 }
 
 interface Conversation {
@@ -97,6 +99,8 @@ export function disconnect(source: string): void {
   useChat.setState((s) => ({ chosen: s.models[0]?.key ?? null }));
 }
 
+/** In both languages of TALOS. What is said then is true in any case: this answer brought none. */
+const SPEAKS_OF_PROPOSAL = /vorschl[aä]g|vorgeschlagen|propos/i;
 const isWrite = new Map(OPERATIONS.map((o) => [o.name, o.write]));
 
 /** Resolves when there is an answer, a problem to show, or the user stopped it. */
@@ -123,6 +127,7 @@ export async function ask(question: string, document: OpenDocument | null): Prom
         : 'The user no longer has that document open, and you do not know what is open now. If the question is about "this", ask which document is meant.\n\n';
   let outcome = 'ok';
   let newPart = false;
+  let tried = false;
   try {
     const { history: next, usage, cutOff, silent } = await converse({
       model,
@@ -138,6 +143,7 @@ export async function ask(question: string, document: OpenDocument | null): Prom
       },
       onOperation: (name, result) => {
         newPart = true;
+        tried ||= isWrite.get(name) ?? false;
         const proposed = (result as { proposed?: unknown } | undefined)?.proposed;
         if (typeof proposed === 'number' && proposed > 0) answer.proposed = (answer.proposed ?? 0) + proposed;
         show({ activity: result === undefined ? (isWrite.get(name) ? 'propose' : 'read') : null });
@@ -149,6 +155,7 @@ export async function ask(question: string, document: OpenDocument | null): Prom
     history = next;
     told = document?.uuid ?? '';
     if (cutOff) answer.cutOff = true;
+    if (!answer.proposed && (tried || SPEAKS_OF_PROPOSAL.test(answer.text))) answer.noProposal = true;
     showAnswer();
     useChat.setState((s) => ({ usage: { input: s.usage.input + usage.input, output: s.usage.output + usage.output } }));
   } catch (error) {
