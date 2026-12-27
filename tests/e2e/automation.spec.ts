@@ -32,7 +32,7 @@ test('a tool proposes through the companion', async ({ page, baseURL }) => {
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('automation-download').click()]);
   const file = join(home, download.suggestedFilename());
   await download.saveAs(file);
-  const env = { ...process.env, TALOS_COMPANION_HOME: home };
+  const env = { ...process.env, FORCE_COLOR: '', TALOS_COMPANION_HOME: home };
   const companion = spawn(process.execPath, [file, 'serve', '--origin', new URL(baseURL!).origin], { env });
   try {
     let said = '';
@@ -96,7 +96,7 @@ test('an AI client audits a system by its plan', async ({ page, baseURL }) => {
   const home = mkdtempSync(join(tmpdir(), 'talos-e2e-'));
   const file = join(home, 'talos-companion.mjs');
   writeFileSync(file, await (await page.request.get('talos-companion.mjs')).body());
-  const env = { ...process.env, TALOS_COMPANION_HOME: home };
+  const env = { ...process.env, FORCE_COLOR: '', TALOS_COMPANION_HOME: home };
   const companion = spawn(process.execPath, [file, 'serve', '--origin', new URL(baseURL!).origin], { env });
   let client: ChildProcess | undefined;
   try {
@@ -203,6 +203,11 @@ test('a question to a model on this computer, straight from the page', async ({ 
   await askInPanel(page);
   await expect(page.getByTestId('automation-talk')).toContainText('Internes Wiki');
   await expect(page.getByTestId('chat-where')).toContainText('stays on this computer');
+  // What is shared: more on hover, within the window, also with little room.
+  await page.getByTestId('chat-access').hover();
+  await expect(page.getByRole('tooltip')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId('chat-proposals')).toContainText('Proposals (0)');
+  await expect(page.getByTestId('automation-ask')).toBeInViewport({ ratio: 1 });
   // It stays on the way to a document, and nothing is wider than the panel.
   await page.keyboard.press('Escape');
   await page.getByRole('link', { name: 'Assets', exact: true }).first().click();
@@ -227,7 +232,7 @@ test('a question to a model on this computer through the companion, which needs 
   writeFileSync(file, await (await page.request.get('talos-companion.mjs')).body());
   const port = String((ollama.address() as { port: number }).port);
   // The other servers at a port where nobody is.
-  const companion = spawn(process.execPath, [file, 'serve', '--origin', new URL(baseURL!).origin, '--ollama', port, '--lmstudio', '9', '--llamacpp', '9', '--vllm', '9'], { env: { ...process.env, TALOS_COMPANION_HOME: home } });
+  const companion = spawn(process.execPath, [file, 'serve', '--origin', new URL(baseURL!).origin, '--ollama', port, '--lmstudio', '9', '--llamacpp', '9', '--vllm', '9'], { env: { ...process.env, FORCE_COLOR: '', TALOS_COMPANION_HOME: home } });
   try {
     let said = '';
     companion.stdout.on('data', (d) => (said += d));
@@ -248,6 +253,36 @@ test('a question to a model on this computer through the companion, which needs 
   }
   await expect(page.getByTestId('chat-none')).toBeVisible();
   await expect(page.getByTestId('automation-talk')).toContainText('Internes Wiki');
+});
+
+test('what a model proposes in the chat is on the page of the proposals', async ({ page }) => {
+  await openExample(page);
+  await useEnglishUi(page);
+  await page.route('http://localhost:11434/**', async (route) => {
+    const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    if (route.request().url().endsWith('/api/tags')) return route.fulfill({ headers, json: { models: [{ name: 'small:1b' }] } });
+    const { messages } = route.request().postDataJSON() as { messages: { role: string; tool_name?: string; content: string }[] };
+    const last = messages.at(-1)!;
+    const call = (name: string, args: object) => ({ role: 'assistant', content: '', tool_calls: [{ function: { name, arguments: args } }] });
+    const message =
+      last.role !== 'tool'
+        ? call('get_ssp_controls', { ssp: 'domänen-controller', status: 'planned' })
+        : last.tool_name === 'get_ssp_controls'
+          ? // As small models do: with something behind the id, and the name of the asset as component.
+            call('propose_implementation', { ssp: 'Domänen-Controller', reason: 'The user said so', changes: [{ control: `${(JSON.parse(last.content) as { controls: { id: string }[] }).controls[0]!.id} Protocol`, component: 'S001', status: 'implemented' }] })
+          : { role: 'assistant', content: 'Done.' };
+    return route.fulfill({ headers, body: `${JSON.stringify({ message, done: true })}\n` });
+  });
+  for (const port of [1234, 9931, 8000]) await page.route(`http://localhost:${port}/**`, (route) => route.abort());
+  await shareAll(page);
+  await page.getByTestId('local-find').click();
+  await askInPanel(page);
+  await expect(page.getByTestId('chat-proposed')).toContainText('1');
+  await expect(page.getByTestId('chat-proposals')).toContainText('(1)');
+  await page.getByTestId('chat-proposals').click();
+  await expect(page.getByTestId('automation-proposal')).toHaveCount(1);
+  await expect(page.getByTestId('automation-call')).toContainText('The user said so');
 });
 
 test('a question to a provider: confirmed once, with the key only in memory', async ({ page }) => {

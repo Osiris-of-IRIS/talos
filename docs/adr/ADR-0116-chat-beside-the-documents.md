@@ -1,6 +1,6 @@
 # ADR-0116: Asking a Model Beside the Documents
 
-- **Status:** Approved
+- **Status:** Approved — §8 and §9 added 2026-12-27 (v0.73.0, feedback of the product owner)
 - **Date:** 2026-12-27
 - **Deciders:** Product owner (I1; API keys in memory only; providers and answers Q1–Q6 "as recommended"; local models through the companion too; users confirm once before
   a cloud model is connected, "be it through companion or API"), engineering (marked)
@@ -30,6 +30,12 @@ and most local servers refuse web pages until somebody changes a setting.
 6. **Keys (PO):** in memory, in no store, log, message or export. Three more addresses in the CSP.
 7. *(engineering)* OpenRouter may only choose companies that do not collect the texts. OpenAI is asked to store nothing. When a recent Claude model declines, Anthropic passes the question on to the model it recommends: questions about security are
    declined by mistake now and then. Opus 5.6 is chosen first (PO).
+
+8. **A proposal exists or it is said that there is none** (added in v0.73.0). A local model announced a proposal the page did not have. *(engineering)* The operation told programs "let the user check each proposal" even when none had been made. Now it says that
+   there is none, and why. It also takes what small models get slightly wrong: a label with the title behind it, a document by its title, another name for the only component. A control nobody described yet can get a description, for the
+   system itself (before, only people could do that, ADR-0100 §3). If an answer speaks of a proposal and none came about, the chat says so.
+9. **Room for the conversation (PO)** (v0.73.0): only the conversation scrolls. Whether the model may read the document is one short line at the bottom, with more on hover. It leads to what is shared, and beside it is the way to the
+   proposals with their number. The companion (1.4.0) shows code and commands in colours, copies them with one key, and says in words what happens; without a terminal it writes JSON as before.
 
 ## Consequences
 

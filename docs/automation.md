@@ -40,7 +40,7 @@ runs on Windows 11 (no WSL needed), macOS, Debian and Ubuntu.
 node talos-companion.mjs serve
 ```
 3. The first time, run the command it shows for Claude Code or Codex. They then find TALOS in every folder. Leave the file where it is.
-4. Enter the code it shows in TALOS. TALOS asks whether programs such as Claude Code may read your documents, or whether you only want to use models on this computer.
+4. Enter the code it shows in TALOS; the key `c` copies it, `1` and `2` copy the commands. TALOS asks whether programs such as Claude Code may read your documents, or whether you only want to use models on this computer.
    Chrome and Edge ask once whether TALOS may reach programs on your computer.
 5. Under "Sharing", choose what programs may read. At first it is nothing.
 

@@ -69,12 +69,18 @@ describe('the open document', () => {
     const { good } = await seed();
     offerModels('ollama', [model('qwen')]);
     const user = await open(`/ssps/${good.uuid}`);
-    expect(await screen.findByTestId('chat-document')).toHaveTextContent('may not read');
+    await waitFor(() => expect(screen.getByTestId('chat-access')).toHaveTextContent('Not shared'));
     await askFor(user, 'What is missing?');
     await waitFor(() => expect(talk()).toHaveTextContent('Yes.'));
     expect(JSON.stringify(sent[0]!.messages)).not.toContain(good.uuid);
     await user.click(screen.getByTestId('chat-share'));
-    await waitFor(() => expect(screen.getByTestId('chat-document')).toHaveTextContent('“Web 1”'));
+    const access = screen.getByTestId('chat-access');
+    await waitFor(() => expect(access).toHaveTextContent('Document shared'));
+    // More on hover, and a click leads to the choice.
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    await user.hover(access);
+    expect(screen.getByRole('tooltip')).toHaveTextContent('“Web 1”');
+    expect(access).toHaveAttribute('href', '/settings?tab=automation&section=sharing');
     expect(screen.queryByTestId('chat-share')).not.toBeInTheDocument();
     expect(useAutomation.getState().sharing).toEqual({ all: false, ssps: [good.uuid] });
     await askFor(user, 'And now?');
@@ -130,6 +136,36 @@ describe('a conversation', () => {
     await askFor(await open('/ssps'), 'Set K1 to implemented');
     expect(await screen.findByTestId('chat-proposed')).toHaveAttribute('href', '/settings?tab=automation&section=proposals');
     expect(screen.getByTestId('chat-proposed')).toHaveTextContent('1');
+  });
+
+  it('a list has the way to the choice and to the proposals too, with their number', async () => {
+    offerModels('ollama', [model('qwen')]);
+    await open('/ssps');
+    expect(await screen.findByTestId('chat-access')).toHaveTextContent('Sharing');
+    const link = screen.getByTestId('chat-proposals');
+    expect(link).toHaveAttribute('href', '/settings?tab=automation&section=proposals');
+    expect(link).toHaveTextContent('Proposals (0)');
+  });
+
+  it('says when a model only talks about a proposal, or its call came to nothing', async () => {
+    const { good } = await seed();
+    await setSharing({ all: true, ssps: [] });
+    const call = { name: 'propose_implementation', arguments: { ssp: good.uuid, reason: 'r', changes: [{ control: 'nope', status: 'implemented' }] } };
+    answers = [
+      () => say('The weather is fine.'),
+      () => say('Ich habe einen Vorschlag erstellt.'),
+      () => new Response(`${JSON.stringify({ message: { content: '', tool_calls: [{ function: call }] }, done: true })}\n`),
+      () => say('Done.'),
+    ];
+    offerModels('ollama', [model('qwen')]);
+    const user = await open('/ssps');
+    await askFor(user, 'a');
+    await waitFor(() => expect(talk()).toHaveTextContent('weather'));
+    expect(screen.queryByTestId('chat-no-proposal')).not.toBeInTheDocument();
+    await askFor(user, 'b');
+    expect(await screen.findByTestId('chat-no-proposal')).toHaveTextContent('no proposal');
+    await askFor(user, 'c');
+    await waitFor(() => expect(screen.getAllByTestId('chat-no-proposal')).toHaveLength(2));
   });
 
   it('a failure keeps the question, and it can be stopped', async () => {

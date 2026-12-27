@@ -157,6 +157,57 @@ describe('a proposed implementation', () => {
   });
 });
 
+describe('what a model on this computer gets slightly wrong (ADR-0116 §8)', () => {
+  type Answer = { proposed: number; note: string; unknown: string[]; nameTheComponent: { control: string; components: string[] }[] };
+  const change = (args: object, ssp = 'S001') => run('propose_implementation', { ssp, reason: 'r', changes: [{ description: 'New text', ...args }] }) as Promise<Answer>;
+  const first = async () => (await server()).artifact.controlImplementation.implementedRequirements[0]!;
+
+  it('without a proposal it does not say that there is one to check', async () => {
+    const answer = await change({ control: 'XX.1' });
+    expect(answer).toMatchObject({ proposed: 0, unknown: ['XX.1'] });
+    expect(answer.note).toMatch(/No proposal was made.*Do not tell the user that there is one/);
+    expect(answer.note).not.toMatch(/check each proposal/);
+    // The example comes without BSI's catalog, and only that knows labels such as DET.3.2.
+    expect(answer.note).toMatch(/catalog.*is not in TALOS.*id/);
+    expect((await change({ control: (await first()).controlId })).note).toMatch(/check each proposal/);
+  });
+
+  it('takes the label with the title or in other letters, and the only component whatever it is called', async () => {
+    const { controlId } = await first();
+    expect((await change({ control: `${controlId} Wartung` })).proposed).toBe(1);
+    expect((await change({ control: ` ${controlId.toUpperCase()}` })).proposed).toBe(1);
+    expect((await change({ control: controlId, component: 'S001' })).proposed).toBe(1);
+    // The start of another label is not enough.
+    expect((await change({ control: controlId.slice(0, -1) })).proposed).toBe(0);
+  });
+
+  it('finds a document by its title, but not when two have it', async () => {
+    const { controlId } = await first();
+    expect((await change({ control: controlId }, 'domänen-controller')).proposed).toBe(1);
+    const twin = structuredClone((await server()).artifact);
+    twin.uuid = crypto.randomUUID();
+    await ssps().create({ uuid: twin.uuid, type: 'systemSecurityPlan', origin: 'user', artifact: twin });
+    await expect(change({ control: controlId }, 'Domänen-Controller')).rejects.toThrow(/No SSP/);
+    sharing = { all: false, ssps: [] };
+    await expect(change({ control: controlId }, 'Finanzbuchhaltung')).rejects.toThrow(/No SSP/);
+  });
+
+  it('a control nobody described yet can get a description, for the system itself', async () => {
+    const record = await server();
+    const next = structuredClone(record.artifact);
+    const requirement = next.controlImplementation.implementedRequirements[0]!;
+    delete requirement.byComponents;
+    await ssps().update(record.uuid, next);
+    expect((await change({ control: requirement.controlId, status: 'planned' })).proposed).toBe(1);
+    const p = proposals().at(-1)!;
+    const system = next.systemImplementation.components.find((c) => c.type === 'this-system')!;
+    expect(p).toMatchObject({ component: { uuid: system.uuid }, before: { description: '' } });
+    await accept([p.id]);
+    expect((await first()).byComponents).toMatchObject([{ componentUuid: system.uuid, description: 'New text', implementationStatus: { state: 'planned' } }]);
+    expect((await checkRecordCompliance(await server())).status).toBe('compliant');
+  });
+});
+
 it('asks which component is meant when several describe the control', async () => {
   const record = await server();
   const next = structuredClone(record.artifact);

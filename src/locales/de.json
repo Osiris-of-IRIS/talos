@@ -2727,7 +2727,7 @@
   "chat_none_link": "Modell verbinden",
   "chat_document": "Das Modell darf dieses Dokument lesen: „{title}“",
   "chat_document_hidden": "Das Modell darf dieses Dokument nicht lesen.",
-  "chat_share": "Für das Modell freigeben",
+  "chat_share": "Freigeben",
   "chat_where_local": "Alles bleibt auf diesem Computer.",
   "chat_where_cloud": "Fragen und was das Modell liest, gehen an {provider}.",
   "chat_cut_off": "(Die Antwort war zu lang und endet hier.)",
@@ -2735,12 +2735,17 @@
   "chat_proposed_one": "1 Vorschlag prüfen",
   "chat_activity_read": "Das Modell liest Ihre Dokumente …",
   "chat_activity_propose": "Das Modell bereitet einen Vorschlag vor …",
-  "chat_question_hint": "Enter sendet, Umschalt+Enter beginnt eine neue Zeile.",
+  "chat_question_hint": "Umschalt+Enter: neue Zeile",
   "chat_stop": "Anhalten",
   "chat_restart": "Neues Gespräch",
   "chat_usage": "{count} Token verbraucht",
   "message_model-empty": "Das Modell von {server} hat ohne Antwort aufgehört. Fragen Sie nach weniger auf einmal oder wählen Sie ein anderes Modell.",
   "chat_choose": "— Modell wählen —",
   "chat_left_proposals": "Bevor es aufhörte, hatte das Modell schon Änderungen vorgeschlagen. Sie bleiben erhalten. Wenn Sie noch einmal fragen, schlägt es sie vielleicht doppelt vor.",
-  "audit_no_programs": "Das Begleitprogramm ist nur für Modelle auf diesem Computer verbunden. Eine Prüfung braucht auch Claude Code oder Codex, selbst mit einem lokalen Modell. Lassen Sie zuerst Programme zu:"
+  "audit_no_programs": "Das Begleitprogramm ist nur für Modelle auf diesem Computer verbunden. Eine Prüfung braucht auch Claude Code oder Codex, selbst mit einem lokalen Modell. Lassen Sie zuerst Programme zu:",
+  "chat_access": "@auto_tab_sharing",
+  "chat_access_yes": "Dokument freigegeben",
+  "chat_access_no": "Nicht freigegeben",
+  "chat_access_more": "Klicken Sie, um die Freigabe zu ändern.",
+  "chat_no_proposal": "Mit dieser Antwort kam kein Vorschlag an. Fragen Sie noch einmal, und nennen Sie die {@control} und was sich ändern soll."
 }

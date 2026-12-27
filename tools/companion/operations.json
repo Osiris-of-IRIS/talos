@@ -18,7 +18,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "ssp": { "type": "string", "maxLength": 100, "description": "Uuid of the SSP, or the asset id it describes." },
+        "ssp": { "type": "string", "maxLength": 100, "description": "Uuid of the SSP, the asset id it describes, or its title." },
         "status": { "type": "string", "enum": ["unspecified", "planned", "alternative", "partial", "implemented", "not-applicable"] },
         "offset": { "type": "integer", "minimum": 0, "maximum": 10000, "description": "Leave out so many." },
         "limit": { "type": "integer", "minimum": 1, "maximum": 200, "description": "20 if you do not say." }
@@ -82,7 +82,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "ssp": { "type": "string", "maxLength": 100, "description": "Uuid of the SSP, or the asset id it describes." },
+        "ssp": { "type": "string", "maxLength": 100, "description": "Uuid of the SSP, the asset id it describes, or its title." },
         "reason": { "type": "string", "minLength": 1, "maxLength": 1000, "description": "How you found out." },
         "changes": {
           "type": "array",
@@ -145,7 +145,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "ssp": { "type": "string", "maxLength": 100, "description": "Uuid of the SSP, or the asset id it describes." },
+        "ssp": { "type": "string", "maxLength": 100, "description": "Uuid of the SSP, the asset id it describes, or its title." },
         "title": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Name of the assessment, such as \"Audit 2027\"." },
         "reason": { "type": "string", "minLength": 1, "maxLength": 1000 }
       },

@@ -29,7 +29,7 @@ const origin = ({ source, reason }: Proposal) => `proposed by ${source}${reason 
 /** What was changed in `next`; undefined: it is no longer as it was. */
 function implement(next: SystemSecurityPlan, p: ImplementationProposal): string[] | undefined {
   const requirement = next.controlImplementation.implementedRequirements.find((r) => (p.requirementUuid ? r.uuid === p.requirementUuid : r.controlId === p.control.id));
-  // A person may describe what has no description yet (ADR-0100 §3); a program only changes one.
+  // What nobody described yet (ADR-0100 §3, ADR-0116 §8).
   if (requirement && !requirement.byComponents?.length && !p.before.status && !p.before.description && next.systemImplementation.components.some((c) => c.uuid === p.component.uuid)) {
     requirement.byComponents = [{ uuid: globalThis.crypto.randomUUID(), componentUuid: p.component.uuid, description: '' }];
   }

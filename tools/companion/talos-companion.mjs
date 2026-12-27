@@ -52,7 +52,28 @@ const option = (name, fallback) => {
   return i > 0 ? process.argv[i + 1] : fallback;
 };
 const digest = (text) => createHash('sha256').update(text).digest();
-const log = (event, more = {}) => process.stderr.write(`${JSON.stringify({ timestamp: new Date().toISOString(), component: 'companion', event, decision_ids: ['ADR-0092'], ...more })}\n`);
+/** Is a person watching? Then there are colours, and what happens is said in words. Else, in a file or a pipe, each event is a line of JSON. */
+const watched = (stream) => Boolean(process.env.FORCE_COLOR || (stream.isTTY && process.env.TERM !== 'dumb'));
+const colours = watched(process.stdout) && !process.env.NO_COLOR;
+const paint = (codes) => (text) => (colours ? `\u001b[${codes}m${text}\u001b[0m` : text);
+const bold = paint('1');
+const dim = paint('2');
+const command = paint('36');
+const mark = paint('1;30;43');
+const WORDS = {
+  'tab connected': () => 'TALOS is connected.',
+  'tab closed': () => 'TALOS was closed or disconnected.',
+  locked: () => 'Ten wrong keys: programs have to wait a minute.',
+  operation: ({ operation, client, outcome }) => `${client || 'A program'}: ${operation}${outcome === 'ok' ? '' : ` was refused (${outcome})`}`,
+  chat: ({ server, outcome, duration_ms }) => `Question to ${server}: ${outcome === 200 ? 'answered' : outcome} after ${(duration_ms / 1000).toFixed(1)} s`,
+  error: ({ error }) => `Something went wrong: ${error}`,
+};
+const log = (event, more = {}) => {
+  const line = watched(process.stderr)
+    ? `  ${dim(new Date().toLocaleTimeString())}  ${WORDS[event]?.(more) ?? event}`
+    : JSON.stringify({ timestamp: new Date().toISOString(), component: 'companion', event, decision_ids: ['ADR-0092'], ...more });
+  process.stderr.write(`${line}\n`);
+};
 
 class Refusal extends Error {
   constructor(status, message) {
@@ -256,10 +277,10 @@ function serve() {
       const start = Date.now();
       try {
         const result = await askTab(name, args, client);
-        log('operation', { operation: name, outcome: 'ok', duration_ms: Date.now() - start });
+        log('operation', { operation: name, client, outcome: 'ok', duration_ms: Date.now() - start });
         return send({ result });
       } catch (e) {
-        log('operation', { operation: name, outcome: e.status ?? 'error', duration_ms: Date.now() - start });
+        log('operation', { operation: name, client, outcome: e.status ?? 'error', duration_ms: Date.now() - start });
         throw e;
       }
     }
@@ -292,24 +313,62 @@ function serve() {
     const { port } = server.address();
     writeKey(JSON.stringify({ port, key }));
     const self = `node "${fileURLToPath(import.meta.url)}" mcp`;
-    process.stdout.write(
-      [
-        `TALOS companion ${VERSION} on http://127.0.0.1:${port}`,
-        '',
-        `Enter this in TALOS under "Settings", "Automation". Code: ${code}`,
-        '',
-        'Once, to add TALOS to Claude Code or Codex in every folder:',
-        `  claude mcp add --scope user talos -- ${self}`,
-        `  codex mcp add talos -- ${self}`,
-        'Leave this file where it is: they start it from there.',
-        '',
-        'Version 1.0.0 added TALOS to Claude Code for one folder only. To remove that entry, run in that folder:',
-        '  claude mcp remove --scope local talos',
-        '',
-        'Leave this window open. Ctrl+C ends the companion.',
-        '',
-      ].join('\n'),
-    );
+    const claude = `claude mcp add --scope user talos -- ${self}`;
+    const codex = `codex mcp add talos -- ${self}`;
+    const keys = process.stdin.isTTY && watched(process.stdout);
+    const lines = [
+      '',
+      `  ${bold(`TALOS companion ${VERSION}`)}  ${dim(`on http://127.0.0.1:${port}, for this computer only`)}`,
+      '',
+      `  ${bold('1. Connect TALOS')}`,
+      '     In TALOS, open "Settings" > "Automation" > "Connect" and enter this code.',
+      '',
+      // Alone in its line and with room around it, to find and select it.
+      colours ? `     Code:  ${mark(`  ${code}  `)}` : `     Code: ${code}`,
+      '',
+      `  ${bold('2. Add TALOS to Claude Code or Codex')}  ${dim('(only once, and only if you use them)')}`,
+      '',
+      `     ${command(claude)}`,
+      '',
+      `     ${command(codex)}`,
+      '',
+      `     ${dim('Leave this file where it is: they start it from there.')}`,
+      '',
+      ...(keys ? [`  ${bold('Press')}  ${bold('c')} to copy the code   ${bold('1')} to copy the command for Claude Code   ${bold('2')} for Codex`] : []),
+      `  ${dim('Leave this window open. Ctrl+C ends the companion.')}`,
+      '',
+    ];
+    process.stdout.write(`${lines.join('\n')}\n`);
+    if (keys) listenToKeys({ c: ['The code', code], 1: ['The command for Claude Code', claude], 2: ['The command for Codex', codex] });
+  });
+}
+
+/** Puts a text on the clipboard with what the system has for that. */
+function copy(text) {
+  const programs = { darwin: [['pbcopy']], win32: [['clip.exe']] }[process.platform] ?? [['wl-copy'], ['xclip', '-selection', 'clipboard'], ['xsel', '--clipboard', '--input']];
+  return programs.some(([program, ...args]) => {
+    try {
+      // What it says itself is of no use to the user; xclip would also keep a pipe open.
+      execFileSync(program, args, { input: text, stdio: ['pipe', 'ignore', 'ignore'], timeout: 3000 });
+      return true;
+    } catch {
+      return false;
+    }
+  });
+}
+
+/** One key, one text on the clipboard. */
+function listenToKeys(texts) {
+  process.stdin.setRawMode(true);
+  process.stdin.setEncoding('utf8');
+  process.on('exit', () => process.stdin.setRawMode(false));
+  process.stdin.on('data', (key) => {
+    // In this mode the terminal does not end the program itself.
+    if (key === '\u0003' || key === '\u0004') process.exit(0);
+    const wanted = texts[key.toLowerCase()];
+    if (!wanted) return;
+    const [name, text] = wanted;
+    process.stdout.write(copy(text) ? `  ${name} is on the clipboard.\n` : `  ${name} could not be copied here. Select it above.\n`);
   });
 }
 
@@ -386,9 +445,9 @@ function mcp() {
   });
 }
 
-const command = process.argv[2];
-if (command === 'serve') serve();
-else if (command === 'mcp') mcp();
+const task = process.argv[2];
+if (task === 'serve') serve();
+else if (task === 'mcp') mcp();
 else {
   process.stderr.write('Usage: talos-companion.mjs serve | mcp\n');
   process.exitCode = 2;

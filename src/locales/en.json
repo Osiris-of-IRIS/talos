@@ -2727,7 +2727,7 @@
   "chat_none_link": "Connect a model",
   "chat_document": "The model may read this document: “{title}”",
   "chat_document_hidden": "The model may not read this document.",
-  "chat_share": "Share it with the model",
+  "chat_share": "Share",
   "chat_where_local": "Everything stays on this computer.",
   "chat_where_cloud": "Questions and what the model reads go to {provider}.",
   "chat_cut_off": "(The answer was too long and ends here.)",
@@ -2735,12 +2735,17 @@
   "chat_proposed_one": "Check 1 proposal",
   "chat_activity_read": "The model reads your documents …",
   "chat_activity_propose": "The model prepares a proposal …",
-  "chat_question_hint": "Enter sends, Shift+Enter begins a new line.",
+  "chat_question_hint": "Shift+Enter: new line",
   "chat_stop": "Stop",
   "chat_restart": "New conversation",
   "chat_usage": "{count} tokens used",
   "message_model-empty": "The model of {server} ended without an answer. Ask for less at once, or choose another model.",
   "chat_choose": "— choose a model —",
   "chat_left_proposals": "Before it stopped, the model had proposed changes. They are kept: if you ask again, it may propose them twice.",
-  "audit_no_programs": "The companion is connected for models on this computer only. An audit also needs Claude Code or Codex, with a local model too. Allow programs first:"
+  "audit_no_programs": "The companion is connected for models on this computer only. An audit also needs Claude Code or Codex, with a local model too. Allow programs first:",
+  "chat_access": "@auto_tab_sharing",
+  "chat_access_yes": "Document shared",
+  "chat_access_no": "Not shared",
+  "chat_access_more": "Click to change what is shared.",
+  "chat_no_proposal": "This answer brought no proposal. Ask again, and name the {@control} and what is to change."
 }
