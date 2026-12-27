@@ -19,7 +19,7 @@ apply, and information as a target object: done** (ADR-0108, v0.63.0).
 
 **Follow-up of v0.62.0** (accepted 2026-12-26, PO):
 
-- [ ] **Edit who belongs to a group on the page of the SSP groups (S–M).** Today only in the editor of each SSP (ADR-0037 §3, ADR-0106 §5).
+- [x] **Edit who belongs to a group on the page of the SSP groups (S–M).** **Built** in v0.71.0 (ADR-0037 §3a), in review by the PO.
 
 ### Feedback of users, second round
 Seven items of 2026-12-26 (PO). **Built** in v0.66.0 (plan approved the same day; ADR-0111, amendments of ADR-0008, 0063, 0065, 0081), in review by the PO: the BSI viewer opens the document (F1),

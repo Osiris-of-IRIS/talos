@@ -8,7 +8,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { IDBFactory } from 'fake-indexeddb';
 import { _resetDbForTests } from '@/data/db';
 import { ArtifactRepository } from '@/data/artifactRepository';
-import { setSspGroupIds } from '@/data/sspGroupMembership';
+import { getSspGroupIds, setSspGroupIds } from '@/data/sspGroupMembership';
 import { createSspGroup, getAllSspGroups } from '@/data/sspGroupRepository';
 import { createBlankSsp } from '@/features/ssps/blank';
 import { SspGroupsPage } from '@/features/sspGroups/SspGroupsPage';
@@ -151,5 +151,67 @@ describe('changing', () => {
     await user.click(screen.getByRole('button', { name: 'Delete group "Mid"' }));
     await waitFor(() => expect(titles()).toEqual(['Root', 'Leaf']));
     vi.unstubAllGlobals();
+  });
+});
+
+describe('who belongs to a group (ADR-0037 §3a)', () => {
+  const repo = () => ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan');
+  const groupsOf = async (uuid: string) => getSspGroupIds((await repo().get(uuid))!.artifact);
+  const box = (name: string) => within(screen.getByTestId('ssp-group-members')).getByRole('checkbox', { name });
+  let web: string;
+  let mail: string;
+  let file: string;
+  beforeEach(async () => {
+    await createSspGroup({ uuid: 'server', title: 'Servers' });
+    await createSspGroup({ uuid: 'berlin', title: 'Berlin' });
+    web = await addSsp('Web', ['server', 'berlin']);
+    mail = await addSsp('Mail', []);
+    file = await addSsp('File', ['berlin']);
+  });
+  const edit = async () => {
+    const user = userEvent.setup();
+    show();
+    await waitFor(() => expect(inRow('Servers', 'ssp-group-count')).toHaveTextContent('1 SSP'));
+    await user.click(inRow('Servers', 'ssp-group-edit'));
+    return user;
+  };
+
+  it('writes only the SSPs that change, and leaves their other groups alone', async () => {
+    const untouched = (await repo().get(file))!.updatedAt;
+    const user = await edit();
+    expect(box('Web')).toBeChecked();
+    expect(screen.getByTestId('ssp-group-members-save')).toBeDisabled();
+    await user.click(box('Web'));
+    await user.click(box('Mail'));
+    expect(screen.getByTestId('ssp-group-members-change')).toHaveTextContent('2 SSPs');
+    await user.click(screen.getByTestId('ssp-group-members-save'));
+    await waitFor(async () => expect(await groupsOf(mail)).toEqual(['server']));
+    expect(await groupsOf(web)).toEqual(['berlin']);
+    expect((await repo().get(file))!.updatedAt).toBe(untouched);
+    await waitFor(() => expect(screen.getByTestId('ssp-group-members-save')).toBeDisabled());
+  });
+
+  it('a search hides, but does not forget what was chosen; choosing back leaves nothing to save', async () => {
+    const user = await edit();
+    await user.click(box('Mail'));
+    await user.type(screen.getByTestId('ssp-group-members-search'), 'file');
+    expect(within(screen.getByTestId('ssp-group-members')).getAllByRole('checkbox')).toHaveLength(1);
+    expect(screen.getByTestId('ssp-group-members-change')).toHaveTextContent('1 SSP');
+    await user.clear(screen.getByTestId('ssp-group-members-search'));
+    expect(box('Mail')).toBeChecked();
+    await user.click(box('Mail'));
+    expect(screen.getByTestId('ssp-group-members-save')).toBeDisabled();
+  });
+
+  it('works on the SSP as stored now: what changed meanwhile stays', async () => {
+    const user = await edit();
+    await user.click(box('Mail'));
+    const stored = structuredClone((await repo().get(mail))!.artifact);
+    stored.metadata.title = 'Mail, renamed elsewhere';
+    setSspGroupIds(stored, ['berlin']);
+    await repo().update(mail, stored);
+    await user.click(screen.getByTestId('ssp-group-members-save'));
+    await waitFor(async () => expect(await groupsOf(mail)).toEqual(['berlin', 'server']));
+    expect((await repo().get(mail))!.artifact.metadata.title).toBe('Mail, renamed elsewhere');
   });
 });

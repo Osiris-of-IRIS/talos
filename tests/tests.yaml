@@ -1493,7 +1493,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0031]
 
   - id: TEST-SGRP-01
-    title: "SSP Groups (T-512): tree helpers (descendantChain incl. cycle guard, groupDepth), metadata.props[name=groups] membership get/set, CRUD repository (create/list-sorted/rename/reparent, delete-cascades-children-to-grandparent), CRUD page (empty state, add, rename-on-blur, reparent excludes self+descendants, delete)"
+    title: "SSP Groups (T-512): tree helpers (descendantChain incl. cycle guard, groupDepth), metadata.props[name=groups] membership get/set, CRUD repository (create/list-sorted/rename/reparent, delete-cascades-children-to-grandparent), CRUD page (empty state, add, rename-on-blur, reparent excludes self+descendants, delete, who belongs to a group)"
     file: tests/data/sspGroupRepository.test.ts
     type: unit
     runner: vitest
