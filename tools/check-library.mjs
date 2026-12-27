@@ -10,10 +10,13 @@
  * gating: the test suite must never depend on the network (PLAT-002). Run it before a release, or
  * from a scheduled, non-blocking job; on failure regenerate the index (tools/gen-library-index.mjs).
  *
- * Decision IDs: ADR-0005, ADR-0039.
+ * The documents of other publishers (ADR-0112) are checked too; those are listed in tools/otherLibraries.mjs and read by gen-other-libraries.mjs.
+ *
+ * Decision IDs: ADR-0005, ADR-0039, ADR-0112.
  */
 import { readFileSync } from 'node:fs';
 import { libraryCheckTargets } from './libraryLayout.mjs';
+import { OTHER_LIBRARIES, rawAddress } from './otherLibraries.mjs';
 
 const RAW_BASE = 'https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/';
 const index = JSON.parse(readFileSync(new URL('../src/data/library-index.json', import.meta.url), 'utf-8'));
@@ -33,7 +36,8 @@ async function probe(url) {
   }
 }
 
-const targets = libraryCheckTargets(index, `${RAW_BASE}${index.ref}/`);
+const others = Object.values(OTHER_LIBRARIES).flatMap((l) => l.files.map(([path, title]) => ({ label: `${title} [${path}]`, path, url: rawAddress(l, path) })));
+const targets = [...libraryCheckTargets(index, `${RAW_BASE}${index.ref}/`), ...others];
 let failed = 0;
 for (const t of targets) {
   const r = await probe(t.url);
@@ -65,7 +69,7 @@ if (asJson) {
 } else if (failed > 0) {
   process.stdout.write(
     paint(31, `\n${summary}\n`) +
-      'BSI has probably moved files upstream. Regenerate: node tools/gen-library-index.mjs\n',
+      'BSI has probably moved files upstream. Regenerate: node tools/gen-library-index.mjs (paths with nist/ or ism/: tools/gen-other-libraries.mjs)\n',
   );
 } else {
   process.stdout.write(paint(32, `\n${summary}\n`));

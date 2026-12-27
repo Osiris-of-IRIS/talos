@@ -20,7 +20,7 @@ import { useIdentityResolver } from './useIdentityResolver';
 
 export function useArtifactUpload(
   type: OscalArtifactType,
-  importFromText: (text: string, resolve?: IdentityResolver) => Promise<IdentityImportResult>,
+  importFromText: (text: string, resolve?: IdentityResolver, fileName?: string) => Promise<IdentityImportResult>,
 ): {
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => Promise<void>;
   dialog: React.ReactNode;
@@ -36,7 +36,7 @@ export function useArtifactUpload(
     const file = input.files?.[0];
     if (!file) return;
     try {
-      const result = await importFromText(await readFileAsText(file), resolve);
+      const result = await importFromText(await readFileAsText(file), resolve, file.name);
       void announceBsiFindings(result);
       const toast = identityOutcomeToast(t, result);
       if (toast) showToast(toast.text, toast.level);

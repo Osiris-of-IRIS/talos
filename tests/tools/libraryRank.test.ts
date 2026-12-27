@@ -101,8 +101,9 @@ describe('document details', () => {
 describe('bundled index', () => {
   const { entries } = getLibraryManifest();
   it('ranks every entry; the Kernel, which nearly everything imports, first', () => {
-    expect(entries.every((e) => typeof e.rank === 'number' && typeof e.usedBy === 'number')).toBe(true);
-    const top = [...entries].sort((a, b) => b.rank! - a.rank!)[0]!;
+    // Those of other publishers have none: a rank compares only within one library (ADR-0112).
+    expect(entries.every((e) => (e.publisher ? e.rank === undefined : typeof e.rank === 'number') && typeof e.usedBy === 'number')).toBe(true);
+    const top = [...entries].sort((a, b) => (b.rank ?? 0) - (a.rank ?? 0))[0]!;
     expect(top.path).toBe('control_layer/Kernel/BSI-Stand-der-Technik-Kernel-catalog.json');
     expect(top.usedBy).toBeGreaterThanOrEqual(8);
   });

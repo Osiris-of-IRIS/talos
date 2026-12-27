@@ -1,6 +1,6 @@
 {
   "name": "talos",
-  "version": "0.66.0",
+  "version": "0.67.0",
   "private": true,
   "description": "TALOS — Trust and Assessment Lifecycle for Organizational Security. A static, client-side web app for the OSCAL compliance workflow.",
   "license": "MIT",
@@ -22,6 +22,7 @@
     "check:library": "node tools/check-library.mjs",
     "gen:community-institute-example": "node tools/gen-community-institute-example.mjs",
     "gen:library-index": "node tools/gen-library-index.mjs",
+    "gen:other-libraries": "node tools/gen-other-libraries.mjs",
     "check": "npm run lint && npm run typecheck && npm run test"
   },
   "dependencies": {

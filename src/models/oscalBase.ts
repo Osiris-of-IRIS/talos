@@ -230,7 +230,9 @@ function majorMinor(version: string): string {
  *  - unparseable → **throws** `OscalVersionError`.
  * Never hard-fails for a version *within* 1.x.
  */
-export function checkImportOscalVersion(version: unknown): OscalVersionCheck {
+export function checkImportOscalVersion(declared: unknown): OscalVersionCheck {
+  // NIST writes "v1.2.3" in some of its catalogs (ADR-0112).
+  const version = typeof declared === 'string' ? declared.trim().replace(/^v(?=\d)/i, '') : declared;
   const target = OSCAL_AUTHORING_VERSION;
   if (version === undefined || version === null || version === '') {
     return {

@@ -1,6 +1,7 @@
 # ADR-0039: BSI Upstream — Follow Live `main`, Layout-Aware Index, Non-Silent Failures
 
 - **Status:** Approved
+  — amended by ADR-0112 (a second index)
 - **Amended by ADR-0065:** the advanced toggle (§2) is a type filter; the index also carries rank, scope and remarks.
 - **Date:** 2026-11-16
 - **Deciders:** Product owner (Q1 "follow live `main`", 2026-11-16), engineering (layout mapping,

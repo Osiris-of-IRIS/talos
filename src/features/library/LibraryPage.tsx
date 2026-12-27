@@ -4,14 +4,17 @@
 // Search, filters (type, target group, norm, keyword) and order: ADR-0065, librarySearch.ts. An entry
 // written in another language than the UI says so (ADR-0045). Entries already in the workspace say so, and whether the
 // library version is newer than the copy (ADR-0046).
-// Decision IDs: ADR-0005, ADR-0006, ADR-0010, ADR-0012, ADR-0039, ADR-0043, ADR-0045, ADR-0046, ADR-0065.
+// Decision IDs: ADR-0005, ADR-0006, ADR-0010, ADR-0012, ADR-0039, ADR-0043, ADR-0045, ADR-0046, ADR-0065, ADR-0112.
 import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { LanguageNote } from '@/features/shared/LanguageNote';
 import { Link } from 'react-router-dom';
-import { LIBRARY_LICENSE } from '@/config';
+import { LIBRARY_LICENSE, OTHER_LIBRARIES } from '@/config';
 import {
+  BSI,
+  DEFAULT_LIBRARY_PUBLISHERS,
   getLibraryManifest,
   isAdoptableLibraryEntry,
+  publisherOf,
   type LibraryManifestEntry,
 } from '@/data/libraryLoader';
 import { LibraryFilter } from './LibraryFilter';
@@ -63,7 +66,7 @@ export function LibraryPage() {
   // ADR-0043: adopting a document that is already loaded asks (other version) or just says so.
   const { adoptEntry, dialog: identityDialog } = useLibraryAdopt();
   const [copies, reloadCopies] = useWorkspaceCopies();
-  const { items, categories, busyPath, setCategories } = useLibraryStore();
+  const { items, categories, publishers, busyPath, setCategories, setPublishers } = useLibraryStore();
   const manifest = getLibraryManifest();
   const { remarks, failed: remarksFailed } = useLibraryRemarks();
   const [query, setQuery] = useState('');
@@ -71,7 +74,9 @@ export function LibraryPage() {
   const [targetGroups, setTargetGroups] = useState<ReadonlySet<string>>(new Set());
   const [norms, setNorms] = useState<ReadonlySet<string>>(new Set());
   const sorted = useMemo(() => sortLibrary(items), [items]);
-  const { visible, otherTypes } = filterLibrary(sorted, { query, categories, keywords, targetGroups, norms }, remarks);
+  const { visible, otherTypes, otherPublishers } = filterLibrary(sorted, { query, publishers, categories, keywords, targetGroups, norms }, remarks);
+  const searching = query.trim() !== '' || keywords.size + targetGroups.size + norms.size > 0;
+  const shows = (publisher: string) => publishers.size === 0 || publishers.has(publisher);
   const categoryLabel = (category: string) => {
     const key = CATEGORY_LABEL[category];
     return key ? t(key) : category;
@@ -90,11 +95,9 @@ export function LibraryPage() {
       <h1><Icon name="library" /> {t('landing_feature_library')}</h1>
       <p data-testid="library-attribution">
         <small>
-          {t('library_attribution_intro')}{' '}
-          <a href={manifest.source} target="_blank" rel="noopener noreferrer">
-            {t('library_attribution_source_link')}
-          </a>
-          {t('library_attribution_license', { license: LIBRARY_LICENSE })}{' '}
+          {shows(BSI) && <Attribution name={t('library_attribution_bsi')} source={manifest.source} license={LIBRARY_LICENSE} />}
+          {Object.values(OTHER_LIBRARIES).map((l) => shows(l.publisher) && <Attribution key={l.publisher} name={t(`library_publisher_${l.publisher}`)} source={l.source} license={l.license} />)}
+          {t('library_attribution_contents')}{' '}
           <strong>{t('library_readonly')}</strong>
           {t('library_attribution_adopt_note')}
         </small>
@@ -111,6 +114,14 @@ export function LibraryPage() {
       </Field>
       {remarksFailed && <p data-testid="library-remarks-failed">{t('library_remarks_failed')}</p>}
       <div className="library-filters">
+        <LibraryFilter
+          name="publisher"
+          label={t('library_publisher_filter_label')}
+          values={facetValues(items, (e) => [publisherOf(e)])}
+          labelOf={(p) => t(`library_publisher_${p}`)}
+          selected={publishers}
+          onChange={setPublishers}
+        />
         <LibraryFilter
           name="type"
           label={t('library_type_filter_label')}
@@ -142,11 +153,20 @@ export function LibraryPage() {
         />
       </div>
 
-      {otherTypes > 0 && (query.trim() !== '' || keywords.size + targetGroups.size + norms.size > 0) && (
+      {otherTypes > 0 && (searching || publishers !== DEFAULT_LIBRARY_PUBLISHERS) && (
         <p data-testid="library-other-types" role="status">
           {t('library_other_types', { count: otherTypes })}{' '}
           <button type="button" onClick={() => setCategories(new Set())}>
             {t('library_other_types_show')}
+          </button>
+        </p>
+      )}
+
+      {otherPublishers > 0 && searching && (
+        <p data-testid="library-other-publishers" role="status">
+          {t('library_other_publishers', { count: otherPublishers })}{' '}
+          <button type="button" onClick={() => setPublishers(new Set())}>
+            {t('library_other_publishers_show')}
           </button>
         </p>
       )}
@@ -158,7 +178,7 @@ export function LibraryPage() {
           return (
             <li key={e.path} data-testid="library-item" data-artifact-type={e.artifactType}>
               <div className="library-entry">
-                <strong>{e.title}</strong> <small>[{e.artifactType}]</small> <small>({categoryLabel(e.category)})</small>{' '}
+                <strong>{e.title}</strong> <small>[{e.artifactType}]</small> <small>({categoryLabel(e.category)})</small> {e.publisher && <small data-testid="library-publisher">{t(`library_publisher_${e.publisher}`)}</small>}{' '}
                 <LanguageNote language={e.language} compact /> <WorkspaceStatus entry={e} copies={copies} />
                 {!adoptable && (
                   <small
@@ -205,6 +225,20 @@ export function LibraryPage() {
       {visible.length === 0 && <p data-testid="library-empty">{t('library_empty')}</p>}
       {identityDialog}
     </main>
+  );
+}
+
+/** Whose documents these are, where they come from and under which license; both licenses ask for it. */
+function Attribution({ name, source, license }: { name: string; source: string; license: string }) {
+  const { t } = useI18n();
+  return (
+    <>
+      {name} —{' '}
+      <a href={source} target="_blank" rel="noopener noreferrer">
+        {t('library_attribution_source_link')}
+      </a>
+      {t('library_attribution_license', { license })}{' '}
+    </>
   );
 }
 

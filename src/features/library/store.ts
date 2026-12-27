@@ -8,6 +8,7 @@ import type { OscalArtifactType } from '@/models/oscalBase';
 import { create } from 'zustand';
 import {
   DEFAULT_LIBRARY_CATEGORIES,
+  DEFAULT_LIBRARY_PUBLISHERS,
   getLibraryManifest,
   loadLibraryArtifact,
   adoptLibraryArtifact,
@@ -25,6 +26,8 @@ export interface LibraryState {
   items: LibraryManifestEntry[];
   /** The type filter; empty shows every type (ADR-0065). Kept here so it survives leaving the page. */
   categories: ReadonlySet<string>;
+  /** The publisher filter, in the same way (ADR-0112). */
+  publishers: ReadonlySet<string>;
   busyPath: string | null;
   warning: string | null;
   /** structured reason for `warning`, for a localized toast (ADR-0039). */
@@ -40,6 +43,7 @@ export interface LibraryState {
   /** ADR-0043 identity outcome of the last adopt (already loaded, updated, kept both, …). */
   identityResult: IdentityImportResult | null;
   setCategories: (categories: ReadonlySet<string>) => void;
+  setPublishers: (publishers: ReadonlySet<string>) => void;
   /** Adopt once per document (ADR-0043); `resolve` answers the version / conflict question. */
   adopt: (entry: LibraryManifestEntry, resolve?: IdentityResolver) => Promise<void>;
 }
@@ -47,6 +51,7 @@ export interface LibraryState {
 export const useLibraryStore = create<LibraryState>((set) => ({
   items: getLibraryManifest().entries,
   categories: DEFAULT_LIBRARY_CATEGORIES,
+  publishers: DEFAULT_LIBRARY_PUBLISHERS,
   busyPath: null,
   warning: null,
   warningProblem: null,
@@ -57,6 +62,7 @@ export const useLibraryStore = create<LibraryState>((set) => ({
   identityResult: null,
 
   setCategories: (categories) => set({ categories }),
+  setPublishers: (publishers) => set({ publishers }),
 
   adopt: async (entry, resolve) => {
     set({

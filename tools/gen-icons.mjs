@@ -55,6 +55,7 @@ const ICONS = {
   fullscreen: 'maximize',
   menu: 'menu',
   collapse: 'panel-left-close',
+  panel: 'panel-right',
   more: 'ellipsis',
   // state and facts
   warning: 'triangle-alert',

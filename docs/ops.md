@@ -41,6 +41,7 @@ then told to update (ADR-0092 §16). Try the commands it shows with the real Cla
   3. Refresh `tests/data/bsi/target_object_categories.csv` from the same commit and run
      `npm run check` (TEST-TOC-05 flags golden asset mappings that no longer exist upstream).
   4. Re-run `npm run check:library`, commit, deploy.
+- **NIST and ISM** `[ADR-0112]`: paths with `nist/` or `ism/` are in `library-others.json`. After a new release or a moved file: correct `tools/otherLibraries.mjs` if needed, then `npm run gen:other-libraries` (behind a proxy with `NODE_USE_ENV_PROXY=1`).
 - `library-drift.yml` runs this check every Monday and on demand. A failed run names the missing files in its summary; continue with step 2.
   Never wire it into the deploy gate: CI must not depend on BSI's repository.
 

@@ -1,6 +1,7 @@
 # ADR-0041: User Settings Module — Typed, Versioned, Validated, Downloadable
 
 - **Status:** Approved — amended by ADR-0081 (section `views`, tabs)
+  — amended by ADR-0113 (`views.sidePanel`)
   — amended by ADR-0090 (section `notifications`)
   — amended by ADR-0092 (tab "Automation")
 - **Date:** 2026-12-05

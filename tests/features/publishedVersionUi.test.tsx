@@ -118,7 +118,7 @@ describe('profile detail page', () => {
     const uuid = await seedProfile();
     renderDetail(uuid);
     const note = await screen.findByTestId('published-version');
-    expect(note).toHaveTextContent('A newer version of this document is published in the BSI library');
+    expect(note).toHaveTextContent('A newer version of this document is published in the library');
     await userEvent.setup().click(within(note).getByTestId('published-version-update'));
     expect(adoptEntry).toHaveBeenCalledWith(gsProfileEntry);
   });

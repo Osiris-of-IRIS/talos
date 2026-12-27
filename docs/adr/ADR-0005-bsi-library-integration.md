@@ -1,6 +1,7 @@
 # ADR-0005: BSI Stand-der-Technik-Bibliothek Integration
 
 - **Status:** Approved — **amended by [ADR-0039](ADR-0039-bsi-upstream-live-main-resilience.md)**
+  — amended by ADR-0112 (NIST and ISM)
   (2026-11-16): new upstream layout, manifest semantics (live `main`, shas informational),
   refresh policy (`npm run check:library` + regeneration, no CI job), structured upstream errors.
   Where this ADR and ADR-0039 disagree, ADR-0039 wins.

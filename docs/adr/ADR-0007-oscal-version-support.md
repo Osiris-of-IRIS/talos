@@ -1,6 +1,7 @@
 # ADR-0007: OSCAL Version Support & Compatibility
 
 - **Status:** Approved — **amended 2026-11-16** (see "Amendment 2026-11-16" below): authoring/export
+  — amended by ADR-0112 ("v1.2.3")
   target is now **OSCAL v1.2.3**; other 1.2.x patch versions import without a warning; library loads
   apply the same policy as uploads. Where the original text and the amendment disagree, the
   amendment wins. Schema validation + bundling implemented by **ADR-0040** (2026-11-19).

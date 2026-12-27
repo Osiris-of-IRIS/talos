@@ -18,6 +18,7 @@
  * The file as received is then checked against BSI's rules, without holding up the import (ADR-0061).
  * Decision IDs: ADR-0043, ADR-0055, ADR-0061, ADR-0004, ADR-0005, ADR-0003.
  */
+import { isBsiLibraryPath } from '@/config';
 import { ArtifactRepository } from './artifactRepository';
 import type { Origin, StoredArtifact, StoredIdentity } from './db';
 import type { OscalArtifact, OscalArtifactType } from '@/models/oscalBase';
@@ -42,6 +43,8 @@ export interface IdentityImportRequest<T = unknown> {
   source: IdentitySource;
   /** BSI library path, for adopts (identity fallback, ADR-0043 tier 3). */
   libraryPath?: string;
+  /** Name of the uploaded file (ADR-0112). */
+  fileName?: string;
   /** The file as received (wire form); given, BSI's rules are checked after the import (ADR-0061). */
   document?: unknown;
 }
@@ -252,7 +255,7 @@ async function checkAndStoreBsiRules(
 ): Promise<BsiRulesOutcome> {
   try {
     const revision = (await repo.get(uuid))?.updatedAt;
-    const outcome = await checkBsiRules(req.document, { fromLibrary: req.source === 'library' });
+    const outcome = await checkBsiRules(req.document, { fromLibrary: req.source === 'library' && isBsiLibraryPath(req.libraryPath ?? '') });
     if (revision && outcome.status === 'checked') await repo.setBsiCheck(uuid, revision, outcome.check);
     return outcome;
   } catch (e) {
@@ -290,6 +293,7 @@ async function createRecord(
   const identity: StoredIdentity = {
     ...(sourceUuid !== uuid ? { sourceUuids: [sourceUuid] } : {}),
     ...(req.libraryPath ? { libraryPath: req.libraryPath } : {}),
+    ...(req.fileName ? { fileName: req.fileName } : {}),
   };
   const artifact: OscalArtifact = {
     ...incoming,
@@ -356,9 +360,11 @@ function updatedRecord(
     ...new Set([...(existing.identity?.sourceUuids ?? []), incoming.uuid]),
   ].filter((u) => u !== existing.uuid);
   const libraryPath = req.libraryPath ?? existing.identity?.libraryPath;
+  const fileName = req.fileName ?? existing.identity?.fileName;
   const identity: StoredIdentity = {
     ...(sourceUuids.length > 0 ? { sourceUuids } : {}),
     ...(libraryPath ? { libraryPath } : {}),
+    ...(fileName ? { fileName } : {}),
   };
   const artifact: OscalArtifact = {
     ...incoming,

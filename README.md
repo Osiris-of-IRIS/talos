@@ -28,6 +28,8 @@ fetches the Grundschutz++ catalog, two mappings and the Passwortrichtlinie from 
 then leads to the **Management Dashboard** and the **star chart**. The same button is on the **Assets** page, which also saves and
 loads a whole environment as a zip.
 
+The **Library** also has NIST SP 800-53 with its baselines, CSF 2.0 and others, and the Australian ISM: choose the publisher in the filter (ADR-0112).
+
 Then run the **SSP Bootstrap Assistant** (BSI-style) to generate one SSP per asset plus one for the ISMS and one for all information and data, each importing a
 generated baseline profile (ADR-0053, ADR-0108). It asks once why a category without assets does not apply. Loading the example
 into a non-empty workspace asks whether to replace or merge (ADR-0042). References between documents

@@ -1,8 +1,8 @@
 /**
  * Search, filters and order of the BSI library page (ADR-0065 §1, §3). Pure; linear in entries × words.
- * Decision IDs: ADR-0065.
+ * Decision IDs: ADR-0065, ADR-0112.
  */
-import type { LibraryManifestEntry } from '@/data/libraryManifest';
+import { publisherOf, type LibraryManifestEntry } from '@/data/libraryManifest';
 
 /** BSI's Grundschutz++ (its resolved catalog and its profile share the id). */
 export const GRUNDSCHUTZ_DOCUMENT_ID = 'ebe77c16-3ddc-42ce-8d53-eff5b6e23334';
@@ -13,6 +13,7 @@ export type LibraryRemarks = Readonly<Record<string, string>>;
 export interface LibraryFilters {
   query: string;
   /** Empty sets do not filter. */
+  publishers: ReadonlySet<string>;
   categories: ReadonlySet<string>;
   keywords: ReadonlySet<string>;
   targetGroups: ReadonlySet<string>;
@@ -42,7 +43,7 @@ const wordsOf = (query: string): string[] => query.toLowerCase().split(/\s+/).fi
 
 /** What the search looks in besides the remarks. */
 const fieldsOf = (e: LibraryManifestEntry): string =>
-  [e.title, e.documentTitle, ...(e.keywords ?? []), ...(e.targetGroups ?? []), ...(e.norms ?? [])].join('\n').toLowerCase();
+  [e.title, e.documentTitle, publisherOf(e), ...(e.keywords ?? []), ...(e.targetGroups ?? []), ...(e.norms ?? [])].join('\n').toLowerCase();
 
 const matchesAny = (selected: ReadonlySet<string>, values: readonly string[] | undefined): boolean =>
   selected.size === 0 || (values ?? []).some((v) => selected.has(v));
@@ -51,7 +52,7 @@ export function filterLibrary(
   entries: readonly LibraryManifestEntry[],
   filters: LibraryFilters,
   remarks: LibraryRemarks,
-): { visible: LibraryManifestEntry[]; /** Matches only the type filter hides. */ otherTypes: number } {
+): { visible: LibraryManifestEntry[]; /** Matches only the type filter hides. */ otherTypes: number; /** Matches of publishers that are not selected (ADR-0112). */ otherPublishers: number } {
   const words = wordsOf(filters.query);
   const matching = entries.filter((e) => {
     const text = `${fieldsOf(e)}\n${(remarks[e.path] ?? '').toLowerCase()}`;
@@ -62,8 +63,9 @@ export function filterLibrary(
       matchesAny(filters.norms, e.norms)
     );
   });
-  const visible = matching.filter((e) => matchesAny(filters.categories, [e.category]));
-  return { visible, otherTypes: matching.length - visible.length };
+  const published = matching.filter((e) => matchesAny(filters.publishers, [publisherOf(e)]));
+  const visible = published.filter((e) => matchesAny(filters.categories, [e.category]));
+  return { visible, otherTypes: published.length - visible.length, otherPublishers: matching.length - published.length };
 }
 
 /** Each value `of` gives, once, sorted: the options of one filter. */

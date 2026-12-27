@@ -116,6 +116,8 @@ the order decisions were made.
 | [ADR-0109](adr/ADR-0109-excel-round-trip.md) | The Implementation as an Excel File, and Back | Approved — amends ADR-0092, ADR-0100 | ADR-0109 |
 | [ADR-0110](adr/ADR-0110-processes-and-protection-need.md) | Business Processes and Protection Need, Passed on to Assets | Approved — amends ADR-0004, ADR-0026, ADR-0081, ADR-0098 | ADR-0110 |
 | [ADR-0111](adr/ADR-0111-links-to-documents-and-two-steps.md) | Back-Matter Leads to Documents, and the Bootstrap Assistant in Two Steps | Approved — amends ADR-0026, ADR-0047, ADR-0099 | ADR-0111 |
+| [ADR-0112](adr/ADR-0112-libraries-of-other-publishers.md) | The Library Has Documents of Other Publishers | Approved — amends ADR-0005, ADR-0007, ADR-0008, ADR-0039, ADR-0043, ADR-0061, ADR-0065 | ADR-0112 |
+| [ADR-0113](adr/ADR-0113-panel-beside-the-page.md) | A Panel Beside the Page | Approved — amends ADR-0029, ADR-0041, ADR-0106 | ADR-0113 |
 
 ## Notes
 

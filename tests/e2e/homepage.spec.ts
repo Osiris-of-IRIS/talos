@@ -75,7 +75,7 @@ test('the environment as a zip: saved, everything deleted, loaded again', async 
   await useEnglishUi(page);
   await expect(page.getByTestId('assets-empty')).toBeVisible();
   await page.getByTestId('environment-load-input').setInputFiles({ name: 'mine.zip', mimeType: 'application/zip', buffer: readFileSync(file) });
-  await expect(page.getByTestId('environment-status')).toContainText('3 documents from the BSI library are ready');
+  await expect(page.getByTestId('environment-status')).toContainText('3 documents from the library are ready');
   await page.goto('/#/');
   await expect(page.getByTestId('ring-figure-implemented')).toContainText('75 of 106 controls'); // with the catalog, optional controls are apart (ADR-0098 §2)
 });

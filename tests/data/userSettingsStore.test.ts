@@ -69,7 +69,7 @@ describe('load', () => {
       assessment: { currentForMonths: 12 },
       expert: { showOscalDetails: false },
       documents: { versioning: 'timestamp' },
-      views: { homepage: 'auto' },
+      views: { homepage: 'auto', sidePanel: true },
       notifications: { appUpdates: false, overdue: false },
     });
     const stored = await (await getDb()).get('settings', 'app');

@@ -9,7 +9,7 @@ import type { LibraryManifestEntry } from '@/data/libraryManifest';
 
 const GS = 'ebe77c16-3ddc-42ce-8d53-eff5b6e23334';
 const e = (title: string, o: Partial<LibraryManifestEntry> = {}): LibraryManifestEntry => ({ path: title, artifactType: 'catalog', title, category: 'Anwenderkatalog', sha: '', size: 1, rank: 0.1, usedBy: 0, ...o });
-const none: LibraryFilters = { query: '', categories: new Set(), keywords: new Set(), targetGroups: new Set(), norms: new Set() };
+const none: LibraryFilters = { query: '', publishers: new Set(), categories: new Set(), keywords: new Set(), targetGroups: new Set(), norms: new Set() };
 const items = [
   e('Alpha', { documentTitle: 'Supply Chain', keywords: ['Cloud'], norms: ['N1'], targetGroups: ['KMU'] }),
   e('Beta', { category: 'Profil', artifactType: 'profile', keywords: ['Netz'], norms: ['N1'] }),
@@ -45,6 +45,14 @@ describe('filterLibrary', () => {
 
   it('counts matches the type filter hides', () => {
     expect(run({ query: 'n1', categories: new Set(['Anwenderkatalog']) })).toEqual({ titles: ['Alpha'], other: 1 });
+  });
+
+  it('counts matches of other publishers apart from other types; the publisher is searched too (ADR-0112)', () => {
+    const all = [...items, e('Delta', { publisher: 'NIST', norms: ['N1'] }), e('Epsilon', { publisher: 'NIST', category: 'Profil', norms: ['N1'] })];
+    const of = (f: Partial<LibraryFilters>) => filterLibrary(all, { ...none, ...f }, {});
+    expect(of({ query: 'n1', publishers: new Set(['BSI']), categories: new Set(['Anwenderkatalog']) })).toMatchObject({ visible: [{ title: 'Alpha' }], otherTypes: 1, otherPublishers: 2 });
+    expect(of({ publishers: new Set(['NIST']), categories: new Set(['Anwenderkatalog']) })).toMatchObject({ visible: [{ title: 'Delta' }], otherTypes: 1 });
+    expect(of({ query: 'nist' }).visible).toHaveLength(2);
   });
 });
 

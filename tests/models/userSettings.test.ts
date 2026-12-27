@@ -34,7 +34,7 @@ describe('defaults', () => {
       assessment: { currentForMonths: 12 },
       expert: { showOscalDetails: false },
       documents: { versioning: 'timestamp' },
-      views: { homepage: 'auto' },
+      views: { homepage: 'auto', sidePanel: true },
       notifications: { appUpdates: false, overdue: false },
     });
   });
@@ -61,7 +61,7 @@ describe('golden settings files', () => {
         assessment: { currentForMonths: 6 },
         expert: { showOscalDetails: true },
         documents: { versioning: 'autosemver' },
-        views: { homepage: 'path' },
+        views: { homepage: 'path', sidePanel: false },
         notifications: { appUpdates: false, overdue: false },
       },
     });
@@ -96,7 +96,7 @@ describe('golden settings files', () => {
       assessment: { currentForMonths: 12 },
       expert: { showOscalDetails: false },
       documents: { versioning: 'timestamp' },
-      views: { homepage: 'auto' },
+      views: { homepage: 'auto', sidePanel: true },
       notifications: { appUpdates: false, overdue: false },
     });
   });
@@ -275,6 +275,18 @@ describe('what the homepage shows (ADR-0081)', () => {
   it.each([[{ homepage: 'circle' }, 'enum views.homepage'], ['x', 'type views']] as const)('%o is refused', (views, problem) => {
     const r = load(views);
     expect(!r.ok && r.errors.map((e) => `${e.code} ${e.path}`)).toEqual([problem]);
+  });
+});
+
+describe('the panel beside the page (ADR-0113)', () => {
+  const load = (views: unknown) => validateUserSettings({ format: 'talos-user-settings', version: 1, views }, { source: 'file' });
+  it.each([[{}, true], [{ sidePanel: false }, false]] as const)('%o → %s', (views, expected) => {
+    const r = load(views);
+    expect(r.ok && r.settings.views.sidePanel).toBe(expected);
+  });
+  it('only yes or no', () => {
+    const r = load({ sidePanel: 'open' });
+    expect(!r.ok && r.errors.map((e) => `${e.code} ${e.path}`)).toEqual(['type views.sidePanel']);
   });
 });
 

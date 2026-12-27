@@ -1,4 +1,4 @@
-// App shell: router + sidebar + routes. Decision IDs: ADR-0002, ADR-0006, ADR-0020, ADR-0012, ADR-0029, ADR-0033, ADR-0041, ADR-0074, ADR-0096.
+// App shell: router + sidebar + routes. Decision IDs: ADR-0002, ADR-0006, ADR-0020, ADR-0012, ADR-0029, ADR-0033, ADR-0041, ADR-0074, ADR-0096, ADR-0113.
 import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
 import { createHashRouter, Route, RouterProvider, Routes, useNavigate, useRouteError } from 'react-router-dom';
 import { ThemeToggle } from '@/shared/ThemeToggle';
@@ -15,6 +15,7 @@ import { setPageOpener } from '@/shared/openPage';
 import { useKeepFocus } from './keepFocus';
 import { LeaveGuard } from './LeaveGuard';
 import { Sidebar } from './Sidebar';
+import { PanelToggle, SidePanel } from '@/features/sidePanel/SidePanel';
 import { FaqLink } from './FaqLink';
 import { SettingsLink } from './SettingsLink';
 import { LandingPage } from './LandingPage';
@@ -83,59 +84,65 @@ function Shell() {
             <SettingsLink />
             <LanguageSwitcher />
             <ThemeToggle />
+            <PanelToggle />
           </div>
-          <PageLoadBoundary>
-            <Suspense fallback={<main aria-busy="true" />}>
-              <Routes>
-                <Route path="/" element={<LandingPage />} />
-                <Route path="/component-definitions" element={<ComponentDefinitionsListPage />} />
-                <Route path="/component-definitions/new" element={<ComponentDefinitionEditorPage />} />
-                <Route path="/component-definitions/assistant" element={<ComponentDefinitionAssistantPage />} />
-                <Route path="/component-definitions/:uuid" element={<ComponentDefinitionDetailPage />} />
-                <Route path="/component-definitions/:uuid/edit" element={<ComponentDefinitionEditorPage />} />
-                <Route path="/assessment-plans" element={<AssessmentPlansListPage />} />
-                <Route path="/assessment-plans/assistant" element={<AssessmentPlanAssistantPage />} />
-                <Route path="/assessment-plans/:uuid" element={<AssessmentPlanDetailPage />} />
-                <Route path="/assessment-plans/:uuid/edit" element={<AssessmentPlanEditorPage />} />
-                <Route path="/assessment-results" element={<AssessmentResultsListPage />} />
-                <Route path="/assessment-results/:uuid" element={<AssessmentResultsDetailPage />} />
-                <Route path="/assessment-results/:uuid/edit" element={<AssessmentResultsEditorPage />} />
-                <Route path="/poams" element={<PoamsListPage />} />
-                <Route path="/poams/:uuid" element={<PoamDetailPage />} />
-                <Route path="/poams/:uuid/risks" element={<RisksPage />} />
-                <Route path="/poams/:uuid/edit" element={<PoamEditorPage />} />
-                <Route path="/mappings" element={<MappingsListPage />} />
-                <Route path="/mappings/:uuid" element={<MappingDetailPage />} />
-                <Route path="/starchart" element={<StarchartPage />} />
-                <Route path="/ssps" element={<SspListPage />} />
-                <Route path="/ssps/new" element={<SspEditorPage />} />
-                <Route path="/ssps/excel" element={<ExcelPage />} />
-                <Route path="/ssps/:uuid" element={<SspDetailPage />} />
-                <Route path="/ssps/:uuid/edit" element={<SspEditorPage />} />
-                <Route path="/ssps/:uuid/actions" element={<ActionsPage />} />
-                <Route path="/ssp-groups" element={<SspGroupsPage />} />
-                <Route path="/catalogs" element={<CatalogsListPage />} />
-                <Route path="/catalogs/:uuid" element={<CatalogDetailPage />} />
-                <Route path="/profiles" element={<ProfilesListPage />} />
-                <Route path="/profiles/new" element={<ProfileEditorPage />} />
-                <Route path="/profiles/assistant" element={<ProfileCreationAssistantPage />} />
-                <Route path="/profiles/:uuid" element={<ProfileDetailPage />} />
-                <Route path="/profiles/:uuid/edit" element={<ProfileEditorPage />} />
-                <Route path="/library" element={<LibraryPage />} />
-                <Route path="/processes" element={<ProcessesPage />} />
-                <Route path="/processes/new" element={<ProcessFormPage />} />
-                <Route path="/processes/:uuid" element={<ProcessFormPage />} />
-                <Route path="/assets" element={<AssetsListPage />} />
-                <Route path="/bootstrap" element={<BootstrapAssistantPage />} />
-                <Route path="/settings" element={<SettingsPage />} />
-                <Route path="/faq" element={<FaqPage />} />
-                <Route path="/architecture" element={<ArchitecturePage />} />
-                <Route path="/responsibilities" element={<ResponsibilitiesPage />} />
-                <Route path="/responsibilities/answer" element={<AnswerPage />} />
-                <Route path="/dashboard" element={<DashboardPage />} />
-              </Routes>
-            </Suspense>
-          </PageLoadBoundary>
+          <div className="app-page">
+            <div className="app-page-main">
+              <PageLoadBoundary>
+                <Suspense fallback={<main aria-busy="true" />}>
+                  <Routes>
+                    <Route path="/" element={<LandingPage />} />
+                    <Route path="/component-definitions" element={<ComponentDefinitionsListPage />} />
+                    <Route path="/component-definitions/new" element={<ComponentDefinitionEditorPage />} />
+                    <Route path="/component-definitions/assistant" element={<ComponentDefinitionAssistantPage />} />
+                    <Route path="/component-definitions/:uuid" element={<ComponentDefinitionDetailPage />} />
+                    <Route path="/component-definitions/:uuid/edit" element={<ComponentDefinitionEditorPage />} />
+                    <Route path="/assessment-plans" element={<AssessmentPlansListPage />} />
+                    <Route path="/assessment-plans/assistant" element={<AssessmentPlanAssistantPage />} />
+                    <Route path="/assessment-plans/:uuid" element={<AssessmentPlanDetailPage />} />
+                    <Route path="/assessment-plans/:uuid/edit" element={<AssessmentPlanEditorPage />} />
+                    <Route path="/assessment-results" element={<AssessmentResultsListPage />} />
+                    <Route path="/assessment-results/:uuid" element={<AssessmentResultsDetailPage />} />
+                    <Route path="/assessment-results/:uuid/edit" element={<AssessmentResultsEditorPage />} />
+                    <Route path="/poams" element={<PoamsListPage />} />
+                    <Route path="/poams/:uuid" element={<PoamDetailPage />} />
+                    <Route path="/poams/:uuid/risks" element={<RisksPage />} />
+                    <Route path="/poams/:uuid/edit" element={<PoamEditorPage />} />
+                    <Route path="/mappings" element={<MappingsListPage />} />
+                    <Route path="/mappings/:uuid" element={<MappingDetailPage />} />
+                    <Route path="/starchart" element={<StarchartPage />} />
+                    <Route path="/ssps" element={<SspListPage />} />
+                    <Route path="/ssps/new" element={<SspEditorPage />} />
+                    <Route path="/ssps/excel" element={<ExcelPage />} />
+                    <Route path="/ssps/:uuid" element={<SspDetailPage />} />
+                    <Route path="/ssps/:uuid/edit" element={<SspEditorPage />} />
+                    <Route path="/ssps/:uuid/actions" element={<ActionsPage />} />
+                    <Route path="/ssp-groups" element={<SspGroupsPage />} />
+                    <Route path="/catalogs" element={<CatalogsListPage />} />
+                    <Route path="/catalogs/:uuid" element={<CatalogDetailPage />} />
+                    <Route path="/profiles" element={<ProfilesListPage />} />
+                    <Route path="/profiles/new" element={<ProfileEditorPage />} />
+                    <Route path="/profiles/assistant" element={<ProfileCreationAssistantPage />} />
+                    <Route path="/profiles/:uuid" element={<ProfileDetailPage />} />
+                    <Route path="/profiles/:uuid/edit" element={<ProfileEditorPage />} />
+                    <Route path="/library" element={<LibraryPage />} />
+                    <Route path="/processes" element={<ProcessesPage />} />
+                    <Route path="/processes/new" element={<ProcessFormPage />} />
+                    <Route path="/processes/:uuid" element={<ProcessFormPage />} />
+                    <Route path="/assets" element={<AssetsListPage />} />
+                    <Route path="/bootstrap" element={<BootstrapAssistantPage />} />
+                    <Route path="/settings" element={<SettingsPage />} />
+                    <Route path="/faq" element={<FaqPage />} />
+                    <Route path="/architecture" element={<ArchitecturePage />} />
+                    <Route path="/responsibilities" element={<ResponsibilitiesPage />} />
+                    <Route path="/responsibilities/answer" element={<AnswerPage />} />
+                    <Route path="/dashboard" element={<DashboardPage />} />
+                  </Routes>
+                </Suspense>
+              </PageLoadBoundary>
+            </div>
+            <SidePanel />
+          </div>
         </div>
       </div>
     </>

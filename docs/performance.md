@@ -26,6 +26,9 @@ Decision IDs: ADR-0002, ADR-0074.
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
 
+## Release 0.67.0 (ADR-0112, ADR-0113, 2026-12-26)
+- Panel: links between all documents once per change, O(references × documents of the types they may name); 300 SSPs on one profile in less than a second (TEST-PANEL-01). App shell 202.1 KB gzip.
+
 ## Release 0.66.0 (ADR-0111, 2026-12-26)
 - Links in the back-matter: O(entries × documents), read when the tab opens; 300 × 300 in less than a second (TEST-BACKMATTER-01). App shell 198.1 KB gzip.
 

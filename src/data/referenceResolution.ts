@@ -22,7 +22,7 @@
  * `resolved`; several → `ambiguous`, listing them for the user to choose (PO Q3). Nothing matched
  * but an absolute URL → `external` (recorded, not fetched — ADR-0040 §1a). Pure.
  */
-import { LIBRARY_RAW_BASE } from '@/config';
+import { libraryPathOfUrl } from '@/config';
 import type { BackMatter, DocumentId, OscalArtifact, OscalArtifactType } from '@/models/oscalBase';
 import { OSCAL_WRAPPER_KEYS } from '@/models/oscalBase';
 import { documentIdKey } from '@/models/artifactIdentity';
@@ -103,7 +103,7 @@ function stripQuery(href: string): string {
 }
 
 /** The file name a link points to (decoded), or undefined. */
-function fileNameOf(href: string): string | undefined {
+export function fileNameOf(href: string): string | undefined {
   const path = stripQuery(href.trim());
   // `attachment:<file>` (BSI) is an opaque URI without a slash.
   const last = path.replace(/^attachment:/i, '').split('/').pop();
@@ -116,7 +116,7 @@ function fileNameOf(href: string): string | undefined {
 }
 
 /**
- * The BSI library path a link points to: a raw URL under `LIBRARY_RAW_BASE` (segments decoded), or
+ * The library path a link points to: a raw URL of one of the libraries (segments decoded), or
  * a relative link resolved against the referring document's library path. Undefined otherwise
  * (a foreign URL, a relative link without a base, or one that escapes the library root).
  */
@@ -124,9 +124,10 @@ export function libraryPathOf(href: string, baseLibraryPath?: string): string | 
   const h = href.trim();
   if (!h) return undefined;
   if (ABSOLUTE_URI.test(h)) {
-    if (!h.startsWith(LIBRARY_RAW_BASE)) return undefined;
+    const path = libraryPathOfUrl(h);
+    if (path === undefined) return undefined;
     try {
-      return stripQuery(h.slice(LIBRARY_RAW_BASE.length))
+      return stripQuery(path)
         .split('/')
         .map((s) => decodeURIComponent(s))
         .join('/');
@@ -152,6 +153,7 @@ export function candidateFromRecord<R extends StoredArtifact, T = R>(record: R, 
   const libraryPath = record.identity?.libraryPath;
   const fileNames = [defaultFilename(record), defaultFilename(record, { draft: true })];
   if (libraryPath) fileNames.push(fileNameOf(libraryPath)!);
+  if (record.identity?.fileName) fileNames.push(record.identity.fileName);
   return {
     value: (value ?? record) as T,
     type: record.type,
