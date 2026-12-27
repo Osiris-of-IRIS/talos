@@ -9,6 +9,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { IDBFactory } from 'fake-indexeddb';
+import { ArtifactRepository } from '@/data/artifactRepository';
 import { _resetDbForTests } from '@/data/db';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { ToastProvider } from '@/shared/toast';
@@ -28,9 +29,11 @@ vi.mock('@/data/threatCatalogLoader', () => ({
   }),
 }));
 
-beforeEach(() => {
+beforeEach(async () => {
   globalThis.indexedDB = new IDBFactory();
   _resetDbForTests();
+  const artifact = { uuid: 'a', metadata: { title: 'A', version: '1', oscalVersion: '1.2.3' }, controlImplementation: { description: '', implementedRequirements: [] } };
+  await ArtifactRepository.forType('systemSecurityPlan').create({ uuid: 'a', type: 'systemSecurityPlan', origin: 'user', artifact });
 });
 
 describe('DashboardPage — threat catalog load failure (TEST-DASH-07)', () => {
@@ -40,7 +43,7 @@ describe('DashboardPage — threat catalog load failure (TEST-DASH-07)', () => {
     try {
       render(
         <ToastProvider>
-          <MemoryRouter>
+          <MemoryRouter initialEntries={['/dashboard?tab=implementation&view=threats']}>
             <DashboardPage />
           </MemoryRouter>
         </ToastProvider>,
@@ -51,7 +54,6 @@ describe('DashboardPage — threat catalog load failure (TEST-DASH-07)', () => {
       expect(toast).toHaveTextContent(/HTTP 404/);
       expect(await screen.findByTestId('dashboard-risk-load-error')).toHaveTextContent(/threat catalog could not be loaded/i);
       // Let the SSP/catalog store loads settle too (avoids act() noise), then check no rejection escaped.
-      await screen.findByTestId('dashboard-risk-empty-state');
       await new Promise((r) => setTimeout(r, 0));
       expect(unhandled).not.toHaveBeenCalled();
     } finally {

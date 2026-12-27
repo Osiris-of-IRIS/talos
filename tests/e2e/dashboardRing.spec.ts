@@ -47,10 +47,10 @@ test('state at a glance, export, and the way to an SSP', async ({ page }) => {
   await openDashboard(page);
   await expect(page.getByTestId('ring-figure-implemented')).toContainText('69 %');
   await expect(page.getByTestId('ring-figure-assessed')).toContainText('32 %');
-  await expect(page.getByTestId('ring-figure-open')).toContainText('12');
+  await expect(page.getByTestId('ring-figure-open')).toContainText('17');
   await expect(page.getByTestId('ring-figure-overdue')).toContainText('3');
   await expect(page.getByTestId('ring').locator('[data-mark="overdue"]')).toHaveCount(3);
-  await expect(page.getByTestId('ring').locator('[data-mark="open"]')).toHaveCount(9);
+  await expect(page.getByTestId('ring').locator('[data-mark="open"]')).toHaveCount(14);
 
   expect(await savePng(page, 'transparent')).toMatchObject({ width: 3840, corner: [0, 0, 0, 0] });
   const black = await savePng(page, 'black');

@@ -1,6 +1,6 @@
 # ADR-0063: Example SSPs and Assessments, and a Portable Component Source
 
-- **Status:** Approved — amended by ADR-0081 (§4: the example fetches BSI's documents)
+- **Status:** Approved — amended by ADR-0081 (§4: the example fetches BSI's documents); amended by ADR-0115 (method and risks in the example)
   — amended by ADR-0107 (more roles in the example)
   — amended 2026-12-26 (titles of plans and results)
   — amended by ADR-0087 (the example brings SSP groups)

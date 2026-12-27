@@ -20,34 +20,34 @@ test('from the method over a process with a high need to an approved risk', asyn
   await example(page);
   await useEnglishUi(page);
   await page.locator('nav a[href="#/risks"]').first().click();
-  // The risk of a control in the example is in the same list.
-  await expect(page.getByTestId('register-row')).toHaveCount(1);
+  // Six of processes, and that of a control in the same list.
+  await expect(page.getByTestId('register-row')).toHaveCount(7);
 
-  await page.getByTestId('register-no-method').getByRole('link').click();
-  await expect(page.getByTestId('method-proposal')).toBeVisible();
+  await page.getByTestId('tab-method').click();
   await page.getByTestId('method-acceptable').selectOption('low');
   await page.getByTestId('method-save').click();
+  await expect(page.getByTestId('approval-risk-method')).toHaveAttribute('data-state', 'changed');
   await page.getByTestId('approve-risk-method').click();
   await page.getByTestId('decision-confirm').click();
   await expect(page.getByTestId('approval-risk-method')).toHaveAttribute('data-state', 'valid');
 
   await page.getByTestId('tab-missing').click();
-  const planning = page.getByTestId('missing-process').filter({ hasText: 'GP-02' });
-  await planning.getByTestId('draft-start').click();
-  await expect(page.getByTestId('draft-threat')).toHaveCount(2); // integrity and availability, no confidentiality
-  await page.getByRole('checkbox', { name: /Feuer/ }).check();
+  const staff = page.getByTestId('missing-process').filter({ hasText: 'GP-05' });
+  await staff.getByTestId('draft-start').click();
+  await expect(page.getByTestId('draft-threat')).toHaveCount(1); // against confidentiality
+  await page.getByRole('checkbox', { name: /Spionage/ }).check();
   await page.getByTestId('decision-confirm').click();
-  await expect(planning).toHaveAttribute('data-risks', '1');
+  await expect(staff).toHaveAttribute('data-risks', '1');
 
   await page.getByTestId('tab-register').click();
-  await page.getByRole('link', { name: /R-001/ }).click();
-  await expect(page.getByTestId('risk-owner')).toHaveValue('Produktionsleitung');
+  await page.getByRole('link', { name: /R-007/ }).click();
+  await expect(page.getByTestId('risk-owner')).toHaveValue('Tomasz Lind');
   await page.getByTestId('risk-likelihood').selectOption('rare');
   await page.getByTestId('risk-impact').selectOption('existential');
-  await expect(page.getByTestId('risk-level')).toContainText('medium');
-  await page.getByTestId('risk-impact-reason').fill('There is only one plant.');
+  await expect(page.getByTestId('risk-level')).toContainText('mittel');
+  await page.getByTestId('risk-impact-reason').fill('Everybody would lose trust.');
   await page.getByTestId('risk-treatment').selectOption('mitigate');
-  await page.getByTestId('risk-measures').fill('A contract with a second plant.');
+  await page.getByTestId('risk-measures').fill('Files are encrypted.');
   await page.getByTestId('risk-due').fill('2099-06-30');
   await page.getByTestId('risk-residual-likelihood').selectOption('rare');
   await page.getByTestId('risk-residual-impact').selectOption('limited');
@@ -71,13 +71,13 @@ test('the pages fit a phone', async ({ page }) => {
   await page.getByTestId('missing-process').first().getByTestId('draft-start').click();
   await page.getByTestId('draft-own').fill('Only one supplier');
   await page.getByTestId('decision-confirm').click();
-  await expect(page.getByTestId('missing-process').filter({ hasText: '✓' })).toHaveCount(1);
+  await expect(page.getByTestId('missing-process').filter({ hasText: '✓' })).toHaveCount(5);
   for (const tab of ['missing', 'method', 'register']) {
     await page.goto(`/#/risks?tab=${tab}`);
     await page.waitForTimeout(300);
     expect(await width(page), tab).toBeLessThanOrEqual(0);
   }
-  await page.getByRole('link', { name: /R-001/ }).click();
+  await page.getByRole('link', { name: /R-007/ }).click();
   await expect(page.getByTestId('risk-analysis-form')).toBeVisible();
   expect(await width(page), 'one risk').toBeLessThanOrEqual(0);
 });

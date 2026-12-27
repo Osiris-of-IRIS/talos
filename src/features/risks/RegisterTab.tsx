@@ -1,26 +1,28 @@
-// All risks in one list, with what BSI asks for in a register (ADR-0114 §3). Decision IDs: ADR-0114, ADR-0106.
+// All risks in one list, with what BSI asks for in a register (ADR-0114 §3). Decision IDs: ADR-0114, ADR-0106, ADR-0115.
 import { Link, useSearchParams } from 'react-router-dom';
 import type { RegisterStep } from '@/data/riskRegister';
 import type { RiskRow } from '@/data/riskRows';
 import { isException } from '@/data/riskAnalysis';
+import { matchesRiskFilter, riskFilterFrom } from '@/data/riskOverview';
 import { StackableTable, StackCell, StackRow } from '@/features/shared/StackableTable';
 import type { RiskMethod } from '@/models/riskMethod';
 import { Field } from '@/shared/form/Field';
 import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/icon/Icon';
 import { useGradeTexts } from './gradeTexts';
+import { riskPath } from './riskPath';
 import '@/shared/skipOffscreen.css';
 
 const STEPS: readonly RegisterStep[] = ['rate', 'submit', 'decide', 'treat', 'approved', 'review', 'closed'];
 
-const riskPath = ({ poam, key, controlId }: Pick<RiskRow, 'poam' | 'key' | 'controlId'>): string => (controlId ? `/poams/${poam}/risks` : `/risks/${poam}/${encodeURIComponent(key)}`);
 
 export function RegisterTab({ rows, method }: { rows: readonly RiskRow[]; method: RiskMethod | undefined }) {
   const { t } = useI18n();
   const texts = useGradeTexts(method);
   const [params, setParams] = useSearchParams();
   const step = STEPS.find((s) => s === params.get('step'));
-  const shown = rows.filter((r) => (step ? r.step === step : r.step !== 'closed'));
+  const filter = riskFilterFrom(params);
+  const shown = rows.filter((r) => (step ? r.step === step : r.step !== 'closed') && matchesRiskFilter(r, filter, method?.acceptable));
   const count = (s: RegisterStep) => rows.filter((r) => r.step === s).length;
   if (rows.length === 0)
     return (
@@ -51,6 +53,25 @@ export function RegisterTab({ rows, method }: { rows: readonly RiskRow[]; method
           ))}
         </select>
       </Field>
+      {(filter.cell || filter.above) && (
+        <p role="note" data-testid="register-from-dashboard">
+          {filter.above && t('register_filter_above')}
+          {filter.cell && t(filter.cell.after ? 'register_filter_cell_after' : 'register_filter_cell', { impact: texts.impactName(filter.cell.impact), likelihood: texts.likelihoodName(filter.cell.likelihood) })}{' '}
+          <button
+            type="button"
+            data-testid="register-filter-clear"
+            onClick={() =>
+              setParams((before) => {
+                const next = new URLSearchParams(before);
+                for (const name of ['cell', 'after', 'above']) next.delete(name);
+                return next;
+              }, { replace: true })
+            }
+          >
+            {t('common_show_all')}
+          </button>
+        </p>
+      )}
       {shown.length === 0 && <p role="status">{t('register_no_match')}</p>}
       {shown.length > 0 && (
         <StackableTable

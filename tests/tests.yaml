@@ -20,6 +20,7 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0115 # dashboard in tabs
   - ADR-0114 # risk register
   - ADR-0113 # panel beside the page
   - ADR-0112 # libraries of other publishers
@@ -91,7 +92,7 @@ adr_coverage_required:
   - ADR-0030 # expanded OSCAL markup rendering: headings/lists/code/blockquote/table, char escaping, param insertion
   - ADR-0031 # asset inventory OSCAL alignment: asset-id/uuid split, NIST asset-type alignment, inventory-item generation
   - ADR-0032 # profile CRUD, tailoring model (imports/merge/modify), Profile Creation Assistant
-  - ADR-0034 # management dashboard page shell, Recharts, control coverage per-control aggregation
+  - ADR-0034 # management dashboard page shell, control coverage per-control aggregation
   - ADR-0035 # risk coverage: threat catalog loader, per-SSP bucket reduction, workspace averages
   - ADR-0039 # BSI upstream: follow live main, layout-aware index, non-silent upstream errors
   - ADR-0040 # OSCAL schema validation (build-time validators), draft export, compliance gate
@@ -3670,6 +3671,33 @@ suites:
     status: implemented
     feature: IMPL-007
     adr_refs: [ADR-0001, ADR-0110]
+
+  - id: TEST-DASH-12
+    title: "Risks for the management: matrix before and after, above the limit, highest, what waits; filters of the register"
+    file: tests/data/riskOverview.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: DASH-005
+    adr_refs: [ADR-0001, ADR-0115, ADR-0114]
+
+  - id: TEST-DASH-13
+    title: "Tabs of the dashboard: figures and where they lead, details by pointing and keyboard, tables, order of the systems"
+    file: tests/features/dashboardTabs.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: DASH-005
+    adr_refs: [ADR-0001, ADR-0115, ADR-0114]
+
+  - id: TEST-DASH-14
+    title: "E2E: no tab needs scrolling at 1280 × 800, a field of the matrix opens the register, width of a phone"
+    file: tests/e2e/dashboardTabs.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: DASH-005
+    adr_refs: [ADR-0001, ADR-0115, ADR-0114]
 
   - id: TEST-REG-01
     title: "Method in the SSP, approvals that a change or a year ends, goals of the threats; schema-valid"

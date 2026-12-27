@@ -74,7 +74,7 @@ flowchart TB
 | Persistence | **IndexedDB** (`idb` wrapper) | `[ADR-0004]` |
 | Zip (workspace bundle) | a small zip lib (e.g. `fflate`) | export/import-all (Q8) |
 | Markdown | dependency-free renderer (optionally `marked`+`DOMPurify`, constrained) | `[ADR-0009]` |
-| Charts (Management Dashboard) | **Recharts** | SVG-based, composes with ADR-0010 CSS tokens directly `[ADR-0034]` |
+| Charts (Management Dashboard) | Plain elements and SVG, no library | Bars, matrix and ring with the tokens of ADR-0010 `[ADR-0115]` |
 | Tests | Vitest 5 + React Testing Library; Playwright (E2E); `runner.py` (YAML/golden) | `[ADR-0001, ADR-0049]` |
 
 Dependency manifest lives in `package.json` (T-023); Python-side harness deps in
@@ -371,17 +371,16 @@ flowchart LR
   (warning) checks SSP values against the choices — the SSP compliance context now also reads the
   workspace catalogs.
 - **Shared widgets:** markup renderer `[ADR-0009]`, entity-search over IndexedDB `[ADR-0013]`.
-- **Management Dashboard** (`/dashboard`, `[ADR-0034]`): `useDashboardData.ts` loads everything once; the page shows
-  the ring and then one tile per file: Threats Addressed (`riskCoverage.ts`) `[ADR-0035]`, Control Coverage, Assessment State `[ADR-0060]`,
-  other standards `[ADR-0073]`. Each has a pure aggregation module (no React or Recharts), a Recharts chart and a
-  collapsed table per SSP. Control Coverage counts each control by its least complete status; Threats Addressed shows
+- **Management Dashboard** (`/dashboard`, `[ADR-0034]`): `useDashboardData.ts` loads everything once; the page has five
+  tabs `[ADR-0115]`: Overview (ring, `WaitingCard`), Risks (`riskOverview.ts` over the rows of the register), Implementation (Control Coverage, Threats Addressed
+  `riskCoverage.ts` `[ADR-0035]`), Assessments `[ADR-0060]`, Standards `[ADR-0073]`. Each has a pure aggregation module, bars from `parts.tsx` and a table. Control Coverage counts each control by its least complete status; Threats Addressed shows
   **averages** per SSP, since one system can handle a threat that another does not;
   its table by threat links to the controls in the catalog and in each SSP. What counts (missing, additional, failed) comes from
   `src/data/sspRequirements.ts` and `failedControls` `[ADR-0098]`.
 - **Document lists (ADR-0077):** `src/features/shared/artifactList/` is the page and row of all eight; `useSspPostures.ts` gives the SSP
   list the numbers of the ring.
 - **Ring (ADR-0076):** `posture.ts` (pure) turns coverage and assessment into segments (SSPs, above 24 SSP groups) and figures;
-  `src/shared/ring/` draws them as SVG (`geometry.ts` pure, `AstrolabeRing.tsx`, `exportPng.ts`), without Recharts, so other
+  `src/shared/ring/` draws them as SVG (`geometry.ts` pure, `AstrolabeRing.tsx`, `exportPng.ts`), so other
   pages can use it.
 - **Leaving a page (ADR-0096):** `src/shared/unsavedChanges.ts` (what pages report), `src/app/LeaveGuard.tsx` (asks), `src/app/keepFocus.ts`
   (focus between pages).

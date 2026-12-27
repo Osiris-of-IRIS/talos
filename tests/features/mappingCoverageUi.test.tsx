@@ -92,13 +92,26 @@ it('without SSPs the tab says so', async () => {
 
 it('dashboard: one line per mapping, over all SSPs, linking to the tab', async () => {
   await seed();
-  open('/dashboard');
+  const user = open('/dashboard?tab=standards');
+  expect(await screen.findByRole('link', { name: 'Other standard: 0 %, 3 still to do' })).toHaveAttribute('href', `/mappings/${mapping.uuid}?tab=coverage`);
+  await user.click(screen.getByTestId('dashboard-standards-by-level-toggle'));
   const row = await screen.findByTestId(`dashboard-standards-row-${mapping.uuid}`);
   expect([...row.querySelectorAll('td')].map((c) => c.textContent)).toEqual(['Other standard', '3', '0', '0', '0', '3', '0', '0', '1']);
   expect(within(row).getByRole('link')).toHaveAttribute('href', `/mappings/${mapping.uuid}?tab=coverage`);
 });
 
+it('dashboard: what does not apply is not part of the share', async () => {
+  await seed();
+  const na = sspRecord('c', { [`_${uuidOf(2)}`]: 'not-applicable' });
+  const repo = ArtifactRepository.forType('systemSecurityPlan');
+  await repo.delete('b');
+  await repo.create(na);
+  open('/dashboard?tab=standards');
+  // 5.1 is covered, 5.2 by a wider control, 5.3 does not apply: one of two.
+  expect(await screen.findByRole('link', { name: /^Other standard: 50 %, 1 .*, 1 / })).toBeInTheDocument();
+});
+
 it('dashboard without a mapping says how to get one', async () => {
-  open('/dashboard');
+  open('/dashboard?tab=standards');
   expect(await screen.findByTestId('dashboard-standards-empty')).toBeInTheDocument();
 });

@@ -1,10 +1,12 @@
-// What the pages of the risk register show, read from what is stored, and changed in what is stored now (ADR-0114). Decision IDs: ADR-0114, ADR-0101, ADR-0100.
+// What the pages of the risk register show, read from what is stored, and changed in what is stored now (ADR-0114). Decision IDs: ADR-0114, ADR-0101, ADR-0100, ADR-0115.
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { failedControls, poamsBySsp, sspOfPoam } from '@/data/assessedSsp';
+import type { CatalogIndex } from '@/data/catalogResolution';
 import { getDb, type StoredArtifact } from '@/data/db';
 import { newPoam } from '@/data/poamGeneration';
 import { loadProcessData } from '@/data/processStore';
 import { assetsNotCovered, processesToAnalyse, type ProcessToAnalyse, type ThreatFacts, type UncoveredAsset } from '@/data/riskDrafts';
+import { riskCases } from '@/data/riskApproval';
 import { riskHome } from '@/data/riskHome';
 import { highestNumber, registerRisks, type RiskSubject } from '@/data/riskRegister';
 import { riskRows, type RiskRow } from '@/data/riskRows';
@@ -12,7 +14,7 @@ import { sspRequirements } from '@/data/sspRequirements';
 import { loadThreatCatalog } from '@/data/threatCatalogLoader';
 import { loadUserSettings } from '@/data/userSettingsStore';
 import { loadWorkspaceIndex } from '@/data/workspaceIndex';
-import type { Asset } from '@/models/asset';
+import type { Asset, AssetType } from '@/models/asset';
 import type { AssessmentPlan } from '@/models/assessmentPlan';
 import type { AssessmentResults } from '@/models/assessmentResults';
 import type { BusinessProcess } from '@/models/businessProcess';
@@ -41,21 +43,29 @@ export interface RiskWorkspace {
   processes: BusinessProcess[];
   assets: Asset[];
   missing: { processes: ProcessToAnalyse[]; assets: UncoveredAsset[] };
+  /** By POA&M: SOLLTE that are not met yet and wait for the management. */
+  unmet: { poam: string; count: number }[];
 }
 
-export async function loadRiskWorkspace(): Promise<RiskWorkspace> {
-  const db = await getDb();
-  const [ssps, poams, index, { processes }, assets, types] = await Promise.all([sspRepo().getAll(), poamRepo().getAll(), loadWorkspaceIndex(), loadProcessData(), db.getAll('assets'), db.getAll('assetTypes')]);
+export interface RiskSources {
+  ssps: Ssp[];
+  poams: readonly Poam[];
+  /** Null when the catalogs could not be read. */
+  index: CatalogIndex | null;
+  processes: BusinessProcess[];
+  assets: readonly Asset[];
+  types: readonly AssetType[];
+}
+
+/** Worked out once from what was read, for the register and the dashboard. */
+export function riskWorkspace({ ssps, poams, index, processes, assets, types }: RiskSources, today = utcToday()): RiskWorkspace {
   const home = riskHome(ssps);
   const method = home && methodOf(home.artifact);
-  const today = utcToday();
-  const rows = riskRows(
-    poams.map(({ uuid, artifact }) => {
-      const ssp = sspOfPoam(artifact, ssps);
-      return { uuid, poam: artifact, system: ssp?.artifact.metadata.title ?? artifact.metadata.title, controlOf: controlFinder(index, ssp) };
-    }),
-    today,
-  );
+  const systems = poams.map(({ uuid, artifact }) => {
+    const ssp = sspOfPoam(artifact, ssps);
+    return { uuid, poam: artifact, system: ssp?.artifact.metadata.title ?? artifact.metadata.title, controlOf: index ? controlFinder(index, ssp) : () => undefined };
+  });
+  const rows = riskRows(systems, today);
   const subjects = rows.flatMap((r) => (r.subject ? [{ ...r.subject, threats: r.facts.threats }] : []));
   return {
     ...(home ? { home } : {}),
@@ -66,7 +76,23 @@ export async function loadRiskWorkspace(): Promise<RiskWorkspace> {
     processes,
     assets: [...assets].sort((a, b) => a.name.localeCompare(b.name)),
     missing: { processes: processesToAnalyse(processes, subjects), assets: assetsNotCovered(assets, types, ssps, subjects) },
+    unmet: systems.flatMap(({ uuid, poam, controlOf }) => {
+      const count = riskCases(poam, { controlOf, today }).filter((c) => c.step === 'decide' && c.kind === 'temporary').length;
+      return count > 0 ? [{ poam: uuid, count }] : [];
+    }),
   };
+}
+
+/** What the database has beside the documents. */
+export async function loadRiskSubjects(): Promise<Pick<RiskSources, 'processes' | 'assets' | 'types'>> {
+  const db = await getDb();
+  const [{ processes }, assets, types] = await Promise.all([loadProcessData(), db.getAll('assets'), db.getAll('assetTypes')]);
+  return { processes, assets, types };
+}
+
+export async function loadRiskWorkspace(): Promise<RiskWorkspace> {
+  const [ssps, poams, index, subjects] = await Promise.all([sspRepo().getAll(), poamRepo().getAll(), loadWorkspaceIndex(), loadRiskSubjects()]);
+  return riskWorkspace({ ssps, poams, index, ...subjects });
 }
 
 /** For the proposals; BSI's threats come from the network or the cache. @throws UpstreamLoadError */

@@ -99,7 +99,7 @@ describe('the zip', () => {
     await click('assets-load-example');
     await waitFor(async () => expect(await count('mappingCollection')).toBe(2), { timeout: 5000 });
     const { bytes, counts } = await buildEnvironmentZip();
-    expect(counts).toMatchObject({ documents: 21, library: 4 });
+    expect(counts).toMatchObject({ documents: 22, library: 4 });
     globalThis.indexedDB = new IDBFactory();
     _resetDbForTests();
     await userEvent.setup().upload(screen.getByTestId('environment-load-input'), new File([bytes], 'mine.zip', { type: 'application/zip' }));

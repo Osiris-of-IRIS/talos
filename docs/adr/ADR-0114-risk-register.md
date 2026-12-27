@@ -1,6 +1,6 @@
 # ADR-0114: A Risk Register, with the Method of the Institution
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0115 (the dashboard filters the register)
 - **Date:** 2026-12-27
 - **Deciders:** Product owner (plan of I3 step 2, Q1–Q8 "as recommended", 2026-12-26), engineering (marked)
 - **Amends:** ADR-0103 (§2 and §3: what an analysis asks for, own scales), ADR-0101 (items that are no control), ADR-0110 (approval of the need), ADR-0090 (reminder)

@@ -59,8 +59,10 @@ test('from a not-satisfied result to a POA&M item with owner, due date and statu
   await expect(page.getByTestId('poam-item')).toHaveCount(1);
   await expect(page.getByTestId('poam-keyword')).toHaveText(/Audit 2027-Q1/);
 
-  await page.goto('/#/dashboard');
+  await page.goto('/#/dashboard?tab=assessments');
+  await page.getByTestId('dashboard-assessment-totals-info-toggle').click();
   await expect(page.getByTestId('dashboard-assessment-window')).toContainText('at most 12 month(s) old');
+  await page.keyboard.press('Escape');
   await page.getByTestId('dashboard-assessment-by-ssp-toggle').click();
   const dashRow = page.getByTestId('dashboard-assessment-table').locator('tbody tr');
   await expect(dashRow).toHaveCount(1);

@@ -25,15 +25,17 @@ const UPSTREAM: Record<string, string> = {
 
 /** The numbers of the SSP's rows in the dashboard's two tables. */
 async function dashboardRows(page: Page): Promise<{ coverage: string[]; assessment: string[] }> {
-  await page.goto('/#/dashboard');
+  await page.goto('/#/dashboard?tab=implementation');
   await page.getByTestId('dashboard-control-by-ssp-toggle').click();
-  await page.getByTestId('dashboard-assessment-by-ssp-toggle').click();
   const cells = async (table: string) => {
     const row = page.getByTestId(table).locator('tbody tr').filter({ has: page.getByText(SYSTEM, { exact: true }) });
     await expect(row).toHaveCount(1);
     return (await row.locator('td').allInnerTexts()).map((x) => x.trim()).slice(1);
   };
-  return { coverage: await cells('dashboard-control-table'), assessment: await cells('dashboard-assessment-table') };
+  const coverage = await cells('dashboard-control-table');
+  await page.getByTestId('tab-assessments').click();
+  await page.getByTestId('dashboard-assessment-by-ssp-toggle').click();
+  return { coverage, assessment: await cells('dashboard-assessment-table') };
 }
 
 test('from the BSI library to the dashboard: catalog, assets, SSP, plan, results, POA&M', async ({ page }) => {

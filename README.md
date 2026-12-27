@@ -158,14 +158,15 @@ management approves (BSI 300-1, annex 3). Details: ADR-0059, ADR-0101, ADR-0103.
 **Risks** (`/risks`) is the register of all risks: TALOS names the processes and assets that need an analysis and proposes threats, the risk owner rates them and
 authorizes the measures, the management approves what remains. Your own method (scales, matrix, limit) is set and approved there.
 
-The **Dashboard** opens with a ring of all SSPs: how much of each is implemented, and its open and overdue POA&M items as
+The **Dashboard** has five tabs: overview, risks, implementation, assessments and other standards. It names what waits for the management, and shows the risks today and after the
+measures; point at a mark for details, click it for the documents behind it (ADR-0115). It opens with a ring of all SSPs: how much of each is implemented, and its open and overdue POA&M items as
 marks on the rim. With more than 24 SSPs it shows SSP groups; click one to open it. The ring can be saved as a PNG (ADR-0076).
 The page of an SSP begins with the same figures for that system; its controls can be filtered by status and BSI's attributes (ADR-0078, ADR-0097).
 
 The page of a **catalog** shows each group as a cluster of stars, one per control; BSI's practices have the colour of their type.
 **Show in the starchart** draws all its controls and their relationships (ADR-0080).
 
-The Assessment State tile shows, per SSP, how many required controls were satisfied or
+The tab Assessments shows, per SSP, how many required controls were satisfied or
 not satisfied in their latest assessment within the last N months (set in ⚙️ Settings; "not applicable" ones are left
 out unless they fail), how many are outdated or never assessed, and the open and overdue POA&M items. Details: ADR-0060.
 

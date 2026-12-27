@@ -10,6 +10,9 @@ const withCriterion = ({ name, criterion }: Grade) => (criterion ? `${name} (${c
 export const gradeTexts = (t: T, method: RiskMethod | undefined) => ({
   likelihood: (id: Likelihood): string => (method ? withCriterion(method.likelihood[id]) : t(`risk_likelihood_${id}`)),
   impact: (id: Impact): string => (method ? withCriterion(method.impact[id]) : t(`risk_impact_${id}`)),
+  /** Short, for the edge of a matrix. */
+  likelihoodName: (id: Likelihood): string => method?.likelihood[id].name ?? t(`risk_method_likelihood_${id}`),
+  impactName: (id: Impact): string => method?.impact[id].name ?? t(`risk_method_impact_${id}`),
   level: (id: RiskLevel): string => (method ? method.levels[id] : t(`risk_level_${id}`)),
 });
 

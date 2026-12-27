@@ -68,7 +68,7 @@ test('of several audits on one day the last one counts, and a date in the future
   await useEnglishUi(page);
   await loadExample(page);
   const failed = async () => {
-    await page.goto('/#/dashboard');
+    await page.goto('/#/dashboard?tab=assessments');
     await page.getByTestId('dashboard-assessment-by-ssp-toggle').click();
     const row = page.getByTestId('dashboard-assessment-table').locator('tbody tr').filter({ hasText: 'Domänen-Controller' });
     return Number(await row.locator('td').nth(2).innerText());

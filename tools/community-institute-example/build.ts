@@ -13,7 +13,15 @@ import { buildWorkspaceIndex } from '@/data/workspaceIndex';
 import { generateAssessmentPlan } from '@/data/assessmentPlanGeneration';
 import { createAssessmentResults, withResultRow } from '@/data/assessmentResultsGeneration';
 import { controlFacts } from '@/data/poamOrder';
-import { createPoam } from '@/data/poamGeneration';
+import { createPoam, newPoam } from '@/data/poamGeneration';
+import { addRisks, approveRisk, measuresDone, submitRisk } from '@/data/riskRegister';
+import { proposedMethod } from '@/features/risks/proposedMethod';
+import { withApproval } from '@/models/managementApproval';
+import { methodDigest, withMethod } from '@/models/riskMethod';
+import { parseProcessData } from '@/models/businessProcess';
+import { resolveTexts } from '@/shared/locales';
+import processesJson from '@/data/examples/community-institute-processes.json';
+import de from '@/locales/de.json';
 import { GOALS } from '@/models/businessProcess';
 import { MANAGEMENT, RISK_OWNER } from '@/models/signed';
 import { withPoamRow } from '@/data/poamRows';
@@ -51,11 +59,15 @@ import { peopleParamsOf, practiceTitles, responsibilityRows } from '@/models/peo
 import { attributeValues } from '@/models/controlAttributes';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
 import { ASSESSOR, withRole } from '@/models/roles';
-import { PEOPLE, ROLES, SYSTEMS, type RiskContent, type SystemContent } from './content';
+import { PEOPLE, PROCESS_RISKS, ROLES, SYSTEMS, type RiskContent, type SystemContent } from './content';
 
 export const REFERENCE_DATE = '2026-12-21';
 const CATALOG_PATH = 'control_layer/Grundschutz++/Grundschutz++-resolved_catalog.json';
 const PASSWORD_PATH = 'implementation_layer/Passwortrichtlinie/Passwortrichtlinie-component_definition.json';
+/** The system that stands for the whole institution. */
+const ISMS_KEY = 'isms';
+const texts = resolveTexts(de);
+const processData = parseProcessData(JSON.stringify(processesJson));
 const RUN = 'Internes Audit Community Institute Auckland';
 const CREATOR = { name: 'Community Institute Auckland, Informationssicherheit', email: 'isb@community-institute.example', uuid: '' };
 const LICENSE_NOTE =
@@ -294,6 +306,45 @@ async function build(): Promise<BuiltExample> {
     return approve(known, [key], { by: management, until: '', note: 'Beschluss der Geschäftsführung', href: '', day: daysFrom(-3), controlOf: () => control(risk.control) });
   }
 
+  /** What TALOS proposes in German, approved two months ago (ADR-0114 §1, §2). */
+  function withMethodApproved(ssp: SystemSecurityPlan): SystemSecurityPlan {
+    const method = proposedMethod((key) => texts[key]!);
+    return withApproval(withMethod(ssp, method), 'risk-method', { by: personToParty(person('Jonas Berg')), day: daysFrom(-60), note: 'Beschluss der Geschäftsführung', href: '', digest: methodDigest(method) });
+  }
+
+  /** The risks of the processes, each brought to its stage as a user would (ADR-0114). */
+  function riskRegisterOf(ssp: SystemSecurityPlan): PlanOfActionAndMilestones {
+    const processes = new Map(processData.processes.map((p) => [p.id, p]));
+    const ownerOf = (name: string): Party => {
+      const known = people.people.find((p) => p.name === name);
+      return known ? personToParty(known) : { uuid: globalThis.crypto.randomUUID(), type: 'organization', name };
+    };
+    const owners = new Map([...new Set(PROCESS_RISKS.map((r) => r.owner))].map((name) => [name, ownerOf(name)]));
+    const [management, owner] = [role(MANAGEMENT), role(RISK_OWNER)];
+    let poam = newPoam({ title: `Maßnahmenplan — ${ssp.metadata.title}`, sspUuid: ssp.uuid, sspTitle: ssp.metadata.title, creator: CREATOR }, (p) => {
+      p.metadata = withRole(withRole(p.metadata, owner), management);
+      Object.assign(p, addRisks(p, PROCESS_RISKS.map((r) => {
+        const process = processes.get(r.process)!;
+        return { title: r.title, subject: { kind: 'process', id: process.uuid, name: `${process.id} ${process.name}` }, threats: [r.threat], goals: r.goals, description: r.description, inPlace: r.inPlace, owner: owners.get(r.owner)! };
+      }), 0));
+    });
+    const keys = poam.poamItems.map((item) => item.uuid!);
+    PROCESS_RISKS.forEach((r, i) => {
+      if (r.stage === 'found') return;
+      const [key, [likelihood, impact], [residualLikelihood, residualImpact]] = [keys[i]!, r.rating!, r.residual!];
+      const input = {
+        title: r.title, by: owners.get(r.owner)!, description: r.description, threats: [r.threat], goals: r.goals, inPlace: r.inPlace, likelihood, impact, impactReason: r.impactReason!,
+        treatment: r.treatment!, measures: r.measures!, due: daysFrom(r.due!), residualLikelihood, residualImpact, ...(r.priority ? { priority: r.priority } : {}),
+      };
+      poam = submitRisk(poam, key, input, { day: daysFrom(r.stage === 'submitted' ? -4 : -40) });
+      if (r.stage === 'submitted') return;
+      poam = approveRisk(poam, key, { by: personToParty(person('Jonas Berg')), until: daysFrom(325), note: 'Beschluss der Geschäftsführung', href: '', day: daysFrom(-35), acceptable: 'medium' });
+      if (r.stage === 'done') poam = measuresDone(poam, key, { proof: 'Protokoll der letzten Übung', href: '', day: daysFrom(-18) });
+    });
+    poam.metadata = metadata(poam.metadata, poam.metadata.title, -4, 'Risiken der Geschäftsprozesse und ihre Maßnahmen.');
+    return poam;
+  }
+
   const documents: unknown[] = [];
   const add = (type: OscalArtifactType, artifact: OscalArtifact) => documents.push(buildExportDocument(type, artifact));
 
@@ -304,7 +355,9 @@ async function build(): Promise<BuiltExample> {
     const path = groupPath(s.assetId);
     if (path.length > 0) joinPlannedGroups(ssp, path.map(({ key }) => groups.get(key)!.uuid));
     add('profile', profile);
-    add('systemSecurityPlan', ssp);
+    const isms = s.key === ISMS_KEY;
+    add('systemSecurityPlan', isms ? withMethodApproved(ssp) : ssp);
+    if (isms) add('planOfActionAndMilestones', riskRegisterOf(ssp));
     if (!s.assessment) continue;
     const { findings, previous, poam: poamContent, risks = [] } = s.assessment;
 

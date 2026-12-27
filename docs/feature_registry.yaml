@@ -491,6 +491,16 @@
   linked_adr_ids: ["ADR-0076", "ADR-0034", "ADR-0037", "ADR-0060", "ADR-0010", "ADR-0020"]
   linked_test_ids: ["TEST-DASH-08", "TEST-DASH-09", "TEST-SHORTEN-01", "TEST-DASH-10", "TEST-DASH-11"]
 
+- id: DASH-005
+  title: "Dashboard in tabs, with the risks"
+  user_story: "As the management, I want to see on one screen how things stand and what I have to decide, and find the details when I want them."
+  acceptance_criteria:
+    - "Five tabs; with the example none needs scrolling in a window of 1280 × 800 (ADR-0115 §1, §2)."
+    - "Risks today and after the measures, above the limit, waiting, and processes without an analysis; each leads to the register with the same filter (§3)."
+    - "Details by pointing or keyboard, and everything as a table (§2)."
+  status: "Implemented"
+  linked_adr_ids: ["ADR-0115", "ADR-0114", "ADR-0034"]
+  linked_test_ids: ["TEST-DASH-12", "TEST-DASH-13", "TEST-DASH-14"]
 
 - id: AUTO-001
   title: "Automation: AI clients and assessment tools"

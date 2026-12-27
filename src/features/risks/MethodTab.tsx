@@ -2,30 +2,19 @@
 // TALOS proposes all of it after BSI 200-3 and 300-1. Decision IDs: ADR-0114, ADR-0086, ADR-0096.
 import { useState } from 'react';
 import type { StoredArtifact } from '@/data/db';
-import { BSI_MATRIX, IMPACTS, LIKELIHOODS, RISK_LEVELS, type RiskLevel, type RiskMatrix } from '@/models/riskLevel';
+import { IMPACTS, LIKELIHOODS, RISK_LEVELS, type RiskLevel, type RiskMatrix } from '@/models/riskLevel';
 import { METHOD_TEXTS, hasAllNames, matrixProblems, methodDigest, missingTexts, withMethod, type Grade, type RiskMethod } from '@/models/riskMethod';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import { Field } from '@/shared/form/Field';
-import { useI18n, type TranslateParams } from '@/shared/i18n';
+import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/icon/Icon';
 import { errorMessage } from '@/shared/messages';
 import { useToast } from '@/shared/toast';
 import { useUnsavedChanges } from '@/shared/unsavedChanges';
 import { ManagementApproval } from './ManagementApproval';
+import { proposedMethod } from './proposedMethod';
 import { changeSsp, type RiskWorkspace } from './riskData';
 import './risks.css';
-
-const each = <T extends string, V>(ids: readonly T[], valueOf: (id: T) => V) => Object.fromEntries(ids.map((id) => [id, valueOf(id)])) as Record<T, V>;
-
-/** In the language of the page: from the first save on it is the institution's own text. */
-const proposal = (t: (key: string, params?: TranslateParams) => string): RiskMethod => ({
-  texts: each(METHOD_TEXTS, (id) => t(`risk_method_proposal_${id}`)),
-  likelihood: each(LIKELIHOODS, (id) => ({ name: t(`risk_method_likelihood_${id}`), criterion: t(`risk_method_likelihood_${id}_when`) })),
-  impact: each(IMPACTS, (id) => ({ name: t(`risk_method_impact_${id}`), criterion: t(`risk_method_impact_${id}_when`) })),
-  levels: each(RISK_LEVELS, (id) => t(`risk_level_${id}`)),
-  matrix: BSI_MATRIX,
-  acceptable: 'medium',
-});
 
 function Grades<T extends string>({ kind, ids, value, onChange }: { kind: 'likelihood' | 'impact'; ids: readonly T[]; value: Record<T, Grade>; onChange: (next: Record<T, Grade>) => void }) {
   const { t } = useI18n();
@@ -97,7 +86,7 @@ function Matrix({ method, onChange }: { method: RiskMethod; onChange: (matrix: R
 function Editor({ home, stored, onChanged }: { home: StoredArtifact<SystemSecurityPlan>; stored: RiskMethod | undefined; onChanged: () => void }) {
   const { t } = useI18n();
   const { showToast } = useToast();
-  const [start] = useState(() => stored ?? proposal(t));
+  const [start] = useState(() => stored ?? proposedMethod(t));
   const [method, setMethod] = useState(start);
   const saved = useUnsavedChanges(method, stored);
   const patch = (change: Partial<RiskMethod>) => setMethod((m) => ({ ...m, ...change }));
