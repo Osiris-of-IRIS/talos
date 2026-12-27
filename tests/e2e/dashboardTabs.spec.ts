@@ -25,6 +25,8 @@ test('no tab needs scrolling in a window of 1280 × 800', async ({ page }) => {
   for (const language of ['de', 'en']) {
     await page.goto('/#/dashboard');
     await page.getByTestId('language-switcher').selectOption(language);
+    // Fonts differ between systems: a wide one, which the CI has as well.
+    await page.addStyleTag({ content: '* { font-family: "DejaVu Sans", Verdana, sans-serif !important; }' });
     for (const tab of TABS) {
       await page.getByTestId(`tab-${tab}`).click();
       await expect.poll(() => over(page, 'Height'), `${language} ${tab}`).toBeLessThanOrEqual(0);
