@@ -26,6 +26,14 @@ Decision IDs: ADR-0002, ADR-0074.
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
 
+## Release 0.72.0 (ADR-0116, 2026-12-27)
+- App shell 208.3 KB gzip (texts); the chat is a lazy chunk of 2 KB and shares the operations with the settings. The overview of the panel does not load it.
+- Answers are drawn for each piece that arrives; reading a stream is linear. Entries per call went from 200 to 20, as each question sends the whole conversation again.
+- Measured with Qwen3 1.7B on 4 processors without a graphics card: 36 s for a question with one look-up, 115 s for the second one. The companion waits as long as the model needs.
+
+## Release 0.71.0 (ADR-0037 §3a, 2026-12-27)
+- Members of a group: one read and one write for each SSP that changes; rows out of sight are skipped (`skip-offscreen`).
+
 ## Release 0.69.0 (ADR-0115, 2026-12-27)
 - Script of the dashboard 460 → 30 KB (129 → 9 KB gzip), as Recharts is gone. App shell 206.7 KB. With the example and BSI's catalog a tab shows about one second after a reload.
 

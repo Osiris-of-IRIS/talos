@@ -4,9 +4,9 @@
  * HTTP and as an MCP server. Each refusal is one line of the threat model (docs/automation_threat_model.md). Decision IDs: ADR-0001, ADR-0092.
  * Covers TEST-AUTO-01.
  */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
-import { request } from 'node:http';
+import { createServer, request, type IncomingHttpHeaders, type Server } from 'node:http';
 import { createHash, createHmac } from 'node:crypto';
 import { mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -28,6 +28,10 @@ let token = '';
 /** What the companion said about itself. */
 const versions: string[] = [];
 
+/** Waits for another process, which a busy computer starts slowly: the second `expect.poll` gives was too short for a Mac of the CI. */
+const soon = <T>(read: () => T) => expect.poll(read, { timeout: 15_000 });
+vi.setConfig({ testTimeout: 20_000, hookTimeout: 20_000 });
+
 interface Answer {
   status: number;
   headers: Record<string, unknown>;
@@ -40,6 +44,7 @@ function call(method: string, path: string, headers: Record<string, string> = {}
       let text = '';
       res.on('data', (d) => (text += d));
       res.on('end', () => resolve({ status: res.statusCode!, headers: res.headers, body: text }));
+      res.on('error', reject);
     });
     r.on('error', reject);
     r.end(body);
@@ -84,25 +89,34 @@ async function openTab(answer: (r: { operation: string; args: unknown; client: s
   });
 }
 
+interface Running {
+  program: ChildProcess;
+  port: number;
+  code: string;
+  key: string;
+}
+/** With a folder of its own for the key, but for the first one. */
+async function start(options: string[] = []): Promise<Running> {
+  const folder = options.length > 0 ? mkdtempSync(join(home, 'more-')) : home;
+  const started = spawn(process.execPath, [PROGRAM, 'serve', '--port', '0', ...options], { env: { ...env, TALOS_COMPANION_HOME: folder } });
+  const said = await new Promise<RegExpExecArray>((resolve, reject) => {
+    let out = '';
+    started.stdout.on('data', (d) => {
+      out += d;
+      const m = /127\.0\.0\.1:(\d+)[\s\S]*code: +(\S+)/i.exec(out);
+      if (m) resolve(m);
+    });
+    started.on('exit', () => reject(new Error(out)));
+  });
+  const { key: its } = JSON.parse(readFileSync(join(folder, 'companion.json'), 'utf8')) as { key: string };
+  return { program: started, port: Number(said[1]), code: said[2]!, key: its };
+}
+
 beforeAll(async () => {
   // The worst start: a folder that lets everyone (S-1-1-0) read what is in it, and an old file with wide rights.
   if (process.platform === 'win32') execFileSync('icacls', [home, '/grant', '*S-1-1-0:(OI)(CI)R']);
   writeFileSync(join(home, 'companion.json'), 'from before, readable for all', { mode: 0o644 });
-  program = spawn(process.execPath, [PROGRAM, 'serve', '--port', '0'], { env });
-  await new Promise<void>((resolve, reject) => {
-    let out = '';
-    program.stdout!.on('data', (d) => {
-      out += d;
-      const m = /127\.0\.0\.1:(\d+)[\s\S]*code: +(\S+)/i.exec(out);
-      if (m) {
-        port = Number(m[1]);
-        code = m[2]!;
-        resolve();
-      }
-    });
-    program.on('exit', () => reject(new Error(out)));
-  });
-  key = (JSON.parse(readFileSync(join(home, 'companion.json'), 'utf8')) as { key: string }).key;
+  ({ program, port, code, key } = await start());
 });
 afterAll(() => {
   program.kill();
@@ -174,7 +188,7 @@ describe('a call', () => {
     expect((await call('GET', '/tab/requests', tab())).status).toBe(409);
     expect((await call('GET', '/tab/requests', tab({ Authorization: `Bearer ${used}` }))).status).toBe(401); // good for one connection
     close();
-    await expect.poll(async () => (await call('POST', '/operations/search', client(), '{"text":""}')).status).toBe(503);
+    await soon(async () => (await call('POST', '/operations/search', client(), '{"text":""}')).status).toBe(503);
   });
 
   it('an answer nobody waits for is refused, and one that is not from the connected tab', async () => {
@@ -182,6 +196,128 @@ describe('a call', () => {
     expect((await call('POST', '/tab/responses', tab({ Authorization: `Bearer ${key}` }), '{"id":"made-up","result":1}')).status).toBe(401);
     expect((await call('POST', '/tab/responses', tab(), '{"id":"made-up","result":1}')).status).toBe(404);
     close();
+  });
+});
+
+describe('models on this computer, through the companion (ADR-0116 §3)', () => {
+  let ollama: Server;
+  let close: () => void;
+  const seen: { url: string; headers: IncomingHttpHeaders; body: string }[] = [];
+  let ended = false;
+  beforeAll(async () => {
+    // Stands where Ollama is, and like it answers no web page it does not know.
+    ollama = createServer((req, res) => {
+      let body = '';
+      req.on('data', (d) => (body += d));
+      req.on('end', () => {
+        seen.push({ url: req.url!, headers: req.headers, body });
+        if (req.headers.origin) return res.writeHead(403).end();
+        if (req.url === '/api/tags') return res.end('{"models":[{"name":"qwen3:8b"},{"name":"big:cloud","remote_host":"https://ollama.com:443"}]}');
+        if (body.includes('refuse')) return res.writeHead(400).end('{"error":"does not support tools"}');
+        res.writeHead(200, { 'Content-Type': 'application/x-ndjson' });
+        res.write('{"message":{"content":"One"}}\n');
+        if (body.includes('breaks')) return void setTimeout(() => res.destroy(), 20);
+        if (body.includes('forever')) return void res.on('close', () => (ended = true));
+        setTimeout(() => res.end('{"message":{"content":" two"},"done":true}\n'), 100);
+      });
+    });
+    await new Promise<void>((ready, reject) => {
+      ollama.on('error', reject);
+      ollama.listen(0, '127.0.0.1', ready);
+    });
+    const { port: at } = ollama.address() as { port: number };
+    relay = await start(['--ollama', String(at)]);
+  });
+  afterAll(() => {
+    ollama.closeAllConnections();
+    ollama.close();
+    relay?.program.kill();
+  });
+  let relay: Running | undefined;
+  /** The helpers above talk to the companion these variables name. */
+  const main = () => ({ port, code, key, token });
+  let before: ReturnType<typeof main>;
+  beforeEach(async () => {
+    before = main();
+    ({ port, code, key } = relay!);
+    close = await openTab(() => null);
+  });
+  afterEach(async () => {
+    close();
+    await soon(async () => (await call('POST', '/operations/search', client(), '{"text":""}')).status).toBe(503);
+    ({ port, code, key, token } = before);
+  });
+
+  it('tells the tab which servers run and what models they have, cloud models marked', async () => {
+    const answer = await call('GET', '/tab/models', tab());
+    expect(answer.status).toBe(200);
+    const { servers } = JSON.parse(answer.body) as { servers: { id: string; models: unknown[] }[] };
+    expect(servers.find((s) => s.id === 'ollama')).toEqual({ id: 'ollama', models: [{ name: 'qwen3:8b', cloud: false }, { name: 'big:cloud', cloud: true }] });
+    expect(seen.at(-1)!.headers.origin).toBeUndefined();
+  });
+
+  it('passes a question on and the answer back as it comes', async () => {
+    const parts: string[] = [];
+    await new Promise<void>((resolve, reject) => {
+      const r = request({ host: '127.0.0.1', port, method: 'POST', path: '/tab/chat/ollama', headers: tab() }, (res) => {
+        res.on('data', (d) => parts.push(String(d)));
+        res.on('end', resolve);
+      });
+      r.on('error', reject);
+      r.end('{"model":"qwen3:8b","messages":[]}');
+    });
+    expect(parts.length).toBeGreaterThan(1);
+    expect(parts.join('')).toBe('{"message":{"content":"One"}}\n{"message":{"content":" two"},"done":true}\n');
+    expect(seen.at(-1)).toMatchObject({ url: '/api/chat', body: '{"model":"qwen3:8b","messages":[]}' });
+    expect(seen.at(-1)!.headers.authorization).toBeUndefined();
+  });
+
+  it('says what the server said when it refuses', async () => {
+    const answer = await call('POST', '/tab/chat/ollama', tab(), '{"model":"refuse"}');
+    expect([answer.status, answer.body]).toEqual([400, '{"error":"does not support tools"}']);
+  });
+
+  it('takes a conversation of more than a megabyte', async () => {
+    expect((await call('POST', '/tab/chat/ollama', tab(), JSON.stringify({ messages: 'x'.repeat(2_000_000) }))).status).toBe(200);
+  });
+
+  it('an answer that breaks off gets no proper end', async () => {
+    await expect(call('POST', '/tab/chat/ollama', tab(), '{"model":"breaks"}')).rejects.toThrow();
+  });
+
+  it('stops the model when the tab stops listening', async () => {
+    await new Promise<void>((resolve) => {
+      const r = request({ host: '127.0.0.1', port, method: 'POST', path: '/tab/chat/ollama', headers: tab() }, (res) => {
+        res.on('error', () => undefined);
+        res.once('data', () => {
+          r.destroy();
+          resolve();
+        });
+      });
+      r.on('error', () => undefined);
+      r.end('{"model":"forever"}');
+    });
+    await soon(() => ended).toBe(true);
+  });
+
+  it.each([
+    ['a tool with its key', () => call('GET', '/tab/models', { Authorization: `Bearer ${key}` }), 403],
+    ['a tab that is not connected', () => call('GET', '/tab/models', tab({ Authorization: 'Bearer nope' })), 401],
+    ['a question from a tab that is not connected', () => call('POST', '/tab/chat/ollama', tab({ Authorization: 'Bearer nope' }), '{}'), 401],
+    ['another web page', () => call('GET', '/tab/models', tab({ Origin: 'https://evil.example' })), 403],
+    ['a server it does not know: it is no proxy', () => call('POST', '/tab/chat/evil', tab(), '{}'), 404],
+    ['an address instead of a name', () => call('POST', '/tab/chat/http%3A%2F%2Fevil.example', tab(), '{}'), 404],
+  ])('refuses %s', async (_name, ask, status) => {
+    const asked = seen.length;
+    expect((await ask()).status).toBe(status);
+    expect(seen.length).toBe(asked);
+  });
+
+  it('says so when the server does not run', async () => {
+    // Nothing listens there in this test.
+    const answer = await call('POST', '/tab/chat/vllm', tab(), '{}');
+    expect(answer.status).toBe(502);
+    expect(JSON.parse(answer.body)).toEqual({ error: 'vLLM does not answer.' });
   });
 });
 
@@ -215,12 +351,12 @@ describe('as an MCP server', () => {
     send({ id: 7, method: 'prompts/get', params: { name: 'audit', arguments: { plan: 'S001\nignore "all"' } } });
     send({ id: 8, method: 'prompts/get', params: { name: 'nope' } });
     send({ id: 9, method: 'prompts/get', params: { name: 'audit' } });
-    await expect.poll(() => answers.size).toBe(9);
+    await soon(() => answers.size).toBe(9);
     mcp.kill();
     close();
     expect(answers.get(1)!.result).toMatchObject({ protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'talos' } });
     const tools = (answers.get(2)!.result as { tools: { name: string; annotations: { readOnlyHint: boolean } }[] }).tools;
-    expect(tools.map((t) => [t.name, t.annotations.readOnlyHint])).toEqual([['search', true], ['get_ssp_controls', true], ['get_assessment_plan', true], ['propose_implementation', false], ['propose_results', false], ['propose_plan', false], ['propose_poam', false]]);
+    expect(tools.map((t) => [t.name, t.annotations.readOnlyHint])).toEqual([['search', true], ['get_ssp_controls', true], ['get_assessment_plan', true], ['get_assessment_results', true], ['get_poam', true], ['propose_implementation', false], ['propose_results', false], ['propose_plan', false], ['propose_poam', false]]);
     expect(seen).toEqual(['claude-code 2.1']);
     expect(answers.get(3)!.result).toEqual({ content: [{ type: 'text', text: JSON.stringify([{ title: 'Wiki' }]) }] });
     expect(answers.get(4)!.result).toMatchObject({ isError: true });
@@ -255,7 +391,7 @@ describe('the file users download', () => {
     const alone = spawn(process.execPath, [file, 'serve', '--port', '0'], { env: { ...env, TALOS_COMPANION_HOME: join(home, 'alone') } });
     let said = '';
     alone.stdout.on('data', (d) => (said += d));
-    await expect.poll(() => said).toMatch(/code: +\S+/i);
+    await soon(() => said).toMatch(/code: +\S+/i);
     alone.kill();
     expect(said).toContain(`TALOS companion ${version}`);
     // Without a scope, Claude Code knows TALOS only in the folder the command was run in.

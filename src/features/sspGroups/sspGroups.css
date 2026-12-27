@@ -51,3 +51,11 @@ span.ssp-group-toggle {
 .ssp-groups-choice {
   align-self: center;
 }
+
+.ssp-group-members ul {
+  max-height: 20rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}

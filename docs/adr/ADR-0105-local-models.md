@@ -1,6 +1,6 @@
 # ADR-0105: Language Models on This Computer
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0116 (the conversation is in the panel; models also through the companion)
 - **Date:** 2026-12-25
 - **Deciders:** Product owner ("as easy as possible to use a local LLM"; no audit where users copy commands: one audit, one request), engineering (marked; to be confirmed in the
   review of the product owner)

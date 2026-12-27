@@ -64,8 +64,15 @@ export const MESSAGE_CODES = [
   'bootstrap-asset-no-control',
   'bootstrap-no-information-types',
   'bootstrap-responsibility-nowhere',
-  // Language models on this computer
+  // Language models
   'model-status',
+  'model-key',
+  'model-busy',
+  'model-refused',
+  'model-unreachable',
+  'model-broken-off',
+  'model-none',
+  'model-empty',
   'model-no-answer',
 ] as const;
 export type MessageCode = (typeof MESSAGE_CODES)[number];

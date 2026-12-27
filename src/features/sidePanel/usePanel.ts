@@ -22,6 +22,13 @@ const subscribe = (listener: () => void) => {
   return () => void listeners.delete(listener);
 };
 
+/** A link promised what is in the panel: it is open on the page it leads to. */
+let expected = false;
+export function openPanelOnNextPage(): void {
+  expected = true;
+  void updateUserSettings((s) => ({ ...s, views: { ...s.views, sidePanel: true } }));
+}
+
 function useWide(): boolean {
   const [wide, setWide] = useState(() => window.matchMedia?.(WIDE).matches ?? false);
   useEffect(() => {
@@ -53,5 +60,10 @@ export function usePanel() {
       else setOver(next);
     },
     closeOver: () => setOver(false),
+    /** On the way to another page. */
+    leavePage() {
+      setOver(expected);
+      expected = false;
+    },
   };
 }

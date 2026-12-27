@@ -1,11 +1,14 @@
-// Connect AI clients and tools: the companion, and models on this computer straight from the page. Decision IDs: ADR-0092, ADR-0105, ADR-0085.
+// Connect AI clients and tools: the companion, and models on this computer straight from the page. Programs are let in
+// only after a confirmation. Decision IDs: ADR-0092, ADR-0105, ADR-0116, ADR-0085.
 import { useId, useState, type ReactNode } from 'react';
 import { FaqHint } from '@/features/faq/FaqHint';
 import { Field } from '@/shared/form/Field';
 import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/icon/Icon';
 import { connect, disconnect, type ConnectionProblem } from './connection';
-import { LocalModelChat } from './LocalModelChat';
+import { ChatConnection } from './chat/ChatConnection';
+import { CloudConsent } from './chat/CloudConsent';
+import { isConfirmed, useChat } from './chat/store';
 import { Shared } from './Shared';
 import { isOutdated, useAutomation } from './store';
 import { detectSystem, startCommand, SYSTEM_NAME, SYSTEMS } from './system';
@@ -89,9 +92,13 @@ function Companion() {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<ConnectionProblem | null>(null);
+  /** For the dialog: before connecting, or later to let programs in. */
+  const [asking, setAsking] = useState<'connect' | 'programs' | null>(null);
+  const programs = useChat((s) => s.confirmed.has('programs'));
   const outdated = isOutdated(companion);
   const short = companion !== null && !outdated && !allSteps;
   async function onConnect() {
+    setAsking(null);
     setBusy(true);
     setProblem(null);
     const result = await connect(code);
@@ -110,6 +117,11 @@ function Companion() {
         <State id="connected" done={connected}>
           {t(connected ? 'auto_connected' : 'auto_not_connected')}
         </State>
+        {connected && (
+          <State id="programs" done={programs}>
+            {t(programs ? 'auto_programs_allowed' : 'auto_programs_not_allowed')}
+          </State>
+        )}
         {companion && (
           <State id="current" done={!outdated}>
             {outdated ? t('auto_outdated', { version: companion.version, latest: __COMPANION_VERSION__ }) : t('auto_current', { version: companion.version })}
@@ -125,6 +137,13 @@ function Companion() {
         <>
           {outdated && <Download />}
           <p>
+            {!programs && (
+              <>
+                <button type="button" data-testid="automation-allow-programs" onClick={() => setAsking('programs')}>
+                  {t('auto_allow_programs')}
+                </button>{' '}
+              </>
+            )}
             <button type="button" data-testid="automation-disconnect" onClick={disconnect}>
               {t('auto_disconnect')}
             </button>
@@ -143,7 +162,8 @@ function Companion() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              void onConnect();
+              if (isConfirmed('programs')) void onConnect();
+              else setAsking('connect');
             }}
           >
             <Field label={t('auto_code')} hint={t('auto_code_hint')}>
@@ -160,6 +180,15 @@ function Companion() {
           )}
         </>
       )}
+      {asking && (
+        <CloudConsent about="programs" onYes={() => (asking === 'connect' ? void onConnect() : setAsking(null))} onNo={() => setAsking(null)}>
+          {asking === 'connect' && (
+            <button type="button" data-testid="consent-local" onClick={() => void onConnect()}>
+              {t('chat_consent_local_only')}
+            </button>
+          )}
+        </CloudConsent>
+      )}
     </section>
   );
 }
@@ -168,7 +197,7 @@ export function Connect() {
   return (
     <>
       <Companion />
-      <LocalModelChat />
+      <ChatConnection />
     </>
   );
 }

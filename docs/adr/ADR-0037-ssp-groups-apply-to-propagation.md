@@ -1,6 +1,6 @@
 # ADR-0037: SSP Groups & "Apply to..." Change Propagation
 
-- **Status:** Approved — §5a added 2026-12-24
+- **Status:** Approved — §5a added 2026-12-24, §3a added 2026-12-27
   — amended by ADR-0106 (page of the groups: a closed tree with search)
   — amended 2026-12-07: the `groups` prop carries the TALOS `ns`; Apply-to copies the native status with its remarks (ADR-0044)
   — amended by ADR-0087 (groups made by the bootstrap assistant) and ADR-0102 (§5: creates missing links after the preview)
@@ -60,6 +60,12 @@ no TALOS-specific extension to the wire format. An SSP can belong to several gro
 prop holds every uuid, not just one) — a checkbox list in `SspEditorPage`'s new "Groups" fieldset
 toggles membership; a dangling group-uuid reference (its group was since deleted) is a soft
 reference, simply resolved to nothing rather than treated as an error.
+
+### 3a. Also from the page of the groups (added 2026-12-27, v0.71.0, PO)
+
+"Edit" on a group lists all SSPs with a search and checkboxes; one button saves. It says before how many SSPs change, because each gets a new version
+(ADR-0072), as it does in the editor. *(engineering)* Every change is made on the SSP as stored now (`src/data/sspGroupMembers.ts`), its other groups stay, and one
+that is already as wanted is not written. An SSP only in a group within this one is not checked: it belongs here through that group. TEST-SGRP-01.
 
 ### 4. Propagation targets are always the source SSP's own scopes — never an arbitrary pick
 

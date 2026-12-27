@@ -1,6 +1,8 @@
 // The connection of this tab to the local companion (ADR-0092): the tab asks for work and answers, as nobody can call a web page. First
 // both sides prove that they know the code: another program may sit on the port. Decision IDs: ADR-0092.
 
+import type { CompanionLink } from './chat/providers';
+
 /** Fixed: the content security policy allows this one address. */
 const PORT = 4747;
 const ADDRESS = `http://127.0.0.1:${PORT}`;
@@ -21,7 +23,7 @@ export interface CompanionOptions {
   /** Does what a program asks. `client`: as it calls itself. */
   run: (operation: string, args: unknown, client: string) => Promise<unknown>;
   /** `version`: of the companion. */
-  onConnected: (version: string) => void;
+  onConnected: (version: string, link: CompanionLink) => void;
   fetcher?: typeof fetch;
 }
 
@@ -63,6 +65,15 @@ export async function serveCompanion({ code, signal, run, onConnected, fetcher =
     );
     await call('/tab/responses', { method: 'POST', headers, body: JSON.stringify(body) });
   };
+  /** To the models on this computer, for the chat (ADR-0116 §3). */
+  const link: CompanionLink = {
+    async models() {
+      const found = await call('/tab/models', { headers, signal });
+      if (!found.ok) throw new Error(`The companion answers ${found.status}.`); // one before 1.3 does not know it
+      return ((await found.json()) as { servers: Awaited<ReturnType<CompanionLink['models']>> }).servers;
+    },
+    chat: (server) => (body, stop) => call(`/tab/chat/${server.id}`, { method: 'POST', headers, body: JSON.stringify(body), signal: stop }),
+  };
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
   let rest = '';
   for (;;) {
@@ -72,7 +83,7 @@ export async function serveCompanion({ code, signal, run, onConnected, fetcher =
     rest = lines.pop()!;
     for (const line of lines) {
       const message = JSON.parse(line) as Partial<Request> & { connected?: boolean; version?: string };
-      if (message.connected) onConnected(message.version ?? '0.0.0'); // the first ones did not say
+      if (message.connected) onConnected(message.version ?? '0.0.0', link); // the first ones did not say
       // An answer nobody can take any more: the program has been told that TALOS is gone.
       if (message.id) void answer(message as Request).catch(() => undefined);
     }

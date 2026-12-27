@@ -110,6 +110,22 @@ test('SSP groups are closed, and a search leads to an SSP', async ({ page }) => 
   await expect(page.getByTestId('ssp-detail')).toBeVisible();
 });
 
+test('who belongs to a group is edited on the page of the groups (ADR-0037 §3a)', async ({ page }) => {
+  await page.goto('/#/ssp-groups');
+  await page.getByTestId('ssp-group-edit').first().click();
+  const members = page.getByTestId('ssp-group-members');
+  await members.getByTestId('ssp-group-members-search').fill('controller');
+  await members.getByRole('checkbox').first().click();
+  await expect(members.getByTestId('ssp-group-members-change')).toContainText('1 SSP will change');
+  const checked = await members.getByRole('checkbox').first().isChecked();
+  await members.getByTestId('ssp-group-members-save').click();
+  await expect(members.getByTestId('ssp-group-members-save')).toBeDisabled();
+  await page.reload();
+  await page.getByTestId('ssp-group-edit').first().click();
+  await members.getByTestId('ssp-group-members-search').fill('controller');
+  await expect(members.getByRole('checkbox').first()).toBeChecked({ checked });
+});
+
 test('the automation opens on "Connect"', async ({ page }) => {
   await page.goto('/#/settings?tab=automation');
   await expect(page.getByTestId('automation-code')).toBeVisible();

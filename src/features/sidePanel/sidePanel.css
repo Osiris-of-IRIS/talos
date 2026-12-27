@@ -66,3 +66,25 @@
 .side-panel li small {
   display: block;
 }
+
+.side-panel-choice {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.side-panel-choice button {
+  flex: 1;
+}
+
+.side-panel-choice [aria-pressed='true'] {
+  color: var(--color-bg-elevated);
+  font-weight: 600;
+  background: var(--color-accent-bronze);
+}
+
+.side-panel select,
+.side-panel textarea {
+  width: 100%;
+  box-sizing: border-box;
+}

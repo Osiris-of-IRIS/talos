@@ -63,3 +63,9 @@
 .automation-preview li {
   margin-bottom: 0.5rem;
 }
+
+.chat-consent-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

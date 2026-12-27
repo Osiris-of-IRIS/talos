@@ -1,6 +1,6 @@
 // What the panel shows (ADR-0113 §2): for a document the next steps, what belongs to it and its assistant; for a list what was edited last and all
-// assistants. Decision IDs: ADR-0113.
-import { useEffect, useState, type ReactNode } from 'react';
+// assistants. Beside that the chat (ADR-0116). Decision IDs: ADR-0113, ADR-0116.
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { navigationGroups, type Action } from '@/app/navigation';
 import { recentDocuments } from '@/app/home/recentDocuments';
@@ -16,6 +16,9 @@ import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/icon/Icon';
 import { logger } from '@/shared/logger';
 import type { PanelPage } from './panelPage';
+import { usePanelView } from './panelView';
+
+const ChatPanel = lazy(() => import('@/features/automation/chat/ChatPanel').then((m) => ({ default: m.ChatPanel })));
 
 /** A profile can have a hundred SSPs. */
 const SHOWN = 3;
@@ -124,7 +127,7 @@ function AboutDocument({ record, documents }: { record: StoredArtifact; document
   );
 }
 
-export function PanelContent({ page }: { page: PanelPage }) {
+function Overview({ page }: { page: PanelPage }) {
   const { t } = useI18n();
   const hasAssets = useAssetsStore((s) => s.assets.length > 0);
   const documents = useDocuments();
@@ -149,6 +152,31 @@ export function PanelContent({ page }: { page: PanelPage }) {
         </Section>
       )}
       <Assistants actions={usable} />
+    </>
+  );
+}
+
+export function PanelContent({ page }: { page: PanelPage }) {
+  const { t } = useI18n();
+  const chat = usePanelView((s) => s.chat);
+  const choose = (next: boolean) => usePanelView.setState({ chat: next });
+  return (
+    <>
+      <div className="side-panel-choice" role="group" aria-label={t('panel_choice')}>
+        <button type="button" aria-pressed={!chat} data-testid="panel-overview" onClick={() => choose(false)}>
+          {t('panel_overview')}
+        </button>
+        <button type="button" aria-pressed={chat} data-testid="panel-chat" onClick={() => choose(true)}>
+          {t('panel_chat')}
+        </button>
+      </div>
+      {chat ? (
+        <Suspense fallback={<p>{t('common_loading')}</p>}>
+          <ChatPanel page={page} />
+        </Suspense>
+      ) : (
+        <Overview page={page} />
+      )}
     </>
   );
 }

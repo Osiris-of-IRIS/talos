@@ -8,13 +8,15 @@ import { Link } from 'react-router-dom';
 import { ancestorGroups, descendantChain, inTreeOrder } from '@/data/sspGroupHierarchy';
 import { getSspGroupIds } from '@/data/sspGroupMembership';
 import { createSspGroup, deleteSspGroup, getAllSspGroups, updateSspGroup } from '@/data/sspGroupRepository';
-import { filterGroupTree, groupTree, openable, type GroupNode } from '@/data/sspGroupTree';
+import { filterGroupTree, groupTree, openable, type GroupMember, type GroupNode } from '@/data/sspGroupTree';
 import { useWorkspaceSsps } from '@/features/shared/useWorkspaceSsps';
 import type { SspGroup } from '@/models/sspGroup';
 import { Field } from '@/shared/form/Field';
 import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/icon/Icon';
 import { IconButton } from '@/shared/icon/IconButton';
+import { GroupMembers } from './GroupMembers';
+import '@/shared/skipOffscreen.css';
 import './sspGroups.css';
 
 const toggled = (set: ReadonlySet<string>, uuid: string) => {
@@ -63,12 +65,14 @@ function GroupForm({ group, groups, onChange }: { group: SspGroup; groups: reado
 interface TreeProps {
   nodes: readonly GroupNode[];
   groups: readonly SspGroup[];
+  members: readonly GroupMember[];
   isOpen: (uuid: string) => boolean;
   toggle: (uuid: string) => void;
   editing: string | null;
   setEditing: (uuid: string | null) => void;
   onChange: (group: SspGroup) => void;
   onRemove: (group: SspGroup) => void;
+  onMembers: () => void;
 }
 
 function Tree(props: TreeProps) {
@@ -94,7 +98,12 @@ function Tree(props: TreeProps) {
           <IconButton icon="edit" label={t('ssp_groups_edit_aria', { title })} aria-expanded={editing === uuid} data-testid="ssp-group-edit" onClick={() => setEditing(editing === uuid ? null : uuid)} />
           <IconButton icon="delete" label={t('ssp_groups_delete_aria', { title })} data-testid="ssp-group-delete" onClick={() => props.onRemove(group)} />
         </div>
-        {editing === uuid && <GroupForm group={group} groups={props.groups} onChange={props.onChange} />}
+        {editing === uuid && (
+          <>
+            <GroupForm group={group} groups={props.groups} onChange={props.onChange} />
+            <GroupMembers group={group} members={props.members} onSaved={props.onMembers} />
+          </>
+        )}
         {open && (
           <ul id={`${base}-${uuid}`} className="ssp-group-content">
             <Tree {...props} nodes={children} />
@@ -127,7 +136,8 @@ export function SspGroupsPage() {
   const [adding, setAdding] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newParent, setNewParent] = useState('');
-  const records = useWorkspaceSsps();
+  const [written, setWritten] = useState(0);
+  const records = useWorkspaceSsps(written);
   const members = useMemo(
     () =>
       records
@@ -250,12 +260,14 @@ export function SspGroupsPage() {
               <Tree
                 nodes={nodes}
                 groups={groups}
+                members={members}
                 isOpen={isOpen}
                 toggle={(uuid) => (searching ? setTurned(toggled(turned, uuid)) : setOpened(toggled(opened, uuid)))}
                 editing={editing}
                 setEditing={setEditing}
                 onChange={(g) => void change(g)}
                 onRemove={(g) => void remove(g)}
+                onMembers={() => setWritten((n) => n + 1)}
               />
             </ul>
           )}

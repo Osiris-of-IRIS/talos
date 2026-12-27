@@ -139,6 +139,7 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
 - **Excel files** `[ADR-0109]`: only through `src/data/xlsxWrite.ts` and `xlsxRead.ts`; what a file wants to change becomes a proposal.
 - **Programs** reach documents only through `runOperation`; what it reads comes from `visibleWorkspace`. A new operation goes into
   `operations.json`; one that writes is a proposal, and never deletes `[ADR-0092]`.
+- **Asking a model** `[ADR-0116]`: only through `ask` (`src/features/automation/chat/store.ts`). Whatever goes to a provider first calls `requireConfirmed`; a new one gets an entry in `PROVIDERS`, a text `chat_consent_<id>` and its address in the CSP. Never put a key into a store, log or message.
 - **Relations of assets** only through `relatedIds` and `withRelation`; what kind of thing an asset is: `kindResolver` `[ADR-0091]`.
 - **Implementation status:** shown with `<StatusLabel>`, coloured with `STATUS_LOOK`; a control as a whole has `controlStatus()` `[ADR-0078]`.
 - **Icons:** `<Icon name>`, alone on a button `<IconButton icon label>`; never an emoji. Which one, and how to add one from Lucide: `[ADR-0011]`.
