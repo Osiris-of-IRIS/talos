@@ -36,7 +36,7 @@ and most local servers refuse web pages until somebody changes a setting.
 **Positive:** ask where one works; no setting for local models; nobody sends weaknesses to a provider unknowingly.
 **Negative:** a script injected into TALOS could now send data to three more hosts; `script-src 'self'` and plain text for what a model writes stand against it. Long questions cost money; TALOS shows tokens, not prices.
 **Tried (2026-12-27):** Ollama with Qwen3 1.7B through the companion, in Chromium: finds, reads, answers. A model of this size is not good enough: it answered one question about open actions rightly and
-another one wrongly, though TALOS gave it the data. **Not tried:** a real key of any provider, other local servers, the Mac of the product owner.
+another one wrongly (which operation it had used was not recorded). **Not tried:** a real key of any provider, other local servers, the Mac of the product owner.
 
 ## Alternatives
 
