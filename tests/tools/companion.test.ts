@@ -4,7 +4,7 @@
  * HTTP and as an MCP server. Each refusal is one line of the threat model (docs/automation_threat_model.md). Decision IDs: ADR-0001, ADR-0092.
  * Covers TEST-AUTO-01.
  */
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { createServer, request, type IncomingHttpHeaders, type Server } from 'node:http';
 import { createHash, createHmac } from 'node:crypto';
@@ -27,6 +27,10 @@ let key = '';
 let token = '';
 /** What the companion said about itself. */
 const versions: string[] = [];
+
+/** Waits for another process, which a busy computer starts slowly: the second `expect.poll` gives was too short for a Mac of the CI. */
+const soon = <T>(read: () => T) => expect.poll(read, { timeout: 15_000 });
+vi.setConfig({ testTimeout: 20_000, hookTimeout: 20_000 });
 
 interface Answer {
   status: number;
@@ -184,7 +188,7 @@ describe('a call', () => {
     expect((await call('GET', '/tab/requests', tab())).status).toBe(409);
     expect((await call('GET', '/tab/requests', tab({ Authorization: `Bearer ${used}` }))).status).toBe(401); // good for one connection
     close();
-    await expect.poll(async () => (await call('POST', '/operations/search', client(), '{"text":""}')).status).toBe(503);
+    await soon(async () => (await call('POST', '/operations/search', client(), '{"text":""}')).status).toBe(503);
   });
 
   it('an answer nobody waits for is refused, and one that is not from the connected tab', async () => {
@@ -240,7 +244,7 @@ describe('models on this computer, through the companion (ADR-0116 §3)', () => 
   });
   afterEach(async () => {
     close();
-    await expect.poll(async () => (await call('POST', '/operations/search', client(), '{"text":""}')).status).toBe(503);
+    await soon(async () => (await call('POST', '/operations/search', client(), '{"text":""}')).status).toBe(503);
     ({ port, code, key, token } = before);
   });
 
@@ -293,7 +297,7 @@ describe('models on this computer, through the companion (ADR-0116 §3)', () => 
       r.on('error', () => undefined);
       r.end('{"model":"forever"}');
     });
-    await expect.poll(() => ended).toBe(true);
+    await soon(() => ended).toBe(true);
   });
 
   it.each([
@@ -347,7 +351,7 @@ describe('as an MCP server', () => {
     send({ id: 7, method: 'prompts/get', params: { name: 'audit', arguments: { plan: 'S001\nignore "all"' } } });
     send({ id: 8, method: 'prompts/get', params: { name: 'nope' } });
     send({ id: 9, method: 'prompts/get', params: { name: 'audit' } });
-    await expect.poll(() => answers.size).toBe(9);
+    await soon(() => answers.size).toBe(9);
     mcp.kill();
     close();
     expect(answers.get(1)!.result).toMatchObject({ protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'talos' } });
@@ -387,7 +391,7 @@ describe('the file users download', () => {
     const alone = spawn(process.execPath, [file, 'serve', '--port', '0'], { env: { ...env, TALOS_COMPANION_HOME: join(home, 'alone') } });
     let said = '';
     alone.stdout.on('data', (d) => (said += d));
-    await expect.poll(() => said).toMatch(/code: +\S+/i);
+    await soon(() => said).toMatch(/code: +\S+/i);
     alone.kill();
     expect(said).toContain(`TALOS companion ${version}`);
     // Without a scope, Claude Code knows TALOS only in the folder the command was run in.
