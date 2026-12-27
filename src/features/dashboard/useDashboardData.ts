@@ -71,5 +71,5 @@ export function useDashboardData({ loadSsps: withSsps = true, refreshKey = 0 } =
     () => computeAssessmentState({ ssps, isRequired, requirementsOf, results, plans, poams, months, today }),
     [ssps, isRequired, requirementsOf, results, plans, poams, months, today],
   );
-  return { ready, ssps, catalogs, groups, index, requirementsOf, failed, coverage, assessment, months, hasResults: results.length > 0 };
+  return { ready, ssps, poams, catalogs, groups, index, requirementsOf, failed, coverage, assessment, months, hasResults: results.length > 0 };
 }

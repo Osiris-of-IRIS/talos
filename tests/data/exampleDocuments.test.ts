@@ -34,6 +34,12 @@ import type { AssessmentPlan } from '@/models/assessmentPlan';
 import type { AssessmentResults } from '@/models/assessmentResults';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
 import { riskCases } from '@/data/riskApproval';
+import { riskOverview } from '@/data/riskOverview';
+import { riskWorkspace } from '@/features/risks/riskData';
+import { byOrder, parseProcessData } from '@/models/businessProcess';
+import { approvalOf, approvalState } from '@/models/managementApproval';
+import { methodDigest, methodOf } from '@/models/riskMethod';
+import processesJson from '@/data/examples/community-institute-processes.json';
 import type { OscalArtifact, OscalArtifactType } from '@/models/oscalBase';
 import { getDocumentKeywords } from '@/models/documentProps';
 import { loadPeople } from '@/data/peopleStore';
@@ -55,6 +61,7 @@ let ssps: StoredArtifact<SystemSecurityPlan>[];
 let profiles: StoredArtifact<Profile>[];
 let plans: StoredArtifact<AssessmentPlan>[];
 let results: StoredArtifact<AssessmentResults>[];
+const processData = { processes: byOrder(parseProcessData(JSON.stringify(processesJson)).processes) };
 let poams: StoredArtifact<PlanOfActionAndMilestones>[];
 const catalog = parseOscalUpload<Catalog>(read('grundschutz-plusplus-community-institute-excerpt.json')).record;
 const ssp = (title: string) => ssps.find((s) => s.artifact.metadata.title === title)!;
@@ -88,7 +95,7 @@ describe('content', () => {
     expect(ssps.map((s) => s.artifact.metadata.title).sort()).toEqual([
       'Domänen-Controller', 'Finanzbuchhaltung', 'ISMS', 'Internes Netz', STAFF, 'Serverraum Bad Godesberg',
     ]);
-    expect([profiles, plans, results, poams].map((x) => x.length)).toEqual([6, 3, 3, 3]);
+    expect([profiles, plans, results, poams].map((x) => x.length)).toEqual([6, 3, 3, 4]); // the fourth is the risk register of the ISMS (ADR-0115 §5)
   });
 
   it('is OSCAL-valid; TALOS only notes that the BSI catalog of the profiles is still to be imported', async () => {
@@ -139,7 +146,7 @@ describe('references', () => {
 
   it('results → plan → SSP and POA&M → results', () => {
     for (const ar of results) expect(resolvePlanSsp(resultsPlan(ar.artifact, plans)!.artifact, ssps)).toBeDefined();
-    for (const p of poams) expect(poamResults(p.artifact, results)).toHaveLength(1);
+    for (const p of poams) expect(poamResults(p.artifact, results)).toHaveLength(p.artifact.metadata.title.endsWith('ISMS') ? 0 : 1);
   });
 
   it('the Passwortrichtlinie is open until it is imported from the BSI library, then up to date', async () => {
@@ -220,8 +227,20 @@ describe('management dashboard', () => {
     expect(row('Domänen-Controller')).toEqual([8, 4, 3, 2, 4, 1]);
     expect(row('Finanzbuchhaltung')).toEqual([8, 3, 2, 3, 3, 1]);
     expect(row(STAFF)).toEqual([7, 5, 2, 3, 5, 1]);
-    for (const [title, n] of [['ISMS', 32], ['Internes Netz', 14], ['Serverraum Bad Godesberg', 14]] as const)
-      expect(row(title)).toEqual([0, 0, 0, n, 0, 0]);
+    for (const [title, n, open] of [['ISMS', 32, 5], ['Internes Netz', 14, 0], ['Serverraum Bad Godesberg', 14, 0]] as const)
+      expect(row(title)).toEqual([0, 0, 0, n, open, 0]);
+  });
+
+  it('has a method and a risk of a process in each stage; two processes with a high need have none (ADR-0115 §5)', () => {
+    const { rows, method, missing } = riskWorkspace({ ssps, poams, index: null, processes: processData.processes, assets: [], types: [] }, TODAY);
+    expect(rows.filter((r) => r.subject).map((r) => r.step).sort()).toEqual(['approved', 'decide', 'decide', 'rate', 'treat', 'treat']);
+    expect(riskOverview(rows, method!.acceptable).above).toHaveLength(1);
+    expect(missing.processes.filter((p) => p.risks === 0).map((p) => p.process.id)).toEqual(['GP-05', 'GP-03']);
+    // Of the controls only those that are met later; what will never be met is a risk of its own.
+    const { unmet } = riskWorkspace({ ssps, poams, index: buildWorkspaceIndex([catalog], profiles), processes: [], assets: [], types: [] }, TODAY);
+    expect(unmet.map((u) => u.count)).toEqual([1]);
+    const home = ssps.find((s) => methodOf(s.artifact))!;
+    expect(approvalState(approvalOf(home.artifact, 'risk-method'), methodDigest(method!), TODAY)).toBe('valid');
   });
 
   it('shows each step of the risks: approved, waiting for the management, not classified (ADR-0103)', () => {

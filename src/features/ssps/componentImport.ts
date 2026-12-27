@@ -9,6 +9,7 @@
  * compares it against the stored snapshot to detect drift since import. Which component-definition a
  * component came from is resolved by `src/data/componentSource.ts` (ADR-0063).
  */
+import { fnv1a } from '@/models/contentHash';
 import type { StoredArtifact } from '@/data/db';
 import type { ComponentDefinition, DefinedComponent } from '@/models/componentDefinition';
 import type { SystemComponent, SystemSecurityPlan } from '@/models/ssp';
@@ -25,15 +26,6 @@ import {
 export { getComponentProvenance, type ComponentProvenance } from '@/data/componentSource';
 
 export type ComponentStaleness = 'fresh' | 'stale' | 'missing' | 'not-imported';
-
-function fnv1a(str: string): string {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < str.length; i++) {
-    hash ^= str.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193);
-  }
-  return (hash >>> 0).toString(16);
-}
 
 /** Deterministic content hash used to detect drift between an import and its live source. */
 export function hashComponentContent(title: string, type: string, description: string): string {

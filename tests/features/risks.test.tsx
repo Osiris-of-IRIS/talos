@@ -117,6 +117,14 @@ describe('Risks and approvals (TEST-RISK-03)', () => {
     await user.selectOptions(screen.getByTestId('risk-treatment'), 'mitigate');
     expect(screen.getByTestId('decision-confirm')).toBeDisabled();
     await user.type(screen.getByTestId('risk-measures'), 'Own network');
+    // Why it is that bad, and what remains after the measures (BSI 300-1, annex 3, 19 and 30; ADR-0114).
+    expect(screen.getByTestId('risk-missing')).toHaveTextContent('the goals, why the impact is that high, what remains afterwards, the authorization of the measures');
+    await user.click(screen.getByTestId('risk-goal-integrity'));
+    await user.type(screen.getByTestId('risk-impact-reason'), 'It runs the plant');
+    await user.selectOptions(screen.getByTestId('risk-residual-likelihood'), 'rare');
+    await user.selectOptions(screen.getByTestId('risk-residual-impact'), 'existential');
+    expect(screen.getByTestId('decision-confirm')).toBeDisabled();
+    await user.click(screen.getByTestId('risk-authorized'));
     await confirm(user);
     expect(await screen.findByTestId('risk-analysis')).toHaveTextContent('Risk: high');
     await user.click(screen.getByTestId('risk-return'));
@@ -126,6 +134,8 @@ describe('Risks and approvals (TEST-RISK-03)', () => {
     expect(screen.getByTestId('risk-case')).toHaveTextContent('Sent back by Jonas Berg: Say what it costs');
     await user.click(screen.getByTestId('risk-analyse'));
     expect(screen.getByTestId('risk-description')).toHaveValue('Somebody takes it over');
+    expect(screen.getByTestId('risk-impact-reason')).toHaveValue('It runs the plant');
+    await user.click(screen.getByTestId('risk-authorized'));
     await confirm(user);
     await user.click(await screen.findByTestId('risk-approve'));
     await user.type(screen.getByTestId('approve-href'), 'https://example.org/decision');

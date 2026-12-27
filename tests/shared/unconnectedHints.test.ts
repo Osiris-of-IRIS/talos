@@ -20,6 +20,7 @@ const INTRODUCES: Record<string, string> = {
   modify_unresolved_hint: 'a warning above the table',
   identity_dialog_conflict_hint: 'the dialog',
   poam_editor_hint: 'the table below it',
+  register_review_hint: 'the state of the risk above it',
   'requirement_state_${state}_hint': 'the state of a requirement',
   profile_imports_nested_unresolved_hint: 'a warning about the import, not about a field',
 };

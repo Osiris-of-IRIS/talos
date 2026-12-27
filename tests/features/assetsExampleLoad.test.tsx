@@ -145,7 +145,7 @@ describe('useAssetsStore.loadExample', () => {
       assetTypes: { added: 0, skipped: EXAMPLE_TYPES },
       totalAssets: EXAMPLE_ASSETS,
       totalAssetTypes: EXAMPLE_TYPES,
-      documents: { added: 0, kept: 0, reset: 21 },
+      documents: { added: 0, kept: 0, reset: 22 },
     });
     expect(typeof last.context?.durationMs).toBe('number');
     // The first load hit an empty workspace, so it counts as fresh, not merge.
@@ -246,7 +246,7 @@ describe('AssetsListPage — example documents and the BSI catalog they use (ADR
     expect(screen.queryByTestId('missing-library-catalogs')).toBeNull();
     await user.click(button);
 
-    expect(await screen.findByTestId('toast', {}, { timeout: 5000 })).toHaveTextContent('21 example documents added');
+    expect(await screen.findByTestId('toast', {}, { timeout: 5000 })).toHaveTextContent('22 example documents added');
     expect(await ArtifactRepository.forType('systemSecurityPlan').count()).toBe(6);
     const note = await screen.findByTestId('missing-library-catalogs');
     expect(note).toHaveTextContent('Grundschutz++');

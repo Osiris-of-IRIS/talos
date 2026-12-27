@@ -2,7 +2,7 @@
  * The state of a POA&M item, which is that of its risk (ADR-0059 §3, ADR-0101): open, closed, or accepted until a day. Decisions stand
  * in the risk's log. Shared by the rows, the decisions and the upkeep. Pure. Decision IDs: ADR-0101, ADR-0103, ADR-0059.
  */
-import type { PlanOfActionAndMilestones, PoamItem, Risk, RiskLogEntry } from '@/models/poam';
+import type { PlanOfActionAndMilestones, PoamItem, Risk, RiskLogEntry, RiskResponse } from '@/models/poam';
 import { TALOS_PROP, getTalosProp } from '@/models/talosProps';
 import { nowTimestamp } from '@/models/timestamps';
 
@@ -24,6 +24,9 @@ export const poamItemKey = (item: PoamItem, index: number): string => item.uuid 
 
 /** The control a TALOS-made item is about. */
 export const controlOfItem = (item: PoamItem): string | undefined => getTalosProp(item.props, TALOS_PROP.assessedControl);
+
+/** The number of a risk of the register (ADR-0114 §3); undefined for any other item. */
+export const riskNumberOf = (item: PoamItem): string | undefined => getTalosProp(item.props, TALOS_PROP.riskNumber);
 
 export function riskOf(poam: PlanOfActionAndMilestones, item: PoamItem): Risk | undefined {
   const id = item.relatedRisks?.[0]?.riskUuid;
@@ -77,6 +80,15 @@ export function overdueSince(risk: Risk | undefined, today: string): string | un
   const day = (lastAcceptance(risk)?.end ?? risk.deadline)?.slice(0, 10);
   return day && day < today ? day : undefined;
 }
+
+/** An empty plan for a risk, with the task that names who does it. Text of the document, not translated. */
+export const plannedRemediation = (title: string): RiskResponse => ({
+  uuid: globalThis.crypto.randomUUID(),
+  lifecycle: 'planned',
+  title: `Remediation: ${title}`,
+  description: '',
+  tasks: [{ uuid: globalThis.crypto.randomUUID(), type: 'action', title: `Remediate: ${title}` }],
+});
 
 /** What to write into the log beside the status. */
 export type LogText = Pick<RiskLogEntry, 'title' | 'description' | 'start' | 'end' | 'links' | 'loggedBy' | 'props' | 'remarks'>;

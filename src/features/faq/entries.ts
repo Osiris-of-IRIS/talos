@@ -52,6 +52,11 @@ export const FAQ: Category[] = [
     entries: [
       { id: 'assess', links: [page('/assessment-plans/assistant', 'assessment_assistant')] },
       { id: 'actions', links: [page('/poams', 'poams')] },
+      { id: 'risk-start', links: [page('/processes', 'processes'), page('/risks', 'risks')] },
+      { id: 'risk-method', links: [{ to: '/risks?tab=method', label: 'risk_method_heading' }] },
+      { id: 'risk-approve', links: [page('/risks', 'risks'), page('/dashboard', 'dashboard')] },
+      { id: 'risk-unmet', links: [page('/poams', 'poams')] },
+      { id: 'risk-changed', links: [page('/risks', 'risks'), page('/processes', 'processes')] },
       { id: 'outdated', links: [page('/dashboard', 'dashboard'), SETTINGS] },
       { id: 'notify', links: [SETTINGS] },
     ],

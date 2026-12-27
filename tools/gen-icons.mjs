@@ -25,6 +25,7 @@ const ICONS = {
   plan: 'clipboard-list',
   results: 'clipboard-check',
   poam: 'hammer',
+  risk: 'scale',
   settings: 'settings',
   // kinds of assets
   room: 'door-open',

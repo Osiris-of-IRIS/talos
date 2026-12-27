@@ -1,6 +1,6 @@
 # ADR-0073: Using Mapping Collections — Related Controls and Compliance with Other Standards
 
-- **Status:** Approved — amended by ADR-0075 (mappings in the starchart), by ADR-0098 (a failed audit shows)
+- **Status:** Approved — amended by ADR-0075 (mappings in the starchart), by ADR-0098 (a failed audit shows); amended by ADR-0115 (own tab)
 - **Date:** 2026-12-22
 - **Deciders:** Product owner (2026-12-22, ticket #15 Q1–Q5), engineering (marked)
 - **Amends:** ADR-0071 §1 (later steps now use a mapping) and §2 (finding a control), ADR-0034 (a dashboard section)

@@ -8,8 +8,7 @@ import de from '@/locales/de.json';
 // The app loads its texts before the first render (ADR-0074); tests render at once, in either language.
 _setLocalesForTests({ en, de });
 
-// jsdom has no ResizeObserver; Recharts' <ResponsiveContainer> (ADR-0034) needs one to mount at
-// all. A no-op stub is enough — charts under test render at a fixed size regardless.
+// jsdom has no ResizeObserver. A no-op stub is enough: nothing under test depends on a size.
 class ResizeObserverStub {
   observe() {}
   unobserve() {}

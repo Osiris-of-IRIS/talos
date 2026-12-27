@@ -74,7 +74,7 @@ flowchart TB
 | Persistence | **IndexedDB** (`idb` wrapper) | `[ADR-0004]` |
 | Zip (workspace bundle) | a small zip lib (e.g. `fflate`) | export/import-all (Q8) |
 | Markdown | dependency-free renderer (optionally `marked`+`DOMPurify`, constrained) | `[ADR-0009]` |
-| Charts (Management Dashboard) | **Recharts** | SVG-based, composes with ADR-0010 CSS tokens directly `[ADR-0034]` |
+| Charts (Management Dashboard) | Plain elements and SVG, no library | Bars, matrix and ring with the tokens of ADR-0010 `[ADR-0115]` |
 | Tests | Vitest 5 + React Testing Library; Playwright (E2E); `runner.py` (YAML/golden) | `[ADR-0001, ADR-0049]` |
 
 Dependency manifest lives in `package.json` (T-023); Python-side harness deps in
@@ -197,6 +197,8 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   (what the latest findings and the SSP ask for). Pages in `src/features/poams/`; `actions.ts` loads, gates (G11) and writes.
 - **Risks of unmet controls (ADR-0103):** `src/data/riskApproval.ts` works out from the risk log what is next for each unmet SOLLTE (classify, analyse, decide, approved)
   and writes each step; `src/models/riskLevel.ts` has the scales. `RisksPage.tsx` is the page, `RiskNotice.tsx` the note on POA&M and SSP.
+- **Risk register (ADR-0114):** `src/models/riskMethod.ts` (method as TALOS properties of the ISMS SSP), `managementApproval.ts` (`metadata.actions`), `threatGoals.ts` (BSI 200-3, table 1); `src/data/riskAnalysis.ts` (the analysis in OSCAL, shared with
+  `riskApproval.ts`), `riskRegister.ts` (steps of a risk), `riskDrafts.ts` with `threatControls.ts` (proposals; the latter also for the dashboard), `riskRows.ts` (one list), `riskHome.ts` (where it is). Pages in `src/features/risks/`: `/risks`, `/risks/:poam/:key`.
 - **Answer once (ADR-0102):** `src/features/ssps/fillSsp.ts` fills an SSP from the component-definitions of its components; `propagateChange.ts` also creates
   missing links; `uncoveredCategories` (`src/data/targetObjectHierarchy.ts`) finds BSI's categories without an asset.
 - **Dashboard Assessment State (ADR-0060):** `src/features/dashboard/assessmentState.ts` (pure) takes the
@@ -369,17 +371,16 @@ flowchart LR
   (warning) checks SSP values against the choices — the SSP compliance context now also reads the
   workspace catalogs.
 - **Shared widgets:** markup renderer `[ADR-0009]`, entity-search over IndexedDB `[ADR-0013]`.
-- **Management Dashboard** (`/dashboard`, `[ADR-0034]`): `useDashboardData.ts` loads everything once; the page shows
-  the ring and then one tile per file: Threats Addressed (`riskCoverage.ts`) `[ADR-0035]`, Control Coverage, Assessment State `[ADR-0060]`,
-  other standards `[ADR-0073]`. Each has a pure aggregation module (no React or Recharts), a Recharts chart and a
-  collapsed table per SSP. Control Coverage counts each control by its least complete status; Threats Addressed shows
+- **Management Dashboard** (`/dashboard`, `[ADR-0034]`): `useDashboardData.ts` loads everything once; the page has five
+  tabs `[ADR-0115]`: Overview (ring, `WaitingCard`), Risks (`riskOverview.ts` over the rows of the register), Implementation (Control Coverage, Threats Addressed
+  `riskCoverage.ts` `[ADR-0035]`), Assessments `[ADR-0060]`, Standards `[ADR-0073]`. Each has a pure aggregation module, bars from `parts.tsx` and a table. Control Coverage counts each control by its least complete status; Threats Addressed shows
   **averages** per SSP, since one system can handle a threat that another does not;
   its table by threat links to the controls in the catalog and in each SSP. What counts (missing, additional, failed) comes from
   `src/data/sspRequirements.ts` and `failedControls` `[ADR-0098]`.
 - **Document lists (ADR-0077):** `src/features/shared/artifactList/` is the page and row of all eight; `useSspPostures.ts` gives the SSP
   list the numbers of the ring.
 - **Ring (ADR-0076):** `posture.ts` (pure) turns coverage and assessment into segments (SSPs, above 24 SSP groups) and figures;
-  `src/shared/ring/` draws them as SVG (`geometry.ts` pure, `AstrolabeRing.tsx`, `exportPng.ts`), without Recharts, so other
+  `src/shared/ring/` draws them as SVG (`geometry.ts` pure, `AstrolabeRing.tsx`, `exportPng.ts`), so other
   pages can use it.
 - **Leaving a page (ADR-0096):** `src/shared/unsavedChanges.ts` (what pages report), `src/app/LeaveGuard.tsx` (asks), `src/app/keepFocus.ts`
   (focus between pages).

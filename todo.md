@@ -30,7 +30,7 @@ Two follow-ups are in it too: roles are kept for each source, and "Resolve…" i
 ### New ideas
 From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the PO's approval before it starts.
 
-**Order:** I3 step 1 (done, v0.59.0) → I4 (done, v0.60.0) → I6 (built, v0.61.0) → feedback of users (done, v0.62.0) → bugs (built, v0.62.1) → why a category does not apply (done, v0.63.0) → I2 (built, v0.64.0) → C2 (built, v0.65.0) → feedback of users, second round (built, v0.66.0 and v0.67.0) → I3 step 2 → I1 → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit.
+**Order:** I3 step 1 (done, v0.59.0) → I4 (done, v0.60.0) → I6 (built, v0.61.0) → feedback of users (done, v0.62.0) → bugs (built, v0.62.1) → why a category does not apply (done, v0.63.0) → I2 (built, v0.64.0) → C2 (built, v0.65.0) → feedback of users, second round (built, v0.66.0 and v0.67.0) → I3 step 2 (built, v0.68.0) → I7 (built, v0.69.0) → I1 → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit.
 
 **Decided** (PO, 2026-12-25): TALOS may hold API keys, only in memory and with a warning that shared documents go to the provider (I1; amends ADR-0092). The management is the role
 `authorizing-official`, shown as "Institutionsleitung" (I3). Each organization runs its own database; TALOS without a server stays as it is (I5).
@@ -53,9 +53,8 @@ From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the 
   - [ ] **Excel for people in the list (S).** Save only what one person is responsible for, as the file of ADR-0100 does (accepted 2026-12-26, PO).
 - [~] **I3. Risk management by BSI 300-1 annex 3 (L).** The table of the 35 criteria is in ADR-0103. Contains the former C1.
   - [x] **Step 1 (M): unmet SOLLTE and the approval of the management.** **Done** (ADR-0103, v0.59.0). TEST-RISK-01–03, TEST-RISK-E2E-01.
-  - [~] **Step 2 (L): the register. After the feedback of users; plan approved 2026-12-26 (PO).** Method, register, drafts and decisions as one ADR (0114). Four grades stay, names, criteria and matrix can change; the method is in the SSP
-    of the ISMS, new risks in its POA&M. The management also approves protection need and order of the processes (2.10). Closes two gaps of v0.59.0: a reason for the impact (19), and the risk after treatment (30). Risks of processes and assets: protection goals, priority, own scales, risk appetite and acceptance criteria (7, 8, 13–15, 21, 22), high
-    protection need and assets not covered (32, 33), the management authorizes method and criteria (9), risk owners authorize the plan (31), yearly review (35). TALOS drafts the risks.
+  - [~] **Step 2 (L): the register.** **Built** (ADR-0114, v0.68.0; hint when the protection need changes and FAQ, v0.70.0). TEST-REG-01 to 04, TEST-REG-E2E-01. In review by the PO.
+- [~] **I7. Management dashboard: risks, tabs, less on one page (L).** **Built** (ADR-0115, v0.69.0). TEST-DASH-12 to 14. In review by the PO.
 - [x] **I4. Automated audit from an assessment plan (M).** **Done** (ADR-0104, v0.60.0, companion 1.2.0). TEST-AUDIT-01–03, TEST-AUDIT-E2E-01. In review by the PO; not tried with a real Claude Code or Codex.
 - [~] **I6. Local language models, as easy as possible (M).** **Built** (ADR-0105, v0.61.0): four local servers with one button, the audit with a local model. In review by the PO. TEST-LOCAL-01/02.
   No audit control by control (PO, 2026-12-25): users would copy hundreds of commands.
@@ -79,7 +78,6 @@ Focus: automate the management process; one solution for all three frameworks.
 - [ ] **Show when a component-definition changed after it was taken over (M).** The SSP keeps the old text without a hint (ADR-0102 §1).
 - [ ] **Merge duplicate actions from older POA&Ms (S).** Today they are only shown (ADR-0101 §1).
 - [ ] **Notify before an accepted risk ends (S).** Today only after it has ended (ADR-0090, ADR-0101 §5).
-- [ ] **Accepted risks on the dashboard (S).** They appear only in the POA&M views.
 
 **Follow-up from v0.63.0** (ADR-0108; accepted 2026-12-26, PO):
 

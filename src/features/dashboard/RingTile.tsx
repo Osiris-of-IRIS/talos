@@ -1,5 +1,5 @@
 // Dashboard section "At a glance" (ADR-0076): the ring of all SSPs or SSP groups with four figures, and its PNG export.
-// The opened group is in the address. Decision IDs: ADR-0076, ADR-0037.
+// The opened group is in the address. Decision IDs: ADR-0076, ADR-0037, ADR-0115.
 import { useLayoutEffect, useMemo, useRef, type MouseEvent } from 'react';
 import { Link, useNavigationType, useSearchParams } from 'react-router-dom';
 import { downloadBlob } from '@/data/fileIo';
@@ -17,6 +17,7 @@ import { RingFigures } from '@/shared/ring/RingFigures';
 import { useToast } from '@/shared/toast';
 import type { AssessmentState } from './assessmentState';
 import type { ControlCoverageSummary } from './controlCoverage';
+import { Card } from './parts';
 import { ringView, sspPostures, UNGROUPED } from './posture';
 import { ringNumbers } from './ringNumbers';
 import { RingList, ringSegments, sspCount } from './ringSegments';
@@ -79,20 +80,16 @@ export function RingTile({ ssps, groups, coverage, assessment }: Props) {
   };
 
   return (
-    <section className="ring-frame" data-testid="dashboard-ring" onClick={noteKeyboard} onFocus={(e) => (focused.current = e.target)} onBlur={() => (focused.current = null)}>
-      <h2>{t('dashboard_ring_heading')}</h2>
-      <p>{t(segments.some((s) => s.kind === 'group') ? 'dashboard_ring_desc_groups' : 'dashboard_ring_desc')}</p>
-      <div className="ring-bar">
+    <Card title={t('dashboard_ring_heading')} testId="dashboard-ring" info={<p>{t(segments.some((s) => s.kind === 'group') ? 'dashboard_ring_desc_groups' : 'dashboard_ring_desc')}</p>} actions={<PngExportMenu name="ring" onExport={exportPng} />}>
+      <div className="ring-frame" onClick={noteKeyboard} onFocus={(e) => (focused.current = e.target)} onBlur={() => (focused.current = null)}>
         {scope && (
-          <p data-testid="ring-scope">
+          <p data-testid="ring-scope" className="ring-scope">
             <Link to="/dashboard" data-testid="ring-all">
               ← {t('dashboard_ring_all')}
             </Link>{' '}
             · <strong>{scope.id === UNGROUPED ? t('dashboard_ring_ungrouped') : scope.title}</strong> ({sspCount(figures.ssps, t)})
           </p>
         )}
-        <PngExportMenu name="ring" onExport={exportPng} />
-      </div>
       <div className="ring-tile">
         {/* Another group is another picture: it fills again. */}
         <AstrolabeRing key={scope?.id ?? ''} ref={ring} segments={drawn} overall={figures} label={t('dashboard_ring_aria', { count: drawn.length })} />
@@ -115,6 +112,7 @@ export function RingTile({ ssps, groups, coverage, assessment }: Props) {
           </li>
         ))}
       </ul>
-    </section>
+      </div>
+    </Card>
   );
 }

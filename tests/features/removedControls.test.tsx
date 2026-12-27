@@ -157,7 +157,8 @@ describe('SSP editor', () => {
 
 describe('dashboard', () => {
   it('says how many requirements it left out', async () => {
-    renderAt('/dashboard');
+    renderAt('/dashboard?tab=implementation');
+    await userEvent.click(await screen.findByTestId('dashboard-control-info-toggle'));
     expect(await screen.findByTestId('dashboard-control-not-required')).toHaveTextContent('2');
   });
 });

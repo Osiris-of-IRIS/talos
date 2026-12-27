@@ -1,10 +1,14 @@
 // The risks of a POA&M (ADR-0103): what waits for the management, what still needs a risk analysis or a classification, the MUSS nobody can
-// approve, and what is approved. Every change is saved at once, into the POA&M as it is stored then. Decision IDs: ADR-0103, ADR-0101, ADR-0016.
+// approve, and what is approved. Every change is saved at once, into the POA&M as it is stored then. Decision IDs: ADR-0103, ADR-0101, ADR-0016, ADR-0114.
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ACCEPTED, REQUESTED, riskOf, poamItemKey } from '@/data/poamState';
+import { ACCEPTED, REQUESTED } from '@/data/poamState';
 import { withPoamRowPatch } from '@/data/poamRows';
-import { analysisOf, type NonFulfilment, type RiskCase } from '@/data/riskApproval';
+import { analysisOf, isException, riskFacts, riskOfKey } from '@/data/riskAnalysis';
+import type { NonFulfilment, RiskCase } from '@/data/riskApproval';
+
+import { Proof } from '@/features/risks/Proof';
+import { RiskFactsView } from '@/features/risks/RiskFactsView';
 import { ControlSelectionChecklist } from '@/features/profiles/ControlSelectionChecklist';
 import { ArtifactNotFound } from '@/features/shared/artifactPage/ArtifactPage';
 import type { Control } from '@/models/control';
@@ -15,7 +19,7 @@ import { MarkupView } from '@/shared/MarkupView';
 import { errorMessage } from '@/shared/messages';
 import { Modal } from '@/shared/Modal';
 import { useToast } from '@/shared/toast';
-import { AnalysisForm, ApproveForm, ClassifyForm, SendBackForm, type RiskChange } from './RiskDialogs';
+import { ApproveForm, ClassifyForm, ControlAnalysisForm, SendBackForm, type RiskChange } from './RiskDialogs';
 import { changePoam, loadRisks, type PoamRisks } from './risks';
 import '@/shared/skipOffscreen.css';
 import './actions.css';
@@ -40,44 +44,11 @@ function Section({ id, count, intro, children }: { id: string; count: number; in
   );
 }
 
-/** Only a web address becomes a link: it can come from a document somebody else wrote. */
-function Proof({ href }: { href: string }) {
-  const { t } = useI18n();
-  if (!href) return <><Icon name="warning" /> {t('risks_no_proof')}</>;
-  return /^https?:\/\//i.test(href) ? <a href={href} target="_blank" rel="noopener noreferrer">{t('risks_proof')}</a> : <>{t('risks_proof')}: {href}</>;
-}
-
 /** What the analysis says, for who has to decide. */
 function AnalysisView({ risks, item }: { risks: PoamRisks; item: RiskCase }) {
-  const { t } = useI18n();
-  const poam = risks.poam.artifact;
-  const found = poam.poamItems.find((it, i) => poamItemKey(it, i) === item.key);
-  const analysis = found && analysisOf(poam, riskOf(poam, found));
-  if (!analysis) return null;
-  const rows: [label: string, value: ReactNode][] = [
-    [t('risks_analysis_description'), analysis.description],
-    [t('risks_analysis_threats'), analysis.threats.join(', ') || '—'],
-    [t('risks_analysis_likelihood'), t(`risk_likelihood_${analysis.likelihood}`)],
-    [t('risks_analysis_impact'), t(`risk_impact_${analysis.impact}`)],
-    [t('risks_analysis_treatment'), analysis.treatment ? t(`risk_treatment_${analysis.treatment}`) : '—'],
-    [t('risks_analysis_measures'), analysis.measures || '—'],
-    [t('risks_analysis_owner'), analysis.by || '—'],
-  ];
-  return (
-    <div data-testid="risk-analysis">
-      <p>
-        <strong>{t('risks_analysis_level', { level: t(`risk_level_${analysis.level}`) })}</strong>
-      </p>
-      <dl className="risk-facts">
-        {rows.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  );
+  const { artifact } = risks.poam;
+  const risk = riskOfKey(artifact, item.key);
+  return risk && analysisOf(artifact, risk) ? <RiskFactsView facts={riskFacts(artifact, risk)} method={risks.method} /> : null;
 }
 
 export function RisksPage() {
@@ -120,10 +91,7 @@ export function RisksPage() {
   const classifyCount = unclassified.size + again.length;
   const waitingChosen = temporary.filter((c) => chosen.has(c.key)).map((c) => c.key);
   const openKeys = cases.filter((c) => c.step === 'classify' && open.has(c.controlId)).map((c) => c.key);
-  const riskFor = (key: string) => {
-    const item = poam.artifact.poamItems.find((it, i) => poamItemKey(it, i) === key);
-    return item && riskOf(poam.artifact, item);
-  };
+  const riskFor = (key: string) => riskOfKey(poam.artifact, key);
 
   async function save({ change, note, count }: RiskChange) {
     try {
@@ -301,8 +269,9 @@ export function RisksPage() {
 
 function RiskDialog({ dialog, risks, onDone, onCancel }: { dialog: Dialog; risks: PoamRisks; onDone: (change: RiskChange) => void; onCancel: () => void }) {
   const { t } = useI18n();
-  const { poam, cases, controlOf } = risks;
+  const { poam, cases, controlOf, method } = risks;
   const first = cases.find((c) => c.key === dialog.keys[0]);
+  const risk = first && riskOfKey(poam.artifact, first.key);
   const control = first && controlOf(first.controlId);
   const form = { keys: dialog.keys, onDone, onCancel };
   if (!first || !control) return null;
@@ -313,17 +282,15 @@ function RiskDialog({ dialog, risks, onDone, onCancel }: { dialog: Dialog; risks
       </Modal>
     );
   if (dialog.form === 'analyse') {
-    const item = poam.artifact.poamItems.find((it, i) => poamItemKey(it, i) === first.key)!;
-    const risk = riskOf(poam.artifact, item);
     return (
       <Modal open onClose={onCancel} title={t('risks_analysis_title', { control: getReadableId(control) })}>
-        <AnalysisForm {...form} control={control} known={analysisOf(poam.artifact, risk)} measures={risk?.remediations?.[0]?.description ?? ''} />
+        <ControlAnalysisForm {...form} control={control} method={method} known={risk && analysisOf(poam.artifact, risk) ? riskFacts(poam.artifact, risk) : undefined} measures={risk?.remediations?.[0]?.description ?? ''} />
       </Modal>
     );
   }
   return (
     <Modal open onClose={onCancel} title={t(dialog.form === 'approve' ? 'risks_approval_title' : 'risks_return_title')}>
-      {dialog.form === 'approve' ? <ApproveForm {...form} kind={dialog.kind} controlOf={controlOf} /> : <SendBackForm {...form} controlOf={controlOf} />}
+      {dialog.form === 'approve' ? <ApproveForm {...form} kind={dialog.kind} acceptable={method?.acceptable} exception={dialog.kind === 'permanent' && risk !== undefined && isException(riskFacts(poam.artifact, risk), method?.acceptable)} controlOf={controlOf} /> : <SendBackForm {...form} controlOf={controlOf} />}
     </Modal>
   );
 }

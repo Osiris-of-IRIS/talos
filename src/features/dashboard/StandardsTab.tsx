@@ -1,6 +1,6 @@
-// Dashboard section "Compliance with other standards": one line per mapping over all SSPs, details on the mapping's
-// Coverage tab. Decision IDs: ADR-0073 §4, ADR-0034, ADR-0079.
-import { useEffect, useMemo } from 'react';
+// Tab "Standards": one bar per mapping over all SSPs, all levels as a table, details on the mapping's Coverage tab.
+// Decision IDs: ADR-0073 §4, ADR-0034, ADR-0079, ADR-0115.
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { FailedControls } from '@/data/assessedSsp';
 import type { CatalogIndex } from '@/data/catalogResolution';
@@ -13,6 +13,9 @@ import { useMappingsStore } from '@/features/mappings/store';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/icon/Icon';
+import { percentOf } from '@/shared/ring/geometry';
+import { shareText } from '@/shared/ring/state';
+import { BarRows, Card, TableButton } from './parts';
 
 interface Props {
   ssps: StoredArtifact<SystemSecurityPlan>[];
@@ -20,7 +23,7 @@ interface Props {
   failed: FailedControls;
 }
 
-export function StandardsTile({ ssps, index, failed }: Props) {
+export function StandardsTab({ ssps, index, failed }: Props) {
   const { t } = useI18n();
   const { items: mappings, load } = useMappingsStore();
   useEffect(() => {
@@ -37,16 +40,16 @@ export function StandardsTile({ ssps, index, failed }: Props) {
     }));
   }, [ssps, index, mappings, failed]);
 
+  const [table, setTable] = useState(false);
+  if (mappings.length === 0)
+    return (
+      <p data-testid="dashboard-standards-empty">
+        <Icon name="empty" /> {t('mapping_empty')} <Link to="/mappings"><Icon name="mapping" /> {t('landing_feature_mappings')}</Link>
+      </p>
+    );
   return (
-    <section>
-      <h2>{t('dashboard_standards_heading')}</h2>
-      <p>{t('coverage_intro')}</p>
-      {mappings.length === 0 && (
-        <p data-testid="dashboard-standards-empty">
-          <Icon name="empty" /> {t('mapping_empty')} <Link to="/mappings"><Icon name="mapping" /> {t('landing_feature_mappings')}</Link>
-        </p>
-      )}
-      {rows.length > 0 && (
+    <Card title={t('dashboard_standards_heading')} testId="dashboard-standards" info={<p>{t('coverage_intro')}</p>} actions={<TableButton name="dashboard-standards-by-level" open={table} onToggle={() => setTable(!table)} />}>
+      {table ? (
         <StackableTable
           compact="named"
           testId="dashboard-standards-table"
@@ -64,7 +67,27 @@ export function StandardsTile({ ssps, index, failed }: Props) {
             </StackRow>
           ))}
         </StackableTable>
+      ) : (
+        <BarRows
+          testId="dashboard-standards-bars"
+          longNames
+          rows={rows.map(({ uuid, name = '', mapped, counts }) => {
+            const total = mapped - counts['not-applicable'];
+            const partly = counts.broader + counts.partial;
+            return {
+              key: uuid,
+              name,
+              to: `/mappings/${uuid}?tab=coverage`,
+              parts: [
+                { look: 'done', label: t(levelKey('full')), value: counts.full },
+                { look: 'partly', label: t(levelKey('partial')), value: partly },
+                { look: 'rest', label: t('dashboard_part_open'), value: total - counts.full - partly },
+              ],
+              value: shareText(percentOf(counts.full, total)),
+            };
+          })}
+        />
       )}
-    </section>
+    </Card>
   );
 }

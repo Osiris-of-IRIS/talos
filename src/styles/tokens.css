@@ -40,6 +40,15 @@
   --color-practice-technical: #255e25;
   --color-practice-organizational: #cc6619;
   --color-practice-risk: #b42318;
+  /* Levels of risk: one hue, more is further from the ground; and the ink on them (ADR-0115). */
+  --color-level-low: #cf9558;
+  --color-level-medium: #b0703a;
+  --color-level-high: #874a1c;
+  --color-level-very-high: #552a0b;
+  --color-on-level-low: #2b1d0e;
+  --color-on-level-medium: #ffffff;
+  --color-on-level-high: #ffffff;
+  --color-on-level-very-high: #ffffff;
 
   /* ---- typography / shape ---- */
   --font-sans:
@@ -75,6 +84,14 @@
   --color-practice-technical: #65cc65;
   --color-practice-organizational: #f58d33;
   --color-practice-risk: #ff6b6b;
+  --color-level-low: #8a5a30;
+  --color-level-medium: #b27640;
+  --color-level-high: #d99a5c;
+  --color-level-very-high: #f6d3a8;
+  --color-on-level-low: #ffffff;
+  --color-on-level-medium: #0b0f1a;
+  --color-on-level-high: #0b0f1a;
+  --color-on-level-very-high: #0b0f1a;
   --color-imported-border: #15803d;
 }
 

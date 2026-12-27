@@ -10,6 +10,7 @@ const DATE_FIELDS = new Set([
   'start',
   'end',
   'collected',
+  'date', // of an action in the metadata
   'expires',
   'deadline',
 ]);

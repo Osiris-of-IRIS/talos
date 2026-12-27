@@ -84,6 +84,10 @@ export function missingIn({ responsible, purpose, assets, needs }: BusinessProce
   return missing.flatMap(([name, is]) => (is ? [name] : []));
 }
 
+/** The need for each goal; one that was not decided is absent. */
+export type NeedByGoal = Partial<Record<Goal, Need>>;
+export const needByGoal = (needOfGoal: (goal: Goal) => Need | undefined): NeedByGoal => Object.fromEntries(GOALS.flatMap((g) => { const need = needOfGoal(g); return need ? [[g, need]] : []; }));
+
 export const hasHighNeed = ({ needs }: Pick<BusinessProcess, 'needs'>): boolean => GOALS.some((g) => needs[g]?.need === 'high');
 
 /** The order somebody gave, then a high need first, as BSI recommends (2.6). */

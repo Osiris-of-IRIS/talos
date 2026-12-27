@@ -62,7 +62,7 @@ export interface RiskLogEntry {
 /** A rating of a risk by somebody: named values in a system of names. */
 export interface RiskCharacterization {
   origin: { actors: { type: 'tool' | 'assessment-platform' | 'party' | string; actorUuid: string }[] };
-  facets: { name: string; system: string; value: string; props?: Prop[] }[];
+  facets: { name: string; system: string; value: string; props?: Prop[]; remarks?: MarkupMultiline }[];
   props?: Prop[];
 }
 
@@ -77,6 +77,8 @@ export interface Risk {
   /** `id` and `system` are URIs. */
   threatIds?: { system: string; id: string; href?: string }[];
   characterizations?: RiskCharacterization[];
+  /** Measures that already make it smaller. */
+  mitigatingFactors?: { uuid: string; implementationUuid?: string; description: MarkupMultiline; props?: Prop[]; links?: Link[] }[];
   deadline?: string;
   remediations?: RiskResponse[];
   riskLog?: { entries: RiskLogEntry[] };

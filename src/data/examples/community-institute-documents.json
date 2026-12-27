@@ -661,6 +661,30 @@
        "value": "Community Institute Auckland",
        "ns": "https://osiris-of-iris.github.io/talos/ns"
       }
+     ],
+     "actions": [
+      {
+       "uuid": "c44fd18f-571b-42ef-8908-a63b94986b95",
+       "date": "2026-10-22T00:00:00Z",
+       "type": "risk-method-approval",
+       "system": "https://osiris-of-iris.github.io/talos/ns",
+       "props": [
+        {
+         "name": "approved-content",
+         "value": "30c12413",
+         "ns": "https://osiris-of-iris.github.io/talos/ns"
+        }
+       ],
+       "responsible-parties": [
+        {
+         "role-id": "authorizing-official",
+         "party-uuids": [
+          "66701d0e-6638-44b4-808f-284e9f5c6be0"
+         ]
+        }
+       ],
+       "remarks": "Beschluss der Geschäftsführung"
+      }
      ]
     },
     "import-profile": {
@@ -681,6 +705,157 @@
        "name": "bootstrap-source",
        "value": "isms",
        "ns": "https://osiris-of-iris.github.io/talos/ns"
+      },
+      {
+       "name": "risk-method-text",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "Identification and assessment of risks",
+       "class": "assessment",
+       "remarks": "Wir betrachten Risiken für jeden Prozess mit hohem Schutzbedarf. Dazu kommen Assets, die der Grundschutz nicht abdeckt, und Anforderungen, die wir dauerhaft nicht erfüllen.\n\nFür jedes Risiko halten wir fest, was passieren kann und welche Schutzziele betroffen sind. Dann schätzen wir Häufigkeit und Schaden und begründen den Schaden. Umgesetzte und geplante Maßnahmen zählen mit. Die Höhe folgt aus der Matrix.\n\nWir prüfen alle Risiken mindestens einmal im Jahr und bei wesentlichen Änderungen."
+      },
+      {
+       "name": "risk-method-text",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "Treatment of risks",
+       "class": "treatment",
+       "remarks": "Wir verringern, vermeiden oder übertragen ein Risiko, oder wir tragen es.\n\nJede Maßnahme gehört zu einem Risiko und hat einen Termin. Danach schätzen wir das Risiko erneut. Liegt es noch über unserer Grenze, behandeln wir es weiter. Tun wir das nicht, entscheidet die Institutionsleitung über eine Ausnahme."
+      },
+      {
+       "name": "risk-method-text",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "Basis for finding risks",
+       "class": "basis",
+       "remarks": "Wir nutzen die elementaren Gefährdungen des BSI (G 0.1 bis G 0.47) und ergänzen eigene Szenarien."
+      },
+      {
+       "name": "risk-method-text",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "Roles and their powers",
+       "class": "roles",
+       "remarks": "Wer einen Prozess verantwortet, verantwortet auch seine Risiken, wenn nichts anderes festgelegt ist. Diese Person bewertet das Risiko und gibt die Maßnahmen frei.\n\nDie Institutionsleitung gibt jedes Restrisiko frei und entscheidet über Ausnahmen.\n\nDie Informationssicherheitsbeauftragte Person führt das Register und achtet auf die Termine."
+      },
+      {
+       "name": "risk-method-text",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "Risk appetite",
+       "class": "appetite",
+       "remarks": "Wir gehen Risiken nur ein, wenn sie unseren Zielen nützen. Risiken, die unsere Existenz, Menschen oder die Einhaltung von Gesetzen bedrohen, gehen wir nicht ein."
+      },
+      {
+       "name": "risk-method-text",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "Acceptance criteria",
+       "class": "acceptance",
+       "remarks": "Ein Risiko darf bleiben, wenn seine Höhe unsere Grenze nicht übersteigt. Die Institutionsleitung gibt es für höchstens ein Jahr frei."
+      },
+      {
+       "name": "likelihood-grade",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "selten",
+       "class": "rare",
+       "remarks": "höchstens alle fünf Jahre"
+      },
+      {
+       "name": "likelihood-grade",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "mittel",
+       "class": "medium",
+       "remarks": "alle fünf Jahre bis einmal im Jahr"
+      },
+      {
+       "name": "likelihood-grade",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "häufig",
+       "class": "frequent",
+       "remarks": "einmal im Jahr bis einmal im Monat"
+      },
+      {
+       "name": "likelihood-grade",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "sehr häufig",
+       "class": "very-frequent",
+       "remarks": "mehrmals im Monat"
+      },
+      {
+       "name": "impact-grade",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "vernachlässigbar",
+       "class": "negligible",
+       "remarks": "Der Schaden ist gering."
+      },
+      {
+       "name": "impact-grade",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "begrenzt",
+       "class": "limited",
+       "remarks": "Der Schaden ist überschaubar."
+      },
+      {
+       "name": "impact-grade",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "beträchtlich",
+       "class": "considerable",
+       "remarks": "Der Schaden kann erheblich sein."
+      },
+      {
+       "name": "impact-grade",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "existenzbedrohend",
+       "class": "existential",
+       "remarks": "Der Schaden kann die Institution in ihrer Existenz bedrohen."
+      },
+      {
+       "name": "level-grade",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "gering",
+       "class": "low"
+      },
+      {
+       "name": "level-grade",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "mittel",
+       "class": "medium"
+      },
+      {
+       "name": "level-grade",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "hoch",
+       "class": "high"
+      },
+      {
+       "name": "level-grade",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "sehr hoch",
+       "class": "very-high"
+      },
+      {
+       "name": "level-matrix",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "low low low low",
+       "class": "negligible"
+      },
+      {
+       "name": "level-matrix",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "low low medium high",
+       "class": "limited"
+      },
+      {
+       "name": "level-matrix",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "medium medium high very-high",
+       "class": "considerable"
+      },
+      {
+       "name": "level-matrix",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "medium high very-high very-high",
+       "class": "existential"
+      },
+      {
+       "name": "risk-acceptable-level",
+       "ns": "https://osiris-of-iris.github.io/talos/ns",
+       "value": "medium"
       }
      ],
      "date-authorized": "2026-05-25",
@@ -1615,6 +1790,1411 @@
        ]
       }
      ]
+    }
+   }
+  },
+  {
+   "$schema": "http://csrc.nist.gov/ns/oscal/1.2.3/oscal-poam-schema.json",
+   "plan-of-action-and-milestones": {
+    "uuid": "a7ee9d6a-9e39-4b48-8b2d-785f9c3013cc",
+    "metadata": {
+     "title": "Maßnahmenplan — ISMS",
+     "version": "autosemver-1.0.0",
+     "oscal-version": "1.2.3",
+     "last-modified": "2026-12-17T09:00:00Z",
+     "roles": [
+      {
+       "id": "creator",
+       "title": "Creator"
+      },
+      {
+       "id": "poam-item-owner",
+       "title": "POA&M item owner"
+      },
+      {
+       "id": "risk-owner",
+       "title": "Risikoverantwortung"
+      },
+      {
+       "id": "authorizing-official",
+       "title": "Institutionsleitung"
+      }
+     ],
+     "parties": [
+      {
+       "uuid": "c68fa6fa-1d52-49b0-8b4e-cdcc7424e60a",
+       "type": "person",
+       "name": "Selin Aydin",
+       "email-addresses": [
+        "selin.aydin@community-institute.example"
+       ]
+      },
+      {
+       "uuid": "1a29858a-bd72-4b40-844d-9ae1ee4af9fb",
+       "type": "organization",
+       "name": "Produktionsleitung"
+      },
+      {
+       "uuid": "a52da38e-b6b8-4ad5-83a8-6dae556de41e",
+       "type": "person",
+       "name": "Karla Nowak",
+       "email-addresses": [
+        "karla.nowak@community-institute.example"
+       ]
+      },
+      {
+       "uuid": "cdb02d6e-d0e9-4af5-8165-fc1d95634f8a",
+       "type": "organization",
+       "name": "Vertriebsleitung"
+      },
+      {
+       "uuid": "ec926deb-e5b3-433c-875d-d652378c3f69",
+       "type": "person",
+       "name": "Community Institute Auckland, Informationssicherheit",
+       "email-addresses": [
+        "isb@community-institute.example"
+       ]
+      },
+      {
+       "uuid": "66701d0e-6638-44b4-808f-284e9f5c6be0",
+       "type": "person",
+       "name": "Jonas Berg",
+       "email-addresses": [
+        "jonas.berg@community-institute.example"
+       ]
+      }
+     ],
+     "document-ids": [
+      {
+       "scheme": "https://www.ietf.org/rfc/rfc9562",
+       "identifier": "46c2a690-6f80-425f-8e34-11228bf2dd7a"
+      }
+     ],
+     "responsible-parties": [
+      {
+       "role-id": "creator",
+       "party-uuids": [
+        "ec926deb-e5b3-433c-875d-d652378c3f69"
+       ]
+      }
+     ],
+     "remarks": "Risiken der Geschäftsprozesse und ihre Maßnahmen."
+    },
+    "poam-items": [
+     {
+      "uuid": "c14df34e-3812-4de1-8007-ed38567d14bf",
+      "title": "Schadprogramme legen die IT lahm",
+      "description": "Ein Schadprogramm kommt über eine E-Mail in das Netz und verschlüsselt die Server. Alle Standorte stehen still.",
+      "props": [
+       {
+        "name": "risk-number",
+        "value": "R-001",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       },
+       {
+        "name": "risk-subject",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "class": "process",
+        "value": "ab519bd7-d5bd-5868-bf89-4c17c05a4388",
+        "remarks": "GP-06 IT betreiben"
+       }
+      ],
+      "related-risks": [
+       {
+        "risk-uuid": "c613aab7-fdba-4e68-8714-b407f8946ae4"
+       }
+      ]
+     },
+     {
+      "uuid": "dee4015d-1842-44dc-816a-d2583e1c51c9",
+      "title": "Feuer in der Fertigung",
+      "description": "Ein Brand zerstört die Anlagen am Standort Beuel. Die Fertigung fällt für Wochen aus.",
+      "props": [
+       {
+        "name": "risk-number",
+        "value": "R-002",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       },
+       {
+        "name": "risk-subject",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "class": "process",
+        "value": "0f1672d4-a249-592a-aad7-380e31b66559",
+        "remarks": "GP-02 Fertigung planen und steuern"
+       }
+      ],
+      "related-risks": [
+       {
+        "risk-uuid": "7c30ed93-7d09-4abe-84f0-9fda38e2328c"
+       }
+      ]
+     },
+     {
+      "uuid": "718f9d70-588d-491c-8013-6caa3e81eef1",
+      "title": "Falsche Steuerdaten beschädigen Anlagen",
+      "description": "Jemand ändert über einen Fernzugang die Steuerdaten. Anlagen gehen kaputt, und Menschen können zu Schaden kommen.",
+      "props": [
+       {
+        "name": "risk-number",
+        "value": "R-003",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       },
+       {
+        "name": "risk-subject",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "class": "process",
+        "value": "0f1672d4-a249-592a-aad7-380e31b66559",
+        "remarks": "GP-02 Fertigung planen und steuern"
+       }
+      ],
+      "related-risks": [
+       {
+        "risk-uuid": "f9e0a0cd-fc4b-46d2-877f-ce403e32303e"
+       }
+      ]
+     },
+     {
+      "uuid": "690390b4-3970-4380-806a-c42b1297f48e",
+      "title": "Verlust von Buchungsdaten",
+      "description": "Eine defekte Datenbank macht die Buchungen der letzten Tage unbrauchbar.",
+      "props": [
+       {
+        "name": "risk-number",
+        "value": "R-004",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       },
+       {
+        "name": "risk-subject",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "class": "process",
+        "value": "e4fa3bb3-070d-5377-b4bc-0625c1c103ee",
+        "remarks": "GP-04 Finanzen führen"
+       }
+      ],
+      "related-risks": [
+       {
+        "risk-uuid": "14c80b70-ad39-4bca-8ea6-af26c8be6d67"
+       }
+      ]
+     },
+     {
+      "uuid": "de5b7d22-264b-411b-8bb7-1227e805bcf6",
+      "title": "Betrug mit gefälschten Aufträgen",
+      "description": "Jemand gibt sich am Telefon als Kundin aus und lässt eine Lieferung umleiten.",
+      "props": [
+       {
+        "name": "risk-number",
+        "value": "R-005",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       },
+       {
+        "name": "risk-subject",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "class": "process",
+        "value": "a2c2d888-15bf-5d36-a91e-fb0a043f4827",
+        "remarks": "GP-01 Aufträge und Kunden betreuen"
+       }
+      ],
+      "related-risks": [
+       {
+        "risk-uuid": "c6326dae-7575-43b6-8838-27b5c559976f"
+       }
+      ]
+     },
+     {
+      "uuid": "1ca93224-1a6a-49c5-8a15-71a54caa8f88",
+      "title": "Ausfall von Schlüsselpersonen in der IT",
+      "description": "Zwei Personen kennen die Server. Fallen beide aus, kann niemand eine Störung beheben.",
+      "props": [
+       {
+        "name": "risk-number",
+        "value": "R-006",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       },
+       {
+        "name": "risk-subject",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "class": "process",
+        "value": "ab519bd7-d5bd-5868-bf89-4c17c05a4388",
+        "remarks": "GP-06 IT betreiben"
+       }
+      ],
+      "related-risks": [
+       {
+        "risk-uuid": "74f03d8c-6363-423f-8545-9fc394abfc05"
+       }
+      ]
+     }
+    ],
+    "risks": [
+     {
+      "uuid": "c613aab7-fdba-4e68-8714-b407f8946ae4",
+      "title": "Schadprogramme legen die IT lahm",
+      "description": "Ein Schadprogramm kommt über eine E-Mail in das Netz und verschlüsselt die Server. Alle Standorte stehen still.",
+      "statement": "Ein Schadprogramm kommt über eine E-Mail in das Netz und verschlüsselt die Server. Alle Standorte stehen still.",
+      "props": [
+       {
+        "name": "risk-number",
+        "value": "R-001",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       },
+       {
+        "name": "risk-subject",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "class": "process",
+        "value": "ab519bd7-d5bd-5868-bf89-4c17c05a4388",
+        "remarks": "GP-06 IT betreiben"
+       },
+       {
+        "name": "protection-goal",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "value": "confidentiality"
+       },
+       {
+        "name": "protection-goal",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "value": "integrity"
+       },
+       {
+        "name": "protection-goal",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "value": "availability"
+       },
+       {
+        "name": "priority",
+        "value": "1"
+       }
+      ],
+      "status": "deviation-requested",
+      "remediations": [
+       {
+        "uuid": "12c7faa2-84f6-4dde-87f2-dc0be6fd6ac2",
+        "lifecycle": "planned",
+        "title": "Remediation: Schadprogramme legen die IT lahm",
+        "description": "Eine Kopie der Datensicherung liegt getrennt vom Netz. Makros aus E-Mails sind gesperrt.",
+        "tasks": [
+         {
+          "uuid": "40fabcb2-95d2-49e5-81b6-b90d464505c6",
+          "type": "action",
+          "title": "Remediate: Schadprogramme legen die IT lahm",
+          "responsible-roles": [
+           {
+            "role-id": "risk-owner",
+            "party-uuids": [
+             "c68fa6fa-1d52-49b0-8b4e-cdcc7424e60a"
+            ]
+           }
+          ]
+         }
+        ],
+        "props": [
+         {
+          "name": "type",
+          "value": "mitigate"
+         }
+        ]
+       }
+      ],
+      "threat-ids": [
+       {
+        "system": "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/main/documentation/namespaces/basethreats.csv",
+        "id": "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/main/documentation/namespaces/basethreats.csv#G%200.39"
+       }
+      ],
+      "mitigating-factors": [
+       {
+        "uuid": "f99c38f4-c649-4b61-8b94-1f39cfa255eb",
+        "description": "Virenschutz auf allen Rechnern, tägliche Datensicherung.",
+        "props": [
+         {
+          "name": "measures-in-place",
+          "value": "yes",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ]
+       }
+      ],
+      "characterizations": [
+       {
+        "origin": {
+         "actors": [
+          {
+           "type": "party",
+           "actor-uuid": "c68fa6fa-1d52-49b0-8b4e-cdcc7424e60a"
+          }
+         ]
+        },
+        "facets": [
+         {
+          "name": "likelihood",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "frequent",
+          "props": [
+           {
+            "name": "state",
+            "value": "initial"
+           }
+          ]
+         },
+         {
+          "name": "impact",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "existential",
+          "props": [
+           {
+            "name": "state",
+            "value": "initial"
+           }
+          ],
+          "remarks": "Ohne IT gibt es weder Aufträge noch Fertigung. Nach wenigen Tagen drohen Vertragsstrafen."
+         },
+         {
+          "name": "level",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "very-high",
+          "props": [
+           {
+            "name": "state",
+            "value": "initial"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "origin": {
+         "actors": [
+          {
+           "type": "party",
+           "actor-uuid": "c68fa6fa-1d52-49b0-8b4e-cdcc7424e60a"
+          }
+         ]
+        },
+        "facets": [
+         {
+          "name": "likelihood",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "medium",
+          "props": [
+           {
+            "name": "state",
+            "value": "adjusted"
+           }
+          ]
+         },
+         {
+          "name": "impact",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "considerable",
+          "props": [
+           {
+            "name": "state",
+            "value": "adjusted"
+           }
+          ]
+         },
+         {
+          "name": "level",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "medium",
+          "props": [
+           {
+            "name": "state",
+            "value": "adjusted"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "deadline": "2027-02-19T23:59:59Z",
+      "risk-log": {
+       "entries": [
+        {
+         "uuid": "c1e028b6-4b9e-4c4a-8050-42bf1e0f7c55",
+         "title": "Plan of measures authorized and submitted to the management",
+         "start": "2026-12-17T00:00:00Z",
+         "logged-by": [
+          {
+           "party-uuid": "c68fa6fa-1d52-49b0-8b4e-cdcc7424e60a",
+           "role-id": "risk-owner"
+          }
+         ],
+         "props": [
+          {
+           "name": "plan-authorized",
+           "value": "yes",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          },
+          {
+           "name": "subject-need",
+           "value": "high high high",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          }
+         ],
+         "status-change": "deviation-requested"
+        }
+       ]
+      }
+     },
+     {
+      "uuid": "7c30ed93-7d09-4abe-84f0-9fda38e2328c",
+      "title": "Feuer in der Fertigung",
+      "description": "Ein Brand zerstört die Anlagen am Standort Beuel. Die Fertigung fällt für Wochen aus.",
+      "statement": "Ein Brand zerstört die Anlagen am Standort Beuel. Die Fertigung fällt für Wochen aus.",
+      "props": [
+       {
+        "name": "risk-number",
+        "value": "R-002",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       },
+       {
+        "name": "risk-subject",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "class": "process",
+        "value": "0f1672d4-a249-592a-aad7-380e31b66559",
+        "remarks": "GP-02 Fertigung planen und steuern"
+       },
+       {
+        "name": "protection-goal",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "value": "availability"
+       },
+       {
+        "name": "priority",
+        "value": "2"
+       }
+      ],
+      "status": "remediating",
+      "remediations": [
+       {
+        "uuid": "706a4ef6-83d8-4fb8-82f2-9267ab49eb26",
+        "lifecycle": "planned",
+        "title": "Remediation: Feuer in der Fertigung",
+        "description": "Eine Versicherung gegen Betriebsausfall und ein Vertrag mit einem Partnerbetrieb.",
+        "tasks": [
+         {
+          "uuid": "b1db27d7-109b-460b-88a1-611a947969fa",
+          "type": "action",
+          "title": "Remediate: Feuer in der Fertigung",
+          "responsible-roles": [
+           {
+            "role-id": "risk-owner",
+            "party-uuids": [
+             "1a29858a-bd72-4b40-844d-9ae1ee4af9fb"
+            ]
+           }
+          ]
+         }
+        ],
+        "props": [
+         {
+          "name": "type",
+          "value": "transfer"
+         }
+        ]
+       }
+      ],
+      "threat-ids": [
+       {
+        "system": "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/main/documentation/namespaces/basethreats.csv",
+        "id": "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/main/documentation/namespaces/basethreats.csv#G%200.1"
+       }
+      ],
+      "mitigating-factors": [
+       {
+        "uuid": "1950eba2-ab11-4e12-82fc-48a43c190596",
+        "description": "Brandmelder und Feuerlöscher, jährliche Prüfung.",
+        "props": [
+         {
+          "name": "measures-in-place",
+          "value": "yes",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ]
+       }
+      ],
+      "characterizations": [
+       {
+        "origin": {
+         "actors": [
+          {
+           "type": "party",
+           "actor-uuid": "1a29858a-bd72-4b40-844d-9ae1ee4af9fb"
+          }
+         ]
+        },
+        "facets": [
+         {
+          "name": "likelihood",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "rare",
+          "props": [
+           {
+            "name": "state",
+            "value": "initial"
+           }
+          ]
+         },
+         {
+          "name": "impact",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "existential",
+          "props": [
+           {
+            "name": "state",
+            "value": "initial"
+           }
+          ],
+          "remarks": "Es gibt nur diese eine Fertigung."
+         },
+         {
+          "name": "level",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "medium",
+          "props": [
+           {
+            "name": "state",
+            "value": "initial"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "origin": {
+         "actors": [
+          {
+           "type": "party",
+           "actor-uuid": "1a29858a-bd72-4b40-844d-9ae1ee4af9fb"
+          }
+         ]
+        },
+        "facets": [
+         {
+          "name": "likelihood",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "rare",
+          "props": [
+           {
+            "name": "state",
+            "value": "adjusted"
+           }
+          ]
+         },
+         {
+          "name": "impact",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "limited",
+          "props": [
+           {
+            "name": "state",
+            "value": "adjusted"
+           }
+          ]
+         },
+         {
+          "name": "level",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "low",
+          "props": [
+           {
+            "name": "state",
+            "value": "adjusted"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "deadline": "2027-03-21T23:59:59Z",
+      "risk-log": {
+       "entries": [
+        {
+         "uuid": "04827d86-fca3-4dcf-8ed1-704061f9ac61",
+         "title": "Plan of measures authorized and submitted to the management",
+         "start": "2026-11-11T00:00:00Z",
+         "logged-by": [
+          {
+           "party-uuid": "1a29858a-bd72-4b40-844d-9ae1ee4af9fb",
+           "role-id": "risk-owner"
+          }
+         ],
+         "props": [
+          {
+           "name": "plan-authorized",
+           "value": "yes",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          },
+          {
+           "name": "subject-need",
+           "value": "normal high high",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          }
+         ],
+         "status-change": "deviation-requested"
+        },
+        {
+         "uuid": "f217438c-10fa-4f7c-899f-cf5fcfcbd023",
+         "title": "Approved by the management",
+         "description": "Beschluss der Geschäftsführung",
+         "start": "2026-11-16T00:00:00Z",
+         "end": "2027-11-11T23:59:59Z",
+         "logged-by": [
+          {
+           "party-uuid": "66701d0e-6638-44b4-808f-284e9f5c6be0",
+           "role-id": "authorizing-official"
+          }
+         ],
+         "props": [
+          {
+           "name": "management-decision",
+           "value": "approved",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          }
+         ],
+         "status-change": "remediating"
+        }
+       ]
+      }
+     },
+     {
+      "uuid": "f9e0a0cd-fc4b-46d2-877f-ce403e32303e",
+      "title": "Falsche Steuerdaten beschädigen Anlagen",
+      "description": "Jemand ändert über einen Fernzugang die Steuerdaten. Anlagen gehen kaputt, und Menschen können zu Schaden kommen.",
+      "statement": "Jemand ändert über einen Fernzugang die Steuerdaten. Anlagen gehen kaputt, und Menschen können zu Schaden kommen.",
+      "props": [
+       {
+        "name": "risk-number",
+        "value": "R-003",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       },
+       {
+        "name": "risk-subject",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "class": "process",
+        "value": "0f1672d4-a249-592a-aad7-380e31b66559",
+        "remarks": "GP-02 Fertigung planen und steuern"
+       },
+       {
+        "name": "protection-goal",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "value": "integrity"
+       },
+       {
+        "name": "priority",
+        "value": "1"
+       }
+      ],
+      "status": "deviation-requested",
+      "remediations": [
+       {
+        "uuid": "7c7cf2f1-32a6-431f-8acc-1c86c39edeac",
+        "lifecycle": "planned",
+        "title": "Remediation: Falsche Steuerdaten beschädigen Anlagen",
+        "description": "Ein eigenes Netz für die Steuerung. Änderungen gibt eine zweite Person frei.",
+        "tasks": [
+         {
+          "uuid": "6b60c0cd-51b1-40ce-866e-102418bac7e1",
+          "type": "action",
+          "title": "Remediate: Falsche Steuerdaten beschädigen Anlagen",
+          "responsible-roles": [
+           {
+            "role-id": "risk-owner",
+            "party-uuids": [
+             "1a29858a-bd72-4b40-844d-9ae1ee4af9fb"
+            ]
+           }
+          ]
+         }
+        ],
+        "props": [
+         {
+          "name": "type",
+          "value": "mitigate"
+         }
+        ]
+       }
+      ],
+      "threat-ids": [
+       {
+        "system": "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/main/documentation/namespaces/basethreats.csv",
+        "id": "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/main/documentation/namespaces/basethreats.csv#G%200.22"
+       }
+      ],
+      "mitigating-factors": [
+       {
+        "uuid": "33144ce4-9005-4b2d-815c-41181ff3d6ba",
+        "description": "Der Fernzugang des Herstellers ist nur auf Anfrage offen.",
+        "props": [
+         {
+          "name": "measures-in-place",
+          "value": "yes",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ]
+       }
+      ],
+      "characterizations": [
+       {
+        "origin": {
+         "actors": [
+          {
+           "type": "party",
+           "actor-uuid": "1a29858a-bd72-4b40-844d-9ae1ee4af9fb"
+          }
+         ]
+        },
+        "facets": [
+         {
+          "name": "likelihood",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "medium",
+          "props": [
+           {
+            "name": "state",
+            "value": "initial"
+           }
+          ]
+         },
+         {
+          "name": "impact",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "existential",
+          "props": [
+           {
+            "name": "state",
+            "value": "initial"
+           }
+          ],
+          "remarks": "Verletzte Menschen und ein Stillstand von mehreren Wochen."
+         },
+         {
+          "name": "level",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "high",
+          "props": [
+           {
+            "name": "state",
+            "value": "initial"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "origin": {
+         "actors": [
+          {
+           "type": "party",
+           "actor-uuid": "1a29858a-bd72-4b40-844d-9ae1ee4af9fb"
+          }
+         ]
+        },
+        "facets": [
+         {
+          "name": "likelihood",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "medium",
+          "props": [
+           {
+            "name": "state",
+            "value": "adjusted"
+           }
+          ]
+         },
+         {
+          "name": "impact",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "existential",
+          "props": [
+           {
+            "name": "state",
+            "value": "adjusted"
+           }
+          ]
+         },
+         {
+          "name": "level",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "high",
+          "props": [
+           {
+            "name": "state",
+            "value": "adjusted"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "deadline": "2027-04-20T23:59:59Z",
+      "risk-log": {
+       "entries": [
+        {
+         "uuid": "688d88c5-08b4-407a-8e30-299a137a80f6",
+         "title": "Plan of measures authorized and submitted to the management",
+         "start": "2026-12-17T00:00:00Z",
+         "logged-by": [
+          {
+           "party-uuid": "1a29858a-bd72-4b40-844d-9ae1ee4af9fb",
+           "role-id": "risk-owner"
+          }
+         ],
+         "props": [
+          {
+           "name": "plan-authorized",
+           "value": "yes",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          },
+          {
+           "name": "subject-need",
+           "value": "normal high high",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          }
+         ],
+         "status-change": "deviation-requested"
+        }
+       ]
+      }
+     },
+     {
+      "uuid": "14c80b70-ad39-4bca-8ea6-af26c8be6d67",
+      "title": "Verlust von Buchungsdaten",
+      "description": "Eine defekte Datenbank macht die Buchungen der letzten Tage unbrauchbar.",
+      "statement": "Eine defekte Datenbank macht die Buchungen der letzten Tage unbrauchbar.",
+      "props": [
+       {
+        "name": "risk-number",
+        "value": "R-004",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       },
+       {
+        "name": "risk-subject",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "class": "process",
+        "value": "e4fa3bb3-070d-5377-b4bc-0625c1c103ee",
+        "remarks": "GP-04 Finanzen führen"
+       },
+       {
+        "name": "protection-goal",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "value": "integrity"
+       }
+      ],
+      "status": "deviation-approved",
+      "remediations": [
+       {
+        "uuid": "93c67f0a-905d-47a8-833b-4f11c0b86910",
+        "lifecycle": "completed",
+        "title": "Remediation: Verlust von Buchungsdaten",
+        "description": "Die Rücksicherung wird jedes Quartal geübt.",
+        "tasks": [
+         {
+          "uuid": "c037a3dc-5272-4154-8329-3b311a20c796",
+          "type": "action",
+          "title": "Remediate: Verlust von Buchungsdaten",
+          "responsible-roles": [
+           {
+            "role-id": "risk-owner",
+            "party-uuids": [
+             "a52da38e-b6b8-4ad5-83a8-6dae556de41e"
+            ]
+           }
+          ]
+         }
+        ],
+        "props": [
+         {
+          "name": "type",
+          "value": "mitigate"
+         }
+        ]
+       }
+      ],
+      "threat-ids": [
+       {
+        "system": "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/main/documentation/namespaces/basethreats.csv",
+        "id": "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/main/documentation/namespaces/basethreats.csv#G%200.45"
+       }
+      ],
+      "mitigating-factors": [
+       {
+        "uuid": "cf7fe356-8d86-4539-8a8c-ec99bd627075",
+        "description": "Tägliche Datensicherung.",
+        "props": [
+         {
+          "name": "measures-in-place",
+          "value": "yes",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ]
+       }
+      ],
+      "characterizations": [
+       {
+        "origin": {
+         "actors": [
+          {
+           "type": "party",
+           "actor-uuid": "a52da38e-b6b8-4ad5-83a8-6dae556de41e"
+          }
+         ]
+        },
+        "facets": [
+         {
+          "name": "likelihood",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "medium",
+          "props": [
+           {
+            "name": "state",
+            "value": "initial"
+           }
+          ]
+         },
+         {
+          "name": "impact",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "considerable",
+          "props": [
+           {
+            "name": "state",
+            "value": "initial"
+           }
+          ],
+          "remarks": "Fristen für das Finanzamt lassen sich nicht halten."
+         },
+         {
+          "name": "level",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "medium",
+          "props": [
+           {
+            "name": "state",
+            "value": "initial"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "origin": {
+         "actors": [
+          {
+           "type": "party",
+           "actor-uuid": "a52da38e-b6b8-4ad5-83a8-6dae556de41e"
+          }
+         ]
+        },
+        "facets": [
+         {
+          "name": "likelihood",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "rare",
+          "props": [
+           {
+            "name": "state",
+            "value": "adjusted"
+           }
+          ]
+         },
+         {
+          "name": "impact",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "limited",
+          "props": [
+           {
+            "name": "state",
+            "value": "adjusted"
+           }
+          ]
+         },
+         {
+          "name": "level",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "low",
+          "props": [
+           {
+            "name": "state",
+            "value": "adjusted"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "deadline": "2026-12-01T23:59:59Z",
+      "risk-log": {
+       "entries": [
+        {
+         "uuid": "e2d84a19-a909-4e29-82c1-462249f8083b",
+         "title": "Plan of measures authorized and submitted to the management",
+         "start": "2026-11-11T00:00:00Z",
+         "logged-by": [
+          {
+           "party-uuid": "a52da38e-b6b8-4ad5-83a8-6dae556de41e",
+           "role-id": "risk-owner"
+          }
+         ],
+         "props": [
+          {
+           "name": "plan-authorized",
+           "value": "yes",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          },
+          {
+           "name": "subject-need",
+           "value": "high high normal",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          }
+         ],
+         "status-change": "deviation-requested"
+        },
+        {
+         "uuid": "8bba44c2-996f-4da0-8ff0-50f78cf39e37",
+         "title": "Approved by the management",
+         "description": "Beschluss der Geschäftsführung",
+         "start": "2026-11-16T00:00:00Z",
+         "end": "2027-11-11T23:59:59Z",
+         "logged-by": [
+          {
+           "party-uuid": "66701d0e-6638-44b4-808f-284e9f5c6be0",
+           "role-id": "authorizing-official"
+          }
+         ],
+         "props": [
+          {
+           "name": "management-decision",
+           "value": "approved",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          }
+         ],
+         "status-change": "remediating"
+        },
+        {
+         "uuid": "86d25cbf-0501-4e91-84d9-59a3292e2d6e",
+         "title": "Measures implemented",
+         "description": "Protokoll der letzten Übung",
+         "start": "2026-12-03T00:00:00Z",
+         "end": "2027-11-11T23:59:59Z",
+         "logged-by": [
+          {
+           "party-uuid": "66701d0e-6638-44b4-808f-284e9f5c6be0",
+           "role-id": "authorizing-official"
+          }
+         ],
+         "status-change": "deviation-approved"
+        }
+       ]
+      }
+     },
+     {
+      "uuid": "c6326dae-7575-43b6-8838-27b5c559976f",
+      "title": "Betrug mit gefälschten Aufträgen",
+      "description": "Jemand gibt sich am Telefon als Kundin aus und lässt eine Lieferung umleiten.",
+      "statement": "Jemand gibt sich am Telefon als Kundin aus und lässt eine Lieferung umleiten.",
+      "props": [
+       {
+        "name": "risk-number",
+        "value": "R-005",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       },
+       {
+        "name": "risk-subject",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "class": "process",
+        "value": "a2c2d888-15bf-5d36-a91e-fb0a043f4827",
+        "remarks": "GP-01 Aufträge und Kunden betreuen"
+       },
+       {
+        "name": "protection-goal",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "value": "confidentiality"
+       },
+       {
+        "name": "protection-goal",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "value": "integrity"
+       }
+      ],
+      "status": "remediating",
+      "remediations": [
+       {
+        "uuid": "f6c77e87-fbfe-403a-83f0-30831b639a41",
+        "lifecycle": "planned",
+        "title": "Remediation: Betrug mit gefälschten Aufträgen",
+        "description": "Schulung des Vertriebs. Neue Lieferadressen bestätigt der Kunde schriftlich.",
+        "tasks": [
+         {
+          "uuid": "b51db7b2-bde5-42c8-8532-cdb93aa60728",
+          "type": "action",
+          "title": "Remediate: Betrug mit gefälschten Aufträgen",
+          "responsible-roles": [
+           {
+            "role-id": "risk-owner",
+            "party-uuids": [
+             "cdb02d6e-d0e9-4af5-8165-fc1d95634f8a"
+            ]
+           }
+          ]
+         }
+        ],
+        "props": [
+         {
+          "name": "type",
+          "value": "mitigate"
+         }
+        ]
+       }
+      ],
+      "threat-ids": [
+       {
+        "system": "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/main/documentation/namespaces/basethreats.csv",
+        "id": "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/main/documentation/namespaces/basethreats.csv#G%200.42"
+       }
+      ],
+      "mitigating-factors": [
+       {
+        "uuid": "3dcde9a9-eb1e-477e-8a89-0b39c085c36e",
+        "description": "Rückruf bei neuen Adressen.",
+        "props": [
+         {
+          "name": "measures-in-place",
+          "value": "yes",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ]
+       }
+      ],
+      "characterizations": [
+       {
+        "origin": {
+         "actors": [
+          {
+           "type": "party",
+           "actor-uuid": "cdb02d6e-d0e9-4af5-8165-fc1d95634f8a"
+          }
+         ]
+        },
+        "facets": [
+         {
+          "name": "likelihood",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "very-frequent",
+          "props": [
+           {
+            "name": "state",
+            "value": "initial"
+           }
+          ]
+         },
+         {
+          "name": "impact",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "limited",
+          "props": [
+           {
+            "name": "state",
+            "value": "initial"
+           }
+          ],
+          "remarks": "Der Schaden bleibt bei einer Lieferung."
+         },
+         {
+          "name": "level",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "high",
+          "props": [
+           {
+            "name": "state",
+            "value": "initial"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "origin": {
+         "actors": [
+          {
+           "type": "party",
+           "actor-uuid": "cdb02d6e-d0e9-4af5-8165-fc1d95634f8a"
+          }
+         ]
+        },
+        "facets": [
+         {
+          "name": "likelihood",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "medium",
+          "props": [
+           {
+            "name": "state",
+            "value": "adjusted"
+           }
+          ]
+         },
+         {
+          "name": "impact",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "limited",
+          "props": [
+           {
+            "name": "state",
+            "value": "adjusted"
+           }
+          ]
+         },
+         {
+          "name": "level",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "low",
+          "props": [
+           {
+            "name": "state",
+            "value": "adjusted"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "deadline": "2027-01-20T23:59:59Z",
+      "risk-log": {
+       "entries": [
+        {
+         "uuid": "a82fe05b-a342-413c-8f15-79eea4fe25b8",
+         "title": "Plan of measures authorized and submitted to the management",
+         "start": "2026-11-11T00:00:00Z",
+         "logged-by": [
+          {
+           "party-uuid": "cdb02d6e-d0e9-4af5-8165-fc1d95634f8a",
+           "role-id": "risk-owner"
+          }
+         ],
+         "props": [
+          {
+           "name": "plan-authorized",
+           "value": "yes",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          },
+          {
+           "name": "subject-need",
+           "value": "high high normal",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          }
+         ],
+         "status-change": "deviation-requested"
+        },
+        {
+         "uuid": "9db41bb6-1090-41e6-80e6-6482f35568da",
+         "title": "Approved by the management",
+         "description": "Beschluss der Geschäftsführung",
+         "start": "2026-11-16T00:00:00Z",
+         "end": "2027-11-11T23:59:59Z",
+         "logged-by": [
+          {
+           "party-uuid": "66701d0e-6638-44b4-808f-284e9f5c6be0",
+           "role-id": "authorizing-official"
+          }
+         ],
+         "props": [
+          {
+           "name": "management-decision",
+           "value": "approved",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          }
+         ],
+         "status-change": "remediating"
+        }
+       ]
+      }
+     },
+     {
+      "uuid": "74f03d8c-6363-423f-8545-9fc394abfc05",
+      "title": "Ausfall von Schlüsselpersonen in der IT",
+      "description": "Zwei Personen kennen die Server. Fallen beide aus, kann niemand eine Störung beheben.",
+      "statement": "Zwei Personen kennen die Server. Fallen beide aus, kann niemand eine Störung beheben.",
+      "props": [
+       {
+        "name": "risk-number",
+        "value": "R-006",
+        "ns": "https://osiris-of-iris.github.io/talos/ns"
+       },
+       {
+        "name": "risk-subject",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "class": "process",
+        "value": "ab519bd7-d5bd-5868-bf89-4c17c05a4388",
+        "remarks": "GP-06 IT betreiben"
+       },
+       {
+        "name": "protection-goal",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "value": "availability"
+       }
+      ],
+      "status": "open",
+      "remediations": [
+       {
+        "uuid": "2333842f-136a-4dd2-8ab4-c7edc52b445b",
+        "lifecycle": "planned",
+        "title": "Remediation: Ausfall von Schlüsselpersonen in der IT",
+        "description": "",
+        "tasks": [
+         {
+          "uuid": "6cc883e2-714c-4384-80f3-b1271a50f994",
+          "type": "action",
+          "title": "Remediate: Ausfall von Schlüsselpersonen in der IT",
+          "responsible-roles": [
+           {
+            "role-id": "risk-owner",
+            "party-uuids": [
+             "c68fa6fa-1d52-49b0-8b4e-cdcc7424e60a"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "threat-ids": [
+       {
+        "system": "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/main/documentation/namespaces/basethreats.csv",
+        "id": "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/main/documentation/namespaces/basethreats.csv#G%200.33"
+       }
+      ],
+      "mitigating-factors": [
+       {
+        "uuid": "973d31a2-fbd4-4845-8b45-dd750bf6c029",
+        "description": "Ein Betriebshandbuch ist in Arbeit.",
+        "props": [
+         {
+          "name": "measures-in-place",
+          "value": "yes",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "back-matter": {
+     "resources": [
+      {
+       "uuid": "d6f5fff8-c414-4075-8485-ff1ce6b02fd8",
+       "title": "ISMS",
+       "document-ids": [
+        {
+         "identifier": "ba4aaf87-1274-4871-861e-c82fee8fe931"
+        }
+       ]
+      }
+     ]
+    },
+    "import-ssp": {
+     "href": "#d6f5fff8-c414-4075-8485-ff1ce6b02fd8"
     }
    }
   },
@@ -14853,6 +16433,21 @@
         "name": "assessed-control",
         "value": "_b25f3f5e-0738-4794-b130-cc9a1e29084f",
         "ns": "https://osiris-of-iris.github.io/talos/ns"
+       },
+       {
+        "name": "protection-goal",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "value": "confidentiality"
+       },
+       {
+        "name": "protection-goal",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "value": "integrity"
+       },
+       {
+        "name": "protection-goal",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "value": "availability"
        }
       ],
       "status": "deviation-requested",
@@ -14904,8 +16499,8 @@
          ]
         },
         {
-         "uuid": "e8a19c8f-b5d8-4803-80b8-e921bf6d3803",
-         "title": "Submitted to the management",
+         "uuid": "a9df1842-e115-4190-8cc6-3149133a25a8",
+         "title": "Plan of measures authorized and submitted to the management",
          "start": "2026-12-16T00:00:00Z",
          "logged-by": [
           {
@@ -14914,6 +16509,11 @@
           }
          ],
          "props": [
+          {
+           "name": "plan-authorized",
+           "value": "yes",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          },
           {
            "name": "non-fulfilment",
            "value": "permanent",
@@ -14939,6 +16539,19 @@
         "id": "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/main/documentation/namespaces/basethreats.csv#G%200.36"
        }
       ],
+      "mitigating-factors": [
+       {
+        "uuid": "e8a19c8f-b5d8-4803-80b8-e921bf6d3803",
+        "description": "Der Zugang zur Produktion ist mit Ausweisen gesichert. Die Terminals haben keinen Zugriff auf das Internet.",
+        "props": [
+         {
+          "name": "measures-in-place",
+          "value": "yes",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ]
+       }
+      ],
       "characterizations": [
        {
         "origin": {
@@ -14953,17 +16566,81 @@
          {
           "name": "likelihood",
           "system": "https://osiris-of-iris.github.io/talos/ns",
-          "value": "frequent"
+          "value": "frequent",
+          "props": [
+           {
+            "name": "state",
+            "value": "initial"
+           }
+          ]
          },
          {
           "name": "impact",
           "system": "https://osiris-of-iris.github.io/talos/ns",
-          "value": "limited"
+          "value": "limited",
+          "props": [
+           {
+            "name": "state",
+            "value": "initial"
+           }
+          ],
+          "remarks": "Ein falscher Auftrag kostet höchstens eine Schicht. Kunden bemerken davon nichts."
          },
          {
           "name": "level",
           "system": "https://osiris-of-iris.github.io/talos/ns",
-          "value": "medium"
+          "value": "medium",
+          "props": [
+           {
+            "name": "state",
+            "value": "initial"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "origin": {
+         "actors": [
+          {
+           "type": "party",
+           "actor-uuid": "09e27bec-af78-460c-8079-3adce6dd9440"
+          }
+         ]
+        },
+        "facets": [
+         {
+          "name": "likelihood",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "medium",
+          "props": [
+           {
+            "name": "state",
+            "value": "adjusted"
+           }
+          ]
+         },
+         {
+          "name": "impact",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "limited",
+          "props": [
+           {
+            "name": "state",
+            "value": "adjusted"
+           }
+          ]
+         },
+         {
+          "name": "level",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "low",
+          "props": [
+           {
+            "name": "state",
+            "value": "adjusted"
+           }
+          ]
          }
         ]
        }

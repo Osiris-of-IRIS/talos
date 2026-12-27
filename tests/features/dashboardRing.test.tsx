@@ -64,7 +64,7 @@ const figures = () =>
 describe('Dashboard ring', () => {
   it('without SSPs there is no ring', async () => {
     renderPage();
-    await screen.findByTestId('dashboard-control-empty');
+    await screen.findByTestId('dashboard-empty');
     expect(screen.queryByTestId('ring')).not.toBeInTheDocument();
   });
 

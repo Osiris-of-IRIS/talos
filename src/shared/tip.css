@@ -1,0 +1,30 @@
+/* A tooltip with more than one line (ADR-0115). Its owner is positioned. */
+.tip {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  left: 0;
+  width: max-content;
+  max-width: min(20rem, 85vw);
+  padding: 0.6rem 0.8rem;
+  color: var(--color-text);
+  font-size: 0.88rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+}
+
+.tip[data-above='true'] {
+  top: auto;
+  bottom: 100%;
+}
+
+.tip strong,
+.tip small {
+  display: block;
+}
+
+.tip small {
+  color: var(--color-text-muted);
+}

@@ -5,6 +5,7 @@
  * (tests/data/golden/community-institute/Beschreibung_Recplast.txt). No absolute dates in texts: dates move with
  * the day the example is loaded.
  */
+import type { Goal } from '@/models/businessProcess';
 import type { Impact, Likelihood, Treatment } from '@/models/riskLevel';
 
 export type Status = 'implemented' | 'partial' | 'planned' | 'alternative' | 'not-applicable';
@@ -33,7 +34,7 @@ export type PoamContent = [string, string, number, string, string, string];
 /** `not-yet`: planned, and approved by the management or not. `never`: with the risk analysis, waiting for the management. */
 export type RiskContent =
   | { control: string; kind: 'not-yet'; reason: string; approved: boolean }
-  | { control: string; kind: 'never'; reason: string; description: string; likelihood: Likelihood; impact: Impact; treatment: Treatment; measures: string };
+  | { control: string; kind: 'never'; reason: string; description: string; likelihood: Likelihood; impact: Impact; impactReason: string; inPlace: string; treatment: Treatment; measures: string; residual: [Likelihood, Impact] };
 
 /** `[control label, roles]`: BSI's controls that ask who is responsible. The value of the parameter follows from it. */
 export type ResponsibilityContent = [string, string[]];
@@ -449,8 +450,11 @@ export const SYSTEMS: SystemContent[] = [
           description: 'Jemand ändert unter dem gemeinsamen Konto einen Auftrag. Niemand kann später feststellen, wer es war.',
           likelihood: 'frequent',
           impact: 'limited',
+          impactReason: 'Ein falscher Auftrag kostet höchstens eine Schicht. Kunden bemerken davon nichts.',
+          inPlace: 'Der Zugang zur Produktion ist mit Ausweisen gesichert. Die Terminals haben keinen Zugriff auf das Internet.',
           treatment: 'mitigate',
           measures: 'Das gemeinsame Konto darf nur Aufträge melden. Der Schichtplan zeigt, wer am Terminal gearbeitet hat.',
+          residual: ['medium', 'limited'],
         },
       ],
     },
@@ -501,5 +505,66 @@ export const SYSTEMS: SystemContent[] = [
       ['GEB.10.3', 'this-system', 'alternative', 'Über dem Raum verläuft eine Wasserleitung.', 'Die Leitung lässt sich nicht verlegen. Eine Auffangwanne mit Ablauf schützt die Racks.'],
       ['GEB.10.3.2', 'this-system', 'planned', 'Unter der Auffangwanne soll ein Wassermelder angebracht werden.', 'Wird mit dem Anschluss der Einbruchmeldeanlage beauftragt.'],
     ],
+  },
+];
+
+type Rating = [Likelihood, Impact];
+/**
+ * Risks of the processes (ADR-0115 §5): one in each stage, so that the dashboard has something to show. `stage`: how far it is.
+ * GP-03 and GP-05 have none, as TALOS names processes without an analysis.
+ */
+export interface ProcessRiskContent {
+  process: string;
+  threat: string;
+  title: string;
+  goals: Goal[];
+  owner: string;
+  description: string;
+  inPlace: string;
+  stage: 'found' | 'submitted' | 'approved' | 'done';
+  rating?: Rating;
+  impactReason?: string;
+  treatment?: Treatment;
+  measures?: string;
+  /** In days. */
+  due?: number;
+  residual?: Rating;
+  priority?: number;
+}
+
+export const PROCESS_RISKS: ProcessRiskContent[] = [
+  {
+    process: 'GP-06', threat: 'G 0.39', title: 'Schadprogramme legen die IT lahm', goals: ['confidentiality', 'integrity', 'availability'], owner: 'Selin Aydin', stage: 'submitted', priority: 1,
+    description: 'Ein Schadprogramm kommt über eine E-Mail in das Netz und verschlüsselt die Server. Alle Standorte stehen still.',
+    inPlace: 'Virenschutz auf allen Rechnern, tägliche Datensicherung.', rating: ['frequent', 'existential'], impactReason: 'Ohne IT gibt es weder Aufträge noch Fertigung. Nach wenigen Tagen drohen Vertragsstrafen.',
+    treatment: 'mitigate', measures: 'Eine Kopie der Datensicherung liegt getrennt vom Netz. Makros aus E-Mails sind gesperrt.', due: 60, residual: ['medium', 'considerable'],
+  },
+  {
+    process: 'GP-02', threat: 'G 0.1', title: 'Feuer in der Fertigung', goals: ['availability'], owner: 'Produktionsleitung', stage: 'approved', priority: 2,
+    description: 'Ein Brand zerstört die Anlagen am Standort Beuel. Die Fertigung fällt für Wochen aus.',
+    inPlace: 'Brandmelder und Feuerlöscher, jährliche Prüfung.', rating: ['rare', 'existential'], impactReason: 'Es gibt nur diese eine Fertigung.',
+    treatment: 'transfer', measures: 'Eine Versicherung gegen Betriebsausfall und ein Vertrag mit einem Partnerbetrieb.', due: 90, residual: ['rare', 'limited'],
+  },
+  {
+    process: 'GP-02', threat: 'G 0.22', title: 'Falsche Steuerdaten beschädigen Anlagen', goals: ['integrity'], owner: 'Produktionsleitung', stage: 'submitted', priority: 1,
+    description: 'Jemand ändert über einen Fernzugang die Steuerdaten. Anlagen gehen kaputt, und Menschen können zu Schaden kommen.',
+    inPlace: 'Der Fernzugang des Herstellers ist nur auf Anfrage offen.', rating: ['medium', 'existential'], impactReason: 'Verletzte Menschen und ein Stillstand von mehreren Wochen.',
+    treatment: 'mitigate', measures: 'Ein eigenes Netz für die Steuerung. Änderungen gibt eine zweite Person frei.', due: 120, residual: ['medium', 'existential'],
+  },
+  {
+    process: 'GP-04', threat: 'G 0.45', title: 'Verlust von Buchungsdaten', goals: ['integrity'], owner: 'Karla Nowak', stage: 'done',
+    description: 'Eine defekte Datenbank macht die Buchungen der letzten Tage unbrauchbar.',
+    inPlace: 'Tägliche Datensicherung.', rating: ['medium', 'considerable'], impactReason: 'Fristen für das Finanzamt lassen sich nicht halten.',
+    treatment: 'mitigate', measures: 'Die Rücksicherung wird jedes Quartal geübt.', due: -20, residual: ['rare', 'limited'],
+  },
+  {
+    process: 'GP-01', threat: 'G 0.42', title: 'Betrug mit gefälschten Aufträgen', goals: ['confidentiality', 'integrity'], owner: 'Vertriebsleitung', stage: 'approved',
+    description: 'Jemand gibt sich am Telefon als Kundin aus und lässt eine Lieferung umleiten.',
+    inPlace: 'Rückruf bei neuen Adressen.', rating: ['very-frequent', 'limited'], impactReason: 'Der Schaden bleibt bei einer Lieferung.',
+    treatment: 'mitigate', measures: 'Schulung des Vertriebs. Neue Lieferadressen bestätigt der Kunde schriftlich.', due: 30, residual: ['medium', 'limited'],
+  },
+  {
+    process: 'GP-06', threat: 'G 0.33', title: 'Ausfall von Schlüsselpersonen in der IT', goals: ['availability'], owner: 'Selin Aydin', stage: 'found',
+    description: 'Zwei Personen kennen die Server. Fallen beide aus, kann niemand eine Störung beheben.', inPlace: 'Ein Betriebshandbuch ist in Arbeit.',
   },
 ];

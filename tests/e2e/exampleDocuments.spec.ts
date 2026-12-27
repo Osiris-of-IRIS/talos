@@ -32,10 +32,10 @@ test('example environment: dashboard, open references, import from the BSI libra
   await page.goto('/#/assets');
   await useEnglishUi(page);
   await page.getByTestId('assets-load-example').click();
-  await expect(page.getByTestId('toast').filter({ hasText: '21 example documents added' })).toBeVisible();
+  await expect(page.getByTestId('toast').filter({ hasText: '22 example documents added' })).toBeVisible();
 
   // Offline: the findings are on the dashboard already.
-  await page.goto('/#/dashboard');
+  await page.goto('/#/dashboard?tab=assessments');
   await page.getByTestId('dashboard-assessment-by-ssp').getByRole('button').click();
   const row = page.getByTestId('dashboard-assessment').getByRole('row').filter({ hasText: STAFF });
   await expect(row).toContainText(/7\s*5\s*2\s*3/);
@@ -46,7 +46,7 @@ test('example environment: dashboard, open references, import from the BSI libra
   await page.getByTestId('missing-library-catalog-import').click();
   await expect(page.getByTestId('missing-library-catalogs')).toHaveCount(0);
 
-  await page.goto('/#/dashboard');
+  await page.goto('/#/dashboard?tab=implementation&view=threats');
   await page.getByTestId('dashboard-risk-by-ssp').getByRole('button').click();
   await expect(page.getByTestId('dashboard-risk-table').getByRole('row').filter({ hasText: STAFF })).toContainText(/0\s*0\s*2/);
 

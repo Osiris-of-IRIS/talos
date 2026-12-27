@@ -2,7 +2,8 @@
 // says MUSS cannot be accepted; the risk of a SOLLTE goes to the management. Decision IDs: ADR-0101, ADR-0103, ADR-0100.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { acceptRisk, closeItem, whyNotAcceptable, MANAGEMENT, RISK_OWNER, type Decider } from '@/data/poamDecisions';
+import { acceptRisk, closeItem, whyNotAcceptable } from '@/data/poamDecisions';
+import { MANAGEMENT, RISK_OWNER, type Decider } from '@/models/signed';
 import type { PoamRow } from '@/data/poamRows';
 import type { ACCEPTED, REQUESTED } from '@/data/poamState';
 import { CLOSED } from '@/data/poamState';

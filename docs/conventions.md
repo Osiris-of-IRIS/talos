@@ -73,6 +73,8 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
 - **Actions** `[ADR-0101]`: close an item or accept its risk only with `poamDecisions.ts`; ask `itemState`, never the status, whether it is open.
   What an audit changes comes from `actionChanges` (`src/data/poamUpkeep.ts`).
 - **Risks of unmet controls** `[ADR-0103]`: ask `riskCases` (`src/data/riskApproval.ts`) where one stands; classify, analyse and approve only through that module.
+- **Risk register** `[ADR-0114]`: risks of processes and assets change only through `src/data/riskRegister.ts`; what an analysis says is read and written in `riskAnalysis.ts`, all risks in one list are `riskRows`. The scales of the institution: `methodOf`, found with `riskHome`;
+  name a grade with `useGradeTexts`, never with the text key alone. Approvals of a whole content: `src/models/managementApproval.ts`.
 - **Results of an assessment** are written only through `withResultRow`; it keeps what a document from elsewhere says beside the row `[ADR-0058 §2a]`. `not-assessed` with `notChecked` says why it could not be checked `[ADR-0104]`.
 - **What an SSP has to meet** (required, additional, missing, status) only through `sspRequirements` (`src/data/sspRequirements.ts`)
   `[ADR-0098]`. A new figure asks it; it never counts the requirements of the SSP by itself.
@@ -127,8 +129,8 @@ Engineering conventions for TALOS. Decision IDs referenced inline.
 - **A list of OSCAL documents** is an `<ArtifactListPage>` (`src/features/shared/artifactList/`); the page passes only what is special
   to its type. A share is a `<ProgressBar>`, rounded with `percentOf` `[ADR-0077]`.
 - **Table with many columns:** `<StackableTable>`, which fits a phone; `compact` for few short ones, `compact="named"` if the first cell names the row. **SSP of an assessment document:** `src/data/assessedSsp.ts` `[ADR-0079]`.
-- **Charts and drawings:** `chartStyle.ts` (dashboard) for tooltips and axes of Recharts, `src/shared/ring/` for a share of controls,
-  `<PngExportMenu>` for "Save as PNG" `[ADR-0034, ADR-0076]`.
+- **Charts and drawings:** the dashboard is made of `src/features/dashboard/parts.tsx` (card, figure, bar, rows, switch) `[ADR-0115]`: explanations go into `info`, details into a `<Tip>` and into the table, never only into the tip. `src/shared/ring/` for a share of controls,
+  `<PngExportMenu>` for "Save as PNG" `[ADR-0034, ADR-0076]`. Figures about risks only from `riskOverview`.
 - **A list that can have hundreds of rows:** `skip-offscreen` (`src/shared/skipOffscreen.css`) inside the row `[ADR-0097]`; what shows on hover is built then (`useTooltip`) `[ADR-0016]`.
 - **Is this the same control?** Compare `controlIdKeys(control)` with `normalizeControlIdKey(id)`, never the ids as written `[ADR-0021]`.
 - **Link to the starchart:** `<StarchartLink>`. **Colour of a BSI practice:** `practiceFocus()` and `--color-practice-*` `[ADR-0080]`.

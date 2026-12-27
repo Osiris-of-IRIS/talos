@@ -58,18 +58,18 @@ describe('storeExampleDocuments', () => {
   });
 
   it('adds nothing twice and keeps edits on merge; replace resets the example only', async () => {
-    expect(await load('merge')).toEqual({ added: 21, kept: 0, reset: 0 });
+    expect(await load('merge')).toEqual({ added: 22, kept: 0, reset: 0 });
     const own = createBlankSsp();
     await sspRepo().create({ uuid: own.uuid, type: 'systemSecurityPlan', origin: 'user', artifact: own });
     const isms = (await sspRepo().getAll()).find((s) => s.artifact.metadata.title === 'ISMS')!;
     await sspRepo().update(isms.uuid, { ...isms.artifact, metadata: { ...isms.artifact.metadata, title: 'Mein ISMS' } });
     await sspRepo().delete((await sspRepo().getAll()).find((s) => s.artifact.metadata.title === 'Internes Netz')!.uuid);
 
-    expect(await load('merge', '2027-07-01')).toEqual({ added: 1, kept: 20, reset: 0 });
+    expect(await load('merge', '2027-07-01')).toEqual({ added: 1, kept: 21, reset: 0 });
     expect((await sspRepo().get(isms.uuid))!.artifact.metadata.title).toBe('Mein ISMS');
     expect(await sspRepo().count()).toBe(7);
 
-    expect(await load('replace')).toEqual({ added: 0, kept: 0, reset: 21 });
+    expect(await load('replace')).toEqual({ added: 0, kept: 0, reset: 22 });
     const reset = (await sspRepo().get(isms.uuid))!;
     expect(reset.artifact.metadata.title).toBe('ISMS');
     // Exports of the pristine document carry its own uuid again (ADR-0062).

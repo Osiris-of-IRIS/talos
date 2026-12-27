@@ -43,8 +43,8 @@ describe('buildEnvironmentZip', () => {
     await fill();
     const { bytes, counts } = await buildEnvironmentZip();
     const files = unzipSync(bytes);
-    expect(counts).toEqual({ documents: 21, library: 1, assets: 1 });
-    expect(Object.keys(files).filter((f) => f.startsWith('documents/'))).toHaveLength(21);
+    expect(counts).toEqual({ documents: 22, library: 1, assets: 1 });
+    expect(Object.keys(files).filter((f) => f.startsWith('documents/'))).toHaveLength(22);
     expect(Object.keys(files).some((f) => f.includes('componentDefinition'))).toBe(false);
     expect(JSON.parse(strFromU8(files['library-documents.json']!)).documents).toEqual([
       { ...POLICY, type: 'component-definition' },
@@ -56,7 +56,7 @@ describe('buildEnvironmentZip', () => {
     const repo = ArtifactRepository.forType('componentDefinition');
     const [record] = await repo.getAll();
     await repo.update(record!.uuid, record!.artifact);
-    expect((await buildEnvironmentZip()).counts).toMatchObject({ documents: 22, library: 0 });
+    expect((await buildEnvironmentZip()).counts).toMatchObject({ documents: 23, library: 0 });
   });
 });
 
@@ -67,7 +67,7 @@ describe('loading it', () => {
     freshDatabase();
     const environment = readEnvironmentZip(bytes);
     expect(environment.library).toEqual([expect.objectContaining(POLICY)]);
-    expect(await storeEnvironment(environment)).toEqual({ added: 21, kept: 0, failed: [], assets: 1, groups: 11 });
+    expect(await storeEnvironment(environment)).toEqual({ added: 22, kept: 0, failed: [], assets: 1, groups: 11 });
 
     const ssps = await ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').getAll();
     const profiles = await ArtifactRepository.forType('profile').getAll();
@@ -85,7 +85,7 @@ describe('loading it', () => {
     const [first] = await repo.getAll();
     await repo.update(first!.uuid, { ...first!.artifact, metadata: { ...first!.artifact.metadata, title: 'Edited' } });
     await (await getDb()).put('assets', asset('S1', 'Renamed'));
-    expect(await storeEnvironment(environment)).toEqual({ added: 0, kept: 21, failed: [], assets: 0, groups: 0 });
+    expect(await storeEnvironment(environment)).toEqual({ added: 0, kept: 22, failed: [], assets: 0, groups: 0 });
     expect((await repo.get(first!.uuid))!.artifact.metadata.title).toBe('Edited');
     expect((await (await getDb()).get('assets', 'S1'))!.name).toBe('Renamed');
   });

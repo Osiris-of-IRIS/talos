@@ -85,7 +85,7 @@ describe('nextSteps', () => {
   });
 
   it('an SSP that was never assessed: plan it. Others ask for nothing', () => {
-    expect(nextSteps(find('systemSecurityPlan', 'ISMS'), pool, TODAY)).toEqual([{ id: 'plan', to: '/assessment-plans/assistant' }]);
+    expect(nextSteps(find('systemSecurityPlan', 'Internes Netz'), pool, TODAY)).toEqual([{ id: 'plan', to: '/assessment-plans/assistant' }]);
     expect(steps(pool.find((r) => r.type === 'catalog')!)).toEqual([]);
   });
 

@@ -7,7 +7,7 @@ import type { Party } from '@/models/oscalBase';
 import { utcToday } from '@/models/day';
 import type { PlanOfActionAndMilestones, PoamItem, RemediationTask, RiskStatus } from '@/models/poam';
 import { changeResponsible, peopleOf, withoutUnusedParties } from '@/models/responsible';
-import { acceptanceOf, controlOfItem, itemState, overdueSince, poamItemKey, riskOf, setRiskStatus, withRisk, type Acceptance, type ItemState } from './poamState';
+import { acceptanceOf, controlOfItem, itemState, overdueSince, plannedRemediation, poamItemKey, riskNumberOf, riskOf, setRiskStatus, withRisk, type Acceptance, type ItemState } from './poamState';
 import { orderPoamEntries, type ControlFacts } from './poamOrder';
 
 
@@ -25,6 +25,8 @@ export interface PoamRow {
   state: ItemState;
   /** The last acceptance, also one that has ended. */
   acceptance?: Acceptance;
+  /** Of a risk of the register, which only changes there (ADR-0114 §7). */
+  riskNumber?: string;
   /** False for an item from elsewhere that names no control. */
   namesControl: boolean;
   /** `YYYY-MM-DD`, '' when none. */
@@ -85,6 +87,7 @@ export function poamRowsOf(
       status: (risk?.status as string) ?? 'open',
       state: itemState(risk, today),
       ...(acceptance ? { acceptance } : {}),
+      ...(riskNumberOf(item) ? { riskNumber: riskNumberOf(item) } : {}),
       namesControl: controlOfItem(item) !== undefined,
       due: risk?.deadline?.slice(0, 10) ?? '',
       ...ownerOf(poam, item),
@@ -125,17 +128,8 @@ export function withPoamRow(
   if (edit.due) risk.deadline = `${edit.due}T23:59:59Z`;
   else delete risk.deadline;
 
-  const response = (risk.remediations ??= [
-    {
-      uuid: globalThis.crypto.randomUUID(),
-      lifecycle: 'planned',
-      title: `Remediation: ${risk.title}`,
-      description: '',
-    },
-  ])[0]!;
-  const task = (response.tasks ??= [
-    { uuid: globalThis.crypto.randomUUID(), type: 'action', title: `Remediate: ${risk.title}` },
-  ])[0]!;
+  const response = (risk.remediations ??= [plannedRemediation(risk.title)])[0]!;
+  const task = (response.tasks ??= plannedRemediation(risk.title).tasks!)[0]!;
   // Somebody may have named more than this table shows: only a changed owner is written.
   const now = ownerOf(next, item);
   if (edit.owner.trim() === now.owner && (edit.ownerRole ?? '') === now.ownerRole) return next;

@@ -1,7 +1,7 @@
 /**
  * What belongs to a document (ADR-0113 §2): what it builds on, through all levels; what builds on it directly; and below an SSP its whole
  * assessment. References are found as everywhere (ADR-0067). And what its actions ask for next. Pure; the links of all documents are worked out
- * once per list of documents: O(references × documents of the types they may name). Decision IDs: ADR-0113, ADR-0067, ADR-0103.
+ * once per list of documents: O(references × documents of the types they may name). Decision IDs: ADR-0113, ADR-0067, ADR-0103, ADR-0114.
  */
 import type { Catalog } from '@/models/catalog';
 import type { Control } from '@/models/control';
@@ -13,6 +13,7 @@ import type { StoredArtifact } from './db';
 import { itemState, overdueSince, riskOf } from './poamState';
 import { candidateFromRecord, isCertainTier, resolveReference, type ReferenceCandidate } from './referenceResolution';
 import { riskCases } from './riskApproval';
+import { registerRisks, type RegisterStep } from './riskRegister';
 
 const ORDER: readonly OscalArtifactType[] = ['systemSecurityPlan', 'componentDefinition', 'profile', 'catalog', 'mappingCollection', 'assessmentPlan', 'assessmentResults', 'planOfActionAndMilestones'];
 const ASSESSMENT: ReadonlySet<OscalArtifactType> = new Set(['assessmentPlan', 'assessmentResults', 'planOfActionAndMilestones']);
@@ -75,7 +76,10 @@ export function relatedDocuments(record: StoredArtifact, pool: readonly StoredAr
   return [...found.values()].sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type));
 }
 
-export type DocumentStepId = 'overdue' | 'classify' | 'decide' | 'open' | 'results' | 'plan';
+/** A risk of the register somebody has to do something about, beside its measures. */
+const WAITING: ReadonlySet<RegisterStep> = new Set(['rate', 'submit', 'decide', 'review']);
+
+export type DocumentStepId = 'overdue' | 'classify' | 'decide' | 'register' | 'open' | 'results' | 'plan';
 export interface DocumentStep {
   id: DocumentStepId;
   to: string;
@@ -99,6 +103,7 @@ export function nextSteps(record: StoredArtifact, pool: readonly StoredArtifact[
       ...count('overdue', risks.filter((risk) => overdueSince(risk, today)).length, page),
       ...count('classify', cases.filter((c) => c.step === 'classify' || c.step === 'analyse').length, `${page}/risks`),
       ...count('decide', cases.filter((c) => c.step === 'decide').length, `${page}/risks`),
+      ...count('register', registerRisks(poam, today).filter((risk) => WAITING.has(risk.step)).length, '/risks'),
       ...count('open', risks.filter((risk) => itemState(risk, today) === 'open').length, page),
     ];
   });

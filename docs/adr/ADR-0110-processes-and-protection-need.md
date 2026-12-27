@@ -1,6 +1,6 @@
 # ADR-0110: Business Processes and Protection Need, Passed on to Assets
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0114 (approval of the need)
 - **Date:** 2026-12-26
 - **Deciders:** Product owner (plan of I3 step 2 with C2, Q1–Q8 "as recommended"), engineering (marked)
 - **Amends:** ADR-0004 (two stores), ADR-0026 §2 (columns of `assets.csv`), ADR-0081 §6 (environment file), ADR-0098 §2 (where the need of a system comes from)
@@ -33,7 +33,7 @@ Rejected: writing at once (in the example many PCs would become "high" through o
 ## Consequences
 
 **Positive:** the protection need has a source and a reason, and the risk register (I3 step 2) knows which processes need an analysis.
-**Negative:** percentages hardly move, since controls of level "erhöht" are optional but for three. The approval of the need by the management (2.10) comes with the risk register. A comma can not be part of the name of an information type (ADR-0056). A new upload of the asset list replaces the need per goal too, unless its columns have it.
+**Negative:** percentages hardly move, since controls of level "erhöht" are optional but for three. The management approves the need since v0.68.0 (ADR-0114 §2). A comma can not be part of the name of an information type (ADR-0056). A new upload of the asset list replaces the need per goal too, unless its columns have it.
 
 ## Tests
 TEST-NEED-01 (processes, CSV, proposals), TEST-NEED-02 (passing on), TEST-NEED-03 (SSPs, storage, runs), TEST-NEED-04 (pages), TEST-NEED-E2E-01.

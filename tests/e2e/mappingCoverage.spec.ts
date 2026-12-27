@@ -45,7 +45,8 @@ test('from the catalog to the coverage of ISO 27001', async ({ page }) => {
   const partial = (await page.getByTestId('coverage-count-partial').innerText()).split(' ')[0]!;
   expect(Number(partial)).toBeGreaterThan(0);
 
-  await page.goto('/#/dashboard');
+  await page.goto('/#/dashboard?tab=standards');
+  await page.getByTestId('dashboard-standards-by-level-toggle').click();
   const line = page.locator('[data-testid^="dashboard-standards-row-"]');
   await expect(line.locator('td').nth(1)).toHaveText('7');
   await expect(line.locator('td').nth(4)).toHaveText(partial);
@@ -56,30 +57,32 @@ test('from the catalog to the coverage of ISO 27001', async ({ page }) => {
   );
   for (const language of ['en', 'de'] as const) {
     if (language === 'de') await page.getByTestId('language-switcher').selectOption('de');
-    await page.goto('/#/dashboard');
-    await page.reload();
-    for (const name of ['control-by-ssp', 'risk-by-ssp', 'risk-by-threat', 'assessment-by-ssp']) await page.getByTestId(`dashboard-${name}-toggle`).click();
-    await expect(page.locator('.stackable')).toHaveCount(5);
-    // Fonts differ between systems: a wide one, which the CI has as well.
-    await page.addStyleTag({ content: '* { font-family: "DejaVu Sans", Verdana, sans-serif !important; }' });
-    for (const width of [360, 600, 700, 800, 1000, 1280]) {
-      await page.setViewportSize({ width, height: 780 });
-      const over = () =>
-        page.evaluate(() =>
-          Math.max(
-            document.documentElement.scrollWidth - innerWidth,
-            ...[...document.querySelectorAll('.stackable')].map((e) => e.scrollWidth - e.parentElement!.clientWidth),
-          ),
-        );
-      // Charts take a moment to follow the window.
-      await expect.poll(over, `${language} ${width}`).toBeLessThanOrEqual(0);
-      // The list of SSPs behind a number stays in the window, in every column.
-      for (const button of await page.getByTestId('threat-ssps-toggle').all()) {
-        await button.click();
-        const panel = (await page.getByTestId('threat-ssps').boundingBox())!;
-        expect(panel.x, `${language} ${width}`).toBeGreaterThanOrEqual(0);
-        expect(panel.x + panel.width, `${language} ${width}`).toBeLessThanOrEqual(width);
-        await page.keyboard.press('Escape');
+    for (const [address, name] of [['implementation', 'control-by-ssp'], ['implementation&view=threats', 'risk-by-ssp'], ['implementation&view=threats', 'risk-by-threat'], ['assessments', 'assessment-by-ssp'], ['standards', 'standards-by-level']] as const) {
+      await page.goto(`/#/dashboard?tab=${address}`);
+      await page.reload();
+      await page.getByTestId(`dashboard-${name}-toggle`).click();
+      await expect(page.locator('.stackable')).toHaveCount(1);
+      // Fonts differ between systems: a wide one, which the CI has as well.
+      await page.addStyleTag({ content: '* { font-family: "DejaVu Sans", Verdana, sans-serif !important; }' });
+      for (const width of [360, 600, 700, 800, 1000, 1280]) {
+        await page.setViewportSize({ width, height: 780 });
+        const over = () =>
+          page.evaluate(() =>
+            Math.max(
+              document.documentElement.scrollWidth - innerWidth,
+              ...[...document.querySelectorAll('.stackable')].map((e) => e.scrollWidth - e.parentElement!.clientWidth),
+            ),
+          );
+        // The page takes a moment to follow the window.
+        await expect.poll(over, `${language} ${width}`).toBeLessThanOrEqual(0);
+        // The list of SSPs behind a number stays in the window, in every column.
+        for (const button of await page.getByTestId('threat-ssps-toggle').all()) {
+          await button.click();
+          const panel = (await page.getByTestId('threat-ssps').boundingBox())!;
+          expect(panel.x, `${language} ${width}`).toBeGreaterThanOrEqual(0);
+          expect(panel.x + panel.width, `${language} ${width}`).toBeLessThanOrEqual(width);
+          await page.keyboard.press('Escape');
+        }
       }
     }
   }
