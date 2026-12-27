@@ -1,6 +1,6 @@
 # ADR-0113: A Panel Beside the Page
 
-- **Status:** Approved
+- **Status:** Approved — amended by ADR-0116 (a second view, "Ask")
 - **Date:** 2026-12-26
 - **Deciders:** Product owner (feedback of users, F3; drawn design, answers Q1–Q2 "as recommended"), engineering (marked)
 - **Amends:** ADR-0029 (app shell), ADR-0041 (setting `views.sidePanel`), ADR-0106 §3 (width)

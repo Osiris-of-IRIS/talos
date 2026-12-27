@@ -1,8 +1,9 @@
 /**
  * E2E: the real companion and a real page (ADR-0092): download it, connect, a tool reads what is shared and proposes, the user accepts,
- * and the document says where the change came from. Also Ollama, answered by the test.
+ * and the document says where the change came from. The chat with a model on this computer, straight and through the companion, and with a provider;
+ * both are answered by the test (ADR-0116).
  * An AI client works through an assessment plan (ADR-0104).
- * Decision IDs: ADR-0001, ADR-0092, ADR-0104. Covers TEST-AUTO-E2E-01, TEST-AUDIT-E2E-01.
+ * Decision IDs: ADR-0001, ADR-0092, ADR-0104, ADR-0116. Covers TEST-AUTO-E2E-01, TEST-AUDIT-E2E-01, TEST-CHAT-E2E-01.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { spawn, type ChildProcess } from 'node:child_process';
@@ -40,9 +41,12 @@ test('a tool proposes through the companion', async ({ page, baseURL }) => {
 
     await page.getByTestId('automation-code').fill('wrong');
     await page.getByTestId('automation-connect').click();
+    await expect(page.getByTestId('chat-consent')).toContainText('Anthropic');
+    await page.getByTestId('consent-local').click();
     await expect(page.getByTestId('automation-problem')).toContainText('code is wrong');
     await page.getByTestId('automation-code').fill(/Code: (\S+)/.exec(said)![1]!);
     await page.getByTestId('automation-connect').click();
+    await page.getByTestId('consent-local').click();
     await expect(page.getByTestId('companion-connected')).toHaveAttribute('data-done', 'true');
     await expect(page.getByTestId('companion-current')).toHaveAttribute('data-done', 'true');
 
@@ -51,6 +55,9 @@ test('a tool proposes through the companion', async ({ page, baseURL }) => {
       const headers = { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'X-TALOS-Client': 'e2e tool' };
       return (await fetch(`http://127.0.0.1:${port}/operations/${operation}`, { method: 'POST', headers, body: JSON.stringify(args) })).json();
     };
+    expect(await tool('search', { text: '' })).toEqual({ error: expect.stringContaining('has not allowed programs') });
+    await page.getByTestId('automation-allow-programs').click();
+    await page.getByTestId('consent-yes').click();
     expect(await tool('search', { text: '' })).toEqual({ result: [] });
     await page.getByTestId('tab-sharing').click();
     await page.getByLabel('Domänen-Controller', { exact: true }).check();
@@ -99,6 +106,7 @@ test('an AI client audits a system by its plan', async ({ page, baseURL }) => {
     await page.goto('/#/settings?tab=automation&section=connect');
     await page.getByTestId('automation-code').fill(/Code: (\S+)/.exec(said)![1]!);
     await page.getByTestId('automation-connect').click();
+    await page.getByTestId('consent-yes').click();
     await expect(page.getByTestId('companion-connected')).toHaveAttribute('data-done', 'true');
     await page.getByTestId('tab-sharing').click();
     await page.getByLabel('Domänen-Controller', { exact: true }).check();
@@ -156,32 +164,124 @@ test('an AI client audits a system by its plan', async ({ page, baseURL }) => {
   }
 });
 
-test('a question to a model on this computer', async ({ page }) => {
+/** Like Ollama: looks for the wiki, then says what it found. */
+function ollamaAnswer(messages: { role: string; content: string }[]) {
+  const last = messages.at(-1)!;
+  const message = last.role === 'tool' ? { role: 'assistant', content: `Found ${last.content}` } : { role: 'assistant', content: '', tool_calls: [{ function: { name: 'search', arguments: { text: 'wiki' } } }] };
+  return `${JSON.stringify({ message, done: true, prompt_eval_count: 5, eval_count: 5 })}\n`;
+}
+const shareAll = async (page: Page) => {
+  await page.goto('/#/settings?tab=automation&section=sharing');
+  await page.getByTestId('sharing-all').check();
+  await page.getByTestId('tab-connect').click();
+};
+async function askInPanel(page: Page) {
+  await page.getByTestId('chat-ready').getByRole('link').click(); // opens the panel, too
+  await page.getByTestId('automation-question').fill('Is there a wiki?');
+  await page.getByTestId('automation-question').press('Enter');
+}
+
+test('a question to a model on this computer, straight from the page', async ({ page }) => {
   await openExample(page);
   await useEnglishUi(page);
   await page.route('http://localhost:11434/**', async (route) => {
     const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
     if (route.request().url().endsWith('/api/tags')) return route.fulfill({ headers, json: { models: [{ name: 'small:1b' }] } });
-    const { messages } = route.request().postDataJSON() as { messages: { role: string; content: string }[] };
-    const last = messages.at(-1)!;
-    const message = last.role === 'tool' ? { role: 'assistant', content: `Found ${last.content}` } : { role: 'assistant', content: '', tool_calls: [{ function: { name: 'search', arguments: { text: 'wiki' } } }] };
-    return route.fulfill({ headers, json: { message } });
+    return route.fulfill({ headers, body: ollamaAnswer((route.request().postDataJSON() as { messages: { role: string; content: string }[] }).messages) });
   });
   for (const port of [9931, 8000]) await page.route(`http://localhost:${port}/**`, (route) => route.abort());
   // A real one: Playwright adds the permission to what it answers itself.
   const lmStudio = createServer((_req, res) => res.end('{"data":[{"id":"hidden"}]}'));
   await new Promise<void>((ready) => lmStudio.listen(1234, '127.0.0.1', ready));
-  await page.goto('/#/settings?tab=automation&section=sharing');
-  await page.getByTestId('sharing-all').check();
-  await page.getByTestId('tab-connect').click();
+  await shareAll(page);
   await page.getByTestId('local-find').click();
   // LM Studio runs, but forbids web pages; the others are not there.
   await expect(page.getByTestId('local-obstacle')).toHaveAttribute('data-server', 'lmstudio');
-  await expect(page.getByTestId('local-model').locator('option')).toHaveText(['small:1b']);
   lmStudio.closeAllConnections();
   lmStudio.close();
-  await page.getByTestId('automation-question').fill('Is there a wiki?');
-  await page.getByTestId('automation-ask').click();
+  await askInPanel(page);
   await expect(page.getByTestId('automation-talk')).toContainText('Internes Wiki');
+  await expect(page.getByTestId('chat-where')).toContainText('stays on this computer');
+  // It stays on the way to a document, and nothing is wider than the panel.
+  await page.keyboard.press('Escape');
+  await page.getByRole('link', { name: 'Assets', exact: true }).first().click();
+  await page.getByTestId('side-panel-toggle').click();
+  await expect(page.getByTestId('automation-talk')).toContainText('Internes Wiki');
+  expect(await page.getByTestId('side-panel').evaluate((p) => p.scrollWidth - p.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test('a question to a model on this computer through the companion, which needs no permission for web pages', async ({ page, baseURL }) => {
+  await openExample(page);
+  await useEnglishUi(page);
+  // As Ollama without OLLAMA_ORIGINS: it answers programs, and no web page.
+  const ollama = createServer((req, res) => {
+    if (req.headers.origin) return res.writeHead(403).end();
+    if (req.url === '/api/tags') return res.end('{"models":[{"name":"small:1b"}]}');
+    let body = '';
+    req.on('data', (d) => (body += d)).on('end', () => res.end(ollamaAnswer((JSON.parse(body) as { messages: { role: string; content: string }[] }).messages)));
+  });
+  await new Promise<void>((ready) => ollama.listen(0, '127.0.0.1', ready));
+  const home = mkdtempSync(join(tmpdir(), 'talos-e2e-'));
+  const file = join(home, 'talos-companion.mjs');
+  writeFileSync(file, await (await page.request.get('talos-companion.mjs')).body());
+  const port = String((ollama.address() as { port: number }).port);
+  // The other servers at a port where nobody is.
+  const companion = spawn(process.execPath, [file, 'serve', '--origin', new URL(baseURL!).origin, '--ollama', port, '--lmstudio', '9', '--llamacpp', '9', '--vllm', '9'], { env: { ...process.env, TALOS_COMPANION_HOME: home } });
+  try {
+    let said = '';
+    companion.stdout.on('data', (d) => (said += d));
+    await expect.poll(() => said).toMatch(/Code: \S+/);
+    await shareAll(page);
+    await page.getByTestId('automation-code').fill(/Code: (\S+)/.exec(said)![1]!);
+    await page.getByTestId('automation-connect').click();
+    await page.getByTestId('consent-local').click();
+    // Found without a click.
+    await expect(page.getByTestId('chat-ready')).toContainText('1 model');
+    await askInPanel(page);
+    await expect(page.getByTestId('automation-talk')).toContainText('Internes Wiki');
+  } finally {
+    companion.kill();
+    rmSync(home, { recursive: true });
+    ollama.closeAllConnections();
+    ollama.close();
+  }
+  await expect(page.getByTestId('chat-none')).toBeVisible();
+  await expect(page.getByTestId('automation-talk')).toContainText('Internes Wiki');
+});
+
+test('a question to a provider: confirmed once, with the key only in memory', async ({ page }) => {
+  await openExample(page);
+  await useEnglishUi(page);
+  const asked: string[] = [];
+  await page.route('https://api.anthropic.com/**', async (route) => {
+    const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
+    const request = route.request();
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    asked.push(request.headers()['x-api-key'] ?? '');
+    if (request.url().includes('/v1/models')) return route.fulfill({ headers, json: { data: [{ id: 'claude-opus-5-6', display_name: 'Claude Opus 5.6' }] } });
+    const last = (request.postDataJSON() as { messages: { content: unknown }[] }).messages.at(-1)!.content;
+    const block = Array.isArray(last) ? { type: 'text', text: `Found ${JSON.stringify(last)}` } : { type: 'tool_use', id: 'c1', name: 'search', input: {} };
+    const events = [
+      { type: 'message_start', message: { usage: { input_tokens: 5 } } },
+      { type: 'content_block_start', index: 0, content_block: block },
+      ...(Array.isArray(last) ? [] : [{ type: 'content_block_delta', index: 0, delta: { type: 'input_json_delta', partial_json: '{"text":"wiki"}' } }]),
+      { type: 'message_delta', delta: { stop_reason: Array.isArray(last) ? 'end_turn' : 'tool_use' }, usage: { output_tokens: 5 } },
+      { type: 'message_stop' },
+    ];
+    return route.fulfill({ headers, contentType: 'text/event-stream', body: events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join('') });
+  });
+  await shareAll(page);
+  await page.getByTestId('chat-key').fill('sk-e2e');
+  await page.getByTestId('chat-provider-connect').click();
+  await expect(page.getByTestId('chat-consent')).toContainText('everything in your workspace');
+  expect(asked).toEqual([]);
+  await page.getByTestId('consent-yes').click();
+  await askInPanel(page);
+  await expect(page.getByTestId('automation-talk')).toContainText('Internes Wiki');
+  expect(new Set(asked)).toEqual(new Set(['sk-e2e']));
+  await page.reload();
+  await page.getByTestId('side-panel-toggle').click();
+  await page.getByTestId('panel-chat').click();
+  await expect(page.getByTestId('chat-none')).toBeVisible();
 });

@@ -21,11 +21,11 @@ export function PanelToggle() {
 
 export function SidePanel() {
   const { t } = useI18n();
-  const { page, open, over, setOpen, closeOver } = usePanel();
+  const { page, open, over, setOpen, closeOver, leavePage } = usePanel();
   const { pathname } = useLocation();
 
   // On the way to a page.
-  useEffect(() => closeOver, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps -- closes what lies over the page one leaves
+  useEffect(() => leavePage, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps -- closes what lies over the page one leaves
 
   const close = () => {
     setOpen(false);
@@ -34,7 +34,8 @@ export function SidePanel() {
   useEffect(() => {
     if (!over) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      // A dialog above it closes first.
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('.modal-overlay')) return;
       closeOver();
       document.getElementById(TOGGLE)?.focus();
     };

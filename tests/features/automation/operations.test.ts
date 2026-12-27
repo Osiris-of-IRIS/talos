@@ -53,6 +53,59 @@ it('reads the controls of an SSP by uuid or asset, filtered by status', async ()
   expect(byAsset.controls.every((c) => c.status === 'planned')).toBe(true);
 });
 
+it('reads the controls of an SSP in parts, 20 at once', async () => {
+  const { uuid } = await server();
+  type Part = { total: number; more: boolean; controls: { id: string }[] };
+  const first: Part = await run('get_ssp_controls', { ssp: uuid, limit: 10 });
+  const rest: Part = await run('get_ssp_controls', { ssp: uuid, offset: 10 });
+  expect([first.more, rest.more, first.total]).toEqual([true, false, 18]);
+  expect(new Set([...first.controls, ...rest.controls].map((c) => c.id)).size).toBe(18);
+});
+
+describe('results and actions (ADR-0116 §5)', () => {
+  type Results = { results: { uuid: string }; total: number; more: boolean; controls: { state: string; evidence: string; label: string }[] };
+  type Poam = { poam: { uuid: string }; total: number; items: { title: string; state: string; overdue: boolean; role: string }[]; registerRisksLeftOut: number };
+
+  it('the last results of an asset, filtered by state', async () => {
+    const all: Results = await run('get_assessment_results', { results: 'S001' });
+    expect(all.controls.length).toBeGreaterThan(0);
+    const failed: Results = await run('get_assessment_results', { results: all.results.uuid, state: 'not-satisfied' });
+    expect(failed.total).toBeGreaterThan(0);
+    expect(failed.total).toBeLessThan(all.total);
+    expect(failed.controls.every((c) => c.state === 'not-satisfied' && c.evidence !== '')).toBe(true);
+  });
+
+  it('the actions of an asset: overdue ones marked, roles but no people', async () => {
+    const poam: Poam = await run('get_poam', { poam: 'S001' });
+    expect(poam.items.length).toBeGreaterThan(0);
+    expect(poam.items.filter((i) => i.overdue)).toHaveLength(1);
+    const stored = (await ArtifactRepository.forType<PlanOfActionAndMilestones>('planOfActionAndMilestones').get(poam.poam.uuid))!.artifact;
+    const people = (stored.metadata.parties ?? []).filter((p) => p.type === 'person').map((p) => p.name!);
+    expect(people.length).toBeGreaterThan(0);
+    for (const name of people) expect(JSON.stringify(poam)).not.toContain(name);
+    expect(((await run('get_poam', { poam: 'S001', state: 'closed' })) as Poam).items.every((i) => i.state === 'closed')).toBe(true);
+  });
+
+  it('risks of the register tell about processes: only their number is said', async () => {
+    const repo = ArtifactRepository.forType<PlanOfActionAndMilestones>('planOfActionAndMilestones');
+    const { poam, total }: Poam = await run('get_poam', { poam: 'S001' });
+    const next = structuredClone((await repo.get(poam.uuid))!.artifact);
+    next.poamItems.push({ uuid: crypto.randomUUID(), title: 'Payroll stops', description: 'x', props: [{ name: 'risk-number', ns: 'https://osiris-of-iris.github.io/talos/ns', value: 'R-1' }] });
+    await repo.update(poam.uuid, next);
+    const after: Poam = await run('get_poam', { poam: poam.uuid });
+    expect([after.total, after.registerRisksLeftOut]).toEqual([total, 1]);
+    expect(JSON.stringify(after)).not.toContain('Payroll');
+  });
+
+  it('not what was not shared, and no word that it exists', async () => {
+    const { results }: Results = await run('get_assessment_results', { results: 'S001' });
+    const { poam }: Poam = await run('get_poam', { poam: 'S001' });
+    sharing = { all: false, ssps: [] };
+    await expect(run('get_assessment_results', { results: results.uuid })).rejects.toThrow(/^No assessment results/);
+    await expect(run('get_poam', { poam: poam.uuid })).rejects.toThrow(/^No POA&M/);
+  });
+});
+
 describe('a proposed implementation', () => {
   const planned = async () => ((await run('get_ssp_controls', { ssp: 'S001', status: 'planned' })) as { controls: { id: string }[] }).controls[0]!.id;
   it('changes nothing until it is accepted, and then only what it says', async () => {

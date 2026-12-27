@@ -10,6 +10,7 @@ release, or nobody is told.
 ## A change of the companion
 Raise `version` in `tools/companion/release.json` and write the new checksum there; the failing test shows it. Users of the older one are
 then told to update (ADR-0092 §16). Try the commands it shows with the real Claude Code: no test runs them.
+The chat with a real model or provider is not tested either (ADR-0116): ask one question of each before a release that changes `src/features/automation/chat/`.
 
 ## Build & deploy
 - **Dedicated `talos` GitHub repo**, GitHub Pages, Vite `base: '/talos/'`.

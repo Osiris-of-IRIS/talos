@@ -13,14 +13,15 @@
   {
     "name": "get_ssp_controls",
     "write": false,
-    "description": "The controls of a system security plan (SSP) with label, title, what is required, current implementation status, and how it is described. Use it to compare a system with what its SSP says. Filter by status to keep it short.",
+    "description": "The controls of a system security plan (SSP) with label, title, what is required, current implementation status, and how it is described. Use it to compare a system with what its SSP says. Filter by status to keep it short. `more`: call again with a higher offset.",
     "inputSchema": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "ssp": { "type": "string", "maxLength": 100, "description": "Uuid of the SSP, or the asset id it describes." },
         "status": { "type": "string", "enum": ["unspecified", "planned", "alternative", "partial", "implemented", "not-applicable"] },
-        "limit": { "type": "integer", "minimum": 1, "maximum": 200 }
+        "offset": { "type": "integer", "minimum": 0, "maximum": 10000, "description": "Leave out so many." },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 200, "description": "20 if you do not say." }
       },
       "required": ["ssp"]
     }
@@ -39,6 +40,38 @@
         "limit": { "type": "integer", "minimum": 1, "maximum": 100, "description": "20 if you do not say." }
       },
       "required": ["plan"]
+    }
+  },
+  {
+    "name": "get_assessment_results",
+    "write": false,
+    "description": "The results of an assessment: per control whether it is satisfied, the evidence, the date and the methods. `more`: call again with a higher offset.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "results": { "type": "string", "maxLength": 100, "description": "Uuid of the assessment results, or the asset id: then the last ones of its SSP." },
+        "state": { "type": "string", "enum": ["satisfied", "not-satisfied", "not-checked", "not-assessed"] },
+        "offset": { "type": "integer", "minimum": 0, "maximum": 10000, "description": "Leave out so many." },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 200, "description": "20 if you do not say." }
+      },
+      "required": ["results"]
+    }
+  },
+  {
+    "name": "get_poam",
+    "write": false,
+    "description": "The actions of a plan of action and milestones (POA&M): control, what was found, state, due date, whether it is overdue, the responsible role. People are not named, and risks of the risk register are left out; `registerRisksLeftOut` says how many. `more`: call again with a higher offset.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "poam": { "type": "string", "maxLength": 100, "description": "Uuid of the POA&M, or the asset id whose SSP it is for." },
+        "state": { "type": "string", "enum": ["open", "accepted", "closed"] },
+        "offset": { "type": "integer", "minimum": 0, "maximum": 10000, "description": "Leave out so many." },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 200, "description": "20 if you do not say." }
+      },
+      "required": ["poam"]
     }
   },
   {

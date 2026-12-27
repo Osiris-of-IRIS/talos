@@ -30,23 +30,13 @@ Two follow-ups are in it too: roles are kept for each source, and "Resolve…" i
 ### New ideas
 From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the PO's approval before it starts.
 
-**Order:** I3 step 1 (done, v0.59.0) → I4 (done, v0.60.0) → I6 (built, v0.61.0) → feedback of users (done, v0.62.0) → bugs (built, v0.62.1) → why a category does not apply (done, v0.63.0) → I2 (built, v0.64.0) → C2 (built, v0.65.0) → feedback of users, second round (built, v0.66.0 and v0.67.0) → I3 step 2 (built, v0.68.0) → I7 (built, v0.69.0) → I1 → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit.
+**Order:** I3 step 1 (done, v0.59.0) → I4 (done, v0.60.0) → I6 (built, v0.61.0) → feedback of users (done, v0.62.0) → bugs (built, v0.62.1) → why a category does not apply (done, v0.63.0) → I2 (built, v0.64.0) → C2 (built, v0.65.0) → feedback of users, second round (built, v0.66.0 and v0.67.0) → I3 step 2 (built, v0.68.0) → I7 (built, v0.69.0) → I1 (built, v0.72.0) → I5 (concept only). Then C3, C4, D1–D6; small follow-ups go along where they fit.
 
 **Decided** (PO, 2026-12-25): TALOS may hold API keys, only in memory and with a warning that shared documents go to the provider (I1; amends ADR-0092). The management is the role
 `authorizing-official`, shown as "Institutionsleitung" (I3). Each organization runs its own database; TALOS without a server stays as it is (I5).
 
-- [ ] **I1. AI chat in TALOS (L).** Chat beside the documents, with the sharing, operations and proposals of ADR-0092. Starts from the Ollama chat in the settings (`localModels.ts`):
-  one conversation, one adapter per provider. What works where (checked 2026-12-25):
-
-  | The user has | Way | State |
-  | --- | --- | --- |
-  | Ollama, LM Studio, llama.cpp, vLLM | Page → server on this computer | Works today, in the settings only (I6) |
-  | Key of Anthropic | Page → API; it answers browsers (CORS preflight seen) | Allowed by the PO, in memory only; one more address in the CSP |
-  | Key of OpenRouter | The same; sign-in by OAuth PKCE instead of pasting a key | The same; CORS not checked |
-  | Claude subscription | Chat in Claude Code, proposals in TALOS (companion) | Works today. Anthropic forbids other apps to offer its login or to use a plan for their users; whether the companion may start Claude Code for a chat has to be asked |
-  | ChatGPT subscription | Chat in Codex (companion) | Codex not tried yet. "Sign in with ChatGPT" is said to be open to local and open-source apps, hosted ones have to apply: check at OpenAI |
-
-  Only a program on the computer (companion with Claude Code or Codex) can check how a system is really set up; a chat in the page knows only the documents, and should say so.
+- [~] **I1. AI chat in TALOS (L).** **Built** (ADR-0116, v0.72.0, companion 1.3.0). TEST-CHAT-01 to 04, TEST-CHAT-E2E-01. In review by the PO. Tried with a real Ollama and Qwen3 1.7B through the companion.
+  - [ ] **Try it with a real key and on the PO's Mac with its Qwen (S).** No key was available, and the Mac could not be reached from the cloud session.
 - [~] **I2. Excel round trip for implementations (M–L).** **Built** (ADR-0109, v0.64.0). TEST-XLSX-01, TEST-EXCEL-01/02, TEST-EXCEL-E2E-01. In review by the PO.
   - [ ] **Try it in Excel (S).** Checked with LibreOffice only; no Excel was available here.
   - [ ] **Proposals outside the settings (S–M).** They are under "Automatisierung", which is hard to find for changes that come from people (ADR-0092 §13, ADR-0100, ADR-0109; accepted 2026-12-26, PO).

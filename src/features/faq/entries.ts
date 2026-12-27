@@ -64,6 +64,7 @@ export const FAQ: Category[] = [
   {
     id: 'automation',
     entries: [
+      { id: 'ai-chat', links: [{ to: '/settings?tab=automation&section=connect', label: 'auto_tab_connect' }] },
       { id: 'companion-safe', links: [{ to: '/settings?tab=automation&section=connect', label: 'auto_tab_connect' }] },
       { id: 'companion-why' },
       { id: 'ai-providers', links: [{ to: '/settings?tab=automation&section=sharing', label: 'auto_tab_sharing' }] },

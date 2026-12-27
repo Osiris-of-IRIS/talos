@@ -20,6 +20,7 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0116 # chat beside the documents
   - ADR-0115 # dashboard in tabs
   - ADR-0114 # risk register
   - ADR-0113 # panel beside the page
@@ -2050,8 +2051,8 @@ suites:
     adr_refs: [ADR-0001, ADR-0092, ADR-0060]
 
   - id: TEST-AUTO-03
-    title: "Automation: conversation with Ollama runs operations and ends"
-    file: tests/features/automation/localModels.test.ts
+    title: "Automation: a conversation runs operations and ends"
+    file: tests/features/automation/chat.test.ts
     type: unit
     runner: vitest
     status: implemented
@@ -2131,7 +2132,7 @@ suites:
     adr_refs: [ADR-0001, ADR-0104]
 
   - id: TEST-LOCAL-01
-    title: "Local models: servers found at once, one that forbids the page is told from none, OpenAI interface, addresses of the CSP"
+    title: "Local models: servers found at once, one that forbids the page is told from none, addresses of the CSP"
     file: tests/features/automation/localModels.test.ts
     type: unit
     runner: vitest
@@ -2140,16 +2141,61 @@ suites:
     adr_refs: [ADR-0001, ADR-0105, ADR-0092]
 
   - id: TEST-LOCAL-02
-    title: "Local models: choose and ask, what each server lacks, failures; the way to an audit with a local model"
-    file: tests/features/automation/localModelChat.test.tsx
+    title: "Local models: find them, what each server lacks; the way to an audit with a local model"
+    file: tests/features/automation/chatConnection.test.tsx
     type: component
     runner: vitest
     status: implemented
     feature: AUTO-001
     adr_refs: [ADR-0001, ADR-0105, ADR-0092]
 
+  - id: TEST-CHAT-01
+    title: "Chat: four interfaces, streams that break, refusals, errors, a conversation that only grows"
+    file: tests/features/automation/chat.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: AUTO-002
+    adr_refs: [ADR-0001, ADR-0116, ADR-0092]
+
+  - id: TEST-CHAT-02
+    title: "Chat: nothing leaves before the confirmation, the key is stored nowhere, models straight and through the companion"
+    file: tests/features/automation/chatStore.test.ts
+    type: integration
+    runner: vitest
+    status: implemented
+    feature: AUTO-002
+    adr_refs: [ADR-0001, ADR-0116, ADR-0092]
+
+  - id: TEST-CHAT-03
+    title: "Chat: connecting a provider and the companion, with the dialog before"
+    file: tests/features/automation/chatConnection.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: AUTO-002
+    adr_refs: [ADR-0001, ADR-0116, ADR-0092]
+
+  - id: TEST-CHAT-04
+    title: "Chat in the panel: open document, sharing it, answers, proposals, stop, where a question goes"
+    file: tests/features/automation/chatPanel.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: AUTO-002
+    adr_refs: [ADR-0001, ADR-0116, ADR-0092]
+
+  - id: TEST-CHAT-E2E-01
+    title: "E2E: ask a model on this computer, straight and through the companion, and a provider"
+    file: tests/e2e/automation.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: AUTO-002
+    adr_refs: [ADR-0001, ADR-0116, ADR-0092]
+
   - id: TEST-AUTO-E2E-01
-    title: "E2E: downloaded companion, connect, share, propose, accept, history; a question to Ollama"
+    title: "E2E: downloaded companion, connect, share, propose, accept, history"
     file: tests/e2e/automation.spec.ts
     type: e2e
     runner: playwright

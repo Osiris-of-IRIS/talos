@@ -16,6 +16,7 @@ import { useAssetsStore } from '@/features/assets/store';
 import { accept } from '@/features/automation/accept';
 import { runOperation } from '@/features/automation/operations';
 import { Proposals } from '@/features/automation/Proposals';
+import { confirmRecipient } from '@/features/automation/chat/store';
 import { refreshAutomation, useAutomation } from '@/features/automation/store';
 import type { AssessmentPlan } from '@/models/assessmentPlan';
 
@@ -69,6 +70,10 @@ describe('the way to an audit (TEST-AUDIT-03)', () => {
     await userEvent.click(screen.getByTestId('audit-open'));
     expect(screen.queryByTestId('audit-not-connected')).not.toBeInTheDocument();
     expect(screen.queryByTestId('audit-not-shared')).not.toBeInTheDocument();
+    // Connected for models on this computer only: the audit would be refused (ADR-0116 §4).
+    expect(within(screen.getByTestId('audit-no-programs')).getByRole('link')).toHaveAttribute('href', '/settings?tab=automation&section=connect');
+    act(() => confirmRecipient('programs'));
+    expect(screen.queryByTestId('audit-no-programs')).not.toBeInTheDocument();
   });
 
   it('says that a connected companion is too old for it', async () => {

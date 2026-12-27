@@ -9,8 +9,9 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { _resetDbForTests } from '@/data/db';
-import { getUserSettingsSnapshot, _resetUserSettingsForTests } from '@/data/userSettingsStore';
+import { getUserSettingsSnapshot, updateUserSettings, _resetUserSettingsForTests } from '@/data/userSettingsStore';
 import { panelPageOf } from '@/features/sidePanel/panelPage';
+import { openPanelOnNextPage } from '@/features/sidePanel/usePanel';
 import { PanelToggle, SidePanel } from '@/features/sidePanel/SidePanel';
 import { seed, storedPlan } from './assessmentFixtures';
 
@@ -102,6 +103,21 @@ describe('on a small screen', () => {
     act(() => go('/assets'));
     await waitFor(() => expect(panel()).toBeNull());
     expect(getUserSettingsSnapshot().settings.views.sidePanel).toBe(true);
+  });
+});
+
+describe('a link that promises the chat', () => {
+  it.each([[true], [false]])('opens the panel on the next page, on a large screen too if it was closed (large: %s)', async (large) => {
+    wide = large;
+    open('/settings');
+    await act(() => updateUserSettings((s) => ({ ...s, views: { ...s.views, sidePanel: false } })));
+    act(() => {
+      openPanelOnNextPage();
+      go('/ssps');
+    });
+    expect(await screen.findByTestId('side-panel')).toBeInTheDocument();
+    act(() => go('/assets'));
+    if (!large) await waitFor(() => expect(panel()).toBeNull());
   });
 });
 

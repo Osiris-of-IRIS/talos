@@ -1,16 +1,18 @@
 #!/usr/bin/env node
 /**
  * TALOS companion (ADR-0092). A web page cannot be called, so this small local program passes calls on to an open tab
- * of TALOS: from AI clients (MCP over stdio) and from assessment tools (HTTP). It stores no documents and never changes one; TALOS
- * does what is asked, and changes are proposals the user accepts there. No dependencies.
+ * of TALOS: from AI clients (MCP over stdio) and from assessment tools (HTTP). It also passes the chat in TALOS on to language models on this
+ * computer (ADR-0116). It stores no documents and never changes one; TALOS does what is asked, and changes are proposals the user accepts
+ * there. No dependencies.
  *
- *   node talos-companion.mjs serve      --origin and --port are for developing TALOS
+ *   node talos-companion.mjs serve      --origin and --port are for developing TALOS; --ollama, --lmstudio, --llamacpp
+ *                                       and --vllm name another port of these servers
  *   node talos-companion.mjs mcp        started by Claude Code or Codex; needs a running `serve`
  *
  * Two secrets. The *code* is typed into TALOS: tab and companion prove to each other that they know it, without sending it. The *key*
  * opens the side of the tools and lies in a file only the user can read. Threat model: docs/automation_threat_model.md. Decision IDs: ADR-0092.
  */
-import { createServer } from 'node:http';
+import { createServer, request } from 'node:http';
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -28,6 +30,16 @@ const PROTOCOL = 1;
 const HOME = process.env.TALOS_COMPANION_HOME ?? join(homedir(), '.talos');
 const FILE = join(HOME, 'companion.json');
 const MAX_BODY = 1024 * 1024;
+/** A conversation is sent as a whole each time. */
+const MAX_CHAT = 16 * 1024 * 1024;
+const FIND_WITHIN_MS = 3000;
+/** Programs for language models on this computer, at their usual ports. The tab names one of them, never an address. */
+const MODEL_SERVERS = [
+  { id: 'ollama', name: 'Ollama', port: 11434, list: '/api/tags', chat: '/api/chat' },
+  { id: 'lmstudio', name: 'LM Studio', port: 1234, list: '/v1/models', chat: '/v1/chat/completions' },
+  { id: 'llamacpp', name: 'llama.cpp', port: 9931, list: '/v1/models', chat: '/v1/chat/completions' },
+  { id: 'vllm', name: 'vLLM', port: 8000, list: '/v1/models', chat: '/v1/chat/completions' },
+];
 const ANSWER_WITHIN_MS = 30_000;
 const MAX_WRONG_KEYS = 10;
 const LOCKED_MS = 60_000;
@@ -92,20 +104,66 @@ function serve() {
     }
     throw new Refusal(401, 'Wrong or missing key.');
   };
-  const readJson = async (req) => {
+  const readText = async (req, max) => {
     if (!/^application\/json\b/.test(req.headers['content-type'] ?? '')) throw new Refusal(415, 'Send JSON.');
     const chunks = [];
     let size = 0;
     for await (const chunk of req) {
       size += chunk.length;
-      if (size <= MAX_BODY) chunks.push(chunk);
+      if (size <= max) chunks.push(chunk);
     }
-    if (size > MAX_BODY) throw new Refusal(413, 'More than 1 MB.');
+    if (size > max) throw new Refusal(413, `More than ${max / 1024 / 1024} MB.`);
+    return Buffer.concat(chunks).toString('utf8');
+  };
+  const readJson = async (req) => {
+    const text = await readText(req, MAX_BODY);
     try {
-      return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      return JSON.parse(text);
     } catch {
       throw new Refusal(400, 'Not JSON.');
     }
+  };
+  const addressOf = (s) => `http://127.0.0.1:${Number(option(s.id, s.port))}`;
+  /** Those that run. Without an Origin: they answer programs, but not every web page. */
+  const findModels = async () => {
+    const found = await Promise.all(
+      MODEL_SERVERS.map(async (s) => {
+        try {
+          const { models, data } = await (await fetch(addressOf(s) + s.list, { signal: AbortSignal.timeout(FIND_WITHIN_MS) })).json();
+          // Ollama also offers models that run at a provider.
+          if (s.id === 'ollama') return { id: s.id, models: models.map((m) => ({ name: m.name, cloud: Boolean(m.remote_host) || /[:-]cloud$/.test(m.name) })) };
+          return { id: s.id, models: data.map((m) => ({ name: m.id, cloud: false })) };
+        } catch {
+          return null;
+        }
+      }),
+    );
+    return found.filter(Boolean);
+  };
+  const passOnChat = async (server, req, res) => {
+    const body = await readText(req, MAX_CHAT);
+    const start = Date.now();
+    // Not `fetch`: it gives up after five minutes, and a large model on a slow computer may need longer for its first word.
+    await new Promise((resolve, reject) => {
+      const ask = request(addressOf(server) + server.chat, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } }, (answer) => {
+        const done = (outcome) => {
+          log('chat', { server: server.id, outcome, duration_ms: Date.now() - start });
+          resolve();
+        };
+        res.writeHead(answer.statusCode, { 'Content-Type': answer.headers['content-type'] ?? 'application/json', 'Cache-Control': 'no-store' });
+        answer.on('end', () => done(answer.statusCode));
+        // Broken off: the answer gets no proper end, so that the tab notices.
+        answer.on('error', () => {
+          done(res.closed ? 'stopped' : 'broken off');
+          res.destroy();
+        });
+        answer.pipe(res);
+      });
+      ask.on('error', () => (res.headersSent || res.destroyed ? resolve() : reject(new Refusal(502, `${server.name} does not answer.`))));
+      // The tab stopped listening: the model can stop, too.
+      res.on('close', () => ask.destroy());
+      ask.end(body);
+    });
   };
   const askTab = (operation, args, client) =>
     new Promise((resolve, reject) => {
@@ -174,6 +232,12 @@ function serve() {
       if (error !== undefined) w.reject(new Refusal(422, String(error)));
       else w.resolve(result);
       return res.writeHead(204).end();
+    }
+    const model = req.method === 'POST' && MODEL_SERVERS.find((s) => path === `/tab/chat/${s.id}`);
+    if (model || (req.method === 'GET' && path === '/tab/models')) {
+      if (!tabToken || !same(token, tabToken)) throw new Refusal(401, 'Not the connected tab.');
+      if (model) return passOnChat(model, req, res);
+      return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ servers: await findModels() }));
     }
     throw new Refusal(404, 'Not found.');
   }

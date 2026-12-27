@@ -506,7 +506,7 @@
   title: "Automation: AI clients and assessment tools"
   user_story: "As a user, I want my AI client or scanner to look things up in TALOS and to propose changes, so that I only have to decide."
   acceptance_criteria:
-    - "Claude Code, Codex and tools connect through a companion the app offers; Ollama directly. No API key is stored."
+    - "Claude Code, Codex and tools connect through a companion the app offers. No API key is stored."
     - "Programs read nothing until the user shares SSPs, or everything; each SSP comes with what belongs to it."
     - "No program changes or deletes a document; it proposes. Changes of an SSP are accepted one by one, results of a tool also all at once."
     - "A proposal is not applied when the document has changed since. Proposals survive a reload."
@@ -519,8 +519,21 @@
     - "Beside a proposal stand what the control requires and, for a new plan or POA&M, a preview of what accepting would store (ADR-0092 §17)."
     - "Opens Connect until a companion was connected, unless a proposal waits (ADR-0106 §7)."
   status: "Implemented"
-  linked_adr_ids: ["ADR-0092", "ADR-0104", "ADR-0105", "ADR-0106"]
+  linked_adr_ids: ["ADR-0092", "ADR-0104", "ADR-0105", "ADR-0106", "ADR-0116"]
   linked_test_ids: ["TEST-AUTO-01", "TEST-AUTO-02", "TEST-AUTO-03", "TEST-AUTO-04", "TEST-AUTO-05", "TEST-AUTO-06", "TEST-AUTO-E2E-01", "TEST-LOCAL-01", "TEST-LOCAL-02", "TEST-AUDIT-01", "TEST-AUDIT-02", "TEST-AUDIT-03", "TEST-AUDIT-E2E-01", "TEST-AUTO-07"]
+
+- id: AUTO-002
+  title: "Ask a model beside the documents"
+  user_story: "As a user, I want to ask an AI model about the document I am looking at, so that I need not search and type."
+  acceptance_criteria:
+    - "The panel beside documents and lists has a chat; it stays on the way from page to page, and answers appear as they are written (ADR-0116 §1, §2)."
+    - "Models on this computer are asked straight or through the companion, which needs no setting for web pages (§3)."
+    - "Anthropic, OpenRouter and OpenAI with a key of the user, kept in memory only (§6)."
+    - "Before anything goes to a provider, through the chat or through programs of the companion, the user confirms once who gets what (§4)."
+    - "The model reads only what is shared, also results and actions, without the fields that name people; it can only propose (§5)."
+  status: "Implemented"
+  linked_adr_ids: ["ADR-0116", "ADR-0092", "ADR-0105", "ADR-0113"]
+  linked_test_ids: ["TEST-CHAT-01", "TEST-CHAT-02", "TEST-CHAT-03", "TEST-CHAT-04", "TEST-CHAT-E2E-01"]
 
 - id: PLAT-016
   title: "Frequently asked questions"

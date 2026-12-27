@@ -4,6 +4,8 @@
  */
 import { createHmac } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
+import type { CompanionLink } from '@/features/automation/chat/providers';
+import { SERVERS } from '@/features/automation/localModels';
 import { serveCompanion } from '@/features/automation/companion';
 
 const CODE = 'aaaaa-bbbbb-ccccc-ddddd';
@@ -36,7 +38,7 @@ describe('serveCompanion', () => {
     const { got, fetcher } = program(honest, [{ connected: true, version: '1.2.0' }, { id: '1', operation: 'search', args: { text: '' }, client: 'claude-code 2.1' }, { beat: true }]);
     const { run, done } = serve(fetcher);
     await done;
-    expect(onConnected).toHaveBeenCalledWith('1.2.0');
+    expect(onConnected).toHaveBeenCalledWith('1.2.0', expect.anything());
     await vi.waitFor(() => expect(got.at(-1)!.path).toBe('/tab/responses'));
     expect(run).toHaveBeenCalledWith('search', { text: '' }, 'claude-code 2.1');
     expect(JSON.parse(got.at(-1)!.init.body as string)).toEqual({ id: '1', result: 'secret' });
@@ -45,7 +47,7 @@ describe('serveCompanion', () => {
   it('takes one that does not say its version for the oldest', async () => {
     onConnected.mockClear();
     await serve(program(honest, [{ connected: true }]).fetcher).done;
-    expect(onConnected).toHaveBeenCalledWith('0.0.0');
+    expect(onConnected).toHaveBeenCalledWith('0.0.0', expect.anything());
   });
   it.each([
     ['one that does not know it', () => 'nope'],
@@ -57,6 +59,21 @@ describe('serveCompanion', () => {
     await expect(done).rejects.toMatchObject({ reason: 'code' });
     expect(run).not.toHaveBeenCalled();
     expect(got.map((g) => g.path)).toEqual(['/tab/hello']);
+  });
+  it('reaches models on this computer through it, with its own proof and without a key (ADR-0116 §3)', async () => {
+    const { got, fetcher } = program(honest, [{ connected: true, version: '1.3.0' }]);
+    onConnected.mockClear();
+    await serve(fetcher).done;
+    const link = onConnected.mock.calls[0]![1] as CompanionLink;
+    await link.chat(SERVERS[0]!)({ model: 'm' }, new AbortController().signal);
+    const { path, init } = got.at(-1)!;
+    expect([path, init.method, init.body]).toEqual(['/tab/chat/ollama', 'POST', '{"model":"m"}']);
+    expect((init.headers as Record<string, string>).Authorization).toBe(`Bearer ${sign(CODE, `tab:4747:${(JSON.parse(got[0]!.init.body as string) as { nonce: string }).nonce}:c1`)}`);
+    // An older one does not know the way: the page then asks itself.
+    const old = (async (url: string, i: RequestInit) => (url.endsWith('/tab/models') ? Response.json({ error: 'Not found.' }, { status: 404 }) : fetcher(url, i))) as unknown as typeof fetch;
+    onConnected.mockClear();
+    await serve(old).done;
+    await expect((onConnected.mock.calls[0]![1] as CompanionLink).models()).rejects.toThrow('404');
   });
   it('tells apart: nobody there, another tab, another version', async () => {
     await expect(serve((async () => { throw new TypeError('Failed to fetch'); }) as unknown as typeof fetch).done).rejects.toMatchObject({ reason: 'unreachable' });

@@ -53,3 +53,23 @@ export async function visibleWorkspace(sharing: Sharing) {
     others: others.flat().filter(published) as StoredArtifact<Titled>[],
   };
 }
+
+/** The document of a page: whether the model may read it, and else the SSP to share for it. null: it does not exist. */
+export async function documentInSight(type: OscalArtifactType, uuid: string, sharing: Sharing): Promise<{ title: string; readable: boolean; ssp?: string } | null> {
+  const record = await ArtifactRepository.forType<Titled>(type).get(uuid);
+  if (!record) return null;
+  const { ssps, plans, results, poams } = await visibleWorkspace({ all: true, ssps: [] });
+  const its =
+    type === 'systemSecurityPlan'
+      ? ssps.find((r) => r.uuid === uuid)
+      : type === 'assessmentPlan'
+        ? resolvePlanSsp(plans.find((r) => r.uuid === uuid)!.artifact, ssps)
+        : type === 'assessmentResults'
+          ? sspOfResults(results.find((r) => r.uuid === uuid)!.artifact, plans, ssps)
+          : type === 'planOfActionAndMilestones'
+            ? sspOfPoam(poams.find((r) => r.uuid === uuid)!.artifact, ssps) || undefined
+            : undefined;
+  const seen = await visibleWorkspace(sharing);
+  const readable = [seen.ssps, seen.plans, seen.results, seen.poams, seen.profiles, seen.others].some((list) => list.some((r) => r.uuid === uuid));
+  return { title: record.artifact.metadata.title, readable, ...(its ? { ssp: its.uuid } : {}) };
+}

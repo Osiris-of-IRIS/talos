@@ -120,6 +120,7 @@ the order decisions were made.
 | [ADR-0113](adr/ADR-0113-panel-beside-the-page.md) | A Panel Beside the Page | Approved — amends ADR-0029, ADR-0041, ADR-0106 | ADR-0113 |
 | [ADR-0114](adr/ADR-0114-risk-register.md) | A Risk Register, with the Method of the Institution | Approved — amends ADR-0090, ADR-0101, ADR-0103, ADR-0110 | ADR-0114 |
 | [ADR-0115](adr/ADR-0115-dashboard-in-tabs.md) | The Management Dashboard in Tabs, with the Risks | Approved — amends ADR-0034, ADR-0035, ADR-0060, ADR-0063, ADR-0073, ADR-0076, ADR-0114 | ADR-0115 |
+| [ADR-0116](adr/ADR-0116-chat-beside-the-documents.md) | Asking a Model Beside the Documents | Approved — amends ADR-0092, ADR-0105, ADR-0113 | ADR-0116 |
 
 ## Notes
 

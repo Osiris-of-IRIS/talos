@@ -18,12 +18,13 @@ hand-offs** (library fetch, external viewer).
 - **Notifications (ADR-0090):** opt-in; they name no weakness, as others may see the screen.
 - **Programs on this computer (ADR-0092):** read only what the user shares and can only propose; threats in
   `docs/automation_threat_model.md`. Five addresses in `connect-src` are on this computer: the companion and four servers of local models (ADR-0105).
+- **AI providers (ADR-0116):** three more addresses. Nothing goes there before the user confirmed the provider in a dialog; the same holds for programs through the companion. The key is in memory only. What a model writes is shown as plain text.
 - **Approvals (ADR-0103):** a record, no proof: there is no sign-in, so the page says so and asks for a link to the signed decision. Programs cannot approve. The same holds for the method, the protection need and the risk register (ADR-0114), whose risks name weaknesses and are part of the exported POA&M.
 - **People and their answers (ADR-0100):** the list stays in the browser and in the environment file. An answer file is checked against a strict schema and
   only proposes; it is not signed. Threats in ADR-0100.
 - **Business processes (ADR-0110):** they say what would hurt the organization most. They stay in the browser and in the environment file; programs cannot read them.
 - **Excel files (ADR-0109):** read by a small parser of our own with limits on size, unpacking and rows; no document type, no formulas; a file only proposes. Threats in ADR-0109.
-- **Network egress:** nothing leaves the computer except through a program the user connects. Otherwise only TALOS's own `version.json` and the read-only BSI fetches over HTTPS `[ADR-0005, ADR-0061, ADR-0070]`; no telemetry, no
+- **Network egress:** nothing leaves the computer except to a provider the user confirmed, or through a program they let in (ADR-0116). Otherwise only TALOS's own `version.json` and the read-only BSI fetches over HTTPS `[ADR-0005, ADR-0061, ADR-0070]`; no telemetry, no
   third-party analytics.
 - **Loss of data (ADR-0094):** TALOS asks the browser to keep the workspace when space runs out; the backup stays necessary.
 - **Data privacy:** all user artifacts stay in the browser (IndexedDB); users are advised to
