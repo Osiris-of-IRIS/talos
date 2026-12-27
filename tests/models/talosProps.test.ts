@@ -25,7 +25,7 @@ describe('TALOS namespace', () => {
   it('lists exactly the TALOS props, with their unchanged names (PO Q1, 2026-12-07; ADR-0057, ADR-0064, ADR-0087, ADR-0108, ADR-0114)', () => {
     expect(Object.values(TALOS_PROP).sort()).toEqual(
       ['bootstrap-source', 'bootstrap-groups', 'bootstrap-value', 'bootstrap-roles', 'groups', 'source-component-definition-uuid', 'source-component-uuid', 'source-snapshot', 'generated-by', 'objective-source', 'assessed-control', 'non-fulfilment', 'management-decision', 'category-not-applicable', 'category-decided-on', 'resolved-record',
-        'plan-authorized', 'risk-number', 'risk-subject', 'protection-goal', 'measures-in-place', 'risk-method-text', 'likelihood-grade', 'impact-grade', 'level-grade', 'level-matrix', 'risk-acceptable-level', 'approved-content'].sort(),
+        'plan-authorized', 'risk-number', 'risk-subject', 'protection-goal', 'measures-in-place', 'risk-method-text', 'likelihood-grade', 'impact-grade', 'level-grade', 'level-matrix', 'risk-acceptable-level', 'approved-content', 'subject-need'].sort(),
     );
   });
 });

@@ -53,6 +53,8 @@ export const TALOS_PROP = {
   categoryDecidedOn: 'category-decided-on',
   /** Risk log entry of a POA&M: the risk owner authorized the plan of measures, ADR-0114. */
   planAuthorized: 'plan-authorized',
+  /** Beside it: the protection need its process or asset had then (C, I, A), so that a later change shows, ADR-0114 §6. */
+  subjectNeed: 'subject-need',
   /** POA&M item and risk of the register: its number; what it is about (`class`: `process` or `asset`, the name in `remarks`), ADR-0114. */
   riskNumber: 'risk-number',
   riskSubject: 'risk-subject',

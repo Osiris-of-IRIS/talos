@@ -10,7 +10,7 @@ import { _resetComplianceForTests, checkDocumentCompliance } from '@/data/compli
 import { newPoam } from '@/data/poamGeneration';
 import { itemState, overdueSince } from '@/data/poamState';
 import { missingInAnalysis, type AnalysisInput } from '@/data/riskAnalysis';
-import { addRisks, approveRisk, closeRisk, endedApprovals, highestNumber, measuresDone, registerRisks, returnRisk, saveRisk, submitRisk, type RiskDraft } from '@/data/riskRegister';
+import { addRisks, approveRisk, changedNeed, closeRisk, endedApprovals, highestNumber, measuresDone, registerRisks, returnRisk, saveRisk, submitRisk, type RiskDraft } from '@/data/riskRegister';
 import { riskCases } from '@/data/riskApproval';
 import { buildExportDocument } from '@/models/exportDocument';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
@@ -178,6 +178,32 @@ describe('The register (TEST-REG-02)', () => {
     risk(again).status = 'open'; // by another program
     expect(the(again)).toMatchObject({ step: 'submit' });
     expect(the(again).returned).toBeUndefined();
+  });
+
+  it('remembers the need of its process, and says what has changed since it was submitted', async () => {
+    const need = { confidentiality: 'normal', availability: 'high' } as const;
+    const poam = plan();
+    const asked = submitRisk(poam, the(poam).key, INPUT, { day: DAY, need });
+    expect(the(asked).need).toEqual(need);
+    expect(changedNeed(the(asked), need)).toEqual([]);
+    const now = { confidentiality: 'high', integrity: 'normal', availability: 'high' } as const;
+    const change = [{ goal: 'confidentiality', before: 'normal', now: 'high' }, { goal: 'integrity', before: undefined, now: 'normal' }];
+    expect(changedNeed(the(asked), now)).toEqual(change);
+    expect(changedNeed(the(yes(asked)), now)).toEqual(change);
+    expect(await valid(asked)).toEqual([]);
+    // Submitted again it was looked at again.
+    expect(changedNeed(the(submitRisk(yes(asked), the(asked).key, INPUT, { day: DAY, need: now })), now)).toEqual([]);
+  });
+
+  it('says nothing where nobody knows the need, or where the risk is worked on or closed', () => {
+    const now = { availability: 'high' } as const;
+    expect(changedNeed(the(submitted()), now)).toEqual([]); // submitted before v0.70.0
+    const poam = plan();
+    const asked = submitRisk(poam, the(poam).key, INPUT, { day: DAY, need: {} });
+    expect(changedNeed(the(asked), undefined)).toEqual([]); // the process is gone
+    expect(changedNeed(the(asked), now)).toHaveLength(1);
+    expect(changedNeed(the(returnRisk(asked, the(asked).key, { by: JONAS, reason: 'No.', day: DAY })), now)).toEqual([]);
+    expect(changedNeed(the(closeRisk(asked, the(asked).key, { proof: 'x', href: '', day: DAY })), now)).toEqual([]);
   });
 
   it('names approvals that have ended while measures are still to do', () => {

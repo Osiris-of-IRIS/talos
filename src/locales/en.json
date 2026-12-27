@@ -2671,5 +2671,11 @@
   "dashboard_matrix_cell": "{count} × {level}",
   "dashboard_highest": "Highest risks",
   "dashboard_highest_none": "No risk is rated yet.",
-  "dashboard_open_register": "Open the register"
+  "dashboard_open_register": "Open the register",
+  "register_need_changed": "The protection need has changed since the risk was submitted:",
+  "register_need_check": "Check whether impact and measures still fit.",
+  "register_changed": "protection need has changed",
+  "register_filter_changed": "Only risks whose protection need has changed since they were submitted.",
+  "process_risks_changed": "Risks you rated when the protection need was another one: {count}.",
+  "process_risks_look": "See the risks"
 }

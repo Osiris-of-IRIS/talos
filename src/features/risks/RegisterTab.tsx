@@ -12,6 +12,7 @@ import { Icon } from '@/shared/icon/Icon';
 import { useGradeTexts } from './gradeTexts';
 import { riskPath } from './riskPath';
 import '@/shared/skipOffscreen.css';
+import './risks.css';
 
 const STEPS: readonly RegisterStep[] = ['rate', 'submit', 'decide', 'treat', 'approved', 'review', 'closed'];
 
@@ -53,9 +54,10 @@ export function RegisterTab({ rows, method }: { rows: readonly RiskRow[]; method
           ))}
         </select>
       </Field>
-      {(filter.cell || filter.above) && (
+      {(filter.cell || filter.above || filter.changed) && (
         <p role="note" data-testid="register-from-dashboard">
           {filter.above && t('register_filter_above')}
+          {filter.changed && t('register_filter_changed')}
           {filter.cell && t(filter.cell.after ? 'register_filter_cell_after' : 'register_filter_cell', { impact: texts.impactName(filter.cell.impact), likelihood: texts.likelihoodName(filter.cell.likelihood) })}{' '}
           <button
             type="button"
@@ -63,7 +65,7 @@ export function RegisterTab({ rows, method }: { rows: readonly RiskRow[]; method
             onClick={() =>
               setParams((before) => {
                 const next = new URLSearchParams(before);
-                for (const name of ['cell', 'after', 'above']) next.delete(name);
+                for (const name of ['cell', 'after', 'above', 'changed']) next.delete(name);
                 return next;
               }, { replace: true })
             }
@@ -102,6 +104,7 @@ export function RegisterTab({ rows, method }: { rows: readonly RiskRow[]; method
                 <StackCell label={t('risks_analysis_treatment')}>{treatment ? t(`risk_treatment_${treatment}`) : '—'}</StackCell>
                 <StackCell label={t('register_col_step')}>
                   {t(`register_step_${r.step}`)}
+                  {r.changed && <small className="register-changed"><Icon name="warning" /> {t('register_changed')}</small>}
                   {r.step === 'treat' && r.due && <> · {t('risks_due', { day: r.due })}</>}
                   {(r.step === 'approved' || r.step === 'review') && r.approval && <> · {t('register_until', { day: r.approval.until })}</>}
                 </StackCell>

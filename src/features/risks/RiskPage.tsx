@@ -21,7 +21,7 @@ import { loadRisk, type LoadedRisk } from './riskData';
 
 type Dialog = 'approve' | 'return' | 'done' | 'close';
 
-function Risk({ loaded: { risk, exists, poam, method }, onChanged }: { loaded: LoadedRisk; onChanged: () => Promise<void> }) {
+function Risk({ loaded: { risk, exists, changed, need, poam, method }, onChanged }: { loaded: LoadedRisk; onChanged: () => Promise<void> }) {
   const { t } = useI18n();
   const { showToast } = useToast();
   const navigate = useNavigate();
@@ -31,7 +31,7 @@ function Risk({ loaded: { risk, exists, poam, method }, onChanged }: { loaded: L
   const [editing, setEditing] = useState(false);
   // After a save the form starts with what is stored.
   const [saves, setSaves] = useState(0);
-  const scale = method ? { matrix: method.matrix } : {};
+  const now = { ...(method ? { matrix: method.matrix } : {}), ...(need ? { need } : {}) };
   const close = () => setDialog(null);
 
   async function save(change: (p: PlanOfActionAndMilestones) => PlanOfActionAndMilestones, note: string) {
@@ -79,6 +79,12 @@ function Risk({ loaded: { risk, exists, poam, method }, onChanged }: { loaded: L
         </p>
       )}
       {step === 'review' && <p role="note"><Icon name="warning" /> {t('register_review_hint')}</p>}
+      {changed.length > 0 && (
+        <p role="note" data-testid="risk-need-changed">
+          <Icon name="warning" /> {t('register_need_changed')}{' '}
+          {changed.map(({ goal, before, now: after }) => `${t(`attribute_${goal}`)}: ${t(before ? `need_${before}` : 'process_need_open')} → ${t(after ? `need_${after}` : 'process_need_open')}`).join(', ')}. {t('register_need_check')}
+        </p>
+      )}
       {risk.samePerson && <p role="note"><Icon name="warning" /> {t('risks_same_person')}</p>}
       {drafted || editing ? (
         <AnalysisForm
@@ -86,7 +92,7 @@ function Risk({ loaded: { risk, exists, poam, method }, onChanged }: { loaded: L
           start={{ title: risk.title, threats: facts.threats, known: facts, goals: facts.goals, measures: facts.measures, due: risk.due }}
           method={method}
           register={drafted ? { onSave: (input: AnalysisInput) => void save((p) => saveRisk(p, key, input, method?.matrix), 'analysis saved') } : {}}
-          onSubmit={(input) => void save((p) => submitRisk(p, key, input, { day: utcToday(), ...scale }), 'submitted to the management')}
+          onSubmit={(input) => void save((p) => submitRisk(p, key, input, { day: utcToday(), ...now }), 'submitted to the management')}
           onCancel={() => (editing ? setEditing(false) : void navigate('/risks'))}
         />
       ) : (

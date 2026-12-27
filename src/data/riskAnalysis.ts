@@ -5,7 +5,7 @@
  */
 import { THREATS_CATALOG_URL } from '@/config';
 import { UserError } from '@/models/appMessage';
-import { GOALS, type Goal } from '@/models/businessProcess';
+import { GOALS, needByGoal, type Goal, type NeedByGoal } from '@/models/businessProcess';
 import { isRealDay } from '@/models/day';
 import type { Party, Prop } from '@/models/oscalBase';
 import type { PlanOfActionAndMilestones, PoamItem, Risk, RiskCharacterization, RiskLogEntry } from '@/models/poam';
@@ -185,19 +185,36 @@ export function writeAnalysis(poam: PlanOfActionAndMilestones, risk: Risk, input
   if (response.props.length === 0) delete response.props;
 }
 
+/** Stands for a goal nobody has decided about. */
+const OPEN = 'open';
+
 export interface Submission {
   day: string;
   /** The institution's own; BSI's if absent. */
   matrix?: RiskMatrix;
+  /** Of the process or asset, as it is now. */
+  need?: NeedByGoal;
 }
 
 /** What to write into the log when the risk owner hands it to the management; with measures they authorize the plan (annex 3, 31). Changes `poam`. */
-export const submission = (poam: PlanOfActionAndMilestones, { by, treatment }: Pick<AnalysisInput, 'by' | 'treatment'>, day: string) => ({
+export const submission = (poam: PlanOfActionAndMilestones, { by, treatment }: Pick<AnalysisInput, 'by' | 'treatment'>, day: string, need?: NeedByGoal) => {
+  const props = [
+    ...(treatment === 'accept' ? [] : withTalosProp(undefined, TALOS_PROP.planAuthorized, 'yes')),
+    ...(need ? withTalosProp(undefined, TALOS_PROP.subjectNeed, GOALS.map((g) => need[g] ?? OPEN).join(' ')) : []),
+  ];
+  return {
   title: treatment === 'accept' ? 'Submitted to the management' : 'Plan of measures authorized and submitted to the management',
   start: startOf(day),
   loggedBy: signedBy(poam, by, RISK_OWNER),
-  ...(treatment === 'accept' ? {} : { props: withTalosProp(undefined, TALOS_PROP.planAuthorized, 'yes') }),
-});
+  ...(props.length > 0 ? { props } : {}),
+  };
+};
+
+/** What a submission says about the need of its subject; undefined for one that says nothing. */
+export function needAtSubmission(entry: RiskLogEntry | undefined): NeedByGoal | undefined {
+  const words = getTalosProp(entry?.props, TALOS_PROP.subjectNeed)?.split(' ');
+  return words && needByGoal((g) => { const word = words[GOALS.indexOf(g)]; return word === 'normal' || word === 'high' ? word : undefined; });
+}
 
 /** `findLastIndex` of ES2023, which the TypeScript target lacks. */
 export function lastIndexWhere(entries: readonly RiskLogEntry[], matches: (entry: RiskLogEntry) => boolean): number {

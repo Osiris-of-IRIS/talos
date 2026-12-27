@@ -2671,5 +2671,11 @@
   "dashboard_matrix_cell": "{count} × {level}",
   "dashboard_highest": "Höchste Risiken",
   "dashboard_highest_none": "Noch ist kein Risiko bewertet.",
-  "dashboard_open_register": "Register öffnen"
+  "dashboard_open_register": "Register öffnen",
+  "register_need_changed": "Seit der Vorlage hat sich der Schutzbedarf geändert:",
+  "register_need_check": "Prüfen Sie, ob Schaden und Maßnahmen noch passen.",
+  "register_changed": "Schutzbedarf hat sich geändert",
+  "register_filter_changed": "Nur Risiken, deren Schutzbedarf sich seit der Vorlage geändert hat.",
+  "process_risks_changed": "Risiken, die Sie noch mit einem anderen Schutzbedarf bewertet haben: {count}.",
+  "process_risks_look": "Risiken ansehen"
 }

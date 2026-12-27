@@ -614,6 +614,7 @@
     - "Risks of processes, assets and controls are one list with what BSI asks for in a register (§3)."
     - "TALOS names processes with a high need and assets without an analysis, and proposes the threats (§4)."
     - "The risk owner authorizes the measures, the management approves what remains until a day; above the limit only with a reason; then it is reviewed (§5, §6)."
+    - "Risks whose process or asset has another protection need since they were submitted are named (§6, added in v0.70.0)."
   status: "Implemented"
   linked_adr_ids: ["ADR-0114", "ADR-0103", "ADR-0110"]
   linked_test_ids: ["TEST-REG-01", "TEST-REG-02", "TEST-REG-03", "TEST-REG-04", "TEST-REG-E2E-01"]

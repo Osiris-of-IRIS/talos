@@ -29,6 +29,9 @@ each asset its categories do not cover (33), and one register (15). TALOS only h
 
 Ratings keep their level when the matrix changes. Not included: risks drafted by AI, quantitative ratings.
 
+**Added 2026-12-27 (v0.70.0, PO):** a submission remembers the protection need of its process or asset (`subject-need` in the log). When it has changed, the register, the risk and the page of the processes say so, and
+which goal. Submitting it again settles it. TALOS changes nothing by itself, and says nothing about risks submitted before this version. Other major changes are up to the user.
+
 ## Consequences
 
 **Positive:** all 35 criteria of annex 3 have a place (table in ADR-0103). **Negative:** analyses from before v0.68.0 lack the new parts until they are submitted again. A process that is deleted leaves its risks behind; the page says so.
@@ -36,4 +39,4 @@ TALOS has no sign-in: it records approvals, it does not prove them.
 
 ## Tests
 TEST-REG-01 (method, approvals, threats and goals), TEST-REG-02 (steps of a risk), TEST-REG-03 (what is missing, proposals), TEST-REG-04 (pages, reminder), TEST-REG-E2E-01, TEST-RISK-01, TEST-RISK-03.
-Mutation check (2026-12-27): 24 mutations; eight survived and got tests.
+Mutation check (2026-12-27): 24 mutations; eight survived and got tests. For the hint: 6 mutations; two survived and got tests.

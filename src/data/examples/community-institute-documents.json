@@ -2225,6 +2225,11 @@
            "name": "plan-authorized",
            "value": "yes",
            "ns": "https://osiris-of-iris.github.io/talos/ns"
+          },
+          {
+           "name": "subject-need",
+           "value": "high high high",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
           }
          ],
          "status-change": "deviation-requested"
@@ -2419,6 +2424,11 @@
           {
            "name": "plan-authorized",
            "value": "yes",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          },
+          {
+           "name": "subject-need",
+           "value": "normal high high",
            "ns": "https://osiris-of-iris.github.io/talos/ns"
           }
          ],
@@ -2636,6 +2646,11 @@
            "name": "plan-authorized",
            "value": "yes",
            "ns": "https://osiris-of-iris.github.io/talos/ns"
+          },
+          {
+           "name": "subject-need",
+           "value": "normal high high",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
           }
          ],
          "status-change": "deviation-requested"
@@ -2826,6 +2841,11 @@
           {
            "name": "plan-authorized",
            "value": "yes",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          },
+          {
+           "name": "subject-need",
+           "value": "high high normal",
            "ns": "https://osiris-of-iris.github.io/talos/ns"
           }
          ],
@@ -3057,6 +3077,11 @@
           {
            "name": "plan-authorized",
            "value": "yes",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          },
+          {
+           "name": "subject-need",
+           "value": "high high normal",
            "ns": "https://osiris-of-iris.github.io/talos/ns"
           }
          ],

@@ -58,7 +58,7 @@ never to be met, it needs a risk analysis and the approval of the management (an
 | 31 | Risk owner authorizes the plan of measures | ✓ with the submission |
 | 32, 33 | High protection need; assets not covered | ✓ TALOS lists what is missing |
 | 34 | Analysis of a SOLLTE that will not be met | ✓ |
-| 35 | Yearly review | ✓ an approval ends after a year at most by default; major changes are up to the user |
+| 35 | Yearly review | ✓ an approval ends after a year at most by default; a changed protection need is named, other major changes are up to the user |
 
 **Added 2026-12-26 (v0.62.1, bugs):** a new day for a single action, or for one the management sent back, replaces the old one also when that is ahead; among several the old one stays.
 A request that is taken back is an entry in the log, so that an acceptance before it does not come back.

@@ -53,7 +53,7 @@ From the PO, 2026-12-25; order accepted the same day. Each needs a plan and the 
   - [ ] **Excel for people in the list (S).** Save only what one person is responsible for, as the file of ADR-0100 does (accepted 2026-12-26, PO).
 - [~] **I3. Risk management by BSI 300-1 annex 3 (L).** The table of the 35 criteria is in ADR-0103. Contains the former C1.
   - [x] **Step 1 (M): unmet SOLLTE and the approval of the management.** **Done** (ADR-0103, v0.59.0). TEST-RISK-01–03, TEST-RISK-E2E-01.
-  - [~] **Step 2 (L): the register.** **Built** (ADR-0114, v0.68.0). TEST-REG-01 to 04, TEST-REG-E2E-01. In review by the PO.
+  - [~] **Step 2 (L): the register.** **Built** (ADR-0114, v0.68.0; hint when the protection need changes and FAQ, v0.70.0). TEST-REG-01 to 04, TEST-REG-E2E-01. In review by the PO.
 - [~] **I7. Management dashboard: risks, tabs, less on one page (L).** **Built** (ADR-0115, v0.69.0). TEST-DASH-12 to 14. In review by the PO.
 - [x] **I4. Automated audit from an assessment plan (M).** **Done** (ADR-0104, v0.60.0, companion 1.2.0). TEST-AUDIT-01–03, TEST-AUDIT-E2E-01. In review by the PO; not tried with a real Claude Code or Codex.
 - [~] **I6. Local language models, as easy as possible (M).** **Built** (ADR-0105, v0.61.0): four local servers with one button, the audit with a local model. In review by the PO. TEST-LOCAL-01/02.

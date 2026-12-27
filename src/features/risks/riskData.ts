@@ -8,7 +8,7 @@ import { loadProcessData } from '@/data/processStore';
 import { assetsNotCovered, processesToAnalyse, type ProcessToAnalyse, type ThreatFacts, type UncoveredAsset } from '@/data/riskDrafts';
 import { riskCases } from '@/data/riskApproval';
 import { riskHome } from '@/data/riskHome';
-import { highestNumber, registerRisks, type RiskSubject } from '@/data/riskRegister';
+import { changedNeed, highestNumber, registerRisks, type RiskSubject } from '@/data/riskRegister';
 import { riskRows, type RiskRow } from '@/data/riskRows';
 import { sspRequirements } from '@/data/sspRequirements';
 import { loadThreatCatalog } from '@/data/threatCatalogLoader';
@@ -17,7 +17,7 @@ import { loadWorkspaceIndex } from '@/data/workspaceIndex';
 import type { Asset, AssetType } from '@/models/asset';
 import type { AssessmentPlan } from '@/models/assessmentPlan';
 import type { AssessmentResults } from '@/models/assessmentResults';
-import type { BusinessProcess } from '@/models/businessProcess';
+import { needByGoal, needOf, type BusinessProcess, type NeedByGoal } from '@/models/businessProcess';
 import type { Catalog } from '@/models/catalog';
 import { utcToday } from '@/models/day';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
@@ -57,6 +57,16 @@ export interface RiskSources {
   types: readonly AssetType[];
 }
 
+/** The need of a process or asset as it is now; undefined when it is gone. */
+export function needFinder(processes: readonly BusinessProcess[], assets: readonly Asset[]): (subject: RiskSubject) => NeedByGoal | undefined {
+  const byUuid = new Map(processes.map((p) => [p.uuid, p]));
+  const byId = new Map(assets.map((a) => [a.assetId, a]));
+  return ({ kind, id }) => {
+    if (kind === 'process') return byUuid.has(id) ? needByGoal((g) => byUuid.get(id)!.needs[g]?.need) : undefined;
+    return byId.has(id) ? needByGoal((g) => needOf(byId.get(id)![g])) : undefined;
+  };
+}
+
 /** Worked out once from what was read, for the register and the dashboard. */
 export function riskWorkspace({ ssps, poams, index, processes, assets, types }: RiskSources, today = utcToday()): RiskWorkspace {
   const home = riskHome(ssps);
@@ -65,7 +75,11 @@ export function riskWorkspace({ ssps, poams, index, processes, assets, types }: 
     const ssp = sspOfPoam(artifact, ssps);
     return { uuid, poam: artifact, system: ssp?.artifact.metadata.title ?? artifact.metadata.title, controlOf: index ? controlFinder(index, ssp) : () => undefined };
   });
-  const rows = riskRows(systems, today);
+  const needOfSubject = needFinder(processes, assets);
+  const rows = riskRows(systems, today).map((r) => {
+    const changed = r.subject ? changedNeed(r, needOfSubject(r.subject)) : [];
+    return changed.length > 0 ? { ...r, changed } : r;
+  });
   const subjects = rows.flatMap((r) => (r.subject ? [{ ...r.subject, threats: r.facts.threats }] : []));
   return {
     ...(home ? { home } : {}),
@@ -144,7 +158,8 @@ export async function loadRisk(poamUuid: string, key: string) {
   const home = riskHome(ssps);
   const method = home && methodOf(home.artifact);
   const { subject } = risk;
-  const exists = !subject || (subject.kind === 'process' ? processes.some((p) => p.uuid === subject.id) : assets.some((a) => a.assetId === subject.id));
-  return { risk, exists, poam: { uuid: record.uuid, title: record.artifact.metadata.title }, ...(method ? { method } : {}) };
+  const need = subject && needFinder(processes, assets)(subject);
+  const exists = !subject || need !== undefined;
+  return { risk, exists, changed: changedNeed(risk, need), ...(need ? { need } : {}), poam: { uuid: record.uuid, title: record.artifact.metadata.title }, ...(method ? { method } : {}) };
 }
 export type LoadedRisk = NonNullable<Awaited<ReturnType<typeof loadRisk>>>;

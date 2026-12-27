@@ -18,3 +18,7 @@
 .risk-matrix td[data-level='very-high'] {
   border-left: 0.3rem solid var(--color-error);
 }
+
+.register-changed {
+  display: block;
+}

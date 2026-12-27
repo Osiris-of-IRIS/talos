@@ -6,7 +6,7 @@
  */
 import { UserError } from '@/models/appMessage';
 import { isRealDay } from '@/models/day';
-import type { Goal } from '@/models/businessProcess';
+import { GOALS, type Goal, type Need, type NeedByGoal } from '@/models/businessProcess';
 import type { Party, Prop } from '@/models/oscalBase';
 import type { PlanOfActionAndMilestones, PoamItem, Risk, RiskLogEntry } from '@/models/poam';
 import { changeResponsible } from '@/models/responsible';
@@ -15,7 +15,7 @@ import { MANAGEMENT, RISK_OWNER, signedBy } from '@/models/signed';
 import { TALOS_NS, TALOS_PROP, getTalosProp, isTalosProp, withTalosProp } from '@/models/talosProps';
 import { closeItem, type Proof } from './poamDecisions';
 import { ACCEPTED, CLOSED, REQUESTED, loggedBy, plannedRemediation, poamItemKey, riskNumberOf, setRiskStatus } from './poamState';
-import { changeRisks, currentEntries, dayOf, decisionOf, endOf, isException, lastIndexWhere, missingInAnalysis, riskFacts, riskOfKey, startOf, submission, writeAnalysis, type AnalysisInput, type RiskFacts, type Submission } from './riskAnalysis';
+import { changeRisks, currentEntries, dayOf, decisionOf, endOf, isException, lastIndexWhere, missingInAnalysis, needAtSubmission, riskFacts, riskOfKey, startOf, submission, writeAnalysis, type AnalysisInput, type RiskFacts, type Submission } from './riskAnalysis';
 
 /** Approved, and the measures are still to do. */
 export const IN_TREATMENT = 'remediating';
@@ -63,6 +63,8 @@ export interface RegisterRisk {
   authorized?: string;
   approval?: RiskApproval;
   returned?: { by: string; reason: string };
+  /** Of its subject when it was submitted; absent for one from before v0.70.0. */
+  need?: NeedByGoal;
   /** Who submitted it approved it as well. */
   samePerson: boolean;
 }
@@ -112,6 +114,7 @@ export function registerRisks(poam: PlanOfActionAndMilestones, today: string): R
     const facts = riskFacts(poam, risk);
     const subject = subjectOf(item);
     const { asked } = lastRound(risk);
+    const need = needAtSubmission(asked);
     return [
       {
         key: poamItemKey(item, i),
@@ -121,6 +124,7 @@ export function registerRisks(poam: PlanOfActionAndMilestones, today: string): R
         facts,
         due: dayOf(risk.deadline),
         ...(getTalosProp(asked?.props, TALOS_PROP.planAuthorized) ? { authorized: dayOf(asked!.start) } : {}),
+        ...(need ? { need } : {}),
         ...stateOf(poam, risk, facts.rating !== undefined, today),
       },
     ];
@@ -130,6 +134,18 @@ export function registerRisks(poam: PlanOfActionAndMilestones, today: string): R
 /** Approvals that have ended while the measures are still to do; an accepted risk that has ended is overdue by itself. */
 export const endedApprovals = (poam: PlanOfActionAndMilestones, today: string): { key: string; until: string }[] =>
   registerRisks(poam, today).flatMap((r) => (r.step === 'review' && riskOfKey(poam, r.key)?.status === IN_TREATMENT ? [{ key: r.key, until: r.approval!.until }] : []));
+
+export interface NeedDifference {
+  goal: Goal;
+  before: Need | undefined;
+  now: Need | undefined;
+}
+
+/** While somebody rates it they see the need as it is; before that and once it is closed nothing has to be looked at again. */
+const RATED_BEFORE: ReadonlySet<RegisterStep> = new Set(['decide', 'treat', 'approved', 'review']);
+/** What has changed at its process or asset since it was submitted (annex 3, 35). `now`: undefined when that is gone. */
+export const changedNeed = ({ need, step }: Pick<RegisterRisk, 'need' | 'step'>, now: NeedByGoal | undefined): NeedDifference[] =>
+  need && now && RATED_BEFORE.has(step) ? GOALS.filter((g) => need[g] !== now[g]).map((goal) => ({ goal, before: need[goal], now: now[goal] })) : [];
 
 export const riskNumber = (n: number): string => `R-${String(n).padStart(3, '0')}`;
 /** 0 when there is none. */
@@ -191,13 +207,13 @@ export function saveRisk(poam: PlanOfActionAndMilestones, key: string, input: An
 }
 
 /** The risk owner authorizes the measures and hands it to the management; also again, for a review. @throws UserError when something is missing. */
-export function submitRisk(poam: PlanOfActionAndMilestones, key: string, input: AnalysisInput, { day, matrix }: Submission): PlanOfActionAndMilestones {
+export function submitRisk(poam: PlanOfActionAndMilestones, key: string, input: AnalysisInput, { day, matrix, need }: Submission): PlanOfActionAndMilestones {
   if (missingInAnalysis(input, { needsDue: true }).length > 0) throw new UserError('risk-analysis-incomplete', {}, 'Something BSI asks for is missing.');
   expectStep(poam, key, day, 'rate', 'submit', 'decide', 'treat', 'approved', 'review');
   return changeRisks(poam, [key], (risk, next, _key, item) => {
     write(next, risk, item, input, matrix);
     if (input.treatment !== 'accept') risk.remediations![0]!.lifecycle = 'planned';
-    setRiskStatus(risk, REQUESTED, submission(next, input, day));
+    setRiskStatus(risk, REQUESTED, submission(next, input, day, need));
   });
 }
 

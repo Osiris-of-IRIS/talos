@@ -26,6 +26,7 @@ import { PoamEditorPage } from '@/features/poams/PoamEditorPage';
 import { RisksPage } from '@/features/poams/RisksPage';
 import { ProcessesPage } from '@/features/processes/ProcessesPage';
 import { RiskPage } from '@/features/risks/RiskPage';
+import { needFinder } from '@/features/risks/riskData';
 import { RiskRegisterPage } from '@/features/risks/RiskRegisterPage';
 import type { Asset } from '@/models/asset';
 import type { BusinessProcess } from '@/models/businessProcess';
@@ -327,6 +328,40 @@ describe('Elsewhere (TEST-REG-04)', () => {
     expect(await screen.findByTestId('poam-register-link')).toHaveTextContent('R-001');
     const row = screen.getByTestId('poam-row');
     for (const id of ['poam-status', 'poam-due', 'poam-owner']) expect(within(row).queryByTestId(id)).toBeNull();
+  });
+
+  it('a process whose need has changed since is named at the process, in the register and at the risk', async () => {
+    const need = { confidentiality: 'normal', integrity: 'normal', availability: 'normal' } as const;
+    const { poam, key } = await withRisk((p, k) => submitRisk(p, k, RATED, { day: TODAY, need }));
+    const first = open('/processes');
+    const hint = await screen.findByTestId('process-risks-changed');
+    expect(hint).toHaveTextContent('1');
+    expect(within(hint).getByRole('link')).toHaveAttribute('href', '/risks?changed=1');
+    first.unmount();
+    const second = open('/risks?changed=1');
+    expect(await screen.findByTestId('register-row')).toHaveTextContent('protection need has changed');
+    second.unmount();
+    open(`/risks/${poam}/${key}`);
+    expect(await screen.findByTestId('risk-need-changed')).toHaveTextContent('Availability: normal → high');
+    await userEvent.click(screen.getByTestId('risk-again'));
+    await userEvent.click(screen.getByTestId('risk-authorized'));
+    await confirm();
+    await waitFor(() => expect(screen.queryByTestId('risk-need-changed')).toBeNull());
+    expect(registerRisks((await poams().get(poam))!.artifact, TODAY)[0]!.need).toMatchObject({ availability: 'high' });
+  });
+
+  it('knows the need of an asset too, and none of what is gone', () => {
+    const find = needFinder([PROCESS], [asset('A1', { availability: 'hoch', integrity: 'normal' })]);
+    expect(find({ kind: 'asset', id: 'A1', name: '' })).toEqual({ availability: 'high', integrity: 'normal' });
+    expect(find({ kind: 'process', id: 'u1', name: '' })).toMatchObject({ availability: 'high' });
+    expect([find({ kind: 'asset', id: 'gone', name: '' }), find({ kind: 'process', id: 'A1', name: '' })]).toEqual([undefined, undefined]);
+  });
+
+  it('says nothing at the process when no risk is concerned', async () => {
+    await withRisk((p, k) => submitRisk(p, k, RATED, { day: TODAY, need: { confidentiality: 'normal', integrity: 'normal', availability: 'high' } }));
+    open('/processes');
+    await screen.findByTestId('approval-protection-need');
+    expect(screen.queryByTestId('process-risks-changed')).toBeNull();
   });
 
   it('the panel counts what somebody has to do in the register', async () => {

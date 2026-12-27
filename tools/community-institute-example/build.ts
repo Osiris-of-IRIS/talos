@@ -18,7 +18,7 @@ import { addRisks, approveRisk, measuresDone, submitRisk } from '@/data/riskRegi
 import { proposedMethod } from '@/features/risks/proposedMethod';
 import { withApproval } from '@/models/managementApproval';
 import { methodDigest, withMethod } from '@/models/riskMethod';
-import { parseProcessData } from '@/models/businessProcess';
+import { needByGoal, parseProcessData } from '@/models/businessProcess';
 import { resolveTexts } from '@/shared/locales';
 import processesJson from '@/data/examples/community-institute-processes.json';
 import de from '@/locales/de.json';
@@ -336,7 +336,7 @@ async function build(): Promise<BuiltExample> {
         title: r.title, by: owners.get(r.owner)!, description: r.description, threats: [r.threat], goals: r.goals, inPlace: r.inPlace, likelihood, impact, impactReason: r.impactReason!,
         treatment: r.treatment!, measures: r.measures!, due: daysFrom(r.due!), residualLikelihood, residualImpact, ...(r.priority ? { priority: r.priority } : {}),
       };
-      poam = submitRisk(poam, key, input, { day: daysFrom(r.stage === 'submitted' ? -4 : -40) });
+      poam = submitRisk(poam, key, input, { day: daysFrom(r.stage === 'submitted' ? -4 : -40), need: needByGoal((g) => processes.get(r.process)!.needs[g]?.need) });
       if (r.stage === 'submitted') return;
       poam = approveRisk(poam, key, { by: personToParty(person('Jonas Berg')), until: daysFrom(325), note: 'Beschluss der Geschäftsführung', href: '', day: daysFrom(-35), acceptable: 'medium' });
       if (r.stage === 'done') poam = measuresDone(poam, key, { proof: 'Protokoll der letzten Übung', href: '', day: daysFrom(-18) });

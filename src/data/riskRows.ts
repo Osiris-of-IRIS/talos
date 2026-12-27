@@ -10,13 +10,15 @@ import { RISK_LEVELS } from '@/models/riskLevel';
 import { CLOSED, REQUESTED, controlOfItem, itemState, lastAcceptance, poamItemKey } from './poamState';
 import { dayOf, remainingLevel, riskFacts } from './riskAnalysis';
 import { riskCases, type RiskCase } from './riskApproval';
-import { approvalFrom, registerRisks, type RegisterRisk, type RegisterStep } from './riskRegister';
+import { approvalFrom, registerRisks, type NeedDifference, type RegisterRisk, type RegisterStep } from './riskRegister';
 
 export interface RiskRow extends RegisterRisk {
   /** The uuid of the POA&M. */
   poam: string;
   /** Set for the risk of an unmet control. */
   controlId?: string;
+  /** At its process or asset, since it was submitted. */
+  changed?: NeedDifference[];
   /** The system it is from. */
   system: string;
 }

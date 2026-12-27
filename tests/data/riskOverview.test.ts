@@ -50,6 +50,8 @@ describe('Risks for the management (TEST-DASH-12)', () => {
     expect(rows.filter((r) => matchesRiskFilter(r, { cell: filter }, 'medium'))).toEqual([fire]);
     expect(rows.filter((r) => matchesRiskFilter(r, { cell: { ...filter, after: false } }, 'medium'))).toEqual([]);
     expect(rows.filter((r) => matchesRiskFilter(r, { above: true }, 'medium'))).toEqual([virus]);
+    const other = { ...fire, changed: [{ goal: 'integrity' as const, before: undefined, now: 'high' as const }] };
+    expect([...rows, other].filter((r) => matchesRiskFilter(r, riskFilterFrom(new URLSearchParams(riskFilterParams({ changed: true }))), 'medium'))).toEqual([other]);
     expect(riskFilterFrom(new URLSearchParams('cell=nope.rare'))).toEqual({});
     expect(rows.filter((r) => matchesRiskFilter(r, {}, undefined))).toHaveLength(5);
   });

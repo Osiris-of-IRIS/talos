@@ -56,23 +56,25 @@ export interface RiskFilter {
   cell?: { impact: Impact; likelihood: Likelihood; after: boolean };
   /** Only what remains above the limit. */
   above?: true;
+  /** Only those whose process or asset has another need now. */
+  changed?: true;
 }
 
-export function riskFilterParams({ cell, above }: RiskFilter): Record<string, string> {
-  return { ...(cell ? { cell: `${cell.impact}.${cell.likelihood}`, ...(cell.after ? { after: '1' } : {}) } : {}), ...(above ? { above: '1' } : {}) };
+export function riskFilterParams({ cell, above, changed }: RiskFilter): Record<string, string> {
+  return { ...(cell ? { cell: `${cell.impact}.${cell.likelihood}`, ...(cell.after ? { after: '1' } : {}) } : {}), ...(above ? { above: '1' } : {}), ...(changed ? { changed: '1' } : {}) };
 }
 
 /** What it does not know in the address is no filter. */
 export function riskFilterFrom(params: URLSearchParams): RiskFilter {
   const [i, l] = (params.get('cell') ?? '').split('.');
   const [impact, likelihood] = [IMPACTS.find((x) => x === i), LIKELIHOODS.find((x) => x === l)];
-  return { ...(impact && likelihood ? { cell: { impact, likelihood, after: params.get('after') === '1' } } : {}), ...(params.get('above') === '1' ? { above: true as const } : {}) };
+  return { ...(impact && likelihood ? { cell: { impact, likelihood, after: params.get('after') === '1' } } : {}), ...(params.get('above') === '1' ? { above: true as const } : {}), ...(params.get('changed') === '1' ? { changed: true as const } : {}) };
 }
 
-export function matchesRiskFilter({ facts, step }: RiskRow, { cell, above }: RiskFilter, acceptable: RiskLevel | undefined): boolean {
+export function matchesRiskFilter({ facts, step, changed: differences = [] }: RiskRow, { cell, above, changed }: RiskFilter, acceptable: RiskLevel | undefined): boolean {
   if ((cell || above) && step === 'closed') return false;
   const rating = cell && ratingOf(facts, cell.after);
-  return (!cell || (rating?.impact === cell.impact && rating.likelihood === cell.likelihood)) && (!above || isException(facts, acceptable));
+  return (!cell || (rating?.impact === cell.impact && rating.likelihood === cell.likelihood)) && (!above || isException(facts, acceptable)) && (!changed || differences.length > 0);
 }
 
 export interface Waiting {
