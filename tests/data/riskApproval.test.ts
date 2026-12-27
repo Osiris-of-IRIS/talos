@@ -9,8 +9,9 @@ import { _resetDbForTests } from '@/data/db';
 import { _resetComplianceForTests, checkDocumentCompliance } from '@/data/complianceCheck';
 import { acceptRisk, closeItem, whyNotAcceptable } from '@/data/poamDecisions';
 import { overdueItems, poamRowsOf, poamSummary, withPoamRowPatch } from '@/data/poamRows';
-import { analysisOf, analyse, approve, classify, riskCases, sendBack, type RiskCase } from '@/data/riskApproval';
+import { analyse, approve, classify, riskCases, sendBack, type RiskCase } from '@/data/riskApproval';
 import { itemState } from '@/data/poamState';
+import { analysisOf } from '@/data/riskAnalysis';
 import { buildExportDocument } from '@/models/exportDocument';
 import { IMPACTS, LIKELIHOODS, riskLevel } from '@/models/riskLevel';
 import type { Control } from '@/models/control';
@@ -36,7 +37,8 @@ const valid = async (poam: PlanOfActionAndMilestones) => (await checkDocumentCom
 const later = (poam: PlanOfActionAndMilestones, ids = ['S1'], change: object = {}) =>
   classify(poam, ids.map((id) => keyOf(poam, id)), { kind: 'temporary', reason: 'New firewall in summer.', due: '2027-08-31', day: DAY, ...change });
 const never = (poam: PlanOfActionAndMilestones, id = 'S1') => classify(poam, [keyOf(poam, id)], { kind: 'permanent', reason: 'The machine cannot do it.', due: '', day: DAY });
-const ANALYSIS = { by: NORA, description: 'An old machine can be taken over.', threats: ['G 0.18', 'G 0.25'], likelihood: 'medium', impact: 'existential', treatment: 'mitigate', measures: 'Own network segment.' } as const;
+const ANALYSIS = { by: NORA, description: 'An old machine can be taken over.', threats: ['G 0.18', 'G 0.25'], likelihood: 'medium', impact: 'existential', treatment: 'mitigate', measures: 'Own network segment.',
+  goals: ['integrity'], inPlace: 'Virus scanner.', impactReason: 'It controls the plant.', residualLikelihood: 'rare', residualImpact: 'existential', due: '' } as const;
 const submitted = (poam: PlanOfActionAndMilestones, id = 'S1', change: object = {}) => analyse(never(poam, id), keyOf(poam, id), { ...ANALYSIS, day: DAY, ...change });
 const yes = (poam: PlanOfActionAndMilestones, ids = ['S1'], change: object = {}) =>
   approve(poam, ids.map((id) => keyOf(poam, id)), { by: JONAS, until: '2028-01-31', note: '', href: '', day: DAY, controlOf, ...change });
@@ -148,8 +150,17 @@ describe('Will not be met: analysis, submission, approval (TEST-RISK-01)', () =>
     expect(risk.statement).toBe(ANALYSIS.description);
     expect(risk.remediations![0]).toMatchObject({ description: 'Own network segment.', props: [{ name: 'type', value: 'mitigate' }] });
     expect(risk.riskLog!.entries.at(-1)!.loggedBy).toEqual([{ partyUuid: NORA.uuid, roleId: 'risk-owner' }]);
-    expect(analysisOf(poam, risk)).toEqual({ by: 'Nora Feldkamp', description: ANALYSIS.description, threats: ['G 0.18', 'G 0.25'], likelihood: 'medium', impact: 'existential', level: 'high', treatment: 'mitigate', measures: 'Own network segment.' });
+    expect(analysisOf(poam, risk)).toEqual({ by: 'Nora Feldkamp', description: ANALYSIS.description, threats: ['G 0.18', 'G 0.25'], likelihood: 'medium', impact: 'existential', level: 'high', treatment: 'mitigate', measures: 'Own network segment.',
+      goals: ['integrity'], inPlace: 'Virus scanner.', impactReason: 'It controls the plant.', residual: { likelihood: 'rare', impact: 'existential', level: 'medium' } });
     expect(await valid(poam)).toBe('compliant');
+  });
+
+  it('what remains above the limit of the institution is an exception and needs a reason (ADR-0114)', () => {
+    const poam = submitted(plan());
+    expect(() => yes(poam, ['S1'], { acceptable: 'low' })).toThrow();
+    expect(caseOf(yes(poam, ['S1'], { acceptable: 'low', note: 'No other way.' }), 'S1').step).toBe('approved');
+    expect(riskFor(yes(poam, ['S1'], { acceptable: 'low', note: 'x' }), 'S1').riskLog!.entries.at(-1)!.title).toBe('Exception approved by the management');
+    expect(caseOf(yes(poam, ['S1'], { acceptable: 'medium' }), 'S1').step).toBe('approved');
   });
 
   it('replaces its own rating and keeps those of others', () => {
@@ -157,7 +168,7 @@ describe('Will not be met: analysis, submission, approval (TEST-RISK-01)', () =>
     const foreign = { origin: { actors: [{ type: 'tool', actorUuid: NORA.uuid }] }, facets: [{ name: 'score', system: 'http://www.first.org/cvss/v3.1', value: '7' }] };
     (riskFor(base, 'S1').characterizations as unknown[]).unshift(foreign);
     const poam = analyse(base, keyOf(base, 'S1'), { ...ANALYSIS, likelihood: 'rare', day: DAY });
-    expect(riskFor(poam, 'S1').characterizations).toHaveLength(2);
+    expect(riskFor(poam, 'S1').characterizations).toHaveLength(3);
     expect((riskFor(poam, 'S1').characterizations as unknown[])[0]).toEqual(foreign);
     expect(analysisOf(poam, riskFor(poam, 'S1'))!.level).toBe('medium');
   });

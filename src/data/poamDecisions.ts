@@ -7,16 +7,9 @@ import type { Control } from '@/models/control';
 import { attributeValues } from '@/models/controlAttributes';
 import { isRealDay } from '@/models/day';
 import type { Party } from '@/models/oscalBase';
-import type { PlanOfActionAndMilestones, PoamItem, RiskLogEntry } from '@/models/poam';
-import { withRole } from '@/models/roles';
+import type { PlanOfActionAndMilestones, PoamItem } from '@/models/poam';
+import { RISK_OWNER, signedBy, type Decider } from '@/models/signed';
 import { ACCEPTED, CLOSED, poamItemKey, controlOfItem, setRiskStatus, withRisk } from './poamState';
-
-export const RISK_OWNER = 'risk-owner';
-/** The management of the institution, who answers for what remains (ADR-0103 §4). */
-export const MANAGEMENT = 'authorizing-official';
-export type Decider = typeof RISK_OWNER | typeof MANAGEMENT;
-/** Text of the document, not translated. */
-const TITLES: Record<Decider, string> = { [RISK_OWNER]: 'Risk owner', [MANAGEMENT]: 'Management (authorizing official)' };
 
 function changed(poam: PlanOfActionAndMilestones, key: string, change: (next: PlanOfActionAndMilestones, item: PoamItem) => void): PlanOfActionAndMilestones {
   const next = structuredClone(poam);
@@ -53,14 +46,6 @@ export interface AcceptanceInput {
   reason: string;
   until: string;
   day: string;
-}
-
-/** Puts the person and their role into the document, one person of a name; returns who made an entry in a log. Changes `poam`. */
-export function signedBy(poam: PlanOfActionAndMilestones, party: Party, roleId: Decider): NonNullable<RiskLogEntry['loggedBy']> {
-  const known = poam.metadata.parties?.find((p) => p.uuid === party.uuid || (p.type === 'person' && p.name === party.name));
-  const metadata = withRole(poam.metadata, { id: roleId, title: TITLES[roleId] });
-  poam.metadata = known ? metadata : { ...metadata, parties: [...(metadata.parties ?? []), party] };
-  return [{ partyUuid: known?.uuid ?? party.uuid, roleId }];
 }
 
 /** @throws UserError when the person, the reason or a later day is missing. */

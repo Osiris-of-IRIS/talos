@@ -14853,6 +14853,21 @@
         "name": "assessed-control",
         "value": "_b25f3f5e-0738-4794-b130-cc9a1e29084f",
         "ns": "https://osiris-of-iris.github.io/talos/ns"
+       },
+       {
+        "name": "protection-goal",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "value": "confidentiality"
+       },
+       {
+        "name": "protection-goal",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "value": "integrity"
+       },
+       {
+        "name": "protection-goal",
+        "ns": "https://osiris-of-iris.github.io/talos/ns",
+        "value": "availability"
        }
       ],
       "status": "deviation-requested",
@@ -14904,8 +14919,8 @@
          ]
         },
         {
-         "uuid": "e8a19c8f-b5d8-4803-80b8-e921bf6d3803",
-         "title": "Submitted to the management",
+         "uuid": "a9df1842-e115-4190-8cc6-3149133a25a8",
+         "title": "Plan of measures authorized and submitted to the management",
          "start": "2026-12-16T00:00:00Z",
          "logged-by": [
           {
@@ -14914,6 +14929,11 @@
           }
          ],
          "props": [
+          {
+           "name": "plan-authorized",
+           "value": "yes",
+           "ns": "https://osiris-of-iris.github.io/talos/ns"
+          },
           {
            "name": "non-fulfilment",
            "value": "permanent",
@@ -14939,6 +14959,19 @@
         "id": "https://raw.githubusercontent.com/BSI-Bund/Stand-der-Technik-Bibliothek/main/documentation/namespaces/basethreats.csv#G%200.36"
        }
       ],
+      "mitigating-factors": [
+       {
+        "uuid": "e8a19c8f-b5d8-4803-80b8-e921bf6d3803",
+        "description": "Der Zugang zur Produktion ist mit Ausweisen gesichert. Die Terminals haben keinen Zugriff auf das Internet.",
+        "props": [
+         {
+          "name": "measures-in-place",
+          "value": "yes",
+          "ns": "https://osiris-of-iris.github.io/talos/ns"
+         }
+        ]
+       }
+      ],
       "characterizations": [
        {
         "origin": {
@@ -14953,17 +14986,81 @@
          {
           "name": "likelihood",
           "system": "https://osiris-of-iris.github.io/talos/ns",
-          "value": "frequent"
+          "value": "frequent",
+          "props": [
+           {
+            "name": "state",
+            "value": "initial"
+           }
+          ]
          },
          {
           "name": "impact",
           "system": "https://osiris-of-iris.github.io/talos/ns",
-          "value": "limited"
+          "value": "limited",
+          "props": [
+           {
+            "name": "state",
+            "value": "initial"
+           }
+          ],
+          "remarks": "Ein falscher Auftrag kostet höchstens eine Schicht. Kunden bemerken davon nichts."
          },
          {
           "name": "level",
           "system": "https://osiris-of-iris.github.io/talos/ns",
-          "value": "medium"
+          "value": "medium",
+          "props": [
+           {
+            "name": "state",
+            "value": "initial"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "origin": {
+         "actors": [
+          {
+           "type": "party",
+           "actor-uuid": "09e27bec-af78-460c-8079-3adce6dd9440"
+          }
+         ]
+        },
+        "facets": [
+         {
+          "name": "likelihood",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "medium",
+          "props": [
+           {
+            "name": "state",
+            "value": "adjusted"
+           }
+          ]
+         },
+         {
+          "name": "impact",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "limited",
+          "props": [
+           {
+            "name": "state",
+            "value": "adjusted"
+           }
+          ]
+         },
+         {
+          "name": "level",
+          "system": "https://osiris-of-iris.github.io/talos/ns",
+          "value": "low",
+          "props": [
+           {
+            "name": "state",
+            "value": "adjusted"
+           }
+          ]
          }
         ]
        }

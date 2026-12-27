@@ -20,6 +20,7 @@ version: 1
 # test (ADR-0001 rule 4: every runtime ADR has >=1 linked test). Add an ADR here when
 # its feature lands, so the harness guards it against regression.
 adr_coverage_required:
+  - ADR-0114 # risk register
   - ADR-0113 # panel beside the page
   - ADR-0112 # libraries of other publishers
   - ADR-0111 # back-matter leads to documents; bootstrap in two steps
@@ -3669,6 +3670,51 @@ suites:
     status: implemented
     feature: IMPL-007
     adr_refs: [ADR-0001, ADR-0110]
+
+  - id: TEST-REG-01
+    title: "Method in the SSP, approvals that a change or a year ends, goals of the threats; schema-valid"
+    file: tests/models/riskMethod.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASMT-004
+    adr_refs: [ADR-0001, ADR-0114, ADR-0110]
+
+  - id: TEST-REG-02
+    title: "A risk from its draft to the review: owner, management, exception, measures done; schema-valid; 1,000 risks < 1 s"
+    file: tests/data/riskRegister.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASMT-004
+    adr_refs: [ADR-0001, ADR-0114, ADR-0103]
+
+  - id: TEST-REG-03
+    title: "Processes and assets without an analysis, and the threats TALOS proposes; 100 systems < 1 s"
+    file: tests/data/riskDrafts.test.ts
+    type: unit
+    runner: vitest
+    status: implemented
+    feature: ASMT-004
+    adr_refs: [ADR-0001, ADR-0114, ADR-0110]
+
+  - id: TEST-REG-04
+    title: "Pages: register, what is missing, method, one risk, approval of the protection need; POA&M, panel and reminder"
+    file: tests/features/risks/riskRegisterPage.test.tsx
+    type: component
+    runner: vitest
+    status: implemented
+    feature: ASMT-004
+    adr_refs: [ADR-0001, ADR-0114, ADR-0110]
+
+  - id: TEST-REG-E2E-01
+    title: "E2E: method, a risk of a process of the example, its approval; the pages fit a phone"
+    file: tests/e2e/riskRegister.spec.ts
+    type: e2e
+    runner: playwright
+    status: implemented
+    feature: ASMT-004
+    adr_refs: [ADR-0001, ADR-0114]
 
   - id: TEST-VIEWER-01
     title: "Link to the BSI viewer: the full address, encoded; none without a library path"

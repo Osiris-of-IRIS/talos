@@ -6,11 +6,13 @@ import { resolveControl, type CatalogIndex } from '@/data/catalogResolution';
 import type { StoredArtifact } from '@/data/db';
 import { controlOfItem } from '@/data/poamState';
 import { riskCases, type RiskCase } from '@/data/riskApproval';
+import { riskHome } from '@/data/riskHome';
 import { sspRequirements } from '@/data/sspRequirements';
 import { loadWorkspaceIndex } from '@/data/workspaceIndex';
 import type { Control } from '@/models/control';
 import { utcToday } from '@/models/day';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
+import { methodOf, type RiskMethod } from '@/models/riskMethod';
 import type { SystemSecurityPlan } from '@/models/ssp';
 import { logger } from '@/shared/logger';
 import { loadActions } from './actions';
@@ -33,6 +35,8 @@ export interface PoamRisks {
   controlOf: (id: string) => Control | undefined;
   /** Actions whose control cannot be looked up. */
   unknown: number;
+  /** The institution's own scales and limit (ADR-0114). */
+  method?: RiskMethod;
   /** Controls that are not met and have no action. */
   withoutAction: number;
 }
@@ -43,8 +47,11 @@ export async function loadRisks(uuid: string): Promise<PoamRisks | null> {
   const ssp = sspOfPoam(poam.artifact, ssps);
   const controlOf = controlFinder(index, ssp);
   const actions = ssp && (await loadActions(ssp.uuid));
+  const home = riskHome(ssps);
+  const method = home && methodOf(home.artifact);
   return {
     poam,
+    ...(method ? { method } : {}),
     ...(ssp ? { ssp } : {}),
     controlOf,
     cases: riskCases(poam.artifact, { controlOf, today: utcToday() }),

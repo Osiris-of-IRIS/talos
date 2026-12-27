@@ -58,6 +58,8 @@ const PoamsListPage = page(() => import('@/features/poams/PoamsListPage'), 'Poam
 const PoamDetailPage = page(() => import('@/features/poams/PoamDetailPage'), 'PoamDetailPage');
 const PoamEditorPage = page(() => import('@/features/poams/PoamEditorPage'), 'PoamEditorPage');
 const RisksPage = page(() => import('@/features/poams/RisksPage'), 'RisksPage');
+const RiskRegisterPage = page(() => import('@/features/risks/RiskRegisterPage'), 'RiskRegisterPage');
+const RiskPage = page(() => import('@/features/risks/RiskPage'), 'RiskPage');
 const ActionsPage = page(() => import('@/features/poams/ActionsPage'), 'ActionsPage');
 const MappingsListPage = page(() => import('@/features/mappings/MappingsListPage'), 'MappingsListPage');
 const MappingDetailPage = page(() => import('@/features/mappings/MappingDetailPage'), 'MappingDetailPage');
@@ -108,6 +110,8 @@ function Shell() {
                     <Route path="/poams/:uuid" element={<PoamDetailPage />} />
                     <Route path="/poams/:uuid/risks" element={<RisksPage />} />
                     <Route path="/poams/:uuid/edit" element={<PoamEditorPage />} />
+                    <Route path="/risks" element={<RiskRegisterPage />} />
+                    <Route path="/risks/:poam/:key" element={<RiskPage />} />
                     <Route path="/mappings" element={<MappingsListPage />} />
                     <Route path="/mappings/:uuid" element={<MappingDetailPage />} />
                     <Route path="/starchart" element={<StarchartPage />} />

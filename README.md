@@ -155,6 +155,9 @@ date and status per item. Closing needs proof; a risk is accepted by a person, w
 open **Risks and approvals**: say whether it is not yet met or will not be met, analyse the risk of the latter, and record what the
 management approves (BSI 300-1, annex 3). Details: ADR-0059, ADR-0101, ADR-0103.
 
+**Risks** (`/risks`) is the register of all risks: TALOS names the processes and assets that need an analysis and proposes threats, the risk owner rates them and
+authorizes the measures, the management approves what remains. Your own method (scales, matrix, limit) is set and approved there.
+
 The **Dashboard** opens with a ring of all SSPs: how much of each is implemented, and its open and overdue POA&M items as
 marks on the rim. With more than 24 SSPs it shows SSP groups; click one to open it. The ring can be saved as a PNG (ADR-0076).
 The page of an SSP begins with the same figures for that system; its controls can be filtered by status and BSI's attributes (ADR-0078, ADR-0097).

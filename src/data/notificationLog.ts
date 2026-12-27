@@ -4,7 +4,7 @@
  */
 import { getDb } from './db';
 
-export type NotificationTopic = 'release' | 'overdue';
+export type NotificationTopic = 'release' | 'overdue' | 'review';
 
 /** Those of `keys` nobody has been told yet, now marked as told. In one transaction, so of two open tabs only one gets a key. What
  * is not among `keys` any more is forgotten. */

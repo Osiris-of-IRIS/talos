@@ -58,6 +58,11 @@ test('from an unmet SOLLTE over the risk analysis to the approval of the managem
   await expect(page.getByTestId('risk-level')).toContainText('high');
   await page.getByTestId('risk-treatment').selectOption('mitigate');
   await page.getByTestId('risk-measures').fill('A network of its own.');
+  await page.getByTestId('risk-goal-integrity').check();
+  await page.getByTestId('risk-impact-reason').fill('It runs the plant.');
+  await page.getByTestId('risk-residual-likelihood').selectOption('rare');
+  await page.getByTestId('risk-residual-impact').selectOption('limited');
+  await page.getByTestId('risk-authorized').check();
   await page.getByTestId('risk-owner').fill('Nora Feldkamp');
   await page.setViewportSize({ width: 360, height: 800 });
   expect(await width(page)).toBeLessThanOrEqual(0);

@@ -33,7 +33,7 @@ export type PoamContent = [string, string, number, string, string, string];
 /** `not-yet`: planned, and approved by the management or not. `never`: with the risk analysis, waiting for the management. */
 export type RiskContent =
   | { control: string; kind: 'not-yet'; reason: string; approved: boolean }
-  | { control: string; kind: 'never'; reason: string; description: string; likelihood: Likelihood; impact: Impact; treatment: Treatment; measures: string };
+  | { control: string; kind: 'never'; reason: string; description: string; likelihood: Likelihood; impact: Impact; impactReason: string; inPlace: string; treatment: Treatment; measures: string; residual: [Likelihood, Impact] };
 
 /** `[control label, roles]`: BSI's controls that ask who is responsible. The value of the parameter follows from it. */
 export type ResponsibilityContent = [string, string[]];
@@ -449,8 +449,11 @@ export const SYSTEMS: SystemContent[] = [
           description: 'Jemand ändert unter dem gemeinsamen Konto einen Auftrag. Niemand kann später feststellen, wer es war.',
           likelihood: 'frequent',
           impact: 'limited',
+          impactReason: 'Ein falscher Auftrag kostet höchstens eine Schicht. Kunden bemerken davon nichts.',
+          inPlace: 'Der Zugang zur Produktion ist mit Ausweisen gesichert. Die Terminals haben keinen Zugriff auf das Internet.',
           treatment: 'mitigate',
           measures: 'Das gemeinsame Konto darf nur Aufträge melden. Der Schichtplan zeigt, wer am Terminal gearbeitet hat.',
+          residual: ['medium', 'limited'],
         },
       ],
     },

@@ -51,6 +51,23 @@ export const TALOS_PROP = {
   /** SSP of the ISMS, `system-characteristics`: a target-object category that does not apply (title; the reason in `remarks`), and since when (ADR-0108). */
   categoryNotApplicable: 'category-not-applicable',
   categoryDecidedOn: 'category-decided-on',
+  /** Risk log entry of a POA&M: the risk owner authorized the plan of measures, ADR-0114. */
+  planAuthorized: 'plan-authorized',
+  /** POA&M item and risk of the register: its number; what it is about (`class`: `process` or `asset`, the name in `remarks`), ADR-0114. */
+  riskNumber: 'risk-number',
+  riskSubject: 'risk-subject',
+  /** Risk: a goal it is about, one property each; its mitigating factor that TALOS wrote, ADR-0114. */
+  protectionGoal: 'protection-goal',
+  measuresInPlace: 'measures-in-place',
+  /** SSP of the ISMS, `system-characteristics`: the method for risks (ADR-0114). Texts, grades, rows of the matrix (`class`: which), and the highest level that can be accepted. */
+  methodText: 'risk-method-text',
+  methodLikelihood: 'likelihood-grade',
+  methodImpact: 'impact-grade',
+  methodLevel: 'level-grade',
+  methodMatrix: 'level-matrix',
+  methodAcceptable: 'risk-acceptable-level',
+  /** `metadata.actions` of the SSP of the ISMS: a hash of what the management approved (ADR-0114). */
+  approvedContent: 'approved-content',
   /** Back-matter resource: the workspace record the user chose for this reference; never exported (ADR-0064). */
   resolvedRecord: 'resolved-record',
 } as const;

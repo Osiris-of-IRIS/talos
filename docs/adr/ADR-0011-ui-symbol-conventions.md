@@ -36,6 +36,7 @@ Thin line icons, drawn with `<Icon name>`. The name says what it means in TALOS,
 | `plan` | `clipboard-list` | Assessment plan |
 | `results` | `clipboard-check` | Assessment results |
 | `poam` | `hammer` | POA&M |
+| `risk` | `scale` | Risk register |
 | `settings` | `settings` | Settings |
 | `room` | `door-open` | Asset: place |
 | `application` | `app-window` | Asset: application |

@@ -101,6 +101,20 @@ export interface Metadata {
   roles?: Role[];
   parties?: Party[];
   responsibleParties?: ResponsibleParty[];
+  actions?: DocumentAction[];
+  remarks?: MarkupMultiline;
+}
+
+/** What somebody did with the content of a document, such as approving it. */
+export interface DocumentAction {
+  uuid: string;
+  date?: string;
+  type: string;
+  /** Whose name `type` is. */
+  system: string;
+  props?: Prop[];
+  links?: Link[];
+  responsibleParties?: ResponsibleParty[];
   remarks?: MarkupMultiline;
 }
 

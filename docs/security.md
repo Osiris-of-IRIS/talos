@@ -18,7 +18,7 @@ hand-offs** (library fetch, external viewer).
 - **Notifications (ADR-0090):** opt-in; they name no weakness, as others may see the screen.
 - **Programs on this computer (ADR-0092):** read only what the user shares and can only propose; threats in
   `docs/automation_threat_model.md`. Five addresses in `connect-src` are on this computer: the companion and four servers of local models (ADR-0105).
-- **Approvals (ADR-0103):** a record, no proof: there is no sign-in, so the page says so and asks for a link to the signed decision. Programs cannot approve.
+- **Approvals (ADR-0103):** a record, no proof: there is no sign-in, so the page says so and asks for a link to the signed decision. Programs cannot approve. The same holds for the method, the protection need and the risk register (ADR-0114), whose risks name weaknesses and are part of the exported POA&M.
 - **People and their answers (ADR-0100):** the list stays in the browser and in the environment file. An answer file is checked against a strict schema and
   only proposes; it is not signed. Threats in ADR-0100.
 - **Business processes (ADR-0110):** they say what would hurt the organization most. They stay in the browser and in the environment file; programs cannot read them.

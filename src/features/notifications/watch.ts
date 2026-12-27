@@ -1,14 +1,18 @@
 /**
  * Looks for news while TALOS is open (ADR-0090): at the start, when the tab comes to the front, and every hour. TALOS has no
  * server, so nothing can be told while it is closed. Loaded only when a notification is switched on.
- * Decision IDs: ADR-0090, ADR-0059, ADR-0060.
+ * Decision IDs: ADR-0090, ADR-0059, ADR-0060, ADR-0114.
  */
 import { ArtifactRepository } from '@/data/artifactRepository';
 import { setAvailableRelease } from '@/data/availableRelease';
 import { claimNotifications } from '@/data/notificationLog';
 import { overdueItems } from '@/data/poamRows';
+import { loadProcessData } from '@/data/processStore';
+import { endedContentApprovals, riskHome } from '@/data/riskHome';
+import { endedApprovals } from '@/data/riskRegister';
 import { checkRelease } from '@/data/releaseCheck';
 import type { PlanOfActionAndMilestones } from '@/models/poam';
+import type { SystemSecurityPlan } from '@/models/ssp';
 import type { NotificationSettings } from '@/models/userSettings';
 import type { TranslateParams } from '@/shared/i18n';
 import { logger } from '@/shared/logger';
@@ -22,6 +26,18 @@ async function tellRelease(t: T): Promise<void> {
   if (!version) return;
   setAvailableRelease(version);
   if ((await claimNotifications('release', [version])).length > 0) notify('release', t('notify_release_title', { version }), t('notify_release_body'));
+}
+
+/** Approvals of the management that have ended, or were given for something that has changed since (ADR-0114 §6). */
+async function tellReviews(t: T, today: string): Promise<void> {
+  const [poams, ssps, { processes }] = await Promise.all([
+    ArtifactRepository.forType<PlanOfActionAndMilestones>('planOfActionAndMilestones').getAll(),
+    ArtifactRepository.forType<SystemSecurityPlan>('systemSecurityPlan').getAll(),
+    loadProcessData(),
+  ]);
+  const due = [...poams.flatMap((p) => endedApprovals(p.artifact, today).map((r) => `${p.uuid}|${r.key}|${r.until}`)), ...endedContentApprovals(riskHome(ssps)?.artifact, processes, today)];
+  const news = await claimNotifications('review', due);
+  if (news.length > 0) notify('review', t('notify_review_title', { count: news.length }), t('notify_overdue_body'), '/risks');
 }
 
 async function tellOverdue(t: T, today: string): Promise<void> {
@@ -38,7 +54,7 @@ async function tellOverdue(t: T, today: string): Promise<void> {
 export async function checkNow(settings: NotificationSettings, t: T, today = new Date().toISOString().slice(0, 10)): Promise<void> {
   // Without permission nothing is marked as told.
   if (!mayNotify()) return;
-  const jobs = [settings.appUpdates && tellRelease(t), settings.overdue && tellOverdue(t, today)];
+  const jobs = [settings.appUpdates && tellRelease(t), settings.overdue && tellOverdue(t, today), settings.overdue && tellReviews(t, today)];
   for (const r of await Promise.allSettled(jobs)) {
     if (r.status === 'rejected') logger.error('Looking for news failed', ['ADR-0090'], { error: String(r.reason) });
   }

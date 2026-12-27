@@ -6,10 +6,8 @@
  */
 import type { FailedControls } from '@/data/assessedSsp';
 import type { SspRequirements } from '@/data/sspRequirements';
-import { controlIdKeys, indexCatalogControls, normalizeControlIdKey, uniqueCatalogControlEntries } from '@/data/catalogResolution';
-import { isWithdrawn } from '@/models/controlDiff';
-import { controlStatus, isMet } from '@/models/implementationStatus';
-import { SECURITY_LEVEL_NORMAL, attributeValues } from '@/models/controlAttributes';
+import { buildThreatToControlsIndex, metControls, type MetControls, type TaggedControl } from '@/data/threatControls';
+import { SECURITY_LEVEL_NORMAL } from '@/models/controlAttributes';
 import type { StoredArtifact } from '@/data/db';
 import type { Catalog } from '@/models/catalog';
 import type { SystemSecurityPlan } from '@/models/ssp';
@@ -57,50 +55,8 @@ export interface RiskCoverageSummary {
   byThreat: ThreatCoverage[];
 }
 
-interface TaggedControl {
-  /** What an SSP can call it: its id, or its alt-identifier (ADR-0021). */
-  keys: string[];
-  secLevel: string | undefined;
-}
-
 function zeroCounts(): RiskCounts {
   return Object.fromEntries(RISK_BUCKETS.map((b) => [b, 0])) as RiskCounts;
-}
-
-interface ThreatIndex {
-  /** Deduped by control-id across catalogs. */
-  controls: Map<string, TaggedControl[]>;
-  /** The catalogs that have such controls, also where another one had the same control first. */
-  catalogs: Map<string, StoredArtifact<Catalog>[]>;
-}
-
-/** Reverse index: threat id -> every workspace-catalog control tagged with it. */
-function buildThreatToControlsIndex(catalogs: StoredArtifact<Catalog>[]): ThreatIndex {
-  const controlsById = new Map<string, TaggedControl & { threatIds: string[] }>();
-  const catalogsOf = new Map<string, StoredArtifact<Catalog>[]>();
-  for (const record of catalogs) {
-    const entries = uniqueCatalogControlEntries(indexCatalogControls(record.artifact));
-    const named = new Set<string>();
-    for (const [, control] of entries) {
-      if (isWithdrawn(control)) continue; // asks nothing any more (ADR-0055 §5)
-      const threatIds = attributeValues(control, 'threats');
-      for (const id of threatIds) named.add(id);
-      if (controlsById.has(control.id)) continue; // already recorded from another catalog
-      const [secLevel] = attributeValues(control, 'securityLevel');
-      controlsById.set(control.id, { keys: controlIdKeys(control), secLevel, threatIds });
-    }
-    for (const id of named) catalogsOf.set(id, [...(catalogsOf.get(id) ?? []), record]);
-  }
-
-  const index = new Map<string, TaggedControl[]>();
-  for (const control of controlsById.values()) {
-    for (const threatId of control.threatIds) {
-      const list = index.get(threatId) ?? [];
-      list.push({ keys: control.keys, secLevel: control.secLevel });
-      index.set(threatId, list);
-    }
-  }
-  return { controls: index, catalogs: catalogsOf };
 }
 
 /** The more SSPs leave it open, the further up; then BSI's numbers. */
@@ -110,23 +66,6 @@ function worstFirst(a: ThreatCoverage, b: ThreatCoverage): number {
     if (a.ssps[bucket] !== b.ssps[bucket]) return b.ssps[bucket] - a.ssps[bucket];
   }
   return a.id.localeCompare(b.id, 'de', { numeric: true });
-}
-
-/** Per control the SSP has to meet: is it met? What does not apply is not in it. */
-type MetControls = ReadonlyMap<string, boolean>;
-
-function metControls(record: StoredArtifact<SystemSecurityPlan>, own: SspRequirements | undefined, failed: FailedControls): MetControls {
-  const met = new Map<string, boolean>();
-  for (const requirement of record.artifact.controlImplementation?.implementedRequirements ?? []) {
-    const { controlId } = requirement;
-    const control = own?.resolve(controlId).control;
-    if (own && !own.isRequired(controlId)) continue;
-    const fails = failed(record.uuid, controlId);
-    if (!fails && controlStatus(requirement, control) === 'not-applicable') continue;
-    met.set(normalizeControlIdKey(control?.id ?? controlId), !fails && isMet(requirement, control));
-  }
-  for (const control of own?.missing ?? []) met.set(normalizeControlIdKey(control.id), false);
-  return met;
 }
 
 /** One threat's bucket within one SSP (ADR-0035's fixed priority order). */

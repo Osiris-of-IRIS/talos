@@ -14,7 +14,8 @@ import { generateAssessmentPlan } from '@/data/assessmentPlanGeneration';
 import { createAssessmentResults, withResultRow } from '@/data/assessmentResultsGeneration';
 import { controlFacts } from '@/data/poamOrder';
 import { createPoam } from '@/data/poamGeneration';
-import { MANAGEMENT, RISK_OWNER } from '@/data/poamDecisions';
+import { GOALS } from '@/models/businessProcess';
+import { MANAGEMENT, RISK_OWNER } from '@/models/signed';
 import { withPoamRow } from '@/data/poamRows';
 import { controlOfItem } from '@/data/poamState';
 import { analyse, approve, classify } from '@/data/riskApproval';
@@ -284,7 +285,11 @@ async function build(): Promise<BuiltExample> {
     // The action has its day from the content.
     const due = poam.risks!.find((r) => r.uuid === poam.poamItems.find((item) => item.uuid === key)!.relatedRisks![0]!.riskUuid)!.deadline!.slice(0, 10);
     const known = classify(named, [key], { kind: risk.kind === 'not-yet' ? 'temporary' : 'permanent', reason: risk.reason, due, day: daysFrom(-6) });
-    if (risk.kind === 'never') return analyse(known, key, { ...risk, by: owner, threats: attributeValues(control(risk.control), 'threats'), day: daysFrom(-5) });
+    if (risk.kind === 'never') {
+      const { residual: [residualLikelihood, residualImpact], description, inPlace, likelihood, impact, impactReason, treatment, measures } = risk;
+      const goals = GOALS.filter((g) => attributeValues(control(risk.control), g).some((v) => v !== '0'));
+      return analyse(known, key, { description, inPlace, likelihood, impact, impactReason, treatment, measures, residualLikelihood, residualImpact, goals, due: '', by: owner, threats: attributeValues(control(risk.control), 'threats'), day: daysFrom(-5) });
+    }
     if (!risk.approved) return known;
     return approve(known, [key], { by: management, until: '', note: 'Beschluss der Geschäftsführung', href: '', day: daysFrom(-3), controlOf: () => control(risk.control) });
   }

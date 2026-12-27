@@ -26,6 +26,10 @@ Decision IDs: ADR-0002, ADR-0074.
 - Landing image 7,040 → **344 KB** (the simple one 5,447 → 203 KB).
 - Shell sizes in the older sections below include both languages and most pages.
 
+## Release 0.68.0 (ADR-0114, 2026-12-27)
+- App shell 206.1 KB; the pages of the risk register are lazy chunks. Threats proposed for a process: 0.27 s with BSI's catalog and the example (97 assets); 100 systems with 100 controls each stay below 1 s (TEST-REG-03).
+- Tested limits: 1,000 risks in one POA&M are read in less than 1 s (TEST-REG-02).
+
 ## Release 0.67.0 (ADR-0112, ADR-0113, 2026-12-26)
 - Panel: links between all documents once per change, O(references × documents of the types they may name); 300 SSPs on one profile in less than a second (TEST-PANEL-01). App shell 202.1 KB gzip.
 

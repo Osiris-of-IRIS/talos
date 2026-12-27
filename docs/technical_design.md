@@ -197,6 +197,8 @@ Shared **`OscalArtifact`** base (`uuid`, `metadata`, `back-matter`) extended per
   (what the latest findings and the SSP ask for). Pages in `src/features/poams/`; `actions.ts` loads, gates (G11) and writes.
 - **Risks of unmet controls (ADR-0103):** `src/data/riskApproval.ts` works out from the risk log what is next for each unmet SOLLTE (classify, analyse, decide, approved)
   and writes each step; `src/models/riskLevel.ts` has the scales. `RisksPage.tsx` is the page, `RiskNotice.tsx` the note on POA&M and SSP.
+- **Risk register (ADR-0114):** `src/models/riskMethod.ts` (method as TALOS properties of the ISMS SSP), `managementApproval.ts` (`metadata.actions`), `threatGoals.ts` (BSI 200-3, table 1); `src/data/riskAnalysis.ts` (the analysis in OSCAL, shared with
+  `riskApproval.ts`), `riskRegister.ts` (steps of a risk), `riskDrafts.ts` with `threatControls.ts` (proposals; the latter also for the dashboard), `riskRows.ts` (one list), `riskHome.ts` (where it is). Pages in `src/features/risks/`: `/risks`, `/risks/:poam/:key`.
 - **Answer once (ADR-0102):** `src/features/ssps/fillSsp.ts` fills an SSP from the component-definitions of its components; `propagateChange.ts` also creates
   missing links; `uncoveredCategories` (`src/data/targetObjectHierarchy.ts`) finds BSI's categories without an asset.
 - **Dashboard Assessment State (ADR-0060):** `src/features/dashboard/assessmentState.ts` (pure) takes the

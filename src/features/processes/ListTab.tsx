@@ -11,6 +11,7 @@ import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/icon/Icon';
 import { errorMessage } from '@/shared/messages';
 import { useToast } from '@/shared/toast';
+import { NeedApproval } from './NeedApproval';
 import { NeedText } from './NeedText';
 import '@/shared/skipOffscreen.css';
 
@@ -101,6 +102,7 @@ export function ListTab({ processes, assets }: { processes: readonly BusinessPro
           )}
         </>
       )}
+      {processes.length > 0 && <NeedApproval processes={processes} />}
       <fieldset aria-describedby="processes-load-hint">
         <legend>{t('processes_file')}</legend>
         <p>

@@ -39,6 +39,11 @@ export const MESSAGE_CODES = [
   'risk-not-waiting',
   'risk-approval-incomplete',
   'risk-return-incomplete',
+  'risk-owner-missing',
+  'risk-moved-on',
+  'risk-exception-reason',
+  'risk-method-names',
+  'risk-method-matrix',
   // Assets
   'asset-id-twice',
   'asset-type-twice',

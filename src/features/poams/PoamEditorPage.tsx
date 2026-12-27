@@ -112,6 +112,7 @@ export function PoamEditorPage() {
                   <small>{t('poam_editor_hint')}</small>
                 </p>
                 <PoamTable
+                  poam={uuid}
                   metadata={draft.metadata}
                   rows={rows}
                   index={index}

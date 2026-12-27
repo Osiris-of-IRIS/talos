@@ -381,7 +381,7 @@
     - "Created from assessment results (their page, or a whole run for systems without one): one item per control whose latest finding is not satisfied; only compliant results (gate G11)."
     - "Items in order of work: required controls first, then BSI effort 0, 1–5, none; related controls shown; owner, due date and status per item; open/overdue/closed counts; run filter and run zip."
   status: "Implemented"
-  scope_note: "Ticket #11c (2026-12-21, ADR-0059, v0.14.0). src/models/poam.ts, src/data/poamGeneration.ts, src/features/poams/. POA&M schema vendored: every OSCAL model is now validated (ADR-0040). Not yet: milestones beyond one remediation task, risk characterizations."
+  scope_note: "Ticket #11c (2026-12-21, ADR-0059, v0.14.0). src/models/poam.ts, src/data/poamGeneration.ts, src/features/poams/. POA&M schema vendored: every OSCAL model is now validated (ADR-0040). Not yet: milestones beyond one remediation task."
   linked_adr_ids: ["ADR-0003", "ADR-0007", "ADR-0059", "ADR-0040", "ADR-0101", "ADR-0103"]
   linked_test_ids: ["TEST-POAM-01", "TEST-POAM-02", "TEST-POAM-03", "TEST-POAM-04", "TEST-ACT-01", "TEST-ACT-02", "TEST-ACT-03", "TEST-ACT-E2E-01", "TEST-RISK-01", "TEST-RISK-02", "TEST-RISK-03", "TEST-RISK-E2E-01"]
 
@@ -594,3 +594,16 @@
   status: "Implemented"
   linked_adr_ids: ["ADR-0109", "ADR-0092", "ADR-0100"]
   linked_test_ids: ["TEST-XLSX-01", "TEST-EXCEL-01", "TEST-EXCEL-02", "TEST-EXCEL-E2E-01"]
+
+- id: ASMT-004
+  title: "Risk register"
+  user_story: "As a security officer, I want one register of all risks with our own method, so that the management knows and approves what remains."
+  acceptance_criteria:
+    - "The method with own names, criteria, matrix and limit is in the SSP of the ISMS; the management approves it, and a change or a year asks again (ADR-0114 §1, §2)."
+    - "The management approves the protection need of the processes and their order (§2)."
+    - "Risks of processes, assets and controls are one list with what BSI asks for in a register (§3)."
+    - "TALOS names processes with a high need and assets without an analysis, and proposes the threats (§4)."
+    - "The risk owner authorizes the measures, the management approves what remains until a day; above the limit only with a reason; then it is reviewed (§5, §6)."
+  status: "Implemented"
+  linked_adr_ids: ["ADR-0114", "ADR-0103", "ADR-0110"]
+  linked_test_ids: ["TEST-REG-01", "TEST-REG-02", "TEST-REG-03", "TEST-REG-04", "TEST-REG-E2E-01"]

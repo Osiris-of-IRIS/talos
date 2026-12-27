@@ -24,6 +24,7 @@ import { initialVersion, type VersionStrategy } from '@/models/documentVersion';
 import { nowTimestamp } from '@/models/timestamps';
 import { orderPoamEntries, type ControlFacts } from './poamOrder';
 import { OWNER_ROLE_ID } from './poamRows';
+import { plannedRemediation } from './poamState';
 import { findReferencedById } from './referenceResolution';
 
 const SOURCE = 'source';
@@ -61,15 +62,7 @@ export function addItems(poam: PlanOfActionAndMilestones, sources: readonly Acti
       statement: description,
       props,
       status: 'open',
-      remediations: [
-        {
-          uuid: globalThis.crypto.randomUUID(),
-          lifecycle: 'planned',
-          title: `Remediation: ${title}`,
-          description: '',
-          tasks: [{ uuid: globalThis.crypto.randomUUID(), type: 'action', title: `Remediate: ${title}` }],
-        },
-      ],
+      remediations: [plannedRemediation(title)],
     };
     const item: PoamItem = { uuid: globalThis.crypto.randomUUID(), title, description, props: structuredClone(props), relatedRisks: [{ riskUuid: risk.uuid }] };
     if (found) linkFinding(poam, item, risk, found);

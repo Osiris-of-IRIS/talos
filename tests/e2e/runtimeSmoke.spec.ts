@@ -23,6 +23,7 @@ const STATIC_ROUTES = [
   '/ssp-groups',
   '/processes',
   '/processes/new',
+  '/risks',
   '/library',
   '/assets',
   '/bootstrap',
